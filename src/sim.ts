@@ -37,6 +37,26 @@ import {
   towerPrice,
   type Block,
 } from './signals.ts'
+import {
+  attackChance,
+  companies,
+  competitions,
+  expansionChance,
+  foundingChance,
+  lossRadius,
+  majority,
+  playerShare,
+  quietMonths,
+  rivalCash,
+  rivalReserve,
+  rivalService,
+  rivalTrains,
+  routeIncome,
+  votingPeriods,
+  type Competition,
+  type Rival,
+  type War,
+} from './rivals.ts'
 import { classes, payClass, rate, type Traffic } from './pay.ts'
 import {
   carries,
@@ -75,7 +95,7 @@ import {
   extraCar,
 } from './market.ts'
 export const depot = stationSize(1).price
-export const version = 11
+export const version = 12
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -134,9 +154,14 @@ export function createSimulation(scenario: Scenario) {
     )
   const areasOf = (s: State) => profiles(s.stations, s.reach)
   const industry = profiles([])
-  function options(a: number, b: number, stations: number[] = []): Traffic[] {
+  function options(
+    a: number,
+    b: number,
+    stations: number[] = [],
+    reach: number[] = [],
+  ): Traffic[] {
     if (!towns[a] || !towns[b] || a === b) return []
-    const areas = profiles(stations)
+    const areas = profiles(stations, reach)
     return [...marketOptions(areas[a], areas[b]), 'Passengers']
   }
   const townIds = scenario.towns.map((t) => t.id)
@@ -180,6 +205,12 @@ export function createSimulation(scenario: Scenario) {
     towers: [] as number[],
     // Whether signals hold trains. Off, they pass through each other.
     dispatcher: true,
+    competition: 'friendly' as Competition,
+    rivals: [] as Rival[],
+    // A rate war in each town, or null.
+    wars: towns.map((): War | null => null),
+    // The last thing a rival or a town council did, for the interface.
+    news: null as { second: number; text: string } | null,
     trains: [] as Train[],
   })
   type State = ReturnType<typeof fresh>
@@ -205,7 +236,7 @@ export function createSimulation(scenario: Scenario) {
   }
   function restore(data: string): State {
     const s: State = JSON.parse(data)
-    if (![undefined, 5, 6, 7, 8, 9, 10, version].includes(s.version))
+    if (![undefined, 5, 6, 7, 8, 9, 10, 11, version].includes(s.version))
       throw Error('Save is from a different version')
     modernize(s, world)
     const built = new Set(s.track.map(([a, b]) => key(a, b)))
@@ -247,6 +278,7 @@ export function createSimulation(scenario: Scenario) {
       !Number.isSafeInteger(s.lastFee) ||
       s.lastFee < 0 ||
       !validPriority(s) ||
+      !validRivals(s) ||
       typeof s.dispatcher !== 'boolean' ||
       new Set(s.towers).size !== s.towers.length ||
       !s.towers.every(
@@ -319,6 +351,53 @@ export function createSimulation(scenario: Scenario) {
         !p.stocked[p.to])
     )
   }
+  function validRivals(s: State) {
+    const count = (n: number) => Number.isFinite(n) && n >= 0
+    return (
+      competitions.includes(s.competition) &&
+      new Set(s.rivals.map((rival) => rival.id)).size === s.rivals.length &&
+      s.rivals.every(
+        (rival) =>
+          companies.some(({ id }) => id === rival.id) &&
+          typeof rival.name === 'string' &&
+          typeof rival.president === 'string' &&
+          Number.isSafeInteger(rival.cash) &&
+          rival.stations.length === towns.length &&
+          rival.stations.every(
+            (p, i) => p === -1 || (valid(p) && near(p) === i && !water(p)),
+          ) &&
+          rival.routes.every(
+            ({ a, b, edges }) =>
+              rival.stations[a] >= 0 &&
+              rival.stations[b] >= 0 &&
+              edges.length > 0 &&
+              edges.every(
+                ([u, v]) =>
+                  valid(u) &&
+                  valid(v) &&
+                  distance(u, v) > 0 &&
+                  distance(u, v) < 1.5,
+              ),
+          ),
+      ) &&
+      s.wars.length === towns.length &&
+      s.wars.every((war, i) => {
+        const both = s.rivals.filter(
+          ({ stations }) => stations[i] >= 0 && s.stations[i] >= 0,
+        )
+        return war === null
+          ? !both.length
+          : both.length === 1 &&
+              both[0].id === war.rival &&
+              Number.isSafeInteger(war.periods) &&
+              war.periods >= 0 &&
+              war.service.length === 2 &&
+              war.service.every(count)
+      }) &&
+      (s.news === null ||
+        (typeof s.news.text === 'string' && count(s.news.second)))
+    )
+  }
   function validPlace(s: State, t: Train, built: Set<number>) {
     const n = t.stops.length
     const station = (i: number) => s.stations[t.stops[i].town]
@@ -377,13 +456,28 @@ export function createSimulation(scenario: Scenario) {
           (Number.isFinite(load.pay) && load.pay >= 0)))
     )
   }
-  // A line starts and ends at a town's existing station. Bends stay where
+  const rivalAt = (s: State, town: number) =>
+    s.rivals.find((rival) => rival.stations[town] >= 0)
+  // Railroads may not share or cross each other's track. They can only meet in
+  // a station.
+  function trespass(lines: Edge[]) {
+    const tiles = new Set(lines.flat())
+    const known = new Set(lines.map(([a, b]) => key(a, b)))
+    return (u: number, v: number, stations: number[]) =>
+      [u, v].some((p) => tiles.has(p) && !stations.includes(p)) ||
+      known.has(key(u, v)) ||
+      (distance(u, v) > 1 && known.has(key(cell(x(u), y(v)), cell(x(v), y(u)))))
+  }
+  const rivalLines = (s: State) =>
+    s.rivals.flatMap((rival) => rival.routes.flatMap((route) => route.edges))
+  // A line starts and ends at a town's existing station, or a rival's. Bends stay where
   // they were placed, even beside a station.
   function stakes(s: State, points: number[]) {
     return points.map((p, i) => {
       if (i > 0 && i < points.length - 1) return p
-      const station = s.stations[near(p)] ?? -1
-      return station >= 0 ? station : p
+      const town = near(p)
+      const station = s.stations[town] ?? -1
+      return station >= 0 ? station : (rivalAt(s, town)?.stations[town] ?? p)
     })
   }
   const edgeCost = (u: number, v: number) =>
@@ -429,6 +523,10 @@ export function createSimulation(scenario: Scenario) {
       }
       if (s.stations[town] >= 0 && s.stations[town] !== p)
         error = 'Use the existing station for ' + towns[town].name + '.'
+      const rival = rivalAt(s, town)
+      if (rival && rival.stations[town] !== p)
+        error =
+          'Use the ' + rival.name + ' station in ' + towns[town].name + '.'
       if (s.stations[town] < 0 && !stops.some(([i]) => i === town)) {
         stops.push([town, p])
         cost += depot
@@ -460,6 +558,12 @@ export function createSimulation(scenario: Scenario) {
         u = v
       }
     }
+    const foreign = trespass(rivalLines(s))
+    const ends = [points[0], points.at(-1)!].filter((p) =>
+      s.rivals.some(({ stations }) => stations.includes(p)),
+    )
+    if (!error && edges.some(([u, v]) => foreign(u, v, ends)))
+      error = "You cannot cross a rival's track."
     const planned = [...s.stations]
     for (const [i, p] of stops) planned[i] = p
     if (
@@ -493,6 +597,7 @@ export function createSimulation(scenario: Scenario) {
       s.reach[i] = 1
       s.stationOwners[i] = player
       s.opened[i] = months(s.calendar, s.time)
+      startWar(s, i)
       openMarkets(s, i, before)
     }
     s.track.push(...q.edges.map(([a, b]): Track => [a, b, player, false]))
@@ -502,6 +607,25 @@ export function createSimulation(scenario: Scenario) {
     post(s, 'construction', -q.cost)
     return true
   }
+  function startWar(s: State, town: number, second = Math.floor(s.time)) {
+    const rival = rivalAt(s, town)
+    if (!rival || !(s.stations[town] >= 0)) return
+    s.wars[town] = { rival: rival.id, periods: 0, service: [0, 0] }
+    report(
+      s,
+      'Rate war with ' + rival.name + ' in ' + towns[town].name + '.',
+      second,
+    )
+  }
+  function report(s: State, text: string, second = Math.floor(s.time)) {
+    // Several towns can vote in the same second.
+    const earlier = s.news?.second === second ? s.news.text + ' ' : ''
+    s.news = { second, text: earlier + text }
+  }
+  // What deliveries to a town pay, against the normal rate. A rate war halves
+  // it. New stations, and stations won in a war, pay double.
+  const premium = (s: State, town: number, second = s.time) =>
+    s.wars[town] ? 0.5 : doubled(s, town, second) ? 2 : 1
   // Deliveries to a new station earn double until the fiscal period ends.
   const doubled = (s: State, town: number, second = s.time) =>
     s.opened[town] !== null &&
@@ -517,6 +641,7 @@ export function createSimulation(scenario: Scenario) {
       !(s.stations[town] >= 0) ||
       s.shops[town] ||
       s.engineShops[town] ||
+      s.wars[town] !== null ||
       s.cash < shopPrice
     )
       return false
@@ -554,6 +679,7 @@ export function createSimulation(scenario: Scenario) {
     if (
       !(s.stations[town] >= 0) ||
       s.engineShops[town] ||
+      s.wars[town] !== null ||
       s.cash < engineShopPrice
     )
       return false
@@ -869,7 +995,7 @@ export function createSimulation(scenario: Scenario) {
             distance(towns[stop.town].p, towns[to].p),
             seconds,
             year(s),
-          ) * (doubled(s, to) ? 2 : 1)
+          ) * premium(s, to)
         return { cargo, to, seconds, pay }
       }),
     )
@@ -979,6 +1105,11 @@ export function createSimulation(scenario: Scenario) {
       !!s.priority &&
       s.priority.stocked[s.stations.indexOf(here(t))] &&
       carries(t.cars, s.priority)
+    const town = s.stations.indexOf(here(t))
+    if (s.wars[town])
+      for (const { cargo, load } of t.cars)
+        if (load?.from === town)
+          s.wars[town].service[0] += load.amount / carSize(cargo)
     const next = t.stops[(t.at + 1) % t.stops.length].town
     t.path = route(s, here(t), s.stations[next])
     t.duration = tripTime(t.path, engineModel(t.engine)!, t.cars.length)
@@ -1175,11 +1306,7 @@ export function createSimulation(scenario: Scenario) {
   // for a class of cargo that the first one supplies.
   function seekPriority(s: State, second: number) {
     if (s.priority) return
-    const draw = () => {
-      const { seed, value } = nextRandom(s.seed)
-      s.seed = seed
-      return value
-    }
+    const draw = () => random(s)
     const network = networks(s)
     const pairs = network.flatMap((n, from) =>
       network.flatMap((m, to) =>
@@ -1209,6 +1336,295 @@ export function createSimulation(scenario: Scenario) {
       since: second,
       stocked: towns.map((_, i) => i === from),
     }
+  }
+  function random(s: State) {
+    const { seed, value } = nextRandom(s.seed)
+    s.seed = seed
+    return value
+  }
+  // The cheapest line between two tiles that no other railroad blocks.
+  function rivalLine(s: State, rival: Rival | null, from: number, to: number) {
+    const own = rival?.routes.flatMap(({ edges }) => edges) ?? []
+    const laid = new Set(own.map(([a, b]) => key(a, b)))
+    const others = [
+      ...s.track.map(([a, b]): Edge => [a, b]),
+      ...s.rivals
+        .filter((r) => r !== rival)
+        .flatMap((r) => r.routes.flatMap(({ edges }) => edges)),
+    ]
+    const blocked = trespass(others)
+    // It may enter the player's station, but not other track in a town.
+    const ends = s.stations.includes(to) ? [to] : []
+    const cost = new Map([[from, 0]]),
+      previous = new Map<number, number>(),
+      open = new Set([from])
+    while (open.size) {
+      let u = -1
+      for (const p of open) if (u < 0 || cost.get(p)! < cost.get(u)!) u = p
+      open.delete(u)
+      if (u === to) break
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const col = x(u) + dx,
+            row = y(u) + dy
+          if (col < 0 || row < 0 || col >= cols || row >= rows) continue
+          const v = cell(col, row)
+          if (v === u || blocked(u, v, ends)) continue
+          const sum = cost.get(u)! + (laid.has(key(u, v)) ? 0 : edgeCost(u, v))
+          if (sum < (cost.get(v) ?? Infinity)) {
+            cost.set(v, sum)
+            previous.set(v, u)
+            open.add(v)
+          }
+        }
+    }
+    if (!previous.has(to)) return null
+    const edges: Edge[] = []
+    for (let p = to; p !== from; p = previous.get(p)!)
+      edges.unshift([previous.get(p)!, p])
+    return { edges, cost: cost.get(to)! }
+  }
+  // Candidate routes for a rival, best value first.
+  function prospects(
+    s: State,
+    rival: Rival | null,
+    from: number,
+    to: number[],
+  ) {
+    const start = rival?.stations[from] ?? towns[from].p
+    return to
+      .flatMap((town) => {
+        const tile = s.stations[town] >= 0 ? s.stations[town] : towns[town].p
+        const line = rivalLine(s, rival, start, tile)
+        if (!line) return []
+        const price = line.cost + depot + rivalTrains
+        const income = routeIncome(
+          distance(towns[from].p, towns[town].p),
+          demand[from] + demand[town],
+        )
+        return [{ from, town, tile, edges: line.edges, price, income }]
+      })
+      .sort((a, b) => b.income / b.price - a.income / a.price)
+  }
+  function runRivals(s: State, second: number) {
+    if (s.competition === 'off') return
+    const month = months(s.calendar, second)
+    if (month && month % periodMonths === 0) councils(s, second)
+    for (const rival of s.rivals) {
+      for (const { a, b } of rival.routes)
+        rival.cash += Math.round(
+          routeIncome(distance(towns[a].p, towns[b].p), demand[a] + demand[b]) /
+            (s.wars[a] || s.wars[b] ? 2 : 1),
+        )
+      s.wars.forEach((war, town) => {
+        if (war?.rival === rival.id)
+          war.service[1] += rivalService(
+            rival.routes.filter(({ a, b }) => a === town || b === town).length,
+          )
+      })
+      if (random(s) < expansionChance) expand(s, rival, second)
+    }
+    if (
+      month >= quietMonths &&
+      s.rivals.length < scenario.rivals &&
+      s.stations.some((p) => p >= 0) &&
+      random(s) < foundingChance
+    )
+      found(s, second)
+  }
+  const unserved = (s: State) =>
+    towns.flatMap((_, i) => (s.stations[i] < 0 && !rivalAt(s, i) ? [i] : []))
+  function found(s: State, second: number) {
+    const company = companies.find(
+      ({ id }) => !s.rivals.some((r) => r.id === id),
+    )
+    if (!company) return
+    const free = unserved(s)
+    const [best] = free
+      .flatMap((home) =>
+        prospects(
+          s,
+          null,
+          home,
+          free.filter((town) => town !== home),
+        ).slice(0, 1),
+      )
+      .filter(({ price }) => price + depot + rivalReserve <= rivalCash)
+      .sort((a, b) => b.income / b.price - a.income / a.price)
+    if (!best) return
+    const { from, town, tile, edges, price } = best
+    s.rivals.push({
+      ...company,
+      cash: rivalCash - price - depot,
+      stations: towns.map((t, i) =>
+        i === from ? t.p : i === town ? tile : -1,
+      ),
+      routes: [{ a: from, b: town, edges }],
+    })
+    report(
+      s,
+      company.name +
+        ' has opened a line from ' +
+        towns[from].name +
+        ' to ' +
+        towns[town].name +
+        '.',
+      second,
+    )
+  }
+  function expand(s: State, rival: Rival, second: number) {
+    const own = towns.flatMap((_, i) => (rival.stations[i] >= 0 ? [i] : []))
+    const search = (to: number[]) =>
+      own
+        .flatMap((from) => prospects(s, rival, from, to).slice(0, 1))
+        .sort((a, b) => b.income / b.price - a.income / a.price)[0]
+    const targets = towns.flatMap((_, i) =>
+      s.stations[i] >= 0 && !rivalAt(s, i) ? [i] : [],
+    )
+    const attack = s.competition === 'cutthroat' && random(s) < attackChance
+    const plan =
+      (attack && search(targets)) ||
+      search(unserved(s)) ||
+      (s.competition === 'cutthroat' && search(targets))
+    if (!plan || plan.price + rivalReserve > rival.cash) return
+    const { from, town, tile, edges, price } = plan
+    rival.cash -= price
+    rival.stations[town] = tile
+    rival.routes.push({ a: from, b: town, edges })
+    if (s.stations[town] >= 0) startWar(s, town, second)
+    else
+      report(s, rival.name + ' has built to ' + towns[town].name + '.', second)
+  }
+  // At the end of a fiscal period each contested town looks at the service it
+  // had. From the second period on, two thirds of the vote settles it.
+  function councils(s: State, second: number) {
+    s.wars.forEach((war, town) => {
+      if (!war) return
+      war.periods++
+      const share = playerShare(war)
+      const name = towns[town].name
+      const rival = s.rivals.find(({ id }) => id === war.rival)!
+      if (war.periods >= votingPeriods && share >= majority) {
+        s.wars[town] = null
+        withdraw(s, rival, town)
+        s.opened[town] = months(s.calendar, second)
+        report(s, name + ' chose your railway over ' + rival.name + '.', second)
+      } else if (war.periods >= votingPeriods && share <= 1 - majority) {
+        s.wars[town] = null
+        evict(s, town)
+        report(
+          s,
+          name + ' chose ' + rival.name + '. Your line there is gone.',
+          second,
+        )
+      } else {
+        war.service = [0, 0]
+        report(
+          s,
+          'The council of ' +
+            name +
+            ' gives you ' +
+            Math.round(share * 100) +
+            '% of its vote. The rate war goes on.',
+          second,
+        )
+      }
+    })
+  }
+  // The rival loses its track out of the town, and any station that leaves
+  // without a line. A company with no stations closes.
+  function withdraw(s: State, rival: Rival, town: number) {
+    rival.routes = rival.routes.filter(({ a, b }) => a !== town && b !== town)
+    rival.stations = rival.stations.map((p, i) =>
+      i !== town && rival.routes.some(({ a, b }) => a === i || b === i)
+        ? p
+        : -1,
+    )
+    s.wars.forEach((war, i) => {
+      if (war?.rival === rival.id && rival.stations[i] < 0) s.wars[i] = null
+    })
+    if (!rival.routes.length) s.rivals = s.rivals.filter((r) => r !== rival)
+  }
+  // The player loses everything within three tiles of the station, including
+  // trains there and trains whose route can no longer be run.
+  function evict(s: State, town: number) {
+    const center = s.stations[town]
+    const lost = (p: number) => gap(p, center) <= lossRadius
+    const gone = s.stations.map((p) => p >= 0 && lost(p))
+    if (s.priority && (gone[s.priority.from] || gone[s.priority.to]))
+      closePriority(s, 0)
+    s.priority?.stocked.forEach((_, i, stocked) => {
+      if (gone[i]) stocked[i] = false
+    })
+    // Loads are handed back while their stations still exist.
+    const doomed = new Set(
+      s.trains.filter(
+        (t) =>
+          lost(t.moving ? tileOf(t) : here(t)) ||
+          (t.moving && t.path.some(lost)),
+      ),
+    )
+    for (const t of s.trains)
+      for (const car of t.cars)
+        if (
+          doomed.has(t) ||
+          (car.load && (gone[car.load.to] || gone[car.load.from]))
+        )
+          unload(s, t, car)
+    s.track = s.track.filter(([a, b]) => !lost(a) && !lost(b))
+    s.towers = s.towers.filter((p) =>
+      s.track.some(([a, b]) => a === p || b === p),
+    )
+    gone.forEach((dead, i) => {
+      if (!dead) return
+      s.stations[i] = -1
+      s.stationOwners[i] = null
+      s.opened[i] = null
+      s.reach[i] = 0
+      s.shops[i] = s.engineShops[i] = false
+      s.wars[i] = null
+    })
+    s.trains = s.trains.filter((t) => !doomed.has(t) && shorten(s, t))
+  }
+  // The last tile a moving train has reached.
+  function tileOf(t: Train) {
+    const along = (t.elapsed / t.duration) * pathLength(t.path)
+    return t.path
+      .filter((_, i) => pathLength(t.path.slice(0, i + 1)) <= along + 1e-9)
+      .at(-1)!
+  }
+  // Drops lost stops from a route. False if no route is left to run.
+  function shorten(s: State, t: Train) {
+    let stops = t.stops.filter(({ town }) => s.stations[town] >= 0)
+    stops = stops.filter(
+      (stop, i) => stop.town !== stops[(i + 1) % stops.length].town,
+    )
+    stops = stops.map((stop, i) => ({
+      ...stop,
+      cars: stop.cars.filter((cargo) => destination(s, stops, i, cargo) >= 0),
+    }))
+    if (planError(s, stops)) return false
+    const town = s.stations.indexOf(t.moving ? t.path.at(-1)! : here(t))
+    if (!pathBetween(s, town, stops[0].town).length && town !== stops[0].town)
+      return false
+    const at = stops.findIndex((stop) => stop.town === town)
+    const n = stops.length
+    t.stops = stops
+    t.at = t.moving ? (at < 0 ? -2 : (at + n - 1) % n) : at
+    if (!t.moving) {
+      // The line that brought it here may be gone.
+      t.path = pathBetween(s, town, stops[(t.at + 1) % n].town)
+      t.elapsed = 0
+      t.duration = tripTime(t.path, engineModel(t.engine)!, t.cars.length)
+    }
+    for (const car of t.cars)
+      if (
+        car.load &&
+        car.load.to !== town &&
+        !stops.some((stop) => stop.town === car.load!.to)
+      )
+        unload(s, t, car)
+    return true
   }
   function advance(s: State, t: Train, second: number) {
     t.elapsed++
@@ -1268,7 +1684,7 @@ export function createSimulation(scenario: Scenario) {
         second - since,
         date(s.calendar, since).year,
       )
-    const receipt = Math.round(amount * pay * (doubled(s, to, second) ? 2 : 1))
+    const receipt = Math.round(amount * pay * premium(s, to, second))
     if (cargo === 'Passengers') {
       s.passengers.riders += amount
       s.passengers.fares += receipt
@@ -1295,6 +1711,7 @@ export function createSimulation(scenario: Scenario) {
     t.revenue += receipt
     t.receipts[0] += receipt
     s.served[from] = s.served[to] = true
+    if (s.wars[to]) s.wars[to].service[0] += amount / carSize(cargo)
   }
   // New passengers per destination. Larger stations draw more.
   const riders = (s: State) =>
@@ -1309,6 +1726,7 @@ export function createSimulation(scenario: Scenario) {
       if ((i - s.calendar.epoch) % s.calendar.secondsPerMonth === 0) {
         closeMonth(s)
         seekPriority(s, i)
+        runRivals(s, i)
       }
       if (s.priority && fee(s, i) < smallestFee) closePriority(s, 0)
       production(areasOf(s), s.markets, i)
@@ -1447,6 +1865,8 @@ export function createSimulation(scenario: Scenario) {
     blocksAt,
     setDispatcher,
     pause,
+    rivalAt,
+    premium,
     replaceEngine,
     retire,
     tick,

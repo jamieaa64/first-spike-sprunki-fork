@@ -3,6 +3,7 @@ import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { createSimulation, depot, shuttle } from './sim'
 import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
 import { towerPrice } from './signals'
+import { competitions, playerShare, type Competition } from './rivals'
 import RouteEditor from './RouteEditor.vue'
 import { catalog, engineModel } from './engines'
 import { engineShopPrice, shopPrice, stationSize } from './stations'
@@ -37,8 +38,19 @@ const {
   replaceEngine,
   retire,
 } = sim
-const newGame = () => fresh(undefined, Math.floor(Math.random() * 2 ** 32))
-const key = scenario.id + ':11'
+// Chosen before a new game, as in the original.
+const rivalry = ref<Competition>('friendly')
+const competitionNames: Record<Competition, string> = {
+  off: 'No rivals',
+  friendly: 'Friendly rivals',
+  cutthroat: 'Cutthroat rivals',
+}
+const newGame = () => {
+  const s = fresh(undefined, Math.floor(Math.random() * 2 ** 32))
+  s.competition = rivalry.value
+  return s
+}
+const key = scenario.id + ':12'
 const state = reactive(newGame()),
   speed = ref(1),
   saved = ref(true),
@@ -46,7 +58,7 @@ const state = reactive(newGame()),
 let unreadable = false
 try {
   const raw =
-      [11, 10, 9, 8, 7, 6, 5, 4, 3]
+      [12, 11, 10, 9, 8, 7, 6, 5, 4, 3]
         .map((v) => localStorage.getItem(scenario.id + ':' + v))
         .find((v) => v !== null) ?? null,
     previous = localStorage.getItem('iron-valley:2'),
@@ -60,6 +72,7 @@ try {
   blocked.value = true
   saved.value = false
 }
+rivalry.value = state.competition
 const money = (x: number) =>
   (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US')
 const year = computed(() => sim.year(state))
@@ -100,7 +113,7 @@ const operatingResult = (book: Book) =>
   operating.reduce((sum, a) => sum + book[a], 0)
 const purchases: Account[] = ['construction', 'equipment']
 const points = ref<number[]>([]),
-  tab = ref<'build' | 'trains' | 'markets' | 'books' | 'signals'>(
+  tab = ref<'build' | 'trains' | 'markets' | 'books' | 'signals' | 'rivals'>(
     state.trains.length ? 'trains' : 'build',
   ),
   // The tile chosen on the Signals tab.
@@ -138,7 +151,7 @@ function propose(a: number, b: number, cargo?: Traffic) {
   plan.value = shuttle(
     a,
     b,
-    cargo ?? options(a, b, state.stations)[0] ?? 'Mail',
+    cargo ?? options(a, b, state.stations, state.reach)[0] ?? 'Mail',
   )
 }
 function proposeFirst() {
@@ -260,7 +273,7 @@ function doubleBlock(block: (typeof spotBlocks.value)[number]) {
 function choose(p: number) {
   const i = near(p)
   message.value = ''
-  if (tab.value === 'books') return
+  if (tab.value === 'books' || tab.value === 'rivals') return
   if (tab.value === 'signals') {
     spot.value = p
     return
@@ -330,6 +343,7 @@ function reset() {
         }
       }
     Object.assign(state, newGame())
+    for (const id in swaps) delete swaps[id]
     spot.value = -1
     points.value = []
     speed.value = 1
@@ -382,11 +396,30 @@ watch(
         : 'The priority shipment was withdrawn.'
   },
 )
+watch(
+  () => state.news,
+  (now) => {
+    if (!now) return
+    message.value = now.text
+    // A lost town takes its trains and stops with it.
+    if (editing.value !== null && !edited.value) proposeFirst()
+    else if (plan.value.some(({ town }) => state.stations[town] < 0))
+      proposeFirst()
+  },
+)
+// Rate wars this survey would start.
+const provoked = computed(() =>
+  quote.value.stops.flatMap(([i]) => {
+    const rival = state.stations[i] < 0 && sim.rivalAt(state, i)
+    return rival ? [{ town: towns[i].name, rival: rival.name }] : []
+  }),
+)
 // Announce new models and drop withdrawn ones from the dispatch form.
 watch(shop, (now, before) => {
   if (!now.some((m) => m.id === engine.value)) engine.value = now[0].id
   const added = now.filter((m) => !before.includes(m))
-  if (added.length)
+  // A new game turns the calendar back, which is not news.
+  if (added.length && state.time)
     message.value =
       'New in the shop: ' + added.map((m) => m.name).join(' and ') + '.'
 })
@@ -564,6 +597,7 @@ onUnmounted(() => {
             'trains',
             'signals',
             'markets',
+            'rivals',
             'books',
           ] as const"
           :class="{ on: tab === name }"
@@ -651,8 +685,12 @@ onUnmounted(() => {
         >
           <b>{{ towns[i].name }}</b> ·
           {{ stationSize(state.reach[i])?.name ?? 'Estimate' }}
-          <p v-if="sim.doubled(state, i)">
-            <b>New station.</b> Deliveries here pay double through
+          <p v-if="state.wars[i]">
+            <b>Rate war.</b> Deliveries here pay half, and no shops can be
+            built.
+          </p>
+          <p v-else-if="sim.doubled(state, i)">
+            <b>Double rates.</b> Deliveries here pay double through
             {{ periodEnd }}.
           </p>
           <p v-if="state.engineShops[i] || state.shops[i]">
@@ -673,14 +711,14 @@ onUnmounted(() => {
             </button>
             <button
               v-if="!state.engineShops[i]"
-              :disabled="state.cash < engineShopPrice"
+              :disabled="!!state.wars[i] || state.cash < engineShopPrice"
               @click="improve(i, sim.buildEngineShop, 'an engine shop')"
             >
               Engine shop · {{ money(engineShopPrice) }}
             </button>
             <button
               v-if="!state.engineShops[i] && !state.shops[i]"
-              :disabled="state.cash < shopPrice"
+              :disabled="!!state.wars[i] || state.cash < shopPrice"
               @click="improve(i, sim.buildShop, 'a maintenance shop')"
             >
               Maintenance shop · {{ money(shopPrice) }}
@@ -734,6 +772,59 @@ onUnmounted(() => {
           Farms, mines and logging camps replenish every 5s. Orders and mail
           replenish every 8s.
         </p>
+      </template>
+      <template v-else-if="tab === 'rivals'">
+        <h2>Rivals</h2>
+        <p v-if="state.competition === 'off'">
+          No other railroads compete here. Choose rivals beside New game.
+        </p>
+        <p v-else-if="!state.rivals.length">
+          No other railroad has opened yet. The first may appear after a year.
+        </p>
+        <p v-if="state.news"><b>Latest news.</b> {{ state.news.text }}</p>
+        <div v-for="rival in state.rivals" class="market">
+          <b>{{ rival.name }}</b>
+          <p>
+            President {{ rival.president }} · {{ money(rival.cash) }} in hand
+          </p>
+          <p>
+            Serves
+            {{
+              towns
+                .filter((_, i) => rival.stations[i] >= 0)
+                .map((town) => town.name)
+                .join(', ')
+            }}
+          </p>
+        </div>
+        <template v-for="(war, i) in state.wars">
+          <div v-if="war" class="market">
+            <b>Rate war in {{ towns[i].name }}</b>
+            <p>
+              Your service this period:
+              {{ Math.round(playerShare(war) * 100) }}%.
+              {{
+                war.periods
+                  ? 'The council can decide at the end of ' + periodEnd + '.'
+                  : 'The council first votes at the end of ' +
+                    periodEnd +
+                    ', but cannot decide until the period after.'
+              }}
+            </p>
+          </div>
+        </template>
+        <template v-if="state.competition !== 'off'">
+          <p>
+            You cannot cross a rival's track. Building into its station starts a
+            rate war, and cutthroat rivals may build into yours.
+          </p>
+          <p>
+            In a rate war deliveries to the town pay half. The council counts
+            the carloads each railroad brings and takes away. Two thirds of them
+            wins the town. If you lose, everything you have within three tiles
+            of the station is gone, trains included.
+          </p>
+        </template>
       </template>
       <template v-else-if="tab === 'books'">
         <h2>Company books</h2>
@@ -816,6 +907,9 @@ onUnmounted(() => {
           {{ quote.bridges }} bridge segments · {{ quote.grades }} mountain
           segments
         </p>
+        <p v-for="{ town, rival } in provoked" class="tip">
+          This starts a rate war with {{ rival }} in {{ town }}.
+        </p>
         <p v-if="points.length > 1 && quote.error">{{ quote.error }}</p>
         <button class="buy" :disabled="!!quote.error" @click="construct">
           Build · {{ money(quote.cost) }}
@@ -872,7 +966,13 @@ onUnmounted(() => {
       saved
         ? 'Autosaves in this browser'
         : 'Autosave off · existing save unavailable'
-    }}<button @click="reset">New game</button>
+    }}<span
+      ><select v-model="rivalry" aria-label="Rivals in a new game">
+        <option v-for="c in competitions" :value="c">
+          {{ competitionNames[c] }}
+        </option></select
+      ><button @click="reset">New game</button></span
+    >
   </footer>
 </template>
 <style>
@@ -963,7 +1063,7 @@ nav,
   margin-bottom: 16px;
 }
 nav button {
-  flex: 1;
+  flex: 1 0 30%;
   padding: 9px 2px;
   font-size: 13px;
 }
@@ -1123,6 +1223,14 @@ p {
 }
 footer {
   border-top: 1px solid #c8bd9e;
+}
+footer span {
+  display: flex;
+  gap: 8px;
+}
+footer select {
+  width: auto;
+  margin: 0;
 }
 @media (max-width: 900px) {
   main {

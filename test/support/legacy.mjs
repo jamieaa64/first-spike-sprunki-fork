@@ -19,6 +19,10 @@ export function legacy(state) {
     'lastFee',
     'towers',
     'dispatcher',
+    'competition',
+    'rivals',
+    'wars',
+    'news',
   ])
     delete s[field]
   s.track = s.track.map(([a, b]) => [a, b])

@@ -109,10 +109,19 @@ const sizes = {
   engineShops: [true, false, false, false, false],
 }
 
+// What version 12 adds to any older save: no rivals.
+const rivalry = {
+  version: 12,
+  competition: 'off',
+  rivals: [],
+  wars: [null, null, null, null, null],
+  news: null,
+}
+
 // What version 11 adds to any older save: no towers, signals off, single
 // track, and trains that run free.
 const signals = (old, trains = old.trains) => ({
-  version: 11,
+  ...rivalry,
   towers: [],
   dispatcher: false,
   track: old.track.map((line) => [...line, false]),
@@ -332,7 +341,7 @@ test('published v11 save reopens with a tower, double track and held trains', ()
   const sim = createSimulation(valley)
   const raw = fixture('iron-valley-v11')
   const s = sim.restore(raw)
-  assert.deepEqual(s, JSON.parse(raw))
+  assert.deepEqual(s, { ...JSON.parse(raw), ...rivalry })
   assert.equal(s.dispatcher, true)
   assert.deepEqual(s.towers, [190])
   assert.deepEqual(

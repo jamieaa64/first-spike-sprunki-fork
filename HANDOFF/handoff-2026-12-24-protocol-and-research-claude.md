@@ -34,6 +34,7 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 - Added priority shipments as save version 9.
 - Added station sizes and engine shops as save version 10.
 - Added signals as save version 11: blocks, signal towers, double track, pausing, and a switch to turn signals off. Older saves start with them off.
+- Added rivals as save version 12: computer-run railroads with money, stations and track, and rate wars decided by town councils. New games can have none, friendly ones (the default) or cutthroat ones. Older saves have none.
 - Had the train code reviewed. Fixed an overfilled warehouse that made a save unreadable, a lost place when editing a route that visits a town twice, and a free reset of the pay clock.
 
 ## Current state
@@ -60,7 +61,8 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 ## Next steps
 
 1. Stations at industries away from towns. Markets, passenger queues and saves currently have one entry per town, so this needs a wider change.
-2. Signal overrides, bridge types and collisions, or rivals. Late in a century there is far more cash than there are things to buy.
+2. Bonds, stock and takeovers, which the original pairs with rivals. Late in a century there is far more cash than there are things to buy.
+3. Signal overrides, bridge types and collisions.
 
 ## Open questions for the owner
 

@@ -1,4 +1,4 @@
-// Readers for saves from versions 1 through 10. Each step brings a save one
+// Readers for saves from versions 1 through 11. Each step brings a save one
 // version forward, and the last one hands over to restore in sim.ts. Nothing
 // here runs for a current save.
 import { accounts, closing, months, openBook } from './books.ts'
@@ -90,6 +90,7 @@ export function modernize(s: Old, world: World) {
   if (s.version === 8) addPriority(s)
   if (s.version === 9) addSizes(s, world)
   if (s.version === 10) addSignals(s, world)
+  if (s.version === 11) addRivals(s)
 }
 
 // Everything in versions 3 and 4 belonged to the player and had no date.
@@ -226,4 +227,13 @@ function addSignals(s: Old, world: World) {
     world.settle(s, t)
   }
   s.version = 11
+}
+
+// Version 12 adds rivals. Older railways keep the valley to themselves.
+function addRivals(s: Old) {
+  s.competition = 'off'
+  s.rivals = []
+  s.wars = s.stations.map(() => null)
+  s.news = null
+  s.version = 12
 }

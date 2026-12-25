@@ -56,6 +56,8 @@ export type Scenario = {
   cash: number
   year: number
   secondsPerMonth: number
+  // The most rivals that can appear.
+  rivals: number
   river: (pixelY: number) => number
   hills: (col: number, row: number) => boolean
   towns: ReturnType<typeof town>[]
@@ -72,6 +74,7 @@ export const valley: Scenario = {
   cash: 8500,
   year: 1872,
   secondsPerMonth: 5,
+  rivals: 1,
   hint: 'Start with timber from Pine Ridge to Mill Creek. Take lumber to Kingsport to make furniture.',
   river: (h) => 510 + 36 * Math.sin(h / 61) + 14 * Math.cos(h / 26),
   hills: (col, row) => col >= 14 && row < 3,
@@ -101,6 +104,7 @@ export const bend: Scenario = {
   cash: 9500,
   year: 1872,
   secondsPerMonth: 5,
+  rivals: 2,
   hint: 'Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with lumber, then sell furniture to a farm or mine.',
   river: (h) => 560 + 70 * Math.sin(h / 90) - 24 * Math.cos(h / 35),
   hills: (col, row) => (col < 7 && row < 4) || (col >= 22 && row >= 13),

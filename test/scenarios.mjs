@@ -34,6 +34,8 @@ test('worlds use their own coordinates, terrain, industries and saves', () => {
 test('Cedar Bend can be won from starting cash through freight operations alone', () => {
   const sim = createSimulation(bend),
     s = sim.fresh()
+  // Rivals take towns, and track, that this plan needs.
+  s.competition = 'off'
   const route = (a, b, cargo) => {
     assert.ok(sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
     assert.ok(sim.dispatch(s, shuttle(a, b, cargo), 'sparrow'))

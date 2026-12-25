@@ -2,6 +2,9 @@ import { goods } from './market'
 import Phaser from 'phaser'
 import type { State, Edge, Simulation } from './sim'
 
+// One color for each rival, in order of founding.
+export const rivalColors = ['#31559c', '#7a3a86']
+
 export function launch(
   sim: Simulation,
   state: State,
@@ -119,7 +122,12 @@ export function launch(
   }
   const px = (p: number) => x(p) * size + 20,
     py = (p: number) => y(p) * size + 20
-  function rail([a, b]: Edge, preview: boolean, double = false) {
+  function rail(
+    [a, b]: Edge,
+    preview: boolean,
+    double = false,
+    ties = '#593b28',
+  ) {
     const dx = px(b) - px(a),
       dy = py(b) - py(a),
       len = Math.hypot(dx, dy)
@@ -133,7 +141,7 @@ export function launch(
       const wide = double ? 5 : 0
       if (isBridge(a, b)) rect(0, -10 - wide, len, 20 + 2 * wide, '#805236')
       for (let i = 0; i < len; i += 7)
-        rect(i, -7 - wide, 4, 14 + 2 * wide, '#593b28')
+        rect(i, -7 - wide, 4, 14 + 2 * wide, ties)
       for (const h of double ? [-10, -4, 2, 8] : [-4, 2]) {
         rect(0, h, len, 3, '#272e2e')
         rect(0, h, len, 1, '#fdf4ce')
@@ -172,6 +180,10 @@ export function launch(
         ctx.fillText(industry.name, a, b - 21)
       }
     }
+    state.rivals.forEach(({ routes }, i) => {
+      for (const { edges } of routes)
+        for (const edge of edges) rail(edge, false, false, rivalColors[i])
+    })
     for (const [a, b, , double] of state.track) rail([a, b], false, double)
     for (const p of state.towers) {
       rect(px(p) - 7, py(p) - 9, 14, 18, '#28382d')
@@ -187,20 +199,34 @@ export function launch(
         ctx.lineWidth = 2
         ctx.strokeRect(x - 59, y - 59, 118, 118)
       }
-      const a = built ? px(p) : x,
-        b = built ? py(p) : y
+      const rival = state.rivals.findIndex(({ stations }) => stations[i] >= 0)
+      const q = built ? p : (state.rivals[rival]?.stations[i] ?? -1)
+      const a = q >= 0 ? px(q) : x,
+        b = q >= 0 ? py(q) : y
       rect(a - 10, b - 10, 20, 20, '#243c34')
-      rect(a - 7, b - 7, 14, 14, built ? '#fef6d9' : '#e7b74f')
-      if (built) {
-        rect(a - 12, b - 12, 24, 6, '#ad391d')
+      rect(a - 7, b - 7, 14, 14, q >= 0 ? '#fef6d9' : '#e7b74f')
+      if (q >= 0) {
+        rect(a - 12, b - 12, 24, 6, built ? '#ad391d' : rivalColors[rival])
         rect(a - 3, b, 6, 7, '#623d25')
       }
       ctx.font = 'bold 18px Georgia'
       ctx.textAlign = 'center'
       const w = ctx.measureText(name).width + 22
-      rect(x - w / 2, y + 62, w, 26, built ? '#87341a' : '#243c34')
+      rect(
+        x - w / 2,
+        y + 62,
+        w,
+        26,
+        built ? '#87341a' : (rivalColors[rival] ?? '#243c34'),
+      )
       ctx.fillStyle = '#fff4cf'
       ctx.fillText(name, x, y + 81)
+      // Half rates, during a rate war.
+      if (state.wars[i]) {
+        rect(x - w / 2 - 28, y + 62, 26, 26, rivalColors[rival])
+        ctx.fillStyle = '#fff4cf'
+        ctx.fillText('½', x - w / 2 - 15, y + 81)
+      }
       // As in the original, P marks the pickup and D the destination.
       const { priority } = state
       const letter = priority?.stocked[i] ? 'P' : priority?.to === i ? 'D' : ''

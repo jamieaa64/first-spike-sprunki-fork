@@ -1,0 +1,54 @@
+import type { Edge } from './sim.ts'
+
+// How rivals behave. Friendly ones keep to towns nobody serves. Cutthroat ones
+// also build into the player's stations.
+export const competitions = ['off', 'friendly', 'cutthroat'] as const
+export type Competition = (typeof competitions)[number]
+// A computer-run railroad. As in the original it has money, stations and track,
+// but its trains are only figures.
+export type Rival = {
+  id: string
+  name: string
+  president: string
+  cash: number
+  // Its station tile in each town, or -1.
+  stations: number[]
+  routes: { a: number; b: number; edges: Edge[] }[]
+}
+// Two railroads in one town. Service is counted in carloads delivered to and
+// taken from it, and starts again each fiscal period.
+export type War = {
+  rival: string
+  periods: number
+  service: [player: number, rival: number]
+}
+export const companies = [
+  {
+    id: 'blackwater',
+    name: 'Blackwater & Western',
+    president: 'Ada Thornbury',
+  },
+  { id: 'northern-cross', name: 'Northern Cross', president: 'Silas Crane' },
+]
+export const rivalCash = 8500
+// What a rival pays for the trains on a new route, and keeps in hand.
+export const rivalTrains = 1600
+export const rivalReserve = 1000
+// None appears in the first year. Then the chance each month is one in six.
+export const quietMonths = 12
+export const foundingChance = 1 / 6
+export const expansionChance = 1 / 3
+// How often a cutthroat rival prefers a fight to an empty town.
+export const attackChance = 1 / 4
+// Dollars a month from one route. Halved by a rate war at either end.
+export const routeIncome = (distance: number, demand: number) =>
+  Math.round(1.5 * distance * demand)
+// Carloads a month that a rival moves through a contested town.
+export const rivalService = (routes: number) => 0.35 * (1 + routes)
+// The council needs two thirds, from the second fiscal period of the war.
+export const majority = 2 / 3
+export const votingPeriods = 2
+// A railroad that loses is removed within this many tiles.
+export const lossRadius = 3
+export const playerShare = ({ service: [player, rival] }: War) =>
+  player + rival ? player / (player + rival) : 0.5

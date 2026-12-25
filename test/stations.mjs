@@ -20,6 +20,7 @@ const build = (s, a, b, world = sim) =>
   assert.ok(world.build(s, [world.towns[a].p, world.towns[b].p]))
 function line(cash = 100000) {
   const s = sim.fresh(cash)
+  s.competition = 'off'
   build(s, pine, mill)
   return s
 }
