@@ -4,9 +4,18 @@ import {
   validBooks,
   type Account,
   date,
+  months,
   type Book,
   type Calendar,
 } from './books.ts'
+import {
+  catalog,
+  engineModel,
+  engines,
+  forSale,
+  overdraftRate,
+  upkeep,
+} from './engines.ts'
 import { rate, type Traffic } from './pay.ts'
 import { valley, type Scenario } from './scenarios.ts'
 import {
@@ -16,20 +25,16 @@ import {
   validMarket,
   production,
   capacity,
+  maxOrders,
   extraCar,
 } from './market.ts'
 export const depot = 8500
-export const version = 5
+export const version = 6
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
-// Saves refer to engines by ID. The list can be reordered or extended.
-export const engines = [
-  { id: 'sparrow', name: 'Sparrow', price: 16000, speed: 1 },
-  { id: 'red-swift', name: 'Red Swift', price: 29000, speed: 1.6 },
-]
 // Versions 1 through 4 stored a position in this list.
 const legacyEngines = ['sparrow', 'red-swift']
-const engineModel = (id: string) => engines.find((e) => e.id === id)
+export { engines }
 export type Edge = [number, number]
 type Track = [...Edge, owner: string]
 type Train = {
@@ -49,6 +54,10 @@ type Train = {
   loaded: number
   revenue: number
   trips: number
+  // Month of purchase, counted like the books. Replacing the engine resets it.
+  bought: number
+  // Receipts for this year and the last.
+  receipts: [number, number]
 }
 export function createSimulation(scenario: Scenario) {
   const { cols, rows, river } = scenario
@@ -116,6 +125,8 @@ export function createSimulation(scenario: Scenario) {
     } as Calendar,
     books: [openBook(cash)] as Book[],
     nextTrain: 1,
+    // Towns with a paid delivery. This outlives the trains that made it.
+    served: towns.map(() => false),
     passengers: passengerOffice(demand),
     scenarioId: scenario.id,
     cash,
@@ -138,11 +149,12 @@ export function createSimulation(scenario: Scenario) {
     s.cash += amount
     s.books.at(-1)![account] += amount
   }
+  const year = (s: State) => date(s.calendar, s.time).year
   const valid = (p: number) => Number.isInteger(p) && p >= 0 && p < cols * rows
   // Everything in versions 3 and 4 belonged to the player and had no date.
   // The calendar starts now and prior cash becomes the opening balance.
   function identify(s: State) {
-    s.version = version
+    s.version = 5
     s.towns = [...townIds]
     s.calendar = { ...fresh().calendar, epoch: Math.floor(s.time) }
     s.books = [openBook(s.cash)]
@@ -155,9 +167,22 @@ export function createSimulation(scenario: Scenario) {
     })
     s.nextTrain = s.trains.length + 1
   }
+  // Costs start now. Existing engines count as new, and nothing is charged for
+  // the years before.
+  function addCosts(s: State) {
+    s.version = version
+    s.books = s.books.map((book) => ({ ...openBook(0), ...book }))
+    s.served = towns.map((_, i) =>
+      s.trains.some((t) => t.trips > 0 && (t.a === i || t.b === i)),
+    )
+    for (const t of s.trains) {
+      t.bought = months(s.calendar, s.time)
+      t.receipts = [0, 0]
+    }
+  }
   function restore(data: string): State {
     const s: State = JSON.parse(data)
-    if (s.version !== undefined && s.version !== version)
+    if (![undefined, 5, version].includes(s.version))
       throw Error('Save is from a different version')
     const built = new Set(s.track.map(([a, b]) => key(a, b)))
     // Saves from the single-map release predate scenario IDs.
@@ -171,11 +196,11 @@ export function createSimulation(scenario: Scenario) {
     if (s.scenarioId !== scenario.id)
       throw Error('Save belongs to a different scenario')
     if (s.version === undefined) identify(s)
+    if (s.version === 5) addCosts(s)
     if (
       !validOffice(s.passengers, towns.length) ||
-      ![s.cash, s.earned, s.loads, s.time].every(
-        (v) => Number.isFinite(v) && v >= 0,
-      ) ||
+      !Number.isFinite(s.cash) ||
+      ![s.earned, s.loads, s.time].every((v) => Number.isFinite(v) && v >= 0) ||
       !validBooks(s.calendar, s.books, s.time, s.cash) ||
       s.towns.length !== towns.length ||
       !s.towns.every((id, i) => id === townIds[i]) ||
@@ -183,6 +208,8 @@ export function createSimulation(scenario: Scenario) {
       !s.stationOwners.every(
         (o, i) => o === (s.stations[i] >= 0 ? player : null),
       ) ||
+      s.served.length !== towns.length ||
+      !s.served.every((v) => typeof v === 'boolean') ||
       !Number.isSafeInteger(s.nextTrain) ||
       new Set(s.trains.map((t) => t.id)).size !== s.trains.length ||
       s.markets.length !== towns.length ||
@@ -205,6 +232,11 @@ export function createSimulation(scenario: Scenario) {
           t.id > 0 &&
           t.id < s.nextTrain &&
           t.owner === player &&
+          Number.isSafeInteger(t.bought) &&
+          t.bought >= 0 &&
+          t.bought < s.books.length &&
+          t.receipts.length === 2 &&
+          t.receipts.every((n) => Number.isSafeInteger(n) && n >= 0) &&
           t.path.length > 1 &&
           t.path.every(valid) &&
           t.path[0] === s.stations[t.a] &&
@@ -316,8 +348,10 @@ export function createSimulation(scenario: Scenario) {
     if (!error && !cost)
       error = 'Track already built. Open Trains to start service.'
     if (!error && cost > s.cash) error = 'Insufficient funds.'
-    if (!error && !s.trains.length && cost + engines[0].price > s.cash)
-      error = 'Reserve $16,000 for your first engine.'
+    const first = Math.min(...catalog(year(s)).map((e) => e.price))
+    if (!error && !s.trains.length && cost + first > s.cash)
+      error =
+        'Reserve $' + first.toLocaleString('en-US') + ' for your first engine.'
     return { edges, stops, cost, bridges, grades, error }
   }
   function build(s: State, points: number[]) {
@@ -391,6 +425,16 @@ export function createSimulation(scenario: Scenario) {
     return []
   }
 
+  const tripTime = (
+    path: number[],
+    model: { speed: number; drag: number },
+    cars: number,
+  ) =>
+    Math.ceil(
+      (path.slice(1).reduce((sum, p, i) => sum + distance(path[i], p), 0) *
+        (1 + model.drag * (cars - 1))) /
+        model.speed,
+    )
   // The current rate for a trip that takes this long.
   function quote(
     s: State,
@@ -414,42 +458,41 @@ export function createSimulation(scenario: Scenario) {
   ) {
     const path = pathBetween(s, a, b),
       model = engineModel(engine)
-    const length = path
-      .slice(1)
-      .reduce((sum, p, i) => sum + distance(path[i], p), 0)
-    const duration = Math.ceil(
-      (length * (1 + 0.12 * (cars - 1))) / (model?.speed || 1),
-    )
+    const duration = model ? tripTime(path, model, cars) : 0
     const input = profiles(s.stations)[a]?.sites.find(
       (site) => site.output === cargo,
     )?.input
-    const pay = path.length ? quote(s, { a, b, cargo, duration }, s.time) : 0
+    const pay =
+      path.length && model ? quote(s, { a, b, cargo, duration }, s.time) : 0
     const price = (model?.price ?? 0) + extraCar * (cars - 1)
     const error =
-      !model || !path.length
-        ? 'Connect two stations first.'
-        : !options(a, b, s.stations).includes(cargo)
-          ? 'No market for this cargo.'
-          : !Number.isInteger(cars) || cars < 1 || cars > 4
-            ? 'Choose one to four cars.'
-            : s.trains.some(
-                  (t) =>
-                    t.cargo === cargo &&
-                    ((t.a === a && t.b === b) ||
-                      (cargo === 'Passengers' && t.a === b && t.b === a)),
-                )
-              ? cargo === 'Passengers'
-                ? 'A shuttle already serves both directions.'
-                : 'This cargo already has service.'
-              : price > s.cash
-                ? 'Insufficient funds.'
-                : input && !s.trains.some((t) => t.b === a && t.cargo === input)
-                  ? 'Start a ' +
-                    input +
-                    ' service to ' +
-                    towns[a].name +
-                    ' first.'
-                  : ''
+      !model || !forSale(model, year(s))
+        ? 'Choose an engine that is for sale.'
+        : !path.length
+          ? 'Connect two stations first.'
+          : !options(a, b, s.stations).includes(cargo)
+            ? 'No market for this cargo.'
+            : !Number.isInteger(cars) || cars < 1 || cars > 4
+              ? 'Choose one to four cars.'
+              : s.trains.some(
+                    (t) =>
+                      t.cargo === cargo &&
+                      ((t.a === a && t.b === b) ||
+                        (cargo === 'Passengers' && t.a === b && t.b === a)),
+                  )
+                ? cargo === 'Passengers'
+                  ? 'A shuttle already serves both directions.'
+                  : 'This cargo already has service.'
+                : price > s.cash
+                  ? 'Insufficient funds.'
+                  : input &&
+                      !s.trains.some((t) => t.b === a && t.cargo === input)
+                    ? 'Start a ' +
+                      input +
+                      ' service to ' +
+                      towns[a].name +
+                      ' first.'
+                    : ''
     return {
       train: {
         id: s.nextTrain,
@@ -466,6 +509,8 @@ export function createSimulation(scenario: Scenario) {
         loaded: 0,
         trips: 0,
         revenue: 0,
+        bought: months(s.calendar, s.time),
+        receipts: [0, 0] as [number, number],
         ridersByLeg: [0, 0] as [number, number],
       },
       price,
@@ -529,6 +574,66 @@ export function createSimulation(scenario: Scenario) {
     s.trains.push(train)
     return true
   }
+  const age = (s: State, t: Train, month = months(s.calendar, s.time)) =>
+    Math.floor((month - t.bought) / 12)
+  const yearlyUpkeep = (s: State, t: Train, month?: number) =>
+    upkeep.train(engineModel(t.engine)!.price, t.cars, age(s, t, month))
+  // The new engine takes over at once, as in the original. The train keeps its
+  // place on the line, its load and the rate that load was picked up at.
+  function replaceEngine(s: State, id: number, engine: string) {
+    const t = s.trains.find((t) => t.id === id),
+      model = engineModel(engine)
+    if (!t || !model || !forSale(model, year(s)) || model.price > s.cash)
+      return false
+    const duration = tripTime(t.path, model, t.cars)
+    const returning = t.elapsed >= t.duration
+    const along = t.elapsed - (returning ? t.duration : 0)
+    // Never land on a station, which would skip or repeat an arrival.
+    const moved = along
+      ? Math.min(
+          duration - 1,
+          Math.max(1, Math.round((along * duration) / t.duration)),
+        )
+      : 0
+    post(s, 'equipment', -model.price)
+    t.engine = engine
+    t.duration = duration
+    t.elapsed = moved + (returning ? duration : 0)
+    t.bought = months(s.calendar, s.time)
+    return true
+  }
+  // Anything aboard is lost and earns nothing. Its order opens again.
+  function retire(s: State, id: number) {
+    const i = s.trains.findIndex((t) => t.id === id)
+    if (i < 0) return false
+    const [t] = s.trains.splice(i, 1)
+    if (t.cargo !== 'Passengers') {
+      const { orders } = s.markets[t.b]
+      orders[t.cargo] = Math.min(maxOrders, orders[t.cargo] + t.loaded)
+    }
+    return true
+  }
+  // Bills for the open month, then a new month.
+  function closeMonth(s: State) {
+    const month = s.books.length - 1
+    const bill = (yearly: number) => -Math.round(yearly / 12)
+    post(
+      s,
+      'trainUpkeep',
+      s.trains.reduce((sum, t) => sum + bill(yearlyUpkeep(s, t, month)), 0),
+    )
+    const stations = s.stations.filter((p) => p >= 0).length
+    post(
+      s,
+      'lineUpkeep',
+      bill(stations * upkeep.station + s.track.length * upkeep.segment),
+    )
+    const december = month % 12 === 11
+    if (december && s.cash < 0)
+      post(s, 'interest', Math.round(s.cash * overdraftRate))
+    if (december) for (const t of s.trains) t.receipts = [0, t.receipts[0]]
+    s.books.push(openBook(s.cash))
+  }
   function deliver(s: State, t: Train) {
     const amount = t.loaded * t.pay,
       site = coverage(s.stations[t.b]).sites.find((f) => f.input === t.cargo),
@@ -553,7 +658,11 @@ export function createSimulation(scenario: Scenario) {
       amount,
     )
     t.revenue += amount
-    if (t.loaded) t.trips++
+    t.receipts[0] += amount
+    if (t.loaded) {
+      t.trips++
+      s.served[t.a] = s.served[t.b] = true
+    }
     t.loaded = 0
   }
   function tick(s: State, seconds: number) {
@@ -565,7 +674,7 @@ export function createSimulation(scenario: Scenario) {
     for (let i = start + 1; i <= Math.floor(s.time); i++) {
       // The first second of a month closes the last one before anything else.
       if ((i - s.calendar.epoch) % s.calendar.secondsPerMonth === 0)
-        s.books.push(openBook(s.cash))
+        closeMonth(s)
       production(areas, s.markets, i)
       if (i % 6 === 0) replenish(s.passengers, demand)
       for (const t of s.trains) {
@@ -688,9 +797,7 @@ export function createSimulation(scenario: Scenario) {
   }
 
   function objective(s: State) {
-    const served = new Set(
-      s.trains.filter((t) => t.trips > 0).flatMap((t) => [t.a, t.b]),
-    ).size
+    const served = s.served.filter(Boolean).length
     const contract = scenario.contract
     const delivered = contract
       ? s.markets.reduce((n, m) => n + m.delivered[contract.cargo], 0)
@@ -732,6 +839,11 @@ export function createSimulation(scenario: Scenario) {
     service,
     available,
     dispatch,
+    year,
+    age,
+    yearlyUpkeep,
+    replaceEngine,
+    retire,
     tick,
     position,
     upgrade,

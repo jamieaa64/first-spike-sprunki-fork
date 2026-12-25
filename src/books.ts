@@ -4,10 +4,17 @@ export const accounts = [
   'fares',
   'mail',
   'freight',
+  'trainUpkeep',
+  'lineUpkeep',
+  'interest',
   'construction',
   'equipment',
 ] as const
 export type Account = (typeof accounts)[number]
+// The rest are purchases, which are not part of the operating result.
+export const operating = accounts.filter(
+  (a) => a !== 'construction' && a !== 'equipment',
+)
 export type Book = { opening: number } & Record<Account, number>
 // The date is counted from the epoch, in whole simulation seconds. Older saves
 // get an epoch at conversion, so their calendar starts at the opening date.
@@ -22,6 +29,9 @@ export function openBook(opening: number): Book {
     fares: 0,
     mail: 0,
     freight: 0,
+    trainUpkeep: 0,
+    lineUpkeep: 0,
+    interest: 0,
     construction: 0,
     equipment: 0,
   }

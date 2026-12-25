@@ -39,12 +39,14 @@ test('a delivery on the first second of a month belongs to that month', () => {
   // The first load arrives on second 8, which opens the second month.
   const { sim, s } = railway(8)
   const before = s.cash
+  // January's bills, dated before the delivery.
+  const bills = 66 + 87
   sim.tick(s, 7)
   assert.equal(s.books.length, 1)
   sim.tick(s, 1)
   assert.equal(s.books.length, 2)
   assert.equal(s.books[0].freight, 0)
-  assert.equal(s.books[1].opening, before)
+  assert.equal(s.books[1].opening, before - bills)
   assert.equal(s.books[1].freight, 2596)
 })
 
@@ -68,7 +70,7 @@ test('the books explain every dollar, by year and by kind of traffic', () => {
   assert.equal(total('mail') + total('freight'), s.earned)
   assert.equal(total('construction'), -28400)
   assert.equal(total('equipment'), -48000)
-  for (const a of accounts) assert.notEqual(total(a), 0)
+  for (const a of accounts) if (a !== 'interest') assert.notEqual(total(a), 0)
 })
 
 test('an older save starts its calendar with an opening balance', () => {
@@ -93,15 +95,20 @@ test('an older save starts its calendar with an opening balance', () => {
   assert.equal(s.trains.at(-1).id, 3)
 })
 
-test('version 5 save reopens unchanged and keeps running', () => {
+test('version 6 save reopens unchanged and keeps running', () => {
   const sim = createSimulation(valley)
-  const raw = fixture('iron-valley-v5')
+  const raw = fixture('iron-valley-v6')
   const s = sim.restore(raw)
   assert.deepEqual(s, JSON.parse(raw))
-  assert.deepEqual([s.time, s.cash, s.books.length], [62.5, 29152, 13])
+  assert.deepEqual([s.time, s.cash, s.books.length], [62.5, 31440, 13])
   // Depots, track, two engines and one extra car, then every receipt.
   const receipts = s.trains.reduce((n, t) => n + t.revenue, 0)
-  assert.equal(s.cash, valley.cash - 26900 - 16000 - 29000 - 2400 + receipts)
+  const bills = s.books.reduce((n, b) => n + b.trainUpkeep + b.lineUpkeep, 0)
+  assert.ok(bills < 0)
+  assert.equal(
+    s.cash,
+    valley.cash - 26900 - 16000 - 29000 - 2400 + receipts + bills,
+  )
   sim.tick(s, 10)
   assert.equal(s.books.length, 15)
 })
@@ -123,7 +130,7 @@ test('restore rejects books and identities that do not add up', () => {
     (b) => (b.trains[0].owner = 'rival'),
     (b) => (b.track[0][2] = 'rival'),
     (b) => (b.stationOwners[0] = null),
-    (b) => (b.version = 6),
+    (b) => (b.version = 7),
   ]) {
     const bad = structuredClone(s)
     change(bad)

@@ -14,9 +14,9 @@ The plan covers the right systems. The present build is a sound base, but it is 
 | --- | --- | --- | --- |
 | Trains | Two to four scheduled stops, up to eight mixed cars, car changes at each stop, optional wait until full (M 64–79) | Two endpoints, one cargo, one to four cars, freight returns empty | Treat as the core of the game. Replace the two-endpoint model before adding more rules on top of it |
 | Pay | Sensitivity to time and distance falls from mail, through passengers, to bulk. The manual calls bulk a flat fee by the ton (M 82) | Built. Five classes, with mail the most sensitive and bulk the least | See [pay as built](#pay-as-built) |
-| Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Built. Rates fall every January | Dated engines should follow, so that players can keep up |
+| Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Built. Rates fall every January | Built with dated engines, so that players can keep up |
 | Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
-| Costs | Train, track and station maintenance, and interest (M 101) | None | Needed before growth has a downside |
+| Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, and interest on an overdraft | Add bonds and maintenance shops later |
 | Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | One size with a reach of 1, one per town | Add sizes with costs. Allow stations at industries away from towns |
 | Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Trains pass through each other | Store where each train is on the track now, so blocks can be added later |
 | Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | None | See the note on order below |
@@ -69,6 +69,20 @@ Three values are ours. A full car of any class earns on one scale, so the origin
 
 Both maps were tested with every pair of towns, for ten minutes each, using the best engine and train length for each traffic. Bulk earned most on most lines under about nine tiles, and mail on most lines over thirteen. Passengers came close behind on lines between large towns. No traffic was best everywhere.
 
+### Does modernizing pay?
+
+`node scripts/century.mjs` runs one nine-train network from 1872 to 1972 and replaces engines at a fixed age.
+
+| Replace at | Operating result, 1872–81 | 1912–21 | 1962–71 | Cash in 1972 |
+| --- | ---: | ---: | ---: | ---: |
+| 10 years | $1,015,644 | $755,332 | $371,688 | $3,738,097 |
+| 15 years | $1,015,644 | $679,288 | $357,076 | $4,063,484 |
+| 20 years | $1,015,644 | $723,425 | $6,429 | $4,105,639 |
+| 30 years | $1,015,644 | $519,030 | $365,181 | $3,348,194 |
+| Never | $1,015,644 | −$39,185 | −$1,968,468 | −$1,902,397 |
+
+A railway that never modernizes fails, and replacing every 15 to 20 years does best. The last column also shows a gap: by the end there is far more money than this map can use. Rivals, bonds and larger investments have to fill it.
+
 ## Finance reference
 
 - A railroad starts with $1,000,000: a $500,000 bond at 4 percent and 100,000 shares at $5 (M 95–96).
@@ -89,11 +103,9 @@ The [milestones](design.md#subsequent-milestones) have not been changed. These a
 
 ## Agreed on 2026-12-24
 
-The owner accepted the split of milestone 1 above and the change of pay. The first part, IDs, calendar and books, is in save version 5. The pay rules followed.
+The owner accepted the split of milestone 1 above and the change of pay. The first part, IDs, calendar and books, is in save version 5. The pay rules followed, then running costs and engines in version 6. That completes milestone 1.
 
 Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight.
-
-`restore` also rejects negative cash, which must change before operating costs are added. See [before enabling expenses](modernization.md#before-enabling-expenses).
 
 ## Still unverified
 

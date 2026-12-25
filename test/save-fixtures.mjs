@@ -41,7 +41,7 @@ test('published v3 save settles its loads at the saved rate, then uses current r
   sim.tick(s, 62)
   for (let i = 0; i < 248; i++) sim.tick(copy, 0.25)
   assert.deepEqual(copy, s)
-  assert.deepEqual(balances(s), [70, 50248, 39548, 15, 6, 4, 7])
+  assert.deepEqual(balances(s), [70, 47008, 39548, 15, 6, 4, 7])
 })
 
 test('published v4 save settles only the returning passengers and preserves the contract', () => {
@@ -61,12 +61,12 @@ test('published v4 save settles only the returning passengers and preserves the 
   ]
   assert.deepEqual(balances(s), [12.25, 38075, 3500, 1, 1775, 25, 24])
   sim.tick(s, 5.75)
-  assert.deepEqual(balances(s), [18, 39779, 3500, 1, 3479, 49, 15])
+  assert.deepEqual(balances(s), [18, 39548, 3500, 1, 3479, 49, 15])
   assert.deepEqual(s.trains[0].ridersByLeg, [25, 24])
   const copy = sim.restore(JSON.stringify(s))
   sim.tick(s, 54)
   sim.tick(copy, 54)
   assert.deepEqual(copy, s)
-  assert.deepEqual(balances(s), [72, 56196, 13680, 5, 9716, 130, 15])
+  assert.deepEqual(balances(s), [72, 53424, 13680, 5, 9716, 130, 15])
   assert.deepEqual(sim.objective(s), { served: 2, delivered: 0, won: false })
 })

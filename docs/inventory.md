@@ -1,6 +1,6 @@
 # Feature inventory and evidence
 
-Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valley/tree/59402eae73b2a341607369545246c9da39111eeb). The calendar, books and save rows reflect save version 5. The passenger and station rows reflect the [version 4 update](https://github.com/keiserjb/iron-valley/commit/cb287c467234a313c75694ee64ee9f84bfba9578). See the [design brief](design.md) for proposed behavior and release tests. The comparison scope is the original IBM PC game and its printed documentation. Deluxe, sequels, ports and later independent projects are outside that scope.
+Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valley/tree/59402eae73b2a341607369545246c9da39111eeb). The calendar, books and save rows reflect save version 6. The passenger and station rows reflect the [version 4 update](https://github.com/keiserjb/iron-valley/commit/cb287c467234a313c75694ee64ee9f84bfba9578). See the [design brief](design.md) for proposed behavior and release tests. The comparison scope is the original IBM PC game and its printed documentation. Deluxe, sequels, ports and later independent projects are outside that scope.
 
 **Read down the status column for the actual game.** Working means the named Iron Valley capability exists. Partial names the smaller behavior that exists. Missing means no working equivalent was found. Open flags an evidence or design question. A historical reference identifies a topic for comparison, not a requirement to duplicate it. Source keys link to the bibliography below. Manual page numbers refer to printed pages, which differ from PDF positions.
 
@@ -10,11 +10,11 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | --- | --- | --- | --- | --- |
 | T01 | Pause and speed | Working | Pause, 1×, 2×, 5× and hidden-tab suppression. Whole-second steps drive markets and arrivals. | UI, SIM |
 | T02 | Historical calendar | Working | Months advance with the simulation from January 1872. The date does not yet affect prices, engines or industry. | UI, SIM, M 150 |
-| T03 | Financial close | Partial | Monthly books and a two-year comparison. No operating costs or interest to report yet. The historical game compressed service into multiyear accounts. | M 99–105, 150 |
-| T04 | Dated engine catalog | Missing | Two original models are always on sale. No first sale, withdrawal or regional technology list. | SIM, M 151 onward |
-| T05 | Engine performance | Partial | Model speed, route length and car count affect journey time. Weight, sustained grade, traction and load state do not. | SIM, M 51, 63–71, 82 |
-| T06 | Aging and upkeep | Missing | No fleet purchase dates, usage costs or aging. The manual connects age to maintenance expense. | M 71, 101 |
-| T07 | Replacement and retirement | Missing | No way to upgrade a working engine, sell one or withdraw a service. | UI, M 71 |
+| T03 | Financial close | Partial | Monthly books and a two-year comparison. Upkeep and interest are included. The historical game compressed service into multiyear accounts. | M 99–105, 150 |
+| T04 | Dated engine catalog | Working | Eight original models, each sold for fifty years. No regional lists or prototypes. | SIM, M 151 onward |
+| T05 | Engine performance | Partial | Model speed and strength, route length and car count affect journey time. Weight, sustained grade, traction and load state do not. | SIM, M 51, 63–71, 82 |
+| T06 | Aging and upkeep | Working | Upkeep rises with age. It does not depend on use, and there are no maintenance shops. The manual connects age to maintenance expense. | M 71, 101 |
+| T07 | Replacement and retirement | Working | Replace an engine at once or retire a train, with no refund, as M 71 describes. | UI, M 71 |
 | T08 | Reliability | Open | No random equipment failure system. Age alone does not establish a historical breakdown probability. | M 71, 80 |
 | T09 | Long-run rate changes | Working | Rates fall each January, fastest for mail. Each load keeps its pickup rate. Historical evidence establishes a general downward trend, not an annual schedule. | SIM, M 82 |
 | T10 | Timeliness by freight class | Working | Five classes differ in sensitivity to distance and speed. The manual distinguishes time-sensitive mail from bulk freight. | SIM, M 81–82 |
@@ -66,10 +66,10 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | R04 | Station placement | Partial | One depot per town within a fixed area. A single size covers up to nine tiles and can reach several sites. | SIM, M 56–60 |
 | R05 | Station improvements | Missing | No shops, yards, storage or passenger amenities. | M 61–64 |
 | R06 | Pathfinding | Working | Shortest built distance at dispatch. Tile centers make junctions. New shortcuts do not update current assignments. | SIM, TEST |
-| R07 | Equipment purchase | Working | Two engine choices and one to four cars of a single type. One service per directed pair and commodity. | SIM, UI, TEST |
+| R07 | Equipment purchase | Working | Engines for sale that year and one to four cars of a single type. One service per directed pair and commodity. | SIM, UI, TEST |
 | R08 | Recurring train orders | Partial | Passenger trains board both ways. Freight returns empty. No intermediate stops or per-stop car changes. | SIM, M 69–78 |
 | R09 | Loading policy | Partial | Wait for any load and accept partial quantities. No full-load choice, station dwell, timetable or configurable priority. | SIM, M 75–78, 82 |
-| R10 | Train management | Partial | Numbered roster, cargo, wait status, trips and gross revenue. No naming, individual pause, editing or temporary diversion. | UI, M 65–78, 92 |
+| R10 | Train management | Partial | Numbered roster, cargo, wait status, trips, age, upkeep and yearly receipts. Replace or retire. No naming, individual pause, consist changes or temporary diversion. | UI, M 65–78, 92 |
 | R11 | Capacity and signals | Missing | Overlapping paths share infrastructure without occupancy constraints. No dispatch blocks, passing capacity, signals or double track. | SIM, M 53, 88–93 |
 | R12 | Accidents and repair | Missing | No wrecks, washouts, recovery costs or temporary closure. | M 52, 80, 88–93 |
 
@@ -78,10 +78,10 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | ID | Capability | Status | Finding or missing decision | Evidence |
 | --- | --- | --- | --- | --- |
 | F01 | Treasury | Partial | Purchases deduct cash and receipts add cash. The first-engine reserve protects startup. No equity, debt or balance sheet. | SIM, M 95–99 |
-| F02 | Operating profitability | Missing | Train earnings are gross receipts. Running costs, staff, rolling stock and infrastructure upkeep are absent. | SIM, UI, M 99–101 |
+| F02 | Operating profitability | Working | Yearly operating result after train, track and station upkeep and interest. Fuel and staff are not separate. | SIM, UI, M 99–101 |
 | F03 | Financial reporting | Partial | Company and train totals exist. No period statements, performance trend, efficiency report or annual replay. | UI, M 99–105 |
 | F04 | Bonds and refinancing | Missing | No interest, debt capacity, loan calls or refinancing choices. | M 96–98, 103 |
-| F05 | Financial distress | Missing | No short-term credit, bankruptcy or recovery. Negative balances fail restore. IBM notes also describe consequences after bankruptcy. | SIM, M 98, S 5 |
+| F05 | Financial distress | Partial | Cash can go negative at 12% a year. No bankruptcy or dismissal. IBM notes also describe consequences after bankruptcy. | SIM, M 98, S 5 |
 | F06 | Stock and control | Missing | No shareholder ledger, new issues, stock splits, buybacks, broker, valuation or votes. | M 95–97, 102, 111–112 |
 | F07 | Rival companies | Missing | All trains belong to one implicit owner. No independent planning, rival capital or personalities. Equal accounting rules are an Iron Valley proposal. | SIM, M 107–108, 103 |
 | F08 | Geographic rivalry | Missing | No access rights, contested stations, service comparisons or rate wars. | M 107–110 |

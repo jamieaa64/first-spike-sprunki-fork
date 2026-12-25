@@ -60,12 +60,12 @@ Stock and orders are counted in carloads. Raw materials replenish every five sim
 
 Each station costs $8,500. Orthogonal and diagonal segments cost $1,500 and $2,100 respectively. Bridging adds $3,800 per affected segment and mountain construction adds $2,400. Shared edges are free. Tracks join at common tile centers. Crossing between tiles does not create a junction.
 
-The game autosaves per browser and origin. Save version 5 adds the calendar, monthly books and IDs. Version 4 preserved version 3 freight progress and added passenger queues. The original save key stays intact. For versions 1 and 2, conversion follows the earlier freight migration rules. Loads in transit retain their per-car rates, with unsupported services reassigned to mail. The fleet ledger and delivery objective start fresh on conversion. Company cash, loads and freight income carry forward. New game replaces the current save after confirmation.
+The game autosaves per browser and origin. Save version 6 adds running costs and engine ages. Version 5 added the calendar, monthly books and IDs. Version 4 preserved version 3 freight progress and added passenger queues. The original save key stays intact. For versions 1 and 2, conversion follows the earlier freight migration rules. Loads in transit retain their per-car rates, with unsupported services reassigned to mail. The fleet ledger and delivery objective start fresh on conversion. Company cash, loads and freight income carry forward. New game replaces the current save after confirmation.
 
 ## Implementation
 
-Use Node 24. The simulation in src/sim.ts, the calendar and books in src/books.ts, pay in src/pay.ts and market logic in src/market.ts have no browser dependencies. src/map.ts renders the valley, track and trains. src/App.vue handles surveys, dispatch, the clock and storage.
+Use Node 24. The simulation in src/sim.ts, the calendar and books in src/books.ts, pay in src/pay.ts, engines in src/engines.ts and market logic in src/market.ts have no browser dependencies. src/map.ts renders the valley, track and trains. src/App.vue handles surveys, dispatch, the clock and storage.
 
 Define maps in src/scenarios.ts. Each scenario supplies dimensions, terrain, town and industry placement, starting capital, a visual seed and an optional delivery contract. Save files rely on stable scenario IDs and town order. Both maps fit on one screen.
 
-Each scenario supports one station per town and one train per directed pair per commodity. Routes use the shortest track distance at purchase. Existing trains keep their paths when shortcuts open. Trains can share track without collision checks. Equipment prices are fixed and there are no operating expenses yet.
+Each scenario supports one station per town and one train per directed pair per commodity. Routes use the shortest track distance at purchase. Existing trains keep their paths when shortcuts open. Trains can share track without collision checks. Trains, track and stations have [running costs](docs/operations.md#running-costs), and new [engines](docs/operations.md#engines) arrive over the years.

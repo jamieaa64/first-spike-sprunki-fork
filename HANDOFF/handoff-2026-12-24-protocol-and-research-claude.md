@@ -20,10 +20,14 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
   - IDs for towns, engines and trains, and an owner on trains, track and stations.
   - Version 3 and 4 saves convert when opened. Their old keys are left alone.
 
+- Finished milestone 1:
+  - Pay by five cargo classes, distance, speed and year.
+  - Monthly upkeep, 12% interest on negative cash, engines that go on sale by year, aging, engine replacement and train retirement. This is save version 6.
+
 ## Current state
 
-- `npm test` passes 36 of 36, including new cases in `test/review.mjs` and `test/books.mjs`. `npm run build` succeeds.
-- The survey, Markets and save fixes were also checked in headless Chrome on Cedar Bend, with a coach running. A version 4 save was opened there, converted, run into 1873 and reloaded. The game was not otherwise playtested.
+- `npm test` passes 48 of 48. New tests are in `test/review.mjs`, `test/books.mjs`, `test/pay.mjs` and `test/costs.mjs`. `npm run build` succeeds.
+- The survey, Markets and save fixes were also checked in headless Chrome on Cedar Bend, with a coach running. A version 4 save was opened there, converted, run into 1873 and reloaded. A version 5 save was later run to 1877, where an engine was replaced and a train retired. The game was not otherwise playtested.
 - This work is on the branch `calendar-and-books`, not merged or pushed.
 
 ## What worked, what didn't
@@ -38,19 +42,19 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 - Pay will move toward the original: mail most sensitive to speed and distance, passengers next, bulk close to a flat fee.
 - Milestone 1 is split as `docs/research.md` recommends.
 - Passengers are part of the work at every stage.
+- The game should be authentic. Prefer the original's rules, with our own names, art and values.
 
 ## Next steps
 
-1. Pay by elapsed time and era, for mail, passengers and freight together. Compare the best opening for each, so that passengers and mail do not make freight pointless.
-2. Running costs, dated engines and replacement. `restore` rejects negative cash, so change that first.
+1. Service editing, milestone 2: two to four stops, mixed cars, changes at each stop, waiting for a full load and return freight. Design train movement as `docs/research.md` recommends, so that signals can follow.
+2. Two authentic rules that are cheap to add with it: double rates at a new station until the period ends, and maintenance shops.
 
 ## Open questions for the owner
 
-- Which pay class do lumber and furniture belong to, and what values should each class use?
 - Does 5 seconds per month feel right in play? See `docs/research.md`.
 - Can someone open the VOGONS thread linked in `docs/research.md` in a browser?
 
 ## Files
 
-- Created: `src/books.ts`, `test/books.mjs`, `test/support/legacy.mjs`, `test/fixtures/iron-valley-v5.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/research.md`, `test/review.mjs`, this note
+- Created: `src/books.ts`, `src/pay.ts`, `src/engines.ts`, `scripts/century.mjs`, `test/pay.mjs`, `test/costs.mjs`, `test/fixtures/iron-valley-v6.json`, `test/books.mjs`, `test/support/legacy.mjs`, `test/fixtures/iron-valley-v5.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/research.md`, `test/review.mjs`, this note
 - Modified: `README.md`, `docs/README.md`, `docs/architecture.md`, `docs/design.md`, `docs/saves.md`, `src/App.vue`, `src/map.ts`, `src/scenarios.ts`, `src/sim.ts`, other files in `docs/`, `test/` and `scripts/`

@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import { createSimulation } from '../src/sim.ts'
 import { valley, bend } from '../src/scenarios.ts'
 
+const bills = (s) =>
+  s.books.reduce((sum, m) => sum + m.trainUpkeep + m.lineUpkeep, 0)
 function line(map = valley) {
   const sim = createSimulation(map),
     s = sim.fresh()
@@ -26,7 +28,7 @@ test('30 out and 7 back with one coach, including reload on the return', () => {
   assert.equal(s.passengers.waiting[0][1], 10)
   assert.equal(sim.dispatch(s, 1, 0, 'sparrow', 'Passengers'), false)
   sim.tick(s, t.duration)
-  assert.equal(s.cash, cash + 20 * t.pay)
+  assert.equal(s.cash, cash + 20 * t.pay + bills(s))
   assert.equal(t.loaded, 7)
   assert.equal(s.passengers.waiting[1][0], 0)
   sim.tick(s, 0.6)
@@ -36,7 +38,7 @@ test('30 out and 7 back with one coach, including reload on the return', () => {
   assert.deepEqual(copy, s)
   assert.equal(s.passengers.riders, 27)
   assert.equal(s.passengers.fares, 27 * t.pay)
-  assert.equal(s.cash, cash + 27 * t.pay)
+  assert.equal(s.cash, cash + 27 * t.pay + bills(s))
   assert.deepEqual(t.ridersByLeg, [20, 7])
   assert.equal(t.loaded, 10)
   assert.equal(t.trips, 2)

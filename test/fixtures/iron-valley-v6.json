@@ -1,0 +1,453 @@
+{
+  "version": 6,
+  "towns": [
+    "pine-ridge",
+    "mill-creek",
+    "fairfield",
+    "kingsport",
+    "iron-hill"
+  ],
+  "calendar": {
+    "year": 1872,
+    "secondsPerMonth": 5,
+    "epoch": 0
+  },
+  "books": [
+    {
+      "opening": 85000,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "trainUpkeep": -66,
+      "lineUpkeep": -83,
+      "interest": 0,
+      "construction": -26900,
+      "equipment": -16000
+    },
+    {
+      "opening": 41951,
+      "fares": 2040,
+      "mail": 0,
+      "freight": 0,
+      "trainUpkeep": -66,
+      "lineUpkeep": -83,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0
+    },
+    {
+      "opening": 43842,
+      "fares": 2040,
+      "mail": 0,
+      "freight": 0,
+      "trainUpkeep": -66,
+      "lineUpkeep": -83,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0
+    },
+    {
+      "opening": 45733,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "trainUpkeep": -66,
+      "lineUpkeep": -83,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0
+    },
+    {
+      "opening": 45584,
+      "fares": 2040,
+      "mail": 0,
+      "freight": 0,
+      "trainUpkeep": -66,
+      "lineUpkeep": -83,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0
+    },
+    {
+      "opening": 47475,
+      "fares": 1224,
+      "mail": 0,
+      "freight": 0,
+      "trainUpkeep": -66,
+      "lineUpkeep": -83,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0
+    },
+    {
+      "opening": 48550,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "trainUpkeep": -66,
+      "lineUpkeep": -83,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0
+    },
+    {
+      "opening": 48401,
+      "fares": 1428,
+      "mail": 0,
+      "freight": 0,
+      "trainUpkeep": -66,
+      "lineUpkeep": -83,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0
+    },
+    {
+      "opening": 49680,
+      "fares": 816,
+      "mail": 0,
+      "freight": 0,
+      "trainUpkeep": -188,
+      "lineUpkeep": -83,
+      "interest": 0,
+      "construction": 0,
+      "equipment": -31400
+    },
+    {
+      "opening": 18825,
+      "fares": 1836,
+      "mail": 5184,
+      "freight": 0,
+      "trainUpkeep": -188,
+      "lineUpkeep": -83,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0
+    },
+    {
+      "opening": 25574,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "trainUpkeep": -188,
+      "lineUpkeep": -83,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0
+    },
+    {
+      "opening": 25303,
+      "fares": 1224,
+      "mail": 5184,
+      "freight": 0,
+      "trainUpkeep": -188,
+      "lineUpkeep": -83,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0
+    },
+    {
+      "opening": 31440,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "trainUpkeep": 0,
+      "lineUpkeep": 0,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0
+    }
+  ],
+  "nextTrain": 3,
+  "served": [
+    true,
+    true,
+    false,
+    false,
+    false
+  ],
+  "passengers": {
+    "waiting": [
+      [
+        0,
+        6,
+        90,
+        90,
+        90
+      ],
+      [
+        8,
+        0,
+        60,
+        60,
+        60
+      ],
+      [
+        45,
+        45,
+        0,
+        45,
+        45
+      ],
+      [
+        120,
+        120,
+        120,
+        0,
+        120
+      ],
+      [
+        30,
+        30,
+        30,
+        30,
+        0
+      ]
+    ],
+    "fares": 12648,
+    "riders": 124
+  },
+  "scenarioId": "iron-valley",
+  "cash": 31440,
+  "markets": [
+    {
+      "stock": {
+        "Timber": 12,
+        "Lumber": 0,
+        "Grain": 12,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 11
+      },
+      "orders": {
+        "Timber": 0,
+        "Lumber": 6,
+        "Grain": 6,
+        "Furniture": 6,
+        "Ore": 0,
+        "Mail": 2
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 4
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 5
+      },
+      "orders": {
+        "Timber": 6,
+        "Lumber": 0,
+        "Grain": 6,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 12,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 11
+      },
+      "orders": {
+        "Timber": 0,
+        "Lumber": 6,
+        "Grain": 0,
+        "Furniture": 6,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 11
+      },
+      "orders": {
+        "Timber": 0,
+        "Lumber": 6,
+        "Grain": 6,
+        "Furniture": 0,
+        "Ore": 6,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 12,
+        "Mail": 11
+      },
+      "orders": {
+        "Timber": 6,
+        "Lumber": 0,
+        "Grain": 6,
+        "Furniture": 6,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    }
+  ],
+  "earned": 10368,
+  "loads": 4,
+  "time": 62.5,
+  "stations": [
+    70,
+    163,
+    -1,
+    -1,
+    -1
+  ],
+  "stationOwners": [
+    "player",
+    "player",
+    null,
+    null,
+    null
+  ],
+  "track": [
+    [
+      70,
+      93,
+      "player"
+    ],
+    [
+      93,
+      116,
+      "player"
+    ],
+    [
+      116,
+      117,
+      "player"
+    ],
+    [
+      117,
+      140,
+      "player"
+    ],
+    [
+      140,
+      163,
+      "player"
+    ]
+  ],
+  "trains": [
+    {
+      "id": 1,
+      "owner": "player",
+      "a": 0,
+      "b": 1,
+      "path": [
+        70,
+        93,
+        116,
+        117,
+        140,
+        163
+      ],
+      "engine": "sparrow",
+      "elapsed": 6,
+      "duration": 7,
+      "pay": 102,
+      "cargo": "Passengers",
+      "cars": 1,
+      "loaded": 12,
+      "trips": 8,
+      "revenue": 12648,
+      "bought": 0,
+      "receipts": [
+        0,
+        12648
+      ],
+      "ridersByLeg": [
+        72,
+        52
+      ]
+    },
+    {
+      "id": 2,
+      "owner": "player",
+      "a": 1,
+      "b": 0,
+      "path": [
+        163,
+        140,
+        117,
+        116,
+        93,
+        70
+      ],
+      "engine": "red-swift",
+      "elapsed": 2,
+      "duration": 5,
+      "pay": 2528,
+      "cargo": "Mail",
+      "cars": 2,
+      "loaded": 2,
+      "trips": 2,
+      "revenue": 10368,
+      "bought": 8,
+      "receipts": [
+        0,
+        10368
+      ],
+      "ridersByLeg": [
+        0,
+        0
+      ]
+    }
+  ]
+}

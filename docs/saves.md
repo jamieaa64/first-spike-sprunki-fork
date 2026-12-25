@@ -1,6 +1,6 @@
 # Save compatibility
 
-[Handbook](README.md) · Version 5
+[Handbook](README.md) · Version 6
 
 ## Finding the correct railway
 
@@ -8,13 +8,14 @@
 
 | Lookup order | Key | Reader | Result |
 | --- | --- | --- | --- |
-| 1 | `iron-valley:5` or `cedar-bend:5` | restore | Current snapshot |
-| 2 | Same scenario with suffix `:4` | restore | Adds IDs, owners, a calendar and an opening balance |
-| 3 | Same scenario with suffix `:3` | restore | As above, and adds passenger office and per-train direction totals if absent |
-| 4 | `iron-valley:2` | migrate | Reconstructs markets and classifies older trains |
-| 5 | `iron-valley:1` | upgrade then migrate | Rebuilds fixed routes using legacy line IDs |
+| 1 | `iron-valley:6` or `cedar-bend:6` | restore | Current snapshot |
+| 2 | Same scenario with suffix `:5` | restore | Adds running costs, engine ages and served towns |
+| 3 | Same scenario with suffix `:4` | restore | Adds IDs, owners, a calendar and an opening balance |
+| 4 | Same scenario with suffix `:3` | restore | As above, and adds passenger office and per-train direction totals if absent |
+| 5 | `iron-valley:2` | migrate | Reconstructs markets and classifies older trains |
+| 6 | `iron-valley:1` | upgrade then migrate | Rebuilds fixed routes using legacy line IDs |
 
-Steps 4 and 5 apply only to Iron Valley. Lookup falls back when the newer key is absent. A parse or validation failure blocks normal writes to protect existing data. The app displays a fresh state and a warning in that case. Choosing New game first copies the unreadable current save to a key ending in `:backup-` and a timestamp. If the copy fails, nothing is replaced. Do not interpret that screen as proof that the storage key was deleted. Save failures during play can also mean storage is unavailable. There is no cloud backup or in-game import screen.
+Steps 5 and 6 apply only to Iron Valley. Lookup falls back when the newer key is absent. A parse or validation failure blocks normal writes to protect existing data. The app displays a fresh state and a warning in that case. Choosing New game first copies the unreadable current save to a key ending in `:backup-` and a timestamp. If the copy fails, nothing is replaced. Do not interpret that screen as proof that the storage key was deleted. Save failures during play can also mean storage is unavailable. There is no cloud backup or in-game import screen.
 
 The UI attempts writes after purchases, about every two seconds, on page hide and before switching scenarios. Conversion writes the current key. Earlier keys can remain as older snapshots. Running two tabs on the same scenario can overwrite the other tab's progress.
 
@@ -22,13 +23,14 @@ The UI attempts writes after purchases, about every two seconds, on page hide an
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 5 | Absent before version 5. Any other value is rejected |
+| `version` | Save format, 6 | Absent before version 5. Version 5 is converted. Any other value is rejected |
 | `scenarioId` | Map identity | Missing IDs default to Iron Valley. A different ID is rejected |
 | `towns[]` | Town IDs in the order used by stations, markets, queues and train endpoints | Must match the scenario. If towns are ever reordered, this list says how to convert a save |
 | `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |
 | `books[]` | One book per month: opening cash and the net amount for each account | Each book must close at the next one's opening cash, and the last at `cash` |
 | `nextTrain` | ID for the next train bought | Always above every train ID |
-| `cash`, `earned`, `loads` | Treasury, lifetime freight and mail receipts, delivered carloads | Passenger fares affect cash but have their own totals |
+| `served[i]` | Whether the town has had a paid delivery | Outlives the trains that made it |
+| `cash`, `earned`, `loads` | Treasury, which can be negative, lifetime freight and mail receipts, delivered carloads | Passenger fares affect cash but have their own totals |
 | `time` | Elapsed simulation seconds including fractions | Whole seconds drive deliveries and replenishment |
 | `stations[i]` | Tile index or −1 for unbuilt | Index i follows scenario town order |
 | `stationOwners[i]` | Company that owns the station, or null | Only `player` exists today |
@@ -38,12 +40,13 @@ The UI attempts writes after purchases, about every two seconds, on page hide an
 | `passengers.riders`, `passengers.fares` | Completed journeys and passenger receipts | Excludes people still aboard |
 | `trains[]` | Array of services in departure priority order | Sorting the saved array can change who gets scarce stock |
 
-Each train stores its `id` and `owner`, endpoints `a` and `b`, its tile `path`, engine ID, traffic label `cargo`, car count, `duration` per leg, `elapsed` within the round trip, `loaded`, quoted unit `pay`, completed `trips`, `revenue` and `ridersByLeg`. Loaded means people on a coach service and carloads on other trains. Direction totals are outbound then homebound.
+Each train stores its `id` and `owner`, endpoints `a` and `b`, its tile `path`, engine ID, traffic label `cargo`, car count, `duration` per leg, `elapsed` within the round trip, `loaded`, quoted unit `pay`, completed `trips`, `revenue`, `ridersByLeg`, the month it was `bought`, counted like the books, and `receipts` for this year and last. Loaded means people on a coach service and carloads on other trains. Direction totals are outbound then homebound.
 
 A train with duration eight and elapsed eleven is three seconds into its return. If it carries seven people, they already left the destination queue. The remaining five seconds must credit seven fares once. Rebuilding the train through dispatch would buy it again and board a second group.
 
 ## What migrations preserve
 
+- V5 keeps everything. Engines count as new on the day of conversion, and there is no bill for earlier years. Receipts for this year and last start at zero.
 - V4 keeps money, time, stock, queues and trains in motion. Trains are numbered in their saved order, and everything belongs to the player. The calendar starts at the scenario's opening date, whatever the age of the save, with current cash as the opening balance. Earlier receipts are not placed in the books. The version 4 key is left untouched.
 - V3 freight saves retain their existing markets, time, money and train progress. Each new directional queue starts at five times its origin's demand up to the cap. The importer does not simulate years of missed boarding. A passenger train without a passenger office is rejected.
 - V2 preserves company totals and existing train rates. It creates markets, assigns a single car, clears individual trip and revenue histories and attempts to load outward trains. Unsupported production chains can fall back to mail. This can restart progress measured by paid trips.
@@ -63,7 +66,7 @@ Relevant tests cover [fixed lines](../test/sim.mjs), [legacy mail](../test/marke
 
 ## Frozen examples
 
-Run `node --test test/save-fixtures.mjs test/books.mjs` to check the three saved railways. [iron-valley-v5.json](../test/fixtures/iron-valley-v5.json) has a coach and a mail train running in the thirteenth month, and is checked by the [books tests](../test/books.mjs). The other two are described below. All were generated with the simulation and contain no personal browser data. Keep these inputs frozen when adding new versions. Add a new example for each schema generation.
+Run `node --test test/save-fixtures.mjs test/books.mjs test/costs.mjs` to check the saved railways. [iron-valley-v5.json](../test/fixtures/iron-valley-v5.json) and [iron-valley-v6.json](../test/fixtures/iron-valley-v6.json) have a coach and a mail train running in the thirteenth month. The [cost tests](../test/costs.mjs) and [books tests](../test/books.mjs) check them. The other two are described below. All were generated with the simulation and contain no personal browser data. Keep these inputs frozen when adding new versions. Add a new example for each schema generation.
 
 ### An incoming timber train
 
@@ -73,9 +76,9 @@ Run `node --test test/save-fixtures.mjs test/books.mjs` to check the three saved
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 6.5 | $12,120 | $1,420 | 1 | 0 | 0 | 1 |
 | 8 | $19,120 | $8,420 | 3 | 2 | 1 | 1 |
-| 70 | $50,248 | $39,548 | 15 | 6 | 4 | 7 |
+| 70 | $47,008 | $39,548 | 15 | 6 | 4 | 7 |
 
-Loads already aboard settle at their saved rate. Later pickups use the current pay rules, so the last row changed when those were introduced. The version 4 importer matched the original simulator throughout. The newer map exposes the nearby farm on this station's service menu. Its additional inventory and passenger activity are outside the comparison.
+Loads already aboard settle at their saved rate. Later pickups use the current pay rules, and upkeep is billed from the day of conversion, so cash and later receipts differ from the original release. The version 4 importer matched the original simulator throughout. The newer map exposes the nearby farm on this station's service menu. Its additional inventory and passenger activity are outside the comparison.
 
 ### A coach coming home
 
@@ -84,7 +87,7 @@ Loads already aboard settle at their saved rate. Later pickups use the current p
 | Second | Cash | Freight receipts | Fares | Riders delivered | People aboard |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 12.25 | $38,075 | $3,500 | $1,775 | 25 | 24 |
-| 18 | $39,779 | $3,500 | $3,479 | 49 | 15 |
-| 72 | $56,196 | $13,680 | $9,716 | 130 | 15 |
+| 18 | $39,548 | $3,500 | $3,479 | 49 | 15 |
+| 72 | $53,424 | $13,680 | $9,716 | 130 | 15 |
 
-At second 18 the treasury increases by $1,704 for the 24 people already on board. The 15 new passengers will pay later. At second 72 the railway serves two towns and still owes all ten furniture loads.
+By second 18 the 24 people already on board have paid $1,704, and one month's upkeep has cost $231. The 15 new passengers will pay later. At second 72 the railway serves two towns and still owes all ten furniture loads.

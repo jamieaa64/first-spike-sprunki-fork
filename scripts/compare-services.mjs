@@ -6,7 +6,7 @@ const seconds = 600
 const sim = createSimulation(valley)
 const results = []
 for (const cargo of ['Passengers', 'Timber', 'Mail']) {
-  for (const model of engines) {
+  for (const model of engines.slice(0, 2)) {
     for (const cars of [1, 2, 4]) {
       const s = sim.fresh()
       if (!sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
@@ -17,7 +17,11 @@ for (const cargo of ['Passengers', 'Timber', 'Mail']) {
       const train = s.trains[0]
       const outlay = valley.cash - s.cash
       sim.tick(s, seconds)
-      if (s.cash !== valley.cash - outlay + train.revenue)
+      const upkeep = s.books.reduce(
+        (sum, b) => sum + b.trainUpkeep + b.lineUpkeep,
+        0,
+      )
+      if (s.cash !== valley.cash - outlay + train.revenue + upkeep)
         throw Error('Update the comparison for changes to company accounting')
       results.push({
         cargo,
@@ -28,6 +32,7 @@ for (const cargo of ['Passengers', 'Timber', 'Mail']) {
         openingRate: quote.train.pay,
         delivered: cargo === 'Passengers' ? s.passengers.riders : s.loads,
         receipts: train.revenue,
+        upkeep,
         cash: s.cash,
       })
     }

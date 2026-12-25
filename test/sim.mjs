@@ -16,6 +16,8 @@ import {
   x,
   y,
 } from '../src/sim.ts'
+const bills = (s) =>
+  s.books.reduce((sum, m) => sum + m.trainUpkeep + m.lineUpkeep, 0)
 const [a, b, c, d, e] = towns.map((t) => t.p)
 test('invalid, unaffordable, or duplicate construction never charges', () => {
   const s = fresh()
@@ -77,7 +79,7 @@ test('deliver once, return empty, resume from save', () => {
     d = train.duration
   const cash = s.cash
   tick(s, d)
-  assert.equal(s.cash, cash + train.pay)
+  assert.equal(s.cash, cash + train.pay + bills(s))
   assert.equal(position(train).x, x(b))
   assert.equal(position(train).y, y(b))
   tick(s, d)
@@ -96,7 +98,7 @@ test('all five towns reachable and payments independent of frame rate', () => {
   ]) {
     assert.ok(build(s, [towns[i].p, towns[j].p]))
     assert.ok(dispatch(s, i, j, 'sparrow'))
-    tick(s, 600)
+    tick(s, 300)
   }
   const copy = structuredClone(s)
   tick(s, 120)

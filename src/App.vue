@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { seats } from './passengers'
-import { createSimulation, engines, depot } from './sim'
+import { createSimulation, depot } from './sim'
+import { catalog, engineModel } from './engines'
 import { payClass, type Traffic } from './pay'
-import { date, annual, type Account } from './books'
+import { date, annual, operating, type Account, type Book } from './books'
 import { scenarios, valley } from './scenarios'
 import { launch } from './map'
 import { goods, extraCar, capacity } from './market'
@@ -29,8 +30,12 @@ const {
   profiles,
   coverage,
   options,
+  age,
+  yearlyUpkeep,
+  replaceEngine,
+  retire,
 } = sim
-const key = scenario.id + ':5'
+const key = scenario.id + ':6'
 const state = reactive(fresh()),
   speed = ref(1),
   saved = ref(true),
@@ -38,9 +43,9 @@ const state = reactive(fresh()),
 let unreadable = false
 try {
   const raw =
-      localStorage.getItem(key) ??
-      localStorage.getItem(scenario.id + ':4') ??
-      localStorage.getItem(scenario.id + ':3'),
+      [6, 5, 4, 3]
+        .map((v) => localStorage.getItem(scenario.id + ':' + v))
+        .find((v) => v !== null) ?? null,
     previous = localStorage.getItem('iron-valley:2'),
     old = localStorage.getItem('iron-valley:1')
   unreadable = !!(raw ?? previous ?? old)
@@ -54,6 +59,8 @@ try {
 }
 const money = (x: number) =>
   (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US')
+const year = computed(() => sim.year(state))
+const shop = computed(() => catalog(year.value))
 const today = computed(() => {
   const { year, month } = date(state.calendar, state.time)
   return (
@@ -70,15 +77,21 @@ const accountNames: Record<Account, string> = {
   fares: 'Passenger fares',
   mail: 'Mail',
   freight: 'Freight',
+  trainUpkeep: 'Train upkeep',
+  lineUpkeep: 'Track and station upkeep',
+  interest: 'Interest on overdraft',
   construction: 'Track and stations',
-  equipment: 'Trains',
+  equipment: 'New engines and cars',
 }
+const operatingResult = (book: Book) =>
+  operating.reduce((sum, a) => sum + book[a], 0)
+const purchases: Account[] = ['construction', 'equipment']
 const points = ref<number[]>([]),
   building = ref(!state.trains.length),
   message = ref('')
 const origin = ref(state.stations.findIndex((p) => p >= 0)),
   dest = ref(state.stations.findIndex((p, i) => p >= 0 && i !== origin.value)),
-  engine = ref(engines[0].id)
+  engine = ref(catalog(sim.year(state))[0].id)
 const marketsOpen = ref(false),
   booksOpen = ref(false),
   cars = ref(1),
@@ -166,7 +179,7 @@ function trade(a: number, b: number, c: Traffic) {
   dest.value = b
   cargo.value = c
   cars.value = 1
-  engine.value = engines[0].id
+  engine.value = shop.value[0].id
   mode(false)
 }
 function undo() {
@@ -233,7 +246,7 @@ function construct() {
   origin.value = near(path[0])
   dest.value = near(path.at(-1)!)
   cars.value = 1
-  engine.value = engines[0].id
+  engine.value = shop.value[0].id
   points.value = []
   mode(false)
   save()
@@ -278,13 +291,37 @@ function reset() {
     mode(true)
     origin.value = dest.value = -1
     cars.value = 1
-    engine.value = engines[0].id
+    engine.value = shop.value[0].id
     blocked.value = unreadable = false
     if (backup)
       message.value = 'The unreadable save was kept as ' + backup + '.'
     save()
   }
 }
+const swaps = reactive<Record<number, string | undefined>>({})
+function swap(id: number) {
+  const model = swaps[id]
+  message.value =
+    model && replaceEngine(state, id, model)
+      ? 'Train ' + id + ' now has a ' + engineModel(model)!.name + '.'
+      : 'That engine is too expensive or no longer for sale.'
+  delete swaps[id]
+  save()
+}
+function scrap(id: number) {
+  if (!confirm('Retire train ' + id + '? Anything aboard is lost.')) return
+  retire(state, id)
+  message.value = 'Train ' + id + ' retired.'
+  save()
+}
+// Announce new models and drop withdrawn ones from the dispatch form.
+watch(shop, (now, before) => {
+  if (!now.some((m) => m.id === engine.value)) engine.value = now[0].id
+  const added = now.filter((m) => !before.includes(m))
+  if (added.length)
+    message.value =
+      'New in the shop: ' + added.map((m) => m.name).join(' and ') + '.'
+})
 let game: ReturnType<typeof launch>, timer: number, clock: number
 onMounted(() => {
   game = launch(
@@ -388,8 +425,7 @@ onUnmounted(() => {
           ><b
             >№ {{ t.id }} · {{ towns[t.a].name }}
             {{ t.cargo === 'Passengers' ? '↔' : '→' }} {{ towns[t.b].name }}</b
-          ><br />{{ engines.find((e) => e.id === t.engine)!.name }} ·
-          {{ t.cars }} ×
+          ><br />{{ engineModel(t.engine)!.name }} · {{ t.cars }} ×
           {{ t.cargo === 'Passengers' ? 'Coach' : goods[t.cargo].car }}
           <template v-if="t.cargo === 'Passengers'"
             ><br />{{ t.ridersByLeg[0] }} out ·
@@ -400,6 +436,29 @@ onUnmounted(() => {
           >{{ status(t) }}<br />{{ money(t.revenue) }} earned · {{ t.trips }}
           {{ t.trips === 1 ? 'trip' : 'trips' }}</span
         >
+        <details>
+          <summary>
+            {{ age(state, t) }}
+            {{ age(state, t) === 1 ? 'year' : 'years' }} old · Upkeep
+            {{ money(yearlyUpkeep(state, t)) }} a year · Earned
+            {{ money(t.receipts[0]) }} this year,
+            {{ money(t.receipts[1]) }} last year
+          </summary>
+          <label :for="'swap-' + t.id">Replace engine</label>
+          <select :id="'swap-' + t.id" v-model="swaps[t.id]">
+            <option :value="undefined" disabled>Choose an engine</option>
+            <option
+              v-for="m in shop"
+              :value="m.id"
+              :disabled="m.price > state.cash"
+            >
+              {{ m.name }} · {{ m.speed }}× · +{{ Math.round(m.drag * 100) }}%
+              time per car · {{ money(m.price) }}
+            </option>
+          </select>
+          <button :disabled="!swaps[t.id]" @click="swap(t.id)">Replace</button>
+          <button @click="scrap(t.id)">Retire train</button>
+        </details>
       </div>
     </section>
     <aside>
@@ -497,9 +556,17 @@ onUnmounted(() => {
               <th scope="row">Opening cash</th>
               <td v-for="y in report">{{ money(y.opening) }}</td>
             </tr>
-            <tr v-for="(name, account) in accountNames">
-              <th scope="row">{{ name }}</th>
-              <td v-for="y in report">{{ money(y[account]) }}</td>
+            <tr v-for="a in operating">
+              <th scope="row">{{ accountNames[a] }}</th>
+              <td v-for="y in report">{{ money(y[a]) }}</td>
+            </tr>
+            <tr class="total">
+              <th scope="row">Operating result</th>
+              <td v-for="y in report">{{ money(operatingResult(y)) }}</td>
+            </tr>
+            <tr v-for="a in purchases">
+              <th scope="row">{{ accountNames[a] }}</th>
+              <td v-for="y in report">{{ money(y[a]) }}</td>
             </tr>
             <tr class="total">
               <th scope="row">Closing cash</th>
@@ -508,8 +575,8 @@ onUnmounted(() => {
           </tbody>
         </table>
         <p>
-          The current year is to date. Trains and track have no running costs
-          yet.
+          The current year is to date. Upkeep is billed at the end of each
+          month. Cash below zero costs 12% each December.
         </p>
       </template>
       <template v-else-if="building">
@@ -559,7 +626,10 @@ onUnmounted(() => {
         <button class="buy" :disabled="!!quote.error" @click="construct">
           Build · {{ money(quote.cost) }}
         </button>
-        <p>Existing track is free to reuse. Engines start at $16,000.</p>
+        <p>
+          Existing track is free to reuse. Engines start at
+          {{ money(Math.min(...shop.map((m) => m.price))) }}.
+        </p>
       </template>
       <template v-else>
         <h2>Dispatch a train</h2>
@@ -578,8 +648,9 @@ onUnmounted(() => {
           >
           <label
             >Engine<select v-model="engine" @change="message = ''">
-              <option v-for="m in engines" :value="m.id">
-                {{ m.name }} · {{ m.speed }}× · {{ money(m.price) }}
+              <option v-for="m in shop" :value="m.id">
+                {{ m.name }} · {{ m.speed }}× · +{{ Math.round(m.drag * 100) }}%
+                time per car · {{ money(m.price) }}
               </option>
             </select></label
           >
@@ -639,7 +710,8 @@ onUnmounted(() => {
                     ? 'Pay hardly depends on speed or distance.'
                     : 'Pay depends partly on speed and distance.'
               }}
-              Rates fall over the years.
+              Rates fall over the years. Every car after the first slows the
+              train by the percentage beside its engine.
             </p>
           </template>
           <p v-if="offer.error">{{ offer.error }}</p>
@@ -683,6 +755,19 @@ select.scenario {
 }
 .roster span:last-child {
   text-align: right;
+}
+.roster details {
+  width: 100%;
+}
+.roster summary {
+  cursor: pointer;
+}
+.roster label {
+  display: block;
+  margin-top: 10px;
+}
+.roster details button {
+  margin-right: 6px;
 }
 .tip {
   background: #f5e8c6;
