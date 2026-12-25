@@ -375,6 +375,10 @@ const compass = [
   'north',
   'northeast',
 ]
+function wayTo(p: number, q: number) {
+  const turn = Math.atan2(sim.y(q) - sim.y(p), sim.x(q) - sim.x(p))
+  return compass[(Math.round((turn / Math.PI) * 4) + 8) % 8]
+}
 // The ways out of the chosen signal.
 const spotSignals = computed(() => {
   const p = spot.value
@@ -383,16 +387,45 @@ const spotSignals = computed(() => {
     .filter(([a, b]) => a === p || b === p)
     .map(([a, b]) => {
       const q = a === p ? b : a
-      const turn = Math.atan2(sim.y(q) - sim.y(p), sim.x(q) - sim.x(p))
       return {
         q,
-        way: compass[(Math.round((turn / Math.PI) * 4) + 8) % 8],
+        way: wayTo(p, q),
         order: sim.orderAt(state, p, q) ?? null,
       }
     })
 })
 function setSignal(q: number, order: Order | null) {
   if (sim.setSignal(state, spot.value, q, order)) save()
+}
+const spotStretches = computed(() =>
+  tab.value === 'signals' && spot.value >= 0
+    ? sim.stretches(state, spot.value).map((lines) => {
+        const [a, b] = lines.find(
+          ([a, b]) => a === spot.value || b === spot.value,
+        )!
+        const q = a === spot.value ? b : a
+        return {
+          q,
+          way: wayTo(spot.value, q),
+          ...sim.removalQuote(state, spot.value, q),
+        }
+      })
+    : [],
+)
+function removeStretch({
+  q,
+  lines,
+  price,
+}: (typeof spotStretches.value)[number]) {
+  if (
+    !confirm(
+      `Take up ${lines.length} segments of track? The land brings ${money(price)}. Building them again costs the full price.`,
+    )
+  )
+    return
+  if (!sim.removeTrack(state, spot.value, q)) return
+  message.value = 'Track removed.'
+  save()
 }
 function doubleBlock(block: (typeof spotBlocks.value)[number]) {
   if (!sim.doubleTrack(state, block.edges[0][0], block.edges[0][1])) return
@@ -828,6 +861,23 @@ onUnmounted(() => {
                 Replace with {{ b.name.toLowerCase() }} · {{ money(b.price) }}
               </button>
               <p v-if="b.error">{{ b.error }}</p>
+            </template>
+          </div>
+          <div v-if="spotStretches.length" class="market">
+            <b>Take up track</b>
+            <template v-for="stretch in spotStretches">
+              <p>
+                {{ stretch.lines.length }}
+                {{ stretch.lines.length === 1 ? 'segment' : 'segments'
+                }}{{ spotStretches.length > 1 ? ' going ' + stretch.way : '' }}
+              </p>
+              <button
+                :disabled="!!stretch.error"
+                @click="removeStretch(stretch)"
+              >
+                Remove · land brings {{ money(stretch.price) }}
+              </button>
+              <p v-if="stretch.error">{{ stretch.error }}</p>
             </template>
           </div>
           <div v-if="spotSignals.length && state.dispatcher" class="market">

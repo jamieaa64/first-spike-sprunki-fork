@@ -246,6 +246,12 @@ Proceed helps when a slow train waits behind a faster one, or when two routes th
 
 A collision has the same price as a lost bridge: the engines, cars and cargo are gone without compensation, and shippers withdraw every load of the same kinds of cargo from your trains and stations (M 80).
 
+### Taking up track
+
+Choose a piece of track on the **Signals** tab to remove it. A whole stretch goes at once, up to the next station, tower, switch or end of the line. As in the original (M 54), you get back only the value of the land: a third of what plain track costs [today](#the-economy). Bridges, mountain work and second tracks bring nothing.
+
+Track stays while a train is on its way over it, while a train's route has no other way, or while its bridge is washed out. The panel names the train. Stations stay when their track goes. A tower goes with the last of its track.
+
 ### Bridges and floods
 
 A line that crosses the river needs a bridge. Choose its kind on the **Build** tab when you survey the line. The price is for each segment over the river, on top of the track, and most crossings have two. It follows the [economy](#the-economy).

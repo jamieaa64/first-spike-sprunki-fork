@@ -173,6 +173,8 @@ Version 17 adds Hold and Proceed signals and collisions between trains (M 80, 89
 - Trains collide within half a tile of each other. R compares map squares.
 - Trains stop by themselves before a washed out bridge. In the original the player has to set those signals to Hold (M 174).
 
+Track can be taken up for the value of its land (M 54). The original removes one section at a time and sets the land's value by the terrain. We remove a stretch up to the next signal or switch, and pay a third of plain track's price. Unlike the original, we refuse to remove track that a train needs.
+
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 
 Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight.

@@ -62,7 +62,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | --- | --- | --- | --- | --- |
 | R01 | Survey and build | Working | Waypoints, diagonals, live estimates, undo before purchase and charges only for new edges. | SIM, UI, TEST |
 | R02 | Bridges and difficult terrain | Partial | Three kinds of bridge, floods, wrecks and mountain surcharges. No elevation profile, tunnels or ferries. | SIM, MAP, M 49–54 |
-| R03 | Removal and rebuilding | Missing | Survey undo cannot remove completed track. Need a policy for trains using removed edges. | SIM, UI, M 54 |
+| R03 | Removal and rebuilding | Working | Track comes up a stretch at a time and its land is sold. Track that a train needs stays. Stations cannot be removed. | SIM, UI, M 54 |
 | R04 | Station placement | Partial | One station per town, farm, camp or mine. Depot, station and terminal reach one, two and three tiles. Areas may not overlap. | SIM, M 56–60 |
 | R05 | Station improvements | Partial | Engine and maintenance shops only. No yards, storage or passenger amenities. | SIM, UI, M 61–64 |
 | R06 | Pathfinding | Working | Shortest built distance at each departure. Tile centers make junctions. A new shortcut applies from the next departure. | SIM, TEST |
