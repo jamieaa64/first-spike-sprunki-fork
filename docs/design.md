@@ -47,6 +47,8 @@ Age should first affect upkeep. Add reliability only after the player can see an
 
 ### Passenger service and fares
 
+**Implemented in save version 4.** Two-way shuttles, separate queues, seat limits and travel-time fares work on both maps. The [simulation tests](../test/passengers.mjs) cover the round trip below. The simulation stores the quoted fare and current leg progress. Dated accounting entries, era adjustments and operating costs remain planned.
+
 Give the player a passenger option on the opening map. A town with no industrial buyer can still support a passenger line. The first milestone should make it possible to buy a locomotive and coaches, complete a round trip and compare its operating result with a freight service. Keep mail, fares and freight receipts separate.
 
 **First route.** Offer a two-stop shuttle between Pine Ridge and Mill Creek. Show waiting riders in each direction before purchase, seats per coach, expected journey time and a fare estimate. Start with scenario-defined demand for each direction. Later, let population and service reliability influence it. A busy origin does not guarantee a busy return.

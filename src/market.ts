@@ -18,11 +18,16 @@ export type Industry = {
 export const capacity = 12
 export const maxOrders = 6
 export const extraCar = 2400
-export function options(industry: Industry[], a: number, b: number): Cargo[] {
-  const source = industry[a],
-    buyer = industry[b]
-  if (!source || !buyer || a === b) return []
-  return buyer.buys.includes(source.output) ? [source.output, 'Mail'] : ['Mail']
+export type Catchment = ReturnType<typeof catchment>
+export function catchment(sites: Industry[]) {
+  const buys = Array.from(
+    new Set<Cargo>(['Mail', ...sites.flatMap((site) => site.buys)]),
+  )
+  const outputs = Array.from(new Set(sites.map((site) => site.output)))
+  return { sites, buys, outputs }
+}
+export function options(source: Catchment, buyer: Catchment): Cargo[] {
+  return [...source.outputs.filter((c) => buyer.buys.includes(c)), 'Mail']
 }
 function ledger(initial: (c: Cargo) => number) {
   return Object.fromEntries(cargoNames.map((c) => [c, initial(c)])) as Record<
@@ -30,10 +35,14 @@ function ledger(initial: (c: Cargo) => number) {
     number
   >
 }
-export function markets(industry: Industry[]) {
+export function markets(industry: Catchment[]) {
   return industry.map((site) => ({
     stock: ledger((c) =>
-      c === 'Mail' ? 4 : c === site.output && !site.input ? 6 : 0,
+      c === 'Mail'
+        ? 4
+        : site.sites.some((f) => f.output === c && !f.input)
+          ? 6
+          : 0,
     ),
     orders: ledger((c) => (site.buys.includes(c) ? maxOrders : 0)),
     delivered: ledger(() => 0),
@@ -51,7 +60,7 @@ export function validMarket(m: Market) {
   )
 }
 export function production(
-  industry: Industry[],
+  industry: Catchment[],
   all: Market[],
   second: number,
 ) {
@@ -62,10 +71,15 @@ export function production(
       for (const c of site.buys)
         m.orders[c] = Math.min(maxOrders, m.orders[c] + 1)
     }
-    if (!site.input && second % 5 === 0)
-      m.stock[site.output] = Math.min(capacity, m.stock[site.output] + 1)
-    // Local customers keep mills operating even before the next line opens.
-    if (site.input && second % 24 === 0 && m.stock[site.output])
-      m.stock[site.output]--
+    for (const factory of site.sites) {
+      if (!factory.input && second % 5 === 0)
+        m.stock[factory.output] = Math.min(
+          capacity,
+          m.stock[factory.output] + 1,
+        )
+      // Local customers keep mills operating even before the next line opens.
+      if (factory.input && second % 24 === 0 && m.stock[factory.output])
+        m.stock[factory.output]--
+    }
   })
 }

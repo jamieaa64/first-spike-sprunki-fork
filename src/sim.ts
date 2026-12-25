@@ -1,6 +1,14 @@
+import {
+  seats,
+  passengerOffice,
+  validOffice,
+  replenish,
+  fare,
+} from './passengers.ts'
 import { valley, type Scenario } from './scenarios.ts'
 import {
   goods,
+  catchment,
   options as marketOptions,
   markets as makeMarkets,
   validMarket,
@@ -15,7 +23,10 @@ export const engines = [
   { name: 'Red Swift', price: 29000, speed: 1.6 },
 ]
 export type Edge = [number, number]
+export type Traffic = Cargo | 'Passengers'
 type Train = {
+  ridersByLeg: [number, number]
+
   a: number
   b: number
   path: number[]
@@ -23,7 +34,7 @@ type Train = {
   duration: number
   pay: number
   engine: number
-  cargo: Cargo
+  cargo: Traffic
   cars: number
   loaded: number
   revenue: number
@@ -32,8 +43,7 @@ type Train = {
 export function createSimulation(scenario: Scenario) {
   const { cols, rows, river } = scenario
   const size = 40
-  const industry = scenario.towns.map((t) => t.industry)
-  const options = (a: number, b: number) => marketOptions(industry, a, b)
+  const demand = scenario.towns.map((t) => t.demand)
   const x = (p: number) => p % cols
   const y = (p: number) => Math.floor(p / cols)
   const cell = (a: number, b: number) => a + b * cols
@@ -55,7 +65,37 @@ export function createSimulation(scenario: Scenario) {
     towns.findIndex(
       (t) => Math.max(Math.abs(x(t.p) - x(p)), Math.abs(y(t.p) - y(p))) <= 1,
     )
+  // A station collects from its own tile and its eight neighbors. No two
+  // stations may claim the same site. Unbuilt towns preview the center tile.
+  const sites = scenario.sites.map((site) => ({
+    ...site,
+    p: cell(site.col, site.row),
+  }))
+  const covers = (p: number, q: number) =>
+    Math.max(Math.abs(x(p) - x(q)), Math.abs(y(p) - y(q))) <= 1
+  const cache = new Map<number, ReturnType<typeof catchment>>()
+  function coverage(p: number) {
+    if (!cache.has(p))
+      cache.set(
+        p,
+        catchment(
+          sites
+            .filter((site) => covers(p, site.p))
+            .map((site) => site.industry),
+        ),
+      )
+    return cache.get(p)!
+  }
+  const profiles = (stations: number[]) =>
+    towns.map((town, i) => coverage(stations[i] >= 0 ? stations[i] : town.p))
+  const industry = profiles([])
+  function options(a: number, b: number, stations: number[] = []): Traffic[] {
+    if (!towns[a] || !towns[b] || a === b) return []
+    const areas = profiles(stations)
+    return [...marketOptions(areas[a], areas[b]), 'Passengers']
+  }
   const fresh = () => ({
+    passengers: passengerOffice(demand),
     scenarioId: scenario.id,
     cash: scenario.cash,
     markets: makeMarkets(industry),
@@ -76,9 +116,16 @@ export function createSimulation(scenario: Scenario) {
     const s: State = JSON.parse(data)
     // Saves from the single-map release predate scenario IDs.
     if (s.scenarioId === undefined) s.scenarioId = valley.id
+    if (s.passengers === undefined) {
+      if (s.trains.some((t) => t.cargo === 'Passengers'))
+        throw Error('Missing passenger ledger')
+      s.passengers = passengerOffice(demand)
+      for (const t of s.trains) t.ridersByLeg = [0, 0]
+    }
     if (s.scenarioId !== scenario.id)
       throw Error('Save belongs to a different scenario')
     if (
+      !validOffice(s.passengers, towns.length) ||
       ![s.cash, s.earned, s.loads, s.time].every(
         (v) => Number.isFinite(v) && v >= 0,
       ) ||
@@ -99,13 +146,15 @@ export function createSimulation(scenario: Scenario) {
           t.path[0] === s.stations[t.a] &&
           t.path.at(-1) === s.stations[t.b] &&
           engines[t.engine] &&
-          options(t.a, t.b).includes(t.cargo) &&
+          options(t.a, t.b, s.stations).includes(t.cargo) &&
+          t.ridersByLeg.length === 2 &&
+          t.ridersByLeg.every((n) => Number.isSafeInteger(n) && n >= 0) &&
           Number.isInteger(t.cars) &&
           t.cars >= 1 &&
           t.cars <= 4 &&
           Number.isInteger(t.loaded) &&
           t.loaded >= 0 &&
-          t.loaded <= t.cars &&
+          t.loaded <= t.cars * (t.cargo === 'Passengers' ? seats : 1) &&
           Number.isSafeInteger(t.duration) &&
           t.duration > 0 &&
           [t.revenue, t.trips, t.elapsed].every(
@@ -180,6 +229,15 @@ export function createSimulation(scenario: Scenario) {
         u = v
       }
     }
+    const planned = [...s.stations]
+    for (const [i, p] of stops) planned[i] = p
+    if (
+      !error &&
+      sites.some(
+        (site) => planned.filter((p) => p >= 0 && covers(p, site.p)).length > 1,
+      )
+    )
+      error = 'A site is already served by another station.'
     if (!error && !cost)
       error = 'Track already built. Open Trains to start service.'
     if (!error && cost > s.cash) error = 'Insufficient funds.'
@@ -190,7 +248,16 @@ export function createSimulation(scenario: Scenario) {
   function build(s: State, points: number[]) {
     const q = survey(s, points)
     if (q.error) return false
-    for (const [i, p] of q.stops) s.stations[i] = p
+    for (const [i, p] of q.stops) {
+      s.stations[i] = p
+      const area = coverage(p),
+        m = s.markets[i]
+      const [initial] = makeMarkets([area])
+      for (const c of area.outputs)
+        if (!industry[i].outputs.includes(c)) m.stock[c] = initial.stock[c]
+      for (const c of area.buys)
+        if (!industry[i].buys.includes(c)) m.orders[c] = initial.orders[c]
+    }
     s.track.push(...q.edges)
     s.cash -= q.cost
     return true
@@ -232,7 +299,7 @@ export function createSimulation(scenario: Scenario) {
     a: number,
     b: number,
     engine: number,
-    cargo: Cargo = options(a, b)[0] ?? 'Mail',
+    cargo: Traffic = options(a, b, s.stations)[0] ?? 'Mail',
     cars = 1,
   ) {
     const path = pathBetween(s, a, b),
@@ -243,31 +310,41 @@ export function createSimulation(scenario: Scenario) {
     const duration = Math.ceil(
       (length * (1 + 0.12 * (cars - 1))) / (model?.speed || 1),
     )
+    const input = profiles(s.stations)[a]?.sites.find(
+      (site) => site.output === cargo,
+    )?.input
     const pay =
-      path.length && goods[cargo]
-        ? goods[cargo].rate +
-          (cargo === 'Mail' ? 110 : 300) *
-            Math.round(distance(towns[a].p, towns[b].p))
-        : 0
+      cargo === 'Passengers'
+        ? path.length
+          ? fare(distance(towns[a].p, towns[b].p), duration)
+          : 0
+        : path.length && goods[cargo]
+          ? goods[cargo].rate +
+            (cargo === 'Mail' ? 110 : 300) *
+              Math.round(distance(towns[a].p, towns[b].p))
+          : 0
     const price = (model?.price ?? 0) + extraCar * (cars - 1)
     const error =
       !model || !path.length
         ? 'Connect two stations first.'
-        : !options(a, b).includes(cargo)
+        : !options(a, b, s.stations).includes(cargo)
           ? 'No market for this cargo.'
           : !Number.isInteger(cars) || cars < 1 || cars > 4
             ? 'Choose one to four cars.'
-            : s.trains.some((t) => t.a === a && t.b === b && t.cargo === cargo)
-              ? 'This cargo already has service.'
+            : s.trains.some(
+                  (t) =>
+                    t.cargo === cargo &&
+                    ((t.a === a && t.b === b) ||
+                      (cargo === 'Passengers' && t.a === b && t.b === a)),
+                )
+              ? cargo === 'Passengers'
+                ? 'A shuttle already serves both directions.'
+                : 'This cargo already has service.'
               : price > s.cash
                 ? 'Insufficient funds.'
-                : cargo !== 'Mail' &&
-                    industry[a].input &&
-                    !s.trains.some(
-                      (t) => t.b === a && t.cargo === industry[a].input,
-                    )
+                : input && !s.trains.some((t) => t.b === a && t.cargo === input)
                   ? 'Start a ' +
-                    industry[a].input +
+                    input +
                     ' service to ' +
                     towns[a].name +
                     ' first.'
@@ -286,6 +363,7 @@ export function createSimulation(scenario: Scenario) {
         loaded: 0,
         trips: 0,
         revenue: 0,
+        ridersByLeg: [0, 0] as [number, number],
       },
       price,
       error,
@@ -294,17 +372,18 @@ export function createSimulation(scenario: Scenario) {
   // A departure reserves both cargo and buyer orders. Inbound materials
   // reserve warehouse space until converted into finished goods at arrival.
   function available(s: State, t: Train) {
+    if (t.cargo === 'Passengers')
+      return Math.min(t.cars * seats, s.passengers.waiting[t.a][t.b])
     const buyer = s.markets[t.b],
-      site = industry[t.b]
+      site = coverage(s.stations[t.b]).sites.find((f) => f.input === t.cargo)
     const inTransit = s.trains.reduce(
       (n, other) =>
         n + (other.b === t.b && other.cargo === t.cargo ? other.loaded : 0),
       0,
     )
-    const room =
-      site.input === t.cargo
-        ? capacity - buyer.stock[site.output] - inTransit
-        : capacity
+    const room = site
+      ? capacity - buyer.stock[site.output] - inTransit
+      : capacity
     return Math.max(
       0,
       Math.min(
@@ -316,6 +395,12 @@ export function createSimulation(scenario: Scenario) {
     )
   }
   function load(s: State, t: Train) {
+    if (t.cargo === 'Passengers') {
+      const [from, to] = t.elapsed === 0 ? [t.a, t.b] : [t.b, t.a]
+      t.loaded = Math.min(t.cars * seats, s.passengers.waiting[from][to])
+      s.passengers.waiting[from][to] -= t.loaded
+      return
+    }
     t.loaded = available(s, t)
     s.markets[t.a].stock[t.cargo] -= t.loaded
     s.markets[t.b].orders[t.cargo] -= t.loaded
@@ -325,7 +410,7 @@ export function createSimulation(scenario: Scenario) {
     a: number,
     b: number,
     engine: number,
-    cargo?: Cargo,
+    cargo?: Traffic,
     cars = 1,
   ) {
     const { train, error, price } = service(s, a, b, engine, cargo, cars)
@@ -337,15 +422,21 @@ export function createSimulation(scenario: Scenario) {
   }
   function deliver(s: State, t: Train) {
     const amount = t.loaded * t.pay,
-      site = industry[t.b],
+      site = coverage(s.stations[t.b]).sites.find((f) => f.input === t.cargo),
       buyer = s.markets[t.b]
-    buyer.delivered[t.cargo] += t.loaded
-    if (site.input === t.cargo) buyer.stock[site.output] += t.loaded
-    s.loads += t.loaded
+    if (t.cargo === 'Passengers') {
+      s.passengers.riders += t.loaded
+      s.passengers.fares += amount
+      t.ridersByLeg[t.elapsed === 0 ? 1 : 0] += t.loaded
+    } else {
+      buyer.delivered[t.cargo] += t.loaded
+      if (site) buyer.stock[site.output] += t.loaded
+      s.loads += t.loaded
+      s.earned += amount
+    }
     s.cash += amount
-    s.earned += amount
     t.revenue += amount
-    t.trips++
+    if (t.loaded) t.trips++
     t.loaded = 0
   }
   function tick(s: State, seconds: number) {
@@ -353,19 +444,33 @@ export function createSimulation(scenario: Scenario) {
     const start = Math.floor(s.time)
     s.time = Math.round((s.time + seconds) * 1e9) / 1e9
     // Advance in economic seconds. Process all arrivals before new departures.
+    const areas = profiles(s.stations)
     for (let i = start + 1; i <= Math.floor(s.time); i++) {
-      production(industry, s.markets, i)
+      production(areas, s.markets, i)
+      if (i % 6 === 0) replenish(s.passengers, demand)
       for (const t of s.trains) {
-        if (!t.loaded && t.elapsed === 0) continue
+        if (t.cargo !== 'Passengers' && !t.loaded && t.elapsed === 0) continue
         t.elapsed = (t.elapsed + 1) % (2 * t.duration)
-        if (t.elapsed === t.duration) deliver(s, t)
+        if (
+          t.elapsed === t.duration ||
+          (t.cargo === 'Passengers' && t.elapsed === 0)
+        )
+          deliver(s, t)
       }
-      for (const t of s.trains) if (!t.elapsed && !t.loaded) load(s, t)
+      for (const t of s.trains)
+        if (
+          !t.loaded &&
+          (t.elapsed === 0 ||
+            (t.cargo === 'Passengers' && t.elapsed === t.duration))
+        )
+          load(s, t)
     }
   }
   function position(t: Train, fraction = 0, offset = 0) {
     const phase =
-        (t.elapsed + (t.loaded || t.elapsed ? fraction : 0)) / t.duration,
+        (t.elapsed +
+          (t.loaded || t.elapsed || t.cargo === 'Passengers' ? fraction : 0)) /
+        t.duration,
       reverse = phase >= 1
     const path = reverse ? [...t.path].reverse() : t.path
     const lengths = path.slice(1).map((p, i) => distance(path[i], p))
@@ -425,23 +530,26 @@ export function createSimulation(scenario: Scenario) {
     if (scenario.id !== valley.id)
       throw Error('Legacy saves require Iron Valley')
     const s: State = JSON.parse(raw)
-    s.markets = makeMarkets(industry)
+    const legacy = profiles(s.stations)
+    s.markets = makeMarkets(legacy)
+    s.passengers = passengerOffice(demand)
     const supported = new Set<number>()
     for (let pass = 0; pass < industry.length; pass++) {
       for (const t of s.trains) {
-        const site = industry[t.a]
+        const site = legacy[t.a].sites[0]
         if (
           (!site.input || supported.has(t.a)) &&
-          industry[t.b].input === site.output
+          legacy[t.b].sites[0].input === site.output
         )
           supported.add(t.b)
       }
     }
     for (const t of s.trains) {
       t.cargo =
-        industry[t.a].input && !supported.has(t.a)
+        legacy[t.a].sites[0].input && !supported.has(t.a)
           ? 'Mail'
           : options(t.a, t.b)[0]
+      t.ridersByLeg = [0, 0]
       t.cars = 1
       t.loaded = 0
       t.trips = 0
@@ -473,6 +581,9 @@ export function createSimulation(scenario: Scenario) {
   }
   return {
     scenario,
+    sites,
+    profiles,
+    coverage,
     cols,
     rows,
     size,

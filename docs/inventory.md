@@ -29,7 +29,7 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | W01 | Scenario selection | Working | Two original maps, distinct budgets and goals, separate browser saves. | WORLD, UI, TEST |
 | W02 | Economic geography | Partial | The scenery seed controls artwork. Settlement and industry placement are fixed. The historical manual describes variation across starts. | WORLD, MAP, M 149–150 |
 | W03 | Regional navigation | Missing | Whole map fits the canvas. No zoom levels, viewport indicator, city search or resource overlay. | MAP, M 19–31, 83, S 6 |
-| W04 | Independent industrial sites | Missing | Each town has one permanent industry. Town, production site and station market are coupled by array position. | WORLD, MARKET |
+| W04 | Independent industrial sites | Partial | Sites have separate map coordinates. Nearby sites pool stock and orders at a town depot. Site locations remain fixed. | WORLD, MARKET |
 | W05 | Population and service-led growth | Missing | No population, buildings added by growth or demand changes caused by service. | M 149, 171–173, S 6–8 |
 | W06 | Industrial openings and losses | Missing | Sites cannot appear, close or change type. The historical rule also covers player-financed sites. | M 58, 86–87 |
 | W07 | Player investment in industry | Missing | Construction buys track and stations only. The historical game allowed industrial investment subject to suitable sites. | M 86, A |
@@ -38,7 +38,7 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | W10 | Cargo and demand | Working | Six commodities, commodity-specific buyers, finite orders, shipment reservations and stock limits. Mail works between any two towns. | MARKET, SIM, TEST |
 | W11 | Production chains | Working | Timber can become lumber and then furniture. The next train can load on the same step after delivery. | MARKET, SIM, TEST |
 | W12 | Inventory aging and storage | Partial | Finished goods have local consumption. Other stock caps out. No general loss of waiting freight or protective facilities. | MARKET, M 61–62 |
-| W13 | Passenger service | Missing | No coaches, waiting riders, fares or passenger station income. See the [passenger audit](#passenger-audit). | MARKET, SIM, UI, M 61–62, 69–72, 81–82 |
+| W13 | Passenger service | Partial | Two-way coaches, directional queues and fares are playable. Station amenities remain open. See the [passenger audit](#passenger-audit). | MARKET, SIM, UI, M 61–62, 69–72, 81–82 |
 | W14 | Special consignments | Missing | Cedar Bend counts cumulative furniture deliveries. No expiring order, declining bonus or exceptional rerouting. | WORLD, SIM, M 77–78, 85 |
 | W15 | Regional economies | Partial | Town mixes differ. Both maps share commodity rates and production rules. No imports, ports, regional price incentives or dated starting economies. | WORLD, MARKET, M 149–150, S 6–8, A |
 
@@ -46,15 +46,15 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 
 W13 spans several systems. The following evidence expands that row without changing the inventory count. Printed page references use source M below.
 
-| Historical observation | Iron Valley gap | Proposed verification |
+| Historical observation | Current behavior | Proposed verification |
 | --- | --- | --- |
-| The tutorial connects two towns that both originate and receive passenger traffic (p. 72). | Routes carry a single commodity and always return empty. | Run the [two-direction shuttle fixture](design.md#passenger-service-and-fares). Verify separate queues and return revenue. |
-| Passenger equipment and train class affect service choices (pp. 69–70, 82). | The purchase screen offers freight equipment and postal vans only. | Select coaches, see capacity before purchase and verify that mail and freight stocks are untouched. |
-| Travel time and distance influence fares. Skipping stops can improve long-distance passenger earnings (pp. 70–71, 81–82). | Current payment ignores journey time. There are no intermediate stop orders. | Compare engines on the same trip first, then compare stopping patterns once route editing exists. |
+| The tutorial connects two towns that both originate and receive passenger traffic (p. 72). | Shuttles board independently at both ends. | Run the [two-direction shuttle fixture](design.md#passenger-service-and-fares). Verify separate queues and return revenue. |
+| Passenger equipment and train class affect service choices (pp. 69–70, 82). | Coaches have 20 seats each. There are no service classes. | Select coaches, see capacity before purchase and verify that mail and freight stocks are untouched. |
+| Travel time and distance influence fares. Skipping stops can improve long-distance passenger earnings (pp. 70–71, 81–82). | Fares reflect direct distance and scheduled travel time. There are no intermediate stop orders. | Compare engines on the same trip first, then compare stopping patterns once route editing exists. |
 | Hotels and restaurants can earn income from arriving passengers (pp. 61–62). | No passenger facilities or ancillary revenue. | Later, attribute facility receipts to the destination and prevent double payment on reload. |
-| Passenger receipts can be distinguished in company reporting (p. 101). | The header shows freight income and loads. | Report passengers carried, occupancy and fares separately from mail receipts and freight carloads. |
+| Passenger receipts can be distinguished in company reporting (p. 101). | The header separates riders and fares from combined mail and freight. | Report passengers carried, occupancy and fares separately from mail receipts and freight carloads. |
 
-The manual supports these distinctions. Individual rider queues, seat counts and fare timing in the design brief are proposed Iron Valley rules. A century-long decline in passenger fares cannot be inferred from a statement about freight rates.
+The manual supports these distinctions. Individual rider queues, seat counts and fare timing in the design brief are Iron Valley design choices. A century-long decline in passenger fares cannot be inferred from a statement about freight rates.
 
 ## Construction and operations
 
@@ -63,11 +63,11 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | R01 | Survey and build | Working | Waypoints, diagonals, live estimates, undo before purchase and charges only for new edges. | SIM, UI, TEST |
 | R02 | Bridges and difficult terrain | Partial | River and mountain surcharges. No bridge materials, elevation profile, tunnels, ferries or weather damage. | SIM, MAP, M 49–54 |
 | R03 | Removal and rebuilding | Missing | Survey undo cannot remove completed track. Need a policy for trains using removed edges. | SIM, UI, M 54 |
-| R04 | Station placement | Partial | One depot per town within a fixed area. No size choices or collection from several nearby sites. | SIM, M 56–60 |
+| R04 | Station placement | Partial | One depot per town within a fixed area. A single size covers up to nine tiles and can reach several sites. | SIM, M 56–60 |
 | R05 | Station improvements | Missing | No shops, yards, storage or passenger amenities. | M 61–64 |
 | R06 | Pathfinding | Working | Shortest built distance at dispatch. Tile centers make junctions. New shortcuts do not update current assignments. | SIM, TEST |
 | R07 | Equipment purchase | Working | Two engine choices and one to four cars of a single type. One service per directed pair and commodity. | SIM, UI, TEST |
-| R08 | Recurring train orders | Partial | Automatic outward and empty home legs. No intermediate stop list, through service, return load or per-stop car changes. | SIM, M 69–78 |
+| R08 | Recurring train orders | Partial | Passenger trains board both ways. Freight returns empty. No intermediate stops or per-stop car changes. | SIM, M 69–78 |
 | R09 | Loading policy | Partial | Wait for any load and accept partial quantities. No full-load choice, station dwell, timetable or configurable priority. | SIM, M 75–78, 82 |
 | R10 | Train management | Partial | Numbered roster, cargo, wait status, trips and gross revenue. No naming, individual pause, editing or temporary diversion. | UI, M 65–78, 92 |
 | R11 | Capacity and signals | Missing | Overlapping paths share infrastructure without occupancy constraints. No dispatch blocks, passing capacity, signals or double track. | SIM, M 53, 88–93 |

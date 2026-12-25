@@ -24,6 +24,8 @@ export function launch(
     scenario,
     hills,
     industry,
+    sites,
+    coverage,
   } = sim
   const width = cols * size,
     height = rows * size
@@ -53,7 +55,7 @@ export function launch(
       if (
         towns.some(
           (t, i) =>
-            industry[i].output === 'Grain' &&
+            industry[i].outputs.includes('Grain') &&
             Math.hypot(t.x - x, t.y - y) < 150,
         )
       ) {
@@ -142,9 +144,29 @@ export function launch(
     if (building) {
       for (let p = 0; p < cols * rows; p++) {
         if (near(p) >= 0 && !water(p) && state.stations[near(p)] < 0)
-          rect(px(p) - 20, py(p) - 20, size, size, '#fff09c66')
+          rect(
+            px(p) - 20,
+            py(p) - 20,
+            size,
+            size,
+            coverage(p).sites.length > 1 ? '#ffae21bb' : '#fff09c66',
+          )
         rect(px(p) - 20, py(p) - 20, size, 1, '#17342e33')
         rect(px(p) - 20, py(p) - 20, 1, size, '#17342e33')
+      }
+    }
+    for (const { p, industry } of sites) {
+      if (near(p) >= 0) continue
+      const a = px(p),
+        b = py(p)
+      rect(a - 12, b - 12, 24, 24, '#28382d')
+      rect(a - 9, b - 9, 18, 18, goods[industry.output].color)
+      if (building) {
+        ctx.font = 'bold 15px Georgia'
+        ctx.textAlign = 'center'
+        rect(a - 24, b - 36, 48, 20, '#28382d')
+        ctx.fillStyle = '#fff4cf'
+        ctx.fillText(industry.name, a, b - 21)
       }
     }
     for (const edge of state.track) rail(edge, false)
@@ -193,6 +215,12 @@ export function launch(
       }
       for (let i = train.cars - 1; i >= 0; i--) {
         if (!place(18 + i * 19)) continue
+        if (train.cargo === 'Passengers') {
+          rect(-9, -6, 18, 12, '#153856')
+          for (let w = -7; w < 7; w += 4) rect(w, -3, 3, 6, '#ffe8ae')
+          ctx.restore()
+          continue
+        }
         rect(-9, -6, 18, 12, '#392f21')
         rect(
           -7,

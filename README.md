@@ -1,6 +1,6 @@
 # Iron Valley Railway
 
-Original browser-based freight management game built with Vue, Phaser, TypeScript and Vite. Use Node 24 and npm.
+Original browser-based railway management game built with Vue, Phaser, TypeScript and Vite. Use Node 24 and npm.
 
 - Install with `npm ci`.
 - Start with `npm run dev` and open the printed URL.
@@ -20,7 +20,7 @@ Use the selector above the map. Each scenario autosaves independently in the cur
 | Iron Valley | 22 × 14 | $85,000 | Serve five towns |
 | Cedar Bend | 28 × 17 | $95,000 | Serve eight towns and deliver ten carloads of furniture |
 
-A town counts after a completed freight delivery with that town as either endpoint. In Cedar Bend, start with Greenbank timber bound for Alder Mill. Extend across the river to Easton, then deliver furniture to Granary. Use mail to connect towns without matching industrial demand.
+A town counts after a paid passenger trip or freight delivery with that town as either endpoint. In Cedar Bend, start with Greenbank timber bound for Alder Mill. Extend across the river to Easton, then deliver furniture to Granary. Use mail to connect towns without matching industrial demand.
 
 ## First run in Iron Valley
 
@@ -29,6 +29,14 @@ A town counts after a completed freight delivery with that town as either endpoi
 3. Dispatch a Sparrow with a log flat. Timber deliveries feed the Mill Creek sawmill. Watch the roster for trip counts and earnings.
 4. Once you have enough cash, build from Mill Creek to Kingsport. Dispatch a stake car carrying lumber. It waits for stock if the sawmill has none.
 5. In Markets, choose a connected buyer for Kingsport furniture. A boxcar can carry it back to Pine Ridge via Mill Creek. Expand to Fairfield and Iron Hill. Serve all five towns with completed deliveries to win.
+
+## Passenger shuttles
+
+In Trains, choose Coach · Passengers under Service. Compare the waiting counts in both directions, then switch engines to see how travel time affects the fare. One shuttle serves both directions. Each coach seats 20 people. Riders who miss a train stay in their own destination queue, which grows every six seconds up to 120 people. Empty legs run on schedule and pay nothing. The roster shows occupied seats and completed journeys in each direction. Fares count toward cash separately from freight and mail. Passenger trips never satisfy the furniture contract.
+
+## Station placement
+
+Survey a gold tile on the east edge of Pine Ridge to collect grain from a nearby farm as well as timber. In Cedar Bend, Easton has a similar choice with a mine. Check the preview before building. Each depot serves its tile and the eight neighbors. Markets shows center estimates until you place a station. The table below assumes town centers.
 
 ## Freight operations
 
@@ -40,7 +48,7 @@ A town counts after a completed freight delivery with that town as either endpoi
 | Kingsport | Furniture | Lumber | Pine Ridge, Fairfield, Iron Hill |
 | Iron Hill | Ore | Mine | Kingsport |
 
-Every pair also supports mail. The first car is included in the engine price. Each additional car costs $2,400 and adds 12% to the base travel time before rounding. A train carries one commodity in up to four cars. Payout is based on the commodity and direct town distance. Only loaded cars earn revenue. Trains return empty.
+Every pair also supports mail. The first car is included in the engine price. Each additional car costs $2,400 and adds 12% to the base travel time before rounding. A train carries one commodity in up to four cars. Payout is based on the commodity and direct town distance. Only loaded cars earn revenue. Freight trains return empty.
 
 Stock and orders are counted in carloads. Raw materials replenish every five simulation seconds. Mail and open orders replenish every eight. Each commodity has space for 12 loads and up to six open orders per town. A departure reserves stock, orders and any required processing space. Manufacturing converts one load to one finished load on arrival. Local consumption removes one finished load every 24 seconds. Trains leave with partial loads and wait when nothing can be shipped.
 
@@ -48,7 +56,7 @@ Stock and orders are counted in carloads. Raw materials replenish every five sim
 
 Each station costs $8,500. Orthogonal and diagonal segments cost $1,500 and $2,100 respectively. Bridging adds $3,800 per affected segment and mountain construction adds $2,400. Shared edges are free. Tracks join at common tile centers. Crossing between tiles does not create a junction.
 
-The game autosaves per browser and origin. Save version 3 imports either earlier format without overwriting the old key. Existing trains retain per-car rates, with unsupported services reassigned to mail. The fleet ledger and delivery objective start fresh on conversion. Company cash, loads and freight income carry forward. New game replaces the current save after confirmation.
+The game autosaves per browser and origin. Save version 4 preserves version 3 freight progress and adds passenger queues. The original save key stays intact. For versions 1 and 2, conversion follows the earlier freight migration rules. Existing trains retain per-car rates, with unsupported services reassigned to mail. The fleet ledger and delivery objective start fresh on conversion. Company cash, loads and freight income carry forward. New game replaces the current save after confirmation.
 
 ## Implementation
 

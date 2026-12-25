@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
-import { createSimulation, engines, depot } from './sim'
+import { seats } from './passengers'
+import { type Traffic, createSimulation, engines, depot } from './sim'
 import { scenarios, valley } from './scenarios'
 import { launch } from './map'
-import { goods, type Cargo, extraCar, capacity } from './market'
+import { goods, extraCar, capacity } from './market'
 const request = new URLSearchParams(location.search).get('scenario')
 const scenario = scenarios.find((s) => s.id === request) ?? valley
 const sim = createSimulation(scenario)
@@ -21,16 +22,18 @@ const {
   upgrade,
   migrate,
   available,
-  industry,
+  profiles,
+  coverage,
   options,
 } = sim
-const key = scenario.id + ':3'
+const key = scenario.id + ':4'
 const state = reactive(fresh()),
   speed = ref(1),
   saved = ref(true),
   blocked = ref(false)
 try {
-  const raw = localStorage.getItem(key),
+  const raw =
+      localStorage.getItem(key) ?? localStorage.getItem(scenario.id + ':3'),
     previous = localStorage.getItem('iron-valley:2'),
     old = localStorage.getItem('iron-valley:1')
   if (raw) Object.assign(state, restore(raw))
@@ -50,8 +53,11 @@ const origin = ref(state.stations.findIndex((p) => p >= 0)),
   engine = ref(0)
 const marketsOpen = ref(false),
   cars = ref(1),
-  cargo = ref<Cargo>('Mail')
-const choices = computed(() => options(origin.value, dest.value))
+  cargo = ref<Traffic>('Mail')
+const industry = computed(() => profiles(state.stations))
+const choices = computed(() =>
+  options(origin.value, dest.value, state.stations),
+)
 watch(
   choices,
   (values) => {
@@ -90,6 +96,19 @@ function switchMap(event: Event) {
   location.assign(url)
 }
 function status(t: (typeof state.trains)[number]) {
+  if (t.cargo === 'Passengers') {
+    const returning = t.elapsed >= t.duration
+    return (
+      t.loaded +
+      '/' +
+      seats * t.cars +
+      ' seats → ' +
+      towns[returning ? t.a : t.b].name +
+      ' · ' +
+      ((returning ? 2 : 1) * t.duration - t.elapsed) +
+      's'
+    )
+  }
   if (t.loaded)
     return (
       t.loaded +
@@ -106,7 +125,7 @@ function status(t: (typeof state.trains)[number]) {
   if (!state.markets[t.b].orders[t.cargo]) return 'Waiting for orders'
   return 'Warehouse full'
 }
-function trade(a: number, b: number, c: Cargo) {
+function trade(a: number, b: number, c: Traffic) {
   origin.value = a
   dest.value = b
   cargo.value = c
@@ -238,17 +257,19 @@ onUnmounted(() => {
 <template>
   <header>
     <div>
-      <small>EST. 1872 &nbsp; ◆ &nbsp; FREIGHT DIVISION</small>
+      <small>EST. 1872 &nbsp; ◆ &nbsp; TRANSPORT DIVISION</small>
       <h1>Iron Valley Railway</h1>
     </div>
     <div>
       <small>Treasury</small><strong>{{ money(state.cash) }}</strong>
     </div>
     <div>
-      <small>Freight income</small><strong>{{ money(state.earned) }}</strong>
+      <small>Freight &amp; mail · {{ state.loads }} loads</small
+      ><strong>{{ money(state.earned) }}</strong>
     </div>
     <div>
-      <small>Loads</small><strong>{{ state.loads }}</strong>
+      <small>Fares · {{ state.passengers.riders }} riders</small
+      ><strong>{{ money(state.passengers.fares) }}</strong>
     </div>
   </header>
   <main>
@@ -296,16 +317,22 @@ onUnmounted(() => {
           goal.won
             ? 'Railway complete! All objectives met.'
             : goal.served < towns.length
-              ? 'Complete deliveries serving every town.'
+              ? 'Carry passengers or deliver cargo for every town.'
               : 'Finish the freight contract to win.'
         }}
       </p>
 
       <div v-for="(t, i) in state.trains" class="row roster">
         <span
-          ><b>№ {{ i + 1 }} · {{ towns[t.a].name }} → {{ towns[t.b].name }}</b
+          ><b
+            >№ {{ i + 1 }} · {{ towns[t.a].name }}
+            {{ t.cargo === 'Passengers' ? '↔' : '→' }} {{ towns[t.b].name }}</b
           ><br />{{ engines[t.engine].name }} · {{ t.cars }} ×
-          {{ goods[t.cargo].car }}</span
+          {{ t.cargo === 'Passengers' ? 'Coach' : goods[t.cargo].car }}
+          <template v-if="t.cargo === 'Passengers'"
+            ><br />{{ t.ridersByLeg[0] }} out ·
+            {{ t.ridersByLeg[1] }} back</template
+          ></span
         >
         <span
           >{{ status(t) }}<br />{{ money(t.revenue) }} earned · {{ t.trips }}
@@ -327,48 +354,66 @@ onUnmounted(() => {
       </nav>
       <p role="status" v-if="message">{{ message }}</p>
       <template v-if="marketsOpen">
-        <h2>Freight exchange</h2>
+        <h2>Station traffic</h2>
         <p>
-          Choose a connected buyer to schedule a train. Each number is a
-          carload.
+          Choose a connected destination to schedule service. Unbuilt towns show
+          center estimates. Passenger queues grow every 6s.
         </p>
         <section
-          v-for="(site, i) in industry"
+          v-for="(area, i) in industry"
           :id="'market-' + i"
           class="market"
         >
-          <b>{{ towns[i].name }}</b> · {{ site.name }}
-          <p v-if="site.input">{{ site.input }} → {{ site.output }}</p>
-          <p>
-            Stock · {{ site.output }}
-            {{ state.markets[i].stock[site.output] }} / {{ capacity }} · Mail
-            {{ state.markets[i].stock.Mail }}
-          </p>
+          <b>{{ towns[i].name }}</b> ·
+          {{ state.stations[i] >= 0 ? 'Station' : 'Estimate' }}
+          <p>Passengers waiting</p>
+          <div class="buyers">
+            <template v-for="(town, j) in towns">
+              <button
+                v-if="i !== j"
+                :disabled="
+                  !service(state, i, j, 0, 'Passengers').train.path.length
+                "
+                @click="trade(i, j, 'Passengers')"
+              >
+                {{ town.name }} · {{ state.passengers.waiting[i][j] }}
+              </button>
+            </template>
+          </div>
+          <template v-for="site in area.sites">
+            <p>
+              {{ site.name }} ·
+              <span v-if="site.input">{{ site.input }} → </span
+              >{{ site.output }} {{ state.markets[i].stock[site.output] }} /
+              {{ capacity }}
+            </p>
+            <div class="buyers">
+              <template v-for="(buyer, j) in industry">
+                <button
+                  v-if="i !== j && buyer.buys.includes(site.output)"
+                  :disabled="
+                    !service(state, i, j, 0, site.output).train.path.length
+                  "
+                  @click="trade(i, j, site.output)"
+                >
+                  → {{ towns[j].name }}
+                </button>
+              </template>
+            </div>
+          </template>
+          <p>Mail in stock · {{ state.markets[i].stock.Mail }}</p>
           <p>
             Orders ·
             {{
-              site.buys
+              area.buys
                 .map((c) => c + ' ' + state.markets[i].orders[c])
                 .join(' · ')
             }}
           </p>
-          <div class="buyers">
-            <template v-for="(buyer, j) in industry">
-              <button
-                v-if="buyer.buys.includes(site.output)"
-                :disabled="
-                  !service(state, i, j, 0, site.output).train.path.length
-                "
-                @click="trade(i, j, site.output)"
-              >
-                → {{ towns[j].name }}
-              </button>
-            </template>
-          </div>
         </section>
         <p>
-          All towns send and receive mail. Farms, mines and logging camps
-          replenish every 5s. Orders and mail replenish every 8s.
+          Farms, mines and logging camps replenish every 5s. Orders and mail
+          replenish every 8s.
         </p>
       </template>
       <template v-else-if="building">
@@ -379,6 +424,8 @@ onUnmounted(() => {
         </p>
         <p class="tip">
           {{ scenario.hint }}
+          Gold tiles reach an extra industry. Stations collect from their own
+          tile and its eight neighbors.
         </p>
         <div class="towns">
           <button v-for="(t, i) in towns" @click="choose(t.p)">
@@ -389,6 +436,13 @@ onUnmounted(() => {
           <button :disabled="!points.length" @click="undo">Undo</button>
           <button :disabled="!points.length" @click="clearSurvey">Clear</button>
           · {{ points.length }} points
+        </p>
+        <p v-for="[i, p] in quote.stops">
+          <b>{{ towns[i].name }}</b> · {{ towns[i].demand }} riders per
+          destination every 6s · Mail
+          <span v-for="site in coverage(p).sites">
+            · {{ site.name }} ({{ site.output }})</span
+          >
         </p>
         <div class="row">
           Stations × {{ quote.stops.length
@@ -414,7 +468,7 @@ onUnmounted(() => {
           <label
             >From<select v-model="origin" @change="message = ''">
               <option v-for="t in stops" :value="t.i">
-                {{ t.name }} · {{ industry[t.i].output }}
+                {{ t.name }} · {{ industry[t.i].outputs.join(' + ') }}
               </option>
             </select></label
           >
@@ -432,9 +486,9 @@ onUnmounted(() => {
           >
 
           <label
-            >Freight car<select v-model="cargo" @change="message = ''">
+            >Service<select v-model="cargo" @change="message = ''">
               <option v-for="c in choices" :value="c">
-                {{ goods[c].car }} · {{ c }}
+                {{ c === 'Passengers' ? 'Coach' : goods[c].car }} · {{ c }}
               </option>
             </select></label
           >
@@ -451,20 +505,32 @@ onUnmounted(() => {
             </select></label
           >
           <template v-if="offer.train.path.length">
-            <p v-if="choices.length === 1">
-              This route has mail service only. Check Markets for other buyers.
-            </p>
-            <div class="row">
-              Stock <b>{{ state.markets[origin].stock[cargo] }}</b> Orders
-              <b>{{ state.markets[dest].orders[cargo] }}</b>
-            </div>
-            <p v-if="!offer.error" class="tip">
-              {{ available(state, offer.train) }} of {{ cars }}
-              {{ cars === 1 ? 'car' : 'cars' }} ready ·
-              {{ money(offer.train.pay) }} per car ·
-              {{ offer.train.duration * 2 }}s round trip. Trains wait for at
-              least one load.
-            </p>
+            <template v-if="cargo === 'Passengers'">
+              <div class="row">
+                Waiting out
+                <b>{{ state.passengers.waiting[origin][dest] }}</b> Back
+                <b>{{ state.passengers.waiting[dest][origin] }}</b>
+              </div>
+              <p class="tip">
+                {{ cars * seats }} seats · {{ money(offer.train.pay) }} per
+                rider · {{ offer.train.duration }}s each way. Coaches pick up at
+                both ends and run even when empty.
+              </p>
+            </template>
+            <template v-else>
+              <p>Choose Coach under Service for a two-way passenger train.</p>
+              <div class="row">
+                Stock <b>{{ state.markets[origin].stock[cargo] }}</b> Orders
+                <b>{{ state.markets[dest].orders[cargo] }}</b>
+              </div>
+              <p v-if="!offer.error" class="tip">
+                {{ available(state, offer.train) }} of {{ cars }}
+                {{ cars === 1 ? 'car' : 'cars' }} ready ·
+                {{ money(offer.train.pay) }} per car ·
+                {{ offer.train.duration * 2 }}s round trip. Trains wait for at
+                least one load.
+              </p></template
+            >
           </template>
           <p v-if="offer.error">{{ offer.error }}</p>
           <button class="buy" :disabled="!!offer.error" @click="buy">

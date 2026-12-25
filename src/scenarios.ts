@@ -27,8 +27,13 @@ const mine: Industry = {
   output: 'Ore',
   buys: ['Timber', 'Grain', 'Furniture', 'Mail'],
 }
-const town = (name: string, col: number, row: number, industry: Industry) => ({
+const town = (name: string, col: number, row: number, demand: number) => ({
   name,
+  col,
+  row,
+  demand,
+})
+const site = (col: number, row: number, industry: Industry) => ({
   col,
   row,
   industry,
@@ -45,6 +50,7 @@ export type Scenario = {
   river: (pixelY: number) => number
   hills: (col: number, row: number) => boolean
   towns: ReturnType<typeof town>[]
+  sites: ReturnType<typeof site>[]
   contract?: { cargo: Cargo; loads: number }
 }
 
@@ -59,11 +65,19 @@ export const valley: Scenario = {
   river: (h) => 510 + 36 * Math.sin(h / 61) + 14 * Math.cos(h / 26),
   hills: (col, row) => col >= 14 && row < 3,
   towns: [
-    town('Pine Ridge', 3, 3, camp),
-    town('Mill Creek', 9, 7, sawmill),
-    town('Fairfield', 5, 11, farm),
-    town('Kingsport', 18, 10, workshop),
-    town('Iron Hill', 16, 3, mine),
+    town('Pine Ridge', 3, 3, 6),
+    town('Mill Creek', 9, 7, 4),
+    town('Fairfield', 5, 11, 3),
+    town('Kingsport', 18, 10, 9),
+    town('Iron Hill', 16, 3, 2),
+  ],
+  sites: [
+    site(3, 3, camp),
+    site(9, 7, sawmill),
+    site(5, 11, farm),
+    site(18, 10, workshop),
+    site(16, 3, mine),
+    site(5, 3, farm),
   ],
 }
 
@@ -79,14 +93,25 @@ export const bend: Scenario = {
   hills: (col, row) => (col < 7 && row < 4) || (col >= 22 && row >= 13),
   contract: { cargo: 'Furniture', loads: 10 },
   towns: [
-    town('Westfield', 3, 3, mine),
-    town('Greenbank', 4, 9, camp),
-    town('Alder Mill', 10, 6, sawmill),
-    town('Dale', 9, 14, farm),
-    town('Easton', 18, 9, workshop),
-    town('Larch', 20, 3, camp),
-    town('Granary', 25, 6, farm),
-    town('Coal Bluff', 23, 14, mine),
+    town('Westfield', 3, 3, 3),
+    town('Greenbank', 4, 9, 5),
+    town('Alder Mill', 10, 6, 4),
+    town('Dale', 9, 14, 2),
+    town('Easton', 18, 9, 10),
+    town('Larch', 20, 3, 3),
+    town('Granary', 25, 6, 5),
+    town('Coal Bluff', 23, 14, 2),
+  ],
+  sites: [
+    site(3, 3, mine),
+    site(4, 9, camp),
+    site(10, 6, sawmill),
+    site(9, 14, farm),
+    site(18, 9, workshop),
+    site(20, 3, camp),
+    site(25, 6, farm),
+    site(23, 14, mine),
+    site(20, 9, mine),
   ],
 }
 export const scenarios = [valley, bend]
