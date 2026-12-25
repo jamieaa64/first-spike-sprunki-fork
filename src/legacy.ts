@@ -1,4 +1,4 @@
-// Readers for saves from versions 1 through 8. Each step brings a save one
+// Readers for saves from versions 1 through 9. Each step brings a save one
 // version forward, and the last one hands over to restore in sim.ts. Nothing
 // here runs for a current save.
 import { accounts, closing, months, openBook } from './books.ts'
@@ -8,12 +8,14 @@ import { passengerOffice, seats } from './passengers.ts'
 // Versions 1 through 4 stored a position in this list.
 const engineOrder = ['sparrow', 'red-swift']
 const player = 'player'
+type Track = [number, number, string]
 type World = {
   id: string
   townIds: string[]
   demand: number[]
   calendar: { year: number; secondsPerMonth: number; epoch: number }
   areas: (stations: number[]) => Catchment[]
+  networks: (s: { stations: number[]; track: Track[] }) => number[]
 }
 // Old shapes are only as reliable as the file they came from. The result is
 // checked in full by restore.
@@ -85,6 +87,7 @@ export function modernize(s: Old, world: World) {
   if (s.version === 6) addStops(s)
   if (s.version === 7) addShops(s)
   if (s.version === 8) addPriority(s)
+  if (s.version === 9) addSizes(s, world)
 }
 
 // Everything in versions 3 and 4 belonged to the player and had no date.
@@ -132,7 +135,9 @@ function addStops(s: Old) {
     const largest = accounts.reduce((m, a) =>
       Math.abs(book[a]) > Math.abs(book[m]) ? a : m,
     )
-    book[largest] += targets[i] - closing(book)
+    const gap = targets[i] - closing(book)
+    if (!(Math.abs(gap) <= accounts.length)) throw Error('Invalid save')
+    book[largest] += gap
     return book
   })
   s.cash = tenth(s.cash)
@@ -196,4 +201,12 @@ function addPriority(s: Old) {
   s.lastFee = 0
   for (const t of s.trains) t.priority = false
   s.version = 9
+}
+
+// Version 10 adds station sizes and engine shops. Every station was a depot.
+// Each separate network gets one engine shop, so it can still start trains.
+function addSizes(s: Old, world: World) {
+  s.reach = s.stations.map((p: number) => (p >= 0 ? 1 : 0))
+  s.engineShops = world.networks(s).map((label, i) => label === i)
+  s.version = 10
 }

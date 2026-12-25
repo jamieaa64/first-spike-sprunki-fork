@@ -24,7 +24,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, time advances and legacy services |
 | [passengers.mjs](../test/passengers.mjs) | Independent queues, payment timing, trip direction, catchment and save continuity |
 | [services.mjs](../test/services.mjs) | Multi-stop routes, mixed cars, leaving rules and route changes |
-| [stations.mjs](../test/stations.mjs) | New station double rates, maintenance shops and fiscal period boundaries |
+| [stations.mjs](../test/stations.mjs) | New station double rates, station sizes, shops and fiscal period boundaries |
 | [priority.mjs](../test/priority.mjs) | Priority requests: pickup, hand-over, fee, withdrawal, rerouting and the saved seed |
 | [scenarios.mjs](../test/scenarios.mjs) | Terrain, town placement, survey demand, scenario isolation and Cedar Bend victory |
 | [handbook.mjs](../test/handbook.mjs) | Opening quote changes or a stale [atlas](atlas.md) |
@@ -51,8 +51,9 @@ These are repeatable procedures. The table does not imply that every case has al
 | B10 | Return to Iron Valley | Both previously bought trains are present. Cedar Bend survey points have been discarded |
 | B11 | With a disposable save only, cancel New game and then try a confirmed reset | Cancel leaves the railway intact. Confirmation resets only the selected map |
 | B12 | Try a narrow touch viewport and a desktop keyboard | Inspect map alignment at the edges, clipped prices, wrapping, focus order and whether controls remain reachable |
-| B13 | With a station built and a train calling there, open Markets and build a maintenance shop | $400 is charged once. After the train's next arrival the roster marks it serviced and shows a quarter of the upkeep |
+| B13 | After the first build, open Markets. Build a maintenance shop at the second station | The first station already has an engine shop and offers no maintenance shop. $400 is charged once. A train on the line is marked serviced after an arrival and shows a quarter of the upkeep |
 | B14 | Connect towns and run the clock until a priority request appears | A note above the roster names the fee and cars, the map shows P and D, and the fee falls. A carrying train is marked Priority aboard |
+| B15 | Enlarge a station, then add an engine shop there | $1,700 is charged for each. Markets names the new size and the added industries. A new train that stops there first is built there |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 
@@ -60,6 +61,7 @@ The [operating example](operations.md#follow-the-first-coach) uses time zero. Fo
 
 On a disposable origin, preserve an unmodified copy of each input fixture before loading it. Keep the initial and converted state in the test record. See [save compatibility](saves.md) for the key order and known conversion differences.
 
+- Load a version 9 railway. Every station is a depot and each separate network has one engine shop.
 - Load a version 8 railway. No request is open and the books show a zero priority line.
 - Load a version 7 railway. Stations pay normal rates and there are no shops.
 - Load a version 6 railway. Money is a tenth, loads aboard pay their old rate and freight still returns empty.

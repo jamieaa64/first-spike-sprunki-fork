@@ -40,7 +40,7 @@ In Markets, pick a connected town under Passengers waiting. The Trains tab opens
 
 ## Station placement
 
-Survey a gold tile on the east edge of Pine Ridge to collect grain from a nearby farm as well as timber. In Cedar Bend, Easton has a similar choice with a mine. Check the preview before building. Each depot serves its tile and the eight neighbors. Markets shows center estimates until you place a station. The table below assumes town centers.
+Survey a gold tile on the east edge of Pine Ridge to collect grain from a nearby farm as well as timber. In Cedar Bend, Easton has a similar choice with a mine. Check the preview before building. A new depot serves its tile and the eight neighbors, and can later be [enlarged](docs/operations.md#stations-and-engine-shops). Markets shows center estimates until you place a station. The table below assumes town centers.
 
 ## Freight operations
 
@@ -58,13 +58,13 @@ Stock and orders are counted in carloads. Raw materials replenish every five sim
 
 ## Construction and saves
 
-Each station costs $850. Orthogonal and diagonal segments cost $150 and $210 respectively. Bridging adds $380 per affected segment and mountain construction adds $240. A [maintenance shop](docs/operations.md#maintenance-shops) costs $400. Shared edges are free. Tracks join at common tile centers. Crossing between tiles does not create a junction.
+Each depot costs $850, and enlarging it to a station or terminal costs $1,700 or $3,400. Your first station comes with an engine shop, where new trains are built. More cost $1,700. Orthogonal and diagonal segments cost $150 and $210 respectively. Bridging adds $380 per affected segment and mountain construction adds $240. A [maintenance shop](docs/operations.md#maintenance-shops) costs $400. Shared edges are free. Tracks join at common tile centers. Crossing between tiles does not create a junction.
 
-The game autosaves per browser and origin. Save version 9 adds priority shipments. Version 8 added maintenance shops and new station rates. Version 7 added multi-stop routes and divided all money by ten. Older railways are converted. Version 6 added running costs and engine ages. Version 5 added the calendar, monthly books and IDs. Version 4 preserved version 3 freight progress and added passenger queues. The original save key stays intact. For versions 1 and 2, conversion follows the earlier freight migration rules. Loads in transit retain their rates, with unsupported services reassigned to mail. The fleet ledger and delivery objective start fresh on conversion. Company cash, loads and freight income carry forward. New game replaces the current save after confirmation.
+The game autosaves per browser and origin. Save version 10 adds station sizes and engine shops. Version 9 added priority shipments. Version 8 added maintenance shops and new station rates. Version 7 added multi-stop routes and divided all money by ten. Older railways are converted. Version 6 added running costs and engine ages. Version 5 added the calendar, monthly books and IDs. Version 4 preserved version 3 freight progress and added passenger queues. The original save key stays intact. For versions 1 and 2, conversion follows the earlier freight migration rules. Loads in transit retain their rates, with unsupported services reassigned to mail. The fleet ledger and delivery objective start fresh on conversion. Company cash, loads and freight income carry forward. New game replaces the current save after confirmation.
 
 ## Implementation
 
-Use Node 24. The simulation in src/sim.ts, the calendar and books in src/books.ts, pay in src/pay.ts, engines in src/engines.ts, train and route rules in src/trains.ts, older save readers in src/legacy.ts and market logic in src/market.ts have no browser dependencies. src/map.ts renders the valley, track and trains. src/App.vue handles surveys, dispatch, the clock and storage, with the route form in src/RouteEditor.vue.
+Use Node 24. The simulation in src/sim.ts, the calendar and books in src/books.ts, pay in src/pay.ts, engines in src/engines.ts, train and route rules in src/trains.ts, station sizes in src/stations.ts, priority shipments in src/priority.ts, older save readers in src/legacy.ts and market logic in src/market.ts have no browser dependencies. src/map.ts renders the valley, track and trains. src/App.vue handles surveys, dispatch, the clock and storage, with the route form in src/RouteEditor.vue.
 
 Define maps in src/scenarios.ts. Each scenario supplies dimensions, terrain, town and industry placement, starting capital, a visual seed and an optional delivery contract. Save files rely on stable scenario IDs and town order. Both maps fit on one screen.
 

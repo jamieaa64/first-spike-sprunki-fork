@@ -1,13 +1,13 @@
 # Simulation architecture
 
-[Handbook](README.md) · Current implementation, save version 9
+[Handbook](README.md) · Current implementation, save version 10
 
 ## Trace a purchase
 
 1. [App.vue](../src/App.vue) selects a scenario from the URL, creates a simulation and wraps the mutable state in Vue reactivity. Unbuilt survey points, panel selection, speed and feedback messages belong to the UI.
 2. [map.ts](../src/map.ts) converts pointer coordinates to a tile. The same UI function handles town buttons. The first and last points of a survey snap to the town's existing depot. Bends stay on the tile that was clicked.
-3. [sim.ts](../src/sim.ts) computes a survey. Only endpoints can place stations. It interpolates between stakes, deduplicates edges and quotes new costs. Build runs the survey again before committing. A rejected build leaves the treasury untouched.
-4. [RouteEditor.vue](../src/RouteEditor.vue) edits a list of stops. The service quote checks the engine, the route, the car and train limits and funds. Every pair of stops in a row must be joined by track, and every car needs a supplier and a later buyer. Dispatch deducts the engine and extra cars, appends the train and runs its first second at stop one. It can begin idle. Reroute applies the same route checks to a running train.
+3. [sim.ts](../src/sim.ts) computes a survey. Only endpoints can place stations. It interpolates between stakes, deduplicates edges and quotes new costs. Build runs the survey again before committing. The first station gets an engine shop. A rejected build leaves the treasury untouched.
+4. [RouteEditor.vue](../src/RouteEditor.vue) edits a list of stops. The service quote checks the engine, the route, the car and train limits and funds. Every pair of stops in a row must be joined by track, and every car needs a supplier and a later buyer. Dispatch deducts the engine and extra cars, picks an engine shop, appends the train and runs its first second there. It can begin idle. Reroute applies the same route checks to a running train.
 5. The UI advances the simulation clock. Phaser asks for positions along each saved path. The rendering layer interpolates motion between whole seconds. It never awards receipts.
 
 ## Data boundaries
@@ -16,11 +16,12 @@
 | --- | --- | --- |
 | [scenarios.ts](../src/scenarios.ts) | Map dimensions, start funds, terrain, town demand, sites, optional contract | Town array order and width are part of save compatibility |
 | [market.ts](../src/market.ts) | Commodity catalog, industry inputs, eligible orders and production | Stocks are carloads. Several sites can contribute to a single depot market |
-| [engines.ts](../src/engines.ts) | Engine models, sale dates, upkeep rates, shop price and discount | A model's ID never changes. Never remove one that a save could hold |
+| [engines.ts](../src/engines.ts) | Engine models, sale dates and upkeep rates | A model's ID never changes. Never remove one that a save could hold |
 | [pay.ts](../src/pay.ts) | Pay classes and the rate for a load or rider | Pure function of traffic, distance, time and year. Called at delivery and for quotes |
 | [trains.ts](../src/trains.ts) | Route, car and load types, limits, coupling and leaving rules | Loaded cars are never dropped by coupling |
+| [stations.ts](../src/stations.ts) | Station sizes, shop prices and the shop discount | Reach is the size number, 1 to 3 |
 | [priority.ts](../src/priority.ts) | Priority request type, fee, odds, carrying cars and random generator | The generator state lives in the save |
-| [legacy.ts](../src/legacy.ts) | Readers for save versions 1 through 8 | Never runs for a current save |
+| [legacy.ts](../src/legacy.ts) | Readers for save versions 1 through 9 | Never runs for a current save |
 | [passengers.ts](../src/passengers.ts) | Directional waiting counts, capacity, queue validation | Matrix row is origin, column is destination, diagonal stays zero |
 | [books.ts](../src/books.ts) | Calendar, two-year fiscal periods, monthly books, yearly totals and their validation | Each month's closing cash is the next month's opening cash |
 | [sim.ts](../src/sim.ts) | Company state, graph, services, settlement, objectives and import | Simulation tests run without Vue, Phaser or a browser |
@@ -29,9 +30,9 @@
 
 ### How geography becomes traffic
 
-Tile index = column + row × scenario width. Coordinates start at zero. Each tile occupies 40 logical pixels. A town's placement square and a depot's collection square each extend one tile in all directions, including diagonals. They have different centers. A station on a town's edge can reach a producer two tiles from the town center.
+Tile index = column + row × scenario width. Coordinates start at zero. Each tile occupies 40 logical pixels. A town's placement square extends one tile in all directions, including diagonals. A station's collection square extends one, two or three tiles by size. They have different centers. A depot on a town's edge can reach a producer two tiles from the town center. No two collection squares may share a tile.
 
-Unbuilt towns use center profiles. After construction, use the actual stations when calling `options(a, b, state.stations)`. Omitting stations silently gives a center estimate. Coverage is cached by tile for the lifetime of the simulation. Dynamic site changes will need cache invalidation and a way to attribute old inventory to the producer that made it.
+Unbuilt towns use center profiles. After construction, use the actual stations when calling `options(a, b, state.stations)`. That call assumes depots, so pass `profiles` the reach as well when size matters. Omitting stations silently gives a center estimate. Coverage is cached by tile and reach for the lifetime of the simulation. Dynamic site changes will need cache invalidation and a way to attribute old inventory to the producer that made it.
 
 An edge can connect orthogonal or diagonal neighbors. Two routes share a junction only at a common tile. Diagonals crossing between tile centers do not create a junction. Each departure finds the shortest built route to the next stop, so a shortcut applies from the next departure.
 
@@ -41,7 +42,7 @@ The clock accepts fractional advances. For each integer boundary crossed, the si
 
 1. On the first second of a month, bill upkeep to the last book, add December interest on negative cash, then open a new book. Receipts on that second belong to the new month. If no priority shipment is open, one may appear. Then, every second, withdraw a request whose fee is below the minimum.
 2. Update freight production and orders. Replenish passenger queues on multiples of six.
-3. Move every active train by one second. Settle arrivals: mark a train serviced if the leg touched a shop, pass on or pay a priority shipment, double receipts at a new station, credit the treasury, clear delivered loads and make any finished goods available.
+3. Move every active train by one second. Settle arrivals: mark a train serviced if the leg touched an engine or maintenance shop, pass on or pay a priority shipment, double receipts at a new station, credit the treasury, clear delivered loads and make any finished goods available.
 4. In train array order, each waiting train couples its stop's cars, loads what it can and leaves if the stop's rule is met. A departing train with a suitable car takes the priority shipment from a stocked station. This lets a mill receive timber and dispatch lumber in the same second. Earlier trains have priority when several departures compete for the same stock.
 
 A train that stops loads again each second until it may leave. Only an arrival that delivers something increments the trip count.
@@ -55,7 +56,8 @@ A train that stops loads again each second until it may leave. Only an arrival t
 - The double rate is judged at delivery against the destination's `opened` month. A quote uses the current month, so it can differ from the receipt across a period boundary.
 - A serviced train's yearly upkeep is rounded after taking a quarter, then billed by month.
 - All cash changes go through `post` in sim.ts, which also records them in the open month. Never change `cash` directly.
-- Cash changes on construction, shops, dispatch, engine replacement, paid arrivals and month ends. Pause and repaint cannot generate money.
+- Station size sets upkeep and the riders added every six seconds. A delivery cannot fill finished goods past capacity.
+- Cash changes on construction, enlargement, shops, dispatch, engine replacement, paid arrivals and month ends. Pause and repaint cannot generate money.
 
 ## A change checklist
 

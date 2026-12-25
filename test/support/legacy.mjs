@@ -12,6 +12,8 @@ export function legacy(state) {
     'served',
     'opened',
     'shops',
+    'reach',
+    'engineShops',
     'seed',
     'priority',
     'lastFee',

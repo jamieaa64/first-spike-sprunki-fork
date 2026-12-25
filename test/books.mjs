@@ -15,7 +15,7 @@ function railway(secondsPerMonth = 30) {
   const sim = createSimulation({ ...valley, secondsPerMonth })
   const s = sim.fresh()
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
-  settle(s)
+  settle(s, { engineShops: false })
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'sparrow'))
   return { sim, s }
 }
@@ -104,7 +104,7 @@ test('a version 6 save converts to a tenth of the money and keeps running', () =
   const sim = createSimulation(valley)
   const old = JSON.parse(fixture('iron-valley-v6'))
   const s = sim.restore(fixture('iron-valley-v6'))
-  assert.equal(s.version, 9)
+  assert.equal(s.version, 10)
   assert.deepEqual([s.time, s.cash, s.books.length], [62.5, 3144, 13])
   // Rounding leaves at most a few dollars in one account of each month.
   s.books.forEach((book, i) => {
@@ -129,6 +129,24 @@ test('a version 6 save converts to a tenth of the money and keeps running', () =
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
 })
 
+test('a version 6 save whose books do not reconcile is rejected', () => {
+  const sim = createSimulation(valley)
+  const old = JSON.parse(fixture('iron-valley-v6'))
+  for (const change of [
+    (b) => (b.books[3].freight += 1000),
+    (b) => (b.books[3].opening -= 1000),
+    (b) => (b.cash += 1000),
+  ]) {
+    const bad = structuredClone(old)
+    change(bad)
+    assert.throws(
+      () => sim.restore(JSON.stringify(bad)),
+      /Invalid save/,
+      String(change),
+    )
+  }
+})
+
 test('restore rejects books and identities that do not add up', () => {
   const { sim, s } = railway(5)
   sim.dispatch(s, shuttle(0, 1, 'Mail'), 'sparrow')
@@ -146,7 +164,7 @@ test('restore rejects books and identities that do not add up', () => {
     (b) => (b.trains[0].owner = 'rival'),
     (b) => (b.track[0][2] = 'rival'),
     (b) => (b.stationOwners[0] = null),
-    (b) => (b.version = 10),
+    (b) => (b.version = 11),
   ]) {
     const bad = structuredClone(s)
     change(bad)

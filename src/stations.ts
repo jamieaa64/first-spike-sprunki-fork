@@ -1,0 +1,15 @@
+// The three station sizes of the original, with its cost ratios. Reach is in
+// tiles, and larger stations draw passengers from farther away.
+export const stationSizes = [
+  { name: 'Depot', price: 850, upkeep: 40, riders: 1 },
+  { name: 'Station', price: 1700, upkeep: 80, riders: 1.5 },
+  { name: 'Terminal', price: 3400, upkeep: 160, riders: 2 },
+]
+export const stationSize = (reach: number) => stationSizes[reach - 1]
+// New trains start at an engine shop, which also serves as a maintenance shop.
+// The first station comes with one.
+export const engineShopPrice = 1700
+// A maintenance shop, and the part of a train's upkeep left to pay in any fiscal
+// period in which it passes through one. The original's shops also save 75%.
+export const shopPrice = 400
+export const shopRate = 0.25

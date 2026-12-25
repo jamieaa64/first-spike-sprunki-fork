@@ -50,7 +50,7 @@ test('published v3 save settles its loads at the saved rate, then uses current r
   assert.deepEqual(copy, s)
   // The freight train now uncouples its empties for the way home, which saves
   // a second on the return and earns one more two-car delivery by now.
-  assert.deepEqual(balances(s), [70, 5222, 4476, 17, 8, 5, 7])
+  assert.deepEqual(balances(s), [70, 5390, 4476, 17, 8, 5, 7])
 })
 
 test('published v4 save settles only the returning passengers and preserves the contract', () => {
@@ -93,14 +93,21 @@ test('published v4 save settles only the returning passengers and preserves the 
   ]
   assert.deepEqual(balances(s), [12.25, 3808, 350, 1, 178, 25, 24])
   sim.tick(s, 5.75)
-  assert.deepEqual(balances(s), [18, 3954, 350, 1, 348, 49, 15])
+  assert.deepEqual(balances(s), [18, 3959, 350, 1, 348, 49, 15])
   const copy = sim.restore(JSON.stringify(s))
   sim.tick(s, 54)
   sim.tick(copy, 54)
   assert.deepEqual(copy, s)
-  assert.deepEqual(balances(s), [72, 5331, 1370, 5, 969, 130, 15])
+  assert.deepEqual(balances(s), [72, 5457, 1370, 5, 969, 130, 15])
   assert.deepEqual(sim.objective(s), { served: 2, delivered: 0, won: false })
 })
+
+// What version 10 adds to an older save of a single network with every town
+// built: depots, and one engine shop at the first station.
+const sizes = {
+  reach: [1, 1, 1, 1, 1],
+  engineShops: [true, false, false, false, false],
+}
 
 test('published v7 save gains shops and keeps its stations at normal rates', () => {
   const sim = createSimulation(valley)
@@ -109,9 +116,10 @@ test('published v7 save gains shops and keeps its stations at normal rates', () 
   const old = JSON.parse(raw)
   assert.deepEqual(s, {
     ...old,
-    version: 9,
+    version: 10,
     books: old.books.map((book) => ({ ...book, priority: 0 })),
     seed: 63,
+    ...sizes,
     priority: null,
     lastFee: 0,
     opened: [-1, -1, -1, -1, -1],
@@ -149,7 +157,7 @@ test('published v7 save gains shops and keeps its stations at normal rates', () 
   assert.deepEqual(copy, s)
   assert.deepEqual(
     balances(s),
-    [102.5, 22416, 4895, 20, 246, 2651, 7, 17, 0, 1],
+    [102.5, 22507, 4895, 20, 246, 2651, 7, 17, 0, 1],
   )
 })
 
@@ -161,11 +169,14 @@ test('published v8 save gains priority shipments with its shop intact', () => {
   // The seed follows from the time of the save.
   assert.deepEqual(s, {
     ...old,
-    version: 9,
+    version: 10,
     books: old.books.map((book) => ({ ...book, priority: 0 })),
     seed: 143,
     priority: null,
     lastFee: 0,
+    // Depots, with an engine shop at the first one.
+    reach: [1, 1, 0, 1, 1],
+    engineShops: [true, false, false, false, false],
     trains: old.trains.map((t) => ({ ...t, priority: false })),
   })
   assert.deepEqual(s.opened, [0, 0, null, 0, 26])
@@ -198,14 +209,19 @@ test('published v8 save gains priority shipments with its shop intact', () => {
   sim.tick(s, 40)
   for (let i = 0; i < 160; i++) sim.tick(copy, 0.25)
   assert.deepEqual(copy, s)
-  assert.deepEqual(balances(s), [182.5, 37740, 11916, 27, 80, 1686, 8, 11, 4])
+  assert.deepEqual(balances(s), [182.5, 37780, 11916, 27, 80, 1686, 8, 11, 4])
 })
 
-test('published v9 save reopens with a priority shipment under way', () => {
+test('published v9 save keeps its priority shipment under way', () => {
   const sim = createSimulation(valley)
   const raw = fixture('iron-valley-v9')
   const s = sim.restore(raw)
-  assert.deepEqual(s, JSON.parse(raw))
+  assert.deepEqual(s, {
+    ...JSON.parse(raw),
+    version: 10,
+    reach: [1, 1, 0, 1, 1],
+    engineShops: [true, false, false, false, false],
+  })
   assert.deepEqual(s.priority, {
     kind: 'Mail',
     from: 1,
@@ -235,11 +251,41 @@ test('published v9 save reopens with a priority shipment under way', () => {
   sim.tick(s, 40)
   for (let i = 0; i < 160; i++) sim.tick(copy, 0.25)
   assert.deepEqual(copy, s)
-  assert.deepEqual(balances(s), [1406.5, 81159, 465, 465, 2419550607, 346])
+  assert.deepEqual(balances(s), [1406.5, 81614, 465, 465, 2419550607, 346])
   // Both mail trains now carry it and it has spread to two more stations.
   assert.deepEqual(s.priority.stocked, [true, true, false, true, false])
   assert.deepEqual(
     s.trains.map((t) => t.priority),
     [true, true, false, false],
   )
+})
+
+test('published v10 save reopens with a larger station and a train on its way out', () => {
+  const sim = createSimulation(valley)
+  const raw = fixture('iron-valley-v10')
+  const s = sim.restore(raw)
+  assert.deepEqual(s, JSON.parse(raw))
+  assert.deepEqual(s.reach, [2, 1, 0, 1, 1])
+  assert.deepEqual(s.engineShops, [true, false, false, false, false])
+  assert.deepEqual(sim.riders(s), [9, 4, 3, 9, 2])
+  // The third train left the shop at Pine Ridge, empty, for Kingsport.
+  const t = s.trains[2]
+  assert.deepEqual([t.at, t.moving, t.elapsed, t.cars], [-1, true, 3, []])
+  assert.equal(t.path[0], s.stations[0])
+  assert.equal(t.path.at(-1), s.stations[t.stops[0].town])
+  const balances = (state) => [
+    state.time,
+    state.cash,
+    state.earned,
+    state.loads,
+    state.passengers.riders,
+    state.passengers.fares,
+    ...state.trains.map((t) => t.trips),
+  ]
+  assert.deepEqual(balances(s), [65.5, 28035, 2080, 4, 82, 2407, 4, 5, 0])
+  const copy = sim.restore(JSON.stringify(s))
+  sim.tick(s, 40)
+  for (let i = 0; i < 160; i++) sim.tick(copy, 0.25)
+  assert.deepEqual(copy, s)
+  assert.deepEqual(balances(s), [105.5, 31147, 4372, 9, 120, 3498, 7, 8, 2])
 })

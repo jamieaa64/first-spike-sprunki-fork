@@ -3,7 +3,14 @@ import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
 import { rate } from '../src/pay.ts'
-import { shopPrice, shopRate } from '../src/engines.ts'
+import {
+  engineShopPrice,
+  shopPrice,
+  shopRate,
+  stationSizes,
+} from '../src/stations.ts'
+import { upkeep } from '../src/engines.ts'
+import { markets as makeMarkets } from '../src/market.ts'
 import { periodMonths } from '../src/books.ts'
 
 // One month a second, so a fiscal period ends every 24 seconds.
@@ -130,6 +137,8 @@ function through(shop = true) {
   if (shop) assert.ok(sim.buildShop(s, mill))
   const t = start(s, shuttle(pine, kingsport, 'Mail'))
   assert.ok(t.path.includes(s.stations[mill]))
+  // The free engine shop at Pine Ridge would service the train too.
+  s.engineShops[pine] = false
   return { s, t }
 }
 
@@ -208,6 +217,7 @@ test('one big tick equals many small ones across period boundaries', () => {
     const { s } = through()
     build(s, pine, ironHill)
     s.passengers.waiting[pine][mill] = 40
+    s.engineShops[pine] = true
     start(s, shuttle(pine, mill, 'Passengers', 2))
     start(s, shuttle(pine, mill, 'Timber'))
     return s
@@ -223,4 +233,305 @@ test('one big tick equals many small ones across period boundaries', () => {
     }
     assert.deepEqual(s, big, 'step ' + step)
   }
+})
+
+// Stations of the three sizes and engine shops. Months are long enough here
+// that only the bills a test asks for are paid.
+const calm = createSimulation(valley)
+const fairfield = 2
+function valleyLine(cash = 100000, a = pine, b = mill) {
+  const s = calm.fresh(cash)
+  build(s, a, b, calm)
+  return s
+}
+const unchanged = (s, action) => {
+  const before = structuredClone(s)
+  assert.equal(action(), false)
+  assert.deepEqual(s, before)
+}
+
+test('each larger station costs its full price', () => {
+  assert.deepEqual(
+    stationSizes.map((z) => [z.price, z.upkeep, z.riders]),
+    [
+      [850, 40, 1],
+      [1700, 80, 1.5],
+      [3400, 160, 2],
+    ],
+  )
+  const s = valleyLine()
+  assert.deepEqual(s.reach, [1, 1, 0, 0, 0])
+  for (const [reach, price] of [
+    [2, 1700],
+    [3, 3400],
+  ]) {
+    const { cash } = s,
+      { construction } = s.books.at(-1)
+    assert.equal(calm.enlargeError(s, pine), '')
+    assert.ok(calm.enlarge(s, pine))
+    assert.equal(s.reach[pine], reach)
+    assert.equal(s.cash, cash - price)
+    assert.equal(s.books.at(-1).construction, construction - price)
+  }
+  assert.equal(calm.enlargeError(s, pine), 'No larger station.')
+  unchanged(s, () => calm.enlarge(s, pine))
+  unchanged(s, () => calm.enlarge(s, kingsport))
+  assert.deepEqual(calm.restore(JSON.stringify(s)), s)
+})
+
+test('a larger station needs the cash', () => {
+  const s = valleyLine()
+  s.books[0].construction += 1699 - s.cash
+  s.cash = 1699
+  assert.equal(calm.enlargeError(s, pine), 'Insufficient funds.')
+  unchanged(s, () => calm.enlarge(s, pine))
+  s.cash++
+  s.books[0].construction++
+  assert.ok(calm.enlarge(s, pine))
+  assert.equal(s.cash, 0)
+})
+
+test('station areas may not share a tile', () => {
+  // Pine Ridge and Mill Creek are six tiles apart.
+  const s = valleyLine()
+  assert.ok(calm.enlarge(s, pine) && calm.enlarge(s, pine))
+  assert.ok(calm.enlarge(s, mill))
+  assert.match(calm.enlargeError(s, mill), /overlap/)
+  unchanged(s, () => calm.enlarge(s, mill))
+  // Mill Creek and Fairfield are four apart: a terminal leaves no room.
+  const t = valleyLine()
+  assert.ok(calm.enlarge(t, mill) && calm.enlarge(t, mill))
+  const points = [calm.towns[mill].p, calm.towns[fairfield].p]
+  assert.notEqual(calm.survey(t, points).error, '')
+  unchanged(t, () => calm.build(t, points))
+})
+
+test('larger stations draw more passengers and cost more to keep', () => {
+  const s = valleyLine()
+  assert.deepEqual(calm.riders(s), [6, 4, 3, 9, 2])
+  calm.enlarge(s, pine)
+  calm.enlarge(s, mill)
+  calm.enlarge(s, mill)
+  assert.deepEqual(calm.riders(s), [9, 8, 3, 9, 2])
+  const before = structuredClone(s.passengers.waiting)
+  calm.tick(s, 6)
+  assert.equal(s.passengers.waiting[pine][mill], before[pine][mill] + 9)
+  assert.equal(s.passengers.waiting[mill][pine], before[mill][pine] + 8)
+  // A station and a terminal, plus six segments of track.
+  const yearly = 80 + 160 + s.track.length * upkeep.segment
+  assert.equal(s.books[0].lineUpkeep, -Math.round(yearly / 12))
+})
+
+test('cargo newly in reach opens with its stock and orders', () => {
+  const s = valleyLine()
+  s.markets[pine].stock.Timber = 1
+  assert.ok(!calm.supplies(s, pine).includes('Grain'))
+  const [initial] = makeMarkets([calm.coverage(s.stations[pine], 2)])
+  assert.ok(calm.enlarge(s, pine))
+  assert.ok(calm.supplies(s, pine).includes('Grain'))
+  assert.ok(initial.stock.Grain > 0)
+  assert.equal(s.markets[pine].stock.Grain, initial.stock.Grain)
+  // Cargo it already handled is left alone, and it does not reopen as new.
+  assert.equal(s.markets[pine].stock.Timber, 1)
+  assert.equal(s.opened[pine], 0)
+  const t = start(s, shuttle(pine, mill, 'Grain'), calm)
+  assert.equal(t.cars[0].cargo, 'Grain')
+  assert.deepEqual(calm.restore(JSON.stringify(s)), s)
+})
+
+test('the first station comes with the only free engine shop', () => {
+  const s = valleyLine()
+  assert.deepEqual(s.engineShops, [true, false, false, false, false])
+  build(s, mill, kingsport, calm)
+  assert.deepEqual(s.engineShops, [true, false, false, false, false])
+})
+
+test('an engine shop costs 1700 and also does the work of a shop', () => {
+  assert.equal(engineShopPrice, 1700)
+  const s = valleyLine()
+  unchanged(s, () => calm.buildEngineShop(s, pine))
+  unchanged(s, () => calm.buildEngineShop(s, kingsport))
+  unchanged(s, () => calm.buildShop(s, pine))
+  s.books[0].construction += 1699 - s.cash
+  s.cash = 1699
+  unchanged(s, () => calm.buildEngineShop(s, mill))
+  s.cash++
+  s.books[0].construction++
+  const { construction } = s.books[0]
+  assert.ok(calm.buildEngineShop(s, mill))
+  assert.equal(s.cash, 0)
+  assert.equal(s.books[0].construction, construction - 1700)
+  s.cash += 5000
+  s.books[0].construction += 5000
+  unchanged(s, () => calm.buildEngineShop(s, mill))
+  assert.deepEqual(calm.restore(JSON.stringify(s)), s)
+  // Passing it services a train.
+  s.engineShops[pine] = false
+  const t = start(s, shuttle(pine, mill, 'Mail'), calm)
+  calm.tick(s, 2 * t.duration)
+  assert.ok(calm.serviced(s, t))
+})
+
+test('a train is built at the first stop on its route with a shop', () => {
+  const s = valleyLine()
+  build(s, mill, kingsport, calm)
+  s.engineShops = [false, true, false, true, false]
+  const stops = shuttle(pine, mill, 'Mail')
+  assert.equal(calm.startingShop(s, stops), mill)
+  const t = start(s, stops, calm)
+  assert.deepEqual([t.at, t.moving], [1, true])
+  assert.equal(t.path[0], s.stations[mill])
+  assert.equal(t.path.at(-1), s.stations[pine])
+})
+
+test('otherwise it runs out from the nearest shop to its first stop', () => {
+  const s = valleyLine()
+  build(s, mill, kingsport, calm)
+  // With shops at both, Mill Creek is the nearer one to Kingsport.
+  s.engineShops = [true, true, false, false, false]
+  const stops = [
+    { town: kingsport, cars: ['Mail'], wait: 'none' },
+    { town: pine, cars: [], wait: 'none' },
+  ]
+  // Pine Ridge is on the route, so take its shop away to force the run out.
+  s.engineShops[pine] = false
+  assert.equal(calm.startingShop(s, stops), mill)
+  const t = start(s, stops, calm)
+  assert.deepEqual([t.at, t.moving, t.cars], [-1, true, []])
+  assert.equal(t.path[0], s.stations[mill])
+  assert.equal(t.path.at(-1), s.stations[kingsport])
+  assert.deepEqual(calm.restore(JSON.stringify(s)), s)
+  calm.tick(s, t.duration)
+  assert.equal(t.at, 0)
+  assert.deepEqual(
+    t.cars.map((car) => car.load?.to),
+    [pine],
+  )
+  assert.equal(t.path.at(-1), s.stations[pine])
+})
+
+test('a route with no connected engine shop gets no train', () => {
+  const s = valleyLine()
+  build(s, kingsport, ironHill, calm)
+  const stops = shuttle(kingsport, ironHill, 'Mail')
+  assert.equal(calm.startingShop(s, stops), -1)
+  assert.equal(
+    calm.service(s, stops, 'sparrow').error,
+    'No engine shop is connected to this route.',
+  )
+  unchanged(s, () => calm.dispatch(s, stops, 'sparrow'))
+  assert.ok(calm.buildEngineShop(s, ironHill))
+  assert.ok(calm.dispatch(s, stops, 'sparrow'))
+})
+
+test('restore rejects bad station sizes and engine shops', () => {
+  const s = valleyLine()
+  assert.ok(calm.restore(JSON.stringify(s)))
+  for (const field of ['reach', 'engineShops']) {
+    const bad = structuredClone(s)
+    delete bad[field]
+    assert.throws(() => calm.restore(JSON.stringify(bad)), field)
+  }
+  for (const change of [
+    (b) => (b.reach[pine] = 0),
+    (b) => (b.reach[pine] = 4),
+    (b) => (b.reach[pine] = 1.5),
+    (b) => (b.reach[pine] = -1),
+    (b) => (b.reach[pine] = '1'),
+    (b) => (b.reach[kingsport] = 1),
+    (b) => (b.reach[kingsport] = null),
+    (b) => b.reach.pop(),
+    (b) => (b.engineShops[kingsport] = true),
+    (b) => (b.engineShops[pine] = 1),
+    (b) => b.engineShops.pop(),
+  ]) {
+    const bad = structuredClone(s)
+    change(bad)
+    assert.throws(
+      () => calm.restore(JSON.stringify(bad)),
+      /Invalid save/,
+      String(change),
+    )
+  }
+})
+
+test('a delivery into a full warehouse stays within capacity', () => {
+  const s = valleyLine()
+  build(s, mill, kingsport, calm)
+  s.engineShops[mill] = true
+  s.markets[mill].stock.Lumber = 12
+  s.markets[pine].stock.Timber = 6
+  // Lumber waits at Mill Creek for a seventh car while timber is on the way.
+  start(
+    s,
+    [
+      { town: mill, cars: Array(7).fill('Lumber'), wait: 'full' },
+      { town: kingsport, cars: [], wait: 'none' },
+    ],
+    calm,
+  )
+  start(s, shuttle(pine, mill, 'Timber', 6), calm)
+  // Retiring it returns its lumber to a warehouse the timber will fill.
+  assert.ok(calm.retire(s, 1))
+  for (let i = 0; i < 40; i++) {
+    calm.tick(s, 1)
+    assert.ok(s.markets[mill].stock.Lumber <= 12)
+    calm.restore(JSON.stringify(s))
+  }
+  assert.ok(s.markets[mill].delivered.Timber > 0)
+})
+
+test('a change of route keeps a train’s place when a town comes twice', () => {
+  const s = valleyLine()
+  build(s, mill, fairfield, calm)
+  s.engineShops[mill] = true
+  const stops = [mill, pine, mill, fairfield].map((town) => ({
+    town,
+    cars: town === pine ? ['Passengers'] : [],
+    wait: 'none',
+  }))
+  const t = start(s, stops, calm)
+  while (t.at !== 1 || !t.moving) calm.tick(s, 1)
+  assert.ok(calm.reroute(s, t.id, stops))
+  assert.equal(t.at, 1)
+  calm.tick(s, t.duration - t.elapsed)
+  assert.equal(t.at, 2)
+  assert.equal(t.path.at(-1), s.stations[fairfield])
+})
+
+test('a waiting train keeps its loads through a change to the same route', () => {
+  const s = valleyLine()
+  const stops = [
+    { town: pine, cars: Array(8).fill('Mail'), wait: 'full' },
+    { town: mill, cars: [], wait: 'none' },
+  ]
+  const t = start(s, stops, calm)
+  calm.tick(s, 3)
+  assert.ok(!t.moving)
+  const cars = structuredClone(t.cars)
+  assert.ok(cars.some((car) => car.load))
+  const stock = s.markets[pine].stock.Mail
+  assert.ok(calm.reroute(s, t.id, stops))
+  assert.deepEqual(t.cars, cars)
+  assert.equal(s.markets[pine].stock.Mail, stock)
+  calm.tick(s, 1)
+  assert.equal(t.cars[0].load.since, 0)
+})
+
+test('loads a changed route no longer carries go back to the station', () => {
+  const s = valleyLine()
+  s.markets[pine].stock.Timber = 2
+  s.markets[mill].orders.Timber = 4
+  const full = (cars) => [
+    { town: pine, cars, wait: 'full' },
+    { town: mill, cars: [], wait: 'none' },
+  ]
+  const t = start(s, full(Array(3).fill('Timber')), calm)
+  assert.ok(!t.moving)
+  assert.equal(t.cars.filter((car) => car.load).length, 2)
+  assert.ok(calm.reroute(s, t.id, full(['Timber', 'Mail'])))
+  assert.equal(t.cars.filter((car) => car.load).length, 1)
+  assert.equal(s.markets[pine].stock.Timber, 1)
+  assert.equal(s.markets[mill].orders.Timber, 3)
+  assert.deepEqual(calm.restore(JSON.stringify(s)), s)
 })

@@ -3,7 +3,8 @@ import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { createSimulation, depot, shuttle } from './sim'
 import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
 import RouteEditor from './RouteEditor.vue'
-import { catalog, engineModel, shopPrice } from './engines'
+import { catalog, engineModel } from './engines'
+import { engineShopPrice, shopPrice, stationSize } from './stations'
 import { payClass, type Traffic } from './pay'
 import { date, annual, operating, type Account, type Book } from './books'
 import { scenarios, valley } from './scenarios'
@@ -36,7 +37,7 @@ const {
   retire,
 } = sim
 const newGame = () => fresh(undefined, Math.floor(Math.random() * 2 ** 32))
-const key = scenario.id + ':9'
+const key = scenario.id + ':10'
 const state = reactive(newGame()),
   speed = ref(1),
   saved = ref(true),
@@ -44,7 +45,7 @@ const state = reactive(newGame()),
 let unreadable = false
 try {
   const raw =
-      [9, 8, 7, 6, 5, 4, 3]
+      [10, 9, 8, 7, 6, 5, 4, 3]
         .map((v) => localStorage.getItem(scenario.id + ':' + v))
         .find((v) => v !== null) ?? null,
     previous = localStorage.getItem('iron-valley:2'),
@@ -68,11 +69,17 @@ const today = computed(() => {
   return monthName(date(state.calendar, state.time))
 })
 const periodEnd = computed(() => monthName(sim.periodEnd(state)))
-function addShop(town: number) {
-  if (!sim.buildShop(state, town)) return
-  message.value = towns[town].name + ' now has a maintenance shop.'
+// Improves a station from the Markets tab.
+function improve(
+  town: number,
+  add: (s: typeof state, town: number) => boolean,
+  what: string,
+) {
+  if (!add(state, town)) return
+  message.value = towns[town].name + ' now has ' + what + '.'
   save()
 }
+const larger = (town: number) => stationSize(state.reach[town] + 1)
 // This year beside the last one.
 const report = computed(() =>
   annual(state.calendar, state.books).slice(-2).reverse(),
@@ -103,7 +110,7 @@ const marketsOpen = ref(false),
 const surveying = computed(
   () => building.value && !marketsOpen.value && !booksOpen.value,
 )
-const industry = computed(() => profiles(state.stations))
+const industry = computed(() => profiles(state.stations, state.reach))
 const line = computed(() => stakes(state, points.value))
 const quote = computed(() => survey(state, line.value))
 const network = computed(() => networks(state))
@@ -352,7 +359,7 @@ watch(
         ' to ' +
         towns[now.to].name +
         '.'
-    else if (before)
+    else if (before && state.time)
       message.value = state.lastFee
         ? 'Priority shipment delivered for ' + money(state.lastFee) + '.'
         : 'The priority shipment was withdrawn.'
@@ -551,7 +558,8 @@ onUnmounted(() => {
         <h2>Station traffic</h2>
         <p>
           Choose a connected destination to schedule service. Unbuilt towns show
-          center estimates. Passenger queues grow every 6s.
+          center estimates. Passenger queues grow every 6s. A station reaches
+          two tiles and a terminal three, and both draw more passengers.
         </p>
         <section
           v-for="(area, i) in industry"
@@ -559,23 +567,44 @@ onUnmounted(() => {
           class="market"
         >
           <b>{{ towns[i].name }}</b> ·
-          {{ state.stations[i] >= 0 ? 'Station' : 'Estimate' }}
+          {{ stationSize(state.reach[i])?.name ?? 'Estimate' }}
           <p v-if="sim.doubled(state, i)">
             <b>New station.</b> Deliveries here pay double through
             {{ periodEnd }}.
           </p>
-          <p v-if="state.shops[i]">
-            Maintenance shop. Trains that pass through pay a quarter of their
-            upkeep through {{ periodEnd }}.
+          <p v-if="state.engineShops[i] || state.shops[i]">
+            {{ state.engineShops[i] ? 'Engine shop.' : 'Maintenance shop.' }}
+            Trains that pass through pay a quarter of their upkeep through
+            {{ periodEnd }}.
           </p>
-          <p v-else-if="state.stations[i] >= 0">
+          <div v-if="state.stations[i] >= 0" class="buyers">
             <button
-              :disabled="state.cash < shopPrice"
-              :aria-label="'Build a maintenance shop at ' + towns[i].name"
-              @click="addShop(i)"
+              v-if="larger(i)"
+              :disabled="!!sim.enlargeError(state, i)"
+              :title="sim.enlargeError(state, i)"
+              @click="
+                improve(i, sim.enlarge, 'a ' + larger(i).name.toLowerCase())
+              "
             >
-              Build a maintenance shop · {{ money(shopPrice) }}
+              {{ larger(i).name }} · {{ money(larger(i).price) }}
             </button>
+            <button
+              v-if="!state.engineShops[i]"
+              :disabled="state.cash < engineShopPrice"
+              @click="improve(i, sim.buildEngineShop, 'an engine shop')"
+            >
+              Engine shop · {{ money(engineShopPrice) }}
+            </button>
+            <button
+              v-if="!state.engineShops[i] && !state.shops[i]"
+              :disabled="state.cash < shopPrice"
+              @click="improve(i, sim.buildShop, 'a maintenance shop')"
+            >
+              Maintenance shop · {{ money(shopPrice) }}
+            </button>
+          </div>
+          <p v-if="larger(i) && sim.enlargeError(state, i).includes('overlap')">
+            No room for a larger station here.
           </p>
           <p>Passengers waiting</p>
           <div class="buyers">
@@ -669,8 +698,8 @@ onUnmounted(() => {
         </p>
         <p class="tip">
           {{ scenario.hint }}
-          Gold tiles reach an extra industry. Stations collect from their own
-          tile and its eight neighbors.
+          Gold tiles reach an extra industry. A new depot collects from its own
+          tile and its eight neighbors. Enlarge it later from Markets.
         </p>
         <div class="towns">
           <button
@@ -735,6 +764,10 @@ onUnmounted(() => {
             One car is included. Each one after that costs
             {{ money(extraCar) }} and slows the train. You can also add a stop
             by choosing a station on the map.
+          </p>
+          <p v-if="!edited && !offer.error">
+            Built at the {{ towns[sim.startingShop(state, plan)].name }} engine
+            shop.
           </p>
           <p v-if="offer.error" role="alert">{{ offer.error }}</p>
           <button class="buy" :disabled="!!offer.error" @click="buy">

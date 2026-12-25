@@ -14,7 +14,7 @@ function railway(options = {}, cash) {
   const sim = createSimulation({ ...valley, ...options })
   const s = sim.fresh(cash)
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
-  settle(s)
+  settle(s, { engineShops: false })
   return { sim, s }
 }
 const month = valley.secondsPerMonth
@@ -39,14 +39,19 @@ test('upkeep climbs with age and a new engine resets it', () => {
   const costs = [0, 1, 10, 20].map((years) => {
     sim.tick(s, years * 12 * month - s.time)
     assert.equal(sim.age(s, t), years)
-    return sim.yearlyUpkeep(s, t)
+    // The free engine shop at Pine Ridge services the train as it passes.
+    assert.equal(sim.serviced(s, t), years > 0)
+    const due = sim.yearlyUpkeep(s, t)
+    const full = sim.yearlyUpkeep(s, { ...t, serviced: -1 })
+    assert.equal(due, years > 0 ? Math.round(full / 4) : full)
+    return full
   })
   assert.deepEqual(costs, [79, 91, 199, 319])
   const cash = s.cash
   assert.ok(sim.replaceEngine(s, t.id, 'drover'))
   assert.equal(s.cash, cash - 2400)
   assert.equal(sim.age(s, t), 0)
-  assert.equal(sim.yearlyUpkeep(s, t), 111)
+  assert.equal(sim.yearlyUpkeep(s, { ...t, serviced: -1 }), 111)
   assert.ok(sim.restore(JSON.stringify(s)))
 })
 
@@ -155,7 +160,7 @@ test('a version 5 save gains costs without a bill for the past', () => {
   const sim = createSimulation(valley)
   const old = JSON.parse(fixture('iron-valley-v5'))
   const s = sim.restore(fixture('iron-valley-v5'))
-  assert.equal(s.version, 9)
+  assert.equal(s.version, 10)
   assert.deepEqual([s.cash, s.time], [Math.round(old.cash / 10), old.time])
   assert.deepEqual(s.served, [true, true, false, false, false])
   assert.ok(s.trains.every((t) => sim.age(s, t) === 0))

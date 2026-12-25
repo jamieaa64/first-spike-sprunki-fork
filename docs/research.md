@@ -12,12 +12,12 @@ The plan covers the right systems. The largest gaps are below.
 
 | Topic | Original | Iron Valley today | Recommendation |
 | --- | --- | --- | --- |
-| Trains | Two to four scheduled stops, up to eight mixed cars, car changes at each stop, optional wait until full (M 64–79) | Built, with the same limits | Add engine shops and other station buildings next |
+| Trains | Two to four scheduled stops, up to eight mixed cars, car changes at each stop, optional wait until full (M 64–79) | Built, with the same limits | Add the other station buildings later |
 | Pay | Sensitivity to time and distance falls from mail, through passengers, to bulk. The manual calls bulk a flat fee by the ton (M 82) | Built. Five classes, with mail the most sensitive and bulk the least | See [pay as built](#pay-as-built) |
 | Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Built. Rates fall every January | Built with dated engines, so that players can keep up |
 | Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
 | Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, interest on an overdraft, and maintenance shops that save 75 percent (M 61–62) | Add bonds later |
-| Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | One size with a reach of 1, one per town | Add sizes with costs. Allow stations at industries away from towns |
+| Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, one per town. Enlarging a station costs the full price of the new size | Allow stations at industries away from towns |
 | Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Trains pass through each other | Store where each train is on the track now, so blocks can be added later |
 | Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | None | See the note on order below |
 
@@ -75,18 +75,20 @@ Both maps were tested with every pair of towns, for ten minutes each, using the 
 
 | Shops | Replace at | Operating result, 1872–81 | 1912–21 | 1962–71 | Cash in 1972 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| None | 10 years | $146,272 | $82,286 | $40,326 | $491,497 |
-| None | 15 years | $146,272 | $74,372 | $34,372 | $521,306 |
-| None | 20 years | $146,272 | $81,286 | −$1,002 | $526,035 |
-| None | 30 years | $146,272 | $59,408 | $35,429 | $459,632 |
-| None | Never | $146,272 | $8,352 | −$103,265 | $42,645 |
-| Two | 10 years | $156,744 | $103,529 | $70,450 | $698,932 |
-| Two | 15 years | $156,744 | $101,673 | $64,959 | $758,858 |
-| Two | 20 years | $156,744 | $103,387 | $53,009 | $814,315 |
-| Two | 30 years | $156,744 | $98,220 | $68,670 | $799,296 |
-| Two | Never | $156,744 | $62,367 | $3,835 | $635,150 |
+| One | 10 years | $155,808 | $96,747 | $60,513 | $639,093 |
+| One | 15 years | $155,808 | $92,892 | $55,236 | $691,170 |
+| One | 20 years | $155,808 | $97,110 | $35,456 | $731,429 |
+| One | 30 years | $155,808 | $86,302 | $57,675 | $699,901 |
+| One | Never | $155,808 | $49,061 | −$22,861 | $493,587 |
+| Three | 10 years | $157,928 | $103,537 | $70,464 | $701,926 |
+| Three | 15 years | $157,928 | $101,863 | $64,994 | $762,514 |
+| Three | 20 years | $157,928 | $104,130 | $53,257 | $818,105 |
+| Three | 30 years | $157,928 | $98,510 | $69,064 | $803,677 |
+| Three | Never | $157,928 | $62,137 | $3,807 | $638,056 |
 
-Replacing engines about every 20 years does best with or without maintenance shops. Without shops, a railway that never modernizes spends nearly everything it earned. With them it survives but earns little by the end. The last column also shows a gap: by the end there is far more money than this map can use. Rivals, bonds and larger investments have to fill it.
+One shop means only the engine shop that comes with the first station. Three adds a maintenance shop at two more towns. The results include priority shipments.
+
+Replacing engines about every 20 years does best either way. A railway that never modernizes ends with between a fifth and a third less, and with one shop it loses money in the last decade. The last column also shows a gap: by the end there is far more money than this map can use. Rivals, bonds and larger investments have to fill it.
 
 ## Finance reference
 
@@ -112,7 +114,7 @@ The owner accepted the split of milestone 1 above and the change of pay. The fir
 
 The owner also found the opening prices too high for 1872, so version 7 divides all money by ten. The balance between prices, pay and upkeep is unchanged.
 
-Version 8 adds maintenance shops and double rates at new stations. The manual gives a new station double rates until the current fiscal period ends (M 59), and a period is two years (M 150). Engine shops, where the original starts every new train (M 61), are not built.
+Version 8 adds maintenance shops and double rates at new stations. The manual gives a new station double rates until the current fiscal period ends (M 59), and a period is two years (M 150). Version 10 adds the three station sizes (M 56–58) and engine shops, where new trains start (M 61). The first station comes with one (M 57).
 
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 

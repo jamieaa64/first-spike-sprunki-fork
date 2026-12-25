@@ -1,6 +1,6 @@
 # Operating guide
 
-[Handbook](README.md) · Current rules for save version 9
+[Handbook](README.md) · Current rules for save version 10
 
 ## Two ways to start the same railway
 
@@ -27,11 +27,11 @@ Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's wai
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 0 | 10 | 20 | 20 to Mill Creek | 0 | $0 | $4,060 |
 | 8 | 16 | 4 | 20 to Pine Ridge | 20 | $368 | $4,412 |
-| 16 | 2 | 8 | 20 to Mill Creek | 40 | $736 | $4,748 |
+| 16 | 2 | 8 | 20 to Mill Creek | 40 | $736 | $4,758 |
 
 Both stations are new, so these receipts are double the normal fare. Pine Ridge initially has 30 people bound for Mill Creek. Mill Creek has 20 headed back. Every six seconds those queues gain six and four people respectively. At second eight the coach finds 24 people, boards 20 and leaves four behind. At second sixteen the original ten left behind have been joined by twelve more. The next departure leaves two behind.
 
-Cash also pays $16 of upkeep on seconds 5, 10 and 15. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
+Cash also pays upkeep: $16 on second 5, then $11 on seconds 10 and 15. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 8 marks it serviced and cuts its bill from $7 a month to $2. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
 
 ### What a ticket pays
 
@@ -68,14 +68,14 @@ Upkeep is billed at the end of each month, one twelfth of the yearly amount.
 | --- | --- |
 | Engine | 4% of its price when new, plus 0.75% of its price for each year of age |
 | Each car | $15 |
-| Station | $40 |
+| Depot, station, terminal | $40, $80, $160 |
 | Track segment | $4 |
 
-A one-car Sparrow costs $79 a year when new, $199 at ten years old and $319 at twenty. A train is charged for the most cars its route ever pulls. Upkeep is charged even if the train is idle.
+A one-car Sparrow costs $79 a year when new, $199 at ten years old and $319 at twenty. A train is charged for the most cars its route ever pulls. Upkeep is charged even if the train is idle. A maintenance or engine shop cuts the train's share to a quarter.
 
 ### Maintenance shops
 
-The **Markets** tab builds a maintenance shop at any of your stations for $400, one per station. A train that passes through one pays a quarter of its engine and car upkeep for the rest of that fiscal period (M 61–62). Stopping is not required. The discount is recorded when the train finishes a leg whose track touches the shop's station. It lapses when the period ends, until the train passes again. Months already billed are not refunded. Shops add no upkeep of their own, and station and track upkeep are unchanged.
+The **Markets** tab builds a maintenance shop for $400 at any of your stations without an engine shop. An engine shop does the same job, so trains passing the first station are already serviced. A train that passes through either shop pays a quarter of its engine and car upkeep for the rest of that fiscal period (M 61–62). Stopping is not required. The discount is recorded when the train finishes a leg whose track touches the shop's station, including the station it left. It lapses when the period ends, until the train passes again. Months already billed are not refunded. Shops add no upkeep of their own, and station and track upkeep are unchanged.
 
 A new one-car Sparrow drops from $79 to $20 a year, or from $7 to $2 a month. At $5 saved a month, one such train takes 80 months to repay a shop. Older engines, dearer engines and more trains repay it sooner. The shop's cost appears under track and stations in the books, and the roster marks a train **serviced**.
 
@@ -98,6 +98,22 @@ An engine that leaves the shop keeps running. Fast engines suit mail and passeng
 
 Open a train in the roster to see its age, its upkeep and what it earned this year and last. **Replace engine** takes effect at once, wherever the train is. Loads stay aboard and are paid at delivery as usual. **Retire train** removes it. Loads aboard earn nothing and their buyers' orders reopen. Goods and riders still at their pickup station go back. Towns it served still count toward the goal. There is no refund for the old engine in either case.
 
+## Stations and engine shops
+
+A new station is a depot. **Markets** enlarges it, and the larger size costs its full price.
+
+| Size | Price | Reach in tiles | Upkeep a year | New passengers |
+| --- | ---: | ---: | ---: | --- |
+| Depot | $850 | 1 | $40 | Town demand |
+| Station | $1,700 | 2 | $80 | 1.5 times |
+| Terminal | $3,400 | 3 | $160 | 2 times |
+
+The sizes and price ratios follow the original game (M 56–58, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). The passenger and upkeep scales are ours. A wider reach can add industries, which bring their stock and orders with them. Passenger numbers are rounded for each destination. Pine Ridge's 6 new riders become 9 or 12, and Fairfield's 3 become 5 or 6. Enlarging does not restart the [new station](#new-stations) bonus.
+
+The areas of two stations may not share a tile. A survey reports **Too close to another station**, and Markets says when there is no room to enlarge. Depots carried over from an older save may already overlap. They stay, but cannot grow into each other.
+
+Your first station, at the start of that survey, comes with an engine shop. More cost $1,700 each from **Markets** (M 61–62). A new train is built at the first stop on its route that has one. If no stop does, it is built at the connected shop nearest by track to stop 1 and runs there empty. The Trains tab names the shop. A route with no connected shop cannot buy a train.
+
 ## Trains and routes
 
 A route has two to four stops. Each stop has a list of cars and a rule for leaving: **At once, even if empty**, **With at least one load** or **When every car is full**. A stop with no new cars leaves at once. The **Trains** tab builds the route. Choosing a station on the map adds a stop. A stop can repeat a town, but not twice in a row.
@@ -108,7 +124,7 @@ One car carries one load, or 20 riders in a coach. A load goes to the next stop 
 
 ### Changing a route
 
-Open a train in the roster and choose **Change route**. The change applies from the next station. Extra cars cost $240 each. A moving train still delivers at the station ahead, even if the new route drops it. Other loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train also returns loads it picked up at that station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
+Open a train in the roster and choose **Change route**. The change applies from the next station. Extra cars cost $240 each. Loads the new route still carries stay aboard and keep their pickup time. A moving train also delivers at the station ahead, even if the new route drops it. Loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train keeps what it loaded at this station only if the new route lists a car for it here and takes it to the same town. The rest goes back to the station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
 
 ## Priority shipments
 

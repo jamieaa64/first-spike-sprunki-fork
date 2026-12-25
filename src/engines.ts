@@ -30,15 +30,10 @@ export const catalog = (year: number) => engines.filter((e) => forSale(e, year))
 
 // Dollars per year. An engine costs more to keep as it ages.
 export const upkeep = {
-  station: 40,
   segment: 4,
   car: 15,
   train: (price: number, cars: number, age: number) =>
     Math.round(price * (0.04 + 0.0075 * age)) + upkeep.car * cars,
 }
-// A maintenance shop, and the part of a train's upkeep left to pay in any fiscal
-// period in which it passes through one. The original's shops also save 75%.
-export const shopPrice = 400
-export const shopRate = 0.25
 // Charged each December on cash below zero, as in the original.
 export const overdraftRate = 0.12
