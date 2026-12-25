@@ -4,6 +4,8 @@
 
 This is a proposal for an original single-player browser game. The [feature inventory](inventory.md) records the shipped baseline, historical evidence and unresolved questions. Only the existing behavior described below is in the audited build. The proposed sequence and balancing decisions are open for playtesting.
 
+For detailed examples see [calendar and accounts](modernization.md), [local industry](world.md), [train orders and signals](dispatch.md) and [companies and capital](companies.md). The [handbook](README.md) identifies which systems are playable.
+
 ## What the player does
 
 Start with a small treasury. Choose between connecting two towns with passenger demand and serving a producer and its buyer. Survey the likely traffic in each direction. Compare crossings, build stations, buy equipment and watch the first train arrive. Reinvest the proceeds. Over a career, decide when to replace an aging engine, when to keep a lightly used branch open and when to borrow for a new market. Let routine trains run without attention. Interrupt the player when a decision matters.

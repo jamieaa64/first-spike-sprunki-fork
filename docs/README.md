@@ -14,6 +14,15 @@ Iron Valley is a single-player browser game about building a railroad company. T
 | What was documented in the historical reference? | [Feature inventory](inventory.md) | Evidence, gaps and book leads |
 | What should a century of play feel like? | [Design brief](design.md) | Proposed progression and acceptance cases |
 
+## Proposed systems
+
+| Player decision | Specification | First check |
+| --- | --- | --- |
+| Keep or replace an engine? | [Modernization](modernization.md) | Cross a tariff boundary and reconcile cash |
+| Reroute after a mill closes? | [Changing world](world.md) | Preserve reserved loads, passengers and the scenario goal |
+| Add another train or a passing track? | [Dispatch](dispatch.md) | Hold opposing traffic until the last coach clears |
+| Borrow, expand or defend a market? | [Companies](companies.md) | Compete for one order with independent company funds |
+
 The current implementation reference is [cb287c4](https://github.com/keiserjb/iron-valley/tree/cb287c467234a313c75694ee64ee9f84bfba9578), the first release of the version 4 save format. The year in the banner is decorative. Construction and equipment cost money, but there are no recurring bills. Gross receipts alone cannot tell us which services would survive a downturn.
 
 ## Keeping this useful
