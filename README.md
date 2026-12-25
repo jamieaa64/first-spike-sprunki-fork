@@ -11,7 +11,7 @@ Original browser-based railway management game built with Vue, Phaser, TypeScrip
 
 Start with the [handbook](docs/README.md). It links the [operating guide](docs/operations.md), [simulation architecture](docs/architecture.md) and [save format](docs/saves.md). The [opening example](test/handbook.mjs) runs with the test suite.
 
-Read the [design brief](docs/design.md) for the proposed historical progression and [feature inventory](docs/inventory.md) for the implementation audit, primary sources, corrections and book references. The calendar and financial model are proposals.
+Read the [design brief](docs/design.md) for the proposed historical progression and [feature inventory](docs/inventory.md) for the implementation audit, primary sources, corrections and book references. The [operating guide](docs/operations.md#the-calendar-and-the-books) describes the current calendar and accounts.
 
 AI sessions follow the [Agent Handoff Protocol](https://github.com/cellear/agent-handoff) in [AGENT.md](AGENT.md): read `HANDOFF/` at the start and leave a new note there at the end. Lasting knowledge goes in `docs/`.
 
@@ -28,21 +28,29 @@ A town counts after a paid passenger trip or freight delivery with that town as 
 
 ## First run in Iron Valley
 
-1. In Build, pick Pine Ridge and Mill Creek. Town buttons place centered stations. To choose a custom site, tap any land tile inside a highlighted town before connecting it. Tap intervening tiles to add bends.
-2. Review the estimate. Undo removes the last waypoint. Clear discards the survey. Build pays for both new stations and track.
-3. Dispatch a Sparrow with a log flat. Timber deliveries feed the Mill Creek sawmill. Watch the roster for trip counts and earnings.
+Use **Grid** above the map to show or hide the squares. Point at a square to see its terrain, buildings and station coverage. The first departure, bridge crossings, locomotive introductions and railway milestones trigger [short animated scenes](docs/operations.md#railway-scenes).
+
+Speeds are shown in miles per hour, [distances in miles](docs/operations.md#miles-and-speed). **Locomotives** pauses the clock and shows all eight engines. Use **Compare locomotives** when planning a service to see how each one handles your route.
+
+Each new game deals the towns' industries out afresh, so towns make and buy different things each time. The towns, the river, the hills and the outlying farms, camps and mines stay where they are. The Build tab suggests a first run for the map you have. The steps below use the standard layout, which you can open with `?layout=standard` in the address before starting a new game.
+
+1. In Build, press on Pine Ridge and drag a line to Mill Creek, or tap one square after another. You choose every square, so go around hills or take the short way over them. Press Build track to pay for it.
+2. Place a station on your track at each town. Choose a depot, station or terminal. The blue outline shows what it would reach. Undo takes up the last piece of a line you have not paid for, and Clear discards it. Track can start on any land or branch off your own line.
+3. Dispatch a Sparrow with a log flat. Timber deliveries feed the Mill Creek sawmill. Watch the animated train and check net earnings after upkeep. Select **Inspect map** to open trains, stations and track directly. Choose **Find buyers** after the mill produces lumber.
 4. Once you have enough cash, build from Mill Creek to Kingsport. Dispatch a stake car carrying lumber. It waits for stock if the sawmill has none.
 5. In Markets, choose a connected buyer for Kingsport furniture. A boxcar can carry it back to Pine Ridge via Mill Creek. Expand to Fairfield and Iron Hill. Serve all five towns with completed deliveries to win.
 
 ## Passenger shuttles
 
-In Markets, pick a connected town under Passengers waiting. The Trains tab opens with a coach at both stops. Compare the waiting counts in both directions, then switch engines to see how travel time affects the fare. One shuttle serves both directions. Each coach seats 20 people. Riders who miss a train stay in their own destination queue, which grows every six seconds up to 120 people. With the default rule, a coach runs even when empty and earns nothing. The roster shows riders aboard, receipts and paid deliveries. Fares count toward cash separately from freight and mail. Passenger trips never satisfy the furniture contract.
+In Markets, pick a connected town under Passengers waiting. The Trains tab opens with a coach at both stops. Compare the waiting counts in both directions, then switch engines to see how travel time affects the fare. One shuttle serves both directions. Each coach seats 20 people. Riders who miss a train stay in their own destination queue, which grows through the year up to 120 people. With the default rule, a coach runs even when empty and earns nothing. The roster shows riders aboard, receipts and paid deliveries. Fares count toward cash separately from freight and mail. Passenger trips never satisfy the furniture contract.
 
 ## Station placement
 
-Survey a gold tile on the east edge of Pine Ridge to collect grain from a nearby farm as well as timber. In Cedar Bend, Easton has a similar choice with a mine. Check the preview before building. A new depot serves its tile and the eight neighbors, and can later be [enlarged](docs/operations.md#stations-and-engine-shops). Markets shows center estimates until you place a station. The table below assumes town centers.
+Run track over a gold tile on the east edge of Pine Ridge and place the station there to collect grain from a nearby farm as well as timber. In Cedar Bend, Easton has a similar choice with a mine. Check the preview before building. A new depot serves its tile and the eight neighbors, and can later be [enlarged](docs/operations.md#stations-and-engine-shops). Markets shows center estimates until you place a station. The table below assumes town centers.
 
 ## Freight operations
+
+On the standard layout:
 
 | Origin | Output | Requires | Buyers |
 | --- | --- | --- | --- |
@@ -54,7 +62,7 @@ Survey a gold tile on the east edge of Pine Ridge to collect grain from a nearby
 
 Every pair also supports mail. A route has two to four stops, each with a list of cars and a rule for when to leave. A train pulls up to eight cars of mixed types, and a railroad runs up to 32 trains. The first car is included in the engine price. Each additional car costs $240 and slows the train by an amount that depends on the engine. Pay depends on the kind of cargo, the direct distance between towns, the time since pickup and the year. Rates fall every January. Deliveries to a [new station](docs/operations.md#new-stations) pay double until the two-year fiscal period ends, which covers every station at the start of a new game. See [how pay is set](docs/operations.md#how-pay-is-set). Now and then a [priority shipment](docs/operations.md#priority-shipments) offers a falling fee for one delivery. Only loaded cars earn revenue. Freight comes back empty unless you add cars at the far stop.
 
-Stock and orders are counted in carloads. Raw materials replenish every five simulation seconds. Open orders replenish every eight, and mail orders fill up. Mail arrives every eight seconds too, and [larger towns send more](docs/operations.md#mail). Supply figures are for normal times. Each commodity has space for 12 loads and up to six open orders per town. A pickup reserves stock, orders and any required processing space. Manufacturing converts one load to one finished load on arrival. Local consumption removes one finished load every 24 seconds. Each stop says whether to leave at once, with at least one load or with every car full.
+Stock and orders are counted in carloads. Raw materials and open orders replenish through the year, and mail orders fill up. Mail arrives steadily too, and [larger towns send more](docs/operations.md#mail). Supply figures are for normal times. Each commodity has space for 12 loads and up to six open orders per town. A pickup reserves stock, orders and any required processing space. Manufacturing converts one load to one finished load on arrival. Local customers slowly use up finished loads. Each stop says whether to leave at once, with at least one load or with every car full.
 
 ## Construction and saves
 

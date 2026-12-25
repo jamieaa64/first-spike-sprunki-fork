@@ -77,7 +77,7 @@ test('the score follows the sum, a step at a time', () => {
   // $123,456 after 30 years with two other railroads, forced out, at 70%.
   // 12,345 × 100 ÷ 50 = 24,690. Half again is 37,035. Three quarters of
   // that is 27,776, and 70% of that is 19,443.
-  const r = retirementScore(123456, 30, 2, true, 70)
+  const r = retirementScore(123456, 30, 2, true, 70, 100000)
   assert.deepEqual(
     [r.service, r.controlled, r.retained, r.score],
     [24690, 37035, 27776, 19443],
@@ -86,16 +86,16 @@ test('the score follows the sum, a step at a time', () => {
   assert.equal(r.bonusPercent, 150)
   assert.deepEqual(
     [0, 1, 2, 3].map(
-      (n) => retirementScore(100000, 30, n, false, 100).controlled,
+      (n) => retirementScore(100000, 30, n, false, 100, 100000).controlled,
     ),
     [20000, 25000, 30000, 40000],
   )
-  assert.ok(retirementScore(100000, 60, 0, false, 100).score < 20000)
-  assert.equal(retirementScore(-5000, 10, 0, false, 100).score, 0)
+  assert.ok(retirementScore(100000, 60, 0, false, 100, 100000).score < 20000)
+  assert.equal(retirementScore(-5000, 10, 0, false, 100, 100000).score, 0)
   // The first year counts as one.
   assert.equal(
-    retirementScore(21000, 0, 0, false, 100).service,
-    retirementScore(21000, 1, 0, false, 100).service,
+    retirementScore(21000, 0, 0, false, 100, 100000).service,
+    retirementScore(21000, 1, 0, false, 100, 100000).service,
   )
 })
 
@@ -107,7 +107,7 @@ test('every post can be reached', () => {
     if (i) assert.equal(postFor(post.from - 1), posts[i - 1])
     // A net worth that brings exactly this score after twenty years.
     assert.equal(
-      retirementScore(post.from * 4, 20, 0, false, 100).post,
+      retirementScore(post.from * 4, 20, 0, false, 100, 100000).post,
       post,
       post.name,
     )
@@ -189,4 +189,15 @@ test('restore refuses a career that does not add up', () => {
     change(bad)
     assert.throws(() => fast.restore(JSON.stringify(bad)), String(change))
   }
+})
+
+test('a new company earns retirement credit only as it carries traffic', () => {
+  const s = game('continental', sim)
+  assert.equal(sim.retirement(s).score, 0)
+  assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow'))
+  assert.equal(sim.retirement(s).score, 0)
+  sim.tick(s, 8)
+  assert.ok(s.passengers.fares > 0)
+  assert.equal(sim.retirement(s).score, s.passengers.fares)
 })

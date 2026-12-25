@@ -43,30 +43,48 @@ const ready = computed(() =>
         shuttle(from, to, cargo),
         props.engine,
       )
-      const load = loads[0].find((load) => load.cargo === cargo)!
-      const pay = Math.round(load.pay * carSize(cargo))
-      // Riders and mail pay on the way back too.
-      const trip = loads.flat().reduce((sum, { pay }) => sum + pay, 0)
-      const worth = (trip * carSize(cargo)) / (legs[0] + legs[1])
-      const waiting = props.sim.available(props.state, from, to, cargo)
+      const directions = loads.flatMap((list, i) =>
+        list.map((load) => {
+          const origin = i ? to : from
+          const waiting = props.sim.available(
+            props.state,
+            origin,
+            load.to,
+            cargo,
+          )
+          return {
+            origin,
+            waiting,
+            full: Math.round(load.pay * carSize(cargo)),
+            ready: Math.round(load.pay * Math.min(carSize(cargo), waiting)),
+            expires:
+              load.multiplier === 1 && props.sim.doubled(props.state, load.to),
+          }
+        }),
+      )
+      const seconds = legs[0] + legs[1]
+      const trip = directions.reduce((sum, d) => sum + d.ready, 0)
+      const worth = trip / seconds
+      const waiting = directions[0].waiting
       // A mill or workshop has nothing to send until it is fed.
       const makers = props.areas[from].sites.filter((s) => s.output === cargo)
       const needs =
-        waiting || !makers.length || makers.some((s) => !s.input)
+        waiting ||
+        cargo === 'Passengers' ||
+        props.state.markets[from].stock[cargo] ||
+        !makers.length ||
+        makers.some((s) => !s.input)
           ? ''
           : makers[0].input
       return {
         ...shipment,
-        pay,
-        waiting,
+        directions,
+        trip,
         needs,
         worth,
       }
     })
-    .sort(
-      (a, b) =>
-        Number(b.waiting > 0) - Number(a.waiting > 0) || b.worth - a.worth,
-    ),
+    .sort((a, b) => b.worth - a.worth),
 )
 const shown = 6
 const groups = computed(() =>
@@ -88,8 +106,8 @@ const name = (i: number) => props.sim.towns[i].name
 <template>
   <h2>What to ship</h2>
   <p v-if="ready.length">
-    Best earners with something ready come first. Choose one to plan a new
-    train.
+    One car at current queues, best earners first. Estimates
+    exclude waits and costs. Choose a route to plan a train.
   </p>
   <component
     :is="group.more ? 'details' : 'div'"
@@ -106,15 +124,23 @@ const name = (i: number) => props.sim.towns[i].name
       <b>{{ s.cargo }}</b> {{ name(s.from) }}
       {{ twoWay(s.cargo) ? '↔' : '→' }}
       {{ name(s.to) }}<br />
-      ${{ s.pay.toLocaleString('en-US') }} a full car{{
-        twoWay(s.cargo) ? ' each way' : ''
-      }}
-      · {{ s.waiting }}
-      {{
-        s.cargo === 'Passengers' ? 'riders' : s.waiting === 1 ? 'load' : 'loads'
-      }}
-      ready<template v-if="s.needs"
-        >, needs {{ s.needs }} brought to {{ name(s.from) }}</template
+      <strong
+        >${{ s.trip.toLocaleString('en-US') }} a round trip</strong
+      >
+      <span v-for="d in s.directions" :key="d.origin">
+        {{ name(d.origin) }} · {{ d.waiting }}
+        {{
+          s.cargo === 'Passengers'
+            ? 'riders'
+            : d.waiting === 1
+              ? 'load'
+              : 'loads'
+        }}
+        · ${{ d.full.toLocaleString('en-US') }} full
+        <b v-if="d.expires"> · bonus expires</b>
+      </span>
+      <span v-if="s.needs"
+        >Bring {{ s.needs }} to {{ name(s.from) }} first.</span
       >
     </button>
   </component>
@@ -133,6 +159,15 @@ const name = (i: number) => props.sim.towns[i].name
   margin: 0 0 6px;
   text-align: left;
   font-weight: normal;
+}
+.ship strong {
+  font-size: 16px;
+  margin: 4px 0;
+}
+.ship span {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
 }
 details p {
   margin: 4px 0;

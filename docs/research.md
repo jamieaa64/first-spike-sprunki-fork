@@ -17,7 +17,7 @@ The plan covers the right systems. The largest gaps are below.
 | Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Built. Rates fall every January | Built with dated engines, so that players can keep up |
 | Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
 | Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, interest on an overdraft, and maintenance shops that save 75 percent (M 61–62) | Add bonds later |
-| Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, one for each town and each outlying farm, camp or mine. Enlarging a station costs the full price of the new size | Allow stations anywhere |
+| Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, one for each town and each outlying farm, camp or mine. Enlarging a station costs the full price of the new size | Built with a choice of size at placement. Allow stations away from marked places |
 | Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Built, with signal towers and double track by the block and orders to hold or proceed | |
 | Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | Up to two, with rate wars, stock and takeovers | Playtest the pace of a takeover |
 
@@ -45,9 +45,31 @@ This answers the first part of [open question 1](inventory.md#questions-that-rem
 | Hauling only passengers and mail was the best way to earn, and players could ignore production chains | **A risk in the agreed pay change.** Mail and passengers need limited demand, and bulk needs enough volume to compete. Test the best passenger, mail and freight openings against each other before settling values |
 | The whole game runs at the pace of the economy. An early trip from Baltimore to Washington could take six months, and each train stands for many | Choose the calendar pace before pay and costs, because everything else is balanced against it |
 | The game has two halves, running trains and running the company. Settings let players lean toward either | Keep both. Let a player automate dispatching or turn off aggressive rivals |
-| Priority shipments give players a reason to keep running trains once routes are set | Built in version 9 |
+| Priority shipments give players a reason to keep running trains once routes are set | Built |
 | Meier says the three rivals were written in the last two weeks. They do not run real trains | A first rival can be simple. It needs its own money, track and stations, but not simulated trains |
 | Limits of 32 trains and 32 stations were enough, and the fixed 100 years avoided a long, already decided ending | Supports leaving large maps until last and giving a career a fixed end |
+
+### DOS map and animation observations
+
+**Observed 2026-12-25.** In [ClassicReload’s playable DOS edition](https://classicreload.com/play/railroad-tycoon.html) the startup screen identified version 455.02 and 1990. With VGA and the eastern USA scenario, the opening news appeared over a regional map. Displays offered regional, area, local and detail views. The F4 detail view had a white cursor spanning one square, repeated terrain symbols, a small overview and no always-visible lines between squares. The display options observed were station boxes and a resource map. The Game menu listed animations among its features. This check does not establish every shortcut or default in other editions.
+
+Major Thriftwood’s DOS longplay shows the [square cursor and clustered terrain around Baton Rouge at 4:41](https://www.youtube.com/watch?v=bekpo1o6rh4&t=281s), [annual car supply and demand at 5:25](https://www.youtube.com/watch?v=bekpo1o6rh4&t=325s), [waiting and accepted goods at 5:51](https://www.youtube.com/watch?v=bekpo1o6rh4&t=351s), [a train alongside the terminal at 6:31](https://www.youtube.com/watch?v=bekpo1o6rh4&t=391s) and [river bends at 8:31](https://www.youtube.com/watch?v=bekpo1o6rh4&t=511s).
+
+**Iron Valley today.** The map keeps one scale. A switchable grid makes placement explicit, and the cursor still identifies individual squares with the lines off. See [operating rules](operations.md#inspect-the-railway). Original station, bridge, workshop and fireworks scenes keep the railway visible while play continues. Their triggers and timing are our choices. The footage does not establish DOS equivalents for all four.
+
+### Laying track
+
+**Current behavior.** The player chooses every square of a line, as in the original. R's map view (`mapview.ml`) moves a cursor with eight direction keys and lays one piece of track when Shift is held. Ours does the same with the arrow keys and Q, E, Z and C, and adds dragging and tapping. Until December 25, 2026 the game drew a straight line between two chosen towns, which took the decision away from the player.
+
+Track can run anywhere on land and branch off the player's own line. A station of any of the three sizes is then placed on that track, as R requires (`trackmap.ml`). These points are our own:
+
+- A line is priced as a whole and paid for when the player presses Build track. R charges for each piece as it is laid.
+- A station must stand beside a town, farm, camp or mine, and each has one. The original has no such marked places. Its limit is that station areas may not overlap (M 56–58), which we also enforce.
+- R asks for straight track under a station. We allow bends and switches.
+
+### Different maps
+
+The manual describes variation across starts (M 149–150). **Current behavior.** Each new game deals the towns' industries out afresh. The rules for a playable start are ours, and so is the choice to leave towns, rivers, hills and outlying places alone. In 3,000 deals for each map, Iron Valley gave 159 different layouts and Cedar Bend 2,528, and every one met the rules.
 
 ### Calendar pace
 
@@ -56,10 +78,21 @@ The opening route takes 8 seconds each way. These figures come from arithmetic, 
 | Seconds per month | One-way opening trip | A century at 1× | A century at 5× |
 | ---: | ---: | ---: | ---: |
 | 30, the test value in [modernization](modernization.md#calendar-contract) | About a week | 10 hours | 2 hours |
-| 5 | 1.6 months | 1 hour 40 minutes | 20 minutes |
+| 20, current | 0.4 months | 6 hours 40 minutes | 1 hour 20 minutes |
+| 5, earlier | 1.6 months | 1 hour 40 minutes | 20 minutes |
 | 1.5 | 5.3 months | 30 minutes | 6 minutes |
 
-The proposal is to start playtests at 5 seconds per month and keep 30 for the boundary tests. Both scenarios now use 5. The pace is scenario data, and each save keeps the pace it started with, so it can change without a new save format.
+**Current behavior.** The 1990 manual describes relative speeds from Frozen through Turbo (M 21–22) and maps a day of train operation to two financial years (M 150). D reports an early trip could consume six months. Iron Valley keeps the two-year reporting period. We chose 20 seconds per month to give the player time to watch trains and make several deliveries before the year turns. This is our pacing choice. We have no measurement of DOS wall-clock speed.
+
+The interface shows mph and miles for flavor. We chose two miles per map square and 40 mph for the Sparrow. No trip shows a duration, a length or a number per year, because calendar time in this game is not literal running time. The scale and speeds are ours, and they change only what is displayed.
+
+**What the original shows.** This follows R's screens, which have not been compared with the DOS program for this point. The engine shop lists speed in mph, horsepower and price (`choose_engine.ml`). The engine page gives a top speed and rated speeds by train and grade (`engine_info.ml`). A moving train reads "Speed: 40 mph, bound for" and a station, and one that is not moving gives the reason (`train_report.ml`). Miles count the track a railroad owns (`balance_sheet_view.ml`). None of these screens gives a trip a duration or length. The owner wants the same, and rejected trip times in seconds, minutes and hours, and trips per year. We leave out horsepower.
+
+In [first-year runs](../test/handbook.mjs) starting at second zero with one Sparrow, one car, centered stations and rivals off, the five-second month gave two paid coach arrivals between Pine Ridge and Kingsport. A third at second 60 belonged to January 1873. At 20 seconds per month the same line pays 11 times before January. The Pine Ridge to Mill Creek timber run rises from 4 to 15 loads. Its empty return still takes eight seconds. The earlier financial experiments below predate this change. Annual upkeep and rival activity now span more trips.
+
+### Choosing an engine
+
+The manual compares a Ten-Wheeler hauling a short passenger train with a Consolidation hauling six coal cars (M 63). It illustrates the purchase decision and regional engines (M 64, 151–160). Our guide lets the player try both lengths on level track or compare an actual route. The Meteor and Ox demonstrate the reversal with our own timings. The comparisons are by service role. Each model in Iron Valley uses the same grade calculation, and steam and diesel upkeep both depend on price, age and the longest consist. The game never mentions the original on screen, at the owner's request. The closest manual pages by role are Sparrow M 152, Red Swift M 153, Drover M 152, Meteor M 154, Ox M 153, Blue Arrow M 155, Titan M 156, White Comet M 160.
 
 ### Pay as built
 
@@ -110,15 +143,15 @@ The [milestones](design.md#subsequent-milestones) have not been changed. These a
 
 ## Agreed on 2026-12-24
 
-The owner accepted the split of milestone 1 above and the change of pay. The first part, IDs, calendar and books, is in save version 5. The pay rules followed, then running costs and engines in version 6. That completes milestone 1. Version 7 adds service editing and stores each train's current leg, as recommended above.
+The owner accepted the split of milestone 1 above and the change of pay. The first part was IDs, calendar and books. The pay rules followed, then running costs and engines. That completes milestone 1. Service editing came next. It stores each train's current leg, as recommended above.
 
-The owner also found the opening prices too high for 1872, so version 7 divides all money by ten. The balance between prices, pay and upkeep is unchanged.
+The owner also found the opening prices too high for 1872, so all money was divided by ten. The balance between prices, pay and upkeep is unchanged.
 
-Version 8 adds maintenance shops and double rates at new stations. The manual gives a new station double rates until the current fiscal period ends (M 59), and a period is two years (M 150). Version 10 adds the three station sizes (M 56–58) and engine shops, where new trains start (M 61). The first station comes with one (M 57).
+**Stations and shops.** Stations pay double when new, and maintenance shops cut upkeep. The manual gives a new station double rates until the current fiscal period ends (M 59), and a period is two years (M 150). There are three station sizes (M 56–58) and engine shops, where new trains start (M 61). The first station comes with one (M 57).
 
-Version 11 adds signals (M 53–54, 88–93). It differs from the original in four ways:
+**Signals** (M 53–54, 88–93). Ours differ from the original in four ways:
 
-- Signal towers may stand on 45-degree bends. The original asks for straight track, but there the player lays every tile, and our surveyed lines bend by themselves. On the Pine Ridge to Kingsport line, no tile would have qualified.
+- Signal towers may stand on 45-degree bends. The original asks for straight track. On the Pine Ridge to Kingsport line, no tile would have qualified.
 - A second track is laid through a whole block at once, not tile by tile.
 - With signals switched off, trains pass through each other. The original's No Collision option makes the lower class wait in a siding (M 93).
 
@@ -126,7 +159,7 @@ New track can join two blocks that each hold a train. Both trains then finish th
 
 Signals make busy lines a real limit. In ten minutes on Pine Ridge to Kingsport, two mail trains carry 33 loads on single track, no more than one train alone. One tower near the middle raises that to between 55 and 61, and a second track to 66.
 
-Version 12 adds rivals and rate wars (M 107–110). As in the original, rivals have money, stations and track, but no real trains. The council's vote, half and double rates, the ban on new facilities during a war and the three-tile loss follow the manual. These points differ or are our own:
+**Rivals and rate wars** (M 107–110). As in the original, rivals have money, stations and track, but no real trains. The council's vote, half and double rates, the ban on new facilities during a war and the three-tile loss follow the manual. These points differ or are our own:
 
 - Votes compare total carloads. The manual says the council looks at every cargo the town supplies or demands, but gives no formula.
 - A rival's income, its service to a contested town and its timing are our own values. On Pine Ridge to Mill Creek, over 20 games, a neglected town was always lost, one train held about 60% of the vote without settling the war, and two trains on double track held about 70% and always won.
@@ -134,19 +167,19 @@ Version 12 adds rivals and rate wars (M 107–110). As in the original, rivals h
 - Our maps have five and eight towns, so there are at most one and two rivals. Rivals do not fight each other.
 - R starts rate wars only with cutthroat competition. We follow that. Our friendly setting is the default.
 
-Version 13 adds bonds, stock and takeovers (M 95–98, 111–112). These follow the manual: opening capital split between a bond and stockholders, a 4% first bond, rates that rise with each bond and in bad times, no sales at 9%, interest each December, trades of a tenth of the opening shares, a split at $100, stockholders who judge the price each fiscal period, safety for a president whose treasury holds half the shares, new shares offered by a newly served town, bankruptcy, control above half of a rival's shares, a tender at twice the price, and orders to a controlled railroad. R supplied the share price and stockholder formulas (`player.ml` and `stock_market.ml`): net worth plus 2.5 times the period's receipts, divided by the shares, and dismissal after five more bad meetings than good ones. Points that differ or are our own:
+**Bonds, stock and takeovers** (M 95–98, 111–112). These follow the manual: opening capital split between a bond and stockholders, a 4% first bond, rates that rise with each bond and in bad times, no sales at 9%, interest each December, trades of a tenth of the opening shares, a split at $100, stockholders who judge the price each fiscal period, safety for a president whose treasury holds half the shares, new shares offered by a newly served town, bankruptcy, control above half of a rival's shares, a tender at twice the price, and orders to a controlled railroad. R supplied the share price and stockholder formulas (`player.ml` and `stock_market.ml`): net worth plus 2.5 times the period's receipts, divided by the shares, and dismissal after five more bad meetings than good ones. Points that differ or are our own:
 
 - Stockholders are never pleased by a price below the last one. R looks only at the average, which called a falling price a success in a trial game. The manual says a fall makes them angry (M 96).
 - Taking money from a controlled railroad lowers its share price at once, and giving money raises it. Without this a player could buy control, empty the treasury and sell the shares at the old price.
 - An order moves the price by its share of what the public holds. That matches the manual's 10% on the opening issue, and grows as public shares run out.
-- The economy changes each January, by our own odds. Version 13 used it only for bond rates; version 14 adds construction costs and cargo supply.
+- The economy changes each January, by our own odds. It affects bond rates, construction costs and cargo supply.
 - A bond is $4,000 and there are 1,000 opening shares, to suit our opening cash.
 - A town always offers to buy shares when its first station joins an existing railway and stockholders are content. The manual says it may.
 - Fees on bond sales, which the manual mentions without a figure, are left out.
 
 Over 20 simulated games of up to 30 years on Cedar Bend, a president who ran no trains was replaced every time, at the median in 1888. One train was enough to keep the job.
 
-Version 14 lets a cutthroat rival take the player over (M 107, 111), and lets the economy change track costs, cargo supply and rivals' income (M 103). R (`ai.ml`, `station.ml` and `tilemap.ml`) shows that only cutthroat rivals buy the player's stock, one rival at a time and never against a treasury with a majority, and that costs and supply both follow the factor 4 plus the climate, from 0 in a panic to 4 in a boom. These points differ or are our own:
+**Losing the railway to a rival.** A cutthroat rival can take the player over (M 107, 111), and the economy changes track costs, cargo supply and rivals' income (M 103). R (`ai.ml`, `station.ml` and `tilemap.ml`) shows that only cutthroat rivals buy the player's stock, one rival at a time and never against a treasury with a majority, and that costs and supply both follow the factor 4 plus the climate, from 0 in a panic to 4 in a boom. These points differ or are our own:
 
 - A rival starts only when it could pay for control, and then buys 100 shares in about one month out of four. R weighs the two companies' values instead.
 - A rival sells its holding, one order a month, once your treasury holds half of the shares or you control the rival.
@@ -157,7 +190,7 @@ In 20 simulated games on each map against cutthroat rivals, a player with one or
 
 Rivals can fill a small map within a few years. After that a player can only grow through rate wars.
 
-Version 15 adds three kinds of river bridge, floods and wrecks (M 52–54, 80). From the manual: prices in the ratio 1 to 4 to 8, a trestle that can carry only one track, a steel girder bridge that comes later, stone that hardly ever washes out, upgrades, no work on a bridge while it is out, and a wreck that costs the train and every load of the same cargo on the railway. R (`player.ml` and `constants.ml`) shows one possible washout a year from the fifth year on, repaired a year later, with girders at a quarter of a trestle's risk and stone at an eighth. These points differ or are our own:
+**Bridges, floods and wrecks** (M 52–54, 80). There are three kinds of river bridge. From the manual: prices in the ratio 1 to 4 to 8, a trestle that can carry only one track, a steel girder bridge that comes later, stone that hardly ever washes out, upgrades, no work on a bridge while it is out, and a wreck that costs the train and every load of the same cargo on the railway. R (`player.ml` and `constants.ml`) shows one possible washout a year from the fifth year on, repaired a year later, with girders at a quarter of a trestle's risk and stone at an eighth. These points differ or are our own:
 
 - A trestle has a 1 in 8 chance of washing out each year. R's odds come to about 1 in 64 for each bridge, which suits its large maps. Ours have few crossings.
 - Girders go on sale in 1880. The manual gives no year. It dates the first all-steel railroad bridge in America to 1879 (M 131).
@@ -165,9 +198,9 @@ Version 15 adds three kinds of river bridge, floods and wrecks (M 52–54, 80). 
 - Any line over the river gets a bridge. The original allows only straight bridges over one river square.
 - Rivals build trestles, as in R, but floods spare them.
 
-Version 16 lets a railway build stations at farms, camps and mines away from towns, as the original does (M 56–58). Where they stand and which ones there are is ours. The original lets a station go almost anywhere and adds up whatever its area holds. Ours are limited to marked places, and those only send goods.
+**Country stations.** A railway can build stations at farms, camps and mines away from towns, as the original does (M 56–58). Where they stand and which ones there are is ours. The original lets a station go on any suitable track whose area does not overlap another station's, and adds up whatever that area holds. Ours are limited to marked places, and those only send goods.
 
-Version 17 adds Hold and Proceed signals and collisions between trains (M 80, 89–92). The orders, the return to normal after one train, and the losses follow the manual. As in R (`backend_low.ml`), trains collide when more share a place than its tracks allow, in either direction. These points differ or are our own:
+**Hold and Proceed signals, and collisions** (M 80, 89–92). The orders, the return to normal after one train, and the losses follow the manual. As in R (`backend_low.ml`), trains collide when more share a place than its tracks allow, in either direction. These points differ or are our own:
 
 - Only a train let in by Proceed can start a collision. New track can join two occupied blocks, and switching signals back on can leave several trains in one block. Those trains pass each other safely, because the player gave no order.
 - Trains collide within half a tile of each other. R compares map squares.
@@ -175,7 +208,7 @@ Version 17 adds Hold and Proceed signals and collisions between trains (M 80, 89
 
 Track can be taken up for the value of its land (M 54). The original removes one section at a time and sets the land's value by the terrain. We remove a stretch up to the next signal or switch, and pay a third of plain track's price. Unlike the original, we refuse to remove track that a train needs.
 
-Version 18 lets the map change (M 58, 86–87). Industries open, close and change type, also those the player paid for, and engineers look for a site within three tiles. As in R (`tile_develop.ml`), development favors the place a train last served, larger towns resist growth more, and mines cannot be bought. Prices keep R's ratio to the opening treasury, so a sawmill costs 40% of it. These points are our own:
+**A changing map** (M 58, 86–87). Industries open, close and change type, also those the player paid for, and engineers look for a site within three tiles. As in R (`tile_develop.ml`), development favors the place a train last served, larger towns resist growth more, and mines cannot be bought. Prices keep R's ratio to the opening treasury, so a sawmill costs 40% of it. These points are our own:
 
 - Changes come once a year, at rates we chose. In six simulated centuries a map saw 12 to 18 changes to its industries. The original's far larger map can lose one more often without closing a railroad's only line.
 - The last industry of each kind never closes, so that the Cedar Bend contract always stays possible.
@@ -183,18 +216,18 @@ Version 18 lets the map change (M 58, 86–87). Industries open, close and chang
 
 Of 60 games of Cedar Bend run without any reaction to these changes, 48 still delivered the ten loads of furniture within 25 years.
 
-Version 20 adds heights and grades (M 51, 53). As in R (`backend_low.ml`), only climbs cost time, the loss grows with the square of the grade, and bridges are level. These points are our own:
+**Heights and grades** (M 51, 53). As in R (`backend_low.ml`), only climbs cost time, the loss grows with the square of the grade, and bridges are level. These points are our own:
 
 - The size of the loss. R works with heights that our maps do not have.
 - Trains choose the quickest way. R looks for the shortest.
 - Curves cost nothing. In the original they slow trains too.
 - The slope under the engine counts, not the steepest under the whole train.
 
-Version 21 adds the two-year report. The manual gives a balance sheet and an income statement by fiscal period (M 99–101). Its assets are cash, treasury stock, other railroads' stock, facilities, industries, real estate, track and rolling stock, valued mostly at cost, with stock at what it would bring and track at its price in normal times. Loans and stockholders' equity are set against them to give the profit. R lists the same rows (`balance_sheet_d.ml`), and keeps upkeep and interest apart from purchases (`income_statement_d.ml`). We follow those rules, except that we have no real estate. These are our own choices: the period is set beside the one before it, where the original sets this period beside the lifetime; the sheet is stored at the end of each period; freight is one line, not three; and track miles, the efficiency report (M 104–105) and the stock price graph (M 102–103) are left out.
+**The two-year report.** The manual gives a balance sheet and an income statement by fiscal period (M 99–101). Its assets are cash, treasury stock, other railroads' stock, facilities, industries, real estate, track and rolling stock, valued mostly at cost, with stock at what it would bring and track at its price in normal times. Loans and stockholders' equity are set against them to give the profit. R lists the same rows (`balance_sheet_d.ml`), and keeps upkeep and interest apart from purchases (`income_statement_d.ml`). We follow those rules, except that we have no real estate. These are our own choices: the period is set beside the one before it, where the original sets this period beside the lifetime; the sheet is stored at the end of each period; freight is one line, not three; and track miles, the efficiency report (M 104–105) and the stock price graph (M 102–103) are left out.
 
 Mail grows with towns, as current behavior. In the original, houses and city blocks supply both mail and passengers. A station adds up the supply within its radius, so a larger station reaches more of both (M 56–57, 83). R (`tile.ml`) gives a city tile 24 units of mail to 32 of passengers, and a village tile 4 to 12. A station only has demand for a cargo or not (M 40, `station.ml`), with no count of orders. We follow those points: mail rises with a town's size, larger stations draw more in the passenger proportions, and mail orders refill in full. The scale is ours. Each town has a single size, so we do not separate the city and village ratios, and a town of five keeps the earlier one load every eight seconds. The limit of six open orders and 12 loads in stock is also ours. In a 20-year test with one eight-car Sparrow from Pine Ridge to Mill Creek, towns of size 3, 5, 10 and 20 gave 183, 302, 478 and 478 loads. Every size gave about 302 before. Three such trains took 1,186 loads at size 20. One car carries the same 150 loads at any size, so growth only matters where the trains can take it.
 
-Version 22 counts the time trains wait for each other and points out the worst signal. This is our own aid. The original leaves the player to see it on the map.
+**Jam notice.** The game counts the time trains wait for each other and points out the worst signal. This is our own aid. The original leaves the player to see it on the map.
 
 We also checked whether the Continental level is too harsh, over 20 simulated careers for each case. The robots replaced engines after 20 years.
 
@@ -209,11 +242,11 @@ Following it meant one second track in the first plan, and usually a second trac
 
 A stop with no list leaves the train's cars as they are, as the original's "no changes" does (M 75–76). Until December 25, 2026 ours took the empty cars off instead.
 
-Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
+**Priority shipments** (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 
 Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight.
 
-## Version 21
+## Difficulty and careers
 
 Following M 16, there are four levels with careers of 40, 60, 80 and 100 years. The level changes what a delivery pays. A career can be ended at any time, and Books shows what that would bring (M 32). Signals and cutthroat rivals raise a difficulty factor that scales the result (M 17–18).
 
@@ -229,5 +262,9 @@ R also halves height differences on the two easier levels. We have not done this
 - R's accuracy against the DOS program. [Wikipedia](https://en.wikipedia.org/wiki/Railroad_Tycoon_(video_game)) says the MS-DOS version was released as freeware in 2006. D describes the publisher's free download as the 1993 Deluxe edition, so check which edition a copy is. Timed deliveries in DOSBox could settle the pay questions. Freeware can be played for research, but its art, text and code are still under copyright and must not be copied into Iron Valley.
 - A [VOGONS thread](https://www.vogons.org/viewtopic.php?t=105451) that reportedly decompiles the revenue routine. The site refused automated access, so it needs to be opened in a browser.
 - The two 1991 strategy books listed in the inventory.
+
+## Retirement score
+
+Iron Valley caps the calculated retirement score at lifetime operating receipts. This is our own balance rule. The first playtest review found that a president could earn a substantial post simply by retiring with the opening treasury. The cap leaves the previous calculation intact once receipts cover the score.
 
 Last updated: 2026-12-25 by Claude

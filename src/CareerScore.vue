@@ -28,13 +28,19 @@ defineProps<{ result: Retirement; money: (n: number) => string }>()
         <td>{{ money(result.retained) }}</td>
       </tr>
       <tr class="total">
-        <th scope="row">
-          Difficulty factor × {{ result.factor }}%, your retirement score
-        </th>
+        <th scope="row">Difficulty factor × {{ result.factor }}%</th>
+        <td>{{ money(result.calculated) }}</td>
+      </tr>
+      <tr class="total">
+        <th scope="row">Retirement score</th>
         <td>{{ money(result.score) }}</td>
       </tr>
     </tbody>
   </table>
+  <p v-if="result.score < result.calculated">
+    Your score is capped at the railway’s lifetime receipts. Carry passengers,
+    mail or freight to raise it.
+  </p>
   <p>
     <b>{{ result.post.name }}.</b> {{ result.post.words }}
   </p>

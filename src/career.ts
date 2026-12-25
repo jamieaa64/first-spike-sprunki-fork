@@ -79,6 +79,7 @@ export function retirementScore(
   railroads: number,
   ousted: boolean,
   factor: number,
+  lifetimeReceipts: number,
 ) {
   const age = Math.max(1, years)
   const service = Math.floor(
@@ -88,7 +89,9 @@ export function retirementScore(
   const bonus = railroads ? 2 ** (railroads - 1) * 25 : 0
   const controlled = service + Math.floor((service * bonus) / 100)
   const retained = ousted ? Math.floor((controlled * 3) / 4) : controlled
-  const score = Math.floor((retained * factor) / 100)
+  // Opening capital alone shouldn't earn a post before the first delivery.
+  const calculated = Math.floor((retained * factor) / 100)
+  const score = Math.min(calculated, lifetimeReceipts)
   return {
     netWorth,
     years,
@@ -100,6 +103,7 @@ export function retirementScore(
     ousted,
     retained,
     factor,
+    calculated,
     score,
     post: postFor(score),
   }

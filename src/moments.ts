@@ -1,0 +1,146 @@
+import { mph } from './units.ts'
+import { bridgeType, type BridgeKind } from './bridges.ts'
+import { engines, engineModel } from './engines.ts'
+import { profile } from './locomotives.ts'
+import type { Simulation, State } from './sim.ts'
+import type { Car, Train } from './trains.ts'
+
+export type Moment = {
+  kind: 'departure' | 'bridge' | 'debut' | 'milestone'
+  heading: string
+  caption: string
+  engine: string
+  cars: Car[]
+  bridge?: BridgeKind
+}
+
+// Snapshot the consist. A train can unload or reverse while the shot plays.
+export function moments(sim: Simulation, s: State) {
+  const pending: Moment[] = []
+  const crossed = new Set<BridgeKind>()
+  let elapsed = 0
+  let departed = s.trains.some((t) => t.elapsed || t.trips || t.moving)
+  let year = sim.year(s)
+  let previous = sim.objective(s)
+  const trips = new WeakMap(s.trains.map((t) => [t, t.trips]))
+  let riders = s.passengers.riders
+  let loads = s.loads
+  function film(
+    t: Train,
+    kind: Moment['kind'],
+    heading: string,
+    caption: string,
+    bridge?: BridgeKind,
+  ) {
+    pending.push({
+      kind,
+      heading,
+      caption,
+      bridge,
+      engine: t.engine,
+      cars: t.cars.slice(0, 4).map((c) => ({ ...c })),
+    })
+  }
+  function observe() {
+    if (!departed) {
+      const t = s.trains.find((t) => t.moving && t.held === null)
+      if (t) {
+        departed = true
+        const station = (p: number) => sim.towns[s.stations.indexOf(p)].name
+        film(
+          t,
+          'departure',
+          'First departure',
+          engineModel(t.engine)!.name +
+            ' · ' +
+            station(t.path[0]) +
+            ' → ' +
+            station(t.path.at(-1)!),
+        )
+      }
+    }
+    const now = sim.year(s)
+    if (now !== year) {
+      for (const m of engines)
+        if (m.year > year && m.year <= now)
+          pending.push({
+            kind: 'debut',
+            heading: 'Introducing the ' + m.name,
+            caption:
+              m.year +
+              ' · ' +
+              profile(m.id).role +
+              ' · ' +
+              mph(m) +
+              ' mph · $' +
+              m.price.toLocaleString('en-US'),
+            engine: m.id,
+            cars: [],
+          })
+      year = now
+    }
+    if (loads === s.loads && riders === s.passengers.riders) return
+    const goal = sim.objective(s)
+    const title =
+      !previous.won && goal.won
+        ? 'Railway complete'
+        : goal.served === goal.total && previous.served < goal.total
+          ? 'Every town served'
+          : !loads && !riders
+            ? 'First paid delivery'
+            : loads < 100 && s.loads >= 100
+              ? '100 loads delivered'
+              : riders < 1000 && s.passengers.riders >= 1000
+                ? '1,000 passengers carried'
+                : ''
+    if (title) {
+      const t = s.trains.find((t) => t.trips > (trips.get(t) ?? 0))
+      if (t)
+        film(
+          t,
+          'milestone',
+          title,
+          sim.scenario.title +
+            ' · ' +
+            goal.served +
+            ' of ' +
+            goal.total +
+            ' towns served',
+        )
+    }
+    loads = s.loads
+    riders = s.passengers.riders
+    previous = goal
+    for (const t of s.trains) trips.set(t, t.trips)
+  }
+  // Called with the same segment that the map draws under the locomotive.
+  function crossing(t: Train, a: number, b: number) {
+    if (!t.moving || t.held !== null) return
+    const span = s.track.find(
+      ([u, v]) => (u === a && v === b) || (v === a && u === b),
+    )?.[4]
+    if (!span || crossed.has(span) || sim.washed(s, a, b)) return
+    crossed.add(span)
+    film(
+      t,
+      'bridge',
+      'Across the river',
+      bridgeType(span).name + ' · Train № ' + t.id,
+      span,
+    )
+  }
+  function skip() {
+    pending.shift()
+    elapsed = 0
+  }
+  function advance(dt: number) {
+    observe()
+    if (!pending.length) return null
+    elapsed += dt
+    if (elapsed >= 4.6) skip()
+    return pending.length
+      ? { scene: pending[0], progress: elapsed / 4.6 }
+      : null
+  }
+  return { advance, skip, crossing }
+}

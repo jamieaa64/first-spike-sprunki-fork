@@ -5,7 +5,7 @@ import { valley } from '../src/scenarios.ts'
 import { bridgeType } from '../src/bridges.ts'
 
 const sim = createSimulation(valley)
-const year = 60
+const year = 12 * valley.secondsPerMonth
 // Mill Creek and Kingsport face each other across the river.
 function railway(kind = 'trestle') {
   const s = sim.fresh(100000)

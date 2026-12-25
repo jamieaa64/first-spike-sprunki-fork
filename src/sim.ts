@@ -7,6 +7,7 @@ import {
   siteRadius,
   worksGap,
   type Site,
+  firstRun,
 } from './growth.ts'
 import {
   queueLimit,
@@ -33,6 +34,8 @@ import {
   catalog,
   engineModel,
   engines,
+  travelSeconds,
+  type Engine,
   forSale,
   overdraftRate,
   upkeep,
@@ -143,7 +146,7 @@ import {
 // Share of plain track's price that its land brings when it is taken up.
 export const landShare = 1 / 3
 export const depot = stationSize(1).price
-export const version = 22
+export const version = 23
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -225,6 +228,8 @@ export function createSimulation(scenario: Scenario) {
   )
   const gap = (p: number, q: number) =>
     Math.max(Math.abs(x(p) - x(q)), Math.abs(y(p) - y(q)))
+  const inReach = (s: State, i: number, p: number) =>
+    s.stations[i] >= 0 && gap(s.stations[i], p) <= s.reach[i]
   // One set of areas for each list of industries. The list is replaced, never
   // changed, when an industry opens or closes.
   const caches = new WeakMap<Site[], Map<number, Catchment>>()
@@ -483,6 +488,9 @@ export function createSimulation(scenario: Scenario) {
           Number.isSafeInteger(t.serviced) &&
           t.serviced >= -1 &&
           t.serviced < s.books.length &&
+          Array.isArray(t.upkeep) &&
+          t.upkeep.length === 2 &&
+          t.upkeep.every((n) => Number.isSafeInteger(n) && n >= 0) &&
           t.receipts.length === 2 &&
           t.receipts.every((n) => Number.isSafeInteger(n) && n >= 0) &&
           t.waits.length === 2 &&
@@ -830,46 +838,15 @@ export function createSimulation(scenario: Scenario) {
       (q, i) => i !== town && q >= 0 && gap(p, q) <= reach + (s.reach[i] || 1),
     )
   }
-  // Digital straight line between survey stakes. Shared edges are paid for once.
-  function survey(s: State, points: number[], bridge: BridgeKind = 'trestle') {
+  // What a line through these squares costs. Distant squares are joined by a
+  // digital straight line. Shared edges are paid for once.
+  function measure(s: State, points: number[], bridge: BridgeKind) {
     const known = new Set(s.track.map(([a, b]) => key(a, b)))
-    const edges: Edge[] = [],
-      stops: Edge[] = []
+    const edges: Edge[] = []
     let cost = 0,
       bridges = 0,
       grades = 0,
-      steepest = 0,
-      error = ''
-    if (!points.every(valid))
-      return {
-        edges,
-        stops,
-        cost,
-        bridges,
-        grades,
-        steepest,
-        error: 'Outside the valley',
-      }
-    for (const p of [points[0], points.at(-1)!]) {
-      if (p === undefined) continue
-      const town = near(p)
-      if (town < 0 || water(p)) {
-        error = 'Finish on land in a shaded area.'
-        continue
-      }
-      if (s.stations[town] >= 0 && s.stations[town] !== p)
-        error = 'Use the existing station for ' + towns[town].name + '.'
-      const rival = rivalAt(s, town)
-      if (rival && rival.stations[town] !== p)
-        error =
-          'Use the ' + rival.name + ' station in ' + towns[town].name + '.'
-      if (s.stations[town] < 0 && !stops.some(([i]) => i === town)) {
-        stops.push([town, p])
-        cost += depot
-      }
-    }
-    if (points.length < 2 || near(points[0]) === near(points.at(-1)!))
-      error = 'Choose two different places.'
+      steepest = 0
     for (let i = 1; i < points.length; i++) {
       const a = points[i - 1],
         b = points[i],
@@ -893,56 +870,65 @@ export function createSimulation(scenario: Scenario) {
         u = v
       }
     }
-    if (!error && s.receivership && edges.length)
-      error = 'Repay every bond before laying more track.'
+    return { edges, cost, bridges, grades, steepest }
+  }
+  // Rules for the track itself, wherever it runs.
+  function trackError(
+    s: State,
+    points: number[],
+    { edges, bridges }: ReturnType<typeof measure>,
+    bridge: BridgeKind,
+  ) {
+    if (s.receivership && edges.length)
+      return 'Repay every bond before laying more track.'
     const foreign = trespass(rivalLines(s))
     const ends = [points[0], points.at(-1)!].filter((p) =>
       s.rivals.some(({ stations }) => stations.includes(p)),
     )
-    if (!error && edges.some(([u, v]) => foreign(u, v, ends)))
-      error = "You cannot cross a rival's track."
-    const planned = [...s.stations]
-    for (const [i, p] of stops) planned[i] = p
-    if (
-      !error &&
-      s.sites.some(
-        (site) =>
-          planned.filter(
-            (p, i) => p >= 0 && gap(p, site.p) <= (s.reach[i] || 1),
-          ).length > 1,
-      )
-    )
-      error = 'A site is already served by another station.'
-    if (!error && stops.some(([i, p]) => crowded(s, planned, i, p, 1)))
-      error = 'Too close to another station.'
-    if (!error && bridges && bridgeType(bridge).year > year(s))
-      error = 'That bridge is not for sale yet.'
-    if (!error && !cost)
-      error = 'Track already built. Open Trains to start service.'
-    if (!error && cost > s.cash) error = 'Insufficient funds.'
-    const first = Math.min(...catalog(year(s)).map((e) => e.price))
-    if (!error && !s.trains.length && cost + first > s.cash)
-      error =
-        'Reserve $' + first.toLocaleString('en-US') + ' for your first engine.'
-    return { edges, stops, cost, bridges, grades, steepest, error }
+    if (edges.some(([u, v]) => foreign(u, v, ends)))
+      return "You cannot cross a rival's track."
+    return bridges && bridgeType(bridge).year > year(s)
+      ? 'That bridge is not for sale yet.'
+      : ''
   }
-  function build(s: State, points: number[], bridge: BridgeKind = 'trestle') {
-    const q = survey(s, points, bridge)
-    if (q.error) return false
-    const expanding = s.stations.some((p) => p >= 0)
-    for (const [i, p] of q.stops) {
-      if (s.stations.every((p) => p < 0)) s.engineShops[i] = true
-      const before = areasOf(s)[i]
-      s.stations[i] = p
-      s.reach[i] = 1
-      s.stationOwners[i] = player
-      s.opened[i] = months(s.calendar, s.time)
-      startWar(s, i)
-      openMarkets(s, i, before)
-    }
+  // Leaves a new railway enough for its first engine and any depots still
+  // needed to run it.
+  function budgetError(s: State, cost: number, depots = 0) {
+    if (cost > s.cash) return 'Insufficient funds.'
+    const first =
+      Math.min(...catalog(year(s)).map((e) => e.price)) + depots * depot
+    if (s.trains.length || cost + first <= s.cash) return ''
+    return (
+      'Reserve $' +
+      first.toLocaleString('en-US') +
+      (depots ? ' for stations and your first engine.' : ' for your first engine.')
+    )
+  }
+  const stationCount = (s: State) => s.stations.filter((p) => p >= 0).length
+  // Track can run anywhere on land, with or without stations.
+  function trackQuote(
+    s: State,
+    points: number[],
+    bridge: BridgeKind = 'trestle',
+  ) {
+    if (!points.every(valid))
+      return { ...measure(s, [], bridge), error: 'Outside the valley' }
+    const line = measure(s, points, bridge)
+    const error =
+      points.length < 2
+        ? 'Lay at least one piece of track.'
+        : [points[0], points.at(-1)!].some(water)
+          ? 'Start and finish on land.'
+          : trackError(s, points, line, bridge) ||
+            (!line.cost
+              ? 'There is already track here.'
+              : budgetError(s, line.cost, Math.max(0, 2 - stationCount(s))))
+    return { ...line, error }
+  }
+  function addTrack(s: State, edges: Edge[], bridge: BridgeKind) {
     s.queues = []
     s.track.push(
-      ...q.edges.map(([a, b]): Track => [
+      ...edges.map(([a, b]): Track => [
         a,
         b,
         player,
@@ -950,14 +936,118 @@ export function createSimulation(scenario: Scenario) {
         isBridge(a, b) ? bridge : null,
       ]),
     )
-    // A new station takes over from a tower on its tile.
-    s.towers = s.towers.filter((p) => !s.stations.includes(p))
     for (const t of s.trains) settle(s, t)
+  }
+  function layTrack(
+    s: State,
+    points: number[],
+    bridge: BridgeKind = 'trestle',
+  ) {
+    const q = trackQuote(s, points, bridge)
+    if (q.error) return false
+    addTrack(s, q.edges, bridge)
     post(s, 'construction', -q.cost)
-    // Content stockholders bring a newly served town's leaders to invest.
+    return true
+  }
+  // A station of any size goes on the player's track beside a town, farm, camp
+  // or mine. Each of them can have one.
+  function stationQuote(s: State, p: number, reach: number) {
+    const town = valid(p) ? near(p) : -1
+    const cost = stationSize(reach)?.price ?? 0
+    const rival = town >= 0 ? rivalAt(s, town) : undefined
+    const error = !cost
+      ? 'Choose a size.'
+      : town < 0
+        ? 'Choose a square beside a town, farm, camp or mine.'
+        : s.stations[town] >= 0
+          ? towns[town].name + ' already has a station.'
+          : water(p) || !s.track.some(([a, b]) => a === p || b === p)
+            ? 'Stations go on your own track.'
+            : rival && rival.stations[town] !== p
+              ? 'Use the ' + rival.name + ' station in ' + towns[town].name + '.'
+              : crowded(s, s.stations, town, p, reach)
+                ? 'Too close to another station.'
+                : budgetError(s, cost, stationCount(s) ? 0 : 1)
+    return { town, cost, error }
+  }
+  function openStation(s: State, i: number, p: number, reach: number) {
+    if (s.stations.every((p) => p < 0)) s.engineShops[i] = true
+    const before = areasOf(s)[i]
+    s.stations[i] = p
+    s.reach[i] = reach
+    s.stationOwners[i] = player
+    s.opened[i] = months(s.calendar, s.time)
+    startWar(s, i)
+    openMarkets(s, i, before)
+    // It takes over from a tower on its tile.
+    s.towers = s.towers.filter((tower) => tower !== p)
+  }
+  // Content stockholders bring a newly served town's leaders to invest.
+  function inviteTown(s: State, town: number) {
+    if (!towns[town].rural && s.holders.anger <= 0 && !s.receivership)
+      s.offer = { town, price: s.shares.price }
+  }
+  function placeStation(s: State, p: number, reach: number) {
+    const { town, cost, error } = stationQuote(s, p, reach)
+    if (error) return false
+    const expanding = stationCount(s) > 0
+    openStation(s, town, p, reach)
+    s.queues = []
+    for (const t of s.trains) settle(s, t)
+    post(s, 'construction', -cost)
+    if (expanding) inviteTown(s, town)
+    return true
+  }
+  // A line with a depot at each end, quoted and built in one step. The scripts
+  // and tests use it. The interface lays track and places stations separately.
+  function survey(s: State, points: number[], bridge: BridgeKind = 'trestle') {
+    const stops: Edge[] = []
+    if (!points.every(valid))
+      return {
+        ...measure(s, [], bridge),
+        stops,
+        error: 'Outside the valley',
+      }
+    let error = ''
+    for (const p of [points[0], points.at(-1)!]) {
+      if (p === undefined) continue
+      const town = near(p)
+      if (town < 0 || water(p)) {
+        error = 'Finish on land beside a town, farm, camp or mine.'
+        continue
+      }
+      if (s.stations[town] >= 0 && s.stations[town] !== p)
+        error = 'Use the existing station for ' + towns[town].name + '.'
+      const rival = rivalAt(s, town)
+      if (rival && rival.stations[town] !== p)
+        error =
+          'Use the ' + rival.name + ' station in ' + towns[town].name + '.'
+      if (s.stations[town] < 0 && !stops.some(([i]) => i === town))
+        stops.push([town, p])
+    }
+    if (points.length < 2 || near(points[0]) === near(points.at(-1)!))
+      error = 'Choose two different places.'
+    const line = measure(s, points, bridge)
+    const cost = line.cost + stops.length * depot
+    if (!error) error = trackError(s, points, line, bridge)
+    const planned = [...s.stations]
+    for (const [i, p] of stops) planned[i] = p
+    if (!error && stops.some(([i, p]) => crowded(s, planned, i, p, 1)))
+      error = 'Too close to another station.'
+    if (!error && !cost)
+      error = 'Track already built. Open Trains to start service.'
+    if (!error) error = budgetError(s, cost)
+    return { ...line, stops, cost, error }
+  }
+  function build(s: State, points: number[], bridge: BridgeKind = 'trestle') {
+    const q = survey(s, points, bridge)
+    if (q.error) return false
+    const expanding = stationCount(s) > 0
+    for (const [i, p] of q.stops) openStation(s, i, p, 1)
+    addTrack(s, q.edges, bridge)
+    post(s, 'construction', -q.cost)
     const joined = q.stops.filter(([i]) => !towns[i].rural).at(-1)
-    if (expanding && joined && s.holders.anger <= 0 && !s.receivership)
-      s.offer = { town: joined[0], price: s.shares.price }
+    if (expanding && joined) inviteTown(s, joined[0])
     return true
   }
   function startWar(s: State, town: number, second = Math.floor(s.time)) {
@@ -1096,6 +1186,84 @@ export function createSimulation(scenario: Scenario) {
     }
     return [...path]
   }
+  // The shortest timber run on the map, which suits a first railway, and where
+  // the goods can go after that. Null once no mill can be fed.
+  function opening(s: State) {
+    const at = (site: Site) => near(site.p)
+    const type = (site: Site) => industryType(site.kind)
+    const runs = s.sites.flatMap((mill) => {
+      const { input } = type(mill)
+      if (!input || at(mill) < 0) return []
+      return s.sites
+        .filter((from) => {
+          const { input: needs, output } = type(from)
+          return !needs && output === input && at(from) >= 0
+        })
+        .map((from) => ({ from, mill, length: distance(from.p, mill.p) }))
+    })
+    if (!runs.length) return null
+    const { from, mill, length } = runs.reduce((a, b) =>
+      b.length < a.length ? b : a,
+    )
+    const product = type(mill).output
+    const buyers = s.sites
+      .filter((site) => type(site).input === product && at(site) >= 0)
+      .sort((a, b) => distance(a.p, mill.p) - distance(b.p, mill.p))
+    return {
+      from: at(from),
+      to: at(mill),
+      cargo: type(from).output,
+      length,
+      product,
+      next: buyers.length
+        ? { town: at(buyers[0]), makes: type(buyers[0]).output }
+        : null,
+    }
+  }
+  // Deals the towns' industries out afresh. Farms, camps and mines away from
+  // the towns stay, since they are named for what they make.
+  function shuffleIndustries(s: State) {
+    const count = scenario.sites.length
+    const settled = s.sites
+    for (let attempt = 0; attempt < 500; attempt++) {
+      const kinds = settled.slice(0, count).map(({ kind }) => kind)
+      for (let i = count - 1; i > 0; i--) {
+        const j = Math.floor(random(s) * (i + 1))
+        ;[kinds[i], kinds[j]] = [kinds[j], kinds[i]]
+      }
+      s.sites = settled.map((site, i) => ({
+        ...site,
+        kind: kinds[i] ?? site.kind,
+      }))
+      if (fairStart(s)) {
+        s.markets = makeMarkets(areasOf(s))
+        return
+      }
+    }
+    s.sites = settled
+  }
+  // Works stand in a town and apart from what feeds them, so goods have to
+  // travel. The first timber run is short and leaves money for an engine.
+  function fairStart(s: State) {
+    const first = opening(s)
+    return (
+      !!first?.next &&
+      first.length <= firstRun &&
+      !survey(s, [towns[first.from].p, towns[first.to].p]).error &&
+      s.sites.every(({ p, kind }) => {
+        const { input } = industryType(kind)
+        return (
+          !input ||
+          (near(p) >= 0 &&
+            s.sites.every(
+              (other) =>
+                industryType(other.kind).output !== input ||
+                gap(p, other.p) > worksGap / 2,
+            ))
+        )
+      })
+    )
+  }
   // The percentage climb from one tile to the next, or below zero going down.
   // Bridges are level.
   const grade = (u: number, v: number) =>
@@ -1150,15 +1318,8 @@ export function createSimulation(scenario: Scenario) {
     }
     return along
   }
-  const tripTime = (
-    path: number[],
-    model: { speed: number; drag: number },
-    cars: number,
-  ) =>
-    Math.ceil(
-      (pathEffort(path) * (1 + model.drag * Math.max(0, cars - 1))) /
-        model.speed,
-    )
+  const tripTime = (path: number[], model: Engine, cars: number) =>
+    travelSeconds(pathEffort(path), model, cars)
   const signal = (s: State, p: number) =>
     s.stations.includes(p) || s.towers.includes(p)
   // Every train asks for the blocks every second. They hold until track or
@@ -1277,7 +1438,7 @@ export function createSimulation(scenario: Scenario) {
     return true
   }
   function towerError(s: State, p: number) {
-    if (signal(s, p)) return 'This tile already has signals.'
+    if (signal(s, p)) return 'This square already has signals.'
     const ends = s.track
       .filter(([a, b]) => a === p || b === p)
       .map(([a, b]) => (a === p ? b : a))
@@ -1661,8 +1822,8 @@ export function createSimulation(scenario: Scenario) {
       return 'A train can pull ' + maxCars + ' cars at most.'
     return ''
   }
-  // What each stop's cars would earn at today's rates, leaving without delay.
-  function forecast(s: State, stops: Stop[], engine: string) {
+  // One lap without delays. Tariffs apply at pickup, premiums at delivery.
+  function forecast(s: State, stops: Stop[], engine: string, train?: Train) {
     const model = engineModel(engine)!
     const cars = consists(s, stops)
     const legs = stops.map((stop, i) =>
@@ -1672,6 +1833,19 @@ export function createSimulation(scenario: Scenario) {
         cars[i].length,
       ),
     )
+    const change = train && transfer(s, train, stops)
+    const start = change?.town ?? startingShop(s, stops)
+    const first = change?.found ?? stops.findIndex(({ town }) => town === start)
+    let departure = Math.floor(s.time)
+    if (train?.moving) departure += train.duration - train.elapsed
+    if (first < 0 && start >= 0)
+      departure += tripTime(pathBetween(s, start, stops[0].town), model, 0)
+    const departures: number[] = []
+    for (let n = 0; n < stops.length; n++) {
+      const i = (Math.max(0, first) + n) % stops.length
+      departures[i] = departure
+      departure += legs[i]
+    }
     const loads = stops.map((stop, i) =>
       [
         ...new Set(
@@ -1689,16 +1863,17 @@ export function createSimulation(scenario: Scenario) {
           seconds += legs[k]
           if (stops[(k + 1) % stops.length].town === to) break
         }
+        const multiplier = premium(s, to, departures[i] + seconds)
         const pay =
           rate(
             cargo,
             distance(towns[stop.town].p, towns[to].p),
             seconds,
-            year(s),
+            date(s.calendar, departures[i]).year,
           ) *
-          premium(s, to) *
+          multiplier *
           revenueShare(s.level)
-        return [{ cargo, to, seconds, pay }]
+        return [{ cargo, to, seconds, pay, multiplier }]
       }),
     )
     return { legs, loads }
@@ -1769,6 +1944,7 @@ export function createSimulation(scenario: Scenario) {
       revenue: 0,
       trips: 0,
       receipts: [0, 0],
+      upkeep: [0, 0],
       waits: [0, 0],
     }
     s.trains.push(train)
@@ -2039,6 +2215,7 @@ export function createSimulation(scenario: Scenario) {
   function holdings(s: State): Holdings {
     const { price, total, treasury } = s.shares
     return {
+      sharePrice: price,
       track: Math.round(
         s.track.reduce(
           (n, [a, b, , two, bridge]) =>
@@ -2283,11 +2460,13 @@ export function createSimulation(scenario: Scenario) {
   function closeMonth(s: State) {
     const month = s.books.length - 1
     const bill = (yearly: number) => -Math.round(yearly / 12)
-    post(
-      s,
-      'trainUpkeep',
-      s.trains.reduce((sum, t) => sum + bill(yearlyUpkeep(s, t, month)), 0),
-    )
+    let total = 0
+    for (const t of s.trains) {
+      const charge = bill(yearlyUpkeep(s, t, month))
+      t.upkeep[0] -= charge
+      total += charge
+    }
+    post(s, 'trainUpkeep', total)
     const segments = s.track.reduce((n, [, , , two]) => n + (two ? 2 : 1), 0)
     const stations = s.reach.reduce(
       (sum, reach) => sum + (stationSize(reach)?.upkeep ?? 0),
@@ -2301,6 +2480,7 @@ export function createSimulation(scenario: Scenario) {
     if (december) {
       for (const t of s.trains) {
         t.receipts = [0, t.receipts[0]]
+        t.upkeep = [0, t.upkeep[0]]
         t.waits = [0, t.waits[0]]
       }
       s.queues = s.queues
@@ -3035,6 +3215,7 @@ export function createSimulation(scenario: Scenario) {
       s.rivals.filter(controls).length,
       s.ending === 'dismissed' || s.ending === 'takeover',
       difficultyFactor(s.points, years, pointsThisYear(s)),
+      s.books.reduce((total, book) => total + receipts(book), 0),
     )
   }
   // Chosen before a new game.
@@ -3114,6 +3295,8 @@ export function createSimulation(scenario: Scenario) {
       x: x(a) + (dx * left) / lengths[i],
       y: y(a) + (dy * left) / lengths[i],
       visible,
+      from: a,
+      to: b,
       angle: Math.atan2(dy, dx),
     }
   }
@@ -3148,6 +3331,7 @@ export function createSimulation(scenario: Scenario) {
     river,
     water,
     isBridge,
+    inReach,
     bridges,
     bridgesForSale,
     washed,
@@ -3165,8 +3349,16 @@ export function createSimulation(scenario: Scenario) {
     valid,
     restore,
     stakes,
+    distance,
+    pathLength,
+    opening,
+    shuffleIndustries,
     survey,
     build,
+    trackQuote,
+    layTrack,
+    stationQuote,
+    placeStation,
     networks,
     pathBetween,
     destination,

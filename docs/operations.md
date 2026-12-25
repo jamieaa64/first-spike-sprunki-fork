@@ -2,11 +2,33 @@
 
 [Handbook](README.md) · Current rules
 
+## Inspect the railway
+
+**Grid** above the map shows or hides square boundaries in every mode. Point at a square, tap it in **Inspect map**, or focus the map and use the arrow keys. The strip below the map identifies the square by column and row, starting at zero in the upper left as in the [atlas](atlas.md). The square cursor works with the lines off. Survey clicks still place points.
+
+The strip shows ground, height, houses, active industries, nearby stations and track. A forest or field is scenery. Look for a logging camp or farm to get timber or grain. A town’s passenger and mail supply depends on its size. Houses illustrate that size. They do not add separate queues. A station can collect goods from sites within its reach.
+
+### Railway scenes
+
+When the first train moves, watch it pull away from the station. The first crossing of each bridge design in a session shows a timber trestle, masonry arches or steel girders. New engines roll into the light when they enter the shop. Fireworks mark the first paid delivery, 100 freight and mail loads, 1,000 passengers, service to every town and completion of the scenario. A simultaneous win takes priority.
+
+Each scene lasts about 4.6 seconds of active play at any speed. Use × to dismiss it. Pause or open the locomotive guide to freeze it. Reduced motion leaves the caption visible.
+
+In **Build**, scenes appear below the square readout so you can keep placing track. On a short screen, scroll down to see the whole scene. Switching back to **Inspect map** returns it to the bottom of the screen without restarting it.
+
+### Map and train controls
+
+After dispatch, select a train or car on the map, or use **View train** in the roster. The close-up shows the engine and the nearest cars. Pausing the game freezes the scene. The reduced motion setting hides the close-up, steam and floating receipts. **Net** subtracts actual monthly train upkeep from receipts including priority fees. Track, stations, purchases and financing stay in the company books.
+
+**Inspect map** returns to inspection after surveying, editing stops or setting signals. Select a station or its name to see inbound trains, stock, orders and nearby industries. Choose a commodity on a map label or in **All freight** to show suppliers in gold, buyers in blue and connecting track in gold. Unbuilt towns assume a centered depot. Outlying sites need a station within reach. After delivering timber, try **Find buyers** for the resulting lumber.
+
+Red shading marks the worst congested block. Select track to review its capacity, improvements and signal controls. Build, Trains and Signals keep their own map actions while those panels are open.
+
 ## Two ways to start the same railway
 
-In a fresh Iron Valley scenario, pause before the sixth simulation second. Choose Pine Ridge and Mill Creek using the town buttons. Compare the survey with placing the first depot one tile east of the Pine Ridge center and leaving Mill Creek centered. Use Clear to compare before buying. A built depot cannot be moved.
+In a fresh Iron Valley scenario, pause before the sixth simulation second. Lay the shortest line from the center of Pine Ridge to the center of Mill Creek. Compare it with one that starts one tile east of the Pine Ridge center. Use Clear to compare before buying. A built depot cannot be moved.
 
-| Result | Town buttons | Eastern Pine Ridge depot |
+| Result | Centered | Eastern Pine Ridge depot |
 | --- | ---: | ---: |
 | New segments | 6 | 5 |
 | Two depots plus track | $2,840 | $2,690 |
@@ -26,12 +48,12 @@ Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's wai
 | Second | Waiting at Pine Ridge for Mill Creek | Waiting at Mill Creek for Pine Ridge | Aboard and heading to | Riders delivered | Total fares | Cash |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 0 | 10 | 20 | 20 to Mill Creek | 0 | $0 | $4,060 |
-| 8 | 16 | 4 | 20 to Pine Ridge | 20 | $368 | $4,412 |
-| 16 | 2 | 8 | 20 to Mill Creek | 40 | $736 | $4,758 |
+| 8 | 16 | 4 | 20 to Pine Ridge | 20 | $368 | $4,428 |
+| 16 | 2 | 8 | 20 to Mill Creek | 40 | $736 | $4,796 |
 
 Both stations are new, so these receipts are double the normal fare. Pine Ridge initially has 30 people bound for Mill Creek. Mill Creek has 20 headed back. Every six seconds those queues gain six and four people respectively. At second eight the coach finds 24 people, boards 20 and leaves four behind. At second sixteen the original ten left behind have been joined by twelve more. The next departure leaves two behind.
 
-Cash also pays upkeep: $16 on second 5, then $11 on seconds 10 and 15. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 8 marks it serviced and cuts its bill from $7 a month to $2. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
+The first upkeep bill arrives at second 20. It takes $9 for track and depots and $2 for the train, leaving $4,785. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 8 marks it serviced and cuts its bill from $7 a month to $2. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
 
 ### What a ticket pays
 
@@ -46,11 +68,27 @@ A Red Swift costs $2,900 against the Sparrow's $1,600. On the centered route its
 
 In the long run, Pine Ridge sends 60 people per minute toward Mill Creek and Mill Creek sends 40 back. A single Sparrow coach can offer 75 seats per minute each way on this route. Even the slower train can eventually drain both initial queues. Adding coaches can reduce income by stretching the timetable and lowering the fare.
 
+## A new map each game
+
+A new game shuffles the industries in and beside the towns. The same industries appear, in different places. Farms, camps and mines away from the towns stay, because they are named for what they make. Three rules keep every start playable:
+
+- Mills and workshops stand in a town, and away from the industry that feeds them, so goods have to travel.
+- There is a timber run to a sawmill of nine squares or less.
+- That run, two depots and an engine fit the opening cash.
+
+The Build tab names that run. The worked examples in this handbook and the [atlas](atlas.md) use the standard layout. Add `?layout=standard` to the address and start a new game to follow them.
+
+## Miles and speed
+
+The game shows distance in miles and engine speed in miles per hour. A map square is two miles across, and an engine that crosses one level square per simulation second is rated at 40 mph. These give a feel for the railway and are not a clock. The calendar passes far faster than a real train would run, as in the [original](research.md#calendar-pace).
+
+No trip shows a duration, a length or a number per year. An engine shows its speed, a moving train shows its average speed for the leg and where it is bound, and miles count only track. Markets and Build describe a town's passenger traffic as light, steady or heavy. The worked examples and formulas in this handbook use squares (also called tiles) and simulation seconds, because the simulation counts in them.
+
 ## The calendar and the books
 
-Each scenario opens in January 1872. A month lasts five simulation seconds, so a year takes a minute at 1×. The date is shown above the title. The **Books** tab compares this year to date with the last one: opening cash, passenger fares, mail, freight, priority shipments, track and stations, trains, and closing cash. Money spent is negative. A receipt counts on the day the train arrives.
+Each scenario opens in January 1872. Changing speed advances the calendar and trains together. The date is shown above the title. The **Books** tab compares this year to date with the last one: opening cash, passenger fares, mail, freight, priority shipments, track and stations, trains, and closing cash. Money spent is negative. A receipt counts on the day the train arrives.
 
-A fiscal period is two years. The first runs from January 1872 to December 1873, or 120 seconds at 1×. New station rates and maintenance shop service both end with the period.
+A fiscal period is two years. The first runs from January 1872 to December 1873. New station rates and maintenance shop service both end with the period.
 
 ### The two-year report
 
@@ -121,16 +159,20 @@ Upkeep can push cash below zero. Each December the company then pays 12% of the 
 
 ### Engines
 
-| Engine | For sale | Price | Speed | Extra time per car |
-| --- | --- | ---: | ---: | ---: |
-| Sparrow | 1848–1897 | $1,600 | 1.0 | 12% |
-| Red Swift | 1868–1917 | $2,900 | 1.6 | 12% |
-| Drover | 1877–1926 | $2,400 | 1.2 | 4% |
-| Meteor | 1892–1941 | $4,200 | 2.1 | 10% |
-| Ox | 1903–1952 | $3,800 | 1.7 | 3% |
-| Blue Arrow | 1937–1986 | $5,500 | 2.7 | 6% |
-| Titan | 1950–1999 | $5,600 | 2.4 | 2% |
-| White Comet | 1964–2013 | $8,000 | 3.5 | 6% |
+Open **Locomotives** above the map to pause and browse all eight engines. Each illustration shows the model’s paint, body and running gear. Speed is shown in miles per hour on level track, with one car and with eight. Extra cars add time even when empty. With two cars the Meteor is faster than the Ox (76 mph against 66). With six cars the Ox wins (59 against 56).
+
+Use **Compare locomotives** from a route plan or train details to compare every model's speed at that train's length. A slider changes the number of cars. Only a model on sale can be selected for a purchase plan. Selection costs nothing.
+
+| Engine | For sale | Price | Speed | Squares per second | Extra time per car |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Sparrow | 1848–1897 | $1,600 | 40 mph | 1.0 | 12% |
+| Red Swift | 1868–1917 | $2,900 | 64 mph | 1.6 | 12% |
+| Drover | 1877–1926 | $2,400 | 48 mph | 1.2 | 4% |
+| Meteor | 1892–1941 | $4,200 | 84 mph | 2.1 | 10% |
+| Ox | 1903–1952 | $3,800 | 68 mph | 1.7 | 3% |
+| Blue Arrow | 1937–1986 | $5,500 | 108 mph | 2.7 | 6% |
+| Titan | 1950–1999 | $5,600 | 96 mph | 2.4 | 2% |
+| White Comet | 1964–2013 | $8,000 | 140 mph | 3.5 | 6% |
 
 An engine that leaves the shop keeps running. Fast engines suit mail and passengers. Strong ones suit long freight trains.
 
@@ -138,7 +180,7 @@ Open a train in the roster to see its age, its upkeep and what it earned this ye
 
 ## Stations and engine shops
 
-A new station is a depot. **Markets** enlarges it, and the larger size costs its full price.
+Choose **Station** on the **Build** tab, pick a size, then a square of your own track beside a town, farm, camp or mine. The map outlines what the station would reach. Each place can have one station. **Markets** enlarges it later, and the larger size costs its full price on top of the old one.
 
 | Size | Price | Reach in tiles | Upkeep a year | New passengers |
 | --- | ---: | ---: | ---: | --- |
@@ -156,9 +198,9 @@ A town that takes mail has its mail orders filled to six every eight seconds, so
 
 One train carries only so much. A larger town pays off when the waiting mail fills longer trains or more of them.
 
-The areas of two stations may not share a tile. A survey reports **Too close to another station**, and Markets says when there is no room to enlarge.
+The areas of two stations may not share a tile. The Build tab reports **Too close to another station**, and Markets says when there is no room to enlarge.
 
-Your first station, at the start of that survey, comes with an engine shop. More cost $1,700 each from **Markets** (M 61–62). Neither kind of shop can be added in a town at [war](#rivals-and-rate-wars). A new train is built at the first stop on its route that has one. If no stop does, it is built at the connected shop nearest by track to stop 1 and runs there empty. The Trains tab names the shop. A route with no connected shop cannot buy a train.
+Your first station comes with an engine shop. More cost $1,700 each from **Markets** (M 61–62). Neither kind of shop can be added in a town at [war](#rivals-and-rate-wars). A new train is built at the first stop on its route that has one. If no stop does, it is built at the connected shop nearest by track to stop 1 and runs there empty. The Trains tab names the shop. A route with no connected shop cannot buy a train.
 
 ### Farms, camps and mines
 
@@ -170,7 +212,7 @@ They do not count toward the towns you must serve. Rivals, rate wars, priority s
 
 The map shows what each place makes and buys. Every town also sends and takes passengers and mail. **Who makes what** at the top of Markets explains each industry.
 
-**What to ship** at the top of Trains lists everything your track can carry now. It shows what a full car pays with the chosen engine and how much is ready. Cargo that is ready comes first, then what earns most for the length of the trip. It leaves out waiting at signals, and what cars cost. A mill or workshop with nothing to send names the cargo it needs. Choosing a line plans a new train. Freight that needs more track is listed below.
+**What to ship** at the top of Trains lists everything your track can carry now. Each row estimates receipts for a one-car round trip with the chosen engine, ranked by receipts per second. It uses the current queue up to capacity for each direction, with the full-car quote beside it. It leaves out replenishment, competing pickups, waits and costs. A mill or workshop with nothing to send names the cargo it needs. Choosing a line plans a new train. Freight that needs more track is listed below.
 
 ## Trains and routes
 
@@ -208,7 +250,7 @@ These are normal 1872 rates for one carload, or one rider for passengers, with n
 
 Bulk is the best use of a short line. Mail and passengers repay long lines and fast engines.
 
-**Rates fall every January.** All rates drift down, and customers also expect faster trains each year. An unchanged Sparrow on the short line earns $162 for mail in 1872, $89 in 1900 and $42 in 1950. Timber goes from $260 to $179 and $109. The Trains panel always quotes this year, including any double rate in force today.
+**Rates fall every January.** All rates drift down, and customers also expect faster trains each year. An unchanged Sparrow on the short line earns $162 for mail in 1872, $89 in 1900 and $42 in 1950. Timber goes from $260 to $179 and $109. The Trains panel estimates the pickup year and checks the destination bonus at expected arrival, assuming no waiting or changes to rate wars. A delay can still cost the bonus.
 
 Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the towns. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/pay.ts).
 
@@ -233,7 +275,7 @@ See the [simulation](../src/sim.ts), [route rules](../src/trains.ts), [freight r
 
 A priority shipment is a one-off delivery with a falling fee (M 85–86, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). There is at most one at a time.
 
-At the start of a month, while none is open, a request may appear between two connected towns. The chance is `(connected towns / all towns)² / 8`. With two of Iron Valley's five towns connected that is one month in 50, about four minutes at 1×. With every town on one network it is one month in eight.
+At the start of a month, while none is open, a request may appear between two connected towns. The chance is `(connected towns / all towns)² / 8`. With two of Iron Valley's five towns connected that is one month in 50. With every town on one network it is one month in eight.
 
 The request asks for a [pay class](#how-pay-is-set) that the origin supplies and some station on its network takes. Any car of that class carries it, loaded or empty, beside its normal load. A train picks it up when it leaves a station that has it. Every station where that train then ends a leg has it too, so another train can take it on. More than one train can carry it. The first to reach the destination is paid.
 
@@ -265,7 +307,7 @@ A train waits at a signal until the block ahead has room. Any number can wait th
 
 On the **Signals** tab, choose a piece of track or a station on the map to see the blocks there, their length, their tracks and which train is in them.
 
-- A signal tower costs $425, half a depot as in the original. It cannot go on a switch, a sharp turn, a bridge or beside one. The original allows only straight track. We also allow 45-degree bends, because our surveyed lines bend by themselves.
+- A signal tower costs $425, half a depot as in the original. It cannot go on a switch, a sharp turn, a bridge or beside one. The original allows only straight track. We also allow 45-degree bends, because on our small maps few straight stretches would qualify.
 - A second track is laid through a whole block for half that track's construction cost, and doubles its upkeep. The cost share is ours. Track added to the block later has one track.
 
 A station built on a tower's tile replaces the tower.
@@ -306,6 +348,8 @@ Mines cannot be built. A second sawmill or workshop has to stand more than six t
 
 ### Hills and grades
 
+You lay every square of a line on the **Build** tab. Drag from the end of the line, tap the next square, or hold Shift with a direction key. Going back over the line takes it up. Nothing is paid until you press Build track. A line can start and end on any land, and can branch off your own track. Until your first train runs, the game keeps back the price of an engine and of any depots you still need.
+
 Trains slow down on every climb and lose nothing on the level or going down (M 51). While you survey, the numbers on the map are heights. One step up over one tile is a grade of 1%, and a diagonal is a little gentler. Bridges are level.
 
 | Grade | Time against level track |
@@ -345,11 +389,11 @@ A train that has already passed that signal is lost with its cars and cargo. Shi
 
 The game counts the time trains wait for other trains. A pause, a Hold signal and a washed out bridge do not count. Each train's details show the share of last year it spent waiting. When trains together wait half a year or more at one signal within a year, a notice above the train list names the signal and its direction, and **Show this signal** opens it. New track, a tower or a second track clears the count.
 
-In simulated careers with nine trains on three single-track lines, trains spent 62% of their time waiting. A second track on the two main lines more than tripled receipts.
+In earlier five-second-month simulations with nine trains on three single-track lines, trains spent 62% of their time waiting. A second track on the two main lines more than tripled receipts.
 
 ### What a tower or second track buys
 
-Single-car Sparrow mail trains between Pine Ridge and Kingsport, all bought at once, for 600 seconds. The bridge is stone. The line is $5,130 to build with its two depots. The tower stands at tile (10, 6), 8 of the line's 18 tiles from Pine Ridge. These runs use normal rates, drop priority offers and start with $30,000.
+This earlier benchmark used five seconds per month. It ran single-car Sparrow mail trains between Pine Ridge and Kingsport, all bought at once, for 600 seconds. The bridge is stone. The line is $5,130 to build with its two depots. The tower stands at tile (10, 6), 8 of the line's 18 tiles from Pine Ridge. These runs use normal rates, drop priority offers and start with $30,000.
 
 | Line | Extra cost | Loads, 2 trains | Receipts, 2 trains | Loads, 4 trains | Receipts, 4 trains |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -383,12 +427,15 @@ Each year of service earns points. The level gives 2, 6, 10 or 14. Cutthroat riv
 
 The career ends when its last year does. You can also choose **Retire now** on Books at any earlier time. Either way the clock stops. Dismissal and takeover end the game as before. Books shows what retiring now would bring.
 
+The two-year report graphs net worth, revenue, operating result and share price across completed periods. Prices are those just before each meeting. Choose a period to highlight its value.
+
 The retirement score takes these steps. Each rounds down to a whole dollar.
 
 1. A tenth of net worth, times 100, divided by the years served plus 20. Less than one year counts as one.
 2. A quarter more for one other railroad you control, half for two, double for three.
 3. Three quarters of that if you were dismissed or taken over.
 4. The difficulty factor.
+5. Cap the result at lifetime passenger, mail, freight and priority receipts. Starting capital alone earns zero.
 
 A railway worth $123,456 after 30 years, with two other railroads, a takeover and a factor of 70%, scores $19,443. The steps are $24,690, $37,035, $27,776 and $19,443.
 
@@ -419,7 +466,7 @@ As in the original (M 107–110, see the [inventory sources](inventory.md#source
 - Friendly rivals build only to towns without a station. Cutthroat ones also build into yours, preferring a fight one time in four or when no empty town will do.
 - Rivals do not fight each other. A company that has closed can open again.
 
-Railroads cannot share or cross track. They meet only in a station. To build into a town a rival serves, end your line on its station tile. The survey warns that this starts a rate war, even against a friendly rival.
+Railroads cannot share or cross track. They meet only in a station. To build into a town a rival serves, end your line on its station tile and place your station there. The Build tab warns that this starts a rate war, even against a friendly rival.
 
 ### A rate war
 
@@ -503,3 +550,5 @@ Money you take from a controlled railroad lowers its share price at once by what
 Only cutthroat rivals buy your shares (M 107 and 111). A rival starts once its cash could pay for more than half of them, keeping $1,000 back. Then in about one month out of four it buys 100 at the new price. Only one rival does this at a time. Each purchase is announced, and **Books** shows the holding. More than half ends the game.
 
 A treasury with half of your shares stops it. The rival then sells 100 a month, as does one whose control you have taken. A rival that can no longer afford the rest keeps what it has. Its holding counts in its share price.
+
+Last updated: 2026-12-25 by Claude

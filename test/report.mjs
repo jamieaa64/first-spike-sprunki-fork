@@ -62,6 +62,7 @@ test('a sheet is kept at the end of each period, before the new price', () => {
   sim.tick(s, 1)
   assert.equal(s.sheets.length, 1)
   assert.deepEqual(s.sheets[0], held)
+  assert.equal(held.sharePrice, price)
   assert.equal(held.treasury, saleValue(price, 500, 500))
   assert.notEqual(s.shares.price, price)
   const first = plain(s.sheets[0])
@@ -130,6 +131,7 @@ test('restore rejects sheets that do not fit the books', () => {
     (b) => delete b.sheets[0].track,
     (b) => (b.sheets[0].trains = 1.5),
     (b) => (b.sheets[0].bonds = -1),
+    (b) => (b.sheets[0].sharePrice = -1),
     (b) => (b.sheets[0].stock = '0'),
   ]) {
     const bad = plain(s)

@@ -1,0 +1,25 @@
+import type { Engine } from './engines.ts'
+import { maxCars } from './trains.ts'
+
+// How the game's own units read to a player. Speeds and distances give a feel for
+// the railway. They are not a clock: the calendar runs far faster than a train
+// would, as in the original. So no trip shows a duration, a length or a count per
+// year. See docs/research.md.
+export const milesPerSquare = 2
+// Miles per hour for an engine that crosses one square a second.
+const mphPerSpeed = 40
+
+const count = (n: number, one: string, many: string) =>
+  n.toLocaleString('en-US') + ' ' + (n === 1 ? one : many)
+export const miles = (squares: number) =>
+  count(Math.round(squares * milesPerSquare), 'mile', 'miles')
+// Speed on level track. Extra cars slow a train even when empty.
+export const mph = (model: Engine, cars = 1) =>
+  Math.round(
+    (model.speed * mphPerSpeed) / (1 + model.drag * Math.max(0, cars - 1)),
+  )
+// Over a whole leg, so climbs and extra cars count.
+export const averageMph = (squares: number, seconds: number) =>
+  Math.round((squares / seconds) * mphPerSpeed)
+export const speeds = (model: Engine) =>
+  `${mph(model)} mph · ${mph(model, maxCars)} mph with ${maxCars} cars`

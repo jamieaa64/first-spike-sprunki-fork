@@ -5,8 +5,8 @@
 ## Trace a purchase
 
 1. [App.vue](../src/App.vue) selects a scenario from the URL, creates a simulation and wraps the mutable state in Vue reactivity. Unbuilt survey points, panel selection, speed and feedback messages belong to the UI.
-2. [map.ts](../src/map.ts) converts pointer coordinates to a tile. The same UI function handles town buttons. The first and last points of a survey snap to the town's existing depot. Bends stay on the tile that was clicked.
-3. [sim.ts](../src/sim.ts) computes a survey. Only endpoints can place stations. It interpolates between stakes, deduplicates edges and quotes new costs. Build runs the survey again before committing. The first station gets an engine shop. A rejected build leaves the treasury untouched.
+2. [map.ts](../src/map.ts) resolves hits in reverse drawing order for inspection. Build, Trains and Signals use the underlying tile. While building, it also reports each square a drag crosses. `lay` in [board.ts](../src/board.ts) accepts only a square beside the end of the line, and takes track up when the line doubles back. A line starts and ends exactly where it is laid.
+3. [sim.ts](../src/sim.ts) prices track with `trackQuote` and a station with `stationQuote`. `layTrack` and `placeStation` run the same checks again before committing. The interface passes every square of the line. `survey` and `build` do both in one step, with a depot at each end, for scripts and tests. They may pass distant points, which are joined with a straight line. It deduplicates edges and quotes new costs. Build runs the survey again before committing. The first station gets an engine shop. A rejected build leaves the treasury untouched.
 4. [RouteEditor.vue](../src/RouteEditor.vue) edits a list of stops. The service quote checks the engine, the route, the car and train limits and funds. Every pair of stops in a row must be joined by track, and every car needs a supplier and a later buyer. Dispatch deducts the engine and extra cars, picks an engine shop, appends the train and runs its first second there. It can begin idle. Reroute applies the same route checks to a running train.
 5. The UI advances the simulation clock. Phaser asks for positions along each saved path. The rendering layer interpolates motion between whole seconds. It never awards receipts.
 
@@ -44,7 +44,7 @@ An edge can connect orthogonal or diagonal neighbors. Two routes share a junctio
 
 ## One economic second
 
-The clock accepts fractional advances. For each integer boundary crossed, the simulation does the following in order.
+At 1× a second of foreground play advances one simulation second. Both scenarios set `secondsPerMonth` to 20. This changes how many trips fit into a year while preserving trip times, production intervals and fares for a given year. The clock accepts fractional advances. For each integer boundary crossed, the simulation does the following in order.
 
 1. On the first second of a month, bill upkeep to the last book, add December interest on bonds and negative cash, then open a new book. Receipts on that second belong to the new month. If no priority shipment is open, one may appear. Then rivals act: councils vote at the start of a fiscal period, each rival earns, serves its contested towns and may expand, and a new one may open. In January the economy may change. Every second January the stockholders meet, and if they replace the president the clock stops. Rivals may also buy or sell the player's shares, and a takeover stops the clock before the meeting. Then, every second, withdraw a request whose fee is below the minimum.
 2. Update freight production and orders. Replenish passenger queues on multiples of six. Supply and riders follow the economy. Orders do not.
@@ -60,8 +60,14 @@ A train that stops loads again each second until it may leave. Only an arrival t
 - Boarding removes riders from one directional queue. Arrival increases completed journeys and fares. Waiting people and people aboard do not count as delivered.
 - For a fresh game, the sum of train revenues equals freight and mail receipts plus passenger fares and priority fees. Priority fees are not part of `earned`, `loads` or `passengers.fares`.
 - A paid trip serves both endpoints. Merely building through a town serves neither its industries nor its passengers.
-- The double rate is judged at delivery against the destination's `opened` month. A quote uses the current month, so it can differ from the receipt across a period boundary.
-- A serviced train's yearly upkeep is rounded after taking a quarter, then billed by month.
+- The double rate is judged at delivery against the destination's `opened` month. A quote projects each stop's pickup year and arrival month without waiting. Dispatch starts from the engine shop and edits start from the next applicable station.
+- A serviced train's yearly upkeep is rounded after taking a quarter, then billed by month. Each bill accumulates on that train and rolls over alongside receipts each January. Shared infrastructure stays at company level.
+- [board.ts](../src/board.ts) derives terrain and building symbols from the scenario, town sizes and current sites. The map caches the illustrated surface until these inputs change. Grid lines, the square cursor, track, labels and trains are separate layers. The square readout and Markets use the same station reach check.
+- [App.vue](../src/App.vue) observes the header and both control rows above the map. When text wraps, the canvas can move without changing size. Refresh Phaser's input bounds on that layout change so the first tap after switching modes uses the new position.
+- [moments.ts](../src/moments.ts) observes the first moving train, changes in receipts and the year. The map passes the current track segment at the locomotive to identify bridge designs. [RailwayMoment.vue](../src/RailwayMoment.vue) plays the queued illustrations with foreground time supplied by the existing clock. The shots share [Consist.vue](../src/Consist.vue) with the train inspector. Only the game clock advances the railway.
+- [units.ts](../src/units.ts) turns squares and simulation seconds into miles and miles per hour for display. The simulation never reads it.
+- [EngineGuide.vue](../src/EngineGuide.vue) pauses the clock while open. It uses the simulation forecast for circuits and [travelSeconds](../src/engines.ts) for level track. [Locomotive.vue](../src/Locomotive.vue) draws the engine for both the guide and side view. The [profiles](../src/locomotives.ts) supply operating advice, manual references and the paint used on the map.
+- [TrainScene.vue](../src/TrainScene.vue) uses simulation time for the side view of the selected train. The map's receipt labels use changes in train revenue. Neither animation stores state in the save.
 - A contested town counts a load when it departs from there and again when delivered there. Rivals draw from the saved `seed`, so a reload gives the same moves.
 - Blocks are derived from track, stations and towers and are not saved. Only running trains occupy them. A train's `held` second is saved, so a reload keeps the queue order.
 - `priceOfTrack` follows the economy and prices purchases. `edgeCost` is the normal price used for net worth.
@@ -82,3 +88,5 @@ A train that stops loads again each second until it may leave. Only an arrival t
 | Change clock or settlement | Compare a single advance with irregular frames and a mid-trip reload | [Saves](saves.md) |
 
 Run `npm test` and `npm run build` under Node 24. The build runs TypeScript and Vite. Play through the changed controls in a browser as well. Simulation tests do not exercise Vue bindings or canvas input.
+
+Last updated: 2026-12-25 by Claude

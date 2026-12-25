@@ -4,7 +4,7 @@ import { settle } from './support/settle.mjs'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { rate } from '../src/pay.ts'
 import { valley } from '../src/scenarios.ts'
-import { catalog, engines, engineModel } from '../src/engines.ts'
+import { catalog, engines, engineModel, travelSeconds } from '../src/engines.ts'
 import { accounts, closing } from '../src/books.ts'
 
 function railway(options = {}, cash) {
@@ -16,10 +16,18 @@ function railway(options = {}, cash) {
 }
 const month = valley.secondsPerMonth
 
+test('the express wins with two cars and the freight engine wins with six', () => {
+  const times = (cars) =>
+    ['meteor', 'ox'].map((id) => travelSeconds(20, engineModel(id), cars))
+  assert.deepEqual(times(2), [11, 13])
+  assert.deepEqual(times(6), [15, 14])
+})
+
 test('a month bills trains, stations and track, with nothing before it ends', () => {
-  const { sim, s } = railway()
+  // Close before the first arrival so the train still owes full upkeep.
+  const { sim, s } = railway({ secondsPerMonth: 5 })
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers', 2), 'sparrow'))
-  sim.tick(s, month - 1)
+  sim.tick(s, s.calendar.secondsPerMonth - 1)
   assert.equal(s.books[0].trainUpkeep, 0)
   sim.tick(s, 1)
   // 1,600 × 4% + 2 cars × 15 = 94. Two stations and six segments = 104.
@@ -161,4 +169,23 @@ test('a new century of clock time matches however it is stepped', () => {
   for (let i = 0; i < 4800; i++) sim.tick(steps, 0.25)
   assert.deepEqual(steps, s)
   assert.ok(engineModel(s.trains[0].engine))
+})
+
+test('individual train upkeep reconciles with the books across January and reload', () => {
+  const { sim, s } = railway()
+  sim.dispatch(s, shuttle(0, 1, 'Timber'), 'sparrow')
+  sim.dispatch(s, shuttle(0, 1, 'Mail', 2), 'red-swift')
+  sim.tick(s, 13 * month)
+  const fresh = sim.restore(JSON.stringify(s))
+  for (const [slot, books] of [
+    [0, s.books.slice(12)],
+    [1, s.books.slice(0, 12)],
+  ]) {
+    assert.equal(
+      fresh.trains.reduce((sum, t) => sum + t.upkeep[slot], 0),
+      -books.reduce((sum, b) => sum + b.trainUpkeep, 0),
+    )
+  }
+  fresh.trains[0].upkeep[0] = -1
+  assert.throws(() => sim.restore(JSON.stringify(fresh)))
 })

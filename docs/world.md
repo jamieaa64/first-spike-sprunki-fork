@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · Proposed development · Inventory W01–W15 and R04–R05
 
-Version 18 built a simpler form of this proposal. [Operations](operations.md#a-changing-map) describes what the game does now. Stock is still pooled at the station, and closures come without notice.
+A simpler form of this proposal is built. [Operations](operations.md#a-changing-map) describes what the game does now. Stock is still pooled at the station, and closures come without notice.
 
 The current maps already separate town positions from site positions. In Iron Valley, a depot on the eastern edge of Pine Ridge reaches both a logging camp and a farm. In Cedar Bend an eastern depot at Easton adds a mine to the workshop's territory. This page plans how those businesses can change without losing the town or its travelers.
 

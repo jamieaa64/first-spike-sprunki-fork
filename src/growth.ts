@@ -18,5 +18,7 @@ export const industryChance = 1 / 6
 export const largestTown = 20
 // How far from a town new industries stand, and from the chosen station.
 export const siteRadius = 3
+// The longest first timber run a new map may offer, in tiles.
+export const firstRun = 9
 // Two works that use the same material never share a station's area.
 export const worksGap = 2 * siteRadius

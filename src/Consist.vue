@@ -1,0 +1,119 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { Car } from './trains'
+import { goods } from './market'
+import { profile } from './locomotives'
+import Locomotive from './Locomotive.vue'
+
+const props = defineProps<{ engine: string; cars: Car[]; road: number }>()
+const steam = computed(() => 'wheels' in profile(props.engine))
+const smoke = computed(() =>
+  Array.from({ length: 7 }, (_, i) => (props.road / 185 + i / 7) % 1),
+)
+</script>
+<template>
+  <g>
+    <!-- Cars next to the engine, with cargo visible above the sides. -->
+    <g
+      v-for="(car, i) in cars"
+      :key="i"
+      :transform="'translate(' + (42 - 136 * i) + ' 0)'"
+    >
+      <path d="M0 113H144" stroke="#171f22" stroke-width="7" />
+      <circle
+        v-for="x in [12, 30, 99, 117]"
+        :key="x"
+        :cx="x"
+        cy="119"
+        r="7"
+        fill="#17262a"
+        stroke="#beac88"
+        stroke-width="2"
+      />
+      <g
+        v-if="
+          car.cargo === 'Passengers' ||
+          car.cargo === 'Mail' ||
+          car.cargo === 'Furniture'
+        "
+      >
+        <path
+          d="M0 77H130V110H0Z"
+          :fill="
+            car.cargo === 'Passengers' ? '#243f5a' : goods[car.cargo].color
+          "
+        />
+        <path d="M-3 78Q-2 70 8 70H122Q132 70 133 78Z" fill="#16272b" />
+        <path d="M0 80H130M0 106H130" stroke="#edb65e" stroke-width="2" />
+        <rect
+          v-for="w in 8"
+          v-if="car.cargo === 'Passengers'"
+          :key="w"
+          :x="w * 15 - 9"
+          y="85"
+          width="10"
+          height="13"
+          :fill="car.load ? '#ffe49e' : '#17272b'"
+        />
+        <path
+          v-else
+          d="M50 82H80V107H50ZM50 82L80 107M80 82L50 107"
+          stroke="#e2b477"
+          stroke-width="3"
+          fill="none"
+        />
+      </g>
+      <g v-else>
+        <g v-if="car.load">
+          <g
+            v-if="car.cargo === 'Timber' || car.cargo === 'Lumber'"
+            stroke="#513327"
+            stroke-width="2"
+          >
+            <rect
+              v-for="k in 4"
+              :key="k"
+              x="4"
+              :y="73 + 7 * k"
+              width="122"
+              height="8"
+              :rx="car.cargo === 'Timber' ? 4 : 0"
+              :fill="goods[car.cargo].color"
+            />
+            <path d="M20 76V110M106 76V110" stroke="#202b2e" stroke-width="5" />
+          </g>
+          <path
+            v-else
+            d="M3 100L24 85L42 89L77 76L101 89L117 87L128 100Z"
+            :fill="goods[car.cargo].color"
+          />
+        </g>
+        <path
+          d="M0 100H130V110H0Z"
+          fill="#9a472c"
+          stroke="#392724"
+          stroke-width="2"
+        />
+      </g>
+    </g>
+    <g v-if="steam">
+      <circle
+        v-for="(age, i) in smoke"
+        :key="i"
+        :cx="294 - age * 167"
+        :cy="57 - Math.sqrt(age) * 44"
+        :r="7 + age * 17"
+        :opacity="(1 - age) * 0.86"
+        fill="#fff3d5"
+      />
+    </g>
+    <Locomotive
+      :id="engine"
+      :road="road"
+      x="175"
+      y="44"
+      width="160"
+      height="85"
+    />
+  </g>
+</template>

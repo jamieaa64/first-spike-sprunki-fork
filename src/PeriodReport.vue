@@ -106,6 +106,33 @@ const balance = computed(() => [
   line('Less stockholders’ money', () => -stake.value),
   line('Profit since the start', (i) => worth(i) - stake.value, true),
 ])
+// Only compare complete periods. Share prices are from before the meeting.
+const metrics = {
+  'Net worth': worth,
+  Revenue: (i: number) => receipts(all.value[i]),
+  'Operating result': (i: number) => sum(all.value[i], operating),
+  'Share price': (i: number) => props.state.sheets[i].sharePrice,
+}
+const metric = ref<keyof typeof metrics>('Net worth')
+const history = computed(() => {
+  const values = props.state.sheets.map((_, i) => metrics[metric.value](i))
+  const low = Math.min(0, ...values),
+    high = Math.max(0, ...values)
+  const y = (v: number) => 80 - (72 * (v - low)) / (high - low || 1)
+  const points = values.map((v, i) => ({
+    x: 6 + (268 * i) / Math.max(1, values.length - 1),
+    y: y(v),
+    label:
+      name(i) +
+      ' · ' +
+      (metric.value === 'Share price' ? '$' + v.toFixed(2) : money(v)),
+  }))
+  return {
+    points,
+    zero: y(0),
+    line: points.map((p) => p.x + ',' + p.y).join(' '),
+  }
+})
 const statements = computed(() => [
   { title: 'Income and cash', lines: income.value },
   { title: 'Balance sheet', lines: balance.value },
@@ -114,6 +141,46 @@ const statements = computed(() => [
 
 <template>
   <h2>Two-year report</h2>
+  <div v-if="closed" class="history">
+    <label for="history">History · completed periods</label>
+    <select id="history" v-model="metric">
+      <option v-for="(_, key) in metrics">{{ key }}</option>
+    </select>
+    <svg
+      viewBox="0 0 280 88"
+      role="img"
+      :aria-label="
+        metric + ' by period. ' + history.points.map((p) => p.label).join(', ')
+      "
+    >
+      <path :d="'M0 ' + history.zero + 'h280'" stroke="#cab993" />
+      <polyline
+        :points="history.line"
+        fill="none"
+        stroke="#246553"
+        stroke-width="2"
+      />
+      <circle
+        v-for="(p, i) in history.points"
+        :cx="p.x"
+        :cy="p.y"
+        :r="i === shown ? 4 : 2.5"
+        :fill="i === shown ? '#aa4120' : '#246553'"
+      >
+        <title>{{ p.label }}</title>
+      </circle>
+    </svg>
+    <div>
+      <span>{{ history.points[0].label }}</span
+      ><span v-if="closed > 1">{{ history.points.at(-1)?.label }}</span>
+    </div>
+    <p v-if="!open && shown > 0 && shown < closed - 1">
+      Selected period · {{ history.points[shown].label }}
+    </p>
+    <p v-if="metric === 'Share price'">
+      Prices before each stockholders’ meeting.
+    </p>
+  </div>
   <label for="period">Fiscal period</label>
   <select id="period" :value="shown" @change="pick">
     <option v-for="(_, i) in all" :value="all.length - 1 - i">
@@ -153,6 +220,19 @@ const statements = computed(() => [
 </template>
 
 <style scoped>
+.history {
+  margin: 14px 0;
+}
+.history svg {
+  width: 100%;
+  background: #f6edcf;
+}
+.history div {
+  display: flex;
+  justify-content: space-between;
+  font: 12px Arial;
+  flex-wrap: wrap;
+}
 /* Each label has its own line, so three amounts fit a narrow panel. */
 .report {
   table-layout: fixed;

@@ -327,6 +327,7 @@ test('larger stations draw more passengers and cost more to keep', () => {
   calm.tick(s, 6)
   assert.equal(s.passengers.waiting[pine][mill], before[pine][mill] + 9)
   assert.equal(s.passengers.waiting[mill][pine], before[mill][pine] + 8)
+  calm.tick(s, s.calendar.secondsPerMonth - s.time)
   // A station and a terminal, plus six segments of track.
   const yearly = 80 + 160 + s.track.length * upkeep.segment
   assert.equal(s.books[0].lineUpkeep, -Math.round(yearly / 12))
@@ -562,4 +563,18 @@ test('loads a changed route no longer carries go back to the station', () => {
   assert.equal(s.markets[pine].stock.Timber, 1)
   assert.equal(s.markets[mill].orders.Timber, 3)
   assert.deepEqual(calm.restore(JSON.stringify(s)), s)
+})
+
+test('a quote uses pickup year and the bonus left at each arrival', () => {
+  const s = line()
+  sim.tick(s, 9)
+  const stops = shuttle(pine, mill, 'Mail')
+  const { loads } = sim.forecast(s, stops, 'sparrow')
+  assert.equal(loads[0][0].multiplier, 2)
+  assert.equal(loads[1][0].multiplier, 1)
+  const train = start(s, stops)
+  sim.tick(s, 8)
+  assert.equal(train.revenue, loads[0][0].pay)
+  sim.tick(s, 8)
+  assert.equal(train.revenue, loads[0][0].pay + loads[1][0].pay)
 })

@@ -1,0 +1,402 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import {
+  engines,
+  engineModel,
+  forSale,
+  lastSaleYear,
+  upkeep,
+} from './engines'
+import { shopRate } from './stations'
+import { maxCars, type Stop, type Train } from './trains'
+import type { Simulation, State } from './sim'
+import { profile } from './locomotives'
+import Locomotive from './Locomotive.vue'
+import { mph } from './units'
+
+const props = defineProps<{
+  sim: Simulation
+  state: State
+  initial: string
+  stops?: Stop[]
+  train?: Train
+}>()
+const emit = defineEmits<{ close: []; choose: [id: string] }>()
+const dialog = ref<HTMLDialogElement>()
+onMounted(() => dialog.value!.showModal())
+const year = props.sim.year(props.state)
+const id = ref(props.initial)
+const model = computed(() => engineModel(id.value)!)
+const info = computed(() => profile(id.value))
+const dollars = (amount: number) => '$' + amount.toLocaleString('en-US')
+// Starts at the planned train's length. The slider changes it.
+const cars = ref(
+  props.stops && !props.sim.planError(props.state, props.stops)
+    ? props.sim.longest(props.state, props.stops)
+    : 2,
+)
+const annual = computed(() => upkeep.train(model.value.price, cars.value, 0))
+const trial = computed(() =>
+  engines
+    .filter((m) => m.id === 'meteor' || m.id === 'ox')
+    .map((m) => m.name + ' ' + mph(m, cars.value) + ' mph')
+    .join(' · '),
+)
+const availability = computed(() => {
+  const m = model.value
+  if (year < m.year) return 'Arrives in ' + m.year
+  if (!forSale(m, year)) return 'Out of production'
+  return 'In the shop'
+})
+</script>
+
+<template>
+  <dialog ref="dialog" aria-labelledby="guide-title" @close="emit('close')">
+    <div class="mast">
+      <div>
+        <small>Iron Valley Railway · {{ year }} · Paused</small>
+        <h2 id="guide-title">Locomotive guide</h2>
+      </div>
+      <button @click="dialog?.close()">Close</button>
+    </div>
+    <div class="spread">
+      <div class="index">
+        <div class="compare">
+          <label for="cars"
+            >Speed with {{ cars }} {{ cars === 1 ? 'car' : 'cars' }}</label
+          >
+          <input
+            id="cars"
+            type="range"
+            min="1"
+            :max="maxCars"
+            v-model.number="cars"
+          />
+        </div>
+        <div class="column">
+          <span>Model · shop years</span><span>Speed</span>
+        </div>
+        <button
+          v-for="m in engines"
+          :key="m.id"
+          class="entry"
+          :aria-pressed="m.id === id"
+          @click="id = m.id"
+        >
+          <Locomotive :id="m.id" />
+          <span
+            ><b>{{ m.name }}</b
+            ><br />{{ m.year }}–{{ lastSaleYear(m) }}
+            <i v-if="forSale(m, year)">On sale</i></span
+          >
+          <b>{{ mph(m, cars) }} mph</b>
+        </button>
+        <div class="trial">
+          <b>Short train or long?</b>
+          <p>
+            The Meteor is quicker with a few cars. The Ox catches up
+            as the train grows.
+          </p>
+          <button @click="cars = 2">2 cars</button>
+          <button @click="cars = 6">6 cars</button>
+          <output>{{ trial }}</output>
+        </div>
+      </div>
+      <div class="detail" aria-live="polite">
+        <label for="mobile-model" class="mobile"
+          >Locomotive · speed · shop years</label
+        >
+        <select
+          class="mobile"
+          id="mobile-model"
+          aria-label="Locomotive model"
+          v-model="id"
+        >
+          <option v-for="m in engines" :value="m.id">
+            {{ m.name }} · {{ mph(m, cars) }} mph · {{ m.year }}–{{ lastSaleYear(m) }}
+          </option>
+        </select>
+        <div class="title">
+          <h3>{{ model.name }}</h3>
+          <span>{{ availability }}</span>
+        </div>
+        <div class="plate">
+          <small
+            >{{ 'wheels' in info ? 'Steam' : 'Diesel' }} ·
+            {{ info.role }}</small
+          >
+          <Locomotive :id="id" />
+          <div class="track"></div>
+        </div>
+        <p class="caption">{{ info.look }}</p>
+        <p>{{ info.use }}</p>
+        <dl>
+          <div>
+            <dt>Engine price</dt>
+            <dd>{{ dollars(model.price) }}</dd>
+          </div>
+          <div>
+            <dt>Speed · 1 car</dt>
+            <dd>{{ mph(model) }} mph</dd>
+          </div>
+          <div>
+            <dt>Speed · {{ maxCars }} cars</dt>
+            <dd>{{ mph(model, maxCars) }} mph</dd>
+          </div>
+        </dl>
+        <p>
+          All engines pull up to {{ maxCars }} cars. Extra cars slow the
+          train, even when empty. Speeds are for level track.
+        </p>
+        <p>
+          <b>New engine upkeep · {{ cars }} {{ cars === 1 ? 'car' : 'cars' }}</b
+          ><br />
+          {{ dollars(annual) }} a year, or
+          {{ dollars(Math.round(annual * shopRate)) }} while serviced. Upkeep
+          rises with age.
+          <template v-if="train"
+            >Train № {{ train.id }} currently costs
+            {{ dollars(sim.yearlyUpkeep(state, train)) }} a year{{
+              sim.serviced(state, train) ? ' with service' : ''
+            }}.</template
+          >
+        </p>
+        <button
+          v-if="stops && !train && forSale(model, year)"
+          class="buy"
+          @click="emit('choose', id)"
+        >
+          Use {{ model.name }} in plan
+        </button>
+      </div>
+    </div>
+  </dialog>
+</template>
+
+<style scoped>
+dialog {
+  width: min(940px, 96vw);
+  max-height: 94dvh;
+  padding: 0;
+  border: 2px solid #173b32;
+  color: #203c33;
+  background: #fff9e7;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #102721aa;
+}
+.mast,
+.column,
+.title,
+.entry,
+dl {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.mast {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #173b32;
+  color: #fff4cf;
+  padding: 14px 22px;
+  border-bottom: 3px solid #bc8648;
+}
+.mast small {
+  color: #eabc73;
+}
+.mast button {
+  border-color: #bfa872;
+}
+h2 {
+  margin: 3px 0 0;
+  font-size: 26px;
+}
+.spread {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+}
+.index {
+  background: #f2ead3;
+  border-right: 1px solid #cbb98d;
+  padding: 18px;
+}
+.detail {
+  padding: 18px 24px;
+}
+.compare label {
+  font: bold 17px Georgia;
+}
+input {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  accent-color: #963d20;
+}
+.column {
+  font: 12px Arial;
+  color: #705635;
+  padding: 7px 4px;
+}
+.entry {
+  width: 100%;
+  text-align: left;
+  gap: 10px;
+  padding: 6px;
+  border: 0;
+  border-top: 1px solid #cbb98d;
+  font: 12px Arial;
+}
+.entry[aria-pressed='true'] {
+  background: #ffdda1;
+  box-shadow: inset 4px 0 #a34322;
+  color: #412f21;
+}
+.entry svg {
+  width: 74px;
+}
+.entry span {
+  flex: 1;
+}
+.entry b {
+  font: bold 17px Georgia;
+}
+.entry i {
+  display: inline-block;
+  font: bold 11px Arial;
+}
+h3 {
+  font: bold 32px Georgia;
+  margin: 0;
+}
+.title {
+  margin-bottom: 10px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.title span {
+  font: bold 13px Arial;
+  color: #964722;
+}
+.plate {
+  background:
+    repeating-linear-gradient(#f3e6c6 0 1px, transparent 1px 16px), #fbf1d8;
+  border: 1px solid #d7c49d;
+  padding: 12px 15px 9px;
+}
+.plate svg {
+  display: block;
+  width: min(100%, 330px);
+  margin: -6px auto 0;
+}
+.track {
+  border-top: 3px solid #483a2a;
+  background: repeating-linear-gradient(
+    100deg,
+    #847150 0 6px,
+    transparent 6px 13px
+  );
+  height: 7px;
+  margin-top: -6px;
+}
+p {
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 9px 0;
+}
+.caption {
+  font: italic 15px Georgia;
+  color: #6e4e32;
+}
+dl {
+  gap: 5px;
+  margin: 12px 0;
+  padding: 10px 0;
+  border-block: 1px solid #cab993;
+}
+dt {
+  font-size: 13px;
+}
+dd {
+  font: bold 22px Georgia;
+  margin: 4px 0 0;
+}
+.trial {
+  border-top: 1px solid #cbb98d;
+  padding-top: 12px;
+  font: bold 16px Georgia;
+}
+.trial p {
+  font-size: 13px;
+  margin: 6px 0;
+}
+.trial button {
+  padding: 4px 9px;
+  font-size: 13px;
+  margin-right: 6px;
+}
+.trial output {
+  display: block;
+  margin-top: 6px;
+  font: bold 14px Georgia;
+}
+.mobile {
+  display: none;
+}
+@media (max-width: 840px) {
+  .spread {
+    grid-template-columns: 1fr;
+  }
+  .mast {
+    padding: 10px 12px;
+  }
+  .mast small {
+    font-size: 10px;
+    letter-spacing: 0.5px;
+  }
+  h2 {
+    font-size: 21px;
+  }
+  .detail,
+  .index {
+    padding: 12px;
+  }
+  .entry,
+  .column {
+    display: none;
+  }
+  .trial {
+    padding-top: 8px;
+  }
+  .trial output {
+    display: inline-block;
+  }
+  .compare input {
+    margin: 6px 0;
+  }
+  .index {
+    border: 0;
+  }
+  .mobile {
+    display: block;
+    margin-top: 0;
+  }
+  .plate svg {
+    margin: 2px auto 0;
+  }
+  .plate small {
+    letter-spacing: 1px;
+  }
+  .track {
+    margin-top: -4px;
+  }
+  h3 {
+    font-size: 26px;
+  }
+  .title span {
+    font-size: 12px;
+  }
+}
+</style>

@@ -34,6 +34,10 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 7. Add a victory test using normal starting funds and no direct state edits. Follow the [Cedar Bend example](../test/scenarios.mjs). Check a state just before victory as well as a reload afterward.
 8. Run `npm test` and `npm run build`. Visit the running app with `?scenario=your-id`, try the hint, switch maps, return and reload. Verify that the roster, treasury and contract belong to the selected map.
 
+## Shuffled industries
+
+A new game shuffles the industries listed in `sites`. Those in `places` stay. See [the rules](operations.md#a-new-map-each-game). Give a new map enough towns within nine squares of each other, and at least one camp and one sawmill, or it falls back to the layout as drawn.
+
 ## A worked survey check
 
 In Cedar Bend, choose Westfield and Easton in an otherwise empty survey on a fresh map. Westfield offers three new riders per destination every six seconds and Easton offers ten. The centered route quotes $5,550 for the two depots and construction in normal times. A Sparrow adds $1,600, leaving $2,350 from the $9,500 start.

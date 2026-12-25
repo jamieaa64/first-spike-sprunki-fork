@@ -51,6 +51,8 @@ export type Train = {
   trips: number
   // Receipts for this year and the last.
   receipts: [number, number]
+  // Actual monthly costs billed this year and last.
+  upkeep: [number, number]
   // Seconds spent waiting for a block in use, this year and the last.
   waits: [number, number]
 }

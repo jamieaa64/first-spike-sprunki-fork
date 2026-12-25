@@ -20,6 +20,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 
 | File | What to inspect when it fails |
 | --- | --- |
+| [board.mjs](../test/board.mjs) | Square contents on both maps, station reach, a delayed departure, first delivery, three bridge designs and a locomotive debut |
 | [sim.mjs](../test/sim.mjs) | Unaffordable construction, graph reuse, disconnected stops, and delivery timing |
 | [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, and time advances |
 | [mail.mjs](../test/mail.mjs) | Mail from towns of different sizes, station sizes, mail orders and split time advances |
@@ -39,7 +40,9 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [signals.mjs](../test/signals.mjs) | Blocks, waiting, right of way, towers, second track and pausing |
 | [priority.mjs](../test/priority.mjs) | Priority requests: pickup, hand-over, fee, withdrawal, rerouting and the saved seed |
 | [scenarios.mjs](../test/scenarios.mjs) | Terrain, town placement, survey demand, scenario isolation and Cedar Bend victory |
-| [handbook.mjs](../test/handbook.mjs) | Opening quote changes or a stale [atlas](atlas.md) |
+| [laying.mjs](../test/laying.mjs) | Track without stations, branches, station sizes and the opening reserve |
+| [shuffle.mjs](../test/shuffle.mjs) | Shuffled industries keep a playable first run on both maps |
+| [handbook.mjs](../test/handbook.mjs) | First-year paid trips, opening quote changes or a stale [atlas](atlas.md) |
 | [documentation.mjs](../test/documentation.mjs) | Local file links, simple heading fragments and chapters missing from the handbook index |
 
 An atlas failure can indicate a real change to a route cost. Read the diff after regenerating. Do not blindly approve new numbers. The local link check covers inline links and the heading style in this handbook. It does not visit external references or validate their claims.
@@ -48,11 +51,13 @@ An atlas failure can indicate a real change to a route cost. Read the diff after
 
 These are repeatable procedures. The table does not imply that every case has already run on every browser.
 
+Unless a check says otherwise, add `?layout=standard` to the address before starting a new game. New games shuffle industries without it.
+
 | ID | Action | Expected observation |
 | --- | --- | --- |
-| B01 | Pause a fresh Iron Valley game. Select Pine Ridge, then Mill Creek | Preview shows 6 and 4 riders per destination, two stations and $2,840 total |
-| B02 | Clear. Tap the tile immediately east of Pine Ridge center, then Mill Creek | Farm and logging camp both appear. Quote falls to $2,690 |
-| B03 | Build the eastern line. Open Trains and remove the listed car. Add a coach at both stops | Stop 1 offers timber, grain, mail and coach. A Sparrow coach quotes seven seconds and $20.38 per rider, marked double rate |
+| B01 | Pause a fresh Iron Valley game. Start at Pine Ridge and lay the shortest line to Mill Creek | Track costs $1,140. A depot at each end brings the total to $2,840 |
+| B02 | Clear. Start on the tile immediately east of Pine Ridge center and lay the shortest line to Mill Creek | Track falls to $990. A depot on that tile reaches both the farm and the logging camp |
+| B03 | Build the eastern line. Open Trains and remove the listed car. Add a coach at both stops | Stop 1 offers timber, grain, mail and coach. A Sparrow coach quotes $20.38 per rider, marked double rate |
 | B04 | Buy the train. Choose Edit route and cars in the roster, add a second coach at both stops and confirm | $240 is charged once. The second coach appears from the next station |
 | B05 | Resume. Reload on a return trip | Coach still runs, paid journeys persist and the next arrival adds one receipt |
 | B06 | Open Markets and schedule timber on the same line | Timber deliveries add lumber at Mill Creek. The passenger ledger stays separate |
@@ -75,6 +80,21 @@ These are repeatable procedures. The table does not imply that every case has al
 | B23 | Play cutthroat rivals with no shares in the treasury until one buys, then buy half | Each purchase is announced and shown on Books. The rival sells and the game goes on |
 | B24 | Run until the economy changes and survey the same line | Books, Markets and Build name the new state, and the track price differs while station prices do not |
 | B25 | Run past December 1875 from another tab, then open Books at 390 px width | The Books button read **new report**. The report shows 1874–75 beside 1872–73 with the change, nothing runs off the side, and the list reaches the earlier and the running period |
+| B26 | Dispatch timber from Pine Ridge, pause mid-trip and inspect the engine, Mill Creek and track | The close-up freezes, the station lists the approaching train and the block offers a second track |
+| B27 | Resume through delivery, choose Find buyers for lumber, then inspect the map with reduced motion | Mill Creek supplies lumber, Kingsport buys it and train details remain available without animation |
+| B28 | Open Books after two complete periods | History switches between net worth, revenue, operating result and share price. The fiscal period selector highlights the chosen period |
+| B29 | Start at 1×, then try Pause, 2× and 5× | February starts after 20 seconds of active play at 1×. Pause stops the clock. At 2× and 5× a full month takes 10 and 4 seconds respectively |
+| B30 | Open Locomotives, compare two and six cars, then close the guide | Time stops in the guide and the prior speed resumes on close. The Meteor is faster than the Ox with two cars and slower with six |
+| B31 | Plan a one-car centered Pine Ridge to Mill Creek shuttle. Use Compare locomotives to select Red Swift | The guide opens at one car, with the Sparrow at 40 mph and the Red Swift at 64. Cash stays unchanged until purchase |
+| B32 | Toggle Grid in Build and Inspect map. Point at Pine Ridge, then focus the map and press Right | Lines toggle independently of the square cursor. Square 3, 3 shows a logging camp. The next square is 4, 3. A centered route still costs $2,840 |
+| B33 | Start the first timber train, pause during departure, resume and let it deliver | The train moves past a station clock and the scene freezes on pause. The first payment triggers fireworks. Dismissing the scene leaves the game running |
+| B34 | Cross a stone bridge twice, then reach January 1877 | One stone arch scene plays. The Drover appears in the workshop. With reduced motion the captions remain and the moving scenes are hidden |
+| B35 | Turn off Grid on each map. Follow the river through its bends, including rows 12 and 13 on Cedar Bend | Water stays connected. The readout says River and Bridge required at the center of each unbridged water square. On Cedar Bend the river moves from column 12 to 14 between those rows |
+| B36 | At 320 × 568 on Cedar Bend, turn off Grid, dispatch timber from Greenbank to Alder Mill and pause during departure. Switch to Build and immediately tap Greenbank, then lay a line to Dale | The first tap hits 4, 9 even as the toolbar wraps. The line ends at 9, 14. The scene sits below the readout. Resume and dismiss it. The $1,900 survey remains ready to build |
+| B37 | Read the speed buttons, Locomotives, Trains, Markets and Build | Speeds are in mph, track in miles and passenger traffic as light, steady or heavy. A moving train reads like 37 mph, bound for Mill Creek. No trip shows a duration, a length or a number per year. A Sparrow shows 40 mph, and 22 mph with eight cars. Nothing is measured in tiles or simulation seconds |
+| B38 | In Build, drag a line with a detour, tap an earlier square of it, tap a distant square, then finish with taps. Repeat with Shift and the direction keys, and by touch | Track follows the drag. Tapping an earlier square takes up the rest. The distant square is refused with a message. The cost under the map follows each piece |
+| B39 | Lay Pine Ridge to Mill Creek and build it. Compare the three station sizes at Mill Creek, place depots at both, then branch off the middle of the line | The Station tool opens with Mill Creek chosen. The blue outline grows with the size. After the second depot the Trains tab suggests timber from Pine Ridge. The branch needs no station |
+| B40 | Start several new games without the layout setting | Towns make different goods. The hint names towns that fit the map, and the first train suggested carries that timber |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 
@@ -106,3 +126,5 @@ Use a short title naming the decision that failed. Include map, starting cash, o
 ## New checks as time enters the game
 
 The first calendar release needs tests for a leap across multiple closes, a tariff change during a journey, replacement on return, reserved cash during reload and a low-cash recovery path. The [modernization fixtures](modernization.md) supply the expected behavior. Keep these future tests distinct from the current release evidence.
+
+Last updated: 2026-12-25 by Claude

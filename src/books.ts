@@ -91,17 +91,23 @@ export const assets = [
   'treasury',
   'stock',
 ] as const
-export type Holdings = Record<(typeof assets)[number] | 'bonds', number>
+export type Holdings = Record<
+  (typeof assets)[number] | 'bonds' | 'sharePrice',
+  number
+>
 export const netWorth = (cash: number, held: Holdings) =>
   assets.reduce((sum, a) => sum + held[a], cash) - held.bonds
 // One sheet is kept for each closed period. The books give its cash.
 export const validSheets = (sheets: Holdings[], books: Book[]) =>
   Array.isArray(sheets) &&
   sheets.length === period(books.length - 1) &&
-  sheets.every((held) =>
-    [...assets, 'bonds' as const].every(
-      (a) => Number.isSafeInteger(held?.[a]) && held[a] >= 0,
-    ),
+  sheets.every(
+    (held) =>
+      Number.isFinite(held?.sharePrice) &&
+      held.sharePrice >= 0 &&
+      [...assets, 'bonds' as const].every(
+        (a) => Number.isSafeInteger(held?.[a]) && held[a] >= 0,
+      ),
   )
 export function validBooks(
   calendar: Calendar,

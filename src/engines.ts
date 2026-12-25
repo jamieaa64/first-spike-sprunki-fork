@@ -11,8 +11,8 @@ export const engines = [
   engine('titan', 'Titan', 1950, 5600, 2.4, 0.02),
   engine('white-comet', 'White Comet', 1964, 8000, 3.5, 0.06),
 ]
-function engine(
-  id: string,
+function engine<Id extends string>(
+  id: Id,
   name: string,
   year: number,
   price: number,
@@ -24,9 +24,14 @@ function engine(
 export type Engine = (typeof engines)[number]
 export const engineModel = (id: string) => engines.find((e) => e.id === id)
 // Models stay in the shop for fifty years. Trains can run them for longer.
+export const lastSaleYear = (model: Engine) => model.year + 49
 export const forSale = (model: Engine, year: number) =>
-  model.year <= year && year < model.year + 50
+  model.year <= year && year < lastSaleYear(model) + 1
 export const catalog = (year: number) => engines.filter((e) => forSale(e, year))
+
+// Effort is the level distance in tiles plus the cost of climbing.
+export const travelSeconds = (effort: number, model: Engine, cars: number) =>
+  Math.ceil((effort * (1 + model.drag * Math.max(0, cars - 1))) / model.speed)
 
 // Dollars per year. An engine costs more to keep as it ages.
 export const upkeep = {

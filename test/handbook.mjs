@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
+import { bend, valley } from '../src/scenarios.ts'
 
 // Keep the worked examples in docs/operations.md reproducible.
 test('handbook opening quotes and live passenger queues', () => {
@@ -33,8 +33,8 @@ test('handbook opening quotes and live passenger queues', () => {
     if (east) continue
     for (const expected of [
       [0, 10, 20, 20, 0, 0, 4060],
-      [8, 16, 4, 20, 20, 368, 4412],
-      [16, 2, 8, 20, 40, 736, 4758],
+      [8, 16, 4, 20, 20, 368, 4428],
+      [16, 2, 8, 20, 40, 736, 4796],
     ]) {
       sim.tick(s, expected[0] - s.time)
       const { waiting, riders, fares } = s.passengers
@@ -44,6 +44,29 @@ test('handbook opening quotes and live passenger queues', () => {
         expected,
       )
     }
+    sim.tick(s, 4)
+    assert.equal(s.cash, 4785)
+  }
+})
+
+test('the slower calendar fits more paid trips without changing running times', () => {
+  for (const [map, from, to, cargo, seconds, trips] of [
+    [valley, 0, 1, 'Timber', 8, 15],
+    [valley, 0, 3, 'Passengers', 20, 11],
+    [bend, 1, 2, 'Timber', 9, 13],
+  ]) {
+    const sim = createSimulation(map)
+    const s = sim.fresh()
+    s.competition = 'off'
+    assert.ok(sim.build(s, [sim.towns[from].p, sim.towns[to].p]))
+    assert.ok(sim.dispatch(s, shuttle(from, to, cargo), 'sparrow'))
+    assert.equal(s.trains[0].duration, seconds)
+    sim.tick(s, 239)
+    assert.equal(s.books.length, 12)
+    assert.equal(s.trains[0].trips, trips)
+    sim.tick(s, 1)
+    assert.equal(sim.year(s), 1873)
+    assert.equal(s.books.length, 13)
   }
 })
 

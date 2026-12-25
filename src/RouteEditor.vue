@@ -3,9 +3,14 @@ import { computed } from 'vue'
 import type { Simulation, State } from './sim'
 import { goods } from './market'
 import { payClass, type Traffic } from './pay'
-import { maxStops, type Stop } from './trains'
+import { maxStops, type Stop, type Train } from './trains'
 
-const props = defineProps<{ sim: Simulation; state: State; engine: string }>()
+const props = defineProps<{
+  sim: Simulation
+  state: State
+  engine: string
+  train?: Train
+}>()
 // The parent owns the list. Every change replaces it.
 const stops = defineModel<Stop[]>({ required: true })
 
@@ -17,7 +22,7 @@ const towns = computed(() =>
 const forecast = computed(() =>
   props.sim.planError(props.state, stops.value)
     ? null
-    : props.sim.forecast(props.state, stops.value, props.engine),
+    : props.sim.forecast(props.state, stops.value, props.engine, props.train),
 )
 const carName = (cargo: Traffic) =>
   cargo === 'Passengers' ? 'Coach' : goods[cargo].car + ' · ' + cargo
@@ -112,14 +117,14 @@ const uncouple = (i: number, k: number) =>
     <p v-for="load in forecast?.loads[i]" class="tip">
       {{ load.cargo }} to {{ sim.towns[load.to].name }} ·
       {{ money(load.pay) }}
-      {{ load.cargo === 'Passengers' ? 'a rider' : 'a car' }} in
-      {{ load.seconds }}s ·
+      {{ load.cargo === 'Passengers' ? 'a rider' : 'a car' }} ·
       <template v-if="load.cargo !== payClass(load.cargo)"
         >{{ payClass(load.cargo) }} ·
       </template>
-      <template v-if="state.wars[load.to]">half rate · </template>
+      <template v-if="load.multiplier === 0.5">half rate · </template>
+      <template v-else-if="load.multiplier === 2">double rate · </template>
       <template v-else-if="sim.doubled(state, load.to)"
-        >double rate ·
+        >bonus ends before delivery ·
       </template>
       {{ sim.available(state, stop.town, load.to, load.cargo) }} ready
     </p>
@@ -129,7 +134,6 @@ const uncouple = (i: number, k: number) =>
     <button v-if="stops.length < maxStops" @click="add">Add a stop</button>
   </p>
   <p v-if="forecast">
-    Round trip {{ forecast.legs.reduce((a, b) => a + b, 0) }}s without waiting.
     Pay falls while a load waits or travels.
   </p>
 </template>
