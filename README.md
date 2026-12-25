@@ -7,6 +7,10 @@ Original browser-based freight management game built with Vue, Phaser, TypeScrip
 - Run simulation tests with `npm test`.
 - Build with `npm run build`. Serve dist over HTTP.
 
+## Design and research
+
+Read the [design brief](docs/design.md) for the proposed historical progression and [feature inventory](docs/inventory.md) for the implementation audit, primary sources, corrections and book references. The calendar and financial model are proposals.
+
 ## Scenarios
 
 Use the selector above the map. Each scenario autosaves independently in the current browser. Switching maps reloads the game and discards unbuilt survey points. New game resets only the selected railway.
