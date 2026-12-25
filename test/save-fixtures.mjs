@@ -200,3 +200,46 @@ test('published v8 save gains priority shipments with its shop intact', () => {
   assert.deepEqual(copy, s)
   assert.deepEqual(balances(s), [182.5, 37740, 11916, 27, 80, 1686, 8, 11, 4])
 })
+
+test('published v9 save reopens with a priority shipment under way', () => {
+  const sim = createSimulation(valley)
+  const raw = fixture('iron-valley-v9')
+  const s = sim.restore(raw)
+  assert.deepEqual(s, JSON.parse(raw))
+  assert.deepEqual(s.priority, {
+    kind: 'Mail',
+    from: 1,
+    to: 4,
+    since: 1355,
+    stocked: [false, true, false, false, false],
+  })
+  assert.deepEqual(
+    s.trains.map((t) => [t.priority, t.moving]),
+    [
+      [false, true],
+      [true, true],
+      [false, false],
+      [false, true],
+    ],
+  )
+  const balances = (state) => [
+    state.time,
+    state.cash,
+    state.books.reduce((n, b) => n + b.priority, 0),
+    state.lastFee,
+    state.seed,
+    sim.fee(state),
+  ]
+  assert.deepEqual(balances(s), [1366.5, 80721, 465, 465, 2419550607, 690])
+  const copy = sim.restore(JSON.stringify(s))
+  sim.tick(s, 40)
+  for (let i = 0; i < 160; i++) sim.tick(copy, 0.25)
+  assert.deepEqual(copy, s)
+  assert.deepEqual(balances(s), [1406.5, 81159, 465, 465, 2419550607, 346])
+  // Both mail trains now carry it and it has spread to two more stations.
+  assert.deepEqual(s.priority.stocked, [true, true, false, true, false])
+  assert.deepEqual(
+    s.trains.map((t) => t.priority),
+    [true, true, false, false],
+  )
+})

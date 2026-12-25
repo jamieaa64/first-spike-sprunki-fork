@@ -10,7 +10,7 @@
 | Timber | Sparrow, one car | $260 | $8,794 | $2,460 | $10,394 |
 | Mail | Red Swift, two cars | $216 | $30,240 | $3,528 | $29,232 |
 
-These runs use normal rates: the script treats both stations as long established, so the [new station](operations.md#new-stations) double rate is left out. A real opening earns more in its first two years. No maintenance shop is built. Timber is still held to 36 loads by the full sawmill. Coach and mail counts apply at both stops, so mail now loads in both directions. The rest of this page describes the baseline. Its amounts predate the tenfold price cut.
+These runs use normal rates: the script treats both stations as long established, so the [new station](operations.md#new-stations) double rate is left out. A real opening earns more in its first two years. Priority shipments are dropped as they appear, since they are chance income. No maintenance shop is built. Timber is still held to 36 loads by the full sawmill. Coach and mail counts apply at both stops, so mail now loads in both directions. The rest of this page describes the baseline. Its amounts predate the tenfold price cut.
 
 Which purchase makes the biggest difference on the same line? Run the following command from the project root with Node 24.
 

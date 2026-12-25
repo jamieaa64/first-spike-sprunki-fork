@@ -1,6 +1,6 @@
 # Simulation architecture
 
-[Handbook](README.md) · Current implementation, save version 8
+[Handbook](README.md) · Current implementation, save version 9
 
 ## Trace a purchase
 
@@ -19,7 +19,8 @@
 | [engines.ts](../src/engines.ts) | Engine models, sale dates, upkeep rates, shop price and discount | A model's ID never changes. Never remove one that a save could hold |
 | [pay.ts](../src/pay.ts) | Pay classes and the rate for a load or rider | Pure function of traffic, distance, time and year. Called at delivery and for quotes |
 | [trains.ts](../src/trains.ts) | Route, car and load types, limits, coupling and leaving rules | Loaded cars are never dropped by coupling |
-| [legacy.ts](../src/legacy.ts) | Readers for save versions 1 through 7 | Never runs for a current save |
+| [priority.ts](../src/priority.ts) | Priority request type, fee, odds, carrying cars and random generator | The generator state lives in the save |
+| [legacy.ts](../src/legacy.ts) | Readers for save versions 1 through 8 | Never runs for a current save |
 | [passengers.ts](../src/passengers.ts) | Directional waiting counts, capacity, queue validation | Matrix row is origin, column is destination, diagonal stays zero |
 | [books.ts](../src/books.ts) | Calendar, two-year fiscal periods, monthly books, yearly totals and their validation | Each month's closing cash is the next month's opening cash |
 | [sim.ts](../src/sim.ts) | Company state, graph, services, settlement, objectives and import | Simulation tests run without Vue, Phaser or a browser |
@@ -38,10 +39,10 @@ An edge can connect orthogonal or diagonal neighbors. Two routes share a junctio
 
 The clock accepts fractional advances. For each integer boundary crossed, the simulation does the following in order.
 
-1. On the first second of a month, bill upkeep to the last book, add December interest on negative cash, then open a new book. Receipts on that second belong to the new month.
+1. On the first second of a month, bill upkeep to the last book, add December interest on negative cash, then open a new book. Receipts on that second belong to the new month. If no priority shipment is open, one may appear. Then, every second, withdraw a request whose fee is below the minimum.
 2. Update freight production and orders. Replenish passenger queues on multiples of six.
-3. Move every active train by one second. Settle arrivals: mark a train serviced if the leg touched a shop, double receipts at a new station, credit the treasury, clear delivered loads and make any finished goods available.
-4. In train array order, each waiting train couples its stop's cars, loads what it can and leaves if the stop's rule is met. This lets a mill receive timber and dispatch lumber in the same second. Earlier trains have priority when several departures compete for the same stock.
+3. Move every active train by one second. Settle arrivals: mark a train serviced if the leg touched a shop, pass on or pay a priority shipment, double receipts at a new station, credit the treasury, clear delivered loads and make any finished goods available.
+4. In train array order, each waiting train couples its stop's cars, loads what it can and leaves if the stop's rule is met. A departing train with a suitable car takes the priority shipment from a stocked station. This lets a mill receive timber and dispatch lumber in the same second. Earlier trains have priority when several departures compete for the same stock.
 
 A train that stops loads again each second until it may leave. Only an arrival that delivers something increments the trip count.
 
@@ -49,7 +50,7 @@ A train that stops loads again each second until it may leave. Only an arrival t
 
 - Loading removes freight stock and orders immediately. Unloading without delivery reopens the order, and returns goods or riders only at their pickup station. At a processor, count inbound loads against space for the finished product. Arrival must never consume the order again.
 - Boarding removes riders from one directional queue. Arrival increases completed journeys and fares. Waiting people and people aboard do not count as delivered.
-- For a fresh game, the sum of train revenues equals freight and mail receipts plus passenger fares. Legacy imports can have company receipts from before train statistics began.
+- For a fresh game, the sum of train revenues equals freight and mail receipts plus passenger fares and priority fees. Priority fees are not part of `earned`, `loads` or `passengers.fares`. Legacy imports can have company receipts from before train statistics began.
 - A paid trip serves both endpoints. Merely building through a town serves neither its industries nor its passengers.
 - The double rate is judged at delivery against the destination's `opened` month. A quote uses the current month, so it can differ from the receipt across a period boundary.
 - A serviced train's yearly upkeep is rounded after taking a quarter, then billed by month.

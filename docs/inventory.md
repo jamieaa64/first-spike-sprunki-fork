@@ -1,6 +1,6 @@
 # Feature inventory and evidence
 
-Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valley/tree/59402eae73b2a341607369545246c9da39111eeb). The calendar, books and save rows reflect save version 6. The train and schedule rows reflect save version 7. The upkeep, station improvement and local rate rows reflect save version 8. The passenger and station rows reflect the [version 4 update](https://github.com/keiserjb/iron-valley/commit/cb287c467234a313c75694ee64ee9f84bfba9578). See the [design brief](design.md) for proposed behavior and release tests. The comparison scope is the original IBM PC game and its printed documentation. Deluxe, sequels, ports and later independent projects are outside that scope.
+Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valley/tree/59402eae73b2a341607369545246c9da39111eeb). The calendar, books and save rows reflect save version 6. The train and schedule rows reflect save version 7. The upkeep, station improvement and local rate rows reflect save version 8. The special consignment row reflects save version 9. The passenger and station rows reflect the [version 4 update](https://github.com/keiserjb/iron-valley/commit/cb287c467234a313c75694ee64ee9f84bfba9578). See the [design brief](design.md) for proposed behavior and release tests. The comparison scope is the original IBM PC game and its printed documentation. Deluxe, sequels, ports and later independent projects are outside that scope.
 
 **Read down the status column for the actual game.** Working means the named Iron Valley capability exists. Partial names the smaller behavior that exists. Missing means no working equivalent was found. Open flags an evidence or design question. A historical reference identifies a topic for comparison, not a requirement to duplicate it. Source keys link to the bibliography below. Manual page numbers refer to printed pages, which differ from PDF positions.
 
@@ -34,12 +34,12 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | W06 | Industrial openings and losses | Missing | Sites cannot appear, close or change type. The historical rule also covers player-financed sites. | M 58, 86–87 |
 | W07 | Player investment in industry | Missing | Construction buys track and stations only. The historical game allowed industrial investment subject to suitable sites. | M 86, A |
 | W08 | Depletion and technology-driven closures | Open | No depletion model. Natural exhaustion, deterministic lifetimes and era-specific closure curves remain unverified. | M 58, 86 |
-| W09 | Local news and disruptions | Missing | Dispatch confirmation exists. There is no event feed explaining a vanished buyer or a new supplier. | UI, M 19–28, 58 |
+| W09 | Local news and disruptions | Missing | Dispatch confirmation exists and priority shipments are announced. There is no event feed explaining a vanished buyer or a new supplier. | UI, M 19–28, 58 |
 | W10 | Cargo and demand | Working | Six commodities, commodity-specific buyers, finite orders, shipment reservations and stock limits. Mail works between any two towns. | MARKET, SIM, TEST |
 | W11 | Production chains | Working | Timber can become lumber and then furniture. The next train can load on the same step after delivery. | MARKET, SIM, TEST |
 | W12 | Inventory aging and storage | Partial | Finished goods have local consumption. Other stock caps out. No general loss of waiting freight or protective facilities. | MARKET, M 61–62 |
 | W13 | Passenger service | Partial | Coaches on routes of up to four stops, directional queues and fares are playable. Riders board only for the next stop. Station amenities remain open. See the [passenger audit](#passenger-audit). | MARKET, SIM, UI, M 61–62, 69–72, 81–82 |
-| W14 | Special consignments | Missing | Cedar Bend counts cumulative furniture deliveries. No expiring order, declining bonus or exceptional rerouting. | WORLD, SIM, M 77–78, 85 |
+| W14 | Special consignments | Partial | One priority shipment at a time, with a falling fee, withdrawal and hand-over between trains. No automatic rerouting. Cedar Bend's furniture contract is a separate cumulative count. | SIM, UI, MAP, M 77–78, 85–86 |
 | W15 | Regional economies | Partial | Town mixes differ. Both maps share commodity rates and production rules. No imports, ports, regional price incentives or dated starting economies. | WORLD, MARKET, M 149–150, S 6–8, A |
 
 ### Passenger audit
@@ -120,7 +120,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 
 ## Code and test index
 
-- [SIM](../src/sim.ts) — createSimulation, survey, build, pathBetween, service, available, dispatch, reroute, buildShop, deliver, tick, objective, restore and migrations.
+- [SIM](../src/sim.ts) — createSimulation, survey, build, pathBetween, service, available, dispatch, reroute, buildShop, fee, deliver, tick, objective, restore and migrations.
 - [MARKET](../src/market.ts) — goods, buyer eligibility, stock, orders and production. [WORLD](../src/scenarios.ts) — scenario data, sites, hints and objectives.
 - [UI](../src/App.vue) — time controls, save selection, market view and train purchase. [Route form](../src/RouteEditor.vue) — stops and cars. [MAP](../src/map.ts) — rendering and input.
 - TEST — [construction and service](../test/sim.mjs), [market and migration](../test/markets.mjs), [scenarios](../test/scenarios.mjs). The initial audit covered sixteen tests. Later coverage includes [passengers and depot reach](../test/passengers.mjs) and the [handbook opening](../test/handbook.mjs). A row citing code alone is an inspection finding. These tests do not establish historical fidelity.

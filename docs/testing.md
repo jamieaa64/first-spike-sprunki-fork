@@ -25,9 +25,10 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [passengers.mjs](../test/passengers.mjs) | Independent queues, payment timing, trip direction, catchment and save continuity |
 | [services.mjs](../test/services.mjs) | Multi-stop routes, mixed cars, leaving rules and route changes |
 | [stations.mjs](../test/stations.mjs) | New station double rates, maintenance shops and fiscal period boundaries |
+| [priority.mjs](../test/priority.mjs) | Priority requests: pickup, hand-over, fee, withdrawal, rerouting and the saved seed |
 | [scenarios.mjs](../test/scenarios.mjs) | Terrain, town placement, survey demand, scenario isolation and Cedar Bend victory |
 | [handbook.mjs](../test/handbook.mjs) | Opening quote changes or a stale [atlas](atlas.md) |
-| [save-fixtures.mjs](../test/save-fixtures.mjs) | Original freight-only save, returning passenger save and multi-stop save and current shop save against [recorded balances](saves.md#frozen-examples) |
+| [save-fixtures.mjs](../test/save-fixtures.mjs) | Original freight-only save, returning passenger save and multi-stop save and shop and priority saves against [recorded balances](saves.md#frozen-examples) |
 | [documentation.mjs](../test/documentation.mjs) | Local file links, simple heading fragments and chapters missing from the handbook index |
 
 An atlas failure can indicate a real change to a route cost. Read the diff after regenerating. Do not blindly approve new numbers. The local link check covers inline links and the heading style in this handbook. It does not visit external references or validate their claims.
@@ -51,6 +52,7 @@ These are repeatable procedures. The table does not imply that every case has al
 | B11 | With a disposable save only, cancel New game and then try a confirmed reset | Cancel leaves the railway intact. Confirmation resets only the selected map |
 | B12 | Try a narrow touch viewport and a desktop keyboard | Inspect map alignment at the edges, clipped prices, wrapping, focus order and whether controls remain reachable |
 | B13 | With a station built and a train calling there, open Markets and build a maintenance shop | $400 is charged once. After the train's next arrival the roster marks it serviced and shows a quarter of the upkeep |
+| B14 | Connect towns and run the clock until a priority request appears | A note above the roster names the fee and cars, the map shows P and D, and the fee falls. A carrying train is marked Priority aboard |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 
@@ -58,6 +60,7 @@ The [operating example](operations.md#follow-the-first-coach) uses time zero. Fo
 
 On a disposable origin, preserve an unmodified copy of each input fixture before loading it. Keep the initial and converted state in the test record. See [save compatibility](saves.md) for the key order and known conversion differences.
 
+- Load a version 8 railway. No request is open and the books show a zero priority line.
 - Load a version 7 railway. Stations pay normal rates and there are no shops.
 - Load a version 6 railway. Money is a tenth, loads aboard pay their old rate and freight still returns empty.
 - Start with a version 3 freight service midway to a buyer. Confirm its path, cash, reserved order and arrival payment survive the addition of passenger queues.

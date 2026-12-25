@@ -72,7 +72,10 @@ test('the books explain every dollar, by year and by kind of traffic', () => {
   assert.equal(total('mail') + total('freight'), s.earned)
   assert.equal(total('construction'), -2840)
   assert.equal(total('equipment'), -4800)
-  for (const a of accounts) if (a !== 'interest') assert.notEqual(total(a), 0)
+  // Interest needs a debt and priority fees need an offer, which this run does
+  // not arrange. See test/priority.mjs for the latter.
+  for (const a of accounts)
+    if (a !== 'interest' && a !== 'priority') assert.notEqual(total(a), 0)
 })
 
 test('an older save starts its calendar with an opening balance', () => {
@@ -107,7 +110,10 @@ test('a version 6 save converts to a tenth of the money and keeps running', () =
   s.books.forEach((book, i) => {
     assert.ok(Math.abs(book.opening - old.books[i].opening / 10) <= 0.5)
     for (const a of accounts)
-      assert.ok(Math.abs(book[a] - (old.books[i][a] ?? 0) / 10) <= 2, a + ' ' + i)
+      assert.ok(
+        Math.abs(book[a] - (old.books[i][a] ?? 0) / 10) <= 2,
+        a + ' ' + i,
+      )
   })
   assert.deepEqual(
     s.trains.map((t) => [t.revenue, t.receipts]),

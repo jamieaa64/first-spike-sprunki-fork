@@ -7,6 +7,15 @@ function settle(s) {
   s.opened = s.opened.map((month) => (month === null ? null : -1))
 }
 
+// Priority offers are chance income, so each one is dropped as it appears.
+function run(s, seconds) {
+  for (let i = 0; i < seconds; i++) {
+    sim.tick(s, 1)
+    s.priority = null
+    for (const t of s.trains) t.priority = false
+  }
+}
+
 const seconds = 600
 const sim = createSimulation(valley)
 const results = []
@@ -24,7 +33,7 @@ for (const cargo of ['Passengers', 'Timber', 'Mail']) {
         throw Error(sim.service(s, stops, model.id).error)
       const train = s.trains[0]
       const outlay = valley.cash - s.cash
-      sim.tick(s, seconds)
+      run(s, seconds)
       const upkeep = s.books.reduce(
         (sum, b) => sum + b.trainUpkeep + b.lineUpkeep,
         0,
@@ -68,7 +77,7 @@ for (let count = 1; count <= chain.length; count++) {
       throw Error('Cannot dispatch ' + cargo)
   }
   const outlay = 25000 - s.cash
-  sim.tick(s, seconds)
+  run(s, seconds)
   stages.push({
     services: count,
     outlay,

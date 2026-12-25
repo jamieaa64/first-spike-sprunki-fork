@@ -1,6 +1,6 @@
 # Operating guide
 
-[Handbook](README.md) · Current rules for save version 8
+[Handbook](README.md) · Current rules for save version 9
 
 ## Two ways to start the same railway
 
@@ -48,7 +48,7 @@ In the long run, Pine Ridge sends 60 people per minute toward Mill Creek and Mil
 
 ## The calendar and the books
 
-Each scenario opens in January 1872. A month lasts five simulation seconds, so a year takes a minute at 1×. The date is shown above the title. The **Books** tab compares this year to date with the last one: opening cash, passenger fares, mail, freight, track and stations, trains, and closing cash. Money spent is negative. A receipt counts on the day the train arrives.
+Each scenario opens in January 1872. A month lasts five simulation seconds, so a year takes a minute at 1×. The date is shown above the title. The **Books** tab compares this year to date with the last one: opening cash, passenger fares, mail, freight, priority shipments, track and stations, trains, and closing cash. Money spent is negative. A receipt counts on the day the train arrives.
 
 A fiscal period is two years. The first runs from January 1872 to December 1873, or 120 seconds at 1×. New station rates and maintenance shop service both end with the period.
 
@@ -109,6 +109,30 @@ One car carries one load, or 20 riders in a coach. A load goes to the next stop 
 ### Changing a route
 
 Open a train in the roster and choose **Change route**. The change applies from the next station. Extra cars cost $240 each. A moving train still delivers at the station ahead, even if the new route drops it. Other loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train also returns loads it picked up at that station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
+
+## Priority shipments
+
+A priority shipment is a one-off delivery with a falling fee (M 85–86, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). There is at most one at a time.
+
+At the start of a month, while none is open, a request may appear between two connected towns. The chance is `(connected towns / all towns)² / 8`. With two of Iron Valley's five towns connected that is one month in 50, about four minutes at 1×. With every town on one network it is one month in eight.
+
+The request asks for a [pay class](#how-pay-is-set) that the origin supplies and some station on its network takes. Any car of that class carries it, loaded or empty, beside its normal load. A train picks it up when it leaves a station that has it. Every station where that train then ends a leg has it too, so another train can take it on. More than one train can carry it. The first to reach the destination is paid.
+
+The map marks pickup stations **P** and the destination **D**. A note above the roster gives the fee now, the cars that can carry it and where to pick it up. A carrying train is marked **Priority aboard**.
+
+The fee depends on the straight-line distance, the months since the request appeared and the year. It is `150 × distance × 78 / (year − 1794) / (1 + months / 6)`, rounded. These values and the odds are ours.
+
+| Months open | 5 tiles | About 7 tiles (Pine Ridge to Mill Creek) | 10 tiles | 20 tiles |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | $750 | $1,082 | $1,500 | $3,000 |
+| 3 | $500 | $721 | $1,000 | $2,000 |
+| 6 | $375 | $541 | $750 | $1,500 |
+| 12 | $250 | $361 | $500 | $1,000 |
+| 24 | $150 | $216 | $300 | $600 |
+
+The table uses 1872 rates. The same request on the seven-tile line opens at $796 in 1900 and $541 in 1950.
+
+When the fee drops below $150 the request is withdrawn. For a request made in January 1872 on the seven-tile line, that is after 36 months. The fee is paid on arrival, on its own **Priority shipments** line in the books, and counts in that train's earnings. A new station does not double it. It does not count as a delivery for a town, the freight contract or the train's delivery count.
 
 ### How pay is set
 
