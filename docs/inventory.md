@@ -31,7 +31,7 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | W03 | Regional navigation | Missing | Whole map fits the canvas. No zoom levels, viewport indicator, city search or resource overlay. | MAP, M 19–31, 83, S 6 |
 | W04 | Independent industrial sites | Missing | Each town has one permanent industry. Town, production site and station market are coupled by array position. | WORLD, MARKET |
 | W05 | Population and service-led growth | Missing | No population, buildings added by growth or demand changes caused by service. | M 149, 171–173, S 6–8 |
-| W06 | Industrial openings and losses | Missing | No new resources or loss of buyers after start. The manual gives examples of new extraction and destruction of a factory. | M 58, 86 |
+| W06 | Industrial openings and losses | Missing | Sites cannot appear, close or change type. The historical rule also covers player-financed sites. | M 58, 86–87 |
 | W07 | Player investment in industry | Missing | Construction buys track and stations only. The historical game allowed industrial investment subject to suitable sites. | M 86, A |
 | W08 | Depletion and technology-driven closures | Open | No depletion model. Natural exhaustion, deterministic lifetimes and era-specific closure curves remain unverified. | M 58, 86 |
 | W09 | Local news and disruptions | Missing | Dispatch confirmation exists. There is no event feed explaining a vanished buyer or a new supplier. | UI, M 19–28, 58 |
@@ -92,6 +92,32 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | F13 | Save continuity | Working | Scenario-specific local autosaves and legacy migrations. No named slots, portable export or cloud sync. | UI, SIM, TEST |
 | F14 | Learning tools | Partial | Scenario hints, market screen and README walkthrough. No interactive tutorial or contextual explanation of financial changes. | UI, M 35–48 |
 
+## Wiki cross-check
+
+**W** — [Railroad Tycoon Series Wiki, Sid Meier’s Railroad Tycoon](https://railroad-tycoon.fandom.com/wiki/Sid_Meier%27s_Railroad_Tycoon), user-supplied text, reviewed 2026-12-24. The live revision and embedded tables were unavailable. Some sections discuss Deluxe or emulator software. Treat the article as a secondary source. The comparisons below expand existing IDs without changing implementation status. M and S refer to the printed sources below.
+
+### Findings that affect design
+
+| Feature | Evidence and interpretation | Consequence for Iron Valley |
+| --- | --- | --- |
+| W03 • map information | M 19–31, 83 corroborates a network schematic distinct from a geographic view. | Separate what the map shows from how far the camera is zoomed. A dispatcher may want to hide terrain without losing trains or station reports. |
+| W04, R04 • station markets | M 56–58 describes combining activity from nearby settlements and industrial sites. Passing through an area alone does not establish pickup service. | Preview the people and sites reached by a proposed station. A station is a transfer point, not a synonym for a town. |
+| W06–W08 • industrial change | M 86–87 explicitly allows an industry financed by the player to close **or change type**. Neither the frequency nor a rule for exhausting a resource follows from that statement. | Test conversion of an operating site as well as removal. Re-evaluate its inputs, products and train assignments. |
+| T04, R02 • construction technology | M 52–54 connects bridge availability to technology and relates structure choice to exposure and track capacity. | Date infrastructure choices separately from locomotive sales. A new option should not automatically rebuild an old crossing. |
+| T05, R01 • route geometry | M 49–53 and 88 distinguish gradients and tight bends from route length. | Compare estimated travel times for equal-length routes. The present survey charges for hills without slowing trains. |
+| T06, R05 • facilities | M 56–57 and 61–64 distinguish building engines, servicing them, shortening car changes and protecting stock. The maintenance benefit is tied to a visit during a reporting period. | Record qualifying visits on individual engines. Check that a second visit does not accidentally apply the same benefit twice. |
+| R11, W13 • traffic priority | M 69 and 93 describe contention even with automatic collision avoidance. A lower-priority train can yield and lose time. | Distinguish automatic dispatch from unlimited track capacity. A passenger express can delay a loaded freight train even when wrecks are disabled. |
+| F01, F12 • career | M 95 distinguishes opening equity from borrowing. M 32 links the final evaluation to a suggested later occupation. S 14 confirms the IBM career correction above in F11. | Keep starting cash separate from net worth. A career summary could explain how the company performed beyond achieving a delivery target. |
+
+### Conflicts and claims to keep open
+
+- **Western geography.** W names the Missouri for the eastern end of a bonus route. M 150 names the Mississippi. Prefer the manual when describing the published rule. The executable trigger and the wiki's first-finisher condition remain unverified.
+- **Bridge risk.** W describes flood immunity for masonry. M 52 uses qualified language. There is no verified zero-risk probability here.
+- **Economic terminology and timing.** W uses different climate names in its station section from M 103. The manual supports a relationship between conditions and output. An annual production estimate does not establish quarterly release of inventory, or the exact timing of loading and processing.
+- **Fleet roster.** M lists an EMD GP locomotive. W claims it was cut for space. A manual listing supports neither actual shop availability nor an explanation for omission. Treat the wiki roster, train and signal limits and exact equipment timing as unverified for a particular IBM build.
+- **Rivals and difficulty.** M 16–18 and 107–112 distinguish competition settings from difficulty. The wiki's broader claim about easy play is imprecise. Terminal-only construction and exceptions to route constraints need separate evidence.
+- **Local development and tables.** The evidence does not quantify a per-tile growth probability near stations. The pasted US industry price section is empty, some charts are absent and the retirement lists are incomplete. Do not infer prices, regional output schedules, naming rules or a complete career table from this copy.
+
 ## Code and test index
 
 - [SIM](../src/sim.ts) — createSimulation, survey, build, pathBetween, service, available, dispatch, deliver, tick, objective, restore and migrations.
@@ -124,7 +150,7 @@ The ISBN links are catalog searches. No holding or complete readable edition was
 
 1. **Era and payment.** M 82 describes a tendency. It does not establish an exact 1850 or 1950 receipt, a uniform decline by commodity, or whether calendar date or elapsed career time drives it. The original scenarios start in different years. Comparing two worlds without controlling geography and cargo would confound the result.
 2. **Equipment.** M 71 and 151 onward support replacement and changing availability. Exact sale windows, age-to-cost curves and any reliability rules need stronger evidence. Historical engine biographies are insufficient.
-3. **Industry.** M 58 and 86 document changing local supply and demand and deliberate investment. The relative effects of traffic, time, event chance and population remain uncertain. Distinguish an example of a fire from a guaranteed lifecycle.
+3. **Industry.** M 58 and 86–87 document changing local supply and demand, deliberate investment and site conversion. The relative effects of traffic, time, event chance and population remain uncertain. Distinguish an example of a fire from a guaranteed lifecycle.
 4. **Cycles.** M 103 supports changes in construction, traffic supply and financing. The transition probabilities and any additional effects on unit prices are unresolved.
 5. **Scale and rivals.** Original map dimensions and rival decision algorithms remain unverified. Neither screen resolution nor visible AI behavior establishes the internal model.
 

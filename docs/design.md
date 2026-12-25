@@ -95,6 +95,15 @@ A town is a settlement. A site is a producer, processor or buyer with its own po
 
 Announce proposed closures and mark affected services. Honor cargo already reserved under an existing order, then stop taking new reservations. Release any unused capacity. Show why a train is idle and offer a compatible destination. If the only workshop required by a scenario closes, provide a replacement opportunity or an explicit alternate objective. Test save and reload during the notice period. Resource exhaustion is a design option with unresolved historical evidence.
 
+### Acceptance cases for changing sites and shared track
+
+These proposals follow the [wiki cross-check](inventory.md#wiki-cross-check). They apply to the later milestones above.
+
+- **A buyer changes business.** A sawmill financed by the player becomes a grain elevator while a timber shipment is inbound. Keep the settlement, station and passenger queues intact. Settle the reserved shipment under its old contract once. Keep the old stock separate from the new product. Do not turn timber into grain. Stop new timber pickups for that buyer, tell the player which service lost its destination and offer rerouting. Reload immediately before and after the change and compare receipts and inventory.
+- **A station reaches more than one site.** Survey a station near a village and two producers. Preview the passengers and freight it can reach. Moving the proposal out of range of one producer must remove only that producer's contribution. A second station must not duplicate waiting riders or goods.
+- **Equipment and infrastructure improve separately.** Unlock a new bridge design while a train is crossing an older bridge. Existing track keeps its cost history and capacity. Quote the upgrade separately. For engine upkeep, compare two otherwise identical units with different maintenance visits and show the difference on the period statement.
+- **An express meets a freight train.** With automatic dispatch, protect the occupied section. If both request a free section together, give the express precedence and show the freight train's delay. Let it proceed once clear. Compare with an upgraded passing section. An operations overlay should make the reason for the delay visible without covering the train with terrain detail.
+
 ### Competition and finance
 
 Give each company its own treasury, network, fleet and obligations. Keep markets shared. Start with one rival choosing among feasible routes using expected traffic, construction outlay and a liquidity reserve. Record its reasoning in a developer log. It must not spend the player's funds or claim cargo twice. Any economic concessions to the AI require explicit difficulty settings.
