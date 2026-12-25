@@ -52,6 +52,8 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 
 ## Current state
 
+This section is from an earlier point. See [the note of December 25](handoff-2026-12-25-playtest-and-clarity-claude.md) for the current state and next steps.
+
 - `npm test` passed 192 of 192 at version 13. New tests are in `test/review.mjs`, `test/books.mjs`, `test/pay.mjs`, `test/costs.mjs`, `test/services.mjs`, `test/priority.mjs` and `test/stations.mjs`. A fuzz run of 30,000 random moves found no state that fails to reload. `npm run build` succeeds.
 - The survey, Markets and save fixes were also checked in headless Chrome on Cedar Bend, with a coach running. A version 4 save was opened there, converted, run into 1873 and reloaded. A version 5 save was later run to 1877, where an engine was replaced and a train retired. In version 7 a mixed train, a converted version 6 save and a three-stop route were run there too, and version 8 was run past the end of its first fiscal period. The game was not otherwise playtested.
 - This work is on the branch `calendar-and-books`, not merged or pushed.
