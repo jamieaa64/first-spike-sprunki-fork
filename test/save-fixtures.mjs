@@ -327,3 +327,42 @@ test('published v10 save gains signals, switched off, with a larger station and 
   assert.deepEqual(copy, s)
   assert.deepEqual(balances(s), [105.5, 31147, 4372, 9, 120, 3498, 7, 8, 2])
 })
+
+test('published v11 save reopens with a tower, double track and held trains', () => {
+  const sim = createSimulation(valley)
+  const raw = fixture('iron-valley-v11')
+  const s = sim.restore(raw)
+  assert.deepEqual(s, JSON.parse(raw))
+  assert.equal(s.dispatcher, true)
+  assert.deepEqual(s.towers, [190])
+  assert.deepEqual(
+    [s.track.filter((l) => l[3]).length, s.track.length],
+    [4, 29],
+  )
+  assert.equal(sim.blocksAt(s, 238)[0].double, true)
+  // Two run and two wait, loaded, at their signals.
+  assert.deepEqual(
+    s.trains.map((t) => [t.held, t.last]),
+    [
+      [null, 190],
+      [null, 69],
+      [94, 163],
+      [82, 69],
+    ],
+  )
+  const balances = (state) => [
+    state.time,
+    state.cash,
+    state.earned,
+    state.loads,
+    state.passengers.riders,
+    state.passengers.fares,
+    ...state.trains.map((t) => t.trips),
+  ]
+  assert.deepEqual(balances(s), [107.5, 24309, 1502, 4, 38, 594, 2, 2, 1, 1])
+  const copy = sim.restore(JSON.stringify(s))
+  sim.tick(s, 40)
+  for (let i = 0; i < 160; i++) sim.tick(copy, 0.25)
+  assert.deepEqual(copy, s)
+  assert.deepEqual(balances(s), [147.5, 24557, 1954, 6, 58, 723, 3, 3, 1, 2])
+})

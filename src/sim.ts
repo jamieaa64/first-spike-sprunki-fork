@@ -1011,7 +1011,9 @@ export function createSimulation(scenario: Scenario) {
   function unload(s: State, t: Train, car: Car) {
     if (!car.load) return
     const { from, to, amount } = car.load
-    const saved = !t.moving && here(t) === s.stations[from]
+    // A train held at its departure signal is still in the station.
+    const place = !t.moving ? here(t) : t.held === null ? -1 : t.last
+    const saved = place === s.stations[from]
     if (car.cargo === 'Passengers') {
       const queue = s.passengers.waiting[from]
       if (saved) queue[to] = Math.min(queueLimit, queue[to] + amount)
@@ -1302,7 +1304,6 @@ export function createSimulation(scenario: Scenario) {
     const start = Math.floor(s.time)
     s.time = Math.round((s.time + seconds) * 1e9) / 1e9
     // Advance in economic seconds. Process all arrivals before new departures.
-    const areas = areasOf(s)
     for (let i = start + 1; i <= Math.floor(s.time); i++) {
       // The first second of a month closes the last one before anything else.
       if ((i - s.calendar.epoch) % s.calendar.secondsPerMonth === 0) {
@@ -1310,7 +1311,7 @@ export function createSimulation(scenario: Scenario) {
         seekPriority(s, i)
       }
       if (s.priority && fee(s, i) < smallestFee) closePriority(s, 0)
-      production(areas, s.markets, i)
+      production(areasOf(s), s.markets, i)
       if (i % 6 === 0) replenish(s.passengers, riders(s))
       for (const t of s.trains)
         if (t.moving && t.held === null) advance(s, t, i)

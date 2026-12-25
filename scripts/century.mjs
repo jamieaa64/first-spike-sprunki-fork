@@ -37,6 +37,13 @@ for (const shops of [false, true])
     for (const [a, b] of lines)
       if (!sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
         throw Error('Cannot build the network')
+    // Signals are on, and nine trains jam single track. The main line from
+    // Pine Ridge through Mill Creek to Kingsport gets a second one.
+    for (const [a, b] of lines.slice(0, 2)) {
+      const path = sim.pathBetween(s, a, b)
+      if (!sim.doubleTrack(s, path[0], path[1]))
+        throw Error('Cannot double the main line')
+    }
     if (shops) for (const town of [1, 3]) sim.buildShop(s, town)
     for (let y = 0; y < 100; y++) {
       const year = sim.year(s)
