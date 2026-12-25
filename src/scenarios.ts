@@ -78,7 +78,10 @@ export type Scenario = {
   // The most rivals that can appear.
   rivals: number
   river: (pixelY: number) => number
+  // Mountains, which cost more to lay track in.
   hills: (col: number, row: number) => boolean
+  // Lower hills: column, row, height and radius of each.
+  knolls: [col: number, row: number, height: number, radius: number][]
   towns: ReturnType<typeof town>[]
   places: ReturnType<typeof place>[]
   // Industries in and beside the towns.
@@ -99,6 +102,12 @@ export const valley: Scenario = {
   hint: 'Start with timber from Pine Ridge to Mill Creek. Take lumber to Kingsport to make furniture.',
   river: (h) => 510 + 36 * Math.sin(h / 61) + 14 * Math.cos(h / 26),
   hills: (col, row) => col >= 14 && row < 3,
+  knolls: [
+    [3.8, 7.3, 2.6, 1.2],
+    [7, 9, 2.2, 1.3],
+    [15, 9, 2.6, 1.4],
+    [17, 6.5, 3.6, 1.6],
+  ],
   towns: [
     town('pine-ridge', 'Pine Ridge', 3, 3, 6),
     town('mill-creek', 'Mill Creek', 9, 7, 4),
@@ -134,6 +143,14 @@ export const bend: Scenario = {
   hint: 'Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with lumber, then sell furniture to a farm or mine.',
   river: (h) => 560 + 70 * Math.sin(h / 90) - 24 * Math.cos(h / 35),
   hills: (col, row) => (col < 7 && row < 4) || (col >= 22 && row >= 13),
+  knolls: [
+    [7, 7.5, 2.3, 1.2],
+    [9.6, 10, 3.4, 1.6],
+    [6.5, 11.5, 2.4, 1.3],
+    [19, 6, 3.5, 1.5],
+    [21.7, 7.5, 2.6, 1.2],
+    [20.6, 11.6, 3.2, 1.5],
+  ],
   contract: { cargo: 'Furniture', loads: 10 },
   towns: [
     town('westfield', 'Westfield', 3, 3, 3),

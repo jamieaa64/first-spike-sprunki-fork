@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 19
+[Handbook](README.md) · Version 20
 
 ## Finding the correct railway
 
@@ -24,7 +24,7 @@ Restore checks the version and scenario, town order, books, finite and whole num
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 19 | Any other value is rejected |
+| `version` | Save format, 20 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
 | `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |

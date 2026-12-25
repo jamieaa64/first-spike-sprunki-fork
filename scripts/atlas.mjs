@@ -78,7 +78,7 @@ function chapter(map) {
     '',
     '### ' + map.title + ' route quotes',
     '',
-    '| Town pair | Build | Bridge / grade | One way | Per rider | First to second | Second to first |',
+    '| Town pair | Build | Bridge / mountain | One way | Per rider | First to second | Second to first |',
     '| --- | ---: | ---: | ---: | ---: | --- | --- |',
   )
   for (const [a, from] of towns.entries()) {
@@ -137,7 +137,7 @@ export function atlas() {
         engines[0].name +
         ' coach. Fares are normal 1872 rates, without the bonus for new stations. Build includes track and two depots. Add ' +
         dollars(engines[0].price) +
-        ' to start the train. Bridge and grade counts are charged segments. A blank time and fare mean construction failed the opening survey.',
+        ' to start the train. Bridge and mountain counts are charged segments. A blank time and fare mean construction failed the opening survey.',
       'The last two columns show matching freight markets, including goods that need an upstream service first. Farms, camps and mines appear only with places that buy their goods, and have no riders. Every pair of towns also supports mail and passengers once connected. Figures use the survey in the listed direction.',
       ...scenarios.map(chapter),
     ].join('\n\n') + '\n'

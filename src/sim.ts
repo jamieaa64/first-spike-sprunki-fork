@@ -1,3 +1,4 @@
+import { climb, relief } from './grades.ts'
 import {
   industryChance,
   industryType,
@@ -136,7 +137,7 @@ import {
 // Share of plain track's price that its land brings when it is taken up.
 export const landShare = 1 / 3
 export const depot = stationSize(1).price
-export const version = 19
+export const version = 20
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -188,6 +189,8 @@ export function createSimulation(scenario: Scenario) {
     water(u) || water(v) || bank(u) * bank(v) < 0
 
   const hills = (p: number) => scenario.hills(x(p), y(p))
+  const heights = relief(cols, rows, scenario.knolls, scenario.hills, water)
+  const height = (p: number) => heights[p]
   const near = (p: number) =>
     towns.findIndex(
       (t) => Math.max(Math.abs(x(t.p) - x(p)), Math.abs(y(t.p) - y(p))) <= 1,
@@ -780,6 +783,7 @@ export function createSimulation(scenario: Scenario) {
     let cost = 0,
       bridges = 0,
       grades = 0,
+      steepest = 0,
       error = ''
     if (!points.every(valid))
       return {
@@ -788,6 +792,7 @@ export function createSimulation(scenario: Scenario) {
         cost,
         bridges,
         grades,
+        steepest,
         error: 'Outside the valley',
       }
     for (const p of [points[0], points.at(-1)!]) {
@@ -825,9 +830,9 @@ export function createSimulation(scenario: Scenario) {
         if (!known.has(key(u, v))) {
           known.add(key(u, v))
           edges.push([u, v])
-          const grade = hills(u) || hills(v)
+          steepest = Math.max(steepest, Math.abs(grade(u, v)))
           if (isBridge(u, v)) bridges++
-          if (grade) grades++
+          if (hills(u) || hills(v)) grades++
           cost += priceOfTrack(s, u, v, bridge)
         }
         u = v
@@ -864,7 +869,7 @@ export function createSimulation(scenario: Scenario) {
     if (!error && !s.trains.length && cost + first > s.cash)
       error =
         'Reserve $' + first.toLocaleString('en-US') + ' for your first engine.'
-    return { edges, stops, cost, bridges, grades, error }
+    return { edges, stops, cost, bridges, grades, steepest, error }
   }
   function build(s: State, points: number[], bridge: BridgeKind = 'trestle') {
     const q = survey(s, points, bridge)
@@ -1035,6 +1040,13 @@ export function createSimulation(scenario: Scenario) {
     }
     return [...path]
   }
+  // The percentage climb from one tile to the next, or below zero going down.
+  // Bridges are level.
+  const grade = (u: number, v: number) =>
+    isBridge(u, v) ? 0 : (heights[v] - heights[u]) / distance(u, v)
+  // The time a segment takes, measured in tiles of level track.
+  const effort = (u: number, v: number) => distance(u, v) * climb(grade(u, v))
+  // The quickest way, which can go around a hill.
   function search(track: Track[], start: number, end: number): number[] {
     if (!valid(start) || !valid(end) || start === end) return []
     const dist = new Map([[start, 0]]),
@@ -1053,7 +1065,7 @@ export function createSimulation(scenario: Scenario) {
       for (const [u, v] of track) {
         if (u !== p && v !== p) continue
         const n = u === p ? v : u,
-          d = dist.get(p)! + distance(p, n)
+          d = dist.get(p)! + effort(p, n)
         if (d < (dist.get(n) ?? Infinity)) {
           dist.set(n, d)
           prev.set(n, p)
@@ -1066,13 +1078,29 @@ export function createSimulation(scenario: Scenario) {
 
   const pathLength = (path: number[]) =>
     path.slice(1).reduce((sum, p, i) => sum + distance(path[i], p), 0)
+  const pathEffort = (path: number[]) =>
+    path.slice(1).reduce((sum, p, i) => sum + effort(path[i], p), 0)
+  // How far along the path a train is when this part of its time is gone.
+  function covered(path: number[], part: number) {
+    if (part >= 1) return pathLength(path)
+    let left = part * pathEffort(path)
+    let along = 0
+    for (let i = 1; i < path.length; i++) {
+      const cost = effort(path[i - 1], path[i])
+      const far = distance(path[i - 1], path[i])
+      if (left < cost) return along + (far * left) / cost
+      left -= cost
+      along += far
+    }
+    return along
+  }
   const tripTime = (
     path: number[],
     model: { speed: number; drag: number },
     cars: number,
   ) =>
     Math.ceil(
-      (pathLength(path) * (1 + model.drag * Math.max(0, cars - 1))) /
+      (pathEffort(path) * (1 + model.drag * Math.max(0, cars - 1))) /
         model.speed,
     )
   const signal = (s: State, p: number) =>
@@ -1094,10 +1122,10 @@ export function createSimulation(scenario: Scenario) {
   }
   // The signals along a leg and the second at which the train reaches each.
   function marks(s: State, { path, duration }: Train) {
-    const total = pathLength(path)
+    const total = pathEffort(path)
     let along = 0
     return path.flatMap((p, i) => {
-      if (i) along += distance(path[i - 1], p)
+      if (i) along += effort(path[i - 1], p)
       if (i === path.length - 1) return [{ p, time: duration }]
       if (i && !signal(s, p)) return []
       return [
@@ -2580,7 +2608,7 @@ export function createSimulation(scenario: Scenario) {
   }
   // The last tile a moving train has reached.
   function tileOf(t: Train) {
-    const along = (t.elapsed / t.duration) * pathLength(t.path)
+    const along = covered(t.path, t.elapsed / t.duration)
     return t.path
       .filter((_, i) => pathLength(t.path.slice(0, i + 1)) <= along + 1e-9)
       .at(-1)!
@@ -2750,9 +2778,9 @@ export function createSimulation(scenario: Scenario) {
   // Whether a train past its last signal reaches the gap within a second.
   function plunges(s: State, t: Train) {
     if (!s.washout || !t.moving || t.held !== null) return false
-    const scale = pathLength(t.path) / t.duration
-    const start = t.elapsed * scale,
-      end = Math.min(t.elapsed + 1, segment(s, t).to.time) * scale
+    const at = (second: number) => covered(t.path, second / t.duration)
+    const start = at(t.elapsed),
+      end = at(Math.min(t.elapsed + 1, segment(s, t).to.time))
     let along = 0
     const first = t.path.indexOf(t.last)
     return t.path.slice(1).some((p, i) => {
@@ -2777,11 +2805,10 @@ export function createSimulation(scenario: Scenario) {
         to: p,
         far: distance(t.path[i], p),
       }))
-      const total = pathLength(t.path)
       // Where it is after this part of the second.
       const at = (part: number) => {
         const elapsed = Math.min(t.elapsed + part, to.time)
-        let left = (elapsed / t.duration) * total
+        let left = covered(t.path, elapsed / t.duration)
         const line =
           lines.find(({ far }) =>
             left < far ? true : ((left -= far), false),
@@ -2892,7 +2919,7 @@ export function createSimulation(scenario: Scenario) {
     const lengths = path.slice(1).map((p, i) => distance(path[i], p))
     const phase =
       (t.elapsed + (t.moving && t.held === null ? fraction : 0)) / t.duration
-    let left = phase * lengths.reduce((a, b) => a + b, 0) - offset
+    let left = covered(path, phase) - offset
     const visible = left >= 0
     left = Math.max(0, left)
     let i = 0
@@ -2948,6 +2975,7 @@ export function createSimulation(scenario: Scenario) {
     removalQuote,
     removeTrack,
     hills,
+    height,
     near,
     industry,
     options,

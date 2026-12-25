@@ -12,7 +12,7 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | T02 | Historical calendar | Working | Months advance with the simulation from January 1872. The date sets pay rates and the engines for sale. It does not yet affect industry. | UI, SIM, M 150 |
 | T03 | Financial close | Partial | Monthly books and a two-year comparison. Upkeep and interest are included. Two-year fiscal periods limit new station rates and shop service, with no period statement. The historical game compressed service into multiyear accounts. | M 99–105, 150 |
 | T04 | Dated engine catalog | Working | Eight original models, each sold for fifty years. No regional lists or prototypes. | SIM, M 151 onward |
-| T05 | Engine performance | Partial | Model speed and strength, route length and car count affect journey time. Weight, sustained grade, traction and load state do not. | SIM, M 51, 63–71, 82 |
+| T05 | Engine performance | Partial | Model speed and strength, route length, grades and car count affect journey time. Curves, traction and load state do not. | SIM, M 51, 63–71, 82 |
 | T06 | Aging and upkeep | Working | Upkeep rises with age. A maintenance or engine shop cuts it to a quarter for trains that pass in the same fiscal period. It does not depend on use. The manual connects age to maintenance expense. | M 71, 101 |
 | T07 | Replacement and retirement | Working | Replace an engine at once or retire a train, with no refund, as M 71 describes. | UI, M 71 |
 | T08 | Reliability | Open | No random equipment failure system. Age alone does not establish a historical breakdown probability. | M 71, 80 |
@@ -61,7 +61,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | ID | Capability | Status | Finding or missing decision | Evidence |
 | --- | --- | --- | --- | --- |
 | R01 | Survey and build | Working | Waypoints, diagonals, live estimates, undo before purchase and charges only for new edges. | SIM, UI, TEST |
-| R02 | Bridges and difficult terrain | Partial | Three kinds of bridge, floods, wrecks and mountain surcharges. No elevation profile, tunnels or ferries. | SIM, MAP, M 49–54 |
+| R02 | Bridges and difficult terrain | Partial | Three kinds of bridge, floods, wrecks and mountain surcharges. Heights and grades slow trains. No tunnels or ferries. | SIM, MAP, M 49–54 |
 | R03 | Removal and rebuilding | Working | Track comes up a stretch at a time and its land is sold. Track that a train needs stays. Stations cannot be removed. | SIM, UI, M 54 |
 | R04 | Station placement | Partial | One station per town, farm, camp or mine. Depot, station and terminal reach one, two and three tiles. Areas may not overlap. | SIM, M 56–60 |
 | R05 | Station improvements | Partial | Engine and maintenance shops only. No yards, storage or passenger amenities. | SIM, UI, M 61–64 |

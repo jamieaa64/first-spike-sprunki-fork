@@ -35,7 +35,7 @@ Cash also pays upkeep: $16 on second 5, then $11 on seconds 10 and 15. Pine Ridg
 
 ### What a ticket pays
 
-Let D be the straight-line distance in tiles between town centers. Let L be the length of the chosen track between depots, counting a diagonal as the square root of two. Let C be the number of cars.
+Let D be the straight-line distance in tiles between town centers. Let L be the length of the chosen track between depots, counting a diagonal as the square root of two and each climb as [longer than it is](#hills-and-grades). Let C be the number of cars.
 
 - Seconds for a leg = `ceil(L × (1 + extra time per car × (C − 1)) / engine speed)`. See [engines](#engines).
 - Time for a rider = seconds since boarding, including any wait at a stop.
@@ -266,6 +266,21 @@ You can pay for an industry yourself. Open **Pay for a new industry** at a stati
 
 Mines cannot be built. A second sawmill or workshop has to stand more than six tiles from the first. What you paid counts in the company's net worth until the industry closes. You earn from hauling its goods, not from the industry itself.
 
+### Hills and grades
+
+Trains slow down on every climb and lose nothing on the level or going down (M 51). While you survey, the numbers on the map are heights. One step up over one tile is a grade of 1%, and a diagonal is a little gentler. Bridges are level.
+
+| Grade | Time against level track |
+| ---: | ---: |
+| 1% | 1.5 times |
+| 2% | 3 times |
+| 3% | 5.5 times |
+| Steeper | 6 times at most |
+
+The Build tab shows the steepest grade of the line you are planning. A bend around a hill often costs one more segment and saves seconds on every trip. Trains take the quickest way between two stations, not the shortest. The way up can take longer than the way back.
+
+Mountains are the steepest ground and also cost $240 more for each segment. The first line, from Pine Ridge to Mill Creek, is level.
+
 ### Taking up track
 
 Choose a piece of track on the **Signals** tab to remove it. A whole stretch goes at once, up to the next station, tower, switch or end of the line. As in the original (M 54), you get back only the value of the land: a third of what plain track costs [today](#the-economy). Bridges, mountain work and second tracks bring nothing.
@@ -290,16 +305,16 @@ A train that has already passed that signal is lost with its cars and cargo. Shi
 
 ### What a tower or second track buys
 
-Single-car Sparrow mail trains between Pine Ridge and Kingsport, all bought at once, for 600 seconds. The line is $5,130 to build with its two depots. The tower stands at tile (10, 6), 8 of the line's 18 tiles from Pine Ridge. These runs use normal rates, drop priority offers and start with $30,000.
+Single-car Sparrow mail trains between Pine Ridge and Kingsport, all bought at once, for 600 seconds. The bridge is stone. The line is $5,130 to build with its two depots. The tower stands at tile (10, 6), 8 of the line's 18 tiles from Pine Ridge. These runs use normal rates, drop priority offers and start with $30,000.
 
 | Line | Extra cost | Loads, 2 trains | Receipts, 2 trains | Loads, 4 trains | Receipts, 4 trains |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Single track | $0 | 33 | $5,152 | 33 | $2,882 |
-| Single track with one tower | $425 | 61 | $17,044 | 62 | $9,064 |
-| Two tracks | $1,715 | 66 | $19,824 | 66 | $10,304 |
-| Signals off | $0 | 66 | $19,824 | 132 | $39,648 |
+| Single track | $0 | 30 | $4,226 | 30 | $2,389 |
+| Single track with one tower | $425 | 50 | $11,799 | 50 | $6,178 |
+| Two tracks | $3,015 | 60 | $16,164 | 60 | $8,452 |
+| Signals off | $0 | 60 | $16,164 | 120 | $32,328 |
 
-On single track the extra pair of trains only queues. Its loads age while it waits, so receipts fall. The tower nearly matches a second track here for a quarter of the price.
+On single track the extra pair of trains only queues. Its loads age while it waits, so receipts fall. The tower brings in almost three quarters of what a second track does, for a seventh of the price.
 
 ## Rivals and rate wars
 

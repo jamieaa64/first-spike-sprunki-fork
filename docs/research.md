@@ -75,20 +75,20 @@ Both maps were tested with every pair of towns, for ten minutes each, using the 
 
 | Shops | Replace at | Operating result, 1872–81 | 1912–21 | 1962–71 | Cash in 1972 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| One | 10 years | $68,609 | $45,886 | $27,211 | $80,996 |
-| One | 15 years | $68,609 | $40,260 | $25,809 | $147,566 |
-| One | 20 years | $68,609 | $45,374 | $9,368 | $189,608 |
-| One | 30 years | $68,609 | $24,744 | $23,981 | $158,696 |
-| One | Never | $68,609 | $2,948 | −$53,075 | −$11,339 |
-| Three | 10 years | $71,175 | $53,187 | $35,812 | $138,303 |
-| Three | 15 years | $71,175 | $49,295 | $35,815 | $231,232 |
-| Three | 20 years | $71,175 | $47,499 | $27,014 | $230,407 |
-| Three | 30 years | $71,175 | $39,244 | $30,456 | $250,890 |
-| Three | Never | $71,175 | $15,858 | −$18,713 | $156,097 |
+| One | 10 years | $59,641 | $36,615 | $15,275 | $3,911 |
+| One | 15 years | $59,641 | $33,909 | $17,729 | $79,476 |
+| One | 20 years | $59,641 | $36,811 | $6,356 | $109,870 |
+| One | 30 years | $59,641 | $17,478 | $14,872 | $80,283 |
+| One | Never | $59,641 | $351 | −$97,434 | −$92,610 |
+| Three | 10 years | $61,866 | $43,265 | $31,438 | $71,006 |
+| Three | 15 years | $61,866 | $40,404 | $30,525 | $159,767 |
+| Three | 20 years | $61,866 | $42,281 | $22,720 | $198,274 |
+| Three | 30 years | $61,866 | $32,626 | $31,045 | $185,754 |
+| Three | Never | $61,866 | $7,881 | −$31,678 | $62,332 |
 
 One shop means only the engine shop that comes with the first station. Three adds a maintenance shop at two more towns. The results include priority shipments.
 
-With one shop, replacing engines about every 20 years leaves the most cash. With three, anything from 15 to 30 years does about as well. A railway that never modernizes loses money in the last decade, and ends with much less money or none. Earnings are well below those measured before signals, because nine trains now wait for each other.
+With one shop, replacing engines about every 20 years leaves the most cash. With three, 20 to 30 years does best. A railway that never modernizes loses money in the last decade, and ends with much less money or none. Earnings are well below those measured before signals, because nine trains now wait for each other.
 
 ## Finance reference
 
@@ -182,6 +182,13 @@ Version 18 lets the map change (M 58, 86–87). Industries open, close and chang
 - Loads under way are still paid for after their buyer closes.
 
 Of 60 games of Cedar Bend run without any reaction to these changes, 48 still delivered the ten loads of furniture within 25 years.
+
+Version 20 adds heights and grades (M 51, 53). As in R (`backend_low.ml`), only climbs cost time, the loss grows with the square of the grade, and bridges are level. These points are our own:
+
+- The size of the loss. R works with heights that our maps do not have.
+- Trains choose the quickest way. R looks for the shortest.
+- Curves cost nothing. In the original they slow trains too.
+- The slope under the engine counts, not the steepest under the whole train.
 
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 

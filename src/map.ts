@@ -30,6 +30,7 @@ export function launch(
     size,
     scenario,
     hills,
+    height: level,
     industry,
     coverage,
     blocksAt,
@@ -41,6 +42,8 @@ export function launch(
     ctx.fillStyle = color
     ctx.fillRect(x, y, w, h)
   }
+  const px = (p: number) => x(p) * size + 20,
+    py = (p: number) => y(p) * size + 20
   function house(a: number, b: number) {
     rect(a, b, 15, 15, '#70543a')
     rect(a, b, 12, 13, '#f5dcaa')
@@ -72,6 +75,18 @@ export function launch(
         rand() * 45,
         rand() > 0.5 ? '#e9dc8328' : '#85ac632a',
       )
+    }
+    // Hills, larger the higher they are. Mountains are drawn later.
+    for (let p = 0; p < cols * rows; p++) {
+      const tall = level(p)
+      if (!tall || hills(p)) continue
+      const wide = 14 + tall * 7
+      for (let k = 0; k < tall * 4 + 4; k++) {
+        const half = wide * Math.sqrt(1 - (k / (tall * 4 + 5)) ** 2)
+        const top = py(p) + 12 - k * 2
+        rect(px(p) - half, top, 2 * half, 2, k < 3 ? '#8f9a55' : '#a5ad62')
+        rect(px(p) - half, top, half * 0.9, 2, k < 3 ? '#a5ad62' : '#c9c883')
+      }
     }
     for (let i = 0; i < (cols * rows) / 4; i++) {
       const x = rand() * width,
@@ -149,8 +164,6 @@ export function launch(
         choose(cell(Math.floor(p.x / size), Math.floor(p.y / size)))
     })
   }
-  const px = (p: number) => x(p) * size + 20,
-    py = (p: number) => y(p) * size + 20
   function rail(
     [a, b]: Edge,
     preview: boolean,
@@ -194,6 +207,13 @@ export function launch(
               ? '#ffae21bb'
               : '#fff09c66',
           )
+        // As in the original's survey, each number is the height of its tile.
+        if (level(p)) {
+          ctx.font = 'bold 13px Georgia'
+          ctx.textAlign = 'center'
+          ctx.fillStyle = '#28382d'
+          ctx.fillText(String(level(p)), px(p), py(p) + 5)
+        }
         rect(px(p) - 20, py(p) - 20, size, 1, '#17342e33')
         rect(px(p) - 20, py(p) - 20, 1, size, '#17342e33')
       }

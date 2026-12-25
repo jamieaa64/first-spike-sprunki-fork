@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Order } from './signals'
+import { climb } from './grades.ts'
 import { industryType, siteRadius } from './growth.ts'
 import { bridgeType, type BridgeKind } from './bridges'
 import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
@@ -1427,6 +1428,12 @@ onUnmounted(() => {
         <p>
           {{ economy }} {{ quote.bridges }} bridge segments ·
           {{ quote.grades }} mountain segments
+        </p>
+        <p v-if="quote.steepest" class="tip">
+          <b>Steepest grade {{ quote.steepest.toFixed(1) }}%.</b> Trains take
+          {{ climb(quote.steepest).toFixed(1) }} times as long going up it, and
+          lose nothing going down. The numbers on the map are heights, so bend
+          the line around the high ones.
         </p>
         <label v-if="quote.bridges"
           >Bridge<select v-model="bridge">

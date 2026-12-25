@@ -14,7 +14,8 @@ Start with one decision that the existing maps handle poorly. A new region could
 | seed | Reproducible scenery seed | Reloading preserves visual landmarks |
 | cash | Starting dollars | Include two depots, track premiums and the cheapest locomotive |
 | river | Function from vertical pixel coordinate to horizontal pixel coordinate | Preview water tiles and bridge segments, especially along bends |
-| hills | Function of tile column and row | Review grade charges at the boundary |
+| hills | Function of tile column and row. These are mountains | Review mountain charges at the boundary |
+| knolls | Column, row, height and radius of each lower hill | Keep towns and the opening line level |
 | towns | Ordered name, column, row and demand records | Placement squares do not overlap and centers are on land |
 | places | Farms, camps and mines away from towns: ID, name, column, row and a raw producer | At least four tiles from every town, on dry land. A test checks this |
 | sites | Other industries, in and beside the towns, with their own coordinates | At least one permitted depot can reach each intended producer |
