@@ -21,8 +21,8 @@ See the [scenario atlas](docs/atlas.md) for town demand, depot locations, freigh
 
 | Scenario | Map | Starting cash | Goal |
 | --- | --- | --- | --- |
-| Iron Valley | 22 × 14 | $85,000 | Serve five towns |
-| Cedar Bend | 28 × 17 | $95,000 | Serve eight towns and deliver ten carloads of furniture |
+| Iron Valley | 22 × 14 | $8,500 | Serve five towns |
+| Cedar Bend | 28 × 17 | $9,500 | Serve eight towns and deliver ten carloads of furniture |
 
 A town counts after a paid passenger trip or freight delivery with that town as either endpoint. In Cedar Bend, start with Greenbank timber bound for Alder Mill. Extend across the river to Easton, then deliver furniture to Granary. Use mail to connect towns without matching industrial demand.
 
@@ -36,7 +36,7 @@ A town counts after a paid passenger trip or freight delivery with that town as 
 
 ## Passenger shuttles
 
-In Trains, choose Coach · Passengers under Service. Compare the waiting counts in both directions, then switch engines to see how travel time affects the fare. One shuttle serves both directions. Each coach seats 20 people. Riders who miss a train stay in their own destination queue, which grows every six seconds up to 120 people. Empty legs run on schedule and pay nothing. The roster shows occupied seats and completed journeys in each direction. Fares count toward cash separately from freight and mail. Passenger trips never satisfy the furniture contract.
+In Markets, pick a connected town under Passengers waiting. The Trains tab opens with a coach at both stops. Compare the waiting counts in both directions, then switch engines to see how travel time affects the fare. One shuttle serves both directions. Each coach seats 20 people. Riders who miss a train stay in their own destination queue, which grows every six seconds up to 120 people. With the default rule, a coach runs even when empty and earns nothing. The roster shows riders aboard, receipts and paid deliveries. Fares count toward cash separately from freight and mail. Passenger trips never satisfy the furniture contract.
 
 ## Station placement
 
@@ -52,20 +52,20 @@ Survey a gold tile on the east edge of Pine Ridge to collect grain from a nearby
 | Kingsport | Furniture | Lumber | Pine Ridge, Fairfield, Iron Hill |
 | Iron Hill | Ore | Mine | Kingsport |
 
-Every pair also supports mail. The first car is included in the engine price. Each additional car costs $2,400 and adds 12% to the base travel time before rounding. A train carries one commodity in up to four cars. Pay depends on the kind of cargo, the direct distance between towns, the trip time and the year. Rates fall every January. See [how pay is set](docs/operations.md#how-pay-is-set). Only loaded cars earn revenue. Freight trains return empty.
+Every pair also supports mail. A route has two to four stops, each with a list of cars and a rule for when to leave. A train pulls up to eight cars of mixed types, and a railroad runs up to 32 trains. The first car is included in the engine price. Each additional car costs $240 and slows the train by an amount that depends on the engine. Pay depends on the kind of cargo, the direct distance between towns, the time since pickup and the year. Rates fall every January. See [how pay is set](docs/operations.md#how-pay-is-set). Only loaded cars earn revenue. Freight comes back empty unless you add cars at the far stop.
 
-Stock and orders are counted in carloads. Raw materials replenish every five simulation seconds. Mail and open orders replenish every eight. Each commodity has space for 12 loads and up to six open orders per town. A departure reserves stock, orders and any required processing space. Manufacturing converts one load to one finished load on arrival. Local consumption removes one finished load every 24 seconds. Trains leave with partial loads and wait when nothing can be shipped.
+Stock and orders are counted in carloads. Raw materials replenish every five simulation seconds. Mail and open orders replenish every eight. Each commodity has space for 12 loads and up to six open orders per town. A pickup reserves stock, orders and any required processing space. Manufacturing converts one load to one finished load on arrival. Local consumption removes one finished load every 24 seconds. Each stop says whether to leave at once, with at least one load or with every car full.
 
 ## Construction and saves
 
-Each station costs $8,500. Orthogonal and diagonal segments cost $1,500 and $2,100 respectively. Bridging adds $3,800 per affected segment and mountain construction adds $2,400. Shared edges are free. Tracks join at common tile centers. Crossing between tiles does not create a junction.
+Each station costs $850. Orthogonal and diagonal segments cost $150 and $210 respectively. Bridging adds $380 per affected segment and mountain construction adds $240. Shared edges are free. Tracks join at common tile centers. Crossing between tiles does not create a junction.
 
-The game autosaves per browser and origin. Save version 6 adds running costs and engine ages. Version 5 added the calendar, monthly books and IDs. Version 4 preserved version 3 freight progress and added passenger queues. The original save key stays intact. For versions 1 and 2, conversion follows the earlier freight migration rules. Loads in transit retain their per-car rates, with unsupported services reassigned to mail. The fleet ledger and delivery objective start fresh on conversion. Company cash, loads and freight income carry forward. New game replaces the current save after confirmation.
+The game autosaves per browser and origin. Save version 7 adds multi-stop routes and divides all money by ten. Older railways are converted. Version 6 added running costs and engine ages. Version 5 added the calendar, monthly books and IDs. Version 4 preserved version 3 freight progress and added passenger queues. The original save key stays intact. For versions 1 and 2, conversion follows the earlier freight migration rules. Loads in transit retain their rates, with unsupported services reassigned to mail. The fleet ledger and delivery objective start fresh on conversion. Company cash, loads and freight income carry forward. New game replaces the current save after confirmation.
 
 ## Implementation
 
-Use Node 24. The simulation in src/sim.ts, the calendar and books in src/books.ts, pay in src/pay.ts, engines in src/engines.ts and market logic in src/market.ts have no browser dependencies. src/map.ts renders the valley, track and trains. src/App.vue handles surveys, dispatch, the clock and storage.
+Use Node 24. The simulation in src/sim.ts, the calendar and books in src/books.ts, pay in src/pay.ts, engines in src/engines.ts, train and route rules in src/trains.ts, older save readers in src/legacy.ts and market logic in src/market.ts have no browser dependencies. src/map.ts renders the valley, track and trains. src/App.vue handles surveys, dispatch, the clock and storage, with the route form in src/RouteEditor.vue.
 
 Define maps in src/scenarios.ts. Each scenario supplies dimensions, terrain, town and industry placement, starting capital, a visual seed and an optional delivery contract. Save files rely on stable scenario IDs and town order. Both maps fit on one screen.
 
-Each scenario supports one station per town and one train per directed pair per commodity. Routes use the shortest track distance at purchase. Existing trains keep their paths when shortcuts open. Trains can share track without collision checks. Trains, track and stations have [running costs](docs/operations.md#running-costs), and new [engines](docs/operations.md#engines) arrive over the years.
+Each scenario supports one station per town. Each departure takes the shortest built track, so a shortcut applies from the next departure. Trains can share track without collision checks. Trains, track and stations have [running costs](docs/operations.md#running-costs), and new [engines](docs/operations.md#engines) arrive over the years.

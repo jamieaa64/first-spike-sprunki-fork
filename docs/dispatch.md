@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · Proposed operations · Inventory R01–R12
 
-Today a train owns a fixed path, a single traffic type and two endpoints. Freight comes home empty. Coaches pick up at both ends. Trains can share the same space. These proposals extend that model in stages so each change can be tested separately.
+Today a train has two to four stops, mixed cars and a leaving rule at each stop, and its route can be changed. See the [operating guide](operations.md#trains-and-routes). Trains can share the same space. These proposals extend that model in stages so each change can be tested separately.
 
 ## First give the player control of one train
 

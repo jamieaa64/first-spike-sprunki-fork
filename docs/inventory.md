@@ -1,6 +1,6 @@
 # Feature inventory and evidence
 
-Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valley/tree/59402eae73b2a341607369545246c9da39111eeb). The calendar, books and save rows reflect save version 6. The passenger and station rows reflect the [version 4 update](https://github.com/keiserjb/iron-valley/commit/cb287c467234a313c75694ee64ee9f84bfba9578). See the [design brief](design.md) for proposed behavior and release tests. The comparison scope is the original IBM PC game and its printed documentation. Deluxe, sequels, ports and later independent projects are outside that scope.
+Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valley/tree/59402eae73b2a341607369545246c9da39111eeb). The calendar, books and save rows reflect save version 6. The train and schedule rows reflect save version 7. The passenger and station rows reflect the [version 4 update](https://github.com/keiserjb/iron-valley/commit/cb287c467234a313c75694ee64ee9f84bfba9578). See the [design brief](design.md) for proposed behavior and release tests. The comparison scope is the original IBM PC game and its printed documentation. Deluxe, sequels, ports and later independent projects are outside that scope.
 
 **Read down the status column for the actual game.** Working means the named Iron Valley capability exists. Partial names the smaller behavior that exists. Missing means no working equivalent was found. Open flags an evidence or design question. A historical reference identifies a topic for comparison, not a requirement to duplicate it. Source keys link to the bibliography below. Manual page numbers refer to printed pages, which differ from PDF positions.
 
@@ -9,14 +9,14 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | ID | Capability | Status | Finding or missing decision | Evidence |
 | --- | --- | --- | --- | --- |
 | T01 | Pause and speed | Working | Pause, 1×, 2×, 5× and hidden-tab suppression. Whole-second steps drive markets and arrivals. | UI, SIM |
-| T02 | Historical calendar | Working | Months advance with the simulation from January 1872. The date does not yet affect prices, engines or industry. | UI, SIM, M 150 |
+| T02 | Historical calendar | Working | Months advance with the simulation from January 1872. The date sets pay rates and the engines for sale. It does not yet affect industry. | UI, SIM, M 150 |
 | T03 | Financial close | Partial | Monthly books and a two-year comparison. Upkeep and interest are included. The historical game compressed service into multiyear accounts. | M 99–105, 150 |
 | T04 | Dated engine catalog | Working | Eight original models, each sold for fifty years. No regional lists or prototypes. | SIM, M 151 onward |
 | T05 | Engine performance | Partial | Model speed and strength, route length and car count affect journey time. Weight, sustained grade, traction and load state do not. | SIM, M 51, 63–71, 82 |
 | T06 | Aging and upkeep | Working | Upkeep rises with age. It does not depend on use, and there are no maintenance shops. The manual connects age to maintenance expense. | M 71, 101 |
 | T07 | Replacement and retirement | Working | Replace an engine at once or retire a train, with no refund, as M 71 describes. | UI, M 71 |
 | T08 | Reliability | Open | No random equipment failure system. Age alone does not establish a historical breakdown probability. | M 71, 80 |
-| T09 | Long-run rate changes | Working | Rates fall each January, fastest for mail. Each load keeps its pickup rate. Historical evidence establishes a general downward trend, not an annual schedule. | SIM, M 82 |
+| T09 | Long-run rate changes | Working | Rates fall each January, fastest for mail. Each load is paid at its pickup year's rates. Historical evidence establishes a general downward trend, not an annual schedule. | SIM, M 82 |
 | T10 | Timeliness by freight class | Working | Five classes differ in sensitivity to distance and speed. The manual distinguishes time-sensitive mail from bulk freight. | SIM, M 81–82 |
 | T11 | Local rate changes | Missing | No opening incentives, temporary premiums or competitive rate cuts. | M 58–60, 109–110 |
 | T12 | Business cycle | Missing | No economy-wide conditions. Documented effects include financing, construction and traffic supply. A direct universal multiplier on receipts is unverified. | M 96, 103 |
@@ -38,7 +38,7 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | W10 | Cargo and demand | Working | Six commodities, commodity-specific buyers, finite orders, shipment reservations and stock limits. Mail works between any two towns. | MARKET, SIM, TEST |
 | W11 | Production chains | Working | Timber can become lumber and then furniture. The next train can load on the same step after delivery. | MARKET, SIM, TEST |
 | W12 | Inventory aging and storage | Partial | Finished goods have local consumption. Other stock caps out. No general loss of waiting freight or protective facilities. | MARKET, M 61–62 |
-| W13 | Passenger service | Partial | Two-way coaches, directional queues and fares are playable. Station amenities remain open. See the [passenger audit](#passenger-audit). | MARKET, SIM, UI, M 61–62, 69–72, 81–82 |
+| W13 | Passenger service | Partial | Coaches on routes of up to four stops, directional queues and fares are playable. Riders board only for the next stop. Station amenities remain open. See the [passenger audit](#passenger-audit). | MARKET, SIM, UI, M 61–62, 69–72, 81–82 |
 | W14 | Special consignments | Missing | Cedar Bend counts cumulative furniture deliveries. No expiring order, declining bonus or exceptional rerouting. | WORLD, SIM, M 77–78, 85 |
 | W15 | Regional economies | Partial | Town mixes differ. Both maps share commodity rates and production rules. No imports, ports, regional price incentives or dated starting economies. | WORLD, MARKET, M 149–150, S 6–8, A |
 
@@ -50,7 +50,7 @@ W13 spans several systems. The following evidence expands that row without chang
 | --- | --- | --- |
 | The tutorial connects two towns that both originate and receive passenger traffic (p. 72). | Shuttles board independently at both ends. | Run the [two-direction shuttle fixture](design.md#passenger-service-and-fares). Verify separate queues and return revenue. |
 | Passenger equipment and train class affect service choices (pp. 69–70, 82). | Coaches have 20 seats each. There are no service classes. | Select coaches, see capacity before purchase and verify that mail and freight stocks are untouched. |
-| Travel time and distance influence fares. Skipping stops can improve long-distance passenger earnings (pp. 70–71, 81–82). | Fares reflect direct distance and scheduled travel time. There are no intermediate stop orders. | Compare engines on the same trip first, then compare stopping patterns once route editing exists. |
+| Travel time and distance influence fares. Skipping stops can improve long-distance passenger earnings (pp. 70–71, 81–82). | Routes have up to four stops, but riders travel only to the next one. Fares reflect direct distance and time since boarding. | Compare engines on the same trip first, then compare stopping patterns once route editing exists. |
 | Hotels and restaurants can earn income from arriving passengers (pp. 61–62). | No passenger facilities or ancillary revenue. | Later, attribute facility receipts to the destination and prevent double payment on reload. |
 | Passenger receipts can be distinguished in company reporting (p. 101). | The header separates riders and fares from combined mail and freight. | Report passengers carried, occupancy and fares separately from mail receipts and freight carloads. |
 
@@ -65,11 +65,11 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | R03 | Removal and rebuilding | Missing | Survey undo cannot remove completed track. Need a policy for trains using removed edges. | SIM, UI, M 54 |
 | R04 | Station placement | Partial | One depot per town within a fixed area. A single size covers up to nine tiles and can reach several sites. | SIM, M 56–60 |
 | R05 | Station improvements | Missing | No shops, yards, storage or passenger amenities. | M 61–64 |
-| R06 | Pathfinding | Working | Shortest built distance at dispatch. Tile centers make junctions. New shortcuts do not update current assignments. | SIM, TEST |
-| R07 | Equipment purchase | Working | Engines for sale that year and one to four cars of a single type. One service per directed pair and commodity. | SIM, UI, TEST |
-| R08 | Recurring train orders | Partial | Passenger trains board both ways. Freight returns empty. No intermediate stops or per-stop car changes. | SIM, M 69–78 |
-| R09 | Loading policy | Partial | Wait for any load and accept partial quantities. No full-load choice, station dwell, timetable or configurable priority. | SIM, M 75–78, 82 |
-| R10 | Train management | Partial | Numbered roster, cargo, wait status, trips, age, upkeep and yearly receipts. Replace or retire. No naming, individual pause, consist changes or temporary diversion. | UI, M 65–78, 92 |
+| R06 | Pathfinding | Working | Shortest built distance at each departure. Tile centers make junctions. A new shortcut applies from the next departure. | SIM, TEST |
+| R07 | Equipment purchase | Working | Engines for sale that year and up to eight cars of mixed types. Up to 32 trains. | SIM, UI, TEST |
+| R08 | Recurring train orders | Partial | Two to four stops with a car list at each. Passengers and mail load both ways by default. Freight returns empty unless cars are added. Routes can be changed. | SIM, M 69–78 |
+| R09 | Loading policy | Partial | Each stop leaves at once, with any load or with every car full. No timetable, maximum wait or configurable priority. | SIM, M 75–78, 82 |
+| R10 | Train management | Partial | Numbered roster, cargo, wait status, trips, age, upkeep and yearly receipts. Replace, retire or change route and cars. No naming, individual pause or temporary diversion. | UI, M 65–78, 92 |
 | R11 | Capacity and signals | Missing | Overlapping paths share infrastructure without occupancy constraints. No dispatch blocks, passing capacity, signals or double track. | SIM, M 53, 88–93 |
 | R12 | Accidents and repair | Missing | No wrecks, washouts, recovery costs or temporary closure. | M 52, 80, 88–93 |
 
@@ -120,9 +120,9 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 
 ## Code and test index
 
-- [SIM](../src/sim.ts) — createSimulation, survey, build, pathBetween, service, available, dispatch, deliver, tick, objective, restore and migrations.
+- [SIM](../src/sim.ts) — createSimulation, survey, build, pathBetween, service, available, dispatch, reroute, deliver, tick, objective, restore and migrations.
 - [MARKET](../src/market.ts) — goods, buyer eligibility, stock, orders and production. [WORLD](../src/scenarios.ts) — scenario data, sites, hints and objectives.
-- [UI](../src/App.vue) — time controls, save selection, market view and train purchase. [MAP](../src/map.ts) — rendering and input.
+- [UI](../src/App.vue) — time controls, save selection, market view and train purchase. [Route form](../src/RouteEditor.vue) — stops and cars. [MAP](../src/map.ts) — rendering and input.
 - TEST — [construction and service](../test/sim.mjs), [market and migration](../test/markets.mjs), [scenarios](../test/scenarios.mjs). The initial audit covered sixteen tests. Later coverage includes [passengers and depot reach](../test/passengers.mjs) and the [handbook opening](../test/handbook.mjs). A row citing code alone is an inspection finding. These tests do not establish historical fidelity.
 
 ## Sources, corrections and unresolved evidence

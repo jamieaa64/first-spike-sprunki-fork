@@ -1,6 +1,6 @@
 # Operating guide
 
-[Handbook](README.md) · Current rules for save version 6
+[Handbook](README.md) · Current rules for save version 7
 
 ## Two ways to start the same railway
 
@@ -9,10 +9,10 @@ In a fresh Iron Valley scenario, pause before the sixth simulation second. Choos
 | Result | Town buttons | Eastern Pine Ridge depot |
 | --- | ---: | ---: |
 | New segments | 6 | 5 |
-| Two depots plus track | $28,400 | $26,900 |
-| Cash after buying a Sparrow with one coach | $40,600 | $42,100 |
+| Two depots plus track | $2,840 | $2,690 |
+| Cash after buying a Sparrow with one coach | $4,060 | $4,210 |
 | Seconds each way | 8 | 7 |
-| Ticket per rider in 1872 | $92 | $102 |
+| Ticket per rider in 1872 | $9.20 | $10.19 |
 | Timber, mail and passengers available | Yes | Yes |
 | Grain available from Pine Ridge | No | Yes |
 
@@ -20,27 +20,28 @@ The eastern site reaches the outlying farm. It also shortens the track while the
 
 ## Follow the first coach
 
-Use the centered route and select **Trains → Service → Coach · Passengers**. Keep the Sparrow and one car. The following trace starts at simulation time zero. Each row shows the state after boarding the next leg.
+Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's waiting passengers. The **Trains** tab opens with one coach at each stop. Keep the Sparrow. The following trace starts at simulation time zero. Each row shows the state after boarding the next leg.
 
 | Second | Waiting at Pine Ridge for Mill Creek | Waiting at Mill Creek for Pine Ridge | Aboard and heading to | Riders delivered | Total fares | Cash |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
-| 0 | 10 | 20 | 20 to Mill Creek | 0 | $0 | $40,600 |
-| 8 | 16 | 4 | 20 to Pine Ridge | 20 | $1,840 | $42,287 |
-| 16 | 2 | 8 | 20 to Mill Creek | 40 | $3,680 | $43,821 |
+| 0 | 10 | 20 | 20 to Mill Creek | 0 | $0 | $4,060 |
+| 8 | 16 | 4 | 20 to Pine Ridge | 20 | $184 | $4,228 |
+| 16 | 2 | 8 | 20 to Mill Creek | 40 | $368 | $4,380 |
 
 Pine Ridge initially has 30 people bound for Mill Creek. Mill Creek has 20 headed back. Every six seconds those queues gain six and four people respectively. At second eight the coach finds 24 people, boards 20 and leaves four behind. At second sixteen the original ten left behind have been joined by twelve more. The next departure leaves two behind.
 
-Cash also pays $153 of upkeep on seconds 5, 10 and 15. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
+Cash also pays $16 of upkeep on seconds 5, 10 and 15. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
 
 ### What a ticket pays
 
 Let D be the straight-line distance in tiles between town centers. Let L be the length of the chosen track between depots, counting a diagonal as the square root of two. Let C be the number of cars.
 
-- One-way seconds = `ceil(L × (1 + extra time per car × (C − 1)) / engine speed)`. See [engines](#engines).
+- Seconds for a leg = `ceil(L × (1 + extra time per car × (C − 1)) / engine speed)`. See [engines](#engines).
+- Time for a rider = seconds since boarding, including any wait at a stop.
 - Fare per rider comes from the [pay rules](#how-pay-is-set) for a full coach, divided by its 20 seats.
 - Arrival receipt = riders on that leg × fare per rider.
 
-A Red Swift costs $29,000 against the Sparrow's $16,000. On the centered route it quotes $133 per rider and five seconds each way. At 20 riders the fare advantage is $820 per paid leg. Sixteen equally full legs would cover the $13,000 purchase premium from the fare difference alone. That comparison ignores time saved and assumes full coaches. Check the actual queues before buying.
+A Red Swift costs $2,900 against the Sparrow's $1,600. On the centered route it quotes $13.35 per rider and five seconds each way. At 20 riders the fare advantage is $83 per paid leg. Sixteen equally full legs would cover the $1,300 purchase premium from the fare difference alone. That comparison ignores time saved and higher upkeep, and assumes full coaches. Check the actual queues before buying.
 
 In the long run, Pine Ridge sends 60 people per minute toward Mill Creek and Mill Creek sends 40 back. A single Sparrow coach can offer 75 seats per minute each way on this route. Even the slower train can eventually drain both initial queues. Adding coaches can reduce income by stretching the timetable and lowering the fare.
 
@@ -57,11 +58,11 @@ Upkeep is billed at the end of each month, one twelfth of the yearly amount.
 | Item | Per year |
 | --- | --- |
 | Engine | 4% of its price when new, plus 0.75% of its price for each year of age |
-| Each car | $150 |
-| Station | $400 |
-| Track segment | $40 |
+| Each car | $15 |
+| Station | $40 |
+| Track segment | $4 |
 
-A one-car Sparrow costs $790 a year when new, $1,990 at ten years old and $3,190 at twenty. Upkeep is charged even if the train is idle.
+A one-car Sparrow costs $79 a year when new, $199 at ten years old and $319 at twenty. A train is charged for the most cars its route ever pulls. Upkeep is charged even if the train is idle.
 
 Upkeep can push cash below zero. Each December the company then pays 12% of the shortfall, as in the original game. Nothing can be bought without the cash to pay for it. To recover, retire trains that earn less than their upkeep.
 
@@ -69,22 +70,30 @@ Upkeep can push cash below zero. Each December the company then pays 12% of the 
 
 | Engine | For sale | Price | Speed | Extra time per car |
 | --- | --- | ---: | ---: | ---: |
-| Sparrow | 1848–1897 | $16,000 | 1.0 | 12% |
-| Red Swift | 1868–1917 | $29,000 | 1.6 | 12% |
-| Drover | 1877–1926 | $24,000 | 1.2 | 4% |
-| Meteor | 1892–1941 | $42,000 | 2.1 | 10% |
-| Ox | 1903–1952 | $38,000 | 1.7 | 3% |
-| Blue Arrow | 1937–1986 | $55,000 | 2.7 | 6% |
-| Titan | 1950–1999 | $56,000 | 2.4 | 2% |
-| White Comet | 1964–2013 | $80,000 | 3.5 | 6% |
+| Sparrow | 1848–1897 | $1,600 | 1.0 | 12% |
+| Red Swift | 1868–1917 | $2,900 | 1.6 | 12% |
+| Drover | 1877–1926 | $2,400 | 1.2 | 4% |
+| Meteor | 1892–1941 | $4,200 | 2.1 | 10% |
+| Ox | 1903–1952 | $3,800 | 1.7 | 3% |
+| Blue Arrow | 1937–1986 | $5,500 | 2.7 | 6% |
+| Titan | 1950–1999 | $5,600 | 2.4 | 2% |
+| White Comet | 1964–2013 | $8,000 | 3.5 | 6% |
 
 An engine that leaves the shop keeps running. Fast engines suit mail and passengers. Strong ones suit long freight trains.
 
-Open a train in the roster to see its age, its upkeep and what it earned this year and last. **Replace engine** takes effect at once, wherever the train is. Its load still pays the rate it was picked up at. **Retire train** removes it. Anything aboard is lost, and towns it served still count toward the goal. There is no refund for the old engine in either case.
+Open a train in the roster to see its age, its upkeep and what it earned this year and last. **Replace engine** takes effect at once, wherever the train is. Loads stay aboard and are paid at delivery as usual. **Retire train** removes it. Loads aboard earn nothing and their buyers' orders reopen. Goods and riders still at their pickup station go back. Towns it served still count toward the goal. There is no refund for the old engine in either case.
 
-## Freight and mail
+## Trains and routes
 
-One car carries one load. The first car comes with the engine, and each of the next three costs $2,400. A freight train leaves with as little as one load. On the way home the cars are empty. A passenger train continues running even if the platform is empty.
+A route has two to four stops. Each stop has a list of cars and a rule for leaving: **At once, even if empty**, **With at least one load** or **When every car is full**. A stop with no new cars leaves at once. The **Trains** tab builds the route. Choosing a station on the map adds a stop. A stop can repeat a town, but not twice in a row.
+
+At each stop the train takes the listed cars. Loaded cars for later stops stay coupled, listed or not. A train can pull eight cars and a railroad can run 32 trains. Passengers and mail start out listed at both ends. Freight comes back empty unless you add cars at the far stop. A new route can offer only goods the station supplies and a later stop buys. Each train is bought separately, so two trains may run the same service.
+
+One car carries one load, or 20 riders in a coach. A load goes to the next stop on the route that takes it. Riders and mail therefore always go to the next town on the route. The first car comes with the engine. Each further car in the route's longest train costs $240.
+
+### Changing a route
+
+Open a train in the roster and choose **Change route**. The change applies from the next station. Extra cars cost $240 each. A moving train still delivers at the station ahead, even if the new route drops it. Other loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train also returns loads it picked up at that station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
 
 ### How pay is set
 
@@ -98,33 +107,33 @@ Every kind of traffic belongs to one of five classes, as in the original game. T
 | Slow freight | Lumber, grain | Sawmill receiving timber, farm |
 | Bulk freight | Timber, ore | Logging camp, mine |
 
-These 1872 quotes are for one load, or one rider for passengers. The short line is seven tiles and the long one twenty.
+These 1872 quotes are for one carload, or one rider for passengers, with no waiting. The short line is Pine Ridge to Mill Creek, about seven tiles, at 8 seconds by Sparrow and 5 by Red Swift. The long one is twenty tiles, at 22 and 14 seconds.
 
 | Traffic | Short, Sparrow | Short, Red Swift | Long, Sparrow | Long, Red Swift |
 | --- | ---: | ---: | ---: | ---: |
-| Mail | $1,616 | $2,585 | $3,902 | $6,132 |
-| Passengers | $92 | $133 | $190 | $271 |
-| Furniture | $2,140 | $2,691 | $3,749 | $4,673 |
-| Lumber and grain | $2,392 | $2,751 | $3,526 | $4,034 |
-| Timber and ore | $2,595 | $2,841 | $3,181 | $3,471 |
+| Mail | $162 | $259 | $390 | $613 |
+| Passengers | $9.20 | $13.35 | $18.97 | $27.11 |
+| Furniture | $214 | $269 | $375 | $467 |
+| Lumber and grain | $239 | $275 | $353 | $403 |
+| Timber and ore | $260 | $284 | $318 | $347 |
 
 Bulk is the best use of a short line. Mail and passengers repay long lines and fast engines.
 
-**Rates fall every January.** All rates drift down, and customers also expect faster trains each year. An unchanged Sparrow on the short line earns $1,616 for mail in 1872, $886 in 1900 and $414 in 1950. Timber goes from $2,595 to $1,785 and $1,087. The Trains panel always quotes this year.
+**Rates fall every January.** All rates drift down, and customers also expect faster trains each year. An unchanged Sparrow on the short line earns $162 for mail in 1872, $89 in 1900 and $42 in 1950. Timber goes from $260 to $179 and $109. The Trains panel always quotes this year.
 
-A load keeps the rate it was picked up at, even if the year turns before it arrives. Distance is the straight line between the towns. Speed is that distance divided by the trip time, so a winding track or extra cars lower the rate. The equation is in [pay.ts](../src/pay.ts).
+Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the towns. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/pay.ts).
 
 ### When a train stops earning
 
 | Roster message or symptom | What to inspect | Action |
 | --- | --- | --- |
-| Waiting for Timber, Grain or Ore | A raw producer adds one load every five seconds, up to 12 | Check whether other trains took the stock first |
+| Waiting for Timber, Grain or Ore | A raw producer adds one load every five seconds, up to 12 | Check whether other trains took the stock first, or change the stop's leaving rule |
 | Waiting for Lumber or Furniture | The processor needs an incoming delivery. Local customers remove one finished load every 24 seconds when available | Check the upstream train and its destination |
-| Waiting for orders | Each eligible commodity gets one new order every eight seconds, up to six | Look for a second buyer |
-| Warehouse full | Finished goods and inbound raw loads can already account for all 12 spaces | Move the finished product to another town |
+| Waiting for orders from a town | Each eligible commodity gets one new order every eight seconds, up to six | Look for a second buyer |
+| Waiting for warehouse space at a town | Finished goods and inbound raw loads can already account for all 12 spaces | Move the finished product to another town |
 | Few riders on the return | Each direction has its own demand | Compare both platforms under Markets before adding capacity |
 | Furniture progress stays at zero | Making furniture fills a warehouse | Deliver the furniture to a buyer |
 
-In Cedar Bend a complete chain runs from Greenbank to Alder Mill to Easton to Granary. Check the order of purchases. The game requires an inbound timber service before dispatching lumber from the sawmill, then an inbound lumber service before dispatching furniture from the workshop. Other towns can count toward the eight-town goal through passenger or mail service. The ten furniture deliveries remain a separate condition.
+In Cedar Bend a complete chain runs from Greenbank to Alder Mill to Easton to Granary. You can dispatch lumber or furniture before the factory has an incoming service. The train then waits or runs empty until there is stock. Other towns can count toward the eight-town goal through passenger or mail service. The ten furniture deliveries remain a separate condition.
 
-See the [simulation](../src/sim.ts), [freight rules](../src/market.ts) and [passenger rules](../src/passengers.ts) for the calculations.
+See the [simulation](../src/sim.ts), [route rules](../src/trains.ts), [freight rules](../src/market.ts) and [passenger rules](../src/passengers.ts) for the calculations.

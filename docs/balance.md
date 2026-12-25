@@ -6,11 +6,11 @@
 
 | Traffic | Best purchase | Rate at the start | Receipts | Upkeep | Ending cash |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Passengers | Red Swift, one coach | $133 | $125,822 | $33,324 | $120,098 |
-| Timber | Sparrow, one car | $2,596 | $87,874 | $23,760 | $104,714 |
-| Mail | Red Swift, two cars | $2,160 | $150,138 | $34,836 | $140,502 |
+| Passengers | Red Swift, one coach | $13.35 | $12,591 | $3,372 | $11,979 |
+| Timber | Sparrow, one car | $260 | $8,794 | $2,460 | $10,394 |
+| Mail | Red Swift, two cars | $216 | $30,240 | $3,528 | $29,232 |
 
-Timber is still held to 36 loads by the full sawmill. The rest of this page describes the baseline.
+Timber is still held to 36 loads by the full sawmill. Coach and mail counts apply at both stops, so mail now loads in both directions. The rest of this page describes the baseline. Its amounts predate the tenfold price cut.
 
 Which purchase makes the biggest difference on the same line? Run the following command from the project root with Node 24.
 

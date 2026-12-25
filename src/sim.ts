@@ -710,7 +710,7 @@ export function createSimulation(scenario: Scenario) {
       age(s, t, month),
     )
   // The new engine takes over at once, as in the original. The train keeps its
-  // place on the line, its load and the rate that load was picked up at.
+  // place on the line and its load.
   function replaceEngine(s: State, id: number, engine: string) {
     const t = s.trains.find((t) => t.id === id),
       model = engineModel(engine)

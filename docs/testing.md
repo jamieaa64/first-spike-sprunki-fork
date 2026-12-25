@@ -23,9 +23,10 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [sim.mjs](../test/sim.mjs) | Unaffordable construction, graph reuse, disconnected stops, delivery timing and fixed-line conversion |
 | [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, time advances and legacy services |
 | [passengers.mjs](../test/passengers.mjs) | Independent queues, payment timing, trip direction, catchment and save continuity |
+| [services.mjs](../test/services.mjs) | Multi-stop routes, mixed cars, leaving rules and route changes |
 | [scenarios.mjs](../test/scenarios.mjs) | Terrain, town placement, survey demand, scenario isolation and Cedar Bend victory |
 | [handbook.mjs](../test/handbook.mjs) | Opening quote changes or a stale [atlas](atlas.md) |
-| [save-fixtures.mjs](../test/save-fixtures.mjs) | Original freight-only save and returning passenger save against [recorded balances](saves.md#frozen-examples) |
+| [save-fixtures.mjs](../test/save-fixtures.mjs) | Original freight-only save, returning passenger save and current multi-stop save against [recorded balances](saves.md#frozen-examples) |
 | [documentation.mjs](../test/documentation.mjs) | Local file links, simple heading fragments and chapters missing from the handbook index |
 
 An atlas failure can indicate a real change to a route cost. Read the diff after regenerating. Do not blindly approve new numbers. The local link check covers inline links and the heading style in this handbook. It does not visit external references or validate their claims.
@@ -36,15 +37,15 @@ These are repeatable procedures. The table does not imply that every case has al
 
 | ID | Action | Expected observation |
 | --- | --- | --- |
-| B01 | Pause a fresh Iron Valley game. Select Pine Ridge, then Mill Creek | Preview shows 6 and 4 riders per destination, two stations and $28,400 total |
-| B02 | Clear. Tap the tile immediately east of Pine Ridge center, then Mill Creek | Farm and logging camp both appear. Quote falls to $26,900 |
-| B03 | Build the eastern line. Open Trains and change service | Timber, grain, mail and passengers are choices. A Sparrow coach quotes seven seconds and $102 per rider |
-| B04 | Buy a coach. Attempt to schedule the reverse direction | Existing shuttle prevents a duplicate. Treasury changes once |
+| B01 | Pause a fresh Iron Valley game. Select Pine Ridge, then Mill Creek | Preview shows 6 and 4 riders per destination, two stations and $2,840 total |
+| B02 | Clear. Tap the tile immediately east of Pine Ridge center, then Mill Creek | Farm and logging camp both appear. Quote falls to $2,690 |
+| B03 | Build the eastern line. Open Trains and remove the listed car. Add a coach at both stops | Stop 1 offers timber, grain, mail and coach. A Sparrow coach quotes seven seconds and $10.19 per rider |
+| B04 | Buy the train. Choose Change route in the roster, add a second coach at both stops and confirm | $240 is charged once. The second coach appears from the next station |
 | B05 | Resume. Reload on a return trip | Coach still runs, paid journeys persist and the next arrival adds one receipt |
 | B06 | Open Markets and schedule timber on the same line | Timber deliveries add lumber at Mill Creek. The passenger ledger stays separate |
 | B07 | Pause and compare the account and roster after a wait | No new trips or receipts. A reload starts with the default speed, so pause again if needed |
 | B08 | Hide the tab during a trip, then return | No continuous background simulation or full wall-clock catch-up. The browser driver caps one update at one real second before scaling |
-| B09 | Switch to fresh Cedar Bend and survey Easton to Westfield | 10 and 3 riders per destination. $55,500 survey. No construction cost until confirmation |
+| B09 | Switch to fresh Cedar Bend and survey Easton to Westfield | 10 and 3 riders per destination. $5,550 survey. No construction cost until confirmation |
 | B10 | Return to Iron Valley | Both previously bought trains are present. Cedar Bend survey points have been discarded |
 | B11 | With a disposable save only, cancel New game and then try a confirmed reset | Cancel leaves the railway intact. Confirmation resets only the selected map |
 | B12 | Try a narrow touch viewport and a desktop keyboard | Inspect map alignment at the edges, clipped prices, wrapping, focus order and whether controls remain reachable |
@@ -55,6 +56,7 @@ The [operating example](operations.md#follow-the-first-coach) uses time zero. Fo
 
 On a disposable origin, preserve an unmodified copy of each input fixture before loading it. Keep the initial and converted state in the test record. See [save compatibility](saves.md) for the key order and known conversion differences.
 
+- Load a version 6 railway. Money is a tenth, loads aboard pay their old rate and freight still returns empty.
 - Start with a version 3 freight service midway to a buyer. Confirm its path, cash, reserved order and arrival payment survive the addition of passenger queues.
 - Test a return coach with a different number of riders in each direction. Compare an uninterrupted run to one that reloads on the way back.
 - Try a mismatched map ID and a malformed queue. Verify that normal autosave leaves the old value untouched. A browser storage failure should be visible to the player.
@@ -75,7 +77,7 @@ Give the player a goal before explaining the controls. Ask for a prediction befo
 
 ### Recording a defect
 
-Use a short title naming the decision that failed. Include map, starting cash, origin and destination tiles, intermediate points, service, engine, car count, speed and save version. Give the smallest sequence that reproduces it. State the predicted and observed values and the first simulation second at which they diverge. For a financial error include the last known correct cash figure, the disputed receipt and whether reloading changes it.
+Use a short title naming the decision that failed. Include map, starting cash, origin and destination tiles, intermediate points, route stops with their cars and leaving rules, engine, speed and save version. Give the smallest sequence that reproduces it. State the predicted and observed values and the first simulation second at which they diverge. For a financial error include the last known correct cash figure, the disputed receipt and whether reloading changes it.
 
 ## New checks as time enters the game
 

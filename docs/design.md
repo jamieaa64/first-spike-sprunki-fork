@@ -2,7 +2,7 @@
 
 **Decision under review** — Make time matter before enlarging the map. The next playable milestone should let a player explain why a once-profitable line is struggling and choose whether to modernize it.
 
-This is a proposal for an original single-player browser game. The [feature inventory](inventory.md) records the shipped baseline, historical evidence and unresolved questions. Only the existing behavior described below is in the audited build. The proposed sequence and balancing decisions are open for playtesting.
+This is a proposal for an original single-player browser game. The [feature inventory](inventory.md) records the shipped baseline, historical evidence and unresolved questions. Only the existing behavior described below is in the audited build. The proposed sequence and balancing decisions are open for playtesting. Amounts in this brief predate the tenfold price cut in save version 7.
 
 For detailed examples see [calendar and accounts](modernization.md), [local industry](world.md), [train orders and signals](dispatch.md) and [companies and capital](companies.md). The [handbook](README.md) identifies which systems are playable.
 
@@ -82,6 +82,8 @@ Make the first report reconcile to the treasury. Distinguish an estimate based o
 Do not introduce forced failure until the player can suspend service, sell equipment or obtain financing. The current save validator rejects negative cash. Define the emergency credit rule and update the validator together before expenses can take cash below zero.
 
 ## Subsequent milestones
+
+Save version 7 builds most of milestone 2: route changes, car changes, leaving rules and return freight. Retirement came in version 6. Riders only board for the next stop, so through riders on a local or limited-stop service are not built.
 
 | Order | Playable change | Exit test |
 | --- | --- | --- |

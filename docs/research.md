@@ -8,11 +8,11 @@ This page checks the Iron Valley plan against the 1990 IBM PC game. **Authentici
 
 ## Direction
 
-The plan covers the right systems. The present build is a sound base, but it is a set of fixed shuttles rather than a railroad to run. The largest gaps are below.
+The plan covers the right systems. The largest gaps are below.
 
 | Topic | Original | Iron Valley today | Recommendation |
 | --- | --- | --- | --- |
-| Trains | Two to four scheduled stops, up to eight mixed cars, car changes at each stop, optional wait until full (M 64–79) | Two endpoints, one cargo, one to four cars, freight returns empty | Treat as the core of the game. Replace the two-endpoint model before adding more rules on top of it |
+| Trains | Two to four scheduled stops, up to eight mixed cars, car changes at each stop, optional wait until full (M 64–79) | Built, with the same limits | Add priority shipments and station buildings next |
 | Pay | Sensitivity to time and distance falls from mail, through passengers, to bulk. The manual calls bulk a flat fee by the ton (M 82) | Built. Five classes, with mail the most sensitive and bulk the least | See [pay as built](#pay-as-built) |
 | Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Built. Rates fall every January | Built with dated engines, so that players can keep up |
 | Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
@@ -75,13 +75,13 @@ Both maps were tested with every pair of towns, for ten minutes each, using the 
 
 | Replace at | Operating result, 1872–81 | 1912–21 | 1962–71 | Cash in 1972 |
 | --- | ---: | ---: | ---: | ---: |
-| 10 years | $1,015,644 | $755,332 | $371,688 | $3,738,097 |
-| 15 years | $1,015,644 | $679,288 | $357,076 | $4,063,484 |
-| 20 years | $1,015,644 | $723,425 | $6,429 | $4,105,639 |
-| 30 years | $1,015,644 | $519,030 | $365,181 | $3,348,194 |
-| Never | $1,015,644 | −$39,185 | −$1,968,468 | −$1,902,397 |
+| 10 years | $124,540 | $82,286 | $42,345 | $467,519 |
+| 15 years | $124,540 | $73,916 | $34,844 | $494,209 |
+| 20 years | $124,540 | $80,519 | $236 | $504,108 |
+| 30 years | $124,540 | $60,296 | $35,536 | $436,185 |
+| Never | $124,540 | $8,619 | −$102,904 | $25,085 |
 
-A railway that never modernizes fails, and replacing every 15 to 20 years does best. The last column also shows a gap: by the end there is far more money than this map can use. Rivals, bonds and larger investments have to fill it.
+A railway that never modernizes loses money by the end and has spent nearly everything it earned, and replacing every 15 to 20 years does best. The last column also shows a gap: by the end there is far more money than this map can use. Rivals, bonds and larger investments have to fill it.
 
 ## Finance reference
 
@@ -103,7 +103,9 @@ The [milestones](design.md#subsequent-milestones) have not been changed. These a
 
 ## Agreed on 2026-12-24
 
-The owner accepted the split of milestone 1 above and the change of pay. The first part, IDs, calendar and books, is in save version 5. The pay rules followed, then running costs and engines in version 6. That completes milestone 1.
+The owner accepted the split of milestone 1 above and the change of pay. The first part, IDs, calendar and books, is in save version 5. The pay rules followed, then running costs and engines in version 6. That completes milestone 1. Version 7 adds service editing and stores each train's current leg, as recommended above.
+
+The owner also found the opening prices too high for 1872, so version 7 divides all money by ten. The balance between prices, pay and upkeep is unchanged.
 
 Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight.
 

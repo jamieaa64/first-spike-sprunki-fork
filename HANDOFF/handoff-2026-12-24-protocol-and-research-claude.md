@@ -24,10 +24,16 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
   - Pay by five cargo classes, distance, speed and year.
   - Monthly upkeep, 12% interest on negative cash, engines that go on sale by year, aging, engine replacement and train retirement. This is save version 6.
 
+- Built service editing, the core of milestone 2, as save version 7:
+  - Two to four stops, up to eight mixed cars, a car list and a wait rule at each stop, and route changes for running trains.
+  - One load per car, paid by the time since pickup.
+  - All money divided by ten, because the owner found opening prices too high.
+  - Readers for older saves moved to `src/legacy.ts`.
+
 ## Current state
 
-- `npm test` passes 48 of 48. New tests are in `test/review.mjs`, `test/books.mjs`, `test/pay.mjs` and `test/costs.mjs`. `npm run build` succeeds.
-- The survey, Markets and save fixes were also checked in headless Chrome on Cedar Bend, with a coach running. A version 4 save was opened there, converted, run into 1873 and reloaded. A version 5 save was later run to 1877, where an engine was replaced and a train retired. The game was not otherwise playtested.
+- `npm test` passes 72 of 72. New tests are in `test/review.mjs`, `test/books.mjs`, `test/pay.mjs`, `test/costs.mjs` and `test/services.mjs`. A fuzz run of 30,000 random moves found no state that fails to reload. `npm run build` succeeds.
+- The survey, Markets and save fixes were also checked in headless Chrome on Cedar Bend, with a coach running. A version 4 save was opened there, converted, run into 1873 and reloaded. A version 5 save was later run to 1877, where an engine was replaced and a train retired. In version 7 a mixed train, a converted version 6 save and a three-stop route were run there too. The game was not otherwise playtested.
 - This work is on the branch `calendar-and-books`, not merged or pushed.
 
 ## What worked, what didn't
@@ -42,12 +48,14 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 - Pay will move toward the original: mail most sensitive to speed and distance, passengers next, bulk close to a flat fee.
 - Milestone 1 is split as `docs/research.md` recommends.
 - Passengers are part of the work at every stage.
+- Opening prices should suit 1872.
 - The game should be authentic. Prefer the original's rules, with our own names, art and values.
 
 ## Next steps
 
-1. Service editing, milestone 2: two to four stops, mixed cars, changes at each stop, waiting for a full load and return freight. Design train movement as `docs/research.md` recommends, so that signals can follow.
-2. Two authentic rules that are cheap to add with it: double rates at a new station until the period ends, and maintenance shops.
+1. Double rates at a new station until the period ends, maintenance shops, and priority shipments.
+2. Station sizes, and stations at industries away from towns.
+3. Signals and single-track blocks. Trains now store their current leg.
 
 ## Open questions for the owner
 
@@ -56,5 +64,5 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 
 ## Files
 
-- Created: `src/books.ts`, `src/pay.ts`, `src/engines.ts`, `scripts/century.mjs`, `test/pay.mjs`, `test/costs.mjs`, `test/fixtures/iron-valley-v6.json`, `test/books.mjs`, `test/support/legacy.mjs`, `test/fixtures/iron-valley-v5.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/research.md`, `test/review.mjs`, this note
+- Created: `src/trains.ts`, `src/legacy.ts`, `src/RouteEditor.vue`, `test/services.mjs`, `test/fixtures/iron-valley-v7.json`, `src/books.ts`, `src/pay.ts`, `src/engines.ts`, `scripts/century.mjs`, `test/pay.mjs`, `test/costs.mjs`, `test/fixtures/iron-valley-v6.json`, `test/books.mjs`, `test/support/legacy.mjs`, `test/fixtures/iron-valley-v5.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/research.md`, `test/review.mjs`, this note
 - Modified: `README.md`, `docs/README.md`, `docs/architecture.md`, `docs/design.md`, `docs/saves.md`, `src/App.vue`, `src/map.ts`, `src/scenarios.ts`, `src/sim.ts`, other files in `docs/`, `test/` and `scripts/`

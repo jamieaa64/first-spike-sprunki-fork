@@ -1,13 +1,13 @@
 # Simulation architecture
 
-[Handbook](README.md) · Current implementation, save version 6
+[Handbook](README.md) · Current implementation, save version 7
 
 ## Trace a purchase
 
 1. [App.vue](../src/App.vue) selects a scenario from the URL, creates a simulation and wraps the mutable state in Vue reactivity. Unbuilt survey points, panel selection, speed and feedback messages belong to the UI.
 2. [map.ts](../src/map.ts) converts pointer coordinates to a tile. The same UI function handles town buttons. The first and last points of a survey snap to the town's existing depot. Bends stay on the tile that was clicked.
 3. [sim.ts](../src/sim.ts) computes a survey. Only endpoints can place stations. It interpolates between stakes, deduplicates edges and quotes new costs. Build runs the survey again before committing. A rejected build leaves the treasury untouched.
-4. The service quote finds a shortest route by physical length across shared track. Dispatch checks equipment, cargo eligibility, duplicate service, upstream supply and funds. It deducts the purchase, boards the first load and appends the train. An eligible freight service can begin idle.
+4. [RouteEditor.vue](../src/RouteEditor.vue) edits a list of stops. The service quote checks the engine, the route, the car and train limits and funds. Every pair of stops in a row must be joined by track, and every car needs a supplier and a later buyer. Dispatch deducts the engine and extra cars, appends the train and runs its first second at stop one. It can begin idle. Reroute applies the same route checks to a running train.
 5. The UI advances the simulation clock. Phaser asks for positions along each saved path. The rendering layer interpolates motion between whole seconds. It never awards receipts.
 
 ## Data boundaries
@@ -17,11 +17,13 @@
 | [scenarios.ts](../src/scenarios.ts) | Map dimensions, start funds, terrain, town demand, sites, optional contract | Town array order and width are part of save compatibility |
 | [market.ts](../src/market.ts) | Commodity catalog, industry inputs, eligible orders and production | Stocks are carloads. Several sites can contribute to a single depot market |
 | [engines.ts](../src/engines.ts) | Engine models, sale dates and upkeep rates | A model's ID never changes. Never remove one that a save could hold |
-| [pay.ts](../src/pay.ts) | Pay classes and the rate for a load or rider | Pure function of traffic, distance, time and year. Called when a train loads |
+| [pay.ts](../src/pay.ts) | Pay classes and the rate for a load or rider | Pure function of traffic, distance, time and year. Called at delivery and for quotes |
+| [trains.ts](../src/trains.ts) | Route, car and load types, limits, coupling and leaving rules | Loaded cars are never dropped by coupling |
+| [legacy.ts](../src/legacy.ts) | Readers for save versions 1 through 6 | Never runs for a current save |
 | [passengers.ts](../src/passengers.ts) | Directional waiting counts, capacity, queue validation | Matrix row is origin, column is destination, diagonal stays zero |
 | [books.ts](../src/books.ts) | Calendar, monthly books, yearly totals and their validation | Each month's closing cash is the next month's opening cash |
 | [sim.ts](../src/sim.ts) | Company state, graph, services, settlement, objectives and import | Simulation tests run without Vue, Phaser or a browser |
-| [App.vue](../src/App.vue) | Input, clock driver, autosave and scenario switching | Rendering and opening reports must not change market state |
+| [App.vue](../src/App.vue), [RouteEditor.vue](../src/RouteEditor.vue) | Input, clock driver, autosave and scenario switching | Rendering and opening reports must not change market state |
 | [map.ts](../src/map.ts) | Terrain cache, track, buildings, engines and coaches | Scenery randomness is independent of the economy |
 
 ### How geography becomes traffic
@@ -30,7 +32,7 @@ Tile index = column + row × scenario width. Coordinates start at zero. Each til
 
 Unbuilt towns use center profiles. After construction, use the actual stations when calling `options(a, b, state.stations)`. Omitting stations silently gives a center estimate. Coverage is cached by tile for the lifetime of the simulation. Dynamic site changes will need cache invalidation and a way to attribute old inventory to the producer that made it.
 
-An edge can connect orthogonal or diagonal neighbors. Two routes share a junction only at a common tile. Diagonals crossing between tile centers do not create a junction. Each train retains its purchased path even after a shorter route opens.
+An edge can connect orthogonal or diagonal neighbors. Two routes share a junction only at a common tile. Diagonals crossing between tile centers do not create a junction. Each departure finds the shortest built route to the next stop, so a shortcut applies from the next departure.
 
 ## One economic second
 
@@ -39,13 +41,13 @@ The clock accepts fractional advances. For each integer boundary crossed, the si
 1. On the first second of a month, bill upkeep to the last book, add December interest on negative cash, then open a new book. Receipts on that second belong to the new month.
 2. Update freight production and orders. Replenish passenger queues on multiples of six.
 3. Move every active train by one second. Settle arrivals, credit the treasury, clear delivered loads and make any finished goods available.
-4. Load eligible departures in train array order. This lets a mill receive timber and dispatch lumber in the same second. Earlier trains have priority when several departures compete for the same stock.
+4. In train array order, each waiting train couples its stop's cars, loads what it can and leaves if the stop's rule is met. This lets a mill receive timber and dispatch lumber in the same second. Earlier trains have priority when several departures compete for the same stock.
 
-A freight train at elapsed zero with no load waits. At elapsed equal to duration it pays out and starts its empty return. At twice duration the counter wraps to zero. Passenger trains settle and board at both boundaries, including when a leg was empty. Only a paid leg increments the trip count.
+A train that stops loads again each second until it may leave. Only an arrival that delivers something increments the trip count.
 
 ### Accounting checks
 
-- Loading removes freight stock and orders immediately. At a processor, count inbound loads against space for the finished product. Arrival must never consume the order again.
+- Loading removes freight stock and orders immediately. Unloading without delivery reopens the order, and returns goods or riders only at their pickup station. At a processor, count inbound loads against space for the finished product. Arrival must never consume the order again.
 - Boarding removes riders from one directional queue. Arrival increases completed journeys and fares. Waiting people and people aboard do not count as delivered.
 - For a fresh game, the sum of train revenues equals freight and mail receipts plus passenger fares. Legacy imports can have company receipts from before train statistics began.
 - A paid trip serves both endpoints. Merely building through a town serves neither its industries nor its passengers.
@@ -60,6 +62,7 @@ A freight train at elapsed zero with no load waits. At elapsed equal to duration
 | Add a commodity | Update the catalog, market ledgers, eligibility, scenario recipes and migration defaults for every old market | [Market cases](../test/markets.mjs) |
 | Change path costs or station rules | Recheck the first-engine reserve and whether the opening network can earn enough to expand | [Construction cases](../test/sim.mjs) |
 | Add a map | Give it a unique ID, check placement squares, crossing costs, objectives and a viable opening route | [Scenario cases](../test/scenarios.mjs) |
+| Change route or car rules | Recheck quotes, rerouting with loads aboard and save validation | [Review cases](../test/review.mjs) |
 | Change clock or settlement | Compare a single advance with irregular frames and a mid-trip reload | [Save compatibility](saves.md) |
 
 Run `npm test` and `npm run build` under Node 24. The build runs TypeScript and Vite. Play through the changed controls in a browser as well. Simulation tests do not exercise Vue bindings or canvas input.

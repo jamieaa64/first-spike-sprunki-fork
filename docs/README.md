@@ -12,7 +12,7 @@ Iron Valley is a single-player browser game about building a railroad company. T
 | Where can I ship goods? | [Scenario atlas](atlas.md) | All centered town pairs and alternate depot coverage |
 | How do I design a new map? | [Scenario authoring](scenarios.md) | Configuration and playability checks |
 | Where do I change the simulation? | [Architecture](architecture.md) | Current modules, event order and invariants |
-| What does a save contain? | [Save compatibility](saves.md) | Versions 1 through 6 and migration hazards |
+| What does a save contain? | [Save compatibility](saves.md) | Versions 1 through 7 and migration hazards |
 | How do I check a release? | [Release and playtest guide](testing.md) | Tests, browser checks and defect reports |
 | What was documented in the historical reference? | [Feature inventory](inventory.md) | Evidence, gaps and book leads |
 | How does our plan compare with the original game? | [Original game research](research.md) | Evidence, agreed pay direction and recommended build order |
@@ -27,7 +27,7 @@ Iron Valley is a single-player browser game about building a railroad company. T
 | Add another train or a passing track? | [Dispatch](dispatch.md) | Hold opposing traffic until the last coach clears |
 | Borrow, expand or defend a market? | [Companies](companies.md) | Compete for one order with independent company funds |
 
-The opening examples use [cb287c4](https://github.com/keiserjb/iron-valley/tree/cb287c467234a313c75694ee64ee9f84bfba9578), the first release of the version 4 save format. The [survey fix](https://github.com/keiserjb/iron-valley/commit/a382cfe34cf1462e5a27e980e68b176d7051ec03) exposes town demand in the preview. Rates fall, engines age and new models arrive as the calendar advances. The Books tab shows the operating result after upkeep.
+The opening examples follow the current rules. [cb287c4](https://github.com/keiserjb/iron-valley/tree/cb287c467234a313c75694ee64ee9f84bfba9578) was the first release of the version 4 save format. The [survey fix](https://github.com/keiserjb/iron-valley/commit/a382cfe34cf1462e5a27e980e68b176d7051ec03) exposes town demand in the preview. Rates fall, engines age and new models arrive as the calendar advances. The Books tab shows the operating result after upkeep.
 
 ## Keeping this useful
 
