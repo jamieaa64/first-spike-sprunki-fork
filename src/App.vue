@@ -98,6 +98,7 @@ const monthName = ({ year, month }: { year: number; month: number }) =>
 const today = computed(() => {
   return monthName(date(state.calendar, state.time))
 })
+const dated = (second: number) => monthName(date(state.calendar, second))
 const periodEnd = computed(() => monthName(sim.periodEnd(state)))
 // Improves a station from the Markets tab.
 const ventures = (town: number) =>
@@ -712,6 +713,27 @@ onUnmounted(() => {
         }}
       </p>
 
+      <p v-if="state.priority || state.wars.some(Boolean)">
+        On the map,
+        {{
+          [
+            state.priority && 'P is a priority pickup and D its destination',
+            state.wars.some(Boolean) && '½ is a rate war, which halves pay',
+          ]
+            .filter(Boolean)
+            .join(', and ')
+        }}.
+      </p>
+      <details v-if="state.news">
+        <summary>
+          <b>{{ dated(state.news.second) }}.</b> {{ state.news.text }}
+        </summary>
+        <p v-for="{ second, text } in state.papers">
+          <b>{{ dated(second) }}.</b> {{ text }}
+        </p>
+        <p v-if="!state.papers.length">No earlier news.</p>
+      </details>
+
       <p v-if="state.priority" class="tip">
         <b
           >Priority · {{ towns[state.priority.from].name }} →
@@ -742,6 +764,9 @@ onUnmounted(() => {
           earned · {{ t.trips }}
           {{ t.trips === 1 ? 'delivery' : 'deliveries' }}</span
         >
+        <p v-if="sim.planError(state, t.stops)" class="tip">
+          <b>Change this route.</b> {{ sim.planError(state, t.stops) }}
+        </p>
         <details>
           <summary>
             {{ age(state, t) }}
@@ -1083,7 +1108,6 @@ onUnmounted(() => {
         <p v-else-if="!state.rivals.length">
           No other railroad has opened yet. The first may appear after a year.
         </p>
-        <p v-if="state.news"><b>Latest news.</b> {{ state.news.text }}</p>
         <div v-for="rival in state.rivals" class="market">
           <b>{{ rival.name }}</b>
           <p>
@@ -1508,7 +1532,8 @@ select.scenario {
 .roster span:last-child {
   text-align: right;
 }
-.roster details {
+.roster details,
+.roster .tip {
   width: 100%;
 }
 .roster summary {

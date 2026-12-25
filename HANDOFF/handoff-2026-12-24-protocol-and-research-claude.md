@@ -42,6 +42,7 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 - Added Hold and Proceed signals and collisions between trains as save version 17.
 - Added removal of track. The save version did not change.
 - Added growing towns, changing industries and paid industries as save version 18.
+- Added a news history, route warnings and houses for growing towns, and halved the rate of industry changes, as save version 19.
 - Removed all support for older saves, at the owner's request. Mentions of converted saves in this note describe work that no longer exists.
 - Had the train code reviewed. Fixed an overfilled warehouse that made a save unreadable, a lost place when editing a route that visits a town twice, and a free reset of the pay clock.
 
@@ -69,7 +70,7 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 
 ## Next steps
 
-1. Larger maps, with a view that scrolls or zooms.
+1. Improve the details of what is built. On 2026-12-25 the owner chose this over larger maps, which are on hold.
 
 ## Open questions for the owner
 

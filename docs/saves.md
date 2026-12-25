@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 18
+[Handbook](README.md) · Version 19
 
 ## Finding the correct railway
 
@@ -24,7 +24,7 @@ Restore checks the version and scenario, town order, books, finite and whole num
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 18 | Any other value is rejected |
+| `version` | Save format, 19 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
 | `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |
@@ -61,6 +61,7 @@ Restore checks the version and scenario, town order, books, finite and whole num
 | `ending` | Null, `dismissed` or `takeover` | Once set, time no longer advances |
 | Rival `revenue`, `bonds`, `shares`, `held`, `stake` | Receipts since the last meeting, its bonds, its stock, the shares the player holds and the player's shares it holds | `held` plus treasury cannot pass the total, nor can all stakes plus the player's treasury |
 | `news` | Null, or `second` and `text` of the latest rival, council, economy or stockholder event | Drives the on-screen message |
+| `papers[]` | Up to 11 earlier reports in the form of `news` | Newest first |
 | `markets[i]` | Stock, orders and lifetime delivered counts keyed by commodity | New commodities need defaults in every ledger |
 | `passengers.waiting[a][b]` | People at a bound for b | Square matrix in town order, zero diagonal, range 0–120 |
 | `passengers.riders`, `passengers.fares` | Completed journeys and passenger receipts | Excludes people still aboard |

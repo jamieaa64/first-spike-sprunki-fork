@@ -10,7 +10,9 @@ export const industryType = (kind: string): Industry =>
 // Nothing changes before this many years have passed.
 export const settledYears = 2
 // The chance each January that an industry opens, closes or changes.
-export const industryChance = 1 / 3
+// The original's map holds hundreds of industries and loses one now and then.
+// Ours holds about ten, so they have to change less often.
+export const industryChance = 1 / 6
 // A town stops growing at this many passengers per destination. The larger it
 // is, the less likely it grows.
 export const largestTown = 20

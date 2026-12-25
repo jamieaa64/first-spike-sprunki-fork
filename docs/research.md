@@ -177,11 +177,11 @@ Track can be taken up for the value of its land (M 54). The original removes one
 
 Version 18 lets the map change (M 58, 86–87). Industries open, close and change type, also those the player paid for, and engineers look for a site within three tiles. As in R (`tile_develop.ml`), development favors the place a train last served, larger towns resist growth more, and mines cannot be bought. Prices keep R's ratio to the opening treasury, so a sawmill costs 40% of it. These points are our own:
 
-- Changes come once a year, at rates we chose. In simulated centuries each map saw 23 to 32 changes to its industries.
+- Changes come once a year, at rates we chose. In six simulated centuries a map saw 12 to 18 changes to its industries. The original's far larger map can lose one more often without closing a railroad's only line.
 - The last industry of each kind never closes, so that the Cedar Bend contract always stays possible.
 - Loads under way are still paid for after their buyer closes.
 
-Of 60 games of Cedar Bend run without any reaction to these changes, 39 still delivered the ten loads of furniture within 25 years.
+Of 60 games of Cedar Bend run without any reaction to these changes, 48 still delivered the ten loads of furniture within 25 years.
 
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 

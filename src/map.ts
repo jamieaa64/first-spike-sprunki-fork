@@ -41,6 +41,23 @@ export function launch(
     ctx.fillStyle = color
     ctx.fillRect(x, y, w, h)
   }
+  function house(a: number, b: number) {
+    rect(a, b, 15, 15, '#70543a')
+    rect(a, b, 12, 13, '#f5dcaa')
+    rect(a + 3, b + 4, 4, 7, '#62493a')
+    rect(a - 2, b - 4, 18, 6, '#9d4628')
+    rect(a + 1, b - 7, 12, 4, '#ce6532')
+  }
+  const plots = [
+    [-58, -34],
+    [47, -11],
+    [-31, -57],
+    [3, -57],
+    [-58, -11],
+    [47, -34],
+    [-14, -57],
+    [20, -57],
+  ]
   function terrain() {
     let seed = scenario.seed
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -113,11 +130,7 @@ export function launch(
       for (let i = 0; i < 10; i++) {
         const a = x - 39 + (i % 5) * 17 + rand() * 6,
           b = y - 34 + Math.floor(i / 5) * 23 + rand() * 8
-        rect(a, b, 15, 15, '#70543a')
-        rect(a, b, 12, 13, '#f5dcaa')
-        rect(a + 3, b + 4, 4, 7, '#62493a')
-        rect(a - 2, b - 4, 18, 6, '#9d4628')
-        rect(a + 1, b - 7, 12, 4, '#ce6532')
+        house(a, b)
       }
     }
   }
@@ -185,6 +198,15 @@ export function launch(
         rect(px(p) - 20, py(p) - 20, 1, size, '#17342e33')
       }
     }
+    // One more house for every two steps of growth, in a ring around the first.
+    towns.forEach(({ x, y, demand }, i) => {
+      for (
+        let k = 0;
+        k < (state.people[i] - demand) / 2 && k < plots.length;
+        k++
+      )
+        house(x + plots[k][0], y + plots[k][1])
+    })
     for (const { p, kind } of state.sites) {
       // The first industry of a town or place stands among its buildings.
       if (towns.some((t) => t.p === p)) continue
@@ -257,28 +279,32 @@ export function launch(
       ctx.font = rural ? 'bold 14px Georgia' : 'bold 18px Georgia'
       ctx.textAlign = 'center'
       const w = ctx.measureText(name).width + 22
+      // As in the original, P marks the pickup and D the destination.
+      const { priority } = state
+      const letter = priority?.stocked[i] ? 'P' : priority?.to === i ? 'D' : ''
+      // Keep the label and its badges on the map.
+      const left = w / 2 + (state.wars[i] ? 32 : 4)
+      const right = width - w / 2 - (letter ? 32 : 4)
+      const mid = Math.max(left, Math.min(right, x))
       rect(
-        x - w / 2,
+        mid - w / 2,
         y + 62,
         w,
         26,
         built ? '#87341a' : (rivalColors[rival] ?? '#243c34'),
       )
       ctx.fillStyle = '#fff4cf'
-      ctx.fillText(name, x, y + 81)
+      ctx.fillText(name, mid, y + 81)
       // Half rates, during a rate war.
       if (state.wars[i]) {
-        rect(x - w / 2 - 28, y + 62, 26, 26, rivalColors[rival])
+        rect(mid - w / 2 - 28, y + 62, 26, 26, rivalColors[rival])
         ctx.fillStyle = '#fff4cf'
-        ctx.fillText('½', x - w / 2 - 15, y + 81)
+        ctx.fillText('½', mid - w / 2 - 15, y + 81)
       }
-      // As in the original, P marks the pickup and D the destination.
-      const { priority } = state
-      const letter = priority?.stocked[i] ? 'P' : priority?.to === i ? 'D' : ''
       if (letter) {
-        rect(x + w / 2 + 2, y + 62, 26, 26, '#f0c04a')
+        rect(mid + w / 2 + 2, y + 62, 26, 26, '#f0c04a')
         ctx.fillStyle = '#28382d'
-        ctx.fillText(letter, x + w / 2 + 15, y + 81)
+        ctx.fillText(letter, mid + w / 2 + 15, y + 81)
       }
     })
     // A lamp on each side of a signal: green if another train may enter.

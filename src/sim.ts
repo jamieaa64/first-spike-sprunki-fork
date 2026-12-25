@@ -136,7 +136,7 @@ import {
 // Share of plain track's price that its land brings when it is taken up.
 export const landShare = 1 / 3
 export const depot = stationSize(1).price
-export const version = 18
+export const version = 19
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -146,6 +146,9 @@ import {
   floodGrace,
   type BridgeKind,
 } from './bridges.ts'
+export type News = { second: number; text: string }
+// How much old news a railway keeps.
+const maxPapers = 11
 export type Edge = [number, number]
 type Track = [
   ...Edge,
@@ -319,7 +322,9 @@ export function createSimulation(scenario: Scenario) {
     // took the railway over.
     ending: null as 'dismissed' | 'takeover' | null,
     // The last thing a rival, a council or the stockholders did.
-    news: null as { second: number; text: string } | null,
+    news: null as News | null,
+    // The news before that, newest first.
+    papers: [] as News[],
     trains: [] as Train[],
   })
   type State = ReturnType<typeof fresh>
@@ -575,8 +580,10 @@ export function createSimulation(scenario: Scenario) {
               war.service.length === 2 &&
               war.service.every(count)
       }) &&
-      (s.news === null ||
-        (typeof s.news.text === 'string' && count(s.news.second)))
+      s.papers.length <= maxPapers &&
+      [...(s.news === null ? [] : [s.news]), ...s.papers].every(
+        ({ text, second }) => typeof text === 'string' && count(second),
+      )
     )
   }
   function validPlace(s: State, t: Train, built: Set<number>) {
@@ -904,8 +911,12 @@ export function createSimulation(scenario: Scenario) {
   }
   function report(s: State, text: string, second = Math.floor(s.time)) {
     // Several towns can vote in the same second.
-    const earlier = s.news?.second === second ? s.news.text + ' ' : ''
-    s.news = { second, text: earlier + text }
+    if (s.news?.second === second) {
+      s.news = { second, text: s.news.text + ' ' + text }
+      return
+    }
+    if (s.news) s.papers = [s.news, ...s.papers].slice(0, maxPapers)
+    s.news = { second, text }
   }
   // What deliveries to a town pay, against the normal rate. A rate war halves
   // it. New stations, and stations won in a war, pay double.
@@ -2048,7 +2059,7 @@ export function createSimulation(scenario: Scenario) {
     s.climate = next
     report(
       s,
-      (better ? 'Trade is picking up: ' : 'Trade is falling off: ') +
+      (better ? 'Trade is better: ' : 'Trade is worse: ') +
         climates[next].toLowerCase() +
         '.',
       second,

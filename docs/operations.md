@@ -250,10 +250,10 @@ A collision has the same price as a lost bridge: the engines, cars and cargo are
 
 From the third year on, towns grow and industries come and go. All of it happens in January.
 
-- **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds one passenger for each destination every six seconds. The larger the town, the less often it grows, and 20 is the most.
-- **Industries.** In about one January out of three an industry opens near a town, closes, or becomes another kind. The last of each kind stays, and so do the farms, camps and mines with a name of their own. The news says what happened, and the map shows it.
+- **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds one passenger for each destination every six seconds. The larger the town, the less often it grows, and 20 is the most. The map adds a house for every two steps.
+- **Industries.** In at most one January out of six an industry opens near a town, closes, or becomes another kind. The last of each kind stays, and so do the farms, camps and mines with a name of their own. The news under the map says what happened. Open it to read the last twelve reports.
 
-A route stays as it is when a supplier or buyer on it closes. Loads already under way are still paid for, and what is left in stock can be hauled away. After that the cars run empty, without waiting, until you change the route.
+A route stays as it is when a supplier or buyer on it closes. Loads already under way are still paid for, and what is left in stock can be hauled away. After that the cars run empty, without waiting, until you change the route. The train list says which trains need it.
 
 You can pay for an industry yourself. Open **Pay for a new industry** at a station on the **Markets** tab. Your engineers use the nearest open land within three tiles, so the site can be outside a depot's area. The panel warns you first.
 

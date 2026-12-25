@@ -85,7 +85,7 @@ test('network labels agree with the route search', () => {
 
 test('a game saved in the middle of everything resumes exactly', () => {
   const sim = createSimulation(valley)
-  const s = sim.fresh(valley.cash, 3)
+  const s = sim.fresh(valley.cash, 10)
   s.competition = 'cutthroat'
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   for (const cargo of ['Timber', 'Passengers', 'Mail'])

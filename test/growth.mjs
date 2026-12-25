@@ -35,7 +35,7 @@ test('nothing changes in the first years', () => {
 test('industries open, close and change, and one of each kind always stays', () => {
   const seen = new Set()
   for (const scenario of [valley, bend])
-    for (let seed = 1; seed <= 4; seed++) {
+    for (let seed = 1; seed <= 6; seed++) {
       const world = createSimulation(scenario)
       const s = world.fresh(100000, seed)
       s.competition = 'off'
@@ -196,4 +196,18 @@ test('restore refuses industries and towns that do not add up', () => {
     change(bad)
     assert.throws(() => sim.restore(JSON.stringify(bad)), String(change))
   }
+})
+
+test('old news is kept, newest first', () => {
+  const s = line()
+  sim.tick(s, 60 * year)
+  assert.equal(s.papers.length, 11)
+  const seconds = [s.news, ...s.papers].map(({ second }) => second)
+  assert.deepEqual(
+    seconds,
+    [...new Set(seconds)].sort((a, b) => b - a),
+  )
+  reloads(s)
+  s.papers.push(s.papers[0])
+  assert.throws(() => sim.restore(JSON.stringify(s)))
 })
