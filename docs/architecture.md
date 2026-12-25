@@ -20,6 +20,7 @@
 | [pay.ts](../src/pay.ts) | Pay classes and the rate for a load or rider | Pure function of traffic, distance, time and year. Called at delivery and for quotes |
 | [trains.ts](../src/trains.ts) | Route, car and load types, limits, coupling and leaving rules | Loaded cars are never dropped by coupling |
 | [stations.ts](../src/stations.ts) | Station sizes, shop prices and the shop discount | Reach is the size number, 1 to 3 |
+| [bridges.ts](../src/bridges.ts) | Kinds of bridge, their prices, years and flood risk | A trestle never carries two tracks |
 | [signals.ts](../src/signals.ts) | Blocks, tower price, second-track cost share and right of way | A switch never divides a block |
 | [finance.ts](../src/finance.ts) | Bond rates, economy, share and trade prices, stockholder judgment | Pure functions. Money moves in sim.ts |
 | [rivals.ts](../src/rivals.ts) | Rival and war types, companies, odds, incomes and council thresholds | Rivals have no simulated trains |

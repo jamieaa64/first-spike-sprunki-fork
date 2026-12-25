@@ -27,6 +27,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [stations.mjs](../test/stations.mjs) | New station double rates, station sizes, shops and fiscal period boundaries |
 | [finance.mjs](../test/finance.mjs) | Bonds, bankruptcy, share trades, stockholder meetings and control of a rival |
 | [rivals.mjs](../test/rivals.mjs) | Founding, expansion, trespass, rate wars and council results |
+| [bridges.mjs](../test/bridges.mjs) | Bridge prices, years, upgrades, floods and wrecks |
 | [signals.mjs](../test/signals.mjs) | Blocks, waiting, right of way, towers, second track and pausing |
 | [priority.mjs](../test/priority.mjs) | Priority requests: pickup, hand-over, fee, withdrawal, rerouting and the saved seed |
 | [scenarios.mjs](../test/scenarios.mjs) | Terrain, town placement, survey demand, scenario isolation and Cedar Bend victory |

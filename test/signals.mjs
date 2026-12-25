@@ -20,7 +20,8 @@ const mail = (a, b) => [stop(a, ['Mail']), stop(b)]
 
 function line(b = mill, world = sim) {
   const s = world.fresh(100000)
-  assert.ok(world.build(s, [world.towns[pine].p, world.towns[b].p]))
+  // A trestle could not carry a second track.
+  assert.ok(world.build(s, [world.towns[pine].p, world.towns[b].p], 'masonry'))
   s.engineShops = s.stations.map((p) => p >= 0)
   return s
 }
@@ -434,11 +435,13 @@ function random(seed) {
     return Math.floor((n / 2 ** 32) * limit)
   }
   const s = wide.fresh(1e7)
+  // Half of the shares, so the stockholders keep the president.
+  s.shares.treasury = s.shares.total / 2
   const towns = wide.towns.map((t) => t.p)
   for (let i = 0; i < 12; i++) {
     const points = [towns[next(8)], towns[next(8)]]
     if (next(2)) points.splice(1, 0, next(wide.cols * wide.rows))
-    wide.build(s, points)
+    wide.build(s, points, 'masonry')
   }
   s.engineShops = s.stations.map((p) => p >= 0)
   const tiles = [...new Set(s.track.flatMap(([a, b]) => [a, b]))]

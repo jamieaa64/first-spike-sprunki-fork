@@ -18,7 +18,7 @@ The following dates, tariffs and expenses are **illustrative test data**, and th
 | 6. Operating costs | Cash and contribution reconcile, loss-making lines can be suspended | Period statements, recovery rules, idle services | F01–F05 |
 | 7. Era comparison | Inspect the same railway under two rate tables and explain the change | All preceding items | T09, F03 |
 
-Do not make a player wait a century to test this. Provide a short developer scenario with a catalog change, a tariff change and a month-end within two complete round trips. Keep the two ordinary maps available for old-save checks.
+Do not make a player wait a century to test this. Provide a short developer scenario with a catalog change, a tariff change and a month-end within two complete round trips.
 
 ## Calendar contract
 

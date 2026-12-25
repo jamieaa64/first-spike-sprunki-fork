@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 14
+[Handbook](README.md) · Version 15
 
 ## Finding the correct railway
 
@@ -24,7 +24,7 @@ Restore checks the version and scenario, town order, books, finite and whole num
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 14 | Any other value is rejected |
+| `version` | Save format, 15 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `towns[]` | Town IDs in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
 | `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |
@@ -42,7 +42,8 @@ Restore checks the version and scenario, town order, books, finite and whole num
 | `time` | Elapsed simulation seconds including fractions | Whole seconds drive deliveries and replenishment |
 | `stations[i]` | Tile index or −1 for unbuilt | Index i follows scenario town order |
 | `stationOwners[i]` | Company that owns the station, or null | Only `player` exists today |
-| `track[]` | Two neighboring tile indexes, the owner, then whether it has two tracks | Width determines how all tile indexes decode |
+| `track[]` | Two neighboring tile indexes, the owner, whether it has two tracks, then its bridge: `trestle`, `girder`, `masonry` or null on land | Width determines how all tile indexes decode |
+| `washout` | Tile pairs of the washed out bridge, or null | Always on built track over the river |
 | `towers[]` | Tiles with a signal tower | On track, never on a station |
 | `dispatcher` | Whether signals hold trains | A new game starts with it on |
 | `competition` | `off`, `friendly` or `cutthroat` | Fixed for the game |

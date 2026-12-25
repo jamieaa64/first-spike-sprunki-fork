@@ -226,7 +226,23 @@ On the **Signals** tab, choose a piece of track or a station on the map to see t
 
 A station built on a tower's tile replaces the tower.
 
-Lamps on the map are green where another train may enter and red where it may not. **Use signals** can be switched off, like the original's No Collision option. Trains then pass through each other. The original instead makes the lower class wait in a siding. New games start with signals on. Signal overrides such as Hold and Proceed, collisions and trains that take up length in a block are not built.
+### Bridges and floods
+
+A line that crosses the river needs a bridge. Choose its kind on the **Build** tab when you survey the line. The price is for each segment over the river, on top of the track, and most crossings have two. It follows the [economy](#the-economy).
+
+| Bridge | Price a segment | On sale | Tracks | Chance of a washout each year |
+| --- | ---: | --- | --- | --- |
+| Wooden trestle | $210 | Always | One | 1 in 8 |
+| Steel girder bridge | $840 | From 1880 | One or two | 1 in 32 |
+| Stone arch bridge | $1,680 | Always | One or two | 1 in 64 |
+
+A block that crosses a trestle cannot get a second track. To replace a bridge with a better one, choose it on the map on the **Signals** tab. You pay the full price of the new bridge, and half as much again if it has two tracks.
+
+From the fifth year on, a flood may wash out one bridge each January. It is rebuilt free of charge a year later, and cannot be replaced or doubled until then. Trains wait at the last signal before the gap, or take another way if your track offers one. A signal tower near each bank therefore protects your trains.
+
+A train that has already passed that signal is lost with its cars and cargo. Shippers then withdraw every load of the same kinds of cargo from your other trains and your stations.
+
+Lamps on the map are green where another train may enter and red where it may not. **Use signals** can be switched off, like the original's No Collision option. Trains then pass through each other. The original instead makes the lower class wait in a siding. New games start with signals on. Signal overrides such as Hold and Proceed, collisions between trains and trains that take up length in a block are not built.
 
 ### What a tower or second track buys
 

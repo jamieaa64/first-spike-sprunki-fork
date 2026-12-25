@@ -85,13 +85,13 @@ test('network labels agree with the route search', () => {
 
 test('a game saved in the middle of everything resumes exactly', () => {
   const sim = createSimulation(valley)
-  const s = sim.fresh(valley.cash, 17)
+  const s = sim.fresh(valley.cash, 15)
   s.competition = 'cutthroat'
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   for (const cargo of ['Timber', 'Passengers', 'Mail'])
     assert.ok(sim.dispatch(s, shuttle(0, 1, cargo), 'sparrow'))
   const raided = () => s.climate === 4 && s.rivals.some((r) => r.stake >= 200)
-  while (!raided() && s.time < 2000) sim.tick(s, 1)
+  while (!raided() && !s.ending && s.time < 2000) sim.tick(s, 1)
   sim.tick(s, 0.5)
   // A boom, a raid under way, rate wars and trains on the line.
   assert.ok(raided())

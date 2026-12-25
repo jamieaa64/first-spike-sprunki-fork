@@ -5,6 +5,7 @@ import type { State, Edge, Simulation } from './sim'
 // One color for each rival, in order of founding.
 export const rivalColors = ['#31559c', '#7a3a86']
 
+const decks = { trestle: '#805236', girder: '#56666f', masonry: '#a89d87' }
 export function launch(
   sim: Simulation,
   state: State,
@@ -15,6 +16,7 @@ export function launch(
     towns,
     position,
     isBridge,
+    washed,
     river,
     near,
     water,
@@ -127,6 +129,7 @@ export function launch(
     preview: boolean,
     double = false,
     ties = '#593b28',
+    deck = '#805236',
   ) {
     const dx = px(b) - px(a),
       dy = py(b) - py(a),
@@ -139,7 +142,7 @@ export function launch(
       for (let i = 0; i < len; i += 12) rect(i, -2, 8, 4, '#ac3917')
     } else {
       const wide = double ? 5 : 0
-      if (isBridge(a, b)) rect(0, -10 - wide, len, 20 + 2 * wide, '#805236')
+      if (isBridge(a, b)) rect(0, -10 - wide, len, 20 + 2 * wide, deck)
       for (let i = 0; i < len; i += 7)
         rect(i, -7 - wide, 4, 14 + 2 * wide, ties)
       for (const h of double ? [-10, -4, 2, 8] : [-4, 2]) {
@@ -184,7 +187,21 @@ export function launch(
       for (const { edges } of routes)
         for (const edge of edges) rail(edge, false, false, rivalColors[i])
     })
-    for (const [a, b, , double] of state.track) rail([a, b], false, double)
+    for (const [a, b, , double, bridge] of state.track) {
+      if (!washed(state, a, b)) {
+        rail([a, b], false, double, undefined, decks[bridge ?? 'trestle'])
+        continue
+      }
+      // Only the piers are left.
+      for (const part of [0.25, 0.5, 0.75])
+        rect(
+          px(a) + (px(b) - px(a)) * part - 4,
+          py(a) + (py(b) - py(a)) * part - 4,
+          8,
+          8,
+          '#5a3a26',
+        )
+    }
     for (const p of state.towers) {
       rect(px(p) - 7, py(p) - 9, 14, 18, '#28382d')
       rect(px(p) - 5, py(p) - 7, 10, 9, '#fef6d9')

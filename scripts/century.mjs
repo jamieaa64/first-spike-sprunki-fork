@@ -44,7 +44,7 @@ const results = []
 for (const shops of [false, true])
   for (const life of [10, 15, 20, 30, Infinity]) {
     const sim = createSimulation(valley)
-    const s = sim.fresh(20000)
+    const s = sim.fresh(30000)
     // Nine trains on a full map leave no room for rivals.
     s.competition = 'off'
     holdNormal(s)
@@ -52,7 +52,7 @@ for (const shops of [false, true])
     s.bonds = []
     s.shares.treasury = s.shares.total / 2
     for (const [a, b] of lines)
-      if (!sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
+      if (!sim.build(s, [sim.towns[a].p, sim.towns[b].p], 'masonry'))
         throw Error('Cannot build the network')
     // Signals are on, and nine trains jam single track. The main line from
     // Pine Ridge through Mill Creek to Kingsport gets a second one.

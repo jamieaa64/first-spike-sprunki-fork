@@ -37,6 +37,7 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 - Added rivals as save version 12: computer-run railroads with money, stations and track, and rate wars decided by town councils. New games can have none, friendly ones (the default) or cutthroat ones. Older saves have none.
 - Added bonds, stock and takeovers as save version 13, with an economy that sets bond rates. Stockholders can replace the player, which ends the game. Converted railways hold half of their own shares, so theirs cannot.
 - Added takeovers of the player by cutthroat rivals as save version 14. The economy now also changes track costs, cargo supply and rivals' income.
+- Added three kinds of bridge, floods and wrecks as save version 15.
 - Removed all support for older saves, at the owner's request. Mentions of converted saves in this note describe work that no longer exists.
 - Had the train code reviewed. Fixed an overfilled warehouse that made a save unreadable, a lost place when editing a route that visits a town twice, and a free reset of the pay clock.
 
@@ -65,7 +66,7 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 ## Next steps
 
 1. Stations at industries away from towns. Markets, passenger queues and saves currently have one entry per town, so this needs a wider change.
-2. Signal overrides, bridge types and collisions.
+2. Signal overrides and collisions between trains.
 
 ## Open questions for the owner
 
@@ -74,5 +75,5 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 
 ## Files
 
-- Created: `src/trains.ts`, `src/legacy.ts`, `src/RouteEditor.vue`, `test/services.mjs`, `test/fixtures/iron-valley-v7.json`, `src/books.ts`, `src/pay.ts`, `src/engines.ts`, `scripts/century.mjs`, `test/pay.mjs`, `test/costs.mjs`, `test/fixtures/iron-valley-v6.json`, `test/books.mjs`, `test/support/legacy.mjs`, `test/fixtures/iron-valley-v5.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/research.md`, `test/review.mjs`, this note
+- Created: `src/bridges.ts`, `test/bridges.mjs`, `src/trains.ts`, `src/legacy.ts`, `src/RouteEditor.vue`, `test/services.mjs`, `test/fixtures/iron-valley-v7.json`, `src/books.ts`, `src/pay.ts`, `src/engines.ts`, `scripts/century.mjs`, `test/pay.mjs`, `test/costs.mjs`, `test/fixtures/iron-valley-v6.json`, `test/books.mjs`, `test/support/legacy.mjs`, `test/fixtures/iron-valley-v5.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/research.md`, `test/review.mjs`, this note
 - Modified: `README.md`, `docs/README.md`, `docs/architecture.md`, `docs/design.md`, `docs/saves.md`, `src/App.vue`, `src/map.ts`, `src/scenarios.ts`, `src/sim.ts`, other files in `docs/`, `test/` and `scripts/`

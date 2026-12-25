@@ -71,24 +71,24 @@ Both maps were tested with every pair of towns, for ten minutes each, using the 
 
 ### Does modernizing pay?
 
-`node scripts/century.mjs` runs one nine-train network from 1872 to 1972 and replaces engines at a fixed age.
+`node scripts/century.mjs` runs one nine-train network from 1872 to 1972 and replaces engines at a fixed age. It starts with $30,000, which pays for a stone bridge and a second track.
 
 | Shops | Replace at | Operating result, 1872–81 | 1912–21 | 1962–71 | Cash in 1972 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| One | 10 years | $155,808 | $96,747 | $60,513 | $639,093 |
-| One | 15 years | $155,808 | $92,892 | $55,236 | $691,170 |
-| One | 20 years | $155,808 | $97,110 | $35,456 | $731,429 |
-| One | 30 years | $155,808 | $86,302 | $57,675 | $699,901 |
-| One | Never | $155,808 | $49,061 | −$22,861 | $493,587 |
-| Three | 10 years | $157,928 | $103,537 | $70,464 | $701,926 |
-| Three | 15 years | $157,928 | $101,863 | $64,994 | $762,514 |
-| Three | 20 years | $157,928 | $104,130 | $53,257 | $818,105 |
-| Three | 30 years | $157,928 | $98,510 | $69,064 | $803,677 |
-| Three | Never | $157,928 | $62,137 | $3,807 | $638,056 |
+| One | 10 years | $68,166 | $46,223 | $27,195 | $95,902 |
+| One | 15 years | $68,166 | $34,957 | $28,836 | $141,583 |
+| One | 20 years | $68,166 | $44,284 | $9,966 | $193,039 |
+| One | 30 years | $68,166 | $27,070 | $26,039 | $159,892 |
+| One | Never | $68,166 | −$642 | −$52,244 | −$11,435 |
+| Three | 10 years | $70,858 | $52,985 | $37,252 | $156,511 |
+| Three | 15 years | $70,858 | $45,299 | $38,404 | $215,073 |
+| Three | 20 years | $70,858 | $51,527 | $24,065 | $262,327 |
+| Three | 30 years | $70,858 | $41,529 | $35,681 | $258,867 |
+| Three | Never | $70,858 | $13,632 | −$25,984 | $126,643 |
 
 One shop means only the engine shop that comes with the first station. Three adds a maintenance shop at two more towns. The results include priority shipments.
 
-Replacing engines about every 20 years does best either way. A railway that never modernizes ends with between a fifth and a third less, and with one shop it loses money in the last decade. The last column also shows a gap: by the end there is far more money than this map can use. Rivals, bonds and larger investments have to fill it.
+Replacing engines about every 20 years leaves the most cash. A railway that never modernizes loses money in the last decade, and ends with about half as much money or none. Earnings are well below those measured before signals, because nine trains now wait for each other.
 
 ## Finance reference
 
@@ -156,6 +156,14 @@ Version 14 lets a cutthroat rival take the player over (M 107, 111), and lets th
 In 20 simulated games on each map against cutthroat rivals, a player with one or two trains who ignored the purchases always lost the railway, at the median between 1880 and 1884, about 18 months after the first purchase. One who bought shares from the first purchase on kept it in 14 to 20 games of 20. Buying half of the shares in the first year always worked, and costs about $3,200 at the opening price on Iron Valley.
 
 Rivals can fill a small map within a few years. After that a player can only grow through rate wars.
+
+Version 15 adds three kinds of river bridge, floods and wrecks (M 52–54, 80). From the manual: prices in the ratio 1 to 4 to 8, a trestle that can carry only one track, a steel girder bridge that comes later, stone that hardly ever washes out, upgrades, no work on a bridge while it is out, and a wreck that costs the train and every load of the same cargo on the railway. R (`player.ml` and `constants.ml`) shows one possible washout a year from the fifth year on, repaired a year later, with girders at a quarter of a trestle's risk and stone at an eighth. These points differ or are our own:
+
+- A trestle has a 1 in 8 chance of washing out each year. R's odds come to about 1 in 64 for each bridge, which suits its large maps. Ours have few crossings.
+- Girders go on sale in 1880. The manual gives no year. It dates the first all-steel railroad bridge in America to 1879 (M 131).
+- Trains stop at the last signal before the gap, or leave by another way if there is one. A train already past that signal is lost.
+- Any line over the river gets a bridge. The original allows only straight bridges over one river square.
+- Rivals build trestles, as in R, but floods spare them.
 
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 

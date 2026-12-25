@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { bridgeType, type BridgeKind } from './bridges'
 import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { createSimulation, depot, shuttle } from './sim'
 import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
@@ -209,7 +210,25 @@ const spotBlocks = computed(() =>
 )
 const industry = computed(() => profiles(state.stations, state.reach))
 const line = computed(() => stakes(state, points.value))
-const quote = computed(() => survey(state, line.value))
+const bridge = ref<BridgeKind>('trestle')
+const quote = computed(() => survey(state, line.value, bridge.value))
+const spotBridges = computed(() =>
+  tab.value === 'signals' && spot.value >= 0
+    ? sim.bridges(state, spot.value)
+    : [],
+)
+const betterBridges = ([[a, b, , , now]]: ReturnType<
+  typeof sim.bridges
+>[number]) =>
+  sim
+    .bridgesForSale(state)
+    .filter(({ risk }) => risk < bridgeType(now!).risk)
+    .map((type) => ({ ...type, ...sim.upgradeQuote(state, a, b, type.id) }))
+function replaceBridge(a: number, b: number, kind: BridgeKind) {
+  if (!sim.upgradeBridge(state, a, b, kind)) return
+  message.value = bridgeType(kind).name + ' built.'
+  save()
+}
 const network = computed(() => networks(state))
 const connected = (a: number, b: number) =>
   network.value[a] >= 0 && network.value[a] === network.value[b]
@@ -382,7 +401,7 @@ function choose(p: number) {
 }
 function construct() {
   const path = line.value
-  if (!build(state, path)) return
+  if (!build(state, path, bridge.value)) return
   propose(near(path[0]), near(path.at(-1)!))
   points.value = []
   mode(false)
@@ -424,6 +443,7 @@ function reset() {
     for (const id in swaps) delete swaps[id]
     for (const id in order) delete order[id]
     spot.value = -1
+    bridge.value = 'trestle'
     points.value = []
     speed.value = 1
     mode(true)
@@ -755,11 +775,28 @@ onUnmounted(() => {
             </p>
             <button
               v-if="!block.double"
-              :disabled="block.cost > state.cash"
+              :disabled="!!block.error"
               @click="doubleBlock(block)"
             >
               Lay a second track · {{ money(block.cost) }}
             </button>
+            <p v-if="!block.double && block.error">{{ block.error }}</p>
+          </div>
+          <div v-for="lines in spotBridges" class="market">
+            <b>{{ bridgeType(lines[0][4]!).name }}</b>
+            <p v-if="sim.washed(state, lines[0][0], lines[0][1])">
+              Washed out. It is rebuilt within a year, and trains wait or go
+              around.
+            </p>
+            <template v-else v-for="b in betterBridges(lines)">
+              <button
+                :disabled="!!b.error"
+                @click="replaceBridge(lines[0][0], lines[0][1], b.id)"
+              >
+                Replace with {{ b.name.toLowerCase() }} · {{ money(b.price) }}
+              </button>
+              <p v-if="b.error">{{ b.error }}</p>
+            </template>
           </div>
           <template v-if="spotBlocks.length">
             <p v-if="sim.towerError(state, spot)">
@@ -1198,6 +1235,18 @@ onUnmounted(() => {
         <p>
           {{ economy }} {{ quote.bridges }} bridge segments ·
           {{ quote.grades }} mountain segments
+        </p>
+        <label v-if="quote.bridges"
+          >Bridge<select v-model="bridge">
+            <option v-for="b in sim.bridgesForSale(state)" :value="b.id">
+              {{ b.name }} · {{ money(b.price) }} a segment ·
+              {{ b.double ? 'one or two tracks' : 'one track only' }}
+            </option>
+          </select></label
+        >
+        <p v-if="quote.bridges">
+          Floods wash out wooden trestles most often and stone arches hardly
+          ever.
         </p>
         <p v-for="{ town, rival } in provoked" class="tip">
           This starts a rate war with {{ rival }} in {{ town }}.

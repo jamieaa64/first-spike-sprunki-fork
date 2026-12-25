@@ -94,7 +94,7 @@ test('restore rejects books and identities that do not add up', () => {
     (b) => (b.trains[0].owner = 'rival'),
     (b) => (b.track[0][2] = 'rival'),
     (b) => (b.stationOwners[0] = null),
-    (b) => (b.version = 15),
+    (b) => b.version++,
   ]) {
     const bad = structuredClone(s)
     change(bad)
