@@ -122,6 +122,8 @@ test('floods spare the first five years, then take trestles most often', () => {
     let floods = 0
     for (let seed = 1; seed <= 60; seed++) {
       const s = railway(kind)
+      // Floods spare the easiest level.
+      sim.setLevel(s, 'main')
       s.seed = seed
       s.cash = 1e7
       s.shares.treasury = 600

@@ -194,6 +194,16 @@ Version 9 adds priority shipments (M 85–86). R shows that a request asks for a
 
 Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight.
 
+## Version 21
+
+Following M 16, there are four levels with careers of 40, 60, 80 and 100 years. The level changes what a delivery pays. A career can be ended at any time, and Books shows what that would bring (M 32). Signals and cutthroat rivals raise a difficulty factor that scales the result (M 17–18).
+
+The numbers come from R. `src/rails_lib/backend/train.ml` multiplies pay by seven less the level. `ai.ml` divides rival earnings by ten less the level. `player.ml` washes out no bridge on the easiest level, limits how many other companies you may hold, and adds up difficulty points each year. `retirement_bonus.ml` has the steps of the score, including three quarters for a president who was forced out.
+
+Our own choices are these. The level names, posts, thresholds and words are ours. The thresholds are set for our smaller sums of money. We have no complex economy, so we leave its share out and the factor stops at 90%, though M 18 says 100%. A year counts signals only if they were on all of it, so switching them on just before January gains nothing. The manual lets a president raise the level and play on. We end the game.
+
+R also halves height differences on the two easier levels. We have not done this, because routes and their times are worked out without the game's level. Its other level effects concern things we do not have or model differently: slums, the opening share price, interest after bankruptcy, supplies lost in a rate war and a rival's appetite for takeovers.
+
 ## Still unverified
 
 - Rival behavior, industry opening and closing odds, map dimensions, and engine prices and speeds.

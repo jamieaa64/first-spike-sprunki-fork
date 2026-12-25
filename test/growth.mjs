@@ -16,6 +16,8 @@ function line(seed = 1, cash = 100000) {
   const s = sim.fresh(cash, seed)
   s.competition = 'off'
   s.shares.treasury = s.shares.total / 2
+  // Some runs outlast a career.
+  s.years = 1000
   assert.ok(sim.build(s, [sim.towns[pine].p, sim.towns[mill].p]))
   return s
 }
@@ -38,6 +40,7 @@ test('industries open, close and change, and one of each kind always stays', () 
     for (let seed = 1; seed <= 6; seed++) {
       const world = createSimulation(scenario)
       const s = world.fresh(100000, seed)
+      s.years = 1000
       s.competition = 'off'
       s.shares.treasury = s.shares.total / 2
       for (let i = 0; i < 60; i++) {

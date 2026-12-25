@@ -137,7 +137,7 @@ import {
 // Share of plain track's price that its land brings when it is taken up.
 export const landShare = 1 / 3
 export const depot = stationSize(1).price
-export const version = 20
+export const version = 21
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -147,6 +147,19 @@ import {
   floodGrace,
   type BridgeKind,
 } from './bridges.ts'
+import {
+  career,
+  difficultyFactor,
+  floodsStrike,
+  levels,
+  mostPoints,
+  retirementScore,
+  revenueShare,
+  rivalShare,
+  stakeLimit,
+  yearPoints,
+  type Level,
+} from './career.ts'
 export type News = { second: number; text: string }
 // How much old news a railway keeps.
 const maxPapers = 11
@@ -301,6 +314,14 @@ export function createSimulation(scenario: Scenario) {
     // Whether signals hold trains. Off, they pass through each other.
     dispatcher: true,
     competition: 'friendly' as Competition,
+    // Both are fixed for the game. The level sets what pays and, through
+    // `setLevel`, how many years the career lasts.
+    level: 'branch' as Level,
+    years: career('branch').years as number,
+    // Difficulty points for each year served, and whether signals have been
+    // off at any time in this one.
+    points: 0,
+    unsignalled: false,
     rivals: [] as Rival[],
     // A rate war in each town, or null.
     wars: towns.map((): War | null => null),
@@ -321,9 +342,9 @@ export function createSimulation(scenario: Scenario) {
     },
     // A newly served town's offer to buy a fresh issue of shares.
     offer: null as { town: number; price: number } | null,
-    // How the game ended: the stockholders replaced the president, or a rival
-    // took the railway over.
-    ending: null as 'dismissed' | 'takeover' | null,
+    // How the game ended: the stockholders replaced the president, a rival
+    // took the railway over, or the president retired.
+    ending: null as 'dismissed' | 'takeover' | 'retired' | null,
     // The last thing a rival, a council or the stockholders did.
     news: null as News | null,
     // The news before that, newest first.
@@ -389,6 +410,7 @@ export function createSimulation(scenario: Scenario) {
       !validGrowth(s) ||
       !validRivals(s) ||
       !validFinance(s) ||
+      !validCareer(s) ||
       typeof s.dispatcher !== 'boolean' ||
       new Set(s.towers).size !== s.towers.length ||
       !s.towers.every(
@@ -481,6 +503,19 @@ export function createSimulation(scenario: Scenario) {
       (active === null || !!towns[active])
     )
   }
+  function validCareer(s: State) {
+    if (!levels.some(({ id }) => id === s.level)) return false
+    const served = months(s.calendar, s.time)
+    return (
+      Number.isSafeInteger(s.points) &&
+      s.points >= 0 &&
+      s.points <= mostPoints * Math.floor(served / 12) &&
+      typeof s.unsignalled === 'boolean' &&
+      Number.isSafeInteger(s.years) &&
+      s.years >= career(s.level).years &&
+      (s.ending !== null || served < 12 * s.years)
+    )
+  }
   function validPriority({ priority: p, stations, time }: State) {
     return (
       p === null ||
@@ -517,7 +552,7 @@ export function createSimulation(scenario: Scenario) {
       Number.isSafeInteger(s.bankruptcies) &&
       s.bankruptcies >= 0 &&
       typeof s.receivership === 'boolean' &&
-      [null, 'dismissed', 'takeover'].includes(s.ending) &&
+      [null, 'dismissed', 'takeover', 'retired'].includes(s.ending) &&
       s.rivals.every(
         ({ stake }) =>
           Number.isSafeInteger(stake) && stake >= 0 && stake % lot === 0,
@@ -1469,6 +1504,7 @@ export function createSimulation(scenario: Scenario) {
       }))
   function setDispatcher(s: State, on: boolean) {
     s.dispatcher = on
+    if (!on) s.unsignalled = true
     // Trains pass through each other without signals, so none is at risk.
     if (!on) for (const t of s.trains) t.forced = false
     signalTrains(s, Math.floor(s.time))
@@ -1595,7 +1631,9 @@ export function createSimulation(scenario: Scenario) {
             distance(towns[stop.town].p, towns[to].p),
             seconds,
             year(s),
-          ) * premium(s, to)
+          ) *
+          premium(s, to) *
+          revenueShare(s.level)
         return [{ cargo, to, seconds, pay }]
       }),
     )
@@ -1997,9 +2035,20 @@ export function createSimulation(scenario: Scenario) {
       open,
     )
     const amount = Math.round(price * lot)
-    const error = buying && amount > s.cash ? 'Not enough cash.' : ''
+    const rival = s.rivals.find((r) => r.id === id)
+    const error = !buying
+      ? ''
+      : rival && oneTooMany(s, rival)
+        ? 'This level allows no more holdings in other railroads.'
+        : amount > s.cash
+          ? 'Not enough cash.'
+          : ''
     return { price, amount, error }
   }
+  // Whether shares in this railroad would be one holding too many.
+  const oneTooMany = (s: State, rival: Rival) =>
+    !rival.held &&
+    s.rivals.filter(({ held }) => held).length >= stakeLimit(s.level)
   function tradeStock(s: State, id: string, buying: boolean) {
     const { price, amount, error } = stockQuote(s, id, buying)
     if (error) return false
@@ -2021,7 +2070,7 @@ export function createSimulation(scenario: Scenario) {
   function tender(s: State, id: string) {
     const rival = s.rivals.find((r) => r.id === id)
     const cost = rival && tenderCost(rival)
-    if (!rival || !cost || cost > s.cash) return false
+    if (!rival || !cost || cost > s.cash || oneTooMany(s, rival)) return false
     post(s, 'shares', -cost)
     rival.held = rival.shares.total
     rival.shares.treasury = 0
@@ -2320,7 +2369,8 @@ export function createSimulation(scenario: Scenario) {
             distance(towns[a].p, towns[b].p),
             s.people[a] + s.people[b],
           ) *
-            pace(s.climate)) /
+            pace(s.climate) *
+            (controls(rival) ? 1 : rivalShare(s.level))) /
             (s.wars[a] || s.wars[b] ? 2 : 1),
         )
         rival.cash += income
@@ -2708,7 +2758,9 @@ export function createSimulation(scenario: Scenario) {
       second - since,
       date(s.calendar, since).year,
     )
-    const receipt = Math.round(amount * pay * premium(s, to, second))
+    const receipt = Math.round(
+      amount * pay * premium(s, to, second) * revenueShare(s.level),
+    )
     if (cargo === 'Passengers') {
       s.passengers.riders += amount
       s.passengers.fares += receipt
@@ -2753,6 +2805,7 @@ export function createSimulation(scenario: Scenario) {
       s.washout = null
       return
     }
+    if (!floodsStrike(s.level)) return
     if (months(s.calendar, second) < floodGrace * 12) return
     const lost = bridges(s).find(
       (lines) =>
@@ -2875,6 +2928,37 @@ export function createSimulation(scenario: Scenario) {
       second,
     )
   }
+  const pointsThisYear = (s: State) =>
+    yearPoints(
+      s.level,
+      s.competition === 'cutthroat',
+      s.dispatcher && !s.unsignalled,
+    )
+  function serveYear(s: State) {
+    s.points += pointsThisYear(s)
+    s.unsignalled = !s.dispatcher
+  }
+  // The score if the president left now, or as the game ended.
+  function retirement(s: State) {
+    const years = Math.floor(months(s.calendar, s.time) / 12)
+    return retirementScore(
+      worth(s),
+      years,
+      s.rivals.filter(controls).length,
+      s.ending === 'dismissed' || s.ending === 'takeover',
+      difficultyFactor(s.points, years, pointsThisYear(s)),
+    )
+  }
+  // Chosen before a new game.
+  function setLevel(s: State, level: Level) {
+    s.level = level
+    s.years = career(level).years
+  }
+  function endCareer(s: State) {
+    if (s.ending) return false
+    s.ending = 'retired'
+    return true
+  }
   function tick(s: State, seconds: number) {
     if (!Number.isFinite(seconds) || seconds <= 0 || s.ending) return
     const start = Math.floor(s.time)
@@ -2891,6 +2975,11 @@ export function createSimulation(scenario: Scenario) {
         if (month % 12 === 0 && !s.ending) flood(s, i)
         if (month % 12 === 0 && !s.ending) develop(s, i)
         if (!s.ending && month % periodMonths === 0) meet(s, i, month)
+        if (month % 12 === 0) serveYear(s)
+        if (!s.ending && month >= 12 * s.years) {
+          s.ending = 'retired'
+          report(s, `Your ${s.years} years are up. You have retired.`, i)
+        }
         if (s.ending) {
           s.time = i
           return
@@ -3023,6 +3112,9 @@ export function createSimulation(scenario: Scenario) {
     rivalAt,
     premium,
     worth,
+    retirement,
+    endCareer,
+    setLevel,
     nextRate,
     yearlyInterest,
     bondError,

@@ -237,6 +237,7 @@ test('the economy moves once a year, by the saved seed', () => {
   assert.equal(nextClimate(0, 0, 0.01), 0)
   assert.equal(nextClimate(4, 0, 0.9), 4)
   const s = game()
+  s.years = 100
   const seen = new Set()
   for (let year = 1; year <= 60; year++) {
     const before = s.climate
@@ -979,6 +980,7 @@ test('random cutthroat raids reload, and never oversell the shares', () => {
     }
     const s = world.fresh(20000, round + 1)
     s.competition = 'cutthroat'
+    s.years = 1000
     build(s, 0, 1, world)
     world.dispatch(s, shuttle(0, 1, 'Mail'), 'sparrow')
     for (let turn = 0; turn < 400 && !s.ending; turn++) {
@@ -1022,6 +1024,7 @@ test('random games with every financial action keep the books', () => {
     }
     const s = world.fresh(round % 3 ? 60000 : 15000, round + 1)
     s.competition = round % 4 < 2 ? 'friendly' : 'cutthroat'
+    s.years = 1000
     if (round % 5) s.shares.treasury = 500
     for (let turn = 0; turn < 200 && !s.ending; turn++) {
       // Most games keep a treasury that protects the president.

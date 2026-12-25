@@ -24,6 +24,7 @@
 | [stations.ts](../src/stations.ts) | Station sizes, shop prices and the shop discount | Reach is the size number, 1 to 3 |
 | [bridges.ts](../src/bridges.ts) | Kinds of bridge, their prices, years and flood risk | A trestle never carries two tracks |
 | [signals.ts](../src/signals.ts) | Blocks, tower price, second-track cost share and right of way | A switch never divides a block |
+| [career.ts](../src/career.ts) | Difficulty levels, difficulty factor, retirement score and posts | Pure functions. [CareerScore.vue](../src/CareerScore.vue) shows the sum |
 | [finance.ts](../src/finance.ts) | Bond rates, economy, share and trade prices, stockholder judgment | Pure functions. Money moves in sim.ts |
 | [rivals.ts](../src/rivals.ts) | Rival and war types, companies, odds, incomes and council thresholds | Rivals have no simulated trains |
 | [priority.ts](../src/priority.ts) | Priority request type, fee, odds, carrying cars and random generator | The generator state lives in the save |

@@ -316,6 +316,51 @@ Single-car Sparrow mail trains between Pine Ridge and Kingsport, all bought at o
 
 On single track the extra pair of trains only queues. Its loads age while it waits, so receipts fall. The tower brings in almost three quarters of what a second track does, for a seventh of the price.
 
+## Difficulty and retirement
+
+### Levels
+
+Choose a level beside New game. It is fixed for that game.
+
+| Level | Career | What a delivery pays | Rival earnings | Floods | Other railroads you may hold |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Branch line | 40 years | Full | Full | Never | 1 |
+| Main line | 60 years | 6/7 | 10/9 | Yes | 1 |
+| Trunk line | 80 years | 5/7 | 10/8 | Yes | 2 |
+| Continental | 100 years | 4/7 | 10/7 | Yes | 3 |
+
+The smaller pay shows in route quotes as well. Priority shipment fees do not change. A rival you control earns the normal amount.
+
+### The difficulty factor
+
+Each year of service earns points. The level gives 2, 6, 10 or 14. Cutthroat rivals add 1, 1, 2 or 2, and so do signals. The factor is five times the average, so it runs from 10% to 90%. Signals count only for a year in which they were never off. Before the first year ends, the settings of the moment stand for the average.
+
+### Retiring
+
+The career ends when its last year does. You can also choose **Retire now** on Books at any earlier time. Either way the clock stops. Dismissal and takeover end the game as before. Books shows what retiring now would bring.
+
+The retirement score takes these steps. Each rounds down to a whole dollar.
+
+1. A tenth of net worth, times 100, divided by the years served plus 20. Less than one year counts as one.
+2. A quarter more for one other railroad you control, half for two, double for three.
+3. Three quarters of that if you were dismissed or taken over.
+4. The difficulty factor.
+
+A railway worth $123,456 after 30 years, with two other railroads, a takeover and a factor of 70%, scores $19,443. The steps are $24,690, $37,035, $27,776 and $19,443.
+
+| Score at least | Post |
+| ---: | --- |
+| $0 | Crossing sweeper |
+| $500 | Luggage porter |
+| $1,000 | Signal lamp trimmer |
+| $2,000 | Halt keeper |
+| $4,000 | Yard foreman |
+| $7,000 | District agent |
+| $12,000 | Harbor commissioner |
+| $20,000 | City treasurer |
+| $35,000 | Senator |
+| $60,000 | Governor of the Territory |
+
 ## Rivals and rate wars
 
 The list beside **New game** sets the next game to **No rivals**, **Friendly rivals** or **Cutthroat rivals**. Friendly is the default for a fresh browser. Iron Valley can have one rival and Cedar Bend two.

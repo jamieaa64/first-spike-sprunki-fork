@@ -31,6 +31,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [places.mjs](../test/places.mjs) | Stations at farms, camps and mines away from towns |
 | [collisions.mjs](../test/collisions.mjs) | Hold and Proceed signals and train collisions |
 | [grades.mjs](../test/grades.mjs) | Heights, climbs and the quickest way |
+| [career.mjs](../test/career.mjs) | Difficulty levels, the end of a career, early retirement, the score and the posts |
 | [growth.mjs](../test/growth.mjs) | Growing towns, and industries that open, close, change or are paid for |
 | [removal.mjs](../test/removal.mjs) | Taking up track, and trains that need it |
 | [signals.mjs](../test/signals.mjs) | Blocks, waiting, right of way, towers, second track and pausing |

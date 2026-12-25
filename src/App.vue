@@ -15,6 +15,8 @@ import {
   type Rival,
 } from './rivals'
 import RouteEditor from './RouteEditor.vue'
+import CareerScore from './CareerScore.vue'
+import { career, levels, type Level } from './career.ts'
 import { catalog, engineModel } from './engines'
 import { engineShopPrice, shopPrice, stationSize } from './stations'
 import { payClass, type Traffic } from './pay'
@@ -70,9 +72,11 @@ const competitionNames: Record<Competition, string> = {
   friendly: 'Friendly rivals',
   cutthroat: 'Cutthroat rivals',
 }
+const difficulty = ref<Level>('branch')
 const newGame = () => {
   const s = fresh(undefined, Math.floor(Math.random() * 2 ** 32))
   s.competition = rivalry.value
+  sim.setLevel(s, difficulty.value)
   return s
 }
 const key = scenario.id + ':save'
@@ -90,6 +94,7 @@ try {
   saved.value = false
 }
 rivalry.value = state.competition
+difficulty.value = state.level
 const money = (x: number) =>
   (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US')
 const year = computed(() => sim.year(state))
@@ -509,6 +514,12 @@ function buy() {
   }
   save()
 }
+const result = computed(() => sim.retirement(state))
+function leave() {
+  if (!confirm('Retire for good? The game ends and cannot be resumed.')) return
+  sim.endCareer(state)
+  save()
+}
 function reset() {
   if (confirm('Start over and replace your current railway?')) {
     let backup = ''
@@ -768,7 +779,7 @@ onUnmounted(() => {
         <p v-if="sim.planError(state, t.stops)" class="tip">
           <b>Change this route.</b> {{ sim.planError(state, t.stops) }}
         </p>
-        <details>
+        <details v-if="!state.ending">
           <summary>
             {{ age(state, t) }}
             {{ age(state, t) === 1 ? 'year' : 'years' }} old · Upkeep
@@ -831,7 +842,9 @@ onUnmounted(() => {
           {{
             state.ending === 'takeover'
               ? 'Your railway was taken over'
-              : 'You have been replaced'
+              : state.ending === 'retired'
+                ? 'You have retired'
+                : 'You have been replaced'
           }}
         </h2>
         <p v-if="state.ending === 'takeover'">
@@ -840,11 +853,16 @@ onUnmounted(() => {
           {{ perShare(state.shares.price) }}. A treasury that holds half of the
           shares cannot be bought out.
         </p>
+        <p v-else-if="state.ending === 'retired'">
+          You left the chair in {{ today }}, on the
+          {{ career(state.level).name }} level.
+        </p>
         <p v-else>
           The stockholders met too many times without better news, and chose
           another president. Your railway closed its books in {{ today }} with
           shares at {{ perShare(state.shares.price) }}.
         </p>
+        <CareerScore :result="result" :money="money" />
         <button class="buy" @click="reset">New game</button>
       </template>
       <template v-else-if="tab === 'signals'">
@@ -870,7 +888,8 @@ onUnmounted(() => {
           >
         </p>
         <p v-if="!state.dispatcher" class="tip">
-          Signals are off, so trains pass through each other.
+          Signals are off, so trains pass through each other. A year in which
+          they were ever off does not count them in the difficulty factor.
         </p>
         <p v-if="spot < 0">Choose a piece of track or a station on the map.</p>
         <template v-else>
@@ -1315,6 +1334,13 @@ onUnmounted(() => {
           month. Bond interest is due each December, when cash below zero also
           costs 12%.
         </p>
+        <h2>Retirement</h2>
+        <p>
+          {{ career(state.level).name }} level, a career of
+          {{ state.years }} years. Retiring now would bring this.
+        </p>
+        <CareerScore :result="result" :money="money" />
+        <p><button @click="leave">Retire now</button></p>
         <h2>Shares</h2>
         <p>
           <b>{{ perShare(state.shares.price) }} a share.</b> Your treasury holds
@@ -1507,6 +1533,10 @@ onUnmounted(() => {
         ? 'Autosaves in this browser'
         : 'Autosave off · existing save unavailable'
     }}<span
+      ><select v-model="difficulty" aria-label="Difficulty in a new game">
+        <option v-for="l in levels" :value="l.id">
+          {{ l.name }}, {{ l.years }} years
+        </option></select
       ><select v-model="rivalry" aria-label="Rivals in a new game">
         <option v-for="c in competitions" :value="c">
           {{ competitionNames[c] }}
