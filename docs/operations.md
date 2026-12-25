@@ -72,7 +72,7 @@ The economy is in one of five states, shown on **Books**, **Markets** and **Buil
 | Prosperity | A sixth more | −1 |
 | Boom | A third more | −2 |
 
-Track price covers new segments, bridges, mountains and second track, so it is cheaper to build in bad times. Stations, towers, engines, cars, shops, upkeep and fares do not change. Raw materials and mail appear at the changed pace, and so do new passengers, rounded for each town. Buyers' orders and factory work keep their pace. Net worth counts track at its normal price. Figures in this handbook for track, supply, riders and rival income are for normal times.
+Track price covers new segments, bridges, mountains and second track, so it is cheaper to build in bad times. Stations, towers, engines, cars, shops, upkeep and fares do not change. Raw materials and mail appear at the changed pace, and so do new passengers, rounded for each town. Buyers' orders and factory work keep their pace. Mail orders always fill up. Net worth counts track at its normal price. Figures in this handbook for track, supply, riders and rival income are for normal times.
 
 ### Running costs
 
@@ -123,6 +123,14 @@ A new station is a depot. **Markets** enlarges it, and the larger size costs its
 | Terminal | $3,400 | 3 | $160 | 2 times |
 
 The sizes and price ratios follow the original game (M 56–58, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). The passenger and upkeep scales are ours. A wider reach can add industries, which bring their stock and orders with them. Passenger numbers are rounded for each destination. Pine Ridge's 6 new riders become 9 or 12, and Fairfield's 3 become 5 or 6. Enlarging does not restart the [new station](#new-stations) bonus.
+
+### Mail
+
+A town sends more mail as it grows. In every eight seconds it adds one load for each five people, counted as passengers per destination. A depot at Mill Creek, size 4, gets four loads every five intervals. A town of size 20 gets four loads each time. A station draws 1.5 times as much and a terminal twice as much, as with passengers. The [economy](#the-economy) scales the result. A town holds up to 12 loads, and **Markets** shows its current rate.
+
+A town that takes mail has its mail orders filled to six every eight seconds, so demand does not hold back a busy line. Farms, camps and mines send and take none.
+
+One train carries only so much. A larger town pays off when the waiting mail fills longer trains or more of them.
 
 The areas of two stations may not share a tile. A survey reports **Too close to another station**, and Markets says when there is no room to enlarge.
 
@@ -180,7 +188,7 @@ Pay is worked out at delivery. It uses the rates of the pickup year and the time
 | --- | --- | --- |
 | Waiting for Timber, Grain or Ore | A raw producer adds one load every five seconds in normal [times](#the-economy), up to 12 | Check whether other trains took the stock first, or change the stop's leaving rule |
 | Waiting for Lumber or Furniture | The processor needs an incoming delivery. Local customers remove one finished load every 24 seconds when available | Check the upstream train and its destination |
-| Waiting for orders from a town | Each eligible commodity gets one new order every eight seconds, up to six | Look for a second buyer |
+| Waiting for orders from a town | Each freight gets one new order every eight seconds, up to six. Mail orders fill up each time | Look for a second buyer |
 | Waiting for warehouse space at a town | Finished goods and inbound raw loads can already account for all 12 spaces | Move the finished product to another town |
 | Held at a town or a signal tower | Another train is in the block ahead | Add a tower, lay a second track or retire a train |
 | Paused | The train was told to stop | Choose **Resume** in the roster |
@@ -250,7 +258,7 @@ A collision has the same price as a lost bridge: the engines, cars and cargo are
 
 From the third year on, towns grow and industries come and go. All of it happens in January.
 
-- **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds one passenger for each destination every six seconds. The larger the town, the less often it grows, and 20 is the most. The map adds a house for every two steps.
+- **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds one passenger for each destination every six seconds, and a fifth of a load of [mail](#mail) every eight. The larger the town, the less often it grows, and 20 is the most. The map adds a house for every two steps.
 - **Industries.** In at most one January out of six an industry opens near a town, closes, or becomes another kind. The last of each kind stays, and so do the farms, camps and mines with a name of their own. The news under the map says what happened. Open it to read the last twelve reports.
 
 A route stays as it is when a supplier or buyer on it closes. Loads already under way are still paid for, and what is left in stock can be hauled away. After that the cars run empty, without waiting, until you change the route. The train list says which trains need it.

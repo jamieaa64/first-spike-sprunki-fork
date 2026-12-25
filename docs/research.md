@@ -190,6 +190,8 @@ Version 20 adds heights and grades (M 51, 53). As in R (`backend_low.ml`), only 
 - Curves cost nothing. In the original they slow trains too.
 - The slope under the engine counts, not the steepest under the whole train.
 
+Mail grows with towns, as current behavior. In the original, houses and city blocks supply both mail and passengers. A station adds up the supply within its radius, so a larger station reaches more of both (M 56–57, 83). R (`tile.ml`) gives a city tile 24 units of mail to 32 of passengers, and a village tile 4 to 12. A station only has demand for a cargo or not (M 40, `station.ml`), with no count of orders. We follow those points: mail rises with a town's size, larger stations draw more in the passenger proportions, and mail orders refill in full. The scale is ours. Each town has a single size, so we do not separate the city and village ratios, and a town of five keeps the earlier one load every eight seconds. The limit of six open orders and 12 loads in stock is also ours. In a 20-year test with one eight-car Sparrow from Pine Ridge to Mill Creek, towns of size 3, 5, 10 and 20 gave 183, 302, 478 and 478 loads. Every size gave about 302 before. Three such trains took 1,186 loads at size 20. One car carries the same 150 loads at any size, so growth only matters where the trains can take it.
+
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 
 Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight.
@@ -201,4 +203,4 @@ Passengers are part of every stage: coaches need IDs, dated fare entries, runnin
 - A [VOGONS thread](https://www.vogons.org/viewtopic.php?t=105451) that reportedly decompiles the revenue routine. The site refused automated access, so it needs to be opened in a browser.
 - The two 1991 strategy books listed in the inventory.
 
-Last updated: 2026-12-24 by Claude
+Last updated: 2026-12-25 by Claude

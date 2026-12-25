@@ -22,6 +22,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | --- | --- |
 | [sim.mjs](../test/sim.mjs) | Unaffordable construction, graph reuse, disconnected stops, and delivery timing |
 | [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, and time advances |
+| [mail.mjs](../test/mail.mjs) | Mail from towns of different sizes, station sizes, mail orders and split time advances |
 | [passengers.mjs](../test/passengers.mjs) | Independent queues, payment timing, trip direction, catchment and save continuity |
 | [services.mjs](../test/services.mjs) | Multi-stop routes, mixed cars, leaving rules and route changes |
 | [stations.mjs](../test/stations.mjs) | New station double rates, station sizes, shops and fiscal period boundaries |
