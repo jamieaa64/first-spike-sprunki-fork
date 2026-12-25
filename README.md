@@ -7,7 +7,9 @@ Original browser-based railway management game built with Vue, Phaser, TypeScrip
 - Run simulation tests with `npm test`.
 - Build with `npm run build`. Serve dist over HTTP.
 
-## Design and research
+## Documentation
+
+Start with the [handbook](docs/README.md). It links the [operating guide](docs/operations.md), [simulation architecture](docs/architecture.md) and [save compatibility notes](docs/saves.md). The [opening example](test/handbook.mjs) runs with the test suite.
 
 Read the [design brief](docs/design.md) for the proposed historical progression and [feature inventory](docs/inventory.md) for the implementation audit, primary sources, corrections and book references. The calendar and financial model are proposals.
 

@@ -1,0 +1,22 @@
+# Iron Valley Railway handbook
+
+Iron Valley is a single-player browser game about building a railroad company. Today you can survey track, place depots, move passengers and goods, run production chains and meet scenario goals. The long-term design asks whether the same railway can remain profitable as equipment, industries, customers and competitors change.
+
+## Where to start
+
+| Question | Read | Scope |
+| --- | --- | --- |
+| How do I run the game? | [Project setup and first run](../README.md) | Current |
+| Why did that train earn so much? | [Operating guide](operations.md) | Current rules and worked examples |
+| Where do I change the simulation? | [Architecture](architecture.md) | Current modules, event order and invariants |
+| What does a save contain? | [Save compatibility](saves.md) | Versions 1 through 4 and migration hazards |
+| What was documented in the historical reference? | [Feature inventory](inventory.md) | Evidence, gaps and book leads |
+| What should a century of play feel like? | [Design brief](design.md) | Proposed progression and acceptance cases |
+
+The current implementation reference is [cb287c4](https://github.com/keiserjb/iron-valley/tree/cb287c467234a313c75694ee64ee9f84bfba9578), the first release of the version 4 save format. The year in the banner is decorative. Construction and equipment cost money, but there are no recurring bills. Gross receipts alone cannot tell us which services would survive a downturn.
+
+## Keeping this useful
+
+When a rule changes, update the worked example and the test that checks it. When storage changes, document the oldest input you can still import and what happens to a train in motion. When a proposal becomes playable, update its inventory row and link the evidence. Keep historical observations tied to an edition and page. Label new balance values as Iron Valley choices.
+
+If a source and the build disagree, describe them separately. For example, the [passenger audit](inventory.md#passenger-audit) records evidence about journey time. The [operating guide](operations.md#what-a-ticket-pays) gives the actual equation used here.
