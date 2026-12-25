@@ -1,0 +1,56 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createSimulation } from '../src/sim.ts'
+import { valley, bend, scenarios } from '../src/scenarios.ts'
+
+test('all town centers are buildable and their station areas do not overlap', () => {
+  for (const scenario of scenarios) {
+    const sim = createSimulation(scenario)
+    for (const [i, t] of sim.towns.entries()) {
+      assert.ok(sim.valid(t.p) && !sim.water(t.p))
+      for (const dx of [-1, 0, 1])
+        for (const dy of [-1, 0, 1])
+          assert.equal(sim.near(t.p + dx + dy * scenario.cols), i)
+    }
+  }
+})
+test('worlds use their own coordinates, terrain, industries and saves', () => {
+  const a = createSimulation(valley),
+    b = createSimulation(bend)
+  const s = a.fresh(),
+    other = b.fresh()
+  assert.equal(b.cell(1, 1), 29)
+  assert.ok(b.hills(b.cell(3, 3)))
+  assert.equal(b.options(1, 2)[0], 'Timber')
+  assert.equal(a.options(1, 2)[0], 'Lumber')
+  assert.equal(other.stations.length, 8)
+  assert.throws(() => a.restore(JSON.stringify(other)))
+  delete s.scenarioId
+  assert.equal(a.restore(JSON.stringify(s)).scenarioId, valley.id)
+  assert.throws(() => b.restore(JSON.stringify(s)))
+  assert.throws(() => b.migrate(JSON.stringify(s)))
+})
+test('Cedar Bend can be won from starting cash through freight operations alone', () => {
+  const sim = createSimulation(bend),
+    s = sim.fresh()
+  const route = (a, b, cargo) => {
+    assert.ok(sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
+    assert.ok(sim.dispatch(s, a, b, 0, cargo))
+  }
+  route(1, 2, 'Timber')
+  sim.tick(s, 600)
+  route(2, 4, 'Lumber')
+  route(4, 6, 'Furniture')
+  sim.tick(s, 900)
+  assert.ok(sim.objective(s).delivered >= 10)
+  assert.ok(!sim.objective(s).won)
+  for (const [a, b] of [
+    [0, 1],
+    [3, 2],
+    [5, 4],
+    [7, 6],
+  ])
+    route(a, b, 'Mail')
+  sim.tick(s, 90)
+  assert.ok(sim.objective(sim.restore(JSON.stringify(s))).won)
+})

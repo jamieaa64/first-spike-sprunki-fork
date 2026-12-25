@@ -1,0 +1,92 @@
+import type { Cargo, Industry } from './market.ts'
+
+const camp: Industry = {
+  name: 'Logging camp',
+  output: 'Timber',
+  buys: ['Grain', 'Furniture', 'Mail'],
+}
+const sawmill: Industry = {
+  name: 'Sawmill',
+  output: 'Lumber',
+  input: 'Timber',
+  buys: ['Timber', 'Grain', 'Mail'],
+}
+const farm: Industry = {
+  name: 'Farm',
+  output: 'Grain',
+  buys: ['Lumber', 'Furniture', 'Mail'],
+}
+const workshop: Industry = {
+  name: 'Workshop',
+  output: 'Furniture',
+  input: 'Lumber',
+  buys: ['Lumber', 'Ore', 'Grain', 'Mail'],
+}
+const mine: Industry = {
+  name: 'Mine',
+  output: 'Ore',
+  buys: ['Timber', 'Grain', 'Furniture', 'Mail'],
+}
+const town = (name: string, col: number, row: number, industry: Industry) => ({
+  name,
+  col,
+  row,
+  industry,
+})
+
+export type Scenario = {
+  id: string
+  title: string
+  hint: string
+  cols: number
+  rows: number
+  seed: number
+  cash: number
+  river: (pixelY: number) => number
+  hills: (col: number, row: number) => boolean
+  towns: ReturnType<typeof town>[]
+  contract?: { cargo: Cargo; loads: number }
+}
+
+export const valley: Scenario = {
+  id: 'iron-valley',
+  title: 'Iron Valley',
+  cols: 22,
+  rows: 14,
+  seed: 723,
+  cash: 85000,
+  hint: 'Start with timber from Pine Ridge to Mill Creek. Take lumber to Kingsport to make furniture.',
+  river: (h) => 510 + 36 * Math.sin(h / 61) + 14 * Math.cos(h / 26),
+  hills: (col, row) => col >= 14 && row < 3,
+  towns: [
+    town('Pine Ridge', 3, 3, camp),
+    town('Mill Creek', 9, 7, sawmill),
+    town('Fairfield', 5, 11, farm),
+    town('Kingsport', 18, 10, workshop),
+    town('Iron Hill', 16, 3, mine),
+  ],
+}
+
+export const bend: Scenario = {
+  id: 'cedar-bend',
+  title: 'Cedar Bend',
+  cols: 28,
+  rows: 17,
+  seed: 3841,
+  cash: 95000,
+  hint: 'Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with lumber, then sell furniture to a farm or mine.',
+  river: (h) => 560 + 70 * Math.sin(h / 90) - 24 * Math.cos(h / 35),
+  hills: (col, row) => (col < 7 && row < 4) || (col >= 22 && row >= 13),
+  contract: { cargo: 'Furniture', loads: 10 },
+  towns: [
+    town('Westfield', 3, 3, mine),
+    town('Greenbank', 4, 9, camp),
+    town('Alder Mill', 10, 6, sawmill),
+    town('Dale', 9, 14, farm),
+    town('Easton', 18, 9, workshop),
+    town('Larch', 20, 3, camp),
+    town('Granary', 25, 6, farm),
+    town('Coal Bluff', 23, 14, mine),
+  ],
+}
+export const scenarios = [valley, bend]

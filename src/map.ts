@@ -1,39 +1,42 @@
 import { goods } from './market'
 import Phaser from 'phaser'
-import {
-  towns,
-  position,
-  isBridge,
-  river,
-  near,
-  water,
-  x,
-  y,
-  cell,
-  cols,
-  rows,
-  size,
-  type State,
-  type Edge,
-} from './sim'
+import type { State, Edge, Simulation } from './sim'
 
 export function launch(
+  sim: Simulation,
   state: State,
   plan: () => { points: number[]; edges: Edge[]; building: boolean },
   choose: (id: number) => void,
 ) {
-  const width = 880,
-    height = 560
+  const {
+    towns,
+    position,
+    isBridge,
+    river,
+    near,
+    water,
+    x,
+    y,
+    cell,
+    cols,
+    rows,
+    size,
+    scenario,
+    hills,
+    industry,
+  } = sim
+  const width = cols * size,
+    height = rows * size
   let ctx: CanvasRenderingContext2D
   function rect(x: number, y: number, w: number, h: number, color: string) {
     ctx.fillStyle = color
     ctx.fillRect(x, y, w, h)
   }
   function terrain() {
-    let seed = 723
+    let seed = scenario.seed
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
     rect(0, 0, width, height, '#b8c580')
-    for (let i = 0; i < 650; i++) {
+    for (let i = 0; i < cols * rows * 2; i++) {
       const x = rand() * width,
         y = rand() * height
       rect(
@@ -44,10 +47,16 @@ export function launch(
         rand() > 0.5 ? '#e9dc8328' : '#85ac632a',
       )
     }
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < (cols * rows) / 4; i++) {
       const x = rand() * width,
         y = rand() * height
-      if (x < 350 && y > 320) {
+      if (
+        towns.some(
+          (t, i) =>
+            industry[i].output === 'Grain' &&
+            Math.hypot(t.x - x, t.y - y) < 150,
+        )
+      ) {
         rect(x, y, 47, 30, '#d5b359')
         for (let k = 0; k < 10; k++) rect(x + k * 5, y, 2, 30, '#f5d988')
       } else
@@ -62,9 +71,10 @@ export function launch(
           }
         }
     }
-    for (let i = 0; i < 32; i++) {
-      const x = rand() * 330 + 500,
-        y = rand() * 82
+    for (let p = 0; p < cols * rows; p++) {
+      if (!hills(p)) continue
+      const x = (p % cols) * size + 20 + rand() * 8,
+        y = Math.floor(p / cols) * size + rand() * 8 - 6
       for (let k = 0; k < 16; k++) {
         rect(x - k * 2, y + k * 3, 4 * k + 2, 4, k < 4 ? '#f3efd5' : '#756c56')
         rect(x - k * 2, y + k * 3, 2 * k, 4, k < 5 ? '#fffceb' : '#a29b79')

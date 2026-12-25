@@ -9,36 +9,16 @@ export const goods = {
 }
 export type Cargo = keyof typeof goods
 export const cargoNames = Object.keys(goods) as Cargo[]
-type Industry = { name: string; output: Cargo; input?: Cargo; buys: Cargo[] }
-export const industry: Industry[] = [
-  {
-    name: 'Logging camp',
-    output: 'Timber',
-    buys: ['Grain', 'Furniture', 'Mail'],
-  },
-  {
-    name: 'Sawmill',
-    output: 'Lumber',
-    input: 'Timber',
-    buys: ['Timber', 'Grain', 'Mail'],
-  },
-  { name: 'Farm', output: 'Grain', buys: ['Lumber', 'Furniture', 'Mail'] },
-  {
-    name: 'Workshop',
-    output: 'Furniture',
-    input: 'Lumber',
-    buys: ['Lumber', 'Ore', 'Grain', 'Mail'],
-  },
-  {
-    name: 'Mine',
-    output: 'Ore',
-    buys: ['Timber', 'Grain', 'Furniture', 'Mail'],
-  },
-]
+export type Industry = {
+  name: string
+  output: Cargo
+  input?: Cargo
+  buys: Cargo[]
+}
 export const capacity = 12
 export const maxOrders = 6
 export const extraCar = 2400
-export function options(a: number, b: number): Cargo[] {
+export function options(industry: Industry[], a: number, b: number): Cargo[] {
   const source = industry[a],
     buyer = industry[b]
   if (!source || !buyer || a === b) return []
@@ -50,7 +30,7 @@ function ledger(initial: (c: Cargo) => number) {
     number
   >
 }
-export function markets() {
+export function markets(industry: Industry[]) {
   return industry.map((site) => ({
     stock: ledger((c) =>
       c === 'Mail' ? 4 : c === site.output && !site.input ? 6 : 0,
@@ -70,7 +50,11 @@ export function validMarket(m: Market) {
       m.orders[c] <= maxOrders,
   )
 }
-export function production(all: Market[], second: number) {
+export function production(
+  industry: Industry[],
+  all: Market[],
+  second: number,
+) {
   all.forEach((m, i) => {
     const site = industry[i]
     if (second % 8 === 0) {

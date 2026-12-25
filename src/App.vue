@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
-import {
+import { createSimulation, engines, depot } from './sim'
+import { scenarios, valley } from './scenarios'
+import { launch } from './map'
+import { goods, type Cargo, extraCar, capacity } from './market'
+const request = new URLSearchParams(location.search).get('scenario')
+const scenario = scenarios.find((s) => s.id === request) ?? valley
+const sim = createSimulation(scenario)
+const {
   fresh,
   build,
   tick,
@@ -8,18 +15,16 @@ import {
   survey,
   service,
   dispatch,
-  engines,
   near,
   water,
   restore,
   upgrade,
   migrate,
   available,
-  depot,
-} from './sim'
-import { launch } from './map'
-import { goods, industry, options, extraCar, type Cargo } from './market'
-const key = 'iron-valley:3'
+  industry,
+  options,
+} = sim
+const key = scenario.id + ':3'
 const state = reactive(fresh()),
   speed = ref(1),
   saved = ref(true),
@@ -29,8 +34,9 @@ try {
     previous = localStorage.getItem('iron-valley:2'),
     old = localStorage.getItem('iron-valley:1')
   if (raw) Object.assign(state, restore(raw))
-  else if (previous) Object.assign(state, migrate(previous))
-  else if (old) Object.assign(state, upgrade(old))
+  else if (scenario === valley && previous)
+    Object.assign(state, migrate(previous))
+  else if (scenario === valley && old) Object.assign(state, upgrade(old))
 } catch {
   blocked.value = true
   saved.value = false
@@ -68,11 +74,21 @@ const offer = computed(() =>
 const stops = computed(() =>
   towns.map((t, i) => ({ ...t, i })).filter((t) => state.stations[t.i] >= 0),
 )
-const served = computed(
-  () =>
-    new Set(state.trains.filter((t) => t.trips > 0).flatMap((t) => [t.a, t.b]))
-      .size,
-)
+const goal = computed(() => sim.objective(state))
+function switchMap(event: Event) {
+  const id = (event.target as HTMLSelectElement).value
+  const url = new URL(location.href)
+  url.searchParams.set('scenario', id)
+  save()
+  if (
+    !saved.value &&
+    !confirm('This railway could not be saved. Leave anyway?')
+  ) {
+    ;(event.target as HTMLSelectElement).value = scenario.id
+    return
+  }
+  location.assign(url)
+}
 function status(t: (typeof state.trains)[number]) {
   if (t.loaded)
     return (
@@ -192,6 +208,7 @@ function reset() {
 let game: ReturnType<typeof launch>, timer: number, clock: number
 onMounted(() => {
   game = launch(
+    sim,
     state,
     () => ({
       points: building.value && !marketsOpen.value ? points.value : [],
@@ -237,7 +254,16 @@ onUnmounted(() => {
   <main>
     <section>
       <div class="bar">
-        <b>Valley survey</b>
+        <select
+          class="scenario"
+          aria-label="Scenario"
+          :value="scenario.id"
+          @change="switchMap"
+        >
+          <option v-for="s in scenarios" :value="s.id">
+            {{ s.title }} · {{ s.towns.length }} towns
+          </option>
+        </select>
         <div>
           <button
             v-for="v in [0, 1, 2, 5]"
@@ -248,7 +274,10 @@ onUnmounted(() => {
           </button>
         </div>
       </div>
-      <div id="map"></div>
+      <div
+        id="map"
+        :style="{ aspectRatio: scenario.cols + '/' + scenario.rows }"
+      ></div>
       <div class="legend">
         <span>{{ stops.length }} stations</span
         ><span>{{ state.track.length }} segments</span
@@ -258,11 +287,17 @@ onUnmounted(() => {
         >
       </div>
       <p>
-        <b>{{ served }} / 5 towns served.</b>
+        <b>{{ goal.served }} / {{ towns.length }} towns served.</b>
+        <span v-if="scenario.contract"
+          >&nbsp; {{ goal.delivered }} / {{ scenario.contract.loads }}
+          {{ scenario.contract.cargo.toLowerCase() }} loads delivered.</span
+        >
         {{
-          served === 5
-            ? 'The entire valley has freight service!'
-            : 'Run freight trains to all five towns to unite the valley.'
+          goal.won
+            ? 'Railway complete! All objectives met.'
+            : goal.served < towns.length
+              ? 'Complete deliveries serving every town.'
+              : 'Finish the freight contract to win.'
         }}
       </p>
 
@@ -273,8 +308,8 @@ onUnmounted(() => {
           {{ goods[t.cargo].car }}</span
         >
         <span
-          >{{ status(t) }}<br />{{ money(t.revenue) }} earned ·
-          {{ t.trips }} {{ t.trips === 1 ? 'trip' : 'trips' }}</span
+          >{{ status(t) }}<br />{{ money(t.revenue) }} earned · {{ t.trips }}
+          {{ t.trips === 1 ? 'trip' : 'trips' }}</span
         >
       </div>
     </section>
@@ -306,7 +341,7 @@ onUnmounted(() => {
           <p v-if="site.input">{{ site.input }} → {{ site.output }}</p>
           <p>
             Stock · {{ site.output }}
-            {{ state.markets[i].stock[site.output] }} / 12 · Mail
+            {{ state.markets[i].stock[site.output] }} / {{ capacity }} · Mail
             {{ state.markets[i].stock.Mail }}
           </p>
           <p>
@@ -343,8 +378,7 @@ onUnmounted(() => {
           anywhere, then end in another town. Or pick town centers below.
         </p>
         <p class="tip">
-          Start with timber from Pine Ridge to Mill Creek. Take lumber to
-          Kingsport to make furniture.
+          {{ scenario.hint }}
         </p>
         <div class="towns">
           <button v-for="(t, i) in towns" @click="choose(t.p)">
@@ -425,7 +459,8 @@ onUnmounted(() => {
               <b>{{ state.markets[dest].orders[cargo] }}</b>
             </div>
             <p v-if="!offer.error" class="tip">
-              {{ available(state, offer.train) }} of {{ cars }} {{ cars === 1 ? 'car' : 'cars' }} ready ·
+              {{ available(state, offer.train) }} of {{ cars }}
+              {{ cars === 1 ? 'car' : 'cars' }} ready ·
               {{ money(offer.train.pay) }} per car ·
               {{ offer.train.duration * 2 }}s round trip. Trains wait for at
               least one load.
@@ -450,6 +485,21 @@ onUnmounted(() => {
   </footer>
 </template>
 <style>
+select.scenario {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  font: bold 17px Georgia;
+  color: #173e32;
+  border: 1px solid #b4ad94;
+  background: #fff9e7;
+  cursor: pointer;
+}
+.bar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .roster {
   gap: 10px;
   line-height: 1.6;
@@ -600,7 +650,6 @@ button:hover,
   color: white;
 }
 #map {
-  aspect-ratio: 11/7;
   outline: 3px solid #534735;
   cursor: crosshair;
 }

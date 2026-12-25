@@ -7,7 +7,18 @@ Original browser-based freight management game built with Vue, Phaser, TypeScrip
 - Run simulation tests with `npm test`.
 - Build with `npm run build`. Serve dist over HTTP.
 
-## First run
+## Scenarios
+
+Use the selector above the map. Each scenario autosaves independently in the current browser. Switching maps reloads the game and discards unbuilt survey points. New game resets only the selected railway.
+
+| Scenario | Map | Starting cash | Goal |
+| --- | --- | --- | --- |
+| Iron Valley | 22 × 14 | $85,000 | Serve five towns |
+| Cedar Bend | 28 × 17 | $95,000 | Serve eight towns and deliver ten carloads of furniture |
+
+A town counts after a completed freight delivery with that town as either endpoint. In Cedar Bend, start with Greenbank timber bound for Alder Mill. Extend across the river to Easton, then deliver furniture to Granary. Use mail to connect towns without matching industrial demand.
+
+## First run in Iron Valley
 
 1. In Build, pick Pine Ridge and Mill Creek. Town buttons place centered stations. To choose a custom site, tap any land tile inside a highlighted town before connecting it. Tap intervening tiles to add bends.
 2. Review the estimate. Undo removes the last waypoint. Clear discards the survey. Build pays for both new stations and track.
@@ -37,6 +48,8 @@ The game autosaves per browser and origin. Save version 3 imports either earlier
 
 ## Implementation
 
-Use Node 24. The simulation in src/sim.ts and industry definitions in src/market.ts have no browser dependencies. src/map.ts renders the valley, track and trains. src/App.vue handles surveys, dispatch, the clock and storage.
+Use Node 24. The simulation in src/sim.ts and market logic in src/market.ts have no browser dependencies. src/map.ts renders the valley, track and trains. src/App.vue handles surveys, dispatch, the clock and storage.
 
-The 22 × 14 test valley supports one station per town and one train per directed pair per commodity. Routes use the shortest track distance at purchase. Existing trains keep their paths when shortcuts open. Trains can share track without collision checks. Prices are fixed and there are no operating expenses yet.
+Define maps in src/scenarios.ts. Each scenario supplies dimensions, terrain, town and industry placement, starting capital, a visual seed and an optional delivery contract. Save files rely on stable scenario IDs and town order. Both maps fit on one screen.
+
+Each scenario supports one station per town and one train per directed pair per commodity. Routes use the shortest track distance at purchase. Existing trains keep their paths when shortcuts open. Trains can share track without collision checks. Prices are fixed and there are no operating expenses yet.
