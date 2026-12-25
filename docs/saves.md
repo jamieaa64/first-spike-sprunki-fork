@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 17
+[Handbook](README.md) · Version 18
 
 ## Finding the correct railway
 
@@ -24,11 +24,14 @@ Restore checks the version and scenario, town order, books, finite and whole num
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 17 | Any other value is rejected |
+| `version` | Save format, 18 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
 | `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |
 | `books[]` | One book per month: opening cash and the net amount for each account | Each book must close at the next one's opening cash, and the last at `cash` |
+| `people[]` | New passengers for each destination every six normal seconds, by town | 0 for farms, camps and mines, and at most 20 |
+| `sites[]` | The industries on the map: tile `p`, `kind`, and what the player `paid` for it | One for each tile, on dry land. The list is replaced when it changes, never edited |
+| `active` | The last town to receive a load this year, or null | Cleared each January |
 | `seed` | State of the random generator for priority requests | Saved so that a reload cannot change what happens next. A new game in the app starts with a random seed |
 | `priority` | The open request or null: pay class `kind`, `from`, `to`, `since` second and `stocked[i]` for each pickup station | The origin is stocked and the destination is not |
 | `lastFee` | What the last request paid, or 0 if it was withdrawn or none has ended | Drives the message when a request closes |

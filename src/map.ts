@@ -1,3 +1,4 @@
+import { industryType } from './growth.ts'
 import { goods } from './market'
 import Phaser from 'phaser'
 import type { State, Edge, Simulation } from './sim'
@@ -30,7 +31,6 @@ export function launch(
     scenario,
     hills,
     industry,
-    sites,
     coverage,
     blocksAt,
   } = sim
@@ -177,14 +177,18 @@ export function launch(
             py(p) - 20,
             size,
             size,
-            coverage(p).sites.length > 1 ? '#ffae21bb' : '#fff09c66',
+            coverage(p, 1, state.sites).sites.length > 1
+              ? '#ffae21bb'
+              : '#fff09c66',
           )
         rect(px(p) - 20, py(p) - 20, size, 1, '#17342e33')
         rect(px(p) - 20, py(p) - 20, 1, size, '#17342e33')
       }
     }
-    for (const { p, industry } of sites) {
-      if (near(p) >= 0) continue
+    for (const { p, kind } of state.sites) {
+      // The first industry of a town or place stands among its buildings.
+      if (towns.some((t) => t.p === p)) continue
+      const industry = industryType(kind)
       const a = px(p),
         b = py(p)
       rect(a - 12, b - 12, 24, 24, '#28382d')

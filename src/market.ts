@@ -10,10 +10,13 @@ export const goods = {
 export type Cargo = keyof typeof goods
 export const cargoNames = Object.keys(goods) as Cargo[]
 export type Industry = {
+  id: string
   name: string
   output: Cargo
   input?: Cargo
   buys: Cargo[]
+  // What a railroad pays to have one built, if it can.
+  price?: number
 }
 export const capacity = 12
 export const maxOrders = 6

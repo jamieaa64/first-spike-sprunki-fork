@@ -6,14 +6,16 @@ import { catalog } from '../src/engines.ts'
 import { annual, operating } from '../src/books.ts'
 import { normalClimate } from '../src/finance.ts'
 
-// The economy stays at normal times, so figures compare across versions. The
-// yearly draw still happens.
-function holdNormal(s) {
-  Object.defineProperty(s, 'climate', {
-    enumerable: true,
-    get: () => normalClimate,
-    set: () => {},
-  })
+// The economy, the industries and the towns stay as they are, so figures
+// compare across versions. The yearly draws still happen.
+function hold(s) {
+  const { sites } = s
+  const people = [...s.people]
+  const fix = (name, get) =>
+    Object.defineProperty(s, name, { enumerable: true, get, set: () => {} })
+  fix('climate', () => normalClimate)
+  fix('sites', () => sites)
+  fix('people', () => [...people])
 }
 
 const lines = [
@@ -47,7 +49,7 @@ for (const shops of [false, true])
     const s = sim.fresh(30000)
     // Nine trains on a full map leave no room for rivals.
     s.competition = 'off'
-    holdNormal(s)
+    hold(s)
     // No debt, and a treasury that keeps the president for all 100 years.
     s.bonds = []
     s.shares.treasury = s.shares.total / 2

@@ -30,6 +30,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [bridges.mjs](../test/bridges.mjs) | Bridge prices, years, upgrades, floods and wrecks |
 | [places.mjs](../test/places.mjs) | Stations at farms, camps and mines away from towns |
 | [collisions.mjs](../test/collisions.mjs) | Hold and Proceed signals and train collisions |
+| [growth.mjs](../test/growth.mjs) | Growing towns, and industries that open, close, change or are paid for |
 | [removal.mjs](../test/removal.mjs) | Taking up track, and trains that need it |
 | [signals.mjs](../test/signals.mjs) | Blocks, waiting, right of way, towers, second track and pausing |
 | [priority.mjs](../test/priority.mjs) | Priority requests: pickup, hand-over, fee, withdrawal, rerouting and the saved seed |

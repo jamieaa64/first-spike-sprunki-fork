@@ -29,12 +29,12 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | W01 | Scenario selection | Working | Two original maps, distinct budgets and goals, separate browser saves. | WORLD, UI, TEST |
 | W02 | Economic geography | Partial | The scenery seed controls artwork. Settlement and industry placement are fixed. The historical manual describes variation across starts. | WORLD, MAP, M 149–150 |
 | W03 | Regional navigation | Missing | Whole map fits the canvas. No zoom levels, viewport indicator, city search or resource overlay. | MAP, M 19–31, 83, S 6 |
-| W04 | Independent industrial sites | Partial | Three raw producers on each map stand away from towns and can have their own stations. Sites near a town pool stock and orders at its depot. Site locations remain fixed. | WORLD, MARKET |
-| W05 | Population and service-led growth | Missing | No population, buildings added by growth or demand changes caused by service. | M 149, 171–173, S 6–8 |
-| W06 | Industrial openings and losses | Missing | Sites cannot appear, close or change type. The historical rule also covers player-financed sites. | M 58, 86–87 |
-| W07 | Player investment in industry | Missing | Construction buys track and stations only. The historical game allowed industrial investment subject to suitable sites. | M 86, A |
+| W04 | Independent industrial sites | Partial | Three raw producers on each map stand away from towns and can have their own stations. Sites near a town pool stock and orders at its depot. | WORLD, MARKET |
+| W05 | Population and service-led growth | Partial | Towns send more passengers as they grow, and the town served last is the likeliest to grow. Mail and orders do not grow, and the map shows no new buildings. | M 149, 171–173, S 6–8 |
+| W06 | Industrial openings and losses | Working | Industries open, close and change type, also those the player paid for. The last of each kind stays. | M 58, 86–87 |
+| W07 | Player investment in industry | Working | Four kinds can be paid for near a station, if there is a suitable site. | M 86, A |
 | W08 | Depletion and technology-driven closures | Open | No depletion model. Natural exhaustion, deterministic lifetimes and era-specific closure curves remain unverified. | M 58, 86 |
-| W09 | Local news and disruptions | Missing | Dispatch confirmation exists and priority shipments are announced. There is no event feed explaining a vanished buyer or a new supplier. | UI, M 19–28, 58 |
+| W09 | Local news and disruptions | Partial | The news names each industry that opens, closes or changes, and towns as they grow. Only the latest news is kept. | UI, M 19–28, 58 |
 | W10 | Cargo and demand | Working | Six commodities, commodity-specific buyers, finite orders, shipment reservations and stock limits. Mail works between any two towns. | MARKET, SIM, TEST |
 | W11 | Production chains | Working | Timber can become lumber and then furniture. The next train can load on the same step after delivery. | MARKET, SIM, TEST |
 | W12 | Inventory aging and storage | Partial | Finished goods have local consumption. Other stock caps out. No general loss of waiting freight or protective facilities. | MARKET, M 61–62 |

@@ -246,6 +246,26 @@ Proceed helps when a slow train waits behind a faster one, or when two routes th
 
 A collision has the same price as a lost bridge: the engines, cars and cargo are gone without compensation, and shippers withdraw every load of the same kinds of cargo from your trains and stations (M 80).
 
+### A changing map
+
+From the third year on, towns grow and industries come and go. All of it happens in January.
+
+- **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds one passenger for each destination every six seconds. The larger the town, the less often it grows, and 20 is the most.
+- **Industries.** In about one January out of three an industry opens near a town, closes, or becomes another kind. The last of each kind stays, and so do the farms, camps and mines with a name of their own. The news says what happened, and the map shows it.
+
+A route stays as it is when a supplier or buyer on it closes. Loads already under way are still paid for, and what is left in stock can be hauled away. After that the cars run empty, without waiting, until you change the route.
+
+You can pay for an industry yourself. Open **Pay for a new industry** at a station on the **Markets** tab. Your engineers use the nearest open land within three tiles, so the site can be outside a depot's area. The panel warns you first.
+
+| Industry | Price |
+| --- | --- |
+| Logging camp | $1,700 |
+| Farm | $3,400 |
+| Sawmill | $3,400 |
+| Workshop | $6,800 |
+
+Mines cannot be built. A second sawmill or workshop has to stand more than six tiles from the first. What you paid counts in the company's net worth until the industry closes. You earn from hauling its goods, not from the industry itself.
+
 ### Taking up track
 
 Choose a piece of track on the **Signals** tab to remove it. A whole stretch goes at once, up to the next station, tower, switch or end of the line. As in the original (M 54), you get back only the value of the land: a third of what plain track costs [today](#the-economy). Bridges, mountain work and second tracks bring nothing.

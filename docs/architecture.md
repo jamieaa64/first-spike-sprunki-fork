@@ -16,6 +16,7 @@
 | --- | --- | --- |
 | [scenarios.ts](../src/scenarios.ts) | Map dimensions, start funds, terrain, town demand, sites, optional contract | Town array order and width are part of the save format |
 | [market.ts](../src/market.ts) | Commodity catalog, industry inputs, eligible orders and production | Stocks are carloads. Several sites can contribute to a single depot market |
+| [growth.ts](../src/growth.ts) | Rates and limits for growing towns and changing industries | `sim.ts` replaces the list of industries through `setSites`, so that station areas are worked out again |
 | [engines.ts](../src/engines.ts) | Engine models, sale dates and upkeep rates | A model's ID never changes. Never remove one that a save could hold |
 | [pay.ts](../src/pay.ts) | Pay classes and the rate for a load or rider | Pure function of traffic, distance, time and year. Called at delivery and for quotes |
 | [trains.ts](../src/trains.ts) | Route, car and load types, limits, coupling and leaving rules | Loaded cars are never dropped by coupling |

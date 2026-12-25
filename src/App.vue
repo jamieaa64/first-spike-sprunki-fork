@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Order } from './signals'
+import { industryType, siteRadius } from './growth.ts'
 import { bridgeType, type BridgeKind } from './bridges'
 import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { createSimulation, depot, shuttle } from './sim'
@@ -34,7 +35,7 @@ import {
   patience,
   warning,
 } from './finance'
-import { scenarios, valley } from './scenarios'
+import { industries, scenarios, valley } from './scenarios'
 import { launch } from './map'
 import { cargoNames, goods, extraCar, capacity } from './market'
 const request = new URLSearchParams(location.search).get('scenario')
@@ -99,6 +100,23 @@ const today = computed(() => {
 })
 const periodEnd = computed(() => monthName(sim.periodEnd(state)))
 // Improves a station from the Markets tab.
+const ventures = (town: number) =>
+  industries
+    .filter(({ price, input }) => price && !(input && towns[town].rural))
+    .map((type) => ({
+      ...type,
+      quote: sim.investQuote(state, town, type.id),
+    }))
+const inReach = (town: number, p: number) =>
+  Math.max(
+    Math.abs(sim.x(p) - sim.x(state.stations[town])),
+    Math.abs(sim.y(p) - sim.y(state.stations[town])),
+  ) <= state.reach[town]
+function invest(town: number, kind: string) {
+  if (!sim.invest(state, town, kind)) return
+  message.value = `${industryType(kind).name} built near ${towns[town].name}.`
+  save()
+}
 function improve(
   town: number,
   add: (s: typeof state, town: number) => boolean,
@@ -209,7 +227,9 @@ const spotBlocks = computed(() =>
     ? sim.blocksAt(state, spot.value)
     : [],
 )
-const industry = computed(() => profiles(state.stations, state.reach))
+const industry = computed(() =>
+  profiles(state.stations, state.reach, state.sites),
+)
 const line = computed(() => stakes(state, points.value))
 const bridge = ref<BridgeKind>('trestle')
 const quote = computed(() => survey(state, line.value, bridge.value))
@@ -247,7 +267,7 @@ function propose(a: number, b: number, cargo?: Traffic) {
   editing.value = null
   engine.value = shop.value[0].id
   const goods = (from: number, to: number) =>
-    options(from, to, state.stations, state.reach)[0]
+    options(from, to, state.stations, state.reach, state.sites)[0]
   // A farm or mine only sends goods, so the train loads there first.
   const back = !cargo && !goods(a, b) && goods(b, a)
   plan.value = back
@@ -320,6 +340,8 @@ function status(t: Train) {
   if (!short) return 'Leaving ' + towns[town].name
   const { cargo } = short
   const to = short.load?.to ?? sim.destination(state, t.stops, t.at, cargo)
+  if (to < 0)
+    return towns[town].name + ' · ' + aboard(t) + ' · No buyer for ' + cargo
   const reason =
     cargo === 'Passengers' || !state.markets[town].stock[cargo]
       ? cargo
@@ -975,7 +997,10 @@ onUnmounted(() => {
           <p v-if="towns[i].rural">
             No town here. The station only sends goods.
           </p>
-          <p v-else>Passengers waiting</p>
+          <p v-else>
+            Passengers waiting · grows by {{ sim.riders(state)[i] }} for each
+            destination every 6s
+          </p>
           <div v-if="!towns[i].rural" class="buyers">
             <template v-for="(town, j) in towns">
               <button
@@ -987,9 +1012,15 @@ onUnmounted(() => {
               </button>
             </template>
           </div>
-          <template v-for="site in area.sites">
+          <template v-for="site in new Set(area.sites)">
             <p>
-              {{ site.name }} ·
+              {{ site.name }}
+              {{
+                area.sites.filter((other) => other === site).length > 1
+                  ? '× ' + area.sites.filter((other) => other === site).length
+                  : ''
+              }}
+              ·
               <span v-if="site.input">{{ site.input }} → </span
               >{{ site.output }} {{ state.markets[i].stock[site.output] }} /
               {{ capacity }}
@@ -1017,6 +1048,27 @@ onUnmounted(() => {
                 .join(' · ')
             }}
           </p>
+          <details v-if="state.stations[i] >= 0">
+            <summary>Pay for a new industry</summary>
+            <p>
+              Your engineers pick a site within {{ siteRadius }} tiles. Like any
+              other, it can close or change later.
+            </p>
+            <template v-for="{ id, name, input, output, quote } in ventures(i)">
+              <button :disabled="!!quote.error" @click="invest(i, id)">
+                {{ name }} · {{ money(quote.price) }}
+              </button>
+              <p>
+                {{ input ? input + ' → ' : '' }}{{ output }}.
+                {{
+                  quote.error ||
+                  (inReach(i, quote.p)
+                    ? ''
+                    : 'The site is outside this station’s area.')
+                }}
+              </p>
+            </template>
+          </details>
         </section>
         <p>
           Farms, mines and logging camps replenish every 5s. Orders and mail
@@ -1333,10 +1385,10 @@ onUnmounted(() => {
         <p v-for="[i, p] in quote.stops">
           <b>{{ towns[i].name }}</b>
           <template v-if="!towns[i].rural">
-            · {{ towns[i].demand }} riders per destination every 6s ·
+            · {{ state.people[i] }} riders per destination every 6s ·
             Mail</template
           >
-          <span v-for="site in coverage(p).sites">
+          <span v-for="site in coverage(p, 1, state.sites).sites">
             · {{ site.name }} ({{ site.output }})</span
           >
         </p>

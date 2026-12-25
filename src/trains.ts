@@ -66,12 +66,12 @@ export function couple(aboard: Car[], listed: Traffic[]): Car[] {
   }
   return cars
 }
-export function readyToLeave(train: Train) {
+export function readyToLeave(train: Train, hopeful = train.cars) {
   const { cars, wait } = train.stops[train.at]
-  if (wait === 'none' || !cars.length) return true
+  if (wait === 'none' || !cars.length || !hopeful.length) return true
   return wait === 'any'
-    ? train.cars.some((car) => car.load)
-    : train.cars.every((car) => car.load?.amount === carSize(car.cargo))
+    ? hopeful.some((car) => car.load)
+    : hopeful.every((car) => car.load?.amount === carSize(car.cargo))
 }
 // Passengers and mail run both ways. Freight comes home empty.
 export function shuttle(

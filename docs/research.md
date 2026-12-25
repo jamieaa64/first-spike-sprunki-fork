@@ -71,24 +71,24 @@ Both maps were tested with every pair of towns, for ten minutes each, using the 
 
 ### Does modernizing pay?
 
-`node scripts/century.mjs` runs one nine-train network from 1872 to 1972 and replaces engines at a fixed age. It starts with $30,000, which pays for a stone bridge and a second track.
+`node scripts/century.mjs` runs one nine-train network from 1872 to 1972 and replaces engines at a fixed age. It starts with $30,000, which pays for a stone bridge and a second track. The economy, the industries and the towns are held still.
 
 | Shops | Replace at | Operating result, 1872–81 | 1912–21 | 1962–71 | Cash in 1972 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| One | 10 years | $68,166 | $46,223 | $27,195 | $95,902 |
-| One | 15 years | $68,166 | $34,957 | $28,836 | $141,583 |
-| One | 20 years | $68,166 | $44,284 | $9,966 | $193,039 |
-| One | 30 years | $68,166 | $27,070 | $26,039 | $159,892 |
-| One | Never | $68,166 | −$642 | −$52,244 | −$11,435 |
-| Three | 10 years | $70,858 | $52,985 | $37,252 | $156,511 |
-| Three | 15 years | $70,858 | $45,299 | $38,404 | $215,073 |
-| Three | 20 years | $70,858 | $51,527 | $24,065 | $262,327 |
-| Three | 30 years | $70,858 | $41,529 | $35,681 | $258,867 |
-| Three | Never | $70,858 | $13,632 | −$25,984 | $126,643 |
+| One | 10 years | $68,609 | $45,886 | $27,211 | $80,996 |
+| One | 15 years | $68,609 | $40,260 | $25,809 | $147,566 |
+| One | 20 years | $68,609 | $45,374 | $9,368 | $189,608 |
+| One | 30 years | $68,609 | $24,744 | $23,981 | $158,696 |
+| One | Never | $68,609 | $2,948 | −$53,075 | −$11,339 |
+| Three | 10 years | $71,175 | $53,187 | $35,812 | $138,303 |
+| Three | 15 years | $71,175 | $49,295 | $35,815 | $231,232 |
+| Three | 20 years | $71,175 | $47,499 | $27,014 | $230,407 |
+| Three | 30 years | $71,175 | $39,244 | $30,456 | $250,890 |
+| Three | Never | $71,175 | $15,858 | −$18,713 | $156,097 |
 
 One shop means only the engine shop that comes with the first station. Three adds a maintenance shop at two more towns. The results include priority shipments.
 
-Replacing engines about every 20 years leaves the most cash. A railway that never modernizes loses money in the last decade, and ends with about half as much money or none. Earnings are well below those measured before signals, because nine trains now wait for each other.
+With one shop, replacing engines about every 20 years leaves the most cash. With three, anything from 15 to 30 years does about as well. A railway that never modernizes loses money in the last decade, and ends with much less money or none. Earnings are well below those measured before signals, because nine trains now wait for each other.
 
 ## Finance reference
 
@@ -174,6 +174,14 @@ Version 17 adds Hold and Proceed signals and collisions between trains (M 80, 89
 - Trains stop by themselves before a washed out bridge. In the original the player has to set those signals to Hold (M 174).
 
 Track can be taken up for the value of its land (M 54). The original removes one section at a time and sets the land's value by the terrain. We remove a stretch up to the next signal or switch, and pay a third of plain track's price. Unlike the original, we refuse to remove track that a train needs.
+
+Version 18 lets the map change (M 58, 86–87). Industries open, close and change type, also those the player paid for, and engineers look for a site within three tiles. As in R (`tile_develop.ml`), development favors the place a train last served, larger towns resist growth more, and mines cannot be bought. Prices keep R's ratio to the opening treasury, so a sawmill costs 40% of it. These points are our own:
+
+- Changes come once a year, at rates we chose. In simulated centuries each map saw 23 to 32 changes to its industries.
+- The last industry of each kind never closes, so that the Cedar Bend contract always stays possible.
+- Loads under way are still paid for after their buyer closes.
+
+Of 60 games of Cedar Bend run without any reaction to these changes, 39 still delivered the ten loads of furniture within 25 years.
 
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 

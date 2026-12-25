@@ -234,7 +234,11 @@ function offers(s, seconds) {
   const seen = []
   for (let i = 0; i < seconds; i++) {
     fast.tick(s, 1)
-    if (s.priority?.since === s.time) seen.push(structuredClone(s.priority))
+    if (s.priority?.since === s.time)
+      seen.push({
+        ...structuredClone(s.priority),
+        supplied: fast.supplies(s, s.priority.from).map(payClass),
+      })
   }
   return seen
 }
@@ -250,10 +254,10 @@ test('offers join connected towns and suit what the origin supplies', () => {
   const seen = offers(s, 2000)
   assert.ok(seen.length > 5)
   const connected = [pine, mill, kingsport]
-  for (const { kind, from, to, stocked } of seen) {
+  for (const { kind, from, to, stocked, supplied } of seen) {
     assert.ok(connected.includes(from) && connected.includes(to))
     assert.notEqual(from, to)
-    assert.ok(fast.supplies(s, from).map(payClass).includes(kind))
+    assert.ok(supplied.includes(kind))
     assert.deepEqual(
       stocked,
       s.stations.map((_, i) => i === from),

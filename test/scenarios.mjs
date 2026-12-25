@@ -33,8 +33,9 @@ test('worlds use their own coordinates, terrain, industries and saves', () => {
   assert.throws(() => a.restore(JSON.stringify(s)), /different scenario/)
 })
 test('Cedar Bend can be won from starting cash through freight operations alone', () => {
+  // In some games an industry on this line closes, and the player must react.
   const sim = createSimulation(bend),
-    s = sim.fresh()
+    s = sim.fresh(bend.cash, 2)
   // Rivals take towns, and track, that this plan needs.
   s.competition = 'off'
   const route = (a, b, cargo) => {

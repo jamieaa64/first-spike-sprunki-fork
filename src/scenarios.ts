@@ -1,32 +1,42 @@
 import type { Cargo, Industry } from './market.ts'
 
 const camp: Industry = {
+  id: 'camp',
+  price: 1700,
   name: 'Logging camp',
   output: 'Timber',
   buys: ['Grain', 'Furniture', 'Mail'],
 }
 const sawmill: Industry = {
+  id: 'sawmill',
+  price: 3400,
   name: 'Sawmill',
   output: 'Lumber',
   input: 'Timber',
   buys: ['Timber', 'Grain', 'Mail'],
 }
 const farm: Industry = {
+  id: 'farm',
+  price: 3400,
   name: 'Farm',
   output: 'Grain',
   buys: ['Lumber', 'Furniture', 'Mail'],
 }
 const workshop: Industry = {
+  id: 'workshop',
+  price: 6800,
   name: 'Workshop',
   output: 'Furniture',
   input: 'Lumber',
   buys: ['Lumber', 'Ore', 'Grain', 'Mail'],
 }
 const mine: Industry = {
+  id: 'mine',
   name: 'Mine',
   output: 'Ore',
   buys: ['Timber', 'Grain', 'Furniture', 'Mail'],
 }
+export const industries = [camp, sawmill, farm, workshop, mine]
 const town = (
   id: string,
   name: string,
