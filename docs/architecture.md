@@ -31,7 +31,7 @@
 | [passengers.ts](../src/passengers.ts) | Directional waiting counts, capacity, queue validation | Matrix row is origin, column is destination, diagonal stays zero |
 | [books.ts](../src/books.ts) | Calendar, two-year fiscal periods, monthly books, yearly totals and their validation | Each month's closing cash is the next month's opening cash |
 | [sim.ts](../src/sim.ts) | Company state, graph, services, settlement, objectives and import | Simulation tests run without Vue, Phaser or a browser |
-| [App.vue](../src/App.vue), [RouteEditor.vue](../src/RouteEditor.vue) | Input, clock driver, autosave and scenario switching | Rendering and opening reports must not change market state |
+| [App.vue](../src/App.vue), [RouteEditor.vue](../src/RouteEditor.vue), [ShipList.vue](../src/ShipList.vue) | Input, clock driver, autosave and scenario switching | Rendering and opening reports must not change market state |
 | [map.ts](../src/map.ts) | Terrain cache, track, buildings, engines and coaches | Scenery randomness is independent of the economy |
 
 ### How geography becomes traffic

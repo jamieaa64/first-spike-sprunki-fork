@@ -3,7 +3,15 @@ import type { Order } from './signals'
 import { climb } from './grades.ts'
 import { industryType, siteRadius } from './growth.ts'
 import { bridgeType, type BridgeKind } from './bridges'
-import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import {
+  watch,
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+} from 'vue'
 import { createSimulation, depot, shuttle } from './sim'
 import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
 import { towerPrice } from './signals'
@@ -15,6 +23,7 @@ import {
   type Rival,
 } from './rivals'
 import RouteEditor from './RouteEditor.vue'
+import ShipList from './ShipList.vue'
 import PeriodReport from './PeriodReport.vue'
 import CareerScore from './CareerScore.vue'
 import { career, levels, type Level } from './career.ts'
@@ -361,6 +370,13 @@ function status(t: Train) {
 function trade(a: number, b: number, cargo: Traffic) {
   propose(a, b, cargo)
   mode(false)
+}
+async function ship(a: number, b: number, cargo: Traffic) {
+  const chosen = engine.value
+  trade(a, b, cargo)
+  engine.value = chosen
+  await nextTick()
+  document.getElementById('dispatch')?.scrollIntoView({ block: 'start' })
 }
 function edit(t: Train) {
   editing.value = t.id
@@ -1038,6 +1054,20 @@ onUnmounted(() => {
           center estimates. Passenger queues grow every 6s. A station reaches
           two tiles and a terminal three, and both draw more passengers.
         </p>
+        <details open>
+          <summary>Who makes what</summary>
+          <p v-for="{ name, input, output, buys } in industries">
+            <b>{{ name }}</b> ·
+            {{
+              input ? 'turns ' + input + ' into ' + output : 'makes ' + output
+            }}. Its town buys {{ buys.filter((c) => c !== 'Mail').join(', ') }}.
+          </p>
+          <p>
+            Every town also sends and takes passengers and mail. Carry goods to
+            any place that buys them. A sawmill or workshop makes nothing until
+            you bring what it needs.
+          </p>
+        </details>
         <section
           v-for="(area, i) in industry"
           :id="'market-' + i"
@@ -1538,7 +1568,17 @@ onUnmounted(() => {
         </p>
       </template>
       <template v-else>
-        <h2>{{ edited ? 'Change train ' + edited.id : 'Dispatch a train' }}</h2>
+        <ShipList
+          v-if="!edited"
+          :sim="sim"
+          :state="state"
+          :engine="engine"
+          :areas="industry"
+          @ship="ship"
+        />
+        <h2 id="dispatch">
+          {{ edited ? 'Change train ' + edited.id : 'Dispatch a train' }}
+        </h2>
         <template v-if="plan.length">
           <label v-if="!edited"
             >Engine<select v-model="engine" @change="message = ''">

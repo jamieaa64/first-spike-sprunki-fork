@@ -166,6 +166,12 @@ Each map has three raw producers away from the towns, on Iron Valley Birch Camp,
 
 They do not count toward the towns you must serve. Rivals, rate wars, priority shipments and offers to buy shares stay in the towns. A station there can limit how far a nearby town's station can grow, because their areas may not overlap.
 
+## What to ship
+
+The map shows what each place makes and buys. Every town also sends and takes passengers and mail. **Who makes what** at the top of Markets explains each industry.
+
+**What to ship** at the top of Trains lists everything your track can carry now. It shows what a full car pays with the chosen engine and how much is ready. Cargo that is ready comes first, then what earns most for the length of the trip. It leaves out waiting at signals, and what cars cost. A mill or workshop with nothing to send names the cargo it needs. Choosing a line plans a new train. Freight that needs more track is listed below.
+
 ## Trains and routes
 
 A route has two to four stops. Each stop has a list of cars and a rule for leaving: **At once, even if empty**, **With at least one load** or **When every car is full**. Leaving a stop's list empty means no change: the train keeps the cars it has, and loads any that this station can fill. The **Trains** tab builds the route. Choosing a station on the map adds a stop. A stop can repeat a town, but not twice in a row.

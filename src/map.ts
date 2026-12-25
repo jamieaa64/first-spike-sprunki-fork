@@ -33,6 +33,7 @@ export function launch(
     height: level,
     industry,
     coverage,
+    profiles,
     blocksAt,
   } = sim
   const width = cols * size,
@@ -235,13 +236,11 @@ export function launch(
         b = py(p)
       rect(a - 12, b - 12, 24, 24, '#28382d')
       rect(a - 9, b - 9, 18, 18, goods[industry.output].color)
-      if (building) {
-        ctx.font = 'bold 15px Georgia'
-        ctx.textAlign = 'center'
-        rect(a - 24, b - 36, 48, 20, '#28382d')
-        ctx.fillStyle = '#fff4cf'
-        ctx.fillText(industry.name, a, b - 21)
-      }
+      ctx.font = 'bold 15px Georgia'
+      ctx.textAlign = 'center'
+      rect(a - 24, b - 36, 48, 20, '#28382d')
+      ctx.fillStyle = '#fff4cf'
+      ctx.fillText(industry.name, a, b - 21)
     }
     state.rivals.forEach(({ routes }, i) => {
       for (const { edges } of routes)
@@ -268,6 +267,7 @@ export function launch(
       rect(px(p) - 9, py(p) - 11, 18, 4, '#ad391d')
     }
     for (const edge of edges) rail(edge, true)
+    const areas = profiles(state.stations, state.reach, state.sites)
     towns.forEach(({ name, x, y, rural }, i) => {
       const p = state.stations[i],
         built = p >= 0
@@ -306,25 +306,42 @@ export function launch(
       const left = w / 2 + (state.wars[i] ? 32 : 4)
       const right = width - w / 2 - (letter ? 32 : 4)
       const mid = Math.max(left, Math.min(right, x))
+      const { outputs, buys } = areas[i]
+      const wanted = buys.filter((c) => c !== 'Mail')
+      const lines = [
+        ...(outputs.length ? ['Makes ' + outputs.join(', ')] : []),
+        ...(wanted.length ? ['Buys ' + wanted.join(', ')] : []),
+      ]
+      const top = Math.min(y + 62, height - 28 - 16 * lines.length)
       rect(
         mid - w / 2,
-        y + 62,
+        top,
         w,
         26,
         built ? '#87341a' : (rivalColors[rival] ?? '#243c34'),
       )
       ctx.fillStyle = '#fff4cf'
-      ctx.fillText(name, mid, y + 81)
+      ctx.fillText(name, mid, top + 19)
+      // What there is to ship, and what sells here.
+      ctx.font = 'bold 12px Arial'
+      lines.forEach((line, k) => {
+        const wide = ctx.measureText(line).width + 12
+        const at = Math.max(wide / 2, Math.min(width - wide / 2, mid))
+        rect(at - wide / 2, top + 26 + 16 * k, wide, 16, '#fff4cfee')
+        ctx.fillStyle = '#28382d'
+        ctx.fillText(line, at, top + 38 + 16 * k)
+      })
+      ctx.font = 'bold 18px Georgia'
       // Half rates, during a rate war.
       if (state.wars[i]) {
-        rect(mid - w / 2 - 28, y + 62, 26, 26, rivalColors[rival])
+        rect(mid - w / 2 - 28, top, 26, 26, rivalColors[rival])
         ctx.fillStyle = '#fff4cf'
-        ctx.fillText('½', mid - w / 2 - 15, y + 81)
+        ctx.fillText('½', mid - w / 2 - 15, top + 19)
       }
       if (letter) {
-        rect(mid + w / 2 + 2, y + 62, 26, 26, '#f0c04a')
+        rect(mid + w / 2 + 2, top, 26, 26, '#f0c04a')
         ctx.fillStyle = '#28382d'
-        ctx.fillText(letter, mid + w / 2 + 15, y + 81)
+        ctx.fillText(letter, mid + w / 2 + 15, top + 19)
       }
     })
     // A lamp on each side of a signal: green if another train may enter.
