@@ -59,7 +59,10 @@ Restore checks the version and scenario, town order, books, finite and whole num
 | `shares` | Own `total`, `treasury` and `price` | Counts are multiples of 100 |
 | `holders` | Stockholders' `average` price and `anger` | Anger can be negative |
 | `offer` | Null, or `town` and `price` of an offer to buy new shares | The town must have a station |
-| `ending` | Null, `dismissed` or `takeover` | Once set, time no longer advances |
+| `ending` | Null, `dismissed`, `takeover` or `retired` | Once set, time no longer advances |
+| `level` | `branch`, `main`, `trunk` or `continental` | Fixed for the game |
+| `years` | Length of the career | At least the level's. A running game has served fewer |
+| `points`, `unsignalled` | Difficulty points for the years served, and whether signals were off at any time this year | No more than 20 points for each year served |
 | Rival `revenue`, `bonds`, `shares`, `held`, `stake` | Receipts since the last meeting, its bonds, its stock, the shares the player holds and the player's shares it holds | `held` plus treasury cannot pass the total, nor can all stakes plus the player's treasury |
 | `news` | Null, or `second` and `text` of the latest rival, council, economy or stockholder event | Drives the on-screen message |
 | `papers[]` | Up to 11 earlier reports in the form of `news` | Newest first |

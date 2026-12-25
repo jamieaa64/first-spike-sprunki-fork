@@ -50,6 +50,8 @@ for (const shops of [false, true])
     // Nine trains on a full map leave no room for rivals.
     s.competition = 'off'
     hold(s)
+    // A career on the easiest level would end after 40 years.
+    s.years = 101
     // No debt, and a treasury that keeps the president for all 100 years.
     s.bonds = []
     s.shares.treasury = s.shares.total / 2

@@ -232,6 +232,8 @@ const fast = createSimulation({ ...valley, secondsPerMonth: 1 })
 // Runs second by second and lists every new offer.
 function offers(s, seconds) {
   const seen = []
+  // These runs outlast any career.
+  s.years = 1000
   for (let i = 0; i < seconds; i++) {
     fast.tick(s, 1)
     if (s.priority?.since === s.time)
@@ -268,6 +270,7 @@ test('offers join connected towns and suit what the origin supplies', () => {
 test('the seed fixes the offers, however the clock is stepped', () => {
   const run = (seed) => {
     const s = fast.fresh(100000, seed)
+    s.years = 1000
     // The stockholders may not stop this long run.
     s.shares.treasury = s.shares.total / 2
     for (const [a, b] of [

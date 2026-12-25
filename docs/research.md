@@ -75,16 +75,16 @@ Both maps were tested with every pair of towns, for ten minutes each, using the 
 
 | Shops | Replace at | Operating result, 1872–81 | 1912–21 | 1962–71 | Cash in 1972 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| One | 10 years | $59,641 | $36,615 | $15,275 | $3,911 |
-| One | 15 years | $59,641 | $33,909 | $17,729 | $79,476 |
-| One | 20 years | $59,641 | $36,811 | $6,356 | $109,870 |
-| One | 30 years | $59,641 | $17,478 | $14,872 | $80,283 |
-| One | Never | $59,641 | $351 | −$97,434 | −$92,610 |
-| Three | 10 years | $61,866 | $43,265 | $31,438 | $71,006 |
-| Three | 15 years | $61,866 | $40,404 | $30,525 | $159,767 |
-| Three | 20 years | $61,866 | $42,281 | $22,720 | $198,274 |
-| Three | 30 years | $61,866 | $32,626 | $31,045 | $185,754 |
-| Three | Never | $61,866 | $7,881 | −$31,678 | $62,332 |
+| One | 10 years | $59,641 | $36,677 | $22,483 | $18,771 |
+| One | 15 years | $59,641 | $29,669 | $22,625 | $89,359 |
+| One | 20 years | $59,641 | $36,355 | $4,339 | $124,586 |
+| One | 30 years | $59,641 | $20,043 | $20,072 | $91,829 |
+| One | Never | $59,641 | −$5,888 | −$163,888 | −$190,904 |
+| Three | 10 years | $61,866 | $44,277 | $31,844 | $85,621 |
+| Three | 15 years | $61,866 | $40,194 | $31,276 | $161,061 |
+| Three | 20 years | $61,866 | $44,179 | $22,549 | $208,974 |
+| Three | 30 years | $61,866 | $32,125 | $30,491 | $191,137 |
+| Three | Never | $61,866 | $7,487 | −$32,310 | $61,004 |
 
 One shop means only the engine shop that comes with the first station. Three adds a maintenance shop at two more towns. The results include priority shipments.
 
@@ -197,6 +197,16 @@ Mail grows with towns, as current behavior. In the original, houses and city blo
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 
 Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight.
+
+## Version 21
+
+Following M 16, there are four levels with careers of 40, 60, 80 and 100 years. The level changes what a delivery pays. A career can be ended at any time, and Books shows what that would bring (M 32). Signals and cutthroat rivals raise a difficulty factor that scales the result (M 17–18).
+
+The numbers come from R. `src/rails_lib/backend/train.ml` multiplies pay by seven less the level. `ai.ml` divides rival earnings by ten less the level. `player.ml` washes out no bridge on the easiest level, limits how many other companies you may hold, and adds up difficulty points each year. `retirement_bonus.ml` has the steps of the score, including three quarters for a president who was forced out.
+
+Our own choices are these. The level names, posts, thresholds and words are ours. The thresholds are set for our smaller sums of money. We have no complex economy, so we leave its share out and the factor stops at 90%, though M 18 says 100%. A year counts signals only if they were on all of it, so switching them on just before January gains nothing. The manual lets a president raise the level and play on. We end the game.
+
+R also halves height differences on the two easier levels. We have not done this, because routes and their times are worked out without the game's level. Its other level effects concern things we do not have or model differently: slums, the opening share price, interest after bankruptcy, supplies lost in a rate war and a rival's appetite for takeovers.
 
 ## Still unverified
 

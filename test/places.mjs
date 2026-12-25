@@ -71,6 +71,8 @@ test('priority shipments and share offers are for towns only', () => {
   assert.ok(sim.build(s, [s.stations[kingsport], sim.towns[farm].p]))
   assert.equal(s.offer, null)
   let seen = 0
+  // This run outlasts a career.
+  s.years = 1000
   for (let i = 0; i < 4000; i++) {
     sim.tick(s, 1)
     if (!s.priority) continue
