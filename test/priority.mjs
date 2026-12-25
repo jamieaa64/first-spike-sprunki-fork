@@ -207,7 +207,12 @@ test('a rerouted carrier keeps it to the next station', () => {
   offer(s, 'Mail', pine, kingsport)
   const t = start(s, shuttle(pine, mill, 'Mail'))
   sim.tick(s, 2)
-  assert.ok(sim.reroute(s, t.id, shuttle(pine, mill, 'Timber')))
+  const stops = [
+    { town: pine, cars: ['Timber'], wait: 'none' },
+    { town: mill, cars: ['Lumber'], wait: 'none' },
+    { town: kingsport, cars: [], wait: 'none' },
+  ]
+  assert.ok(sim.reroute(s, t.id, stops))
   assert.ok(t.priority)
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
   sim.tick(s, t.duration - t.elapsed)

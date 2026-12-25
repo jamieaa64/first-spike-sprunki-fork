@@ -6,7 +6,7 @@
 
 | Traffic | Best purchase | Rate at the start | Receipts | Upkeep | Ending cash |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Passengers | Red Swift, one coach | $13.35 | $12,591 | $1,664 | $13,687 |
+| Passengers | Red Swift, one coach | $13.35 | $15,106 | $1,664 | $16,202 |
 | Timber | Sparrow, one car | $260 | $8,794 | $1,421 | $11,433 |
 | Mail | Red Swift, two cars | $216 | $34,286 | $1,701 | $35,105 |
 

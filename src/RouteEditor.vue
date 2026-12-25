@@ -71,7 +71,7 @@ const uncouple = (i: number, k: number) =>
       <option v-for="t in towns" :value="t.i">{{ t.name }}</option>
     </select>
     <p>
-      {{ stop.cars.length ? 'Leaves with' : 'Leaves with no new cars' }}
+      {{ stop.cars.length ? 'Leaves with' : 'Leaves with the same cars' }}
     </p>
     <div class="buyers">
       <button
@@ -83,7 +83,9 @@ const uncouple = (i: number, k: number) =>
         {{ carName(cargo) }} ×
       </button>
     </div>
-    <p>Add a car</p>
+    <p>
+      {{ stop.cars.length ? 'Add a car' : 'Or change to these cars instead' }}
+    </p>
     <div class="buyers">
       <button
         v-for="cargo in choices(i)"
@@ -93,22 +95,20 @@ const uncouple = (i: number, k: number) =>
         + {{ carName(cargo) }}
       </button>
     </div>
-    <template v-if="stop.cars.length">
-      <label
-        >Leave<select
-          :value="stop.wait"
-          @change="
-            change(i, {
-              wait: ($event.target as HTMLSelectElement).value as Stop['wait'],
-            })
-          "
-        >
-          <option value="none">At once, even if empty</option>
-          <option value="any">With at least one load</option>
-          <option value="full">When every car is full</option>
-        </select></label
+    <label
+      >Leave<select
+        :value="stop.wait"
+        @change="
+          change(i, {
+            wait: ($event.target as HTMLSelectElement).value as Stop['wait'],
+          })
+        "
       >
-    </template>
+        <option value="none">At once, even if empty</option>
+        <option value="any">With at least one load</option>
+        <option value="full">When every car is full</option>
+      </select></label
+    >
     <p v-for="load in forecast?.loads[i]" class="tip">
       {{ load.cargo }} to {{ sim.towns[load.to].name }} ·
       {{ money(load.pay) }}

@@ -56,9 +56,10 @@ export type Train = {
 }
 export const carSize = (cargo: Traffic) => (cargo === 'Passengers' ? seats : 1)
 
-// The cars that leave a stop: loaded ones first, then empties to make up the
-// list. Used both for real trains and to plan the longest one a route needs.
+// The cars that leave a stop. With nothing listed the train keeps the cars it
+// has. Otherwise loaded ones stay, then empties make up the list. Used both for real trains and to plan the longest one a route needs.
 export function couple(aboard: Car[], listed: Traffic[]): Car[] {
+  if (!listed.length) return aboard
   const cars = aboard.filter((car) => car.load)
   const spare = cars.map((car) => car.cargo)
   for (const cargo of listed) {
@@ -69,8 +70,8 @@ export function couple(aboard: Car[], listed: Traffic[]): Car[] {
   return cars
 }
 export function readyToLeave(train: Train, hopeful = train.cars) {
-  const { cars, wait } = train.stops[train.at]
-  if (wait === 'none' || !cars.length || !hopeful.length) return true
+  const { wait } = train.stops[train.at]
+  if (wait === 'none' || !hopeful.length) return true
   return wait === 'any'
     ? hopeful.some((car) => car.load)
     : hopeful.every((car) => car.load?.amount === carSize(car.cargo))

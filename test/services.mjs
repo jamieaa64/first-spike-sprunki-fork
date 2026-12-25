@@ -104,7 +104,15 @@ test('one train carries mixed cars to different buyers', () => {
   sim.tick(s, t.duration)
   const seconds = s.time
   const value = (c) => rate(c, Math.hypot(6, 4), seconds, 1872)
-  assert.deepEqual(loads(t), [])
+  // Mill Creek lists no cars, so all three stay on and load what it has.
+  assert.deepEqual(
+    t.cars.map((car) => car.cargo),
+    ['Timber', 'Mail', 'Passengers'],
+  )
+  assert.deepEqual(loads(t), [
+    ['Mail', mill, kingsport, 1],
+    ['Passengers', mill, kingsport, 20],
+  ])
   assert.equal(s.markets[mill].delivered.Timber, 1)
   assert.equal(s.markets[mill].delivered.Mail, 1)
   assert.equal(s.passengers.riders, 20)

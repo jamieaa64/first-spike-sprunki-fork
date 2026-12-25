@@ -75,16 +75,16 @@ Both maps were tested with every pair of towns, for ten minutes each, using the 
 
 | Shops | Replace at | Operating result, 1872–81 | 1912–21 | 1962–71 | Cash in 1972 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| One | 10 years | $59,641 | $36,677 | $22,483 | $18,771 |
-| One | 15 years | $59,641 | $29,669 | $22,625 | $89,359 |
-| One | 20 years | $59,641 | $36,355 | $4,339 | $124,586 |
-| One | 30 years | $59,641 | $20,043 | $20,072 | $91,829 |
-| One | Never | $59,641 | −$5,888 | −$163,888 | −$190,904 |
-| Three | 10 years | $61,866 | $44,277 | $31,844 | $85,621 |
-| Three | 15 years | $61,866 | $40,194 | $31,276 | $161,061 |
-| Three | 20 years | $61,866 | $44,179 | $22,549 | $208,974 |
-| Three | 30 years | $61,866 | $32,125 | $30,491 | $191,137 |
-| Three | Never | $61,866 | $7,487 | −$32,310 | $61,004 |
+| One | 10 years | $55,408 | $37,688 | $21,152 | $13,423 |
+| One | 15 years | $55,408 | $30,143 | $21,629 | $81,452 |
+| One | 20 years | $55,408 | $36,317 | $3,985 | $116,165 |
+| One | 30 years | $55,408 | $20,494 | $21,197 | $84,026 |
+| One | Never | $55,408 | −$7,131 | −$233,019 | −$289,986 |
+| Three | 10 years | $59,720 | $44,182 | $32,764 | $80,217 |
+| Three | 15 years | $59,720 | $40,940 | $31,232 | $157,911 |
+| Three | 20 years | $59,720 | $43,531 | $22,187 | $204,795 |
+| Three | 30 years | $59,720 | $32,423 | $30,003 | $186,736 |
+| Three | Never | $59,720 | $4,053 | −$30,616 | $49,749 |
 
 One shop means only the engine shop that comes with the first station. Three adds a maintenance shop at two more towns. The results include priority shipments.
 
@@ -206,6 +206,8 @@ We also checked whether the Continental level is too harsh, over 20 simulated ca
 | Four trains, two tracks | Followed | All retired | 100 | $7,834 |
 
 Following it meant one second track in the first plan, and usually a second track and one signal tower in the other. Waiting costs twice, since a late train makes fewer trips and is paid less for each. Easier levels pay enough to hide this. With dismissal switched off, the crowded railways only fell deeper into debt, so the stockholders were not the cause. We kept the original's pay for the level.
+
+A stop with no list leaves the train's cars as they are, as the original's "no changes" does (M 75–76). Until December 25, 2026 ours took the empty cars off instead.
 
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 

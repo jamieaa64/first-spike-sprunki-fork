@@ -1585,8 +1585,9 @@ export function createSimulation(scenario: Scenario) {
     ...(towns[town].rural ? [] : (['Passengers', 'Mail'] as const)),
     ...areasOf(s)[town].outputs,
   ]
-  // The cars leaving each stop if everything on the list is loaded. Two laps
-  // are enough to settle, since no load rides for longer than one. A train that
+  // The cars leaving each stop if everything that can be is loaded. A car can
+  // stay on past a stop that lists none, so this runs a lap more than there are
+  // stops to settle. A train that
   // changes route starts from the next stop with the loads it has.
   function consists(
     s: State,
@@ -1596,18 +1597,23 @@ export function createSimulation(scenario: Scenario) {
     seen = (_cars: Car[]) => {},
   ) {
     const result: Car[][] = []
-    for (let n = 0; n < 2 * stops.length; n++) {
+    for (let n = 0; n < (stops.length + 1) * stops.length; n++) {
       const i = (first + n) % stops.length
       const stop = stops[i]
-      // A car without a buyer comes back empty.
-      const kept = cars.filter(
-        (car) => car.load && car.load.to >= 0 && car.load.to !== stop.town,
+      // A car without a load to pick up, or a buyer for it, runs empty.
+      const emptied = cars.map((car) =>
+        car.load && car.load.to >= 0 && car.load.to !== stop.town
+          ? car
+          : { ...car, load: null },
       )
-      cars = couple(kept, stop.cars).map((car) => ({
+      cars = couple(emptied, stop.cars).map((car) => ({
         ...car,
         load: car.load ?? {
           from: stop.town,
-          to: destination(s, stops, i, car.cargo),
+          to:
+            stop.cars.length || supplies(s, stop.town).includes(car.cargo)
+              ? destination(s, stops, i, car.cargo)
+              : -1,
           amount: 1,
           since: 0,
         },
@@ -1667,7 +1673,15 @@ export function createSimulation(scenario: Scenario) {
       ),
     )
     const loads = stops.map((stop, i) =>
-      [...new Set(stop.cars)].flatMap((cargo) => {
+      [
+        ...new Set(
+          stop.cars.length
+            ? stop.cars
+            : cars[i].flatMap(({ cargo, load }) =>
+                load!.from === stop.town && load!.to >= 0 ? [cargo] : [],
+              ),
+        ),
+      ].flatMap((cargo) => {
         const to = destination(s, stops, i, cargo)
         if (to < 0) return []
         let seconds = 0
@@ -1874,7 +1888,13 @@ export function createSimulation(scenario: Scenario) {
     const found = order.find((i) => stops[i].town === town) ?? -1
     // A waiting train keeps what it loaded here if the new route takes it to
     // the same place. The rest goes back to the station.
-    const listed = !t.moving && found >= 0 ? [...stops[found].cars] : []
+    const same = found >= 0 && !stops[found].cars.length
+    const listed =
+      t.moving || found < 0
+        ? []
+        : same
+          ? t.cars.map(({ cargo }) => cargo)
+          : [...stops[found].cars]
     const kept = new Set(
       t.cars.filter(({ cargo, load }) => {
         if (!load) return false
@@ -1898,7 +1918,10 @@ export function createSimulation(scenario: Scenario) {
     if (found < 0 && !pathBetween(s, town, stops[0].town).length)
       return 'No track leads from this train to the first stop.'
     let most = 0
-    const kept = t.cars.filter((car) => keeps(car) && car.load!.to !== town)
+    // Empty cars come along only to a stop on the route.
+    const kept = t.cars
+      .map((car) => (keeps(car) ? car : { ...car, load: null }))
+      .filter((car) => found >= 0 || (car.load && car.load.to !== town))
     consists(s, stops, kept, Math.max(0, found), (cars) => {
       most = Math.max(most, cars.length)
     })
