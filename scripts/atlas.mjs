@@ -124,7 +124,7 @@ export function atlas() {
       'Coordinates are column, row from the top left, starting at zero. New riders are added per destination every six seconds, subject to the queue cap. Alternate depot rows show land tiles where coverage differs from the town center.',
       'Each route uses a fresh treasury, centered stations, no bends and one ' +
         engines[0].name +
-        ' coach. Build includes track and two depots. Add ' +
+        ' coach. Fares are normal 1872 rates, without the bonus for new stations. Build includes track and two depots. Add ' +
         dollars(engines[0].price) +
         ' to start the train. Bridge and grade counts are charged segments. A blank time and fare mean construction failed the opening survey.',
       'The last two columns show matching freight markets, including goods that need an upstream service first. Every pair also supports mail and passengers once connected. Figures use the survey in the listed direction.',

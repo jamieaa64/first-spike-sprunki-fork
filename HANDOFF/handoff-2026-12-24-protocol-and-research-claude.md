@@ -30,10 +30,12 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
   - All money divided by ten, because the owner found opening prices too high.
   - Readers for older saves moved to `src/legacy.ts`.
 
+- Added two of the original's station rules, as save version 8: double pay for deliveries to a new station until the two-year fiscal period ends, and maintenance shops that cut upkeep by 75%.
+
 ## Current state
 
-- `npm test` passes 72 of 72. New tests are in `test/review.mjs`, `test/books.mjs`, `test/pay.mjs`, `test/costs.mjs` and `test/services.mjs`. A fuzz run of 30,000 random moves found no state that fails to reload. `npm run build` succeeds.
-- The survey, Markets and save fixes were also checked in headless Chrome on Cedar Bend, with a coach running. A version 4 save was opened there, converted, run into 1873 and reloaded. A version 5 save was later run to 1877, where an engine was replaced and a train retired. In version 7 a mixed train, a converted version 6 save and a three-stop route were run there too. The game was not otherwise playtested.
+- `npm test` passes 83 of 83. New tests are in `test/review.mjs`, `test/books.mjs`, `test/pay.mjs`, `test/costs.mjs`, `test/services.mjs` and `test/stations.mjs`. A fuzz run of 30,000 random moves found no state that fails to reload. `npm run build` succeeds.
+- The survey, Markets and save fixes were also checked in headless Chrome on Cedar Bend, with a coach running. A version 4 save was opened there, converted, run into 1873 and reloaded. A version 5 save was later run to 1877, where an engine was replaced and a train retired. In version 7 a mixed train, a converted version 6 save and a three-stop route were run there too, and version 8 was run past the end of its first fiscal period. The game was not otherwise playtested.
 - This work is on the branch `calendar-and-books`, not merged or pushed.
 
 ## What worked, what didn't
@@ -53,8 +55,8 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 
 ## Next steps
 
-1. Double rates at a new station until the period ends, maintenance shops, and priority shipments.
-2. Station sizes, and stations at industries away from towns.
+1. Priority shipments (M 85–86): a one-off load whose fee shrinks until it is delivered or cancelled.
+2. Engine shops, station sizes, and stations at industries away from towns.
 3. Signals and single-track blocks. Trains now store their current leg.
 
 ## Open questions for the owner

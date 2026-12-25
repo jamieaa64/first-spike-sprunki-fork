@@ -16,7 +16,7 @@ The plan covers the right systems. The largest gaps are below.
 | Pay | Sensitivity to time and distance falls from mail, through passengers, to bulk. The manual calls bulk a flat fee by the ton (M 82) | Built. Five classes, with mail the most sensitive and bulk the least | See [pay as built](#pay-as-built) |
 | Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Built. Rates fall every January | Built with dated engines, so that players can keep up |
 | Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
-| Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, and interest on an overdraft | Add bonds and maintenance shops later |
+| Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, interest on an overdraft, and maintenance shops that save 75 percent (M 61–62) | Add bonds later |
 | Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | One size with a reach of 1, one per town | Add sizes with costs. Allow stations at industries away from towns |
 | Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Trains pass through each other | Store where each train is on the track now, so blocks can be added later |
 | Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | None | See the note on order below |
@@ -73,15 +73,20 @@ Both maps were tested with every pair of towns, for ten minutes each, using the 
 
 `node scripts/century.mjs` runs one nine-train network from 1872 to 1972 and replaces engines at a fixed age.
 
-| Replace at | Operating result, 1872–81 | 1912–21 | 1962–71 | Cash in 1972 |
-| --- | ---: | ---: | ---: | ---: |
-| 10 years | $124,540 | $82,286 | $42,345 | $467,519 |
-| 15 years | $124,540 | $73,916 | $34,844 | $494,209 |
-| 20 years | $124,540 | $80,519 | $236 | $504,108 |
-| 30 years | $124,540 | $60,296 | $35,536 | $436,185 |
-| Never | $124,540 | $8,619 | −$102,904 | $25,085 |
+| Shops | Replace at | Operating result, 1872–81 | 1912–21 | 1962–71 | Cash in 1972 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| None | 10 years | $146,272 | $82,286 | $40,326 | $491,497 |
+| None | 15 years | $146,272 | $74,372 | $34,372 | $521,306 |
+| None | 20 years | $146,272 | $81,286 | −$1,002 | $526,035 |
+| None | 30 years | $146,272 | $59,408 | $35,429 | $459,632 |
+| None | Never | $146,272 | $8,352 | −$103,265 | $42,645 |
+| Two | 10 years | $156,744 | $103,529 | $70,450 | $698,932 |
+| Two | 15 years | $156,744 | $101,673 | $64,959 | $758,858 |
+| Two | 20 years | $156,744 | $103,387 | $53,009 | $814,315 |
+| Two | 30 years | $156,744 | $98,220 | $68,670 | $799,296 |
+| Two | Never | $156,744 | $62,367 | $3,835 | $635,150 |
 
-A railway that never modernizes loses money by the end and has spent nearly everything it earned, and replacing every 15 to 20 years does best. The last column also shows a gap: by the end there is far more money than this map can use. Rivals, bonds and larger investments have to fill it.
+Replacing engines about every 20 years does best with or without maintenance shops. Without shops, a railway that never modernizes spends nearly everything it earned. With them it survives but earns little by the end. The last column also shows a gap: by the end there is far more money than this map can use. Rivals, bonds and larger investments have to fill it.
 
 ## Finance reference
 
@@ -106,6 +111,8 @@ The [milestones](design.md#subsequent-milestones) have not been changed. These a
 The owner accepted the split of milestone 1 above and the change of pay. The first part, IDs, calendar and books, is in save version 5. The pay rules followed, then running costs and engines in version 6. That completes milestone 1. Version 7 adds service editing and stores each train's current leg, as recommended above.
 
 The owner also found the opening prices too high for 1872, so version 7 divides all money by ten. The balance between prices, pay and upkeep is unchanged.
+
+Version 8 adds maintenance shops and double rates at new stations. The manual gives a new station double rates until the current fiscal period ends (M 59), and a period is two years (M 150). Engine shops, where the original starts every new train (M 61), are not built.
 
 Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight.
 

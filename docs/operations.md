@@ -1,6 +1,6 @@
 # Operating guide
 
-[Handbook](README.md) · Current rules for save version 7
+[Handbook](README.md) · Current rules for save version 8
 
 ## Two ways to start the same railway
 
@@ -12,7 +12,8 @@ In a fresh Iron Valley scenario, pause before the sixth simulation second. Choos
 | Two depots plus track | $2,840 | $2,690 |
 | Cash after buying a Sparrow with one coach | $4,060 | $4,210 |
 | Seconds each way | 8 | 7 |
-| Ticket per rider in 1872 | $9.20 | $10.19 |
+| Normal 1872 ticket per rider | $9.20 | $10.19 |
+| Ticket quoted at opening, with the [new station](#new-stations) double rate | $18.40 | $20.38 |
 | Timber, mail and passengers available | Yes | Yes |
 | Grain available from Pine Ridge | No | Yes |
 
@@ -25,10 +26,10 @@ Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's wai
 | Second | Waiting at Pine Ridge for Mill Creek | Waiting at Mill Creek for Pine Ridge | Aboard and heading to | Riders delivered | Total fares | Cash |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 0 | 10 | 20 | 20 to Mill Creek | 0 | $0 | $4,060 |
-| 8 | 16 | 4 | 20 to Pine Ridge | 20 | $184 | $4,228 |
-| 16 | 2 | 8 | 20 to Mill Creek | 40 | $368 | $4,380 |
+| 8 | 16 | 4 | 20 to Pine Ridge | 20 | $368 | $4,412 |
+| 16 | 2 | 8 | 20 to Mill Creek | 40 | $736 | $4,748 |
 
-Pine Ridge initially has 30 people bound for Mill Creek. Mill Creek has 20 headed back. Every six seconds those queues gain six and four people respectively. At second eight the coach finds 24 people, boards 20 and leaves four behind. At second sixteen the original ten left behind have been joined by twelve more. The next departure leaves two behind.
+Both stations are new, so these receipts are double the normal fare. Pine Ridge initially has 30 people bound for Mill Creek. Mill Creek has 20 headed back. Every six seconds those queues gain six and four people respectively. At second eight the coach finds 24 people, boards 20 and leaves four behind. At second sixteen the original ten left behind have been joined by twelve more. The next departure leaves two behind.
 
 Cash also pays $16 of upkeep on seconds 5, 10 and 15. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
 
@@ -39,15 +40,23 @@ Let D be the straight-line distance in tiles between town centers. Let L be the 
 - Seconds for a leg = `ceil(L × (1 + extra time per car × (C − 1)) / engine speed)`. See [engines](#engines).
 - Time for a rider = seconds since boarding, including any wait at a stop.
 - Fare per rider comes from the [pay rules](#how-pay-is-set) for a full coach, divided by its 20 seats.
-- Arrival receipt = riders on that leg × fare per rider.
+- Arrival receipt = riders on that leg × fare per rider, doubled if the destination is a [new station](#new-stations).
 
-A Red Swift costs $2,900 against the Sparrow's $1,600. On the centered route it quotes $13.35 per rider and five seconds each way. At 20 riders the fare advantage is $83 per paid leg. Sixteen equally full legs would cover the $1,300 purchase premium from the fare difference alone. That comparison ignores time saved and higher upkeep, and assumes full coaches. Check the actual queues before buying.
+A Red Swift costs $2,900 against the Sparrow's $1,600. On the centered route its normal 1872 fare is $13.35 per rider, at five seconds each way. At 20 riders the fare advantage is $83 per paid leg, and $166 while the destination pays double. At normal rates, sixteen equally full legs would cover the $1,300 purchase premium from the fare difference alone. At double rates it takes eight. That comparison ignores time saved and higher upkeep, and assumes full coaches. Check the actual queues before buying.
 
 In the long run, Pine Ridge sends 60 people per minute toward Mill Creek and Mill Creek sends 40 back. A single Sparrow coach can offer 75 seats per minute each way on this route. Even the slower train can eventually drain both initial queues. Adding coaches can reduce income by stretching the timetable and lowering the fare.
 
 ## The calendar and the books
 
 Each scenario opens in January 1872. A month lasts five simulation seconds, so a year takes a minute at 1×. The date is shown above the title. The **Books** tab compares this year to date with the last one: opening cash, passenger fares, mail, freight, track and stations, trains, and closing cash. Money spent is negative. A receipt counts on the day the train arrives.
+
+A fiscal period is two years. The first runs from January 1872 to December 1873, or 120 seconds at 1×. New station rates and maintenance shop service both end with the period.
+
+### New stations
+
+Deliveries to a new station pay double from its opening until the current fiscal period ends, as in the original game (M 59, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). This covers passengers, mail and freight. Only the destination and the delivery date count. A load that arrives in the next period pays the normal rate, even if it was quoted double. A station built late in a period gets only the months left. At the start of a new game every station you build is new. Stations in a railway saved before version 8 pay normal rates, because their age is unknown.
+
+The Markets tab names the new stations and the last month of the bonus. A route quote marked **double rate** already includes it.
 
 A railway saved before the calendar existed starts in January 1872 with its cash as the opening balance. Pay rates and the engines for sale depend on the year.
 
@@ -63,6 +72,12 @@ Upkeep is billed at the end of each month, one twelfth of the yearly amount.
 | Track segment | $4 |
 
 A one-car Sparrow costs $79 a year when new, $199 at ten years old and $319 at twenty. A train is charged for the most cars its route ever pulls. Upkeep is charged even if the train is idle.
+
+### Maintenance shops
+
+The **Markets** tab builds a maintenance shop at any of your stations for $400, one per station. A train that passes through one pays a quarter of its engine and car upkeep for the rest of that fiscal period (M 61–62). Stopping is not required. The discount is recorded when the train finishes a leg whose track touches the shop's station. It lapses when the period ends, until the train passes again. Months already billed are not refunded. Shops add no upkeep of their own, and station and track upkeep are unchanged.
+
+A new one-car Sparrow drops from $79 to $20 a year, or from $7 to $2 a month. At $5 saved a month, one such train takes 80 months to repay a shop. Older engines, dearer engines and more trains repay it sooner. The shop's cost appears under track and stations in the books, and the roster marks a train **serviced**.
 
 Upkeep can push cash below zero. Each December the company then pays 12% of the shortfall, as in the original game. Nothing can be bought without the cash to pay for it. To recover, retire trains that earn less than their upkeep.
 
@@ -107,7 +122,7 @@ Every kind of traffic belongs to one of five classes, as in the original game. T
 | Slow freight | Lumber, grain | Sawmill receiving timber, farm |
 | Bulk freight | Timber, ore | Logging camp, mine |
 
-These 1872 quotes are for one carload, or one rider for passengers, with no waiting. The short line is Pine Ridge to Mill Creek, about seven tiles, at 8 seconds by Sparrow and 5 by Red Swift. The long one is twenty tiles, at 22 and 14 seconds.
+These are normal 1872 rates for one carload, or one rider for passengers, with no waiting. A [new station](#new-stations) doubles them, which at the start of a new game means every destination. The short line is Pine Ridge to Mill Creek, about seven tiles, at 8 seconds by Sparrow and 5 by Red Swift. The long one is twenty tiles, at 22 and 14 seconds.
 
 | Traffic | Short, Sparrow | Short, Red Swift | Long, Sparrow | Long, Red Swift |
 | --- | ---: | ---: | ---: | ---: |
@@ -119,7 +134,7 @@ These 1872 quotes are for one carload, or one rider for passengers, with no wait
 
 Bulk is the best use of a short line. Mail and passengers repay long lines and fast engines.
 
-**Rates fall every January.** All rates drift down, and customers also expect faster trains each year. An unchanged Sparrow on the short line earns $162 for mail in 1872, $89 in 1900 and $42 in 1950. Timber goes from $260 to $179 and $109. The Trains panel always quotes this year.
+**Rates fall every January.** All rates drift down, and customers also expect faster trains each year. An unchanged Sparrow on the short line earns $162 for mail in 1872, $89 in 1900 and $42 in 1950. Timber goes from $260 to $179 and $109. The Trains panel always quotes this year, including any double rate in force today.
 
 Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the towns. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/pay.ts).
 

@@ -24,9 +24,10 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, time advances and legacy services |
 | [passengers.mjs](../test/passengers.mjs) | Independent queues, payment timing, trip direction, catchment and save continuity |
 | [services.mjs](../test/services.mjs) | Multi-stop routes, mixed cars, leaving rules and route changes |
+| [stations.mjs](../test/stations.mjs) | New station double rates, maintenance shops and fiscal period boundaries |
 | [scenarios.mjs](../test/scenarios.mjs) | Terrain, town placement, survey demand, scenario isolation and Cedar Bend victory |
 | [handbook.mjs](../test/handbook.mjs) | Opening quote changes or a stale [atlas](atlas.md) |
-| [save-fixtures.mjs](../test/save-fixtures.mjs) | Original freight-only save, returning passenger save and current multi-stop save against [recorded balances](saves.md#frozen-examples) |
+| [save-fixtures.mjs](../test/save-fixtures.mjs) | Original freight-only save, returning passenger save and multi-stop save and current shop save against [recorded balances](saves.md#frozen-examples) |
 | [documentation.mjs](../test/documentation.mjs) | Local file links, simple heading fragments and chapters missing from the handbook index |
 
 An atlas failure can indicate a real change to a route cost. Read the diff after regenerating. Do not blindly approve new numbers. The local link check covers inline links and the heading style in this handbook. It does not visit external references or validate their claims.
@@ -39,7 +40,7 @@ These are repeatable procedures. The table does not imply that every case has al
 | --- | --- | --- |
 | B01 | Pause a fresh Iron Valley game. Select Pine Ridge, then Mill Creek | Preview shows 6 and 4 riders per destination, two stations and $2,840 total |
 | B02 | Clear. Tap the tile immediately east of Pine Ridge center, then Mill Creek | Farm and logging camp both appear. Quote falls to $2,690 |
-| B03 | Build the eastern line. Open Trains and remove the listed car. Add a coach at both stops | Stop 1 offers timber, grain, mail and coach. A Sparrow coach quotes seven seconds and $10.19 per rider |
+| B03 | Build the eastern line. Open Trains and remove the listed car. Add a coach at both stops | Stop 1 offers timber, grain, mail and coach. A Sparrow coach quotes seven seconds and $20.38 per rider, marked double rate |
 | B04 | Buy the train. Choose Change route in the roster, add a second coach at both stops and confirm | $240 is charged once. The second coach appears from the next station |
 | B05 | Resume. Reload on a return trip | Coach still runs, paid journeys persist and the next arrival adds one receipt |
 | B06 | Open Markets and schedule timber on the same line | Timber deliveries add lumber at Mill Creek. The passenger ledger stays separate |
@@ -49,6 +50,7 @@ These are repeatable procedures. The table does not imply that every case has al
 | B10 | Return to Iron Valley | Both previously bought trains are present. Cedar Bend survey points have been discarded |
 | B11 | With a disposable save only, cancel New game and then try a confirmed reset | Cancel leaves the railway intact. Confirmation resets only the selected map |
 | B12 | Try a narrow touch viewport and a desktop keyboard | Inspect map alignment at the edges, clipped prices, wrapping, focus order and whether controls remain reachable |
+| B13 | With a station built and a train calling there, open Markets and build a maintenance shop | $400 is charged once. After the train's next arrival the roster marks it serviced and shows a quarter of the upkeep |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 
@@ -56,6 +58,7 @@ The [operating example](operations.md#follow-the-first-coach) uses time zero. Fo
 
 On a disposable origin, preserve an unmodified copy of each input fixture before loading it. Keep the initial and converted state in the test record. See [save compatibility](saves.md) for the key order and known conversion differences.
 
+- Load a version 7 railway. Stations pay normal rates and there are no shops.
 - Load a version 6 railway. Money is a tenth, loads aboard pay their old rate and freight still returns empty.
 - Start with a version 3 freight service midway to a buyer. Confirm its path, cash, reserved order and arrival payment survive the addition of passenger queues.
 - Test a return coach with a different number of riders in each direction. Compare an uninterrupted run to one that reloads on the way back.

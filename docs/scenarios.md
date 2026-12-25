@@ -36,7 +36,7 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 
 In Cedar Bend, choose Westfield and Easton in an otherwise empty survey on a fresh map. Westfield offers three new riders per destination every six seconds and Easton offers ten. The centered route quotes $5,550 for the two depots and construction. A Sparrow adds $1,600, leaving $2,350 from the $9,500 start.
 
-Westfield can ship ore to Easton. Easton lists furniture as a potential return product, but it needs an inbound lumber service before the player can dispatch a furniture train. The atlas lists market compatibility. Check current stock in Markets. Existing track or stations can also make an in-progress player's construction quote smaller.
+Westfield can ship ore to Easton. Easton lists furniture as a potential return product, but the workshop needs inbound lumber before it has any furniture to ship. The atlas lists market compatibility. Check current stock in Markets. Existing track or stations can also make an in-progress player's construction quote smaller.
 
 ## Limits to keep in mind
 

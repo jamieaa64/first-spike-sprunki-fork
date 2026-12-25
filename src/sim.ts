@@ -126,12 +126,12 @@ export function createSimulation(scenario: Scenario) {
     } as Calendar,
     books: [openBook(cash)] as Book[],
     nextTrain: 1,
-    // Towns with a paid delivery. This outlives the trains that made it.
-    // Month each station opened, counted like the books, or -1 if it is older
-    // than the books. Null without a station.
     opened: towns.map((): number | null => null),
     // Maintenance shops.
     shops: towns.map(() => false),
+    // Towns with a paid delivery. This outlives the trains that made it.
+    // Month each station opened, counted like the books, or -1 if it is older
+    // than the books. Null without a station.
     served: towns.map(() => false),
     passengers: passengerOffice(demand),
     scenarioId: scenario.id,
