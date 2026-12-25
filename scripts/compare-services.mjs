@@ -6,13 +6,13 @@ const seconds = 600
 const sim = createSimulation(valley)
 const results = []
 for (const cargo of ['Passengers', 'Timber', 'Mail']) {
-  for (const [engine, model] of engines.entries()) {
+  for (const model of engines) {
     for (const cars of [1, 2, 4]) {
       const s = sim.fresh()
       if (!sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
         throw Error('Cannot build centered Pine Ridge to Mill Creek')
-      const quote = sim.service(s, 0, 1, engine, cargo, cars)
-      if (!sim.dispatch(s, 0, 1, engine, cargo, cars)) throw Error(quote.error)
+      const quote = sim.service(s, 0, 1, model.id, cargo, cars)
+      if (!sim.dispatch(s, 0, 1, model.id, cargo, cars)) throw Error(quote.error)
       const train = s.trains[0]
       const outlay = valley.cash - s.cash
       sim.tick(s, seconds)
@@ -42,15 +42,14 @@ const chain = [
 ]
 const stages = []
 for (let count = 1; count <= chain.length; count++) {
-  const s = sim.fresh()
-  s.cash = 250000
+  const s = sim.fresh(250000)
   for (const [a, b, cargo] of chain.slice(0, count)) {
     if (
       !sim.pathBetween(s, a, b).length &&
       !sim.build(s, [sim.towns[a].p, sim.towns[b].p])
     )
       throw Error('Cannot construct branch for ' + cargo)
-    if (!sim.dispatch(s, a, b, 0, cargo, 2))
+    if (!sim.dispatch(s, a, b, 'sparrow', cargo, 2))
       throw Error('Cannot dispatch ' + cargo)
   }
   const outlay = 250000 - s.cash

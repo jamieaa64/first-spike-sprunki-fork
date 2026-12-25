@@ -2,6 +2,7 @@
 import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { seats } from './passengers'
 import { type Traffic, createSimulation, engines, depot } from './sim'
+import { date, annual, type Account } from './books'
 import { scenarios, valley } from './scenarios'
 import { launch } from './map'
 import { goods, extraCar, capacity } from './market'
@@ -28,7 +29,7 @@ const {
   coverage,
   options,
 } = sim
-const key = scenario.id + ':4'
+const key = scenario.id + ':5'
 const state = reactive(fresh()),
   speed = ref(1),
   saved = ref(true),
@@ -36,7 +37,9 @@ const state = reactive(fresh()),
 let unreadable = false
 try {
   const raw =
-      localStorage.getItem(key) ?? localStorage.getItem(scenario.id + ':3'),
+      localStorage.getItem(key) ??
+      localStorage.getItem(scenario.id + ':4') ??
+      localStorage.getItem(scenario.id + ':3'),
     previous = localStorage.getItem('iron-valley:2'),
     old = localStorage.getItem('iron-valley:1')
   unreadable = !!(raw ?? previous ?? old)
@@ -48,16 +51,40 @@ try {
   blocked.value = true
   saved.value = false
 }
-const money = (x: number) => '$' + x.toLocaleString('en-US')
+const money = (x: number) =>
+  (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US')
+const today = computed(() => {
+  const { year, month } = date(state.calendar, state.time)
+  return (
+    new Date(2000, month).toLocaleString('en-US', { month: 'long' }) +
+    ' ' +
+    year
+  )
+})
+// This year beside the last one.
+const report = computed(() =>
+  annual(state.calendar, state.books).slice(-2).reverse(),
+)
+const accountNames: Record<Account, string> = {
+  fares: 'Passenger fares',
+  mail: 'Mail',
+  freight: 'Freight',
+  construction: 'Track and stations',
+  equipment: 'Trains',
+}
 const points = ref<number[]>([]),
   building = ref(!state.trains.length),
   message = ref('')
 const origin = ref(state.stations.findIndex((p) => p >= 0)),
   dest = ref(state.stations.findIndex((p, i) => p >= 0 && i !== origin.value)),
-  engine = ref(0)
+  engine = ref(engines[0].id)
 const marketsOpen = ref(false),
+  booksOpen = ref(false),
   cars = ref(1),
   cargo = ref<Traffic>('Mail')
+const surveying = computed(
+  () => building.value && !marketsOpen.value && !booksOpen.value,
+)
 const industry = computed(() => profiles(state.stations))
 const choices = computed(() =>
   options(origin.value, dest.value, state.stations),
@@ -138,7 +165,7 @@ function trade(a: number, b: number, c: Traffic) {
   dest.value = b
   cargo.value = c
   cars.value = 1
-  engine.value = 0
+  engine.value = engines[0].id
   mode(false)
 }
 function undo() {
@@ -151,6 +178,12 @@ function clearSurvey() {
 }
 function showMarkets() {
   marketsOpen.value = true
+  booksOpen.value = false
+  message.value = ''
+}
+function showBooks() {
+  booksOpen.value = true
+  marketsOpen.value = false
   message.value = ''
 }
 function save() {
@@ -163,13 +196,14 @@ function save() {
   }
 }
 function mode(build: boolean) {
-  marketsOpen.value = false
+  marketsOpen.value = booksOpen.value = false
   building.value = build
   message.value = ''
 }
 function choose(p: number) {
   const i = near(p)
   message.value = ''
+  if (booksOpen.value) return
   if (marketsOpen.value) {
     if (i >= 0)
       document
@@ -198,7 +232,7 @@ function construct() {
   origin.value = near(path[0])
   dest.value = near(path.at(-1)!)
   cars.value = 1
-  engine.value = 0
+  engine.value = engines[0].id
   points.value = []
   mode(false)
   save()
@@ -214,7 +248,7 @@ function buy() {
       cars.value,
     )
   ) {
-    message.value = 'Train ' + state.trains.length + ' dispatched.'
+    message.value = 'Train ' + state.trains.at(-1)!.id + ' dispatched.'
     save()
   }
 }
@@ -243,7 +277,7 @@ function reset() {
     mode(true)
     origin.value = dest.value = -1
     cars.value = 1
-    engine.value = 0
+    engine.value = engines[0].id
     blocked.value = unreadable = false
     if (backup) message.value = 'The unreadable save was kept as ' + backup + '.'
     save()
@@ -255,9 +289,9 @@ onMounted(() => {
     sim,
     state,
     () => ({
-      points: building.value && !marketsOpen.value ? line.value : [],
-      edges: building.value && !marketsOpen.value ? quote.value.edges : [],
-      building: building.value && !marketsOpen.value,
+      points: surveying.value ? line.value : [],
+      edges: surveying.value ? quote.value.edges : [],
+      building: surveying.value,
     }),
     choose,
   )
@@ -282,7 +316,7 @@ onUnmounted(() => {
 <template>
   <header>
     <div>
-      <small>EST. 1872 &nbsp; ◆ &nbsp; TRANSPORT DIVISION</small>
+      <small>{{ today }}</small>
       <h1>Iron Valley Railway</h1>
     </div>
     <div>
@@ -347,12 +381,12 @@ onUnmounted(() => {
         }}
       </p>
 
-      <div v-for="(t, i) in state.trains" class="row roster">
+      <div v-for="t in state.trains" :key="t.id" class="row roster">
         <span
           ><b
-            >№ {{ i + 1 }} · {{ towns[t.a].name }}
+            >№ {{ t.id }} · {{ towns[t.a].name }}
             {{ t.cargo === 'Passengers' ? '↔' : '→' }} {{ towns[t.b].name }}</b
-          ><br />{{ engines[t.engine].name }} · {{ t.cars }} ×
+          ><br />{{ engines.find((e) => e.id === t.engine)!.name }} · {{ t.cars }} ×
           {{ t.cargo === 'Passengers' ? 'Coach' : goods[t.cargo].car }}
           <template v-if="t.cargo === 'Passengers'"
             ><br />{{ t.ridersByLeg[0] }} out ·
@@ -367,15 +401,19 @@ onUnmounted(() => {
     </section>
     <aside>
       <nav>
-        <button :class="{ on: building && !marketsOpen }" @click="mode(true)">
+        <button :class="{ on: surveying }" @click="mode(true)">
           Build
         </button>
-        <button :class="{ on: !building && !marketsOpen }" @click="mode(false)">
+        <button
+          :class="{ on: !building && !marketsOpen && !booksOpen }"
+          @click="mode(false)"
+        >
           Trains
         </button>
         <button :class="{ on: marketsOpen }" @click="showMarkets">
           Markets
         </button>
+        <button :class="{ on: booksOpen }" @click="showBooks">Books</button>
       </nav>
       <p role="alert" v-if="blocked" class="tip">
         {{
@@ -444,6 +482,35 @@ onUnmounted(() => {
           replenish every 8s.
         </p>
       </template>
+      <template v-else-if="booksOpen">
+        <h2>Company books</h2>
+        <table>
+          <thead>
+            <tr>
+              <td></td>
+              <th v-for="y in report" scope="col">{{ y.year }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Opening cash</th>
+              <td v-for="y in report">{{ money(y.opening) }}</td>
+            </tr>
+            <tr v-for="(name, account) in accountNames">
+              <th scope="row">{{ name }}</th>
+              <td v-for="y in report">{{ money(y[account]) }}</td>
+            </tr>
+            <tr class="total">
+              <th scope="row">Closing cash</th>
+              <td v-for="y in report">{{ money(y.closing) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The current year is to date. Trains and track have no running costs
+          yet.
+        </p>
+      </template>
       <template v-else-if="building">
         <h2>Survey a line</h2>
         <p>
@@ -507,7 +574,7 @@ onUnmounted(() => {
           >
           <label
             >Engine<select v-model="engine" @change="message = ''">
-              <option v-for="(m, i) in engines" :value="i">
+              <option v-for="m in engines" :value="m.id">
                 {{ m.name }} · {{ m.speed }}× · {{ money(m.price) }}
               </option>
             </select></label
@@ -628,6 +695,23 @@ select.scenario {
   font-size: 12px;
 }
 
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+aside td {
+  padding: 9px 0;
+  border-bottom: 1px solid #dacdae;
+  text-align: right;
+}
+tbody th {
+  text-align: left;
+  font-weight: normal;
+}
+.total > * {
+  font-weight: bold;
+}
 nav,
 .towns {
   display: flex;
@@ -637,6 +721,7 @@ nav,
 }
 nav button {
   flex: 1;
+  padding: 9px 6px;
 }
 select {
   display: block;

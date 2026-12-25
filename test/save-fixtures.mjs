@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { legacy } from './support/legacy.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createSimulation } from '../src/sim.ts'
@@ -17,10 +18,10 @@ test('published v3 save matches original freight balances across conversion', ()
   const s = sim.restore(raw)
   const original = JSON.parse(raw)
   assert.deepEqual(s.markets, original.markets)
-  assert.deepEqual(s.track, original.track)
+  assert.deepEqual(legacy(s).track, original.track)
   assert.deepEqual(s.stations, original.stations)
   assert.deepEqual(
-    s.trains,
+    legacy(s).trains,
     original.trains.map((t) => ({ ...t, ridersByLeg: [0, 0] })),
   )
   assert.equal(s.stations[0], sim.cell(4, 3))
@@ -48,7 +49,7 @@ test('published v4 save settles only the returning passengers and preserves the 
   const raw = fixture('cedar-bend-v4')
   assert.throws(() => createSimulation(valley).restore(raw))
   const s = sim.restore(raw)
-  assert.deepEqual(s, JSON.parse(raw))
+  assert.deepEqual(legacy(s), JSON.parse(raw))
   const balances = (state) => [
     state.time,
     state.cash,

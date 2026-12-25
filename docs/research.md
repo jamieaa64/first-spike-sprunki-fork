@@ -15,7 +15,7 @@ The plan covers the right systems. The present build is a sound base, but it is 
 | Trains | Two to four scheduled stops, up to eight mixed cars, car changes at each stop, optional wait until full (M 64–79) | Two endpoints, one cargo, one to four cars, freight returns empty | Treat as the core of the game. Replace the two-endpoint model before adding more rules on top of it |
 | Pay | Sensitivity to time and distance falls from mail, through passengers, to bulk. The manual calls bulk a flat fee by the ton (M 82) | Timber, grain and ore gain $300 per tile. Mail gains $110 per tile and ignores time | Decide whether this inversion is wanted. It makes long bulk hauls the best freight and gives mail no reason to be fast |
 | Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Fixed when the train is bought | Build with the calendar. This is what makes an old engine a problem |
-| Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | A clock in seconds, no date | A monthly close is an Iron Valley choice, not a historical rule. Consider monthly dates with a yearly report |
+| Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
 | Costs | Train, track and station maintenance, and interest (M 101) | None | Needed before growth has a downside |
 | Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | One size with a reach of 1, one per town | Add sizes with costs. Allow stations at industries away from towns |
 | Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Trains pass through each other | Store where each train is on the track now, so blocks can be added later |
@@ -59,7 +59,7 @@ The opening route takes 8 seconds each way. These figures come from arithmetic, 
 | 5 | 1.6 months | 1 hour 40 minutes | 20 minutes |
 | 1.5 | 5.3 months | 30 minutes | 6 minutes |
 
-The proposal is to start playtests at 5 seconds per month and keep 30 for the boundary tests. The pace is scenario data, so it can change without a new save format.
+The proposal is to start playtests at 5 seconds per month and keep 30 for the boundary tests. Both scenarios now use 5. The pace is scenario data, and each save keeps the pace it started with, so it can change without a new save format.
 
 ## Finance reference
 
@@ -81,7 +81,7 @@ The [milestones](design.md#subsequent-milestones) have not been changed. These a
 
 ## Agreed on 2026-12-24
 
-The owner accepted the split of milestone 1 above and the change of pay. The new pay rules are not built yet.
+The owner accepted the split of milestone 1 above and the change of pay. The first part, IDs, calendar and books, is in save version 5. The new pay rules are not built yet.
 
 | Traffic | Today | Agreed direction |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ Passengers are part of every stage: coaches need IDs, dated fare entries, runnin
 ## Still unverified
 
 - Rival behavior, industry opening and closing odds, map dimensions, and engine prices and speeds.
-- R's accuracy against the DOS program.
+- R's accuracy against the DOS program. [Wikipedia](https://en.wikipedia.org/wiki/Railroad_Tycoon_(video_game)) says the MS-DOS version was released as freeware in 2006. D describes the publisher's free download as the 1993 Deluxe edition, so check which edition a copy is. Timed deliveries in DOSBox could settle the pay questions. Freeware can be played for research, but its art, text and code are still under copyright and must not be copied into Iron Valley.
 - A [VOGONS thread](https://www.vogons.org/viewtopic.php?t=105451) that reportedly decompiles the revenue routine. The site refused automated access, so it needs to be opened in a browser.
 - The two 1991 strategy books listed in the inventory.
 

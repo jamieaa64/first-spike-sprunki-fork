@@ -27,7 +27,14 @@ const mine: Industry = {
   output: 'Ore',
   buys: ['Timber', 'Grain', 'Furniture', 'Mail'],
 }
-const town = (name: string, col: number, row: number, demand: number) => ({
+const town = (
+  id: string,
+  name: string,
+  col: number,
+  row: number,
+  demand: number,
+) => ({
+  id,
   name,
   col,
   row,
@@ -47,6 +54,8 @@ export type Scenario = {
   rows: number
   seed: number
   cash: number
+  year: number
+  secondsPerMonth: number
   river: (pixelY: number) => number
   hills: (col: number, row: number) => boolean
   towns: ReturnType<typeof town>[]
@@ -61,15 +70,17 @@ export const valley: Scenario = {
   rows: 14,
   seed: 723,
   cash: 85000,
+  year: 1872,
+  secondsPerMonth: 5,
   hint: 'Start with timber from Pine Ridge to Mill Creek. Take lumber to Kingsport to make furniture.',
   river: (h) => 510 + 36 * Math.sin(h / 61) + 14 * Math.cos(h / 26),
   hills: (col, row) => col >= 14 && row < 3,
   towns: [
-    town('Pine Ridge', 3, 3, 6),
-    town('Mill Creek', 9, 7, 4),
-    town('Fairfield', 5, 11, 3),
-    town('Kingsport', 18, 10, 9),
-    town('Iron Hill', 16, 3, 2),
+    town('pine-ridge', 'Pine Ridge', 3, 3, 6),
+    town('mill-creek', 'Mill Creek', 9, 7, 4),
+    town('fairfield', 'Fairfield', 5, 11, 3),
+    town('kingsport', 'Kingsport', 18, 10, 9),
+    town('iron-hill', 'Iron Hill', 16, 3, 2),
   ],
   sites: [
     site(3, 3, camp),
@@ -88,19 +99,21 @@ export const bend: Scenario = {
   rows: 17,
   seed: 3841,
   cash: 95000,
+  year: 1872,
+  secondsPerMonth: 5,
   hint: 'Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with lumber, then sell furniture to a farm or mine.',
   river: (h) => 560 + 70 * Math.sin(h / 90) - 24 * Math.cos(h / 35),
   hills: (col, row) => (col < 7 && row < 4) || (col >= 22 && row >= 13),
   contract: { cargo: 'Furniture', loads: 10 },
   towns: [
-    town('Westfield', 3, 3, 3),
-    town('Greenbank', 4, 9, 5),
-    town('Alder Mill', 10, 6, 4),
-    town('Dale', 9, 14, 2),
-    town('Easton', 18, 9, 10),
-    town('Larch', 20, 3, 3),
-    town('Granary', 25, 6, 5),
-    town('Coal Bluff', 23, 14, 2),
+    town('westfield', 'Westfield', 3, 3, 3),
+    town('greenbank', 'Greenbank', 4, 9, 5),
+    town('alder-mill', 'Alder Mill', 10, 6, 4),
+    town('dale', 'Dale', 9, 14, 2),
+    town('easton', 'Easton', 18, 9, 10),
+    town('larch', 'Larch', 20, 3, 3),
+    town('granary', 'Granary', 25, 6, 5),
+    town('coal-bluff', 'Coal Bluff', 23, 14, 2),
   ],
   sites: [
     site(3, 3, mine),

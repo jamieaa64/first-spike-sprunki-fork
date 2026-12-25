@@ -93,7 +93,7 @@ function chapter(map) {
             .filter((c) => c !== 'Mail' && c !== 'Passengers'),
         )
       const built = sim.build(s, path)
-      const train = built ? sim.service(s, a, b, 0, 'Passengers').train : null
+      const train = built ? sim.service(s, a, b, 'sparrow', 'Passengers').train : null
       lines.push(
         row(
           pair,

@@ -36,7 +36,7 @@ test('Cedar Bend can be won from starting cash through freight operations alone'
     s = sim.fresh()
   const route = (a, b, cargo) => {
     assert.ok(sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
-    assert.ok(sim.dispatch(s, a, b, 0, cargo))
+    assert.ok(sim.dispatch(s, a, b, 'sparrow', cargo))
   }
   route(1, 2, 'Timber')
   sim.tick(s, 600)
@@ -63,8 +63,8 @@ test('survey towns expose scenario coordinates and live passenger demand', () =>
     const before = structuredClone(s.passengers.waiting)
     sim.tick(s, 6)
     for (const [i, town] of sim.towns.entries()) {
-      const { name, col, row, demand } = town
-      assert.deepEqual({ name, col, row, demand }, scenario.towns[i])
+      const { id, name, col, row, demand } = town
+      assert.deepEqual({ id, name, col, row, demand }, scenario.towns[i])
       assert.equal(sim.cell(col, row), town.p)
       const dest = (i + 1) % sim.towns.length
       assert.equal(

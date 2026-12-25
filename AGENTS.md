@@ -21,7 +21,7 @@ Start with `docs/README.md`, then `docs/design.md` for the build order and `docs
 
 ## Rules
 
-- Keep the simulation (`src/sim.ts`, `src/market.ts`, `src/passengers.ts`, `src/scenarios.ts`) free of browser dependencies.
+- Keep the simulation (`src/sim.ts`, `src/books.ts`, `src/market.ts`, `src/passengers.ts`, `src/scenarios.ts`) free of browser dependencies.
 - Saves must stay readable. Follow `docs/saves.md` before changing stored state.
 - Label documentation as current behavior or proposal. Cite a source for any claim about the original game.
 - Use original names, art and balance values. Do not copy assets or text from Railroad Tycoon.

@@ -1,6 +1,6 @@
 # The modernization decision
 
-[Handbook](README.md) · Proposed release plan · [Design brief](design.md#first-playable-milestone--the-modernization-decision)
+[Handbook](README.md) · Release plan. Work items 1 and 2 are built, with monthly totals in place of individual entries. The rest is proposed · [Design brief](design.md#first-playable-milestone--the-modernization-decision)
 
 A player opens the annual report. The railroad carried more people this year but made less money. Did the fare fall? Did the engine get expensive to maintain? Did a second coach spend the year mostly empty? The first historical release should let the player answer those questions and decide whether to replace the engine.
 

@@ -1,6 +1,6 @@
 # Save compatibility
 
-[Handbook](README.md) · Version 4
+[Handbook](README.md) · Version 5
 
 ## Finding the correct railway
 
@@ -8,12 +8,13 @@
 
 | Lookup order | Key | Reader | Result |
 | --- | --- | --- | --- |
-| 1 | `iron-valley:4` or `cedar-bend:4` | restore | Current snapshot |
-| 2 | Same scenario with suffix `:3` | restore | Adds passenger office and per-train direction totals if absent |
-| 3 | `iron-valley:2` | migrate | Reconstructs markets and classifies older trains |
-| 4 | `iron-valley:1` | upgrade then migrate | Rebuilds fixed routes using legacy line IDs |
+| 1 | `iron-valley:5` or `cedar-bend:5` | restore | Current snapshot |
+| 2 | Same scenario with suffix `:4` | restore | Adds IDs, owners, a calendar and an opening balance |
+| 3 | Same scenario with suffix `:3` | restore | As above, and adds passenger office and per-train direction totals if absent |
+| 4 | `iron-valley:2` | migrate | Reconstructs markets and classifies older trains |
+| 5 | `iron-valley:1` | upgrade then migrate | Rebuilds fixed routes using legacy line IDs |
 
-Steps 3 and 4 apply only to Iron Valley. Lookup falls back when the newer key is absent. A parse or validation failure blocks normal writes to protect existing data. The app displays a fresh state and a warning in that case. Choosing New game first copies the unreadable current save to a key ending in `:backup-` and a timestamp. If the copy fails, nothing is replaced. Do not interpret that screen as proof that the storage key was deleted. Save failures during play can also mean storage is unavailable. There is no cloud backup or in-game import screen.
+Steps 4 and 5 apply only to Iron Valley. Lookup falls back when the newer key is absent. A parse or validation failure blocks normal writes to protect existing data. The app displays a fresh state and a warning in that case. Choosing New game first copies the unreadable current save to a key ending in `:backup-` and a timestamp. If the copy fails, nothing is replaced. Do not interpret that screen as proof that the storage key was deleted. Save failures during play can also mean storage is unavailable. There is no cloud backup or in-game import screen.
 
 The UI attempts writes after purchases, about every two seconds, on page hide and before switching scenarios. Conversion writes the current key. Earlier keys can remain as older snapshots. Running two tabs on the same scenario can overwrite the other tab's progress.
 
@@ -21,22 +22,29 @@ The UI attempts writes after purchases, about every two seconds, on page hide an
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
+| `version` | Save format, 5 | Absent before version 5. Any other value is rejected |
 | `scenarioId` | Map identity | Missing IDs default to Iron Valley. A different ID is rejected |
+| `towns[]` | Town IDs in the order used by stations, markets, queues and train endpoints | Must match the scenario. If towns are ever reordered, this list says how to convert a save |
+| `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |
+| `books[]` | One book per month: opening cash and the net amount for each account | Each book must close at the next one's opening cash, and the last at `cash` |
+| `nextTrain` | ID for the next train bought | Always above every train ID |
 | `cash`, `earned`, `loads` | Treasury, lifetime freight and mail receipts, delivered carloads | Passenger fares affect cash but have their own totals |
 | `time` | Elapsed simulation seconds including fractions | Whole seconds drive deliveries and replenishment |
 | `stations[i]` | Tile index or −1 for unbuilt | Index i follows scenario town order |
-| `track[]` | Pairs of neighboring tile indexes | Width determines how all tile indexes decode |
+| `stationOwners[i]` | Company that owns the station, or null | Only `player` exists today |
+| `track[]` | Two neighboring tile indexes, then the owner | Width determines how all tile indexes decode |
 | `markets[i]` | Stock, orders and lifetime delivered counts keyed by commodity | New commodities need defaults in every ledger |
 | `passengers.waiting[a][b]` | People at a bound for b | Square matrix in town order, zero diagonal, range 0–120 |
 | `passengers.riders`, `passengers.fares` | Completed journeys and passenger receipts | Excludes people still aboard |
 | `trains[]` | Array of services in departure priority order | Sorting the saved array can change who gets scarce stock |
 
-Each train stores endpoints `a` and `b`, its tile `path`, engine index, traffic label `cargo`, car count, `duration` per leg, `elapsed` within the round trip, `loaded`, quoted unit `pay`, completed `trips`, `revenue` and `ridersByLeg`. Loaded means people on a coach service and carloads on other trains. Direction totals are outbound then homebound.
+Each train stores its `id` and `owner`, endpoints `a` and `b`, its tile `path`, engine ID, traffic label `cargo`, car count, `duration` per leg, `elapsed` within the round trip, `loaded`, quoted unit `pay`, completed `trips`, `revenue` and `ridersByLeg`. Loaded means people on a coach service and carloads on other trains. Direction totals are outbound then homebound.
 
 A train with duration eight and elapsed eleven is three seconds into its return. If it carries seven people, they already left the destination queue. The remaining five seconds must credit seven fares once. Rebuilding the train through dispatch would buy it again and board a second group.
 
 ## What migrations preserve
 
+- V4 keeps money, time, stock, queues and trains in motion. Trains are numbered in their saved order, and everything belongs to the player. The calendar starts at the scenario's opening date, whatever the age of the save, with current cash as the opening balance. Earlier receipts are not placed in the books. The version 4 key is left untouched.
 - V3 freight saves retain their existing markets, time, money and train progress. Each new directional queue starts at five times its origin's demand up to the cap. The importer does not simulate years of missed boarding. A passenger train without a passenger office is rejected.
 - V2 preserves company totals and existing train rates. It creates markets, assigns a single car, clears individual trip and revenue histories and attempts to load outward trains. Unsupported production chains can fall back to mail. This can restart progress measured by paid trips.
 - V1 maps the seven historical line IDs to endpoints and rates, then applies the V2 path. The mapping is private to the [upgrade function](../src/sim.ts). Reordering towns would break it.
@@ -46,7 +54,7 @@ Validation checks many bounds, dimensions and path endpoints. It requires a know
 ## Before changing the schema
 
 1. Freeze a small fixture with a partially loaded train, a return coach, an idle train, an unbuilt town and a custom depot. Record the old scenario width and the exact town and engine order.
-2. Convert indexes to stable IDs using the source version's lists. Decode tile coordinates using the old width before moving them. Reject unknown mappings with an actionable message.
+2. Convert indexes to IDs using the source version's lists. Decode tile coordinates using the old width before moving them. Reject unknown mappings with an actionable message.
 3. Preserve money, queues, in-flight reservations, prices and train direction. Keep the source snapshot untouched until a converted copy passes validation and can be read back.
 4. Advance the original and converted simulations through the next arrival. Compare cash, stock, orders, passengers and objectives. Explain any intended difference.
 5. Test malformed JSON, a wrong scenario, storage failure, and reloading the converted copy twice. A conversion must never replay historical revenue or charge for an existing engine.
@@ -55,7 +63,7 @@ Relevant tests cover [fixed lines](../test/sim.mjs), [legacy mail](../test/marke
 
 ## Frozen examples
 
-Run `node --test test/save-fixtures.mjs` to check the [two saved railways](../test/save-fixtures.mjs). Both were generated with the simulation and contain no personal browser data. Keep these inputs frozen when adding new versions. Add a new example for each schema generation.
+Run `node --test test/save-fixtures.mjs test/books.mjs` to check the three saved railways. [iron-valley-v5.json](../test/fixtures/iron-valley-v5.json) has a coach and a mail train running in the thirteenth month, and is checked by the [books tests](../test/books.mjs). The other two are described below. All were generated with the simulation and contain no personal browser data. Keep these inputs frozen when adding new versions. Add a new example for each schema generation.
 
 ### An incoming timber train
 

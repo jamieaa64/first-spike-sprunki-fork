@@ -13,11 +13,11 @@ test('handbook opening quotes and live passenger queues', () => {
     assert.equal(s.track.length, east ? 5 : 6)
     assert.equal(valley.cash - s.cash, east ? 26900 : 28400)
     assert.equal(sim.options(0, 1, s.stations).includes('Grain'), east)
-    const swift = sim.service(s, 0, 1, 1, 'Passengers').train
+    const swift = sim.service(s, 0, 1, 'red-swift', 'Passengers').train
     assert.deepEqual([swift.duration, swift.pay], [5, 144])
-    assert.equal(sim.service(s, 0, 1, 0, 'Timber').train.pay, 3500)
-    assert.equal(sim.service(s, 0, 1, 0, 'Mail').train.pay, 1420)
-    assert.ok(sim.dispatch(s, 0, 1, 0, 'Passengers'))
+    assert.equal(sim.service(s, 0, 1, 'sparrow', 'Timber').train.pay, 3500)
+    assert.equal(sim.service(s, 0, 1, 'sparrow', 'Mail').train.pay, 1420)
+    assert.ok(sim.dispatch(s, 0, 1, 'sparrow', 'Passengers'))
     const t = s.trains[0]
     assert.deepEqual(
       [s.cash, t.duration, t.pay],

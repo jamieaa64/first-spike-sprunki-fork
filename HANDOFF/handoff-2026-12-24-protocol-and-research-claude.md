@@ -14,10 +14,16 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
   - `restore` rejects negative pay, unknown engine keys and trains whose path does not follow built track.
   - The Markets panel works out connected towns once per track change instead of searching for a route per button.
 
+- Built the first part of milestone 1, as save version 5:
+  - A calendar from January 1872, at five simulation seconds per month.
+  - Monthly books and a Books tab comparing this year with the last.
+  - IDs for towns, engines and trains, and an owner on trains, track and stations.
+  - Version 3 and 4 saves convert when opened. Their old keys are left alone.
+
 ## Current state
 
-- `npm test` passes 30 of 30, including new cases in `test/review.mjs`. `npm run build` succeeds.
-- The survey, Markets and save fixes were also checked in headless Chrome on Cedar Bend, with a coach running. The game was not otherwise playtested.
+- `npm test` passes 36 of 36, including new cases in `test/review.mjs` and `test/books.mjs`. `npm run build` succeeds.
+- The survey, Markets and save fixes were also checked in headless Chrome on Cedar Bend, with a coach running. A version 4 save was opened there, converted, run into 1873 and reloaded. The game was not otherwise playtested.
 - This work is on the branch `calendar-and-books`, not merged or pushed.
 
 ## What worked, what didn't
@@ -35,16 +41,16 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 
 ## Next steps
 
-1. Persistent IDs, the calendar and dated cash entries, following `docs/modernization.md`. Give trains, track and stations an owner at the same time.
-2. Pay by elapsed time and era, for mail, passengers and freight together.
+1. Pay by elapsed time and era, for mail, passengers and freight together. Compare the best opening for each, so that passengers and mail do not make freight pointless.
+2. Running costs, dated engines and replacement. `restore` rejects negative cash, so change that first.
 
 ## Open questions for the owner
 
 - Which pay class do lumber and furniture belong to, and what values should each class use?
-- Is 5 seconds per month the right calendar pace to playtest first? See `docs/research.md`.
+- Does 5 seconds per month feel right in play? See `docs/research.md`.
 - Can someone open the VOGONS thread linked in `docs/research.md` in a browser?
 
 ## Files
 
-- Created: `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/research.md`, `test/review.mjs`, this note
-- Modified: `README.md`, `docs/README.md`, `docs/architecture.md`, `docs/design.md`, `docs/saves.md`, `src/App.vue`, `src/sim.ts`
+- Created: `src/books.ts`, `test/books.mjs`, `test/support/legacy.mjs`, `test/fixtures/iron-valley-v5.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/research.md`, `test/review.mjs`, this note
+- Modified: `README.md`, `docs/README.md`, `docs/architecture.md`, `docs/design.md`, `docs/saves.md`, `src/App.vue`, `src/map.ts`, `src/scenarios.ts`, `src/sim.ts`, other files in `docs/`, `test/` and `scripts/`

@@ -1,6 +1,6 @@
 # Simulation architecture
 
-[Handbook](README.md) · Current implementation, save version 4
+[Handbook](README.md) · Current implementation, save version 5
 
 ## Trace a purchase
 
@@ -17,6 +17,7 @@
 | [scenarios.ts](../src/scenarios.ts) | Map dimensions, start funds, terrain, town demand, sites, optional contract | Town array order and width are part of save compatibility |
 | [market.ts](../src/market.ts) | Commodity catalog, industry inputs, eligible orders and production | Stocks are carloads. Several sites can contribute to a single depot market |
 | [passengers.ts](../src/passengers.ts) | Directional waiting counts, capacity, queue validation and fare equation | Matrix row is origin, column is destination, diagonal stays zero |
+| [books.ts](../src/books.ts) | Calendar, monthly books, yearly totals and their validation | Each month's closing cash is the next month's opening cash |
 | [sim.ts](../src/sim.ts) | Company state, graph, services, settlement, objectives and import | Simulation tests run without Vue, Phaser or a browser |
 | [App.vue](../src/App.vue) | Input, clock driver, autosave and scenario switching | Rendering and opening reports must not change market state |
 | [map.ts](../src/map.ts) | Terrain cache, track, buildings, engines and coaches | Scenery randomness is independent of the economy |
@@ -33,9 +34,10 @@ An edge can connect orthogonal or diagonal neighbors. Two routes share a junctio
 
 The clock accepts fractional advances. For each integer boundary crossed, the simulation does the following in order.
 
-1. Update freight production and orders. Replenish passenger queues on multiples of six.
-2. Move every active train by one second. Settle arrivals, credit the treasury, clear delivered loads and make any finished goods available.
-3. Load eligible departures in train array order. This lets a mill receive timber and dispatch lumber in the same second. Earlier trains have priority when several departures compete for the same stock.
+1. On the first second of a month, close the last book and open a new one. Receipts on that second belong to the new month.
+2. Update freight production and orders. Replenish passenger queues on multiples of six.
+3. Move every active train by one second. Settle arrivals, credit the treasury, clear delivered loads and make any finished goods available.
+4. Load eligible departures in train array order. This lets a mill receive timber and dispatch lumber in the same second. Earlier trains have priority when several departures compete for the same stock.
 
 A freight train at elapsed zero with no load waits. At elapsed equal to duration it pays out and starts its empty return. At twice duration the counter wraps to zero. Passenger trains settle and board at both boundaries, including when a leg was empty. Only a paid leg increments the trip count.
 
@@ -45,6 +47,7 @@ A freight train at elapsed zero with no load waits. At elapsed equal to duration
 - Boarding removes riders from one directional queue. Arrival increases completed journeys and fares. Waiting people and people aboard do not count as delivered.
 - For a fresh game, the sum of train revenues equals freight and mail receipts plus passenger fares. Legacy imports can have company receipts from before train statistics began.
 - A paid trip serves both endpoints. Merely building through a town serves neither its industries nor its passengers.
+- All cash changes go through `post` in sim.ts, which also records them in the open month. Never change `cash` directly.
 - Cash changes on construction, dispatch and paid arrivals. Pause and repaint cannot generate money. Operating expenses are still proposed.
 
 ## A change checklist

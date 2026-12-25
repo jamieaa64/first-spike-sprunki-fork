@@ -43,9 +43,9 @@ test('custom station and branch reuse existing track', () => {
   assert.deepEqual(q, survey(s, [b, c]))
   assert.ok(build(s, [p, b, c]))
   assert.ok(pathBetween(s, 0, 2).includes(b))
-  assert.equal(service(s, 0, 2, 1).train.pay, service(s, 0, 2, 0).train.pay)
+  assert.equal(service(s, 0, 2, 'red-swift').train.pay, service(s, 0, 2, 'sparrow').train.pay)
   assert.ok(
-    service(s, 0, 2, 1).train.duration < service(s, 0, 2, 0).train.duration,
+    service(s, 0, 2, 'red-swift').train.duration < service(s, 0, 2, 'sparrow').train.duration,
   )
 })
 test('bridge and mountain premiums, reserve for first engine', () => {
@@ -60,15 +60,15 @@ test('disconnected stations cannot dispatch until linked', () => {
   s.cash = 200000
   build(s, [a, b])
   build(s, [d, e])
-  assert.equal(dispatch(s, 0, 4, 0), false)
+  assert.equal(dispatch(s, 0, 4, 'sparrow'), false)
   build(s, [b, d])
-  assert.ok(dispatch(s, 0, 4, 0))
-  assert.equal(dispatch(s, 0, 4, 1), false)
+  assert.ok(dispatch(s, 0, 4, 'sparrow'))
+  assert.equal(dispatch(s, 0, 4, 'red-swift'), false)
 })
 test('deliver once, return empty, resume from save', () => {
   const s = fresh()
   build(s, [a, b])
-  dispatch(s, 0, 1, 0)
+  dispatch(s, 0, 1, 'sparrow')
   const train = s.trains[0],
     d = train.duration
   const cash = s.cash
@@ -91,7 +91,7 @@ test('all five towns reachable and payments independent of frame rate', () => {
     [3, 4],
   ]) {
     assert.ok(build(s, [towns[i].p, towns[j].p]))
-    assert.ok(dispatch(s, i, j, 0))
+    assert.ok(dispatch(s, i, j, 'sparrow'))
     tick(s, 600)
   }
   const copy = structuredClone(s)

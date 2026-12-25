@@ -1,6 +1,6 @@
 # Operating guide
 
-[Handbook](README.md) · Current rules for save version 4
+[Handbook](README.md) · Current rules for save version 5
 
 ## Two ways to start the same railway
 
@@ -43,6 +43,12 @@ Let D be the straight-line distance in tiles between town centers. Let L be the 
 A Red Swift costs $29,000 against the Sparrow's $16,000. On the centered route it quotes $144 per rider and five seconds each way. At 20 riders the fare advantage is $1,080 per paid leg. Thirteen equally full legs would cover the $13,000 purchase premium from the fare difference alone. That comparison ignores time saved and assumes full coaches. Check the actual queues before buying.
 
 In the long run, Pine Ridge sends 60 people per minute toward Mill Creek and Mill Creek sends 40 back. A single Sparrow coach can offer 75 seats per minute each way on this route. Even the slower train can eventually drain both initial queues. Adding coaches can reduce income by stretching the timetable and lowering the fare.
+
+## The calendar and the books
+
+Each scenario opens in January 1872. A month lasts five simulation seconds, so a year takes a minute at 1×. The date is shown above the title. The **Books** tab compares this year to date with the last one: opening cash, passenger fares, mail, freight, track and stations, trains, and closing cash. Money spent is negative. A receipt counts on the day the train arrives.
+
+A railway saved before the calendar existed starts in January 1872 with its cash as the opening balance. The date does not affect prices, and there are still no running costs.
 
 ## Freight and mail
 

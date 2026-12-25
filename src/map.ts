@@ -169,7 +169,7 @@ export function launch(
         ctx.fillText(industry.name, a, b - 21)
       }
     }
-    for (const edge of state.track) rail(edge, false)
+    for (const [a, b] of state.track) rail([a, b], false)
     for (const edge of edges) rail(edge, true)
     towns.forEach(({ name, x, y }, i) => {
       const p = state.stations[i],
@@ -234,7 +234,7 @@ export function launch(
       }
       if (!place(0)) continue
       rect(-7, -6, 19, 12, '#242827')
-      rect(-8, -8, 9, 16, train.engine ? '#b02d19' : '#3e535b')
+      rect(-8, -8, 9, 16, train.engine === 'sparrow' ? '#3e535b' : '#b02d19')
       rect(-6, -5, 5, 10, '#ffcb64')
       rect(7, -4, 5, 8, '#101717')
       rect(11, -2, 3, 4, '#fffdda')

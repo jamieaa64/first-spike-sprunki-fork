@@ -5,6 +5,13 @@ import {
   replenish,
   fare,
 } from './passengers.ts'
+import {
+  openBook,
+  validBooks,
+  type Account,
+  type Book,
+  type Calendar,
+} from './books.ts'
 import { valley, type Scenario } from './scenarios.ts'
 import {
   goods,
@@ -18,13 +25,23 @@ import {
   type Cargo,
 } from './market.ts'
 export const depot = 8500
+export const version = 5
+// The only company so far. Rivals will bring their own IDs.
+export const player = 'player'
+// Saves refer to engines by ID. The list can be reordered or extended.
 export const engines = [
-  { name: 'Sparrow', price: 16000, speed: 1 },
-  { name: 'Red Swift', price: 29000, speed: 1.6 },
+  { id: 'sparrow', name: 'Sparrow', price: 16000, speed: 1 },
+  { id: 'red-swift', name: 'Red Swift', price: 29000, speed: 1.6 },
 ]
+// Versions 1 through 4 stored a position in this list.
+const legacyEngines = ['sparrow', 'red-swift']
+const engineModel = (id: string) => engines.find((e) => e.id === id)
 export type Edge = [number, number]
+type Track = [...Edge, owner: string]
 export type Traffic = Cargo | 'Passengers'
 type Train = {
+  id: number
+  owner: string
   ridersByLeg: [number, number]
 
   a: number
@@ -33,7 +50,7 @@ type Train = {
   elapsed: number
   duration: number
   pay: number
-  engine: number
+  engine: string
   cargo: Traffic
   cars: number
   loaded: number
@@ -94,16 +111,28 @@ export function createSimulation(scenario: Scenario) {
     const areas = profiles(stations)
     return [...marketOptions(areas[a], areas[b]), 'Passengers']
   }
-  const fresh = () => ({
+  const townIds = scenario.towns.map((t) => t.id)
+  const fresh = (cash = scenario.cash) => ({
+    version,
+    // Stations, markets and queues follow this order.
+    towns: [...townIds],
+    calendar: {
+      year: scenario.year,
+      secondsPerMonth: scenario.secondsPerMonth,
+      epoch: 0,
+    } as Calendar,
+    books: [openBook(cash)] as Book[],
+    nextTrain: 1,
     passengers: passengerOffice(demand),
     scenarioId: scenario.id,
-    cash: scenario.cash,
+    cash,
     markets: makeMarkets(industry),
     earned: 0,
     loads: 0,
     time: 0,
     stations: towns.map(() => -1),
-    track: [] as Edge[],
+    stationOwners: towns.map(() => null) as (string | null)[],
+    track: [] as Track[],
     trains: [] as Train[],
   })
   type State = ReturnType<typeof fresh>
@@ -111,13 +140,36 @@ export function createSimulation(scenario: Scenario) {
     Math.hypot(x(a) - x(b), y(a) - y(b))
   const key = (a: number, b: number) =>
     Math.min(a, b) * cols * rows + Math.max(a, b)
+  // Every change to the treasury goes through the open month.
+  function post(s: State, account: Account, amount: number) {
+    s.cash += amount
+    s.books.at(-1)![account] += amount
+  }
   const valid = (p: number) => Number.isInteger(p) && p >= 0 && p < cols * rows
+  // Everything in versions 3 and 4 belonged to the player and had no date.
+  // The calendar starts now and prior cash becomes the opening balance.
+  function identify(s: State) {
+    s.version = version
+    s.towns = [...townIds]
+    s.calendar = { ...fresh().calendar, epoch: Math.floor(s.time) }
+    s.books = [openBook(s.cash)]
+    s.stationOwners = s.stations.map((p) => (p >= 0 ? player : null))
+    s.track = s.track.map(([a, b]) => [a, b, player])
+    s.trains.forEach((t, i) => {
+      t.id = i + 1
+      t.owner = player
+      t.engine = legacyEngines[t.engine as unknown as number]
+    })
+    s.nextTrain = s.trains.length + 1
+  }
   function restore(data: string): State {
     const s: State = JSON.parse(data)
+    if (s.version !== undefined && s.version !== version)
+      throw Error('Save is from a different version')
     const built = new Set(s.track.map(([a, b]) => key(a, b)))
     // Saves from the single-map release predate scenario IDs.
     if (s.scenarioId === undefined) s.scenarioId = valley.id
-    if (s.passengers === undefined) {
+    if (s.version === undefined && s.passengers === undefined) {
       if (s.trains.some((t) => t.cargo === 'Passengers'))
         throw Error('Missing passenger ledger')
       s.passengers = passengerOffice(demand)
@@ -125,11 +177,21 @@ export function createSimulation(scenario: Scenario) {
     }
     if (s.scenarioId !== scenario.id)
       throw Error('Save belongs to a different scenario')
+    if (s.version === undefined) identify(s)
     if (
       !validOffice(s.passengers, towns.length) ||
       ![s.cash, s.earned, s.loads, s.time].every(
         (v) => Number.isFinite(v) && v >= 0,
       ) ||
+      !validBooks(s.calendar, s.books, s.time, s.cash) ||
+      s.towns.length !== towns.length ||
+      !s.towns.every((id, i) => id === townIds[i]) ||
+      s.stationOwners.length !== towns.length ||
+      !s.stationOwners.every(
+        (o, i) => o === (s.stations[i] >= 0 ? player : null),
+      ) ||
+      !Number.isSafeInteger(s.nextTrain) ||
+      new Set(s.trains.map((t) => t.id)).size !== s.trains.length ||
       s.markets.length !== towns.length ||
       !s.markets.every(validMarket) ||
       s.stations.length !== towns.length ||
@@ -137,18 +199,23 @@ export function createSimulation(scenario: Scenario) {
         (p, i) => p === -1 || (valid(p) && near(p) === i && !water(p)),
       ) ||
       !s.track.every(
-        ([a, b]) =>
-          valid(a) && valid(b) && distance(a, b) > 0 && distance(a, b) < 1.5,
+        ([a, b, owner]) =>
+          owner === player &&
+          valid(a) &&
+          valid(b) && distance(a, b) > 0 && distance(a, b) < 1.5,
       ) ||
       !s.trains.every(
         (t) =>
+          Number.isSafeInteger(t.id) &&
+          t.id > 0 &&
+          t.id < s.nextTrain &&
+          t.owner === player &&
           t.path.length > 1 &&
           t.path.every(valid) &&
           t.path[0] === s.stations[t.a] &&
           t.path.at(-1) === s.stations[t.b] &&
           t.path.slice(1).every((p, i) => built.has(key(t.path[i], p))) &&
-          Number.isInteger(t.engine) &&
-          engines[t.engine] &&
+          engineModel(t.engine) &&
           options(t.a, t.b, s.stations).includes(t.cargo) &&
           t.ridersByLeg.length === 2 &&
           t.ridersByLeg.every((n) => Number.isSafeInteger(n) && n >= 0) &&
@@ -263,6 +330,7 @@ export function createSimulation(scenario: Scenario) {
     if (q.error) return false
     for (const [i, p] of q.stops) {
       s.stations[i] = p
+      s.stationOwners[i] = player
       const area = coverage(p),
         m = s.markets[i]
       const [initial] = makeMarkets([area])
@@ -271,8 +339,8 @@ export function createSimulation(scenario: Scenario) {
       for (const c of area.buys)
         if (!industry[i].buys.includes(c)) m.orders[c] = initial.orders[c]
     }
-    s.track.push(...q.edges)
-    s.cash -= q.cost
+    s.track.push(...q.edges.map(([a, b]): Track => [a, b, player]))
+    post(s, 'construction', -q.cost)
     return true
   }
   // Labels each town with its connected network, or -1 without a station.
@@ -332,12 +400,12 @@ export function createSimulation(scenario: Scenario) {
     s: State,
     a: number,
     b: number,
-    engine: number,
+    engine: string,
     cargo: Traffic = options(a, b, s.stations)[0] ?? 'Mail',
     cars = 1,
   ) {
     const path = pathBetween(s, a, b),
-      model = engines[engine]
+      model = engineModel(engine)
     const length = path
       .slice(1)
       .reduce((sum, p, i) => sum + distance(path[i], p), 0)
@@ -385,6 +453,8 @@ export function createSimulation(scenario: Scenario) {
                   : ''
     return {
       train: {
+        id: s.nextTrain,
+        owner: player,
         a,
         b,
         path,
@@ -443,13 +513,14 @@ export function createSimulation(scenario: Scenario) {
     s: State,
     a: number,
     b: number,
-    engine: number,
+    engine: string,
     cargo?: Traffic,
     cars = 1,
   ) {
     const { train, error, price } = service(s, a, b, engine, cargo, cars)
     if (error) return false
-    s.cash -= price
+    post(s, 'equipment', -price)
+    s.nextTrain++
     load(s, train)
     s.trains.push(train)
     return true
@@ -468,7 +539,15 @@ export function createSimulation(scenario: Scenario) {
       s.loads += t.loaded
       s.earned += amount
     }
-    s.cash += amount
+    post(
+      s,
+      t.cargo === 'Passengers'
+        ? 'fares'
+        : t.cargo === 'Mail'
+          ? 'mail'
+          : 'freight',
+      amount,
+    )
     t.revenue += amount
     if (t.loaded) t.trips++
     t.loaded = 0
@@ -480,6 +559,9 @@ export function createSimulation(scenario: Scenario) {
     // Advance in economic seconds. Process all arrivals before new departures.
     const areas = profiles(s.stations)
     for (let i = start + 1; i <= Math.floor(s.time); i++) {
+      // The first second of a month closes the last one before anything else.
+      if ((i - s.calendar.epoch) % s.calendar.secondsPerMonth === 0)
+        s.books.push(openBook(s.cash))
       production(areas, s.markets, i)
       if (i % 6 === 0) replenish(s.passengers, demand)
       for (const t of s.trains) {
@@ -530,7 +612,7 @@ export function createSimulation(scenario: Scenario) {
     if (scenario.id !== valley.id)
       throw Error('Legacy saves require Iron Valley')
     const old = JSON.parse(raw)
-    const s = fresh()
+    const s = fresh(1000000)
     const legacy = [
       [0, 1, 3600],
       [2, 1, 3100],
@@ -544,13 +626,16 @@ export function createSimulation(scenario: Scenario) {
       const [a, b, pay] = legacy[id]
       s.cash = 1000000
       build(s, [towns[a].p, towns[b].p])
-      const { train } = service(s, a, b, 0)
+      const { train } = service(s, a, b, 'sparrow')
       s.trains.push({ ...train, elapsed, pay })
+      s.nextTrain++
     }
     return migrate(
       JSON.stringify({
         ...s,
         cash: old.cash,
+        calendar: { ...s.calendar, epoch: Math.floor(old.time) },
+        books: [openBook(old.cash)],
         earned: old.earned,
         time: old.time,
         loads: old.loads,
