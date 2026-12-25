@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 21
+[Handbook](README.md) · Version 22
 
 ## Finding the correct railway
 
@@ -24,7 +24,7 @@ Restore checks the version and scenario, town order, books, finite and whole num
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 21 | Any other value is rejected |
+| `version` | Save format, 22 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
 | `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |
@@ -54,6 +54,7 @@ Restore checks the version and scenario, town order, books, finite and whole num
 | `rivals[]` | Company `id`, `name`, `president`, `cash`, `stations[i]` tile or −1, and `routes` of two town indexes and track `edges` | One station per town across rivals is assumed |
 | `wars[i]` | Null, or the rival `id`, council meetings so far in `periods` and carloads for the player and rival in `service` | Present exactly where both have a station |
 | `overrides[]` | Signal tile, the neighbor it guards the way to, then `hold` or `proceed` | At a station or tower, along built track, one for each direction |
+| `queues[]` | Signal tile, the neighbor it guards the way to, then the seconds trains waited there this year and last | Emptied when track, a second track or a tower is built or lost |
 | `climate` | Economy from 0, Panic, to 4, Boom | Sets bond rates, track prices, supply and rival income |
 | `bonds[]`, `bankruptcies`, `receivership` | Rate of each $4,000 bond, past bankruptcies and whether track laying is stopped | |
 | `shares` | Own `total`, `treasury` and `price` | Counts are multiples of 100 |
@@ -85,6 +86,7 @@ Each train stores the following.
 | `paused` | The player's order to stop at the next signal | |
 | `serviced` | Month the train last passed a shop, counted like the books, or −1 | Cuts upkeep within the same fiscal period |
 | `priority` | Whether the train is carrying the priority shipment | Only true while a request is open |
+| `waits` | Seconds spent waiting for other trains this year and last | |
 | `revenue`, `trips`, `receipts` | Lifetime receipts, paid arrivals, and receipts for this year and last |
 
 A load's `amount` counts riders in a coach and is one carload otherwise. Riders aboard have already left the queue. Arrival must credit them once. Rebuilding the train through dispatch would buy it again and board a second group. Restore checks each route against what its stations supply and buy, so changing an industry can invalidate a save.

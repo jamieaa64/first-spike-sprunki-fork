@@ -457,6 +457,24 @@ function removeStretch({
   message.value = 'Track removed.'
   save()
 }
+const yearSeconds = 12 * state.calendar.secondsPerMonth
+const waited = (t: Train) => Math.round((100 * t.waits[1]) / yearSeconds)
+const jam = computed(() => {
+  const worst = state.ending ? null : sim.jam(state)
+  if (!worst) return null
+  const town = towns[state.stations.indexOf(worst.p)]
+  return {
+    ...worst,
+    place: town
+      ? 'at ' + town.name
+      : 'at the tower near ' + sim.nearest(worst.p),
+    way: wayTo(worst.p, worst.q),
+  }
+})
+function showSignal(p: number) {
+  show('signals')
+  spot.value = p
+}
 function doubleBlock(block: (typeof spotBlocks.value)[number]) {
   if (!sim.doubleTrack(state, block.edges[0][0], block.edges[0][1])) return
   message.value = 'This block now has two tracks.'
@@ -772,6 +790,19 @@ onUnmounted(() => {
         }}.
       </p>
 
+      <p v-if="jam" class="tip">
+        <b>Trains are stuck {{ jam.place }}, going {{ jam.way }}.</b>
+        Together they waited {{ jam.years.toFixed(1) }}
+        {{ jam.years.toFixed(1) === '1.0' ? 'year' : 'years' }} there within one
+        year.
+        {{
+          jam.block.double
+            ? 'Both tracks ahead are busy. Divide the block with a signal tower, or run fewer trains.'
+            : 'The block ahead has one track, so one train at a time. Lay a second track, divide it with a signal tower, or run fewer trains.'
+        }}
+        <button @click="showSignal(jam.p)">Show this signal</button>
+      </p>
+
       <div v-for="t in state.trains" :key="t.id" class="row roster">
         <span
           ><b
@@ -798,7 +829,11 @@ onUnmounted(() => {
             }}
             · Earned
             {{ money(t.receipts[0]) }} this year,
-            {{ money(t.receipts[1]) }} last year
+            {{ money(t.receipts[1]) }} last year{{
+              t.waits[1]
+                ? ' · Waited ' + waited(t) + '% of it for other trains'
+                : ''
+            }}
           </summary>
           <label :for="'swap-' + t.id">Replace engine</label>
           <select :id="'swap-' + t.id" v-model="swaps[t.id]">

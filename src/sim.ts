@@ -55,6 +55,8 @@ import {
   orders,
   type Order,
   type Override,
+  jamShare,
+  type Queue,
 } from './signals.ts'
 import {
   bondRate,
@@ -141,7 +143,7 @@ import {
 // Share of plain track's price that its land brings when it is taken up.
 export const landShare = 1 / 3
 export const depot = stationSize(1).price
-export const version = 21
+export const version = 22
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -316,6 +318,8 @@ export function createSimulation(scenario: Scenario) {
     // Tiles with a signal tower. Every station has signals of its own.
     towers: [] as number[],
     // Signals the player has set by hand.
+    // Where trains waited for each other. New track or signals start it afresh.
+    queues: [] as Queue[],
     overrides: [] as Override[],
     // Whether signals hold trains. Off, they pass through each other.
     dispatcher: true,
@@ -432,6 +436,13 @@ export function createSimulation(scenario: Scenario) {
         ([p, q, order]) =>
           orders.includes(order) && signal(s, p) && built.has(key(p, q)),
       ) ||
+      !s.queues.every(
+        ([p, q, ...waited]) =>
+          valid(p) &&
+          valid(q) &&
+          waited.length === 2 &&
+          waited.every((n) => Number.isSafeInteger(n) && n >= 0),
+      ) ||
       s.served.length !== towns.length ||
       !s.served.every((v) => typeof v === 'boolean') ||
       !Number.isSafeInteger(s.nextTrain) ||
@@ -474,6 +485,8 @@ export function createSimulation(scenario: Scenario) {
           t.serviced < s.books.length &&
           t.receipts.length === 2 &&
           t.receipts.every((n) => Number.isSafeInteger(n) && n >= 0) &&
+          t.waits.length === 2 &&
+          t.waits.every((n) => Number.isSafeInteger(n) && n >= 0) &&
           engineModel(t.engine) &&
           [t.revenue, t.trips].every(
             (v) => Number.isSafeInteger(v) && v >= 0,
@@ -927,6 +940,7 @@ export function createSimulation(scenario: Scenario) {
       startWar(s, i)
       openMarkets(s, i, before)
     }
+    s.queues = []
     s.track.push(
       ...q.edges.map(([a, b]): Track => [
         a,
@@ -1223,6 +1237,32 @@ export function createSimulation(scenario: Scenario) {
         t.forced = false
       }
   }
+  // Counts the trains kept waiting by others. A pause, a Hold signal and a
+  // washed out bridge are not the traffic's fault.
+  function countWaits(s: State) {
+    for (const t of s.trains) {
+      if (t.held === null || t.paused) continue
+      const p = t.last
+      const q = t.path[t.path.indexOf(p) + 1]
+      const block = blockAhead(s, t)
+      if (orderAt(s, p, q) === 'hold') continue
+      if (block?.edges.some(([a, b]) => washed(s, a, b))) continue
+      t.waits[0]++
+      const queue = s.queues.find(([a, b]) => a === p && b === q)
+      if (queue) queue[2]++
+      else s.queues.push([p, q, 1, 0])
+    }
+  }
+  // The signal that delays trains most, if any is jammed.
+  function jam(s: State) {
+    const year = 12 * s.calendar.secondsPerMonth
+    const [worst] = s.queues
+      .map(([p, q, now, before]) => ({ p, q, waited: Math.max(now, before) }))
+      .sort((a, b) => b.waited - a.waited)
+    if (!s.dispatcher || !worst || worst.waited < jamShare * year) return null
+    const block = blocks(s).at(worst.p, worst.q)
+    return block ? { ...worst, years: worst.waited / year, block } : null
+  }
   // The signal at p for trains that leave it toward its neighbor q.
   const orderAt = (s: State, p: number, q: number) =>
     s.overrides.find(([a, b]) => a === p && b === q)?.[2]
@@ -1253,6 +1293,7 @@ export function createSimulation(scenario: Scenario) {
   function buildTower(s: State, p: number) {
     if (towerError(s, p)) return false
     s.towers.push(p)
+    s.queues = []
     post(s, 'construction', -towerPrice)
     for (const t of s.trains) settle(s, t)
     return true
@@ -1336,6 +1377,7 @@ export function createSimulation(scenario: Scenario) {
     const { lines, price, error } = removalQuote(s, p, q)
     if (error) return false
     const gone = new Set(lines.map(([a, b]) => key(a, b)))
+    s.queues = []
     s.track = s.track.filter(([a, b]) => !gone.has(key(a, b)))
     s.towers = s.towers.filter((tower) =>
       s.track.some(([a, b]) => a === tower || b === tower),
@@ -1489,6 +1531,7 @@ export function createSimulation(scenario: Scenario) {
     if (s.receivership) return false
     post(s, 'construction', -doublingCost(s, block))
     const edges = new Set(block.edges.map(([a, b]) => key(a, b)))
+    s.queues = []
     s.track = s.track.map(([a, b, owner, double, bridge]): Track => [
       a,
       b,
@@ -1712,6 +1755,7 @@ export function createSimulation(scenario: Scenario) {
       revenue: 0,
       trips: 0,
       receipts: [0, 0],
+      waits: [0, 0],
     }
     s.trains.push(train)
     stand(s, train, Math.floor(s.time))
@@ -2231,7 +2275,15 @@ export function createSimulation(scenario: Scenario) {
     if (december && s.bonds.length) post(s, 'interest', -yearlyInterest(s))
     if (december && s.cash < 0)
       post(s, 'interest', Math.round(s.cash * overdraftRate))
-    if (december) for (const t of s.trains) t.receipts = [0, t.receipts[0]]
+    if (december) {
+      for (const t of s.trains) {
+        t.receipts = [0, t.receipts[0]]
+        t.waits = [0, t.waits[0]]
+      }
+      s.queues = s.queues
+        .filter(([, , now]) => now)
+        .map(([p, q, now]) => [p, q, 0, now])
+    }
     s.books.push(openBook(s.cash))
   }
   function fee(s: State, second = s.time) {
@@ -2637,6 +2689,7 @@ export function createSimulation(scenario: Scenario) {
           (car.load && (gone[car.load.to] || gone[car.load.from]))
         )
           unload(s, t, car)
+    s.queues = []
     s.track = s.track.filter(([a, b]) => !lost(a) && !lost(b))
     if (s.washout) {
       const left = new Set(s.track.map(([a, b]) => key(a, b)))
@@ -3017,6 +3070,7 @@ export function createSimulation(scenario: Scenario) {
         if (t.moving && t.held === null) advance(s, t, i)
       for (const t of s.trains) if (!t.moving) stand(s, t, i)
       signalTrains(s, i)
+      countWaits(s)
     }
   }
   function position(t: Train, fraction = 0, offset = 0) {
@@ -3124,6 +3178,8 @@ export function createSimulation(scenario: Scenario) {
     blocksAt,
     setDispatcher,
     pause,
+    jam,
+    nearest,
     orderAt,
     setSignal,
     rivalAt,

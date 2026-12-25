@@ -335,6 +335,12 @@ From the fifth year on, a flood may wash out one bridge each January. It is rebu
 
 A train that has already passed that signal is lost with its cars and cargo. Shippers then withdraw every load of the same kinds of cargo from your other trains and your stations.
 
+### Finding a jam
+
+The game counts the time trains wait for other trains. A pause, a Hold signal and a washed out bridge do not count. Each train's details show the share of last year it spent waiting. When trains together wait half a year or more at one signal within a year, a notice above the train list names the signal and its direction, and **Show this signal** opens it. New track, a tower or a second track clears the count.
+
+In simulated careers with nine trains on three single-track lines, trains spent 62% of their time waiting. A second track on the two main lines more than tripled receipts.
+
 ### What a tower or second track buys
 
 Single-car Sparrow mail trains between Pine Ridge and Kingsport, all bought at once, for 600 seconds. The bridge is stone. The line is $5,130 to build with its two depots. The tower stands at tile (10, 6), 8 of the line's 18 tiles from Pine Ridge. These runs use normal rates, drop priority offers and start with $30,000.

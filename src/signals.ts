@@ -15,6 +15,11 @@ export type Order = 'hold' | 'proceed'
 export type Override = [at: number, toward: number, order: Order]
 export const orders: Order[] = ['hold', 'proceed']
 // Trains closer than this many tiles are in the same place.
+// Seconds that trains spent waiting this year and last at the signal on a tile,
+// to go toward a neighbor.
+export type Queue = [at: number, toward: number, now: number, before: number]
+// A signal is jammed when it holds trains for half a year in one.
+export const jamShare = 1 / 2
 export const crashGap = 0.5
 // How often a second is checked. The fastest trains close in eight tiles a
 // second, so none can jump past another between two checks.

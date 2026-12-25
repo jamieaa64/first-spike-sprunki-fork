@@ -560,3 +560,33 @@ test('restore rejects bad signals, track and train states', () => {
   delete bad.towers
   assert.throws(() => sim.restore(JSON.stringify(bad)))
 })
+
+test('waiting for other trains is counted, and a second track ends the jam', () => {
+  const s = sim.fresh(100000)
+  s.competition = 'off'
+  assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
+  for (let i = 0; i < 4; i++)
+    assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow'))
+  assert.equal(sim.jam(s), null)
+  sim.tick(s, 60)
+  const worst = sim.jam(s)
+  assert.ok(worst.years >= 0.5 && !worst.block.double)
+  const total = (n) => s.trains.reduce((sum, t) => sum + t.waits[n], 0)
+  assert.equal(
+    total(1),
+    s.queues.reduce((sum, queue) => sum + queue[3], 0),
+  )
+  assert.deepEqual(
+    sim.restore(JSON.stringify(s)),
+    JSON.parse(JSON.stringify(s)),
+  )
+  // A train the player holds back is not in a jam.
+  const [t] = s.trains
+  t.paused = true
+  while (t.held === null) sim.tick(s, 1)
+  const [before] = t.waits
+  sim.tick(s, 10)
+  assert.equal(t.waits[0], before)
+  assert.ok(sim.doubleTrack(s, ...sim.pathBetween(s, 0, 1).slice(0, 2)))
+  assert.equal(sim.jam(s), null)
+})
