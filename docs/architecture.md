@@ -1,6 +1,6 @@
 # Simulation architecture
 
-[Handbook](README.md) · Current implementation, save version 12
+[Handbook](README.md) · Current implementation, save version 13
 
 ## Trace a purchase
 
@@ -21,9 +21,10 @@
 | [trains.ts](../src/trains.ts) | Route, car and load types, limits, coupling and leaving rules | Loaded cars are never dropped by coupling |
 | [stations.ts](../src/stations.ts) | Station sizes, shop prices and the shop discount | Reach is the size number, 1 to 3 |
 | [signals.ts](../src/signals.ts) | Blocks, tower price, second-track cost share and right of way | A switch never divides a block |
+| [finance.ts](../src/finance.ts) | Bond rates, economy, share and trade prices, stockholder judgment | Pure functions. Money moves in sim.ts |
 | [rivals.ts](../src/rivals.ts) | Rival and war types, companies, odds, incomes and council thresholds | Rivals have no simulated trains |
 | [priority.ts](../src/priority.ts) | Priority request type, fee, odds, carrying cars and random generator | The generator state lives in the save |
-| [legacy.ts](../src/legacy.ts) | Readers for save versions 1 through 11 | Never runs for a current save |
+| [legacy.ts](../src/legacy.ts) | Readers for save versions 1 through 12 | Never runs for a current save |
 | [passengers.ts](../src/passengers.ts) | Directional waiting counts, capacity, queue validation | Matrix row is origin, column is destination, diagonal stays zero |
 | [books.ts](../src/books.ts) | Calendar, two-year fiscal periods, monthly books, yearly totals and their validation | Each month's closing cash is the next month's opening cash |
 | [sim.ts](../src/sim.ts) | Company state, graph, services, settlement, objectives and import | Simulation tests run without Vue, Phaser or a browser |
@@ -42,7 +43,7 @@ An edge can connect orthogonal or diagonal neighbors. Two routes share a junctio
 
 The clock accepts fractional advances. For each integer boundary crossed, the simulation does the following in order.
 
-1. On the first second of a month, bill upkeep to the last book, add December interest on negative cash, then open a new book. Receipts on that second belong to the new month. If no priority shipment is open, one may appear. Then rivals act: councils vote at the start of a fiscal period, each rival earns, serves its contested towns and may expand, and a new one may open. Then, every second, withdraw a request whose fee is below the minimum.
+1. On the first second of a month, bill upkeep to the last book, add December interest on bonds and negative cash, then open a new book. Receipts on that second belong to the new month. If no priority shipment is open, one may appear. Then rivals act: councils vote at the start of a fiscal period, each rival earns, serves its contested towns and may expand, and a new one may open. In January the economy may change. Every second January the stockholders meet, and if they replace the president the clock stops. Then, every second, withdraw a request whose fee is below the minimum.
 2. Update freight production and orders. Replenish passenger queues on multiples of six.
 3. Move every running train that is not waiting at a signal by one second. On reaching a signal inside its leg it starts waiting there. Settle arrivals, halving receipts at a town in a rate war: mark a train serviced if the leg touched an engine or maintenance shop, pass on or pay a priority shipment, double receipts at a new station, credit the treasury, clear delivered loads and make any finished goods available.
 4. In train array order, each waiting train couples its stop's cars, loads what it can and leaves if the stop's rule is met. A departing train with a suitable car takes the priority shipment from a stocked station. Every departure first waits at its signal.
@@ -60,6 +61,7 @@ A train that stops loads again each second until it may leave. Only an arrival t
 - A serviced train's yearly upkeep is rounded after taking a quarter, then billed by month.
 - A contested town counts a load when it departs from there and again when delivered there. Rivals draw from the saved `seed`, so a reload gives the same moves.
 - Blocks are derived from track, stations and towers and are not saved. Only running trains occupy them. A train's `held` second is saved, so a reload keeps the queue order.
+- A rival's cash is its own and is not in the books. Money between it and the player goes through the `shares` account.
 - All cash changes go through `post` in sim.ts, which also records them in the open month. Never change `cash` directly.
 - Station size sets upkeep and the riders added every six seconds. A delivery cannot fill finished goods past capacity.
 - Cash changes on construction, towers, second track, enlargement, shops, dispatch, engine replacement, paid arrivals and month ends. Pause and repaint cannot generate money.

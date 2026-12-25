@@ -1,6 +1,6 @@
 # Iron Valley Railway handbook
 
-Iron Valley is a single-player browser game about building a railroad company. Today you can survey track, place depots, move passengers and goods, run production chains, fight rate wars with computer railroads and meet scenario goals. The long-term design asks whether the same railway can remain profitable as equipment, industries, customers and competitors change.
+Iron Valley is a single-player browser game about building a railroad company. Today you can survey track, place depots, move passengers and goods, run production chains, fight rate wars with computer railroads, raise money with bonds and shares, and meet scenario goals. The long-term design asks whether the same railway can remain profitable as equipment, industries, customers and competitors change.
 
 ## Where to start
 
@@ -11,10 +11,11 @@ Iron Valley is a single-player browser game about building a railroad company. T
 | Which improvements actually pay off? | [Ten-minute balance study](balance.md) | 21 reproducible simulation runs |
 | Why is my train held? | [Signals](operations.md#signals) | Current rules and a measured comparison |
 | How do I hold a town against a rival? | [Rivals and rate wars](operations.md#rivals-and-rate-wars) | Current rules and trial results |
+| How do bonds, shares and takeovers work? | [Bonds, stock and takeovers](operations.md#bonds-stock-and-takeovers) | Buy 600 shares |
 | Where can I ship goods? | [Scenario atlas](atlas.md) | All centered town pairs and alternate depot coverage |
 | How do I design a new map? | [Scenario authoring](scenarios.md) | Configuration and playability checks |
 | Where do I change the simulation? | [Architecture](architecture.md) | Current modules, event order and invariants |
-| What does a save contain? | [Save compatibility](saves.md) | Versions 1 through 12 and migration hazards |
+| What does a save contain? | [Save compatibility](saves.md) | Versions 1 through 13 and migration hazards |
 | How do I check a release? | [Release and playtest guide](testing.md) | Tests, browser checks and defect reports |
 | What was documented in the historical reference? | [Feature inventory](inventory.md) | Evidence, gaps and book leads |
 | How does our plan compare with the original game? | [Original game research](research.md) | Evidence, agreed pay direction and recommended build order |
@@ -27,7 +28,7 @@ Iron Valley is a single-player browser game about building a railroad company. T
 | Keep or replace an engine? | [Modernization](modernization.md) | Cross a tariff boundary and reconcile cash |
 | Reroute after a mill closes? | [Changing world](world.md) | Preserve reserved loads, passengers and the scenario goal |
 | Add another train or a passing track? | [Dispatch](dispatch.md), partly built | Hold opposing traffic until the last coach clears |
-| Borrow, expand or defend a market? | [Companies](companies.md), partly built | Reconcile a bond and a change of control |
+| Lose the company or merge another? | [Companies](companies.md), mostly built | What is still proposed |
 
 The opening examples follow the current rules. [cb287c4](https://github.com/keiserjb/iron-valley/tree/cb287c467234a313c75694ee64ee9f84bfba9578) was the first release of the version 4 save format. The [survey fix](https://github.com/keiserjb/iron-valley/commit/a382cfe34cf1462e5a27e980e68b176d7051ec03) exposes town demand in the preview. Rates fall, engines age and new models arrive as the calendar advances. The Books tab shows the operating result after upkeep.
 

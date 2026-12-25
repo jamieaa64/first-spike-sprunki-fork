@@ -469,3 +469,46 @@ test('published v12 save reopens in the middle of a rate war', () => {
   // The stockholders meet in the same second, and the shares split.
   assert.deepEqual(s.shares, { total: 2000, treasury: 1000, price: 53.26 })
 })
+
+test('published v13 save reopens with bonds, stock and an open offer', () => {
+  const sim = createSimulation(valley)
+  const raw = fixture('iron-valley-v13')
+  const s = sim.restore(raw)
+  assert.deepEqual(s, JSON.parse(raw))
+  assert.deepEqual(s.bonds, [4, 5])
+  assert.deepEqual(s.shares, { total: 1000, treasury: 300, price: 74.6 })
+  assert.deepEqual(s.holders, { average: 38.28, anger: -1 })
+  assert.deepEqual(s.offer, { town: 4, price: 74.6 })
+  const [rival] = s.rivals
+  assert.deepEqual(
+    [rival.held, rival.bonds, rival.cash, rival.revenue, rival.shares],
+    [200, 1, 2517, 1175, { total: 1000, treasury: 200, price: 11.99 }],
+  )
+  assert.equal(sim.worth(s), 40219)
+  assert.equal(sim.yearlyInterest(s), 360)
+  assert.equal(sim.nextRate(s), 6)
+  const balances = (state) => [
+    state.time,
+    state.cash,
+    state.earned,
+    state.shares.price,
+    state.rivals[0].cash,
+    state.rivals[0].shares.price,
+    ...state.trains.map((t) => t.trips),
+  ]
+  assert.deepEqual(
+    balances(s),
+    [145.5, 14834, 3463, 74.6, 2517, 11.99, 3, 5, 6],
+  )
+  const copy = sim.restore(JSON.stringify(s))
+  sim.tick(s, 100)
+  for (let i = 0; i < 400; i++) sim.tick(copy, 0.25)
+  assert.deepEqual(copy, s)
+  assert.deepEqual(
+    balances(s),
+    [245.5, 15268, 4495, 47.48, 6897, 24.43, 5, 9, 9],
+  )
+  // The offer lapsed at the meeting.
+  assert.equal(s.offer, null)
+  assert.equal(s.climate, 3)
+})

@@ -89,4 +89,4 @@ For example, with $36,000 cash and a pending $29,000 purchase, only $7,000 is av
 
 ## Before enabling expenses
 
-The current validator rejects negative cash. Decide how emergency credit works and how the player can stop an unprofitable service before introducing automatic debits. Test a company whose first maintenance charge exceeds its treasury. Its save must remain readable, its debt must appear in the report and at least one recovery action must be available. See [company finance](companies.md#debt-and-distress).
+The current validator rejects negative cash. Decide how emergency credit works and how the player can stop an unprofitable service before introducing automatic debits. Test a company whose first maintenance charge exceeds its treasury. Its save must remain readable, its debt must appear in the report and at least one recovery action must be available. The game now follows the original here. See [bankruptcy](operations.md#bankruptcy).

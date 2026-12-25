@@ -83,7 +83,7 @@ Do not introduce forced failure until the player can suspend service, sell equip
 
 ## Subsequent milestones
 
-Save version 7 builds most of milestone 2: route changes, car changes, leaving rules and return freight. Retirement came in version 6. Riders only board for the next stop, so through riders on a local or limited-stop service are not built. Save version 11 adds the signals and double track of milestone 5. Save version 12 adds the rivals and rate wars of milestone 6, without equity or control. Rival trains are not simulated, so they reserve no orders.
+Save version 7 builds most of milestone 2: route changes, car changes, leaving rules and return freight. Retirement came in version 6. Riders only board for the next stop, so through riders on a local or limited-stop service are not built. Save version 11 adds the signals and double track of milestone 5. Save version 12 adds the rivals and rate wars of milestone 6, without equity or control. Rival trains are not simulated, so they reserve no orders. Save version 13 adds the equity and control of milestone 6, and the debt and distress of milestone 4. Its economy changes only bond rates, and mergers are not built.
 
 | Order | Playable change | Exit test |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ These proposals follow the [wiki cross-check](inventory.md#wiki-cross-check). Th
 
 ### Competition and finance
 
-The [operating guide](operations.md#rivals-and-rate-wars) describes the rivals as built. They differ from this proposal: they keep no trains or shared reservations.
+The [operating guide](operations.md#rivals-and-rate-wars) describes the rivals as built. They differ from this proposal: they keep no trains or shared reservations. It also describes [bonds, stock and takeovers](operations.md#bonds-stock-and-takeovers).
 
 Give each company its own treasury, network, fleet and obligations. Keep markets shared. Start with one rival choosing among feasible routes using expected traffic, construction outlay and a liquidity reserve. Record its reasoning in a developer log. It must not spend the player's funds or claim cargo twice. Any economic concessions to the AI require explicit difficulty settings.
 

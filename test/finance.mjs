@@ -1,0 +1,754 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { settle } from './support/settle.mjs'
+import { createSimulation, shuttle } from '../src/sim.ts'
+import { bend, valley } from '../src/scenarios.ts'
+import { closing, receipts } from '../src/books.ts'
+import {
+  bondRate,
+  buyingPrice,
+  judge,
+  nextClimate,
+  saleValue,
+  sellingPrice,
+  sharePrice,
+} from '../src/finance.ts'
+import { companies } from '../src/rivals.ts'
+import { engineShopPrice } from '../src/stations.ts'
+
+// One month a second: Decembers close on second 12, 24 and so on, and the
+// stockholders meet every 24 seconds.
+const sim = createSimulation({ ...valley, secondsPerMonth: 1 })
+const [pine, mill, fairfield, kingsport, ironHill] = sim.towns.map((_, i) => i)
+const { towns } = sim
+const reloads = (s, world = sim) =>
+  assert.deepEqual(world.restore(JSON.stringify(s)), s)
+const balanced = (s) => assert.equal(closing(s.books.at(-1)), s.cash)
+const total = (s, account) => s.books.reduce((n, b) => n + b[account], 0)
+function fund(s, cash) {
+  s.books.at(-1).construction += cash - s.cash
+  s.cash = cash
+}
+function build(s, a, b, world = sim) {
+  const points = [world.towns[a].p, world.towns[b].p]
+  assert.equal(world.survey(s, points).error, '')
+  assert.ok(world.build(s, points))
+}
+// No rivals, and stockholders who cannot replace the president.
+function game(cash = 100000) {
+  const s = sim.fresh(cash)
+  s.competition = 'off'
+  s.shares.treasury = 500
+  return s
+}
+function lineOf(a, b) {
+  const s = game()
+  build(s, a, b)
+  return s.track.map(([u, v]) => [u, v])
+}
+// A rival from Fairfield to Kingsport that does nothing by chance.
+function rival(s, { cash = 0, bonds = 0, held = 0, treasury = 0 } = {}) {
+  s.competition = 'friendly'
+  const stations = towns.map((t, i) =>
+    i === fairfield || i === kingsport ? t.p : -1,
+  )
+  s.rivals.push({
+    ...companies[0],
+    cash,
+    stations,
+    routes: [
+      { a: fairfield, b: kingsport, edges: lineOf(fairfield, kingsport) },
+    ],
+    revenue: 0,
+    bonds,
+    held,
+    shares: { total: 1000, treasury, price: 10 },
+  })
+  return s.rivals.at(-1)
+}
+const id = companies[0].id
+function refused(s, action) {
+  const before = structuredClone(s)
+  assert.equal(action(), false)
+  assert.deepEqual(s, before)
+}
+
+test('a new railway has one bond, a thousand shares and no treasury', () => {
+  const s = sim.fresh()
+  assert.deepEqual(
+    [s.bonds, s.shares, s.holders, s.offer, s.climate],
+    [
+      [4],
+      { total: 1000, treasury: 0, price: 4.5 },
+      { average: 4.5, anger: 0 },
+      null,
+      2,
+    ],
+  )
+  assert.deepEqual(
+    [s.bankruptcies, s.receivership, s.dismissed],
+    [0, false, false],
+  )
+  assert.equal(s.cash, valley.cash)
+  assert.equal(sim.yearlyInterest(s), 160)
+  reloads(s)
+})
+
+test('the bond rate follows debt, the economy and past bankruptcies', () => {
+  assert.equal(bondRate(0, 2, 0), 4)
+  assert.equal(bondRate(3, 2, 0), 7)
+  assert.equal(bondRate(1, 4, 0), 3)
+  assert.equal(bondRate(1, 0, 0), 7)
+  assert.equal(bondRate(1, 2, 2), 7)
+  const s = game()
+  for (const rate of [5, 6, 7, 8]) {
+    const cash = s.cash
+    assert.equal(sim.nextRate(s), rate)
+    assert.ok(sim.sellBond(s))
+    assert.equal(s.cash, cash + 4000)
+  }
+  assert.deepEqual(s.bonds, [4, 5, 6, 7, 8])
+  assert.equal(total(s, 'bonds'), 16000)
+  assert.equal(sim.nextRate(s), 9)
+  refused(s, () => sim.sellBond(s))
+  assert.match(sim.bondError(s), /9%/)
+  s.climate = 3
+  assert.ok(sim.sellBond(s))
+  assert.equal(s.bonds.at(-1), 8)
+  balanced(s)
+  reloads(s)
+})
+
+test('repaying removes the dearest bond and needs its price', () => {
+  const s = game()
+  s.bonds = [4, 7, 5]
+  fund(s, 3999)
+  refused(s, () => sim.repayBond(s))
+  fund(s, 8000)
+  assert.ok(sim.repayBond(s))
+  assert.deepEqual(s.bonds, [4, 5])
+  assert.equal(s.cash, 4000)
+  assert.ok(sim.repayBond(s))
+  assert.deepEqual(s.bonds, [4])
+  fund(s, 8000)
+  assert.ok(sim.repayBond(s))
+  refused(s, () => sim.repayBond(s))
+  balanced(s)
+  reloads(s)
+})
+
+test('interest falls due in December, before the overdraft charge', () => {
+  const s = game()
+  s.bonds = [4, 8]
+  sim.tick(s, 11)
+  assert.equal(total(s, 'interest'), 0)
+  fund(s, 100)
+  sim.tick(s, 1)
+  // $480 of interest leaves $380 owing, which costs 12 percent more.
+  assert.equal(s.books[11].interest, -480 - 46)
+  assert.equal(s.cash, 100 - 480 - 46)
+  sim.tick(s, 1)
+  assert.equal(total(s, 'interest'), -526)
+})
+
+test('a trade settles at the price it moves to', () => {
+  const s = game()
+  s.shares = { total: 1000, treasury: 0, price: 10 }
+  assert.deepEqual(sim.stockQuote(s, 'player', true), {
+    price: 11,
+    amount: 1100,
+    error: '',
+  })
+  assert.ok(sim.tradeStock(s, 'player', true))
+  assert.deepEqual(s.shares, { total: 1000, treasury: 100, price: 11 })
+  assert.equal(s.cash, 100000 - 1100)
+  assert.ok(sim.tradeStock(s, 'player', false))
+  assert.deepEqual(s.shares, { total: 1000, treasury: 0, price: 10 })
+  // The sale fetches less than the purchase cost.
+  assert.equal(s.cash, 100000 - 100)
+  assert.equal(total(s, 'shares'), -100)
+  refused(s, () => sim.tradeStock(s, 'player', false))
+  refused(s, () => sim.tradeStock(s, 'acme', true))
+  fund(s, 1099)
+  refused(s, () => sim.tradeStock(s, 'player', true))
+  s.shares.treasury = 1000
+  refused(s, () => sim.tradeStock(s, 'player', true))
+  rival(s, { treasury: 600, held: 400 })
+  fund(s, 100000)
+  refused(s, () => sim.tradeStock(s, id, true))
+  assert.ok(sim.tradeStock(s, id, false))
+  assert.equal(s.rivals[0].held, 300)
+  balanced(s)
+  reloads(s)
+})
+
+test('a holding is valued at what selling it would bring', () => {
+  let price = 30,
+    open = 400,
+    sum = 0
+  for (let i = 0; i < 3; i++, open += 100) {
+    price = sellingPrice(price, open)
+    sum += Math.round(price * 100)
+  }
+  assert.equal(saleValue(30, 400, 300), sum)
+  assert.equal(saleValue(30, 400, 0), 0)
+  assert.equal(sellingPrice(0.01, 0), 0.01)
+  assert.ok(buyingPrice(10, 1000) > 10)
+})
+
+test('no round trip in shares makes money', () => {
+  let random = 1
+  const draw = () => {
+    random = (Math.imul(random, 1664525) + 1013904223) >>> 0
+    return random / 2 ** 32
+  }
+  for (let round = 0; round < 3000; round++) {
+    const s = game(1e9)
+    const own = draw() < 0.5
+    const price =
+      Math.round((0.01 + draw() * (round % 3 ? 150 : 2)) * 100) / 100
+    if (!own) rival(s)
+    const stock = own ? s.shares : s.rivals[0].shares
+    stock.price = price
+    const who = own ? 'player' : id
+    const held = () => (own ? s.shares.treasury : s.rivals[0].held)
+    const start = held()
+    const cash = s.cash
+    for (let i = 1 + Math.floor(draw() * 20); i > 0; i--)
+      sim.tradeStock(s, who, draw() < 0.5)
+    // Sometimes buy out the rest before selling back.
+    if (!own && draw() < 0.2) {
+      while (sim.tradeStock(s, who, true));
+      sim.tender(s, who)
+    }
+    while (held() < start) assert.ok(sim.tradeStock(s, who, true))
+    while (held() > start) assert.ok(sim.tradeStock(s, who, false))
+    assert.ok(s.cash <= cash, 'round ' + round)
+    balanced(s)
+  }
+})
+
+test('the economy moves once a year, by the saved seed', () => {
+  assert.equal(nextClimate(2, 0.5, 0), 2)
+  assert.equal(nextClimate(2, 0, 0.9), 3)
+  assert.equal(nextClimate(2, 0, 0.1), 1)
+  assert.equal(nextClimate(4, 0, 0.1), 0)
+  assert.equal(nextClimate(0, 0, 0.01), 0)
+  assert.equal(nextClimate(4, 0, 0.9), 4)
+  const s = game()
+  const seen = new Set()
+  for (let year = 1; year <= 60; year++) {
+    const before = s.climate
+    sim.tick(s, 11)
+    assert.equal(s.climate, before)
+    sim.tick(s, 1)
+    if (s.climate !== before) assert.match(s.news.text, /Trade is /)
+    seen.add(s.climate)
+  }
+  assert.deepEqual([...seen].sort(), [0, 1, 2, 3, 4])
+})
+
+test('the stockholders judge the price against its average', () => {
+  assert.equal(sharePrice(8000, 1000, 1000), 10.5)
+  assert.equal(sharePrice(-8000, 0, 1000), 1)
+  const at = (price, met = 1) => judge({ average: 10, anger: 2 }, price, met)
+  assert.deepEqual(at(10), { average: 10, anger: 3, mood: 'angry' })
+  assert.deepEqual(
+    [at(10.4).anger, at(10.4).mood, at(10.4).average],
+    [2, 'worried', 10.05],
+  )
+  assert.deepEqual([at(10.7).anger, at(10.7).mood], [2, 'uneasy'])
+  assert.deepEqual([at(11.5).anger, at(11.5).mood], [1, 'pleased'])
+  assert.deepEqual([at(14).anger, at(14).mood], [1, 'delighted'])
+  // Later periods count for less, down to a quarter.
+  assert.equal(at(11.5, 2).anger, 2)
+  assert.equal(at(16, 9).anger, at(16, 4).anger)
+})
+
+test('each period the shares are priced on worth and receipts', () => {
+  const s = game(20000)
+  s.shares.treasury = 0
+  build(s, pine, mill)
+  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Timber'), 'sparrow'))
+  sim.tick(s, 23)
+  assert.equal(s.shares.price, 16)
+  sim.tick(s, 1)
+  const received = s.books.slice(0, 24).reduce((n, b) => n + receipts(b), 0)
+  assert.ok(received > 0)
+  const worth = sim.worth(s) - receipts(s.books[24])
+  assert.equal(s.shares.price, sharePrice(worth, received, 1000))
+  assert.equal(
+    s.holders.average,
+    Math.round(((16 * 7 + s.shares.price) / 8) * 100) / 100,
+  )
+  assert.match(s.news.text, /Shares went from \$16\.00 to \$/)
+})
+
+test('worth counts what was built and owed', () => {
+  const s = game(20000)
+  s.shares.treasury = 0
+  const before = sim.worth(s)
+  assert.equal(before, 16000)
+  build(s, pine, mill)
+  // The free engine shop at the first station counts at its price.
+  const built = before + engineShopPrice
+  assert.equal(sim.worth(s), built)
+  assert.ok(sim.buildShop(s, mill))
+  assert.ok(sim.buildEngineShop(s, mill))
+  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Mail', 3), 'sparrow'))
+  assert.equal(sim.worth(s), built)
+  assert.ok(sim.sellBond(s))
+  assert.equal(sim.worth(s), built)
+  s.shares.treasury = 200
+  assert.equal(sim.worth(s), built + saleValue(s.shares.price, 800, 200))
+  const it = rival(s, { held: 300 })
+  assert.equal(
+    sim.worth(s),
+    built +
+      saleValue(s.shares.price, 800, 200) +
+      saleValue(it.shares.price, 700, 300),
+  )
+})
+
+test('a rival is priced on its assets, debt and receipts', () => {
+  const s = game()
+  // The player controls it, so it spends nothing by itself.
+  const it = rival(s, { cash: 5000, bonds: 1, held: 600 })
+  const quote = game()
+  const cost = sim.survey(quote, [towns[fairfield].p, towns[kingsport].p]).cost
+  sim.tick(s, 23)
+  const revenue = it.revenue
+  assert.ok(revenue > 0)
+  // A year's interest on one bond.
+  assert.equal(it.cash, 5000 + revenue - 160)
+  sim.tick(s, 1)
+  const income = revenue / 23
+  const worth = it.cash + cost + 1600 - 4000
+  assert.equal(
+    it.shares.price,
+    sharePrice(worth, revenue + income, it.shares.total),
+  )
+  assert.equal(it.revenue, 0)
+  assert.equal(it.held, 600)
+})
+
+test('shares split in two at 100', () => {
+  const s = game(204000)
+  const it = rival(s, { cash: 200000, held: 600, treasury: 300 })
+  sim.tick(s, 24)
+  assert.equal(s.shares.total, 2000)
+  assert.equal(s.shares.treasury, 1000)
+  assert.ok(s.shares.price >= 50 && s.shares.price < 200)
+  assert.ok(s.holders.average < 150)
+  assert.match(s.news.text, /Every share was split in two\./)
+  assert.deepEqual(
+    [it.shares.total, it.shares.treasury, it.held],
+    [2000, 600, 1200],
+  )
+  reloads(s)
+})
+
+// A railway whose shares have fallen, one meeting short of dismissal.
+function failing(anger = 4, treasury = 400) {
+  const s = game()
+  s.shares.treasury = treasury
+  s.holders = { average: 1000, anger }
+  return s
+}
+
+test('at five the president is dismissed and time stops', () => {
+  const s = failing()
+  const copy = structuredClone(s)
+  sim.tick(s, 100.5)
+  assert.ok(s.dismissed)
+  assert.equal(s.time, 24)
+  assert.match(s.news.text, /They have chosen another president\./)
+  for (let i = 0; i < 400; i++) sim.tick(copy, 0.25)
+  assert.deepEqual(copy, s)
+  const after = structuredClone(s)
+  sim.tick(s, 100)
+  assert.deepEqual(s, after)
+  reloads(s)
+})
+
+test('they warn first, and half the shares keep the president', () => {
+  const warned = failing(2)
+  sim.tick(warned, 24)
+  assert.ok(!warned.dismissed)
+  assert.equal(warned.holders.anger, 3)
+  assert.match(warned.news.text, /They may replace you/)
+  const calm = failing(1)
+  sim.tick(calm, 24)
+  assert.doesNotMatch(calm.news.text, /replace/)
+  const secure = failing(4, 500)
+  sim.tick(secure, 30)
+  assert.ok(!secure.dismissed)
+  assert.equal(secure.time, 30)
+  assert.doesNotMatch(secure.news.text, /replace|another president/)
+})
+
+test('a new town invests when the stockholders are content', () => {
+  const s = game()
+  build(s, pine, mill)
+  assert.equal(s.offer, null)
+  build(s, mill, kingsport)
+  assert.deepEqual(s.offer, { town: kingsport, price: s.shares.price })
+  reloads(s)
+  const { cash } = s
+  const price = s.offer.price
+  assert.ok(sim.acceptOffer(s))
+  assert.deepEqual([s.shares.total, s.offer], [1100, null])
+  assert.equal(s.cash, cash + Math.round(price * 100))
+  assert.equal(total(s, 'shares'), Math.round(price * 100))
+  refused(s, () => sim.acceptOffer(s))
+  balanced(s)
+  reloads(s)
+})
+
+test('no offer to angry owners, and one lapses at the meeting', () => {
+  const angry = game()
+  build(angry, pine, mill)
+  angry.holders.anger = 1
+  build(angry, mill, kingsport)
+  assert.equal(angry.offer, null)
+  const s = game()
+  build(s, pine, mill)
+  s.holders.anger = -1
+  build(s, mill, kingsport)
+  assert.ok(s.offer)
+  sim.tick(s, 23)
+  assert.ok(s.offer)
+  sim.tick(s, 1)
+  assert.equal(s.offer, null)
+})
+
+test('bankruptcy repays what it can and writes off half the rest', () => {
+  const after = (bonds, cash) => {
+    const s = game()
+    build(s, pine, mill)
+    build(s, mill, kingsport)
+    s.bonds = bonds
+    s.shares.treasury = 300
+    fund(s, cash)
+    assert.ok(sim.declareBankruptcy(s))
+    balanced(s)
+    reloads(s)
+    return s
+  }
+  const broke = after([4, 8, 5, 7, 6], 0)
+  assert.deepEqual(broke.bonds, [4, 5, 6])
+  assert.deepEqual(
+    [broke.bankruptcies, broke.receivership, broke.offer],
+    [1, true, null],
+  )
+  assert.deepEqual([broke.shares.total, broke.shares.treasury], [1000, 0])
+  assert.equal(broke.shares.price, sharePrice(sim.worth(broke), 0, 1000))
+  const some = after([4, 8, 5, 7, 6], 5000)
+  assert.deepEqual(some.bonds, [4, 5])
+  assert.equal(some.cash, 1000)
+  const rich = after([4, 5], 9000)
+  assert.deepEqual(
+    [rich.bonds, rich.receivership, rich.cash],
+    [[], false, 1000],
+  )
+  assert.equal(rich.bankruptcies, 1)
+  refused(rich, () => sim.declareBankruptcy(rich))
+  assert.match(sim.bankruptError(rich), /no bonds/)
+})
+
+test('in receivership there is no lending and no new track', () => {
+  const s = game()
+  build(s, pine, mill)
+  s.bonds = [4, 5]
+  fund(s, 0)
+  assert.ok(sim.declareBankruptcy(s))
+  fund(s, 50000)
+  const points = [towns[mill].p, towns[kingsport].p]
+  assert.match(sim.survey(s, points).error, /Repay every bond/)
+  refused(s, () => sim.build(s, points))
+  refused(s, () => sim.doubleTrack(s, s.track[0][0], s.track[0][1]))
+  refused(s, () => sim.sellBond(s))
+  assert.match(sim.bondError(s), /every bond/)
+  // The past bankruptcy raises the rate once lending resumes.
+  assert.ok(sim.repayBond(s))
+  assert.equal(s.receivership, false)
+  assert.equal(sim.nextRate(s), 5)
+  build(s, mill, kingsport)
+  assert.ok(sim.doubleTrack(s, s.track[0][0], s.track[0][1]))
+})
+
+test('more than half the shares gives control', () => {
+  const s = game()
+  const it = rival(s, { cash: 9000, bonds: 1, held: 500 })
+  assert.ok(!sim.controls(it))
+  refused(s, () => sim.takeCash(s, id))
+  refused(s, () => sim.repayRivalBond(s, id))
+  refused(s, () => sim.orderTrack(s, id, kingsport, ironHill))
+  assert.match(sim.orderQuote(s, id, kingsport, ironHill).error, /control/)
+  it.held = 600
+  assert.ok(sim.controls(it))
+  const cash = s.cash
+  assert.ok(sim.takeCash(s, id))
+  assert.deepEqual([s.cash, it.cash], [cash + 1000, 8000])
+  assert.ok(sim.takeCash(s, id, -500))
+  assert.deepEqual([s.cash, it.cash], [cash + 500, 8500])
+  refused(s, () => sim.takeCash(s, id, 8501))
+  refused(s, () => sim.takeCash(s, id, -(s.cash + 1)))
+  refused(s, () => sim.takeCash(s, id, 0.5))
+  refused(s, () => sim.takeCash(s, 'acme'))
+  assert.ok(sim.repayRivalBond(s, id))
+  assert.deepEqual([it.bonds, it.cash, s.cash], [0, 4500, cash + 500])
+  refused(s, () => sim.repayRivalBond(s, id))
+  it.bonds = 1
+  it.cash = 3999
+  refused(s, () => sim.repayRivalBond(s, id))
+  balanced(s)
+  reloads(s)
+})
+
+test('a controlled railroad builds where it is ordered to', () => {
+  const s = game()
+  build(s, pine, mill)
+  const it = rival(s, { cash: 100, held: 600 })
+  const error = (from, to) => sim.orderQuote(s, id, from, to).error
+  assert.match(error(mill, ironHill), /its stations/)
+  assert.match(error(kingsport, mill), /without a railroad/)
+  assert.match(error(kingsport, fairfield), /without a railroad/)
+  assert.match(error(kingsport, 99), /without a railroad/)
+  assert.match(error(kingsport, ironHill), /cash/)
+  refused(s, () => sim.orderTrack(s, id, kingsport, ironHill))
+  it.cash = 20000
+  const { price } = sim.orderQuote(s, id, kingsport, ironHill)
+  const { cash } = s
+  assert.ok(sim.orderTrack(s, id, kingsport, ironHill))
+  assert.deepEqual([it.cash, s.cash], [20000 - price, cash])
+  assert.equal(it.routes.length, 2)
+  assert.equal(it.stations[ironHill], towns[ironHill].p)
+  assert.match(s.news.text, /has built to Iron Hill/)
+  reloads(s)
+})
+
+test('a controlled railroad does nothing by itself', () => {
+  const s = game()
+  const it = rival(s, { cash: 100000, bonds: 1, held: 600 })
+  sim.tick(s, 200)
+  assert.deepEqual([it.routes.length, it.bonds, it.shares.treasury], [1, 1, 0])
+})
+
+test('a free rival repays its bond and buys its own shares', () => {
+  const month = (options) => {
+    const s = game()
+    // Nothing is left for it to build to.
+    build(s, pine, mill)
+    build(s, pine, ironHill)
+    const it = rival(s, options)
+    sim.tick(s, 1)
+    return [it.bonds, it.shares.treasury]
+  }
+  assert.deepEqual(month({ cash: 11000, bonds: 1 }), [1, 0])
+  assert.deepEqual(month({ cash: 13000, bonds: 1 }), [0, 0])
+  // With a large surplus, or to keep ahead of the player.
+  assert.deepEqual(month({ cash: 35000 }), [0, 100])
+  assert.deepEqual(month({ cash: 30000 }), [0, 0])
+  assert.deepEqual(month({ cash: 9000, held: 100 }), [0, 100])
+  assert.deepEqual(month({ cash: 9000, held: 100, treasury: 100 }), [0, 100])
+  assert.deepEqual(month({ cash: 1500, held: 100 }), [0, 0])
+})
+
+test('the rest can be had at twice the price once none are public', () => {
+  const s = game()
+  const it = rival(s, { held: 600, treasury: 300 })
+  assert.equal(sim.tenderCost(it), 0)
+  refused(s, () => sim.tender(s, id))
+  it.shares.treasury = 400
+  assert.equal(sim.tenderCost(it), 8000)
+  fund(s, 7999)
+  refused(s, () => sim.tender(s, id))
+  fund(s, 8000)
+  assert.ok(sim.tender(s, id))
+  assert.deepEqual([it.held, it.shares.treasury, s.cash], [1000, 0, 0])
+  assert.equal(sim.tenderCost(it), 0)
+  refused(s, () => sim.tender(s, id))
+  refused(s, () => sim.tender(s, 'acme'))
+  balanced(s)
+  reloads(s)
+})
+
+test('cargo taken back at the departure signal leaves the war count', () => {
+  for (const act of ['retire', 'reroute']) {
+    const s = game()
+    s.competition = 'friendly'
+    build(s, pine, ironHill)
+    rival(s)
+    build(s, ironHill, kingsport)
+    build(s, mill, ironHill)
+    s.engineShops[kingsport] = true
+    // Furniture for Pine Ridge, with a call at Mill Creek first.
+    s.markets[kingsport].stock.Furniture = 8
+    const stops = [
+      { town: kingsport, cars: ['Furniture'], wait: 'none' },
+      { town: mill, cars: [], wait: 'none' },
+      { town: pine, cars: [], wait: 'none' },
+    ]
+    assert.ok(sim.dispatch(s, stops, 'sparrow'))
+    const first = s.wars[kingsport].service[0]
+    assert.ok(first > 0)
+    assert.ok(sim.dispatch(s, stops, 'sparrow'))
+    const t = s.trains[1]
+    assert.ok(t.moving && t.held !== null)
+    assert.ok(s.wars[kingsport].service[0] > first)
+    if (act === 'retire') sim.retire(s, t.id)
+    else assert.ok(sim.reroute(s, t.id, shuttle(mill, ironHill, 'Mail')))
+    assert.ok(Math.abs(s.wars[kingsport].service[0] - first) < 1e-9, act)
+    reloads(s)
+  }
+})
+
+test('restore refuses finances that do not add up', () => {
+  const s = game()
+  build(s, pine, mill)
+  s.competition = 'friendly'
+  rival(s, { held: 200, treasury: 100 })
+  build(s, mill, ironHill)
+  assert.ok(s.offer)
+  reloads(s)
+  const bad = [
+    (b) => (b.climate = 5),
+    (b) => (b.climate = -1),
+    (b) => (b.climate = 1.5),
+    (b) => (b.bonds = [0]),
+    (b) => (b.bonds = [4.5]),
+    (b) => (b.bonds = ['4']),
+    (b) => delete b.bonds,
+    (b) => (b.bankruptcies = -1),
+    (b) => (b.receivership = 1),
+    (b) => delete b.dismissed,
+    (b) => delete b.shares,
+    (b) => (b.shares.total = 0),
+    (b) => (b.shares.total = 1050),
+    (b) => (b.shares.treasury = -100),
+    (b) => (b.shares.treasury = 1100),
+    (b) => (b.shares.price = 0),
+    (b) => (b.shares.price = null),
+    (b) => delete b.holders,
+    (b) => (b.holders.average = 0),
+    (b) => (b.holders.anger = 0.5),
+    (b) => delete b.offer,
+    (b) => (b.offer.town = kingsport + 90),
+    (b) => (b.offer.town = fairfield),
+    (b) => (b.offer.price = 0),
+    (b) => (b.rivals[0].held = 50),
+    (b) => (b.rivals[0].held = -100),
+    (b) => (b.rivals[0].held = 1000),
+    (b) => delete b.rivals[0].shares,
+    (b) => (b.rivals[0].shares.price = -1),
+    (b) => (b.rivals[0].bonds = -1),
+    (b) => (b.rivals[0].bonds = 0.5),
+    (b) => (b.rivals[0].revenue = -1),
+    (b) => delete b.rivals[0].revenue,
+    (b) => (b.books[0].bonds = 4000),
+    (b) => (b.books[0].shares = 1),
+    (b) => delete b.books[0].shares,
+  ]
+  for (const spoil of bad) {
+    const copy = structuredClone(s)
+    spoil(copy)
+    assert.throws(() => sim.restore(JSON.stringify(copy)), spoil.toString())
+  }
+})
+
+test('random games with every financial action keep the books', () => {
+  const seen = {}
+  const did = (name, result) => {
+    if (result) seen[name] = (seen[name] ?? 0) + 1
+  }
+  for (let round = 0; round < 150; round++) {
+    const world = createSimulation({
+      ...(round % 2 ? bend : valley),
+      secondsPerMonth: 1,
+    })
+    let random = round + 1
+    const draw = (n) => {
+      random = (Math.imul(random, 1664525) + 1013904223) >>> 0
+      return Math.floor((random / 2 ** 32) * n)
+    }
+    const s = world.fresh(round % 3 ? 60000 : 15000, round + 1)
+    s.competition = round % 4 < 2 ? 'friendly' : 'cutthroat'
+    if (round % 5) s.shares.treasury = 500
+    for (let turn = 0; turn < 200; turn++) {
+      // Most games keep a treasury that protects the president.
+      if (round % 5) s.shares.treasury = Math.ceil(s.shares.total / 200) * 100
+      const built = s.stations.flatMap((p, i) => (p >= 0 ? [i] : []))
+      const who = draw(3) ? (s.rivals[draw(2)]?.id ?? 'player') : 'player'
+      const to = draw(world.towns.length)
+      const action = draw(14)
+      if (action === 0) {
+        const from = built.length ? built[draw(built.length)] : draw(5)
+        if (from !== to)
+          did('build', world.build(s, [world.towns[from].p, world.towns[to].p]))
+      } else if (action === 1 && built.length > 1) {
+        const [a, b] = [built[draw(built.length)], built[draw(built.length)]]
+        did('train', world.dispatch(s, shuttle(a, b, 'Mail'), 'sparrow'))
+      } else if (action === 2) did('sell bond', world.sellBond(s))
+      else if (action === 3) did('repay', world.repayBond(s))
+      else if (action === 4 && !draw(12))
+        did('bankrupt', world.declareBankruptcy(s))
+      else if (action === 5 || action === 6) {
+        for (let i = draw(7); i >= 0; i--)
+          did('buy', world.tradeStock(s, who, true))
+      } else if (action === 7) did('sell', world.tradeStock(s, who, false))
+      else if (action === 8) {
+        // With money enough, sometimes buy up everything the public has.
+        if (!draw(3) && who !== 'player') {
+          fund(s, s.cash + 500000)
+          while (world.tradeStock(s, who, true));
+        }
+        did('tender', world.tender(s, who))
+      } else if (action === 9) did('offer', world.acceptOffer(s))
+      else if (action === 10) {
+        did('cash', world.takeCash(s, who, draw(2) ? 1000 : -1000))
+        did('rival bond', world.repayRivalBond(s, who))
+      } else if (action >= 11) {
+        const own = s.rivals.find((r) => r.id === who)
+        for (const [from, p] of own?.stations.entries() ?? [])
+          if (p >= 0) did('order', world.orderTrack(s, who, from, to))
+      }
+      if (draw(2)) did('offer', world.acceptOffer(s))
+      // Give a controlled railroad money and somewhere to go.
+      for (const r of s.rivals.filter((r) => world.controls(r)))
+        if (draw(2)) {
+          fund(s, s.cash + 30000)
+          world.takeCash(s, r.id, -30000)
+          for (const [from, p] of r.stations.entries())
+            if (p >= 0)
+              did(
+                'order',
+                world.orderTrack(s, r.id, from, draw(world.towns.length)),
+              )
+        }
+      world.tick(s, 1 + draw(8))
+      balanced(s)
+      assert.doesNotThrow(
+        () => world.restore(JSON.stringify(s)),
+        'round ' + round + ' turn ' + turn,
+      )
+    }
+    if (s.dismissed) did('dismissed', true)
+  }
+  for (const name of [
+    'build',
+    'train',
+    'sell bond',
+    'repay',
+    'bankrupt',
+    'buy',
+    'sell',
+    'tender',
+    'offer',
+    'cash',
+    'rival bond',
+    'order',
+    'dismissed',
+  ])
+    assert.ok(seen[name] > 2, name + ' ' + JSON.stringify(seen))
+})

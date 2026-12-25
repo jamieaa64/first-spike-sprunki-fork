@@ -25,6 +25,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [passengers.mjs](../test/passengers.mjs) | Independent queues, payment timing, trip direction, catchment and save continuity |
 | [services.mjs](../test/services.mjs) | Multi-stop routes, mixed cars, leaving rules and route changes |
 | [stations.mjs](../test/stations.mjs) | New station double rates, station sizes, shops and fiscal period boundaries |
+| [finance.mjs](../test/finance.mjs) | Bonds, bankruptcy, share trades, stockholder meetings and control of a rival |
 | [rivals.mjs](../test/rivals.mjs) | Founding, expansion, trespass, rate wars and council results |
 | [signals.mjs](../test/signals.mjs) | Blocks, waiting, right of way, towers, second track and pausing |
 | [priority.mjs](../test/priority.mjs) | Priority requests: pickup, hand-over, fee, withdrawal, rerouting and the saved seed |
@@ -60,6 +61,9 @@ These are repeatable procedures. The table does not imply that every case has al
 | B17 | Choose Pause at next signal for a train, then Resume | It stops at the next station or tower and leaves again after Resume |
 | B18 | Start a new game with cutthroat rivals and run past a year with one station built. Open Rivals | A company appears with its towns, cash and colored track. No crossing its track is allowed |
 | B19 | Survey into a rival station and build | The survey warns of a rate war. The town shows a half badge, shop buttons are disabled and Rivals shows your share |
+| B20 | On Books, sell a bond, repay it, then buy and sell 100 shares | Cash, the Bonds and Shares rows and the yearly cost agree. The round trip loses money |
+| B21 | Buy more than half of a rival and order a line | Cash, give and repay buttons appear. The rival builds with its own cash |
+| B22 | Run no trains until the stockholders warn and then replace you | The panel says you have been replaced, time stops and New game starts over |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 
@@ -67,6 +71,7 @@ The [operating example](operations.md#follow-the-first-coach) uses time zero. Fo
 
 On a disposable origin, preserve an unmodified copy of each input fixture before loading it. Keep the initial and converted state in the test record. See [save compatibility](saves.md) for the key order and known conversion differences.
 
+- Load a version 12 railway. It has no bonds and its treasury holds half of its shares.
 - Load a version 11 railway. No rival appears, however long it runs.
 - Load a version 10 railway. Signals are off and all track is single.
 - Load a version 9 railway. Every station is a depot and each separate network has one engine shop.

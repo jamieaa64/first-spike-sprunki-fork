@@ -1,6 +1,6 @@
 # Operating guide
 
-[Handbook](README.md) · Current rules for save version 12
+[Handbook](README.md) · Current rules for save version 13
 
 ## Two ways to start the same railway
 
@@ -79,7 +79,7 @@ The **Markets** tab builds a maintenance shop for $400 at any of your stations w
 
 A new one-car Sparrow drops from $79 to $20 a year, or from $7 to $2 a month. At $5 saved a month, one such train takes 80 months to repay a shop. Older engines, dearer engines and more trains repay it sooner. The shop's cost appears under track and stations in the books, and the roster marks a train **serviced**.
 
-Upkeep can push cash below zero. Each December the company then pays 12% of the shortfall, as in the original game. Nothing can be bought without the cash to pay for it. To recover, retire trains that earn less than their upkeep.
+Upkeep can push cash below zero. Each December the company then pays 12% of the shortfall, as in the original game, on top of [bond interest](#bonds). Nothing can be bought without the cash to pay for it. To recover, retire trains that earn less than their upkeep.
 
 ### Engines
 
@@ -125,6 +125,51 @@ One car carries one load, or 20 riders in a coach. A load goes to the next stop 
 ### Changing a route
 
 Open a train in the roster and choose **Change route**. The change applies from the next station. Extra cars cost $240 each. Loads the new route still carries stay aboard and keep their pickup time. A moving train also delivers at the station ahead, even if the new route drops it. Loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train keeps what it loaded at this station only if the new route lists a car for it here and takes it to the same town. The rest goes back to the station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
+
+### How pay is set
+
+Every kind of traffic belongs to one of five classes, as in the original game. The class decides how much distance, speed and the year matter.
+
+| Class | Traffic | Supply |
+| --- | --- | --- |
+| Mail | Mail | Every town |
+| Passengers | Passengers | Every town |
+| Fast freight | Furniture | Workshop receiving lumber |
+| Slow freight | Lumber, grain | Sawmill receiving timber, farm |
+| Bulk freight | Timber, ore | Logging camp, mine |
+
+These are normal 1872 rates for one carload, or one rider for passengers, with no waiting. A [new station](#new-stations) doubles them, which at the start of a new game means every destination. The short line is Pine Ridge to Mill Creek, about seven tiles, at 8 seconds by Sparrow and 5 by Red Swift. The long one is twenty tiles, at 22 and 14 seconds.
+
+| Traffic | Short, Sparrow | Short, Red Swift | Long, Sparrow | Long, Red Swift |
+| --- | ---: | ---: | ---: | ---: |
+| Mail | $162 | $259 | $390 | $613 |
+| Passengers | $9.20 | $13.35 | $18.97 | $27.11 |
+| Furniture | $214 | $269 | $375 | $467 |
+| Lumber and grain | $239 | $275 | $353 | $403 |
+| Timber and ore | $260 | $284 | $318 | $347 |
+
+Bulk is the best use of a short line. Mail and passengers repay long lines and fast engines.
+
+**Rates fall every January.** All rates drift down, and customers also expect faster trains each year. An unchanged Sparrow on the short line earns $162 for mail in 1872, $89 in 1900 and $42 in 1950. Timber goes from $260 to $179 and $109. The Trains panel always quotes this year, including any double rate in force today.
+
+Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the towns. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/pay.ts).
+
+### When a train stops earning
+
+| Roster message or symptom | What to inspect | Action |
+| --- | --- | --- |
+| Waiting for Timber, Grain or Ore | A raw producer adds one load every five seconds, up to 12 | Check whether other trains took the stock first, or change the stop's leaving rule |
+| Waiting for Lumber or Furniture | The processor needs an incoming delivery. Local customers remove one finished load every 24 seconds when available | Check the upstream train and its destination |
+| Waiting for orders from a town | Each eligible commodity gets one new order every eight seconds, up to six | Look for a second buyer |
+| Waiting for warehouse space at a town | Finished goods and inbound raw loads can already account for all 12 spaces | Move the finished product to another town |
+| Held at a town or a signal tower | Another train is in the block ahead | Add a tower, lay a second track or retire a train |
+| Paused | The train was told to stop | Choose **Resume** in the roster |
+| Few riders on the return | Each direction has its own demand | Compare both platforms under Markets before adding capacity |
+| Furniture progress stays at zero | Making furniture fills a warehouse | Deliver the furniture to a buyer |
+
+In Cedar Bend a complete chain runs from Greenbank to Alder Mill to Easton to Granary. You can dispatch lumber or furniture before the factory has an incoming service. The train then waits or runs empty until there is stock. Other towns can count toward the eight-town goal through passenger or mail service. The ten furniture deliveries remain a separate condition.
+
+See the [simulation](../src/sim.ts), [route rules](../src/trains.ts), [freight rules](../src/market.ts) and [passenger rules](../src/passengers.ts) for the calculations.
 
 ## Priority shipments
 
@@ -207,7 +252,7 @@ The town council meets at the end of each two-year [fiscal period](#the-calendar
 - **If you win**, the war ends, deliveries to the town pay double for the next period and the rival loses every line that ends at or passes through its station there. It also loses stations left without a line.
 - **If you lose**, everything you have within three tiles of the station is removed without payment: stations, shops, track, towers and trains. A moving train whose current leg touches that area goes too. Other trains drop the lost stops, and are removed if no route is left to run. Towns you served still count toward the goal.
 
-The **Rivals** tab shows the latest news, each company with its towns and cash, and your share in each war. Rival track and stations have their own color, and a town at war shows **½**. Buying shares, takeovers, control of a rival and bonds are not built.
+The **Rivals** tab shows the latest news, each company with its towns and cash, and your share in each war. Rival track and stations have their own color, and a town at war shows **½**. Its [shares](#a-rivals-shares) are traded there too.
 
 ### Holding a contested town
 
@@ -221,47 +266,56 @@ In 20 trial games on Pine Ridge to Mill Creek, recorded in [research](research.m
 
 Holding a town and winning it are different. Before the first vote, plan for enough trains and track to pass two thirds. If you cannot, expect to lose what is nearby.
 
-### How pay is set
+## Bonds, stock and takeovers
 
-Every kind of traffic belongs to one of five classes, as in the original game. The class decides how much distance, speed and the year matter.
+These follow the original (M 95–98 and 111–112, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). [Research](research.md) lists what is ours. The **Books** tab has **Shares** and **Bonds** below the accounts. The rules are in [finance.ts](../src/finance.ts).
 
-| Class | Traffic | Supply |
-| --- | --- | --- |
-| Mail | Mail | Every town |
-| Passengers | Passengers | Every town |
-| Fast freight | Furniture | Workshop receiving lumber |
-| Slow freight | Lumber, grain | Sawmill receiving timber, farm |
-| Bulk freight | Timber, ore | Logging camp, mine |
+### Bonds
 
-These are normal 1872 rates for one carload, or one rider for passengers, with no waiting. A [new station](#new-stations) doubles them, which at the start of a new game means every destination. The short line is Pine Ridge to Mill Creek, about seven tiles, at 8 seconds by Sparrow and 5 by Red Swift. The long one is twenty tiles, at 22 and 14 seconds.
+A new railway's opening cash is one $4,000 bond at 4% and the rest from stockholders: $4,500 in Iron Valley and $5,500 in Cedar Bend. There are 1,000 shares, so they open at $4.50 or $5.50. Interest is paid each December: $160 a year on the first bond.
 
-| Traffic | Short, Sparrow | Short, Red Swift | Long, Sparrow | Long, Red Swift |
-| --- | ---: | ---: | ---: | ---: |
-| Mail | $162 | $259 | $390 | $613 |
-| Passengers | $9.20 | $13.35 | $18.97 | $27.11 |
-| Furniture | $214 | $269 | $375 | $467 |
-| Lumber and grain | $239 | $275 | $353 | $403 |
-| Timber and ore | $260 | $284 | $318 | $347 |
+The next bond's rate is 4%, plus 1 for each bond outstanding and each past bankruptcy, plus or minus the economy. A Panic adds 2, a Recession adds 1, Normal times add nothing, Prosperity takes off 1 and a Boom takes off 2. No one lends at 9% or more. Each January there is a one in three chance of a change. Times usually improve a step, but can slip back, and a Boom can end in a Panic. The economy changes nothing but bond rates.
 
-Bulk is the best use of a short line. Mail and passengers repay long lines and fast engines.
+Selling a bond brings in $4,000. Repaying costs $4,000 and retires the most expensive one first. A bond keeps its rate.
 
-**Rates fall every January.** All rates drift down, and customers also expect faster trains each year. An unchanged Sparrow on the short line earns $162 for mail in 1872, $89 in 1900 and $42 in 1950. Timber goes from $260 to $179 and $109. The Trains panel always quotes this year, including any double rate in force today.
+### Shares
 
-Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the towns. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/pay.ts).
+Every trade is for 100 shares. A purchase moves the price up by 100 divided by the shares the public holds, and is settled at the new price. A sale moves it back down and is settled there, so buying and selling straight back loses money. Shares you buy in your own company go to its treasury. Holding half of them means you cannot be replaced.
 
-### When a train stops earning
+### Buying 600 shares
 
-| Roster message or symptom | What to inspect | Action |
-| --- | --- | --- |
-| Waiting for Timber, Grain or Ore | A raw producer adds one load every five seconds, up to 12 | Check whether other trains took the stock first, or change the stop's leaving rule |
-| Waiting for Lumber or Furniture | The processor needs an incoming delivery. Local customers remove one finished load every 24 seconds when available | Check the upstream train and its destination |
-| Waiting for orders from a town | Each eligible commodity gets one new order every eight seconds, up to six | Look for a second buyer |
-| Waiting for warehouse space at a town | Finished goods and inbound raw loads can already account for all 12 spaces | Move the finished product to another town |
-| Held at a town or a signal tower | Another train is in the block ahead | Add a tower, lay a second track or retire a train |
-| Paused | The train was told to stop | Choose **Resume** in the roster |
-| Few riders on the return | Each direction has its own demand | Compare both platforms under Markets before adding capacity |
-| Furniture progress stays at zero | Making furniture fills a warehouse | Deliver the furniture to a buyer |
+A new Iron Valley railway has $8,500 and 1,000 public shares at $4.50.
 
-In Cedar Bend a complete chain runs from Greenbank to Alder Mill to Easton to Granary. You can dispatch lumber or furniture before the factory has an incoming service. The train then waits or runs empty until there is stock. Other towns can count toward the eight-town goal through passenger or mail service. The ten furniture deliveries remain a separate condition.
+| Purchase | Public shares before | Price paid | Cost |
+| ---: | ---: | ---: | ---: |
+| 1 | 1,000 | $4.95 | $495 |
+| 2 | 900 | $5.50 | $550 |
+| 3 | 800 | $6.19 | $619 |
+| 4 | 700 | $7.07 | $707 |
+| 5 | 600 | $8.25 | $825 |
+| 6 | 500 | $9.90 | $990 |
+| Total | | | $4,186 |
 
-See the [simulation](../src/sim.ts), [route rules](../src/trains.ts), [freight rules](../src/market.ts) and [passenger rules](../src/passengers.ts) for the calculations.
+That leaves $4,314. Five purchases, $3,196, already make the job safe. Selling all 600 at once would bring $3,646, so the company's net worth falls from $4,500 to $3,960. The price stays at $9.90 until another trade or the next meeting. The same six purchases from a newly opened rival at $4.50 give control of it for the same money.
+
+### The stockholders
+
+At the end of each [fiscal period](#the-calendar-and-the-books) the price is set again: net worth plus 2.5 times the period's receipts, divided by the shares, and never below $1. Net worth is cash, stations, shops, towers, track, engines and extra cars at what they cost, plus what your shares would sell for, less $4,000 a bond.
+
+The stockholders keep a running average, seven parts old and one part the new price. They take how far the price is above that average, divided by the number of meetings so far up to four. At 10% or more their patience recovers by one step. Above 2% nothing changes. Otherwise they lose one. After three net bad meetings they warn you. After five they replace you and the game ends, unless your treasury holds half of the shares.
+
+A price of $100 or more splits every share in two.
+
+When a new station joins an existing railway and the stockholders are content, that town offers to buy 100 new shares at the current price. The offer lasts until the next meeting or until a newer one replaces it.
+
+### Bankruptcy
+
+**Declare bankruptcy** needs at least one bond. Cash repays as many as it can. Half of those left are written off, rounding in the lender's favor, and the cheaper ones remain. You lose your treasury shares, the company is back to 1,000 shares, and each later bond costs a point more. While any bond is left you cannot borrow, lay track or add a second track. Repaying them all ends this.
+
+### A rival's shares
+
+The **Rivals** tab buys and sells rival shares by the same rules. A rival opens with 1,000 shares and one $4,000 bond. It repays the bond once it holds $12,000. It buys its own shares, 100 a month, when it holds $34,000 or when you hold more than it does, keeping $1,000 back. Once the public has none left, you can buy all the rest at twice the price.
+
+More than half of a rival's shares gives control. It then waits for your orders. You can take or give $1,000, have it repay its bond, or order it to build from one of its towns to a town with no railroad. A controlled rival still earns, and a rate war with it goes on. If it loses its last line, your shares are gone.
+
+Rivals never buy your shares.

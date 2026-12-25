@@ -1,6 +1,6 @@
 # Save compatibility
 
-[Handbook](README.md) · Version 12
+[Handbook](README.md) · Version 13
 
 ## Finding the correct railway
 
@@ -8,20 +8,21 @@
 
 | Lookup order | Key | Reader | Result |
 | --- | --- | --- | --- |
-| 1 | `iron-valley:12` or `cedar-bend:12` | restore | Current snapshot |
-| 2 | Same scenario with suffix `:11` | restore | Adds rivals, switched off |
-| 3 | Same scenario with suffix `:10` | restore | Adds signals, switched off |
-| 4 | Same scenario with suffix `:9` | restore | Adds station sizes and engine shops |
-| 5 | Same scenario with suffix `:8` | restore | Adds priority shipments |
-| 6 | Same scenario with suffix `:7` | restore | Adds shops and station opening months |
-| 7 | Same scenario with suffix `:6` | restore | Divides money by ten and gives trains stops |
-| 8 | Same scenario with suffix `:5` | restore | Adds running costs, engine ages and served towns |
-| 9 | Same scenario with suffix `:4` | restore | Adds IDs, owners, a calendar and an opening balance |
-| 10 | Same scenario with suffix `:3` | restore | As above, and adds a passenger office if absent |
-| 11 | `iron-valley:2` | migrate | Reconstructs markets and classifies older trains |
-| 12 | `iron-valley:1` | upgrade then migrate | Rebuilds fixed routes using legacy line IDs |
+| 1 | `iron-valley:13` or `cedar-bend:13` | restore | Current snapshot |
+| 2 | Same scenario with suffix `:12` | restore | Adds bonds and stock, with no debt |
+| 3 | Same scenario with suffix `:11` | restore | Adds rivals, switched off |
+| 4 | Same scenario with suffix `:10` | restore | Adds signals, switched off |
+| 5 | Same scenario with suffix `:9` | restore | Adds station sizes and engine shops |
+| 6 | Same scenario with suffix `:8` | restore | Adds priority shipments |
+| 7 | Same scenario with suffix `:7` | restore | Adds shops and station opening months |
+| 8 | Same scenario with suffix `:6` | restore | Divides money by ten and gives trains stops |
+| 9 | Same scenario with suffix `:5` | restore | Adds running costs, engine ages and served towns |
+| 10 | Same scenario with suffix `:4` | restore | Adds IDs, owners, a calendar and an opening balance |
+| 11 | Same scenario with suffix `:3` | restore | As above, and adds a passenger office if absent |
+| 12 | `iron-valley:2` | migrate | Reconstructs markets and classifies older trains |
+| 13 | `iron-valley:1` | upgrade then migrate | Rebuilds fixed routes using legacy line IDs |
 
-Each older version also passes through every later step. The readers are in [legacy.ts](../src/legacy.ts). Steps 11 and 12 apply only to Iron Valley. Lookup falls back when the newer key is absent. A parse or validation failure blocks normal writes to protect existing data. The app displays a fresh state and a warning in that case. Choosing New game first copies the unreadable current save to a key ending in `:backup-` and a timestamp. If the copy fails, nothing is replaced. Do not interpret that screen as proof that the storage key was deleted. Save failures during play can also mean storage is unavailable. There is no cloud backup or in-game import screen.
+Each older version also passes through every later step. The readers are in [legacy.ts](../src/legacy.ts). Steps 12 and 13 apply only to Iron Valley. Lookup falls back when the newer key is absent. A parse or validation failure blocks normal writes to protect existing data. The app displays a fresh state and a warning in that case. Choosing New game first copies the unreadable current save to a key ending in `:backup-` and a timestamp. If the copy fails, nothing is replaced. Do not interpret that screen as proof that the storage key was deleted. Save failures during play can also mean storage is unavailable. There is no cloud backup or in-game import screen.
 
 The UI attempts writes after purchases, about every two seconds, on page hide and before switching scenarios. Conversion writes the current key. Earlier keys can remain as older snapshots. Running two tabs on the same scenario can overwrite the other tab's progress.
 
@@ -29,11 +30,11 @@ The UI attempts writes after purchases, about every two seconds, on page hide an
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 12 | Absent before version 5. Versions 5 to 11 are converted. Any other value is rejected |
+| `version` | Save format, 13 | Absent before version 5. Versions 5 to 12 are converted. Any other value is rejected |
 | `scenarioId` | Map identity | Missing IDs default to Iron Valley. A different ID is rejected |
 | `towns[]` | Town IDs in the order used by stations, markets, queues and train stops | Must match the scenario. If towns are ever reordered, this list says how to convert a save |
 | `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |
-| `books[]` | One book per month: opening cash and the net amount for each account | Each book must close at the next one's opening cash, and the last at `cash` |
+| `books[]` | One book per month: opening cash and the net amount for each account, now with `bonds` and `shares` | Each book must close at the next one's opening cash, and the last at `cash` |
 | `seed` | State of the random generator for priority requests | Saved so that a reload cannot change what happens next. A new game in the app starts with a random seed |
 | `priority` | The open request or null: pay class `kind`, `from`, `to`, `since` second and `stocked[i]` for each pickup station | The origin is stocked and the destination is not |
 | `lastFee` | What the last request paid, or 0 if it was withdrawn or none has ended | Drives the message when a request closes |
@@ -53,7 +54,14 @@ The UI attempts writes after purchases, about every two seconds, on page hide an
 | `competition` | `off`, `friendly` or `cutthroat` | Fixed for the game. Off in converted saves |
 | `rivals[]` | Company `id`, `name`, `president`, `cash`, `stations[i]` tile or −1, and `routes` of two town indexes and track `edges` | One station per town across rivals is assumed |
 | `wars[i]` | Null, or the rival `id`, council meetings so far in `periods` and carloads for the player and rival in `service` | Present exactly where both have a station |
-| `news` | Null, or `second` and `text` of the latest rival or council event | Drives the on-screen message |
+| `climate` | Economy from 0, Panic, to 4, Boom | Sets bond rates |
+| `bonds[]`, `bankruptcies`, `receivership` | Rate of each $4,000 bond, past bankruptcies and whether track laying is stopped | |
+| `shares` | Own `total`, `treasury` and `price` | Counts are multiples of 100 |
+| `holders` | Stockholders' `average` price and `anger` | Anger can be negative |
+| `offer` | Null, or `town` and `price` of an offer to buy new shares | The town must have a station |
+| `dismissed` | Whether the president was replaced | Time no longer advances |
+| Rival `revenue`, `bonds`, `shares`, `held` | Receipts since the last meeting, its bonds, its stock and the shares the player holds | `held` plus treasury cannot pass the total |
+| `news` | Null, or `second` and `text` of the latest rival, council, economy or stockholder event | Drives the on-screen message |
 | `markets[i]` | Stock, orders and lifetime delivered counts keyed by commodity | New commodities need defaults in every ledger |
 | `passengers.waiting[a][b]` | People at a bound for b | Square matrix in town order, zero diagonal, range 0–120 |
 | `passengers.riders`, `passengers.fares` | Completed journeys and passenger receipts | Excludes people still aboard |
@@ -78,6 +86,7 @@ A load's `amount` counts riders in a coach and is one carload otherwise. Riders 
 
 ## What migrations preserve
 
+- V12 keeps everything. Times are normal and there are no bonds, for the player or a rival. The player's treasury holds 500 of 1,000 shares, priced from net worth, so the stockholders cannot replace the president. Rivals get 1,000 shares.
 - V11 keeps everything. There are no rivals, wars or news, and competition is off.
 - V10 keeps everything. All track is single, there are no towers and signals are off. No train is paused or waiting, and each moving train is placed past the stations behind it.
 - V9 keeps everything. Every station becomes a depot. Each separate network gets one engine shop, at its first station in town order, and trains passing it are serviced. Depots whose areas overlap stay as they are.
@@ -104,7 +113,7 @@ Relevant tests cover [fixed lines](../test/sim.mjs), [legacy mail](../test/marke
 
 ## Frozen examples
 
-Run `node --test test/save-fixtures.mjs test/books.mjs test/costs.mjs` to check the saved railways. [iron-valley-v5.json](../test/fixtures/iron-valley-v5.json) and [iron-valley-v6.json](../test/fixtures/iron-valley-v6.json) have a coach and a mail train running in the thirteenth month. Both are converted on load. [iron-valley-v7.json](../test/fixtures/iron-valley-v7.json) has four trains, one of them mixed on three stops, and is converted on load. [iron-valley-v8.json](../test/fixtures/iron-valley-v8.json) has a maintenance shop, a station still paying double and three moving trains, and is converted on load. [iron-valley-v9.json](../test/fixtures/iron-valley-v9.json) has a priority shipment under way and is converted on load. [iron-valley-v10.json](../test/fixtures/iron-valley-v10.json) is a current save with an enlarged station and a train running empty from the engine shop to its first stop, and is converted on load. [iron-valley-v11.json](../test/fixtures/iron-valley-v11.json) is a current save with a tower, a block of double track and two trains waiting at signals, and is converted on load. [iron-valley-v12.json](../test/fixtures/iron-valley-v12.json) is a current save in the middle of a rate war, and must reopen unchanged. The [rival tests](../test/rivals.mjs) cover founding, wars and council results. The [signal tests](../test/signals.mjs) cover blocks and waiting. The [priority tests](../test/priority.mjs) cover the request rules. The [cost tests](../test/costs.mjs) and [books tests](../test/books.mjs) check them. The version 3 and 4 examples are described below. All were generated with the simulation and contain no personal browser data. Keep these inputs frozen when adding new versions. Add a new example for each schema generation.
+Run `node --test test/save-fixtures.mjs test/books.mjs test/costs.mjs` to check the saved railways. [iron-valley-v5.json](../test/fixtures/iron-valley-v5.json) and [iron-valley-v6.json](../test/fixtures/iron-valley-v6.json) have a coach and a mail train running in the thirteenth month. Both are converted on load. [iron-valley-v7.json](../test/fixtures/iron-valley-v7.json) has four trains, one of them mixed on three stops, and is converted on load. [iron-valley-v8.json](../test/fixtures/iron-valley-v8.json) has a maintenance shop, a station still paying double and three moving trains, and is converted on load. [iron-valley-v9.json](../test/fixtures/iron-valley-v9.json) has a priority shipment under way and is converted on load. [iron-valley-v10.json](../test/fixtures/iron-valley-v10.json) is a current save with an enlarged station and a train running empty from the engine shop to its first stop, and is converted on load. [iron-valley-v11.json](../test/fixtures/iron-valley-v11.json) is a current save with a tower, a block of double track and two trains waiting at signals, and is converted on load. [iron-valley-v12.json](../test/fixtures/iron-valley-v12.json) is a current save in the middle of a rate war, and is converted on load. [iron-valley-v13.json](../test/fixtures/iron-valley-v13.json) is a current save and must reopen unchanged. The [finance tests](../test/finance.mjs) cover bonds, shares, meetings and control. The [rival tests](../test/rivals.mjs) cover founding, wars and council results. The [signal tests](../test/signals.mjs) cover blocks and waiting. The [priority tests](../test/priority.mjs) cover the request rules. The [cost tests](../test/costs.mjs) and [books tests](../test/books.mjs) check them. The version 3 and 4 examples are described below. All were generated with the simulation and contain no personal browser data. Keep these inputs frozen when adding new versions. Add a new example for each schema generation.
 
 ### An incoming timber train
 
