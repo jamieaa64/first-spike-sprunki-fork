@@ -745,7 +745,8 @@ test('over a long run mail and raw goods follow the pace', () => {
         s.markets[pine].stock[goods] = 0
       }
     }
-    assert.equal(made.Mail, Math.floor(300 * pace(climate)))
+    // Pine Ridge has 6 people, so it sends 6/5 loads every 8 seconds.
+    assert.equal(made.Mail, Math.floor(360 * pace(climate)))
     assert.equal(made.Timber, Math.floor(480 * pace(climate)))
   }
 })

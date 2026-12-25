@@ -135,6 +135,7 @@ import {
   capacity,
   cargoNames,
   maxOrders,
+  mailTown,
   extraCar,
 } from './market.ts'
 // Share of plain track's price that its land brings when it is taken up.
@@ -2746,6 +2747,12 @@ export function createSimulation(scenario: Scenario) {
     s.people.map((n, i) =>
       Math.round(n * (stationSize(s.reach[i])?.riders ?? 1) * pace(s.climate)),
     )
+  // Loads of mail each town sends in eight normal seconds. It grows with the
+  // town and the station, as passengers do.
+  const mail = (s: State) =>
+    s.people.map(
+      (n, i) => (n * (stationSize(s.reach[i])?.riders ?? 1)) / mailTown,
+    )
   // Each January the lost bridge opens again, or a flood may take another.
   function flood(s: State, second: number) {
     const place = ([a]: Edge) => nearest(a)
@@ -2906,7 +2913,7 @@ export function createSimulation(scenario: Scenario) {
         }
       }
       if (s.priority && fee(s, i) < smallestFee) closePriority(s, 0)
-      production(areasOf(s), s.markets, i, pace(s.climate))
+      production(areasOf(s), s.markets, i, pace(s.climate), mail(s))
       if (i % 6 === 0) replenish(s.passengers, riders(s))
       for (const t of s.trains.filter((t) => plunges(s, t)))
         wreck(s, [t], `Train ${t.id} is lost at the washed out bridge.`, i)
@@ -3019,6 +3026,7 @@ export function createSimulation(scenario: Scenario) {
     buildEngineShop,
     startingShop,
     riders,
+    mail,
     fee,
     signal,
     towerError,

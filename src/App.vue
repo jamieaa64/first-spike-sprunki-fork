@@ -1075,7 +1075,9 @@ onUnmounted(() => {
             </div>
           </template>
           <p v-if="!towns[i].rural">
-            Mail in stock · {{ state.markets[i].stock.Mail }}
+            Mail in stock · {{ state.markets[i].stock.Mail }} · arrives
+            {{ +(sim.mail(state)[i] * pace(state.climate)).toFixed(2) }}
+            loads every 8s
           </p>
           <p v-if="!towns[i].rural">
             Orders ·
@@ -1108,8 +1110,9 @@ onUnmounted(() => {
           </details>
         </section>
         <p>
-          Farms, mines and logging camps replenish every 5s. Orders and mail
-          replenish every 8s.
+          Farms, mines and logging camps replenish every 5s. Orders replenish
+          every 8s, and mail orders fill up. Larger towns and stations send more
+          mail.
         </p>
       </template>
       <template v-else-if="tab === 'rivals'">

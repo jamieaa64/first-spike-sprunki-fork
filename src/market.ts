@@ -21,6 +21,9 @@ export type Industry = {
 export const capacity = 12
 export const maxOrders = 6
 export const extraCar = 240
+// A town of this many passengers per destination, with a depot, sends one load
+// of mail in each normal interval.
+export const mailTown = 5
 export type Catchment = ReturnType<typeof catchment>
 // A rural station only sends raw goods. Nobody there buys anything.
 export function catchment(all: Industry[], rural = false) {
@@ -78,20 +81,24 @@ export function production(
   second: number,
   // How fast goods appear against normal times. Orders keep their own pace.
   pace = 1,
+  // Loads of mail each town sends in a normal interval. One if not given.
+  mail: number[] = [],
 ) {
-  // One in each normal interval, spread evenly at any other pace.
-  const due = (interval: number) =>
+  // So many in each normal interval, spread evenly over whole seconds.
+  const due = (interval: number, rate = 1) =>
     second % interval
       ? 0
-      : Math.floor((second / interval) * pace) -
-        Math.floor((second / interval - 1) * pace)
+      : Math.floor((second / interval) * rate * pace) -
+        Math.floor((second / interval - 1) * rate * pace)
   all.forEach((m, i) => {
     const site = industry[i]
     if (second % 8 === 0) {
       if (site.buys.includes('Mail'))
-        m.stock.Mail = Math.min(capacity, m.stock.Mail + due(8))
+        m.stock.Mail = Math.min(capacity, m.stock.Mail + due(8, mail[i]))
+      // Mail demand is all or nothing, so a town that takes it never runs short.
       for (const c of site.buys)
-        m.orders[c] = Math.min(maxOrders, m.orders[c] + 1)
+        m.orders[c] =
+          c === 'Mail' ? maxOrders : Math.min(maxOrders, m.orders[c] + 1)
     }
     for (const factory of site.sites) {
       if (!factory.input && second % 5 === 0)
