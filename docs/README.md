@@ -9,6 +9,8 @@ Iron Valley is a single-player browser game about building a railroad company. T
 | How do I run the game? | [Project setup and first run](../README.md) | Current |
 | Why did that train earn so much? | [Operating guide](operations.md) | Current rules and worked examples |
 | Which improvements actually pay off? | [Ten-minute balance study](balance.md) | 21 reproducible simulation runs |
+| Where can I ship goods? | [Scenario atlas](atlas.md) | All centered town pairs and alternate depot coverage |
+| How do I design a new map? | [Scenario authoring](scenarios.md) | Configuration and playability checks |
 | Where do I change the simulation? | [Architecture](architecture.md) | Current modules, event order and invariants |
 | What does a save contain? | [Save compatibility](saves.md) | Versions 1 through 4 and migration hazards |
 | What was documented in the historical reference? | [Feature inventory](inventory.md) | Evidence, gaps and book leads |
@@ -23,7 +25,7 @@ Iron Valley is a single-player browser game about building a railroad company. T
 | Add another train or a passing track? | [Dispatch](dispatch.md) | Hold opposing traffic until the last coach clears |
 | Borrow, expand or defend a market? | [Companies](companies.md) | Compete for one order with independent company funds |
 
-The current implementation reference is [cb287c4](https://github.com/keiserjb/iron-valley/tree/cb287c467234a313c75694ee64ee9f84bfba9578), the first release of the version 4 save format. The year in the banner is decorative. Construction and equipment cost money, but there are no recurring bills. Gross receipts alone cannot tell us which services would survive a downturn.
+The opening examples use [cb287c4](https://github.com/keiserjb/iron-valley/tree/cb287c467234a313c75694ee64ee9f84bfba9578), the first release of the version 4 save format. The [survey fix](https://github.com/keiserjb/iron-valley/commit/a382cfe34cf1462e5a27e980e68b176d7051ec03) exposes town demand in the preview. The year in the banner is decorative. Construction and equipment cost money, but there are no recurring bills. Gross receipts alone cannot tell us which services would survive a downturn.
 
 ## Keeping this useful
 

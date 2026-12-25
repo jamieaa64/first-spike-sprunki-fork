@@ -15,7 +15,7 @@ Read the [design brief](docs/design.md) for the proposed historical progression 
 
 ## Scenarios
 
-Use the selector above the map. Each scenario autosaves independently in the current browser. Switching maps reloads the game and discards unbuilt survey points. New game resets only the selected railway.
+See the [scenario atlas](docs/atlas.md) for town demand, depot locations, freight buyers and construction quotes. Use the selector above the map. Each scenario autosaves independently in the current browser. Switching maps reloads the game and discards unbuilt survey points. New game resets only the selected railway.
 
 | Scenario | Map | Starting cash | Goal |
 | --- | --- | --- | --- |

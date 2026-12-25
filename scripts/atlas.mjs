@@ -1,0 +1,132 @@
+import { writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { scenarios } from '../src/scenarios.ts'
+import { createSimulation, engines } from '../src/sim.ts'
+
+const dollars = (n) => '$' + n.toLocaleString('en-US')
+const list = (values) => values.join(', ') || '—'
+const row = (...values) => '| ' + values.join(' | ') + ' |'
+
+function chapter(map) {
+  const sim = createSimulation(map)
+  const { towns, industry } = sim
+  const goal = map.contract
+    ? ' and deliver ' + map.contract.loads + ' loads of ' + map.contract.cargo
+    : ''
+  const lines = [
+    '## ' + map.title,
+    '',
+    map.cols +
+      ' × ' +
+      map.rows +
+      ' tiles · ' +
+      dollars(map.cash) +
+      ' starting cash · Serve all ' +
+      towns.length +
+      ' towns' +
+      goal +
+      '.',
+    '',
+    map.hint,
+    '',
+    '### ' + map.title + ' towns',
+    '',
+    '| Center | Tile | New riders | Sites | Makes | Accepts besides mail |',
+    '| --- | --- | ---: | --- | --- | --- |',
+  ]
+  const changes = []
+  for (const [i, t] of towns.entries()) {
+    const area = industry[i]
+    lines.push(
+      row(
+        t.name,
+        t.col + ', ' + t.row,
+        t.demand,
+        list(area.sites.map((site) => site.name)),
+        list(
+          area.sites.map((site) =>
+            site.input ? site.input + ' → ' + site.output : site.output,
+          ),
+        ),
+        list(area.buys.filter((c) => c !== 'Mail')),
+      ),
+    )
+    for (let p = 0; p < map.cols * map.rows; p++) {
+      if (sim.near(p) !== i || sim.water(p)) continue
+      const alt = sim.coverage(p)
+      const added = alt.sites.filter((site) => !area.sites.includes(site))
+      const lost = area.sites.filter((site) => !alt.sites.includes(site))
+      if (!added.length && !lost.length) continue
+      const labels = (sites) =>
+        list(sites.map((site) => site.name + ' (' + site.output + ')'))
+      changes.push(
+        row(t.name, sim.x(p) + ', ' + sim.y(p), labels(added), labels(lost)),
+      )
+    }
+  }
+  if (changes.length)
+    lines.push(
+      '',
+      '### ' + map.title + ' alternate depots',
+      '',
+      '| Town | Depot tile | Added coverage | Lost coverage |',
+      '| --- | --- | --- | --- |',
+      ...changes,
+    )
+  lines.push(
+    '',
+    '### ' + map.title + ' route quotes',
+    '',
+    '| Town pair | Build | Bridge / grade | One way | Per rider | First to second | Second to first |',
+    '| --- | ---: | ---: | ---: | ---: | --- | --- |',
+  )
+  for (const [a, from] of towns.entries()) {
+    for (let b = a + 1; b < towns.length; b++) {
+      const s = sim.fresh()
+      const path = [from.p, towns[b].p]
+      const quote = sim.survey(s, path)
+      const pair = from.name + ' ↔ ' + towns[b].name
+      const freight = (i, j) =>
+        list(
+          sim
+            .options(i, j, s.stations)
+            .filter((c) => c !== 'Mail' && c !== 'Passengers'),
+        )
+      const built = sim.build(s, path)
+      const train = built ? sim.service(s, a, b, 0, 'Passengers').train : null
+      lines.push(
+        row(
+          pair,
+          dollars(quote.cost),
+          quote.bridges + ' / ' + quote.grades,
+          train ? train.duration + 's' : '—',
+          train ? dollars(train.pay) : '—',
+          freight(a, b),
+          freight(b, a),
+        ),
+      )
+    }
+  }
+  return lines.join('\n')
+}
+
+export function atlas() {
+  return (
+    [
+      '# Scenario atlas',
+      '[Handbook](README.md) · [Scenario authoring](scenarios.md)',
+      'Generated with `node scripts/atlas.mjs` using [scenario data](../src/scenarios.ts) and the [simulation](../src/sim.ts). Edit the source or generator and regenerate this file.',
+      'Coordinates are column, row from the top left, starting at zero. New riders are added per destination every six seconds, subject to the queue cap. Alternate depot rows show land tiles where coverage differs from the town center.',
+      'Each route uses a fresh treasury, centered stations, no bends and one ' +
+        engines[0].name +
+        ' coach. Build includes track and two depots. Add ' +
+        dollars(engines[0].price) +
+        ' to start the train. Bridge and grade counts are charged segments. A blank time and fare mean construction failed the opening survey.',
+      'The last two columns show matching freight markets, including goods that need an upstream service first. Every pair also supports mail and passengers once connected. Figures use the survey in the listed direction.',
+      ...scenarios.map(chapter),
+    ].join('\n\n') + '\n'
+  )
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  writeFileSync(new URL('../docs/atlas.md', import.meta.url), atlas())

@@ -38,3 +38,18 @@ test('handbook opening quotes and live passenger queues', () => {
     }
   }
 })
+
+test('published scenario atlas matches the simulation', async () => {
+  const { atlas } = await import('../scripts/atlas.mjs')
+  const { readFileSync } = await import('node:fs')
+  const generated = atlas()
+  assert.doesNotMatch(generated, /undefined|NaN/)
+  assert.equal(
+    readFileSync(
+      new URL('../docs/atlas.md', import.meta.url),
+      'utf8',
+    ).replaceAll('\r\n', '\n'),
+    generated,
+    'Run node scripts/atlas.mjs and review the changed scenario quotes',
+  )
+})
