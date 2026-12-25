@@ -48,11 +48,11 @@ export function createSimulation(scenario: Scenario) {
   const y = (p: number) => Math.floor(p / cols)
   const cell = (a: number, b: number) => a + b * cols
 
-  const towns = scenario.towns.map(({ name, col, row }) => ({
-    name,
-    p: cell(col, row),
-    x: col * size + 20,
-    y: row * size + 20,
+  const towns = scenario.towns.map((town) => ({
+    ...town,
+    p: cell(town.col, town.row),
+    x: town.col * size + 20,
+    y: town.row * size + 20,
   }))
   const water = (p: number) =>
     Math.floor(river(y(p) * size + 20) / size) === x(p)

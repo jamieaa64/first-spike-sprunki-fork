@@ -1,3 +1,4 @@
+import { queueLimit } from '../src/passengers.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation } from '../src/sim.ts'
@@ -53,4 +54,23 @@ test('Cedar Bend can be won from starting cash through freight operations alone'
     route(a, b, 'Mail')
   sim.tick(s, 90)
   assert.ok(sim.objective(sim.restore(JSON.stringify(s))).won)
+})
+
+test('survey towns expose scenario coordinates and live passenger demand', () => {
+  for (const scenario of scenarios) {
+    const sim = createSimulation(scenario)
+    const s = sim.fresh()
+    const before = structuredClone(s.passengers.waiting)
+    sim.tick(s, 6)
+    for (const [i, town] of sim.towns.entries()) {
+      const { name, col, row, demand } = town
+      assert.deepEqual({ name, col, row, demand }, scenario.towns[i])
+      assert.equal(sim.cell(col, row), town.p)
+      const dest = (i + 1) % sim.towns.length
+      assert.equal(
+        s.passengers.waiting[i][dest],
+        Math.min(queueLimit, before[i][dest] + demand),
+      )
+    }
+  }
 })
