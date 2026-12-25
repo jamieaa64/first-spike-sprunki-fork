@@ -1353,8 +1353,9 @@ export function createSimulation(scenario: Scenario) {
         .flatMap((r) => r.routes.flatMap(({ edges }) => edges)),
     ]
     const blocked = trespass(others)
-    // It may enter the player's station, but not other track in a town.
-    const ends = s.stations.includes(to) ? [to] : []
+    // It may enter or leave a station shared with the player, but not touch
+    // other track in a town.
+    const ends = [from, to].filter((p) => s.stations.includes(p))
     const cost = new Map([[from, 0]]),
       previous = new Map<number, number>(),
       open = new Set([from])
@@ -1534,7 +1535,11 @@ export function createSimulation(scenario: Scenario) {
   // The rival loses its track out of the town, and any station that leaves
   // without a line. A company with no stations closes.
   function withdraw(s: State, rival: Rival, town: number) {
-    rival.routes = rival.routes.filter(({ a, b }) => a !== town && b !== town)
+    const station = rival.stations[town]
+    // Lines that only pass through the station go as well.
+    rival.routes = rival.routes.filter(
+      ({ edges }) => !edges.some((edge) => edge.includes(station)),
+    )
     rival.stations = rival.stations.map((p, i) =>
       i !== town && rival.routes.some(({ a, b }) => a === i || b === i)
         ? p

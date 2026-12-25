@@ -375,3 +375,51 @@ test('published v11 save reopens with a tower, double track and held trains', ()
   assert.deepEqual(copy, s)
   assert.deepEqual(balances(s), [147.5, 24557, 1954, 6, 58, 723, 3, 3, 1, 2])
 })
+
+test('published v12 save reopens in the middle of a rate war', () => {
+  const sim = createSimulation(valley)
+  const raw = fixture('iron-valley-v12')
+  const s = sim.restore(raw)
+  assert.deepEqual(s, JSON.parse(raw))
+  assert.equal(s.competition, 'friendly')
+  const [rival] = s.rivals
+  assert.deepEqual(
+    [rival.id, rival.cash, rival.stations],
+    ['blackwater', 8702, [-1, -1, 247, 238, -1]],
+  )
+  // The player shares Kingsport, after one council that could not decide.
+  assert.equal(s.stations[3], rival.stations[3])
+  assert.deepEqual(s.wars, [
+    null,
+    null,
+    null,
+    { rival: 'blackwater', periods: 1, service: [6, 9.1] },
+    null,
+  ])
+  assert.equal(sim.premium(s, 3), 0.5)
+  assert.equal(s.news.second, 240)
+  const balances = (state) => [
+    state.time,
+    state.cash,
+    state.earned,
+    state.loads,
+    state.passengers.riders,
+    state.passengers.fares,
+    state.rivals[0].cash,
+    ...state.trains.map((t) => t.trips),
+  ]
+  assert.deepEqual(
+    balances(s),
+    [300.5, 55236, 7150, 28, 540, 3673, 8702, 9, 18, 10, 9],
+  )
+  const copy = sim.restore(JSON.stringify(s))
+  sim.tick(s, 70)
+  for (let i = 0; i < 280; i++) sim.tick(copy, 0.25)
+  assert.deepEqual(copy, s)
+  assert.deepEqual(
+    balances(s),
+    [370.5, 56373, 8298, 37, 684, 4352, 10354, 11, 22, 15, 13],
+  )
+  assert.equal(s.wars[3].periods, 2)
+  assert.match(s.news.text, /^The council of Kingsport gives you 44% /)
+})

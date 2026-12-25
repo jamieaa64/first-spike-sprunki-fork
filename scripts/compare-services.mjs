@@ -4,6 +4,7 @@ import { valley } from '../src/scenarios.ts'
 
 // Marks every station as long established.
 function settle(s) {
+  s.competition = 'off'
   s.opened = s.opened.map((month) => (month === null ? null : -1))
 }
 
