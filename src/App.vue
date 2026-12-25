@@ -108,11 +108,10 @@ const edited = computed(() => state.trains.find((t) => t.id === editing.value))
 const offer = computed(() => {
   const train = edited.value
   if (!train) return service(state, plan.value, engine.value)
-  const error = sim.planError(state, plan.value)
-  const price = error ? 0 : sim.rerouteCost(state, train, plan.value)
+  const planned = sim.planError(state, plan.value)
   return {
-    price,
-    error: error || (price > state.cash ? 'Insufficient funds.' : ''),
+    price: planned ? 0 : sim.rerouteCost(state, train, plan.value),
+    error: sim.rerouteError(state, train, plan.value),
   }
 })
 function propose(a: number, b: number, cargo?: Traffic) {

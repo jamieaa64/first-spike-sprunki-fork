@@ -101,3 +101,42 @@ test('published v4 save settles only the returning passengers and preserves the 
   assert.deepEqual(balances(s), [72, 5331, 1370, 5, 969, 130, 15])
   assert.deepEqual(sim.objective(s), { served: 2, delivered: 0, won: false })
 })
+
+test('published v7 save reopens unchanged with its multi-stop trains', () => {
+  const sim = createSimulation(valley)
+  const raw = fixture('iron-valley-v7')
+  const s = sim.restore(raw)
+  assert.deepEqual(s, JSON.parse(raw))
+  // A mixed train on its way, a shuttle, one idle and one filling up.
+  assert.deepEqual(
+    s.trains.map((t) => [
+      t.stops.length,
+      t.moving,
+      t.cars.filter((car) => car.load).length,
+    ]),
+    [
+      [3, true, 2],
+      [2, true, 1],
+      [2, false, 0],
+      [2, false, 5],
+    ],
+  )
+  const balances = (state) => [
+    state.time,
+    state.cash,
+    state.earned,
+    state.loads,
+    state.passengers.riders,
+    state.passengers.fares,
+    ...state.trains.map((t) => t.trips),
+  ]
+  assert.deepEqual(balances(s), [62.5, 20838, 3685, 15, 154, 1643, 4, 10, 0, 1])
+  const copy = sim.restore(JSON.stringify(s))
+  sim.tick(s, 40)
+  for (let i = 0; i < 160; i++) sim.tick(copy, 0.25)
+  assert.deepEqual(copy, s)
+  assert.deepEqual(
+    balances(s),
+    [102.5, 22416, 4895, 20, 246, 2651, 7, 17, 0, 1],
+  )
+})

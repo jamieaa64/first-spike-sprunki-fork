@@ -243,7 +243,8 @@ export function createSimulation(scenario: Scenario) {
       load === null ||
       ([load.from, load.to].every((i) => s.stations[i] >= 0) &&
         load.from !== load.to &&
-        t.stops.some((stop) => stop.town === load.to) &&
+        (t.stops.some((stop) => stop.town === load.to) ||
+          (t.at === -2 && s.stations[load.to] === t.path.at(-1))) &&
         Number.isInteger(load.amount) &&
         load.amount > 0 &&
         load.amount <= carSize(cargo) &&
@@ -458,28 +459,32 @@ export function createSimulation(scenario: Scenario) {
     ...profiles(s.stations)[town].outputs,
   ]
   // The cars leaving each stop if everything on the list is loaded. Two laps
-  // are enough to settle, since no load rides for longer than one.
-  function consists(s: State, stops: Stop[]) {
+  // are enough to settle, since no load rides for longer than one. A train that
+  // changes route starts from the next stop with the loads it has.
+  function consists(
+    s: State,
+    stops: Stop[],
+    cars: Car[] = [],
+    first = 0,
+    seen = (_cars: Car[]) => {},
+  ) {
     const result: Car[][] = []
-    let cars: Car[] = []
-    for (let lap = 0; lap < 2; lap++)
-      stops.forEach((stop, i) => {
-        cars = couple(
-          cars.map((car) =>
-            car.load?.to === stop.town ? { ...car, load: null } : car,
-          ),
-          stop.cars,
-        ).map((car) => ({
-          ...car,
-          load: car.load ?? {
-            from: stop.town,
-            to: destination(s, stops, i, car.cargo),
-            amount: 1,
-            since: 0,
-          },
-        }))
-        result[i] = cars
-      })
+    for (let n = 0; n < 2 * stops.length; n++) {
+      const i = (first + n) % stops.length
+      const stop = stops[i]
+      const kept = cars.filter((car) => car.load && car.load.to !== stop.town)
+      cars = couple(kept, stop.cars).map((car) => ({
+        ...car,
+        load: car.load ?? {
+          from: stop.town,
+          to: destination(s, stops, i, car.cargo),
+          amount: 1,
+          since: 0,
+        },
+      }))
+      seen(cars)
+      result[i] = cars
+    }
     return result
   }
   const longest = (s: State, stops: Stop[]) =>
@@ -653,24 +658,47 @@ export function createSimulation(scenario: Scenario) {
   function rerouteCost(s: State, t: Train, stops: Stop[]) {
     return extraCar * Math.max(0, longest(s, stops) - longest(s, t.stops))
   }
-  function reroute(s: State, id: number, stops: Stop[]) {
-    const t = s.trains.find((t) => t.id === id)
-    if (!t || planError(s, stops)) return false
-    const cost = rerouteCost(s, t, stops)
-    if (cost > s.cash) return false
-    if (cost) post(s, 'equipment', -cost)
+  // Where a changed train stands in its new route, and the loads it keeps. A
+  // train on the move still delivers at the station ahead.
+  function transfer(s: State, t: Train, stops: Stop[]) {
     const town = s.stations.indexOf(t.moving ? t.path.at(-1)! : here(t))
     const found = stops.findIndex((stop) => stop.town === town)
+    const keeps = ({ load }: Car) =>
+      !!load &&
+      (t.moving
+        ? load.to === town || stops.some((stop) => stop.town === load.to)
+        : load.from !== town && stops.some((stop) => stop.town === load.to))
+    return { town, found, keeps }
+  }
+  function rerouteError(s: State, t: Train, stops: Stop[]) {
+    const error = planError(s, stops)
+    if (error) return error
+    const { town, found, keeps } = transfer(s, t, stops)
+    if (found < 0 && !pathBetween(s, town, stops[0].town).length)
+      return 'No track leads from this train to the first stop.'
+    let most = 0
+    const kept = t.cars.filter((car) => keeps(car) && car.load!.to !== town)
+    consists(s, stops, kept, Math.max(0, found), (cars) => {
+      most = Math.max(most, cars.length)
+    })
+    if (most > maxCars)
+      return (
+        'With the loads aboard, this train would pull more than ' +
+        maxCars +
+        ' cars.'
+      )
+    return rerouteCost(s, t, stops) > s.cash ? 'Insufficient funds.' : ''
+  }
+  function reroute(s: State, id: number, stops: Stop[]) {
+    const t = s.trains.find((t) => t.id === id)
+    if (!t || rerouteError(s, t, stops)) return false
+    const cost = rerouteCost(s, t, stops)
+    if (cost) post(s, 'equipment', -cost)
+    const { found, keeps } = transfer(s, t, stops)
+    for (const car of t.cars) if (!keeps(car)) unload(s, t, car)
     const n = stops.length
     t.stops = copyStops(stops)
     t.at = t.moving ? (found < 0 ? -2 : (found + n - 1) % n) : found
-    for (const car of t.cars)
-      if (car.load) {
-        const { from, to } = car.load
-        const waiting = !t.moving && from === town
-        if (waiting || !stops.some((stop) => stop.town === to))
-          unload(s, t, car)
-      }
     return true
   }
   const age = (s: State, t: Train, month = months(s.calendar, s.time)) =>
@@ -907,6 +935,7 @@ export function createSimulation(scenario: Scenario) {
     available,
     dispatch,
     rerouteCost,
+    rerouteError,
     reroute,
     year,
     age,
