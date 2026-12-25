@@ -820,6 +820,9 @@ onUnmounted(() => {
         <p v-if="sim.planError(state, t.stops)" class="tip">
           <b>Change this route.</b> {{ sim.planError(state, t.stops) }}
         </p>
+        <button v-if="!state.ending" @click="edit(t)">
+          Edit route and cars
+        </button>
         <details v-if="!state.ending">
           <summary>
             {{ age(state, t) }}
@@ -852,7 +855,6 @@ onUnmounted(() => {
           <button @click="sim.pause(state, t.id, !t.paused)">
             {{ t.paused ? 'Resume' : 'Pause at next signal' }}
           </button>
-          <button @click="edit(t)">Change route</button>
           <button @click="scrap(t.id)">Retire train</button>
         </details>
       </div>

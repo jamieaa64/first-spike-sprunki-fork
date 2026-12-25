@@ -53,7 +53,7 @@ These are repeatable procedures. The table does not imply that every case has al
 | B01 | Pause a fresh Iron Valley game. Select Pine Ridge, then Mill Creek | Preview shows 6 and 4 riders per destination, two stations and $2,840 total |
 | B02 | Clear. Tap the tile immediately east of Pine Ridge center, then Mill Creek | Farm and logging camp both appear. Quote falls to $2,690 |
 | B03 | Build the eastern line. Open Trains and remove the listed car. Add a coach at both stops | Stop 1 offers timber, grain, mail and coach. A Sparrow coach quotes seven seconds and $20.38 per rider, marked double rate |
-| B04 | Buy the train. Choose Change route in the roster, add a second coach at both stops and confirm | $240 is charged once. The second coach appears from the next station |
+| B04 | Buy the train. Choose Edit route and cars in the roster, add a second coach at both stops and confirm | $240 is charged once. The second coach appears from the next station |
 | B05 | Resume. Reload on a return trip | Coach still runs, paid journeys persist and the next arrival adds one receipt |
 | B06 | Open Markets and schedule timber on the same line | Timber deliveries add lumber at Mill Creek. The passenger ledger stays separate |
 | B07 | Pause and compare the account and roster after a wait | No new trips or receipts. A reload starts with the default speed, so pause again if needed |

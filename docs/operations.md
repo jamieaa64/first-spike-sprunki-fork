@@ -176,7 +176,7 @@ One car carries one load, or 20 riders in a coach. A load goes to the next stop 
 
 ### Changing a route
 
-Open a train in the roster and choose **Change route**. The change applies from the next station. Extra cars cost $240 each. Loads the new route still carries stay aboard and keep their pickup time. A moving train also delivers at the station ahead, even if the new route drops it. Loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train keeps what it loaded at this station only if the new route lists a car for it here and takes it to the same town. The rest goes back to the station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
+Choose **Edit route and cars** beside a train in the roster. The change applies from the next station. Extra cars cost $240 each. Loads the new route still carries stay aboard and keep their pickup time. A moving train also delivers at the station ahead, even if the new route drops it. Loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train keeps what it loaded at this station only if the new route lists a car for it here and takes it to the same town. The rest goes back to the station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
 
 ### How pay is set
 
