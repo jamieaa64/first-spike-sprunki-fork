@@ -6,7 +6,7 @@ This is a proposal for an original single-player browser game. The [feature inve
 
 ## What the player does
 
-Start with a small treasury. Look for a producer, a buyer and an affordable path. Survey alternative crossings, build stations, buy equipment and watch the first shipment arrive. Reinvest the proceeds. Over a career, decide when to replace an aging engine, when to keep a lightly used branch open and when to borrow for a new market. Let routine trains run without attention. Interrupt the player when a decision matters.
+Start with a small treasury. Choose between connecting two towns with passenger demand and serving a producer and its buyer. Survey the likely traffic in each direction. Compare crossings, build stations, buy equipment and watch the first train arrive. Reinvest the proceeds. Over a career, decide when to replace an aging engine, when to keep a lightly used branch open and when to borrow for a new market. Let routine trains run without attention. Interrupt the player when a decision matters.
 
 Keep Iron Valley as the five-town teaching map. Cedar Bend tests whether a network can sustain a longer manufacturing chain and a delivery contract. Keep both useful for regression tests as new systems arrive. Large maps need their own navigation and performance work. Neither map currently demonstrates that scale.
 
@@ -20,11 +20,11 @@ Three effects need separate controls and separate explanations.
 
 | Effect | What changes | Decision it creates |
 | --- | --- | --- |
-| Long-term change | Technology, equipment costs and freight rates by era | Can more capacity offset a lower price per car? |
+| Long-term change | Technology, equipment costs, passenger fares and freight rates by era | Can more capacity offset a lower price per car? |
 | Business cycle | Supply, borrowing terms and the price of construction | Can the company afford to build while traffic is weak? |
 | Local development | Buyers, producers and population in individual places | Should the player reroute, invest locally or abandon a branch? |
 
-A downturn should not age a locomotive faster. A closed mill should not lower nationwide tariffs. A faster locomotive can improve annual profit even when it earns exactly the same amount per trip.
+A downturn should not age a locomotive faster. A closed mill can remove a freight customer while local residents still need passenger service. A faster locomotive can improve annual profit even when it earns exactly the same amount per trip.
 
 ## First playable milestone • the modernization decision
 
@@ -45,6 +45,18 @@ Show a comparison before purchase or replacement. Include route time under the c
 
 Age should first affect upkeep. Add reliability only after the player can see and manage those costs. Model a fast, expensive engine and a slow, economical one so the newest model does not always win.
 
+### Passenger service and fares
+
+Give the player a passenger option on the opening map. A town with no industrial buyer can still support a passenger line. The first milestone should make it possible to buy a locomotive and coaches, complete a round trip and compare its operating result with a freight service. Keep mail, fares and freight receipts separate.
+
+**First route.** Offer a two-stop shuttle between Pine Ridge and Mill Creek. Show waiting riders in each direction before purchase, seats per coach, expected journey time and a fare estimate. Start with scenario-defined demand for each direction. Later, let population and service reliability influence it. A busy origin does not guarantee a busy return.
+
+**Boarding and settlement.** Each departure boards up to the available seats from its own queue. Leave excess riders waiting. Save the destination, departure tick, boarded count and fare basis with the leg. At arrival, record completed journeys and fare revenue exactly once. Then board from the other town. An empty return still costs money. A coach cannot carry timber, and riders never consume an industrial order. Count a town as served only after a paid arrival involving it. Passenger trips cannot fulfill a furniture contract.
+
+**The modernization decision.** Hold distance and passenger count fixed and compare a slow engine with a faster one. Reward shorter travel time on passenger trips. Changing journey time alone should leave the bulk rate unchanged. Keep the long-run passenger fare schedule independent of freight tariffs. An exact historical passenger fare curve is unverified. Show riders, seats, occupancy, gross fares and operating costs by direction. Later, compare a local calling at intermediate towns with a limited-stop service. Extra stops can add riders while slowing through journeys.
+
+**Acceptance fixture.** Start with 30 waiting outbound and 7 waiting inbound, 20 seats and no new arrivals. Carry 20 out, leave 10 behind and carry 7 back. Expect 27 completed journeys, two fare entries and no change to the freight ledger. Repeat with an empty return, competing departures from the same queue and a save mid-return. These numbers are original test inputs. The current game has no passenger service.
+
 ### Freight and pricing
 
 The current train-level payment must become a shipment-level record. Quote estimated revenue before dispatch. At pickup, reserve the order and record the commodity, carloads, loading date, origin, buyer, direct distance and applicable rate schedule. Lock the base tariff at pickup for that shipment. Evaluate any time-sensitive service adjustment at arrival. Future loads use the new schedule even on a century-old route.
@@ -55,9 +67,9 @@ Keep direct market distance separate from actual track mileage. A detour should 
 
 ### Operating accounts
 
-Record dated entries with a company, transaction category, amount and optional train or line ID. Start with freight income, track and station construction, rolling stock purchases, running costs and periodic maintenance. A cash purchase is an investment. Do not also subtract its full price from each period's operating profit.
+Record dated entries with a company, transaction category, amount and optional train or line ID. Start with passenger fares, mail receipts, freight income, track and station construction, rolling stock purchases, running costs and periodic maintenance. A cash purchase is an investment. Do not also subtract its full price from each period's operating profit.
 
-- Trip contribution = delivery receipts minus attributable running costs.
+- Trip contribution = fare, mail and freight receipts minus attributable running costs.
 - Company operating result = total trip contributions minus fleet and infrastructure upkeep.
 - Closing cash = opening cash plus receipts and financing inflows minus operating payments, investment, interest and principal repayments.
 
@@ -69,8 +81,8 @@ Do not introduce forced failure until the player can suspend service, sell equip
 
 | Order | Playable change | Exit test |
 | --- | --- | --- |
-| 1 | Calendar, historical rates, fleet turnover and operating accounts above | Run the controlled era comparison. Replace one engine. Reconcile cash and reload across a monthly close. |
-| 2 | Edit existing services, retire trains, change cars, choose full or partial loading, add intermediate stops and return freight | Change a working service without duplicating stock, losing an order or charging twice. |
+| 1 | Calendar, passenger shuttles, historical rates, fleet turnover and operating accounts above | Reconcile a passenger round trip and run the controlled era comparison. Replace one engine. Reconcile cash and reload across a monthly close. |
+| 2 | Edit existing services, retire trains, change cars, choose full or partial loading, compare local and limited-stop passenger service, add return freight | Change a working service without duplicating stock, losing an order or charging twice. |
 | 3 | Independent industrial sites and urban growth | A new buyer appears, a mill stops receiving and a previously idle route becomes useful. The player can recover. |
 | 4 | Business cycles, debt and financial distress | A downturn changes demand or supply, project estimates and new borrowing terms. Existing fixed-rate debt retains its coupon. |
 | 5 | Capacity, passing tracks and dispatch priorities | Two trains contend for a single section. Neither can occupy it simultaneously. A passing track improves throughput. |

@@ -38,9 +38,23 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | W10 | Cargo and demand | Working | Six commodities, commodity-specific buyers, finite orders, shipment reservations and stock limits. Mail works between any two towns. | MARKET, SIM, TEST |
 | W11 | Production chains | Working | Timber can become lumber and then furniture. The next train can load on the same step after delivery. | MARKET, SIM, TEST |
 | W12 | Inventory aging and storage | Partial | Finished goods have local consumption. Other stock caps out. No general loss of waiting freight or protective facilities. | MARKET, M 61–62 |
-| W13 | Passenger service | Missing | Mail is the only universally available traffic. No passenger market or station hospitality income. | MARKET, M 61–62, 81–82 |
+| W13 | Passenger service | Missing | No coaches, waiting riders, fares or passenger station income. See the [passenger audit](#passenger-audit). | MARKET, SIM, UI, M 61–62, 69–72, 81–82 |
 | W14 | Special consignments | Missing | Cedar Bend counts cumulative furniture deliveries. No expiring order, declining bonus or exceptional rerouting. | WORLD, SIM, M 77–78, 85 |
 | W15 | Regional economies | Partial | Town mixes differ. Both maps share commodity rates and production rules. No imports, ports, regional price incentives or dated starting economies. | WORLD, MARKET, M 149–150, S 6–8, A |
+
+### Passenger audit
+
+W13 spans several systems. The following evidence expands that row without changing the inventory count. Printed page references use source M below.
+
+| Historical observation | Iron Valley gap | Proposed verification |
+| --- | --- | --- |
+| The tutorial connects two towns that both originate and receive passenger traffic (p. 72). | Routes carry a single commodity and always return empty. | Run the [two-direction shuttle fixture](design.md#passenger-service-and-fares). Verify separate queues and return revenue. |
+| Passenger equipment and train class affect service choices (pp. 69–70, 82). | The purchase screen offers freight equipment and postal vans only. | Select coaches, see capacity before purchase and verify that mail and freight stocks are untouched. |
+| Travel time and distance influence fares. Skipping stops can improve long-distance passenger earnings (pp. 70–71, 81–82). | Current payment ignores journey time. There are no intermediate stop orders. | Compare engines on the same trip first, then compare stopping patterns once route editing exists. |
+| Hotels and restaurants can earn income from arriving passengers (pp. 61–62). | No passenger facilities or ancillary revenue. | Later, attribute facility receipts to the destination and prevent double payment on reload. |
+| Passenger receipts can be distinguished in company reporting (p. 101). | The header shows freight income and loads. | Report passengers carried, occupancy and fares separately from mail receipts and freight carloads. |
+
+The manual supports these distinctions. Individual rider queues, seat counts and fare timing in the design brief are proposed Iron Valley rules. A century-long decline in passenger fares cannot be inferred from a statement about freight rates.
 
 ## Construction and operations
 
