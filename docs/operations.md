@@ -348,6 +348,8 @@ The **Rivals** tab buys and sells rival shares by the same rules. A rival opens 
 
 More than half of a rival's shares gives control. It then waits for your orders. You can take or give $1,000, have it repay its bond, or order it to build from one of its towns to a town with no railroad. A controlled rival still earns, but it no longer competes in a rate war. The war and its half rates last until a council gives you the town, which takes some carloads of your own. If it loses its last line, your shares are gone.
 
+Money you take from a controlled railroad lowers its share price at once by what it was worth to each share. Money you give raises it.
+
 ### Takeovers
 
 Only cutthroat rivals buy your shares (M 107 and 111). A rival starts once its cash could pay for more than half of them, keeping $1,000 back. Then in about one month out of four it buys 100 at the new price. Only one rival does this at a time. Each purchase is announced, and **Books** shows the holding. More than half ends the game.

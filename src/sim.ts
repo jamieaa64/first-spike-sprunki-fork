@@ -1659,6 +1659,12 @@ export function createSimulation(scenario: Scenario) {
       return false
     if (amount > 0 ? rival.cash < amount : s.cash < -amount) return false
     rival.cash -= amount
+    // Buyers see the money go, so the shares lose or gain what it was worth.
+    const { shares } = rival
+    shares.price = Math.max(
+      1,
+      Math.round((shares.price - amount / shares.total) * 100) / 100,
+    )
     post(s, 'shares', amount)
     return true
   }

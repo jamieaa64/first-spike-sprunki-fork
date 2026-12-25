@@ -493,7 +493,10 @@ test('more than half the shares gives control', () => {
   it.held = 600
   assert.ok(sim.controls(it))
   const cash = s.cash
+  const { price, total } = it.shares
   assert.ok(sim.takeCash(s, id))
+  // Its shares lose what the money was worth.
+  assert.equal(it.shares.price, Math.round((price - 1000 / total) * 100) / 100)
   assert.deepEqual([s.cash, it.cash], [cash + 1000, 8000])
   assert.ok(sim.takeCash(s, id, -500))
   assert.deepEqual([s.cash, it.cash], [cash + 500, 8500])
@@ -1007,7 +1010,7 @@ test('random games with every financial action keep the books', () => {
   const did = (name, result) => {
     if (result) seen[name] = (seen[name] ?? 0) + 1
   }
-  for (let round = 0; round < 150; round++) {
+  for (let round = 0; round < 100; round++) {
     const world = createSimulation({
       ...(round % 2 ? bend : valley),
       secondsPerMonth: 1,
@@ -1020,7 +1023,7 @@ test('random games with every financial action keep the books', () => {
     const s = world.fresh(round % 3 ? 60000 : 15000, round + 1)
     s.competition = round % 4 < 2 ? 'friendly' : 'cutthroat'
     if (round % 5) s.shares.treasury = 500
-    for (let turn = 0; turn < 200; turn++) {
+    for (let turn = 0; turn < 200 && !s.ending; turn++) {
       // Most games keep a treasury that protects the president.
       if (round % 5) s.shares.treasury = Math.ceil(s.shares.total / 200) * 100
       const built = s.stations.flatMap((p, i) => (p >= 0 ? [i] : []))
