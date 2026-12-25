@@ -17,12 +17,17 @@ export function legacy(state) {
     'seed',
     'priority',
     'lastFee',
+    'towers',
+    'dispatcher',
   ])
     delete s[field]
   s.track = s.track.map(([a, b]) => [a, b])
   for (const t of s.trains) {
     delete t.serviced
     delete t.priority
+    delete t.last
+    delete t.held
+    delete t.paused
   }
   // Old books had no priority account.
   for (const book of s.books ?? []) delete book.priority

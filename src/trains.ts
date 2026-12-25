@@ -36,6 +36,12 @@ export type Train = {
   // the way to one, and stop 0 comes next.
   at: number
   moving: boolean
+  // The station or signal tower a moving train last passed or stopped at, and
+  // the second it began to wait there for the next block. Null while it runs.
+  last: number
+  held: number | null
+  // The player's order to stop at the next signal.
+  paused: boolean
   // The current leg. A waiting train keeps the leg that brought it here.
   path: number[]
   elapsed: number

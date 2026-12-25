@@ -1,4 +1,4 @@
-// Readers for saves from versions 1 through 9. Each step brings a save one
+// Readers for saves from versions 1 through 10. Each step brings a save one
 // version forward, and the last one hands over to restore in sim.ts. Nothing
 // here runs for a current save.
 import { accounts, closing, months, openBook } from './books.ts'
@@ -8,13 +8,14 @@ import { passengerOffice, seats } from './passengers.ts'
 // Versions 1 through 4 stored a position in this list.
 const engineOrder = ['sparrow', 'red-swift']
 const player = 'player'
-type Track = [number, number, string]
+type Track = [number, number, string, boolean]
 type World = {
   id: string
   townIds: string[]
   demand: number[]
   calendar: { year: number; secondsPerMonth: number; epoch: number }
   areas: (stations: number[]) => Catchment[]
+  settle: (s: any, t: any) => void
   networks: (s: { stations: number[]; track: Track[] }) => number[]
 }
 // Old shapes are only as reliable as the file they came from. The result is
@@ -88,6 +89,7 @@ export function modernize(s: Old, world: World) {
   if (s.version === 7) addShops(s)
   if (s.version === 8) addPriority(s)
   if (s.version === 9) addSizes(s, world)
+  if (s.version === 10) addSignals(s, world)
 }
 
 // Everything in versions 3 and 4 belonged to the player and had no date.
@@ -209,4 +211,19 @@ function addSizes(s: Old, world: World) {
   s.reach = s.stations.map((p: number) => (p >= 0 ? 1 : 0))
   s.engineShops = world.networks(s).map((label, i) => label === i)
   s.version = 10
+}
+
+// Version 11 adds signals. Older networks were laid out for trains that pass
+// through each other, so they start with signals off.
+function addSignals(s: Old, world: World) {
+  s.track = s.track.map(([a, b, owner]: Old[]) => [a, b, owner, false])
+  s.towers = []
+  s.dispatcher = false
+  for (const t of s.trains) {
+    t.last = t.path[0]
+    t.held = null
+    t.paused = false
+    world.settle(s, t)
+  }
+  s.version = 11
 }

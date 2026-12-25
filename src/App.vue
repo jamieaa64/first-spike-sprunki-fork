@@ -2,6 +2,7 @@
 import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { createSimulation, depot, shuttle } from './sim'
 import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
+import { towerPrice } from './signals'
 import RouteEditor from './RouteEditor.vue'
 import { catalog, engineModel } from './engines'
 import { engineShopPrice, shopPrice, stationSize } from './stations'
@@ -37,7 +38,7 @@ const {
   retire,
 } = sim
 const newGame = () => fresh(undefined, Math.floor(Math.random() * 2 ** 32))
-const key = scenario.id + ':10'
+const key = scenario.id + ':11'
 const state = reactive(newGame()),
   speed = ref(1),
   saved = ref(true),
@@ -45,7 +46,7 @@ const state = reactive(newGame()),
 let unreadable = false
 try {
   const raw =
-      [10, 9, 8, 7, 6, 5, 4, 3]
+      [11, 10, 9, 8, 7, 6, 5, 4, 3]
         .map((v) => localStorage.getItem(scenario.id + ':' + v))
         .find((v) => v !== null) ?? null,
     previous = localStorage.getItem('iron-valley:2'),
@@ -99,16 +100,21 @@ const operatingResult = (book: Book) =>
   operating.reduce((sum, a) => sum + book[a], 0)
 const purchases: Account[] = ['construction', 'equipment']
 const points = ref<number[]>([]),
-  building = ref(!state.trains.length),
+  tab = ref<'build' | 'trains' | 'markets' | 'books' | 'signals'>(
+    state.trains.length ? 'trains' : 'build',
+  ),
+  // The tile chosen on the Signals tab.
+  spot = ref(-1),
   message = ref('')
 // The route on the Trains tab: a new train's, or the one being changed.
 const plan = ref<Stop[]>([]),
   editing = ref<number | null>(null),
   engine = ref(catalog(sim.year(state))[0].id)
-const marketsOpen = ref(false),
-  booksOpen = ref(false)
-const surveying = computed(
-  () => building.value && !marketsOpen.value && !booksOpen.value,
+const surveying = computed(() => tab.value === 'build')
+const spotBlocks = computed(() =>
+  tab.value === 'signals' && spot.value >= 0
+    ? sim.blocksAt(state, spot.value)
+    : [],
 )
 const industry = computed(() => profiles(state.stations, state.reach))
 const line = computed(() => stakes(state, points.value))
@@ -183,10 +189,16 @@ function aboard(t: Train) {
   )
 }
 function status(t: Train) {
+  if (t.held !== null) {
+    const town = towns[state.stations.indexOf(t.last)]?.name
+    const where = town ? 'at ' + town : 'at a signal tower'
+    return aboard(t) + ' · ' + (t.paused ? 'Paused ' : 'Held ') + where
+  }
   if (t.moving) {
     const next = towns[state.stations.indexOf(t.path.at(-1)!)].name
     return aboard(t) + ' → ' + next + ' · ' + (t.duration - t.elapsed) + 's'
   }
+  if (t.paused) return aboard(t) + ' · Paused'
   if (t.at < 0) return 'Changing route'
   const { town } = t.stops[t.at]
   const short = t.cars.find(
@@ -221,16 +233,6 @@ function clearSurvey() {
   points.value = []
   message.value = ''
 }
-function showMarkets() {
-  marketsOpen.value = true
-  booksOpen.value = false
-  message.value = ''
-}
-function showBooks() {
-  booksOpen.value = true
-  marketsOpen.value = false
-  message.value = ''
-}
 function save() {
   if (blocked.value) return
   try {
@@ -240,23 +242,37 @@ function save() {
     saved.value = false
   }
 }
-function mode(build: boolean) {
-  marketsOpen.value = booksOpen.value = false
-  building.value = build
+function show(next: typeof tab.value) {
+  tab.value = next
   message.value = ''
+}
+const mode = (build: boolean) => show(build ? 'build' : 'trains')
+function buildTower() {
+  if (!sim.buildTower(state, spot.value)) return
+  message.value = 'Signal tower built.'
+  save()
+}
+function doubleBlock(block: (typeof spotBlocks.value)[number]) {
+  if (!sim.doubleTrack(state, block.edges[0][0], block.edges[0][1])) return
+  message.value = 'This block now has two tracks.'
+  save()
 }
 function choose(p: number) {
   const i = near(p)
   message.value = ''
-  if (booksOpen.value) return
-  if (marketsOpen.value) {
+  if (tab.value === 'books') return
+  if (tab.value === 'signals') {
+    spot.value = p
+    return
+  }
+  if (tab.value === 'markets') {
     if (i >= 0)
       document
         .getElementById('market-' + i)
         ?.scrollIntoView({ block: 'nearest' })
     return
   }
-  if (!building.value) {
+  if (tab.value === 'trains') {
     if (i < 0 || state.stations[i] < 0) {
       message.value = 'Select an operating station.'
       return
@@ -314,6 +330,7 @@ function reset() {
         }
       }
     Object.assign(state, newGame())
+    spot.value = -1
     points.value = []
     speed.value = 1
     mode(true)
@@ -380,7 +397,11 @@ onMounted(() => {
     sim,
     state,
     () => ({
-      points: surveying.value ? line.value : [],
+      points: surveying.value
+        ? line.value
+        : tab.value === 'signals' && spot.value >= 0
+          ? [spot.value]
+          : [],
       edges: surveying.value ? quote.value.edges : [],
       building: surveying.value,
     }),
@@ -527,6 +548,9 @@ onUnmounted(() => {
             </option>
           </select>
           <button :disabled="!swaps[t.id]" @click="swap(t.id)">Replace</button>
+          <button @click="sim.pause(state, t.id, !t.paused)">
+            {{ t.paused ? 'Resume' : 'Pause at next signal' }}
+          </button>
           <button @click="edit(t)">Change route</button>
           <button @click="scrap(t.id)">Retire train</button>
         </details>
@@ -534,17 +558,19 @@ onUnmounted(() => {
     </section>
     <aside>
       <nav>
-        <button :class="{ on: surveying }" @click="mode(true)">Build</button>
         <button
-          :class="{ on: !building && !marketsOpen && !booksOpen }"
-          @click="mode(false)"
+          v-for="name in [
+            'build',
+            'trains',
+            'signals',
+            'markets',
+            'books',
+          ] as const"
+          :class="{ on: tab === name }"
+          @click="show(name)"
         >
-          Trains
+          {{ name[0].toUpperCase() + name.slice(1) }}
         </button>
-        <button :class="{ on: marketsOpen }" @click="showMarkets">
-          Markets
-        </button>
-        <button :class="{ on: booksOpen }" @click="showBooks">Books</button>
       </nav>
       <p role="alert" v-if="blocked" class="tip">
         {{
@@ -554,7 +580,64 @@ onUnmounted(() => {
         }}
       </p>
       <p role="status" v-if="message">{{ message }}</p>
-      <template v-if="marketsOpen">
+      <template v-if="tab === 'signals'">
+        <h2>Signals</h2>
+        <p>
+          Stations and signal towers divide the line into blocks. One train at a
+          time may enter a block, or two if it has two tracks throughout. The
+          rest wait at the signal.
+        </p>
+        <p>
+          <label
+            ><input
+              type="checkbox"
+              :checked="state.dispatcher"
+              @change="
+                sim.setDispatcher(
+                  state,
+                  ($event.target as HTMLInputElement).checked,
+                )
+              "
+            />
+            Use signals</label
+          >
+        </p>
+        <p v-if="!state.dispatcher" class="tip">
+          Signals are off, so trains pass through each other.
+        </p>
+        <p v-if="spot < 0">Choose a piece of track or a station on the map.</p>
+        <template v-else>
+          <p v-if="!spotBlocks.length">There is no track on this tile.</p>
+          <div v-for="(block, i) in spotBlocks" class="market">
+            <b>Block {{ i + 1 }}</b>
+            <p>
+              {{ block.edges.length }} segments ·
+              {{ block.double ? 'two tracks' : 'one track' }} ·
+              {{
+                block.trains.length
+                  ? 'in use by train ' + block.trains.join(' and ')
+                  : 'empty'
+              }}
+            </p>
+            <button
+              v-if="!block.double"
+              :disabled="block.cost > state.cash"
+              @click="doubleBlock(block)"
+            >
+              Lay a second track · {{ money(block.cost) }}
+            </button>
+          </div>
+          <template v-if="spotBlocks.length">
+            <p v-if="sim.towerError(state, spot)">
+              {{ sim.towerError(state, spot) }}
+            </p>
+            <button v-else class="buy" @click="buildTower">
+              Build a signal tower · {{ money(towerPrice) }}
+            </button>
+          </template>
+        </template>
+      </template>
+      <template v-else-if="tab === 'markets'">
         <h2>Station traffic</h2>
         <p>
           Choose a connected destination to schedule service. Unbuilt towns show
@@ -652,7 +735,7 @@ onUnmounted(() => {
           replenish every 8s.
         </p>
       </template>
-      <template v-else-if="booksOpen">
+      <template v-else-if="tab === 'books'">
         <h2>Company books</h2>
         <table>
           <thead>
@@ -690,7 +773,7 @@ onUnmounted(() => {
           month. Cash below zero costs 12% each December.
         </p>
       </template>
-      <template v-else-if="building">
+      <template v-else-if="tab === 'build'">
         <h2>Survey a line</h2>
         <p>
           Tap a tile in a highlighted town to place a station. Add bends
@@ -881,7 +964,8 @@ nav,
 }
 nav button {
   flex: 1;
-  padding: 9px 6px;
+  padding: 9px 2px;
+  font-size: 13px;
 }
 select {
   display: block;

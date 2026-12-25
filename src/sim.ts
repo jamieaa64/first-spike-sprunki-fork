@@ -30,6 +30,13 @@ import {
   stationSize,
   stationSizes,
 } from './stations.ts'
+import {
+  blocksOf,
+  doublingRate,
+  rightOfWay,
+  towerPrice,
+  type Block,
+} from './signals.ts'
 import { classes, payClass, rate, type Traffic } from './pay.ts'
 import {
   carries,
@@ -68,12 +75,12 @@ import {
   extraCar,
 } from './market.ts'
 export const depot = stationSize(1).price
-export const version = 10
+export const version = 11
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
 export type Edge = [number, number]
-type Track = [...Edge, owner: string]
+type Track = [...Edge, owner: string, double: boolean]
 export function createSimulation(scenario: Scenario) {
   const { cols, rows, river } = scenario
   const size = 40
@@ -169,6 +176,10 @@ export function createSimulation(scenario: Scenario) {
     stations: towns.map(() => -1),
     stationOwners: towns.map(() => null) as (string | null)[],
     track: [] as Track[],
+    // Tiles with a signal tower. Every station has signals of its own.
+    towers: [] as number[],
+    // Whether signals hold trains. Off, they pass through each other.
+    dispatcher: true,
     trains: [] as Train[],
   })
   type State = ReturnType<typeof fresh>
@@ -190,10 +201,11 @@ export function createSimulation(scenario: Scenario) {
     calendar: fresh().calendar,
     areas: (stations: number[]) => profiles(stations),
     networks,
+    settle,
   }
   function restore(data: string): State {
     const s: State = JSON.parse(data)
-    if (![undefined, 5, 6, 7, 8, 9, version].includes(s.version))
+    if (![undefined, 5, 6, 7, 8, 9, 10, version].includes(s.version))
       throw Error('Save is from a different version')
     modernize(s, world)
     const built = new Set(s.track.map(([a, b]) => key(a, b)))
@@ -235,6 +247,14 @@ export function createSimulation(scenario: Scenario) {
       !Number.isSafeInteger(s.lastFee) ||
       s.lastFee < 0 ||
       !validPriority(s) ||
+      typeof s.dispatcher !== 'boolean' ||
+      new Set(s.towers).size !== s.towers.length ||
+      !s.towers.every(
+        (p) =>
+          valid(p) &&
+          !s.stations.includes(p) &&
+          s.track.some(([a, b]) => a === p || b === p),
+      ) ||
       s.served.length !== towns.length ||
       !s.served.every((v) => typeof v === 'boolean') ||
       !Number.isSafeInteger(s.nextTrain) ||
@@ -246,8 +266,9 @@ export function createSimulation(scenario: Scenario) {
         (p, i) => p === -1 || (valid(p) && near(p) === i && !water(p)),
       ) ||
       !s.track.every(
-        ([a, b, owner]) =>
+        ([a, b, owner, double]) =>
           owner === player &&
+          typeof double === 'boolean' &&
           valid(a) &&
           valid(b) &&
           distance(a, b) > 0 &&
@@ -315,11 +336,28 @@ export function createSimulation(scenario: Scenario) {
       t.duration > 0 &&
       Number.isSafeInteger(t.elapsed) &&
       t.elapsed >= 0 &&
+      typeof t.paused === 'boolean' &&
+      (t.held === null ||
+        (t.moving &&
+          Number.isSafeInteger(t.held) &&
+          t.held >= 0 &&
+          t.held <= s.time)) &&
       (t.moving
         ? t.elapsed < t.duration &&
+          validLeg(s, t) &&
           (t.at === -2 || t.path.at(-1) === station((t.at + 1) % n))
         : (t.elapsed === 0 || t.elapsed === t.duration) &&
           (t.at === -1 || here(t) === station(t.at)))
+    )
+  }
+  function validLeg(s: State, t: Train) {
+    const { from, to } = segment(s, t)
+    return (
+      !!from &&
+      !!to &&
+      (t.held === null
+        ? t.elapsed >= from.time && t.elapsed < Math.max(to.time, from.time + 1)
+        : t.elapsed === from.time)
     )
   }
   function validCar(s: State, t: Train, { cargo, load }: Car) {
@@ -348,6 +386,10 @@ export function createSimulation(scenario: Scenario) {
       return station >= 0 ? station : p
     })
   }
+  const edgeCost = (u: number, v: number) =>
+    (distance(u, v) > 1 ? 210 : 150) +
+    (isBridge(u, v) ? 380 : 0) +
+    (hills(u) || hills(v) ? 240 : 0)
   // Station areas may not share a tile.
   function crowded(
     s: State,
@@ -413,10 +455,7 @@ export function createSimulation(scenario: Scenario) {
           const grade = hills(u) || hills(v)
           if (bridge) bridges++
           if (grade) grades++
-          cost +=
-            (distance(u, v) > 1 ? 210 : 150) +
-            (bridge ? 380 : 0) +
-            (grade ? 240 : 0)
+          cost += edgeCost(u, v)
         }
         u = v
       }
@@ -456,7 +495,10 @@ export function createSimulation(scenario: Scenario) {
       s.opened[i] = months(s.calendar, s.time)
       openMarkets(s, i, before)
     }
-    s.track.push(...q.edges.map(([a, b]): Track => [a, b, player]))
+    s.track.push(...q.edges.map(([a, b]): Track => [a, b, player, false]))
+    // A new station takes over from a tower on its tile.
+    s.towers = s.towers.filter((p) => !s.stations.includes(p))
+    for (const t of s.trains) settle(s, t)
     post(s, 'construction', -q.cost)
     return true
   }
@@ -601,6 +643,135 @@ export function createSimulation(scenario: Scenario) {
       (pathLength(path) * (1 + model.drag * Math.max(0, cars - 1))) /
         model.speed,
     )
+  const signal = (s: State, p: number) =>
+    s.stations.includes(p) || s.towers.includes(p)
+  // Every train asks for the blocks every second. They hold until track or
+  // signals change.
+  const maps = new WeakMap<
+    object,
+    { id: string; blocks: ReturnType<typeof blocksOf> }
+  >()
+  function blocks(s: State) {
+    const id = [s.track.length, ...s.stations, ...s.towers].join()
+    let known = maps.get(s.track)
+    if (known?.id !== id) {
+      known = { id, blocks: blocksOf(s.track, (p) => signal(s, p)) }
+      maps.set(s.track, known)
+    }
+    return known.blocks
+  }
+  // The signals along a leg and the second at which the train reaches each.
+  function marks(s: State, { path, duration }: Train) {
+    const total = pathLength(path)
+    let along = 0
+    return path.flatMap((p, i) => {
+      if (i) along += distance(path[i - 1], p)
+      if (i === path.length - 1) return [{ p, time: duration }]
+      if (i && !signal(s, p)) return []
+      return [
+        {
+          p,
+          time: Math.min(duration - 1, Math.floor((along / total) * duration)),
+        },
+      ]
+    })
+  }
+  // The stretch between two signals that a train is on, or waits to enter.
+  function segment(s: State, t: Train) {
+    const all = marks(s, t)
+    const i = all.findIndex(({ p }) => p === t.last)
+    return { from: all[i], to: all[i + 1] }
+  }
+  // Puts a running train past every signal behind it, after signals are added.
+  function settle(s: State, t: Train) {
+    if (!t.moving || t.held !== null) return
+    t.last = marks(s, t)
+      .filter(({ time }) => time <= t.elapsed)
+      .at(-1)!.p
+  }
+  const blockAhead = (s: State, t: Train) =>
+    blocks(s).at(t.last, t.path[t.path.indexOf(t.last) + 1])
+  // Trains running in a block. Those waiting at its signals are clear of it.
+  const occupants = (s: State, block?: Block) =>
+    s.trains.filter(
+      (t) => t.moving && t.held === null && blockAhead(s, t) === block,
+    )
+  // Single track takes one train per block. Double track throughout takes two.
+  function clear(s: State, block?: Block) {
+    return !s.dispatcher || occupants(s, block).length < (block?.double ? 2 : 1)
+  }
+  // Lets waiting trains into free blocks.
+  function signalTrains(s: State, second: number) {
+    for (const t of s.trains.filter((t) => t.held !== null).sort(rightOfWay))
+      while (t.held !== null && !t.paused && clear(s, blockAhead(s, t))) {
+        t.held = null
+        const { from, to } = segment(s, t)
+        if (to.time > from.time) break
+        t.last = to.p
+        t.held = second
+      }
+  }
+  function towerError(s: State, p: number) {
+    if (signal(s, p)) return 'This tile already has signals.'
+    const ends = s.track
+      .filter(([a, b]) => a === p || b === p)
+      .map(([a, b]) => (a === p ? b : a))
+    if (!ends.length) return 'Build signal towers on track.'
+    // The original asks for straight track. Our surveyed lines bend by
+    // themselves, so gentle bends are allowed. Switches and sharp turns are not.
+    const [u, v] = ends.map((q) => [x(q) - x(p), y(q) - y(p)])
+    if (ends.length !== 2 || u[0] * v[0] + u[1] * v[1] >= 0)
+      return 'No towers on switches or sharp turns.'
+    if (ends.some((q) => isBridge(p, q))) return 'No towers on bridges.'
+    return towerPrice > s.cash ? 'Insufficient funds.' : ''
+  }
+  function buildTower(s: State, p: number) {
+    if (towerError(s, p)) return false
+    s.towers.push(p)
+    post(s, 'construction', -towerPrice)
+    for (const t of s.trains) settle(s, t)
+    return true
+  }
+  const doublingCost = (block: Block) =>
+    Math.round(
+      block.edges
+        .filter(([, , , double]) => !double)
+        .reduce((sum, [a, b]) => sum + edgeCost(a, b), 0) * doublingRate,
+    )
+  // Lays a second track through the block that holds this segment.
+  function doubleTrack(s: State, a: number, b: number) {
+    const block = blocks(s).at(a, b)
+    if (!block || block.double || doublingCost(block) > s.cash) return false
+    post(s, 'construction', -doublingCost(block))
+    const edges = new Set(block.edges.map(([a, b]) => key(a, b)))
+    s.track = s.track.map(([a, b, owner, double]): Track => [
+      a,
+      b,
+      owner,
+      double || edges.has(key(a, b)),
+    ])
+    return true
+  }
+  const blocksAt = (s: State, p: number) =>
+    blocks(s)
+      .around(p)
+      .map((block) => ({
+        ...block,
+        cost: doublingCost(block),
+        trains: occupants(s, block).map((t) => t.id),
+        // Another train can enter now.
+        clear: clear(s, block),
+      }))
+  function setDispatcher(s: State, on: boolean) {
+    s.dispatcher = on
+    signalTrains(s, Math.floor(s.time))
+  }
+  function pause(s: State, id: number, paused: boolean) {
+    const t = s.trains.find((t) => t.id === id)
+    if (!t) return false
+    t.paused = paused
+    return true
+  }
   // The next town on the route that will take this cargo, or -1. A stop back at
   // the same town does not count.
   function destination(s: State, stops: Stop[], i: number, cargo: Traffic) {
@@ -755,6 +926,9 @@ export function createSimulation(scenario: Scenario) {
       stops: copyStops(stops),
       at,
       moving: false,
+      last: s.stations[shop],
+      held: null,
+      paused: false,
       path,
       elapsed: 0,
       duration: tripTime(
@@ -769,6 +943,7 @@ export function createSimulation(scenario: Scenario) {
     }
     s.trains.push(train)
     stand(s, train, Math.floor(s.time))
+    signalTrains(s, Math.floor(s.time))
     return true
   }
   // Where a waiting train is. A new one has not used its first leg yet.
@@ -798,7 +973,7 @@ export function createSimulation(scenario: Scenario) {
       const stop = t.stops[t.at]
       t.cars = couple(t.cars, stop.cars)
       for (const car of t.cars) board(s, t, car, second)
-      if (!readyToLeave(t)) return
+      if (t.paused || !readyToLeave(t)) return
     } else t.cars = t.cars.filter((car) => car.load)
     t.priority =
       !!s.priority &&
@@ -809,6 +984,9 @@ export function createSimulation(scenario: Scenario) {
     t.duration = tripTime(t.path, engineModel(t.engine)!, t.cars.length)
     t.elapsed = 0
     t.moving = true
+    // Every departure waits for the signal, often for no time at all.
+    t.last = t.path[0]
+    t.held = second
   }
   function board(s: State, t: Train, car: Car, second: number) {
     const from = t.stops[t.at].town
@@ -931,18 +1109,20 @@ export function createSimulation(scenario: Scenario) {
     if (!t || !model || !forSale(model, year(s)) || model.price > s.cash)
       return false
     const duration = tripTime(t.path, model, t.cars.length)
-    // A moving train must not land on a station, which would skip an arrival.
-    const along = t.moving ? t.elapsed : 0
-    const moved = along
-      ? Math.min(
-          duration - 1,
-          Math.max(1, Math.round((along * duration) / t.duration)),
-        )
-      : 0
+    const before = t.moving ? segment(s, t) : null
     post(s, 'equipment', -model.price)
     t.engine = engine
-    t.elapsed = t.moving || !t.elapsed ? moved : duration
+    if (!before) t.elapsed = t.elapsed && duration
     t.duration = duration
+    if (before) {
+      // It stays on the same stretch, short of the signal ahead.
+      const { from, to } = segment(s, t)
+      const run = t.elapsed - before.from.time
+      const share = run / Math.max(1, before.to.time - before.from.time)
+      const along =
+        run && Math.max(1, Math.round(share * (to.time - from.time)))
+      t.elapsed = Math.max(from.time, Math.min(to.time - 1, from.time + along))
+    }
     t.bought = months(s.calendar, s.time)
     return true
   }
@@ -963,11 +1143,12 @@ export function createSimulation(scenario: Scenario) {
       'trainUpkeep',
       s.trains.reduce((sum, t) => sum + bill(yearlyUpkeep(s, t, month)), 0),
     )
+    const segments = s.track.reduce((n, [, , , two]) => n + (two ? 2 : 1), 0)
     const stations = s.reach.reduce(
       (sum, reach) => sum + (stationSize(reach)?.upkeep ?? 0),
       0,
     )
-    post(s, 'lineUpkeep', bill(stations + s.track.length * upkeep.segment))
+    post(s, 'lineUpkeep', bill(stations + segments * upkeep.segment))
     const december = month % 12 === 11
     if (december && s.cash < 0)
       post(s, 'interest', Math.round(s.cash * overdraftRate))
@@ -1026,6 +1207,15 @@ export function createSimulation(scenario: Scenario) {
       since: second,
       stocked: towns.map((_, i) => i === from),
     }
+  }
+  function advance(s: State, t: Train, second: number) {
+    t.elapsed++
+    const { to } = segment(s, t)
+    if (t.elapsed < to.time) return
+    t.elapsed = to.time
+    if (to.p === t.path.at(-1)) return arrive(s, t, second)
+    t.last = to.p
+    t.held = second
   }
   function arrive(s: State, t: Train, second: number) {
     t.moving = false
@@ -1123,14 +1313,16 @@ export function createSimulation(scenario: Scenario) {
       production(areas, s.markets, i)
       if (i % 6 === 0) replenish(s.passengers, riders(s))
       for (const t of s.trains)
-        if (t.moving && ++t.elapsed === t.duration) arrive(s, t, i)
+        if (t.moving && t.held === null) advance(s, t, i)
       for (const t of s.trains) if (!t.moving) stand(s, t, i)
+      signalTrains(s, i)
     }
   }
   function position(t: Train, fraction = 0, offset = 0) {
     const { path } = t
     const lengths = path.slice(1).map((p, i) => distance(path[i], p))
-    const phase = (t.elapsed + (t.moving ? fraction : 0)) / t.duration
+    const phase =
+      (t.elapsed + (t.moving && t.held === null ? fraction : 0)) / t.duration
     let left = phase * lengths.reduce((a, b) => a + b, 0) - offset
     const visible = left >= 0
     left = Math.max(0, left)
@@ -1247,6 +1439,13 @@ export function createSimulation(scenario: Scenario) {
     startingShop,
     riders,
     fee,
+    signal,
+    towerError,
+    buildTower,
+    doubleTrack,
+    blocksAt,
+    setDispatcher,
+    pause,
     replaceEngine,
     retire,
     tick,

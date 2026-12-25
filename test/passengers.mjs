@@ -79,7 +79,7 @@ test('faster engines raise fares far more than bulk rates', () => {
 })
 test('an eastern depot serves the farm alongside the logging camp', () => {
   const { sim, s: center } = line()
-  const s = sim.fresh()
+  const s = settle(sim.fresh())
   assert.ok(!sim.options(0, 1, center.stations).includes('Grain'))
   assert.ok(sim.build(s, [sim.cell(4, 3), sim.towns[1].p]))
   assert.ok(sim.options(0, 1, s.stations).includes('Grain'))

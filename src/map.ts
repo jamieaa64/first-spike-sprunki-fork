@@ -26,6 +26,7 @@ export function launch(
     industry,
     sites,
     coverage,
+    blocksAt,
   } = sim
   const width = cols * size,
     height = rows * size
@@ -118,7 +119,7 @@ export function launch(
   }
   const px = (p: number) => x(p) * size + 20,
     py = (p: number) => y(p) * size + 20
-  function rail([a, b]: Edge, preview: boolean) {
+  function rail([a, b]: Edge, preview: boolean, double = false) {
     const dx = px(b) - px(a),
       dy = py(b) - py(a),
       len = Math.hypot(dx, dy)
@@ -129,9 +130,11 @@ export function launch(
       rect(0, -6, len, 12, '#ffe182')
       for (let i = 0; i < len; i += 12) rect(i, -2, 8, 4, '#ac3917')
     } else {
-      if (isBridge(a, b)) rect(0, -10, len, 20, '#805236')
-      for (let i = 0; i < len; i += 7) rect(i, -7, 4, 14, '#593b28')
-      for (const h of [-4, 2]) {
+      const wide = double ? 5 : 0
+      if (isBridge(a, b)) rect(0, -10 - wide, len, 20 + 2 * wide, '#805236')
+      for (let i = 0; i < len; i += 7)
+        rect(i, -7 - wide, 4, 14 + 2 * wide, '#593b28')
+      for (const h of double ? [-10, -4, 2, 8] : [-4, 2]) {
         rect(0, h, len, 3, '#272e2e')
         rect(0, h, len, 1, '#fdf4ce')
       }
@@ -169,7 +172,12 @@ export function launch(
         ctx.fillText(industry.name, a, b - 21)
       }
     }
-    for (const [a, b] of state.track) rail([a, b], false)
+    for (const [a, b, , double] of state.track) rail([a, b], false, double)
+    for (const p of state.towers) {
+      rect(px(p) - 7, py(p) - 9, 14, 18, '#28382d')
+      rect(px(p) - 5, py(p) - 7, 10, 9, '#fef6d9')
+      rect(px(p) - 9, py(p) - 11, 18, 4, '#ad391d')
+    }
     for (const edge of edges) rail(edge, true)
     towns.forEach(({ name, x, y }, i) => {
       const p = state.stations[i],
@@ -202,6 +210,31 @@ export function launch(
         ctx.fillText(letter, x + w / 2 + 15, y + 81)
       }
     })
+    // A lamp on each side of a signal: green if another train may enter.
+    if (state.dispatcher)
+      for (const p of [
+        ...state.stations.filter((p) => p >= 0),
+        ...state.towers,
+      ])
+        for (const { edges, clear } of blocksAt(state, p))
+          for (const [a, b] of edges) {
+            if (a !== p && b !== p) continue
+            const q = a === p ? b : a
+            const far = Math.hypot(px(q) - px(p), py(q) - py(p))
+            ctx.beginPath()
+            ctx.arc(
+              px(p) + ((px(q) - px(p)) * 18) / far,
+              py(p) + ((py(q) - py(p)) * 18) / far,
+              4,
+              0,
+              Math.PI * 2,
+            )
+            ctx.fillStyle = clear ? '#4fc06a' : '#e0402a'
+            ctx.fill()
+            ctx.strokeStyle = '#1c2a24'
+            ctx.lineWidth = 1.5
+            ctx.stroke()
+          }
     for (const p of points) {
       ctx.beginPath()
       ctx.arc(px(p), py(p), 10, 0, Math.PI * 2)

@@ -4,6 +4,8 @@
 // first stop on its route. Engine shops service trains, so tests about costs
 // should keep only the free one.
 export function settle(s, { engineShops = true } = {}) {
+  // Signals are tested in signals.mjs. Elsewhere trains pass each other.
+  s.dispatcher = false
   s.opened = s.opened.map((month) => (month === null ? null : -1))
   if (engineShops) s.engineShops = s.stations.map((p) => p >= 0)
   return s

@@ -160,7 +160,7 @@ test('a version 5 save gains costs without a bill for the past', () => {
   const sim = createSimulation(valley)
   const old = JSON.parse(fixture('iron-valley-v5'))
   const s = sim.restore(fixture('iron-valley-v5'))
-  assert.equal(s.version, 10)
+  assert.equal(s.version, 11)
   assert.deepEqual([s.cash, s.time], [Math.round(old.cash / 10), old.time])
   assert.deepEqual(s.served, [true, true, false, false, false])
   assert.ok(s.trains.every((t) => sim.age(s, t) === 0))

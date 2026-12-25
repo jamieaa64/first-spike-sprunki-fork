@@ -1,0 +1,55 @@
+import type { Car, Train } from './trains.ts'
+import { classes, payClass } from './pay.ts'
+
+// Half a depot, as in the original.
+export const towerPrice = 425
+// A second track costs less than the first, because the right-of-way is there.
+export const doublingRate = 0.5
+type Line = readonly [number, number, string, boolean]
+// Track between signals. A switch does not divide a block, so every branch
+// belongs to it until the next signal.
+export type Block = { edges: Line[]; double: boolean }
+const edgeKey = (a: number, b: number) => Math.min(a, b) + ',' + Math.max(a, b)
+
+export function blocksOf(track: Line[], signal: (p: number) => boolean) {
+  const links = new Map<number, Line[]>()
+  for (const line of track)
+    for (const p of [line[0], line[1]])
+      links.set(p, [...(links.get(p) ?? []), line])
+  const blocks = new Map<string, Block>()
+  for (const first of track) {
+    if (blocks.has(edgeKey(first[0], first[1]))) continue
+    const block: Block = { edges: [], double: true }
+    const open = [first]
+    blocks.set(edgeKey(first[0], first[1]), block)
+    while (open.length) {
+      const line = open.pop()!
+      block.edges.push(line)
+      if (!line[3]) block.double = false
+      for (const p of [line[0], line[1]])
+        if (!signal(p))
+          for (const next of links.get(p)!)
+            if (!blocks.has(edgeKey(next[0], next[1]))) {
+              blocks.set(edgeKey(next[0], next[1]), block)
+              open.push(next)
+            }
+    }
+  }
+  return {
+    at: (a: number, b: number) => blocks.get(edgeKey(a, b)),
+    around: (p: number) => [
+      ...new Set(
+        (links.get(p) ?? []).map(([a, b]) => blocks.get(edgeKey(a, b))!),
+      ),
+    ],
+  }
+}
+// The best class of cargo in the train. Mail goes first, an empty train last.
+const rank = (cars: Car[]) =>
+  Math.min(
+    classes.length,
+    ...cars.map((car) => classes.indexOf(payClass(car.cargo))),
+  )
+// Whoever has waited longest enters first. Class settles a tie.
+export const rightOfWay = (a: Train, b: Train) =>
+  a.held! - b.held! || rank(a.cars) - rank(b.cars) || a.id - b.id

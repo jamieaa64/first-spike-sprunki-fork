@@ -18,7 +18,7 @@ The plan covers the right systems. The largest gaps are below.
 | Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
 | Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, interest on an overdraft, and maintenance shops that save 75 percent (M 61–62) | Add bonds later |
 | Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, one per town. Enlarging a station costs the full price of the new size | Allow stations at industries away from towns |
-| Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Trains pass through each other | Store where each train is on the track now, so blocks can be added later |
+| Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Built, with signal towers and double track by the block | Add signal overrides later |
 | Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | None | See the note on order below |
 
 The designer notes say that without competition the game was "just a puzzle, or a race to accumulate cash" (M 172–173). Iron Valley's current goals, serving towns and delivering a quota, are close to that description.
@@ -115,6 +115,15 @@ The owner accepted the split of milestone 1 above and the change of pay. The fir
 The owner also found the opening prices too high for 1872, so version 7 divides all money by ten. The balance between prices, pay and upkeep is unchanged.
 
 Version 8 adds maintenance shops and double rates at new stations. The manual gives a new station double rates until the current fiscal period ends (M 59), and a period is two years (M 150). Version 10 adds the three station sizes (M 56–58) and engine shops, where new trains start (M 61). The first station comes with one (M 57).
+
+Version 11 adds signals (M 53–54, 88–93). It differs from the original in four ways:
+
+- Signal towers may stand on 45-degree bends. The original asks for straight track, but there the player lays every tile, and our surveyed lines bend by themselves. On the Pine Ridge to Kingsport line, no tile would have qualified.
+- A second track is laid through a whole block at once, not tile by tile.
+- With signals switched off, trains pass through each other. The original's No Collision option makes the lower class wait in a siding (M 93).
+- Overriding a signal, and the collisions that can cause, are not built.
+
+Signals make busy lines a real limit. In ten minutes on Pine Ridge to Kingsport, two mail trains carry 33 loads on single track, no more than one train alone. One tower near the middle raises that to between 55 and 61, and a second track to 66.
 
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 

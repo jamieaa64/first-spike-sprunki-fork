@@ -33,6 +33,7 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 - Added two of the original's station rules, as save version 8: double pay for deliveries to a new station until the two-year fiscal period ends, and maintenance shops that cut upkeep by 75%.
 - Added priority shipments as save version 9.
 - Added station sizes and engine shops as save version 10.
+- Added signals as save version 11: blocks, signal towers, double track, pausing, and a switch to turn signals off. Older saves start with them off.
 - Had the train code reviewed. Fixed an overfilled warehouse that made a save unreadable, a lost place when editing a route that visits a town twice, and a free reset of the pay clock.
 
 ## Current state
@@ -59,7 +60,7 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 ## Next steps
 
 1. Stations at industries away from towns. Markets, passenger queues and saves currently have one entry per town, so this needs a wider change.
-2. Signals and single-track blocks. Trains now store their current leg.
+2. Signal overrides, bridge types and collisions, or rivals. Late in a century there is far more cash than there are things to buy.
 
 ## Open questions for the owner
 
