@@ -1,0 +1,393 @@
+{
+  "passengers": {
+    "waiting": [
+      [
+        0,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+      ],
+      [
+        35,
+        0,
+        10,
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      [
+        28,
+        4,
+        0,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      [
+        14,
+        14,
+        14,
+        0,
+        14,
+        14,
+        14,
+        14
+      ],
+      [
+        70,
+        70,
+        70,
+        70,
+        0,
+        70,
+        70,
+        70
+      ],
+      [
+        21,
+        21,
+        21,
+        21,
+        21,
+        0,
+        21,
+        21
+      ],
+      [
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        0,
+        35
+      ],
+      [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        0
+      ]
+    ],
+    "fares": 1775,
+    "riders": 25
+  },
+  "scenarioId": "cedar-bend",
+  "cash": 38075,
+  "markets": [
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 8,
+        "Mail": 5
+      },
+      "orders": {
+        "Timber": 6,
+        "Lumber": 0,
+        "Grain": 6,
+        "Furniture": 6,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    },
+    {
+      "stock": {
+        "Timber": 7,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 5
+      },
+      "orders": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 6,
+        "Furniture": 6,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 1,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 5
+      },
+      "orders": {
+        "Timber": 6,
+        "Lumber": 0,
+        "Grain": 6,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 1,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 8,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 5
+      },
+      "orders": {
+        "Timber": 0,
+        "Lumber": 6,
+        "Grain": 0,
+        "Furniture": 6,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 5
+      },
+      "orders": {
+        "Timber": 0,
+        "Lumber": 6,
+        "Grain": 6,
+        "Furniture": 0,
+        "Ore": 6,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    },
+    {
+      "stock": {
+        "Timber": 8,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 5
+      },
+      "orders": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 6,
+        "Furniture": 6,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 8,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 5
+      },
+      "orders": {
+        "Timber": 0,
+        "Lumber": 6,
+        "Grain": 0,
+        "Furniture": 6,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 8,
+        "Mail": 5
+      },
+      "orders": {
+        "Timber": 6,
+        "Lumber": 0,
+        "Grain": 6,
+        "Furniture": 6,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    }
+  ],
+  "earned": 3500,
+  "loads": 1,
+  "time": 12.25,
+  "stations": [
+    -1,
+    256,
+    178,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+  ],
+  "track": [
+    [
+      256,
+      257
+    ],
+    [
+      257,
+      230
+    ],
+    [
+      230,
+      231
+    ],
+    [
+      231,
+      204
+    ],
+    [
+      204,
+      205
+    ],
+    [
+      205,
+      178
+    ]
+  ],
+  "trains": [
+    {
+      "a": 1,
+      "b": 2,
+      "path": [
+        256,
+        257,
+        230,
+        231,
+        204,
+        205,
+        178
+      ],
+      "engine": 0,
+      "elapsed": 12,
+      "duration": 9,
+      "pay": 71,
+      "cargo": "Passengers",
+      "cars": 2,
+      "loaded": 24,
+      "trips": 1,
+      "revenue": 1775,
+      "ridersByLeg": [
+        25,
+        0
+      ]
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "path": [
+        256,
+        257,
+        230,
+        231,
+        204,
+        205,
+        178
+      ],
+      "engine": 0,
+      "elapsed": 12,
+      "duration": 8,
+      "pay": 3500,
+      "cargo": "Timber",
+      "cars": 1,
+      "loaded": 0,
+      "trips": 1,
+      "revenue": 3500,
+      "ridersByLeg": [
+        0,
+        0
+      ]
+    }
+  ]
+}

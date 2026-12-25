@@ -1,0 +1,82 @@
+# Release and playtest guide
+
+[Handbook](README.md) · Current baseline and checks for future changes
+
+## Before a release
+
+Use a disposable browser profile for reset and migration tests. Keep personal railways in a separate profile. Record the commit, Node version, browser, viewport, map and save generation with each result.
+
+| Command from repository root | What a pass tells us |
+| --- | --- |
+| `npm ci` | The committed lockfile can install its dependencies in a clean checkout |
+| `npm test` | Simulation assertions, generated atlas, opening example and local documentation references pass |
+| `npm run build` | TypeScript checks and the Vite production bundle complete |
+| `node scripts/compare-services.mjs` | The two scenario experiments execute. Compare actual output with the [recorded baseline](balance.md) |
+| `npm run dev` | A local browser session is available for the checks below |
+
+Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only check. The production build does not exercise Vue event handlers. Review any bundle warnings separately from functional errors.
+
+### Automated test map
+
+| File | What to inspect when it fails |
+| --- | --- |
+| [sim.mjs](../test/sim.mjs) | Unaffordable construction, graph reuse, disconnected stops, delivery timing and fixed-line conversion |
+| [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, time advances and legacy services |
+| [passengers.mjs](../test/passengers.mjs) | Independent queues, payment timing, trip direction, catchment and save continuity |
+| [scenarios.mjs](../test/scenarios.mjs) | Terrain, town placement, survey demand, scenario isolation and Cedar Bend victory |
+| [handbook.mjs](../test/handbook.mjs) | Opening quote changes or a stale [atlas](atlas.md) |
+| [save-fixtures.mjs](../test/save-fixtures.mjs) | Original freight-only save and returning passenger save against [recorded balances](saves.md#frozen-examples) |
+| [documentation.mjs](../test/documentation.mjs) | Local file links, simple heading fragments and chapters missing from the handbook index |
+
+An atlas failure can indicate a real change to a route cost. Read the diff after regenerating. Do not blindly approve new numbers. The local link check covers inline links and the heading style in this handbook. It does not visit external references or validate their claims.
+
+## Browser checks
+
+These are repeatable procedures. The table does not imply that every case has already run on every browser.
+
+| ID | Action | Expected observation |
+| --- | --- | --- |
+| B01 | Pause a fresh Iron Valley game. Select Pine Ridge, then Mill Creek | Preview shows 6 and 4 riders per destination, two stations and $28,400 total |
+| B02 | Clear. Tap the tile immediately east of Pine Ridge center, then Mill Creek | Farm and logging camp both appear. Quote falls to $26,900 |
+| B03 | Build the eastern line. Open Trains and change service | Timber, grain, mail and passengers are choices. A Sparrow coach quotes seven seconds and $103 per rider |
+| B04 | Buy a coach. Attempt to schedule the reverse direction | Existing shuttle prevents a duplicate. Treasury changes once |
+| B05 | Resume. Reload on a return trip | Coach still runs, paid journeys persist and the next arrival adds one receipt |
+| B06 | Open Markets and schedule timber on the same line | Timber deliveries add lumber at Mill Creek. The passenger ledger stays separate |
+| B07 | Pause and compare the account and roster after a wait | No new trips or receipts. A reload starts with the default speed, so pause again if needed |
+| B08 | Hide the tab during a trip, then return | No continuous background simulation or full wall-clock catch-up. The browser driver caps one update at one real second before scaling |
+| B09 | Switch to fresh Cedar Bend and survey Easton to Westfield | 10 and 3 riders per destination. $55,500 survey. No construction cost until confirmation |
+| B10 | Return to Iron Valley | Both previously bought trains are present. Cedar Bend survey points have been discarded |
+| B11 | With a disposable save only, cancel New game and then try a confirmed reset | Cancel leaves the railway intact. Confirmation resets only the selected map |
+| B12 | Try a narrow touch viewport and a desktop keyboard | Inspect map alignment at the edges, clipped prices, wrapping, focus order and whether controls remain reachable |
+
+The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
+
+## Save and upgrade checks
+
+On a disposable origin, preserve an unmodified copy of each input fixture before loading it. Keep the initial and converted state in the test record. See [save compatibility](saves.md) for the key order and known conversion differences.
+
+- Start with a version 3 freight service midway to a buyer. Confirm its path, cash, reserved order and arrival payment survive the addition of passenger queues.
+- Test a return coach with a different number of riders in each direction. Compare an uninterrupted run to one that reloads on the way back.
+- Try a mismatched map ID and a malformed queue. Verify that normal autosave leaves the old value untouched. A browser storage failure should be visible to the player.
+- Check that an older save remains available under its older key. Restoring the new snapshot twice must not rerun the historical migration.
+
+## Playtest questions
+
+Give the player a goal before explaining the controls. Ask for a prediction before they spend money and a diagnosis after the train arrives. Record the first action they tried, the screen they consulted and which facts they could actually see.
+
+| Prompt | What it tests |
+| --- | --- |
+| Connect two towns using passengers alone | Can a new player discover coaches and understand two-way service? |
+| Find a second product near Pine Ridge | Can someone interpret the gold tiles and preview before committing? |
+| Explain why a timber train is waiting | Can someone distinguish missing orders, warehouse limits and slow production? |
+| Improve timber throughput without replacing the engine | Can someone connect a downstream buyer to an upstream bottleneck? |
+| Explain why the furniture counter stayed at zero | Can someone distinguish production from a completed delivery? |
+| Find the money earned by a single train | Can someone distinguish its receipts from company cash and fares? |
+
+### Recording a defect
+
+Use a short title naming the decision that failed. Include map, starting cash, origin and destination tiles, intermediate points, service, engine, car count, speed and save version. Give the smallest sequence that reproduces it. State the predicted and observed values and the first simulation second at which they diverge. For a financial error include the last known correct cash figure, the disputed receipt and whether reloading changes it.
+
+## New checks as time enters the game
+
+The first calendar release needs tests for a leap across multiple closes, a tariff change during a journey, replacement on return, reserved cash during reload and a low-cash recovery path. The [modernization fixtures](modernization.md) supply the expected behavior. Keep these future tests distinct from the current release evidence.

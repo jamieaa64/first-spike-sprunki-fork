@@ -52,3 +52,31 @@ Validation checks many bounds, dimensions and path endpoints. It does not prove 
 5. Test malformed JSON, a wrong scenario, storage failure, and reloading the converted copy twice. A conversion must never replay historical revenue or charge for an existing engine.
 
 Relevant tests cover [fixed lines](../test/sim.mjs), [legacy mail](../test/markets.mjs), [scenario isolation](../test/scenarios.mjs) and [mid-trip boarding](../test/passengers.mjs).
+
+## Frozen examples
+
+Run `node --test test/save-fixtures.mjs` to check the [two saved railways](../test/save-fixtures.mjs). Both were generated with the simulation and contain no personal browser data. Keep these inputs frozen when adding new versions. Add a new example for each schema generation.
+
+### An incoming timber train
+
+[iron-valley-v3.json](../test/fixtures/iron-valley-v3.json) came from the [freight-only source](https://github.com/keiserjb/iron-valley/tree/6082b2222359749aa2cb08effd9ad650a27becac). The scenario starts with a depot at tile (4, 3) and a centered Mill Creek depot. Dispatch a two-car Sparrow carrying timber east and a one-car Red Swift carrying mail back. Advance 6.5 seconds and serialize. The mail train has already paid for its first load. Timber is still aboard.
+
+| Second | Cash | Freight and mail receipts | Delivered loads | Lumber at Mill Creek | Timber trips | Mail trips |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6.5 | $12,120 | $1,420 | 1 | 0 | 0 | 1 |
+| 8 | $19,120 | $8,420 | 3 | 2 | 1 | 1 |
+| 70 | $48,640 | $37,940 | 15 | 6 | 4 | 7 |
+
+The original freight simulator and the version 4 importer produced these same results. The newer map exposes the nearby farm on this station's service menu. Its additional inventory and passenger activity are outside the comparison.
+
+### A coach coming home
+
+[cedar-bend-v4.json](../test/fixtures/cedar-bend-v4.json) came from the [version 4 simulation](https://github.com/keiserjb/iron-valley/tree/d351cee007160ae4ff04ebb529a665ad5f579d10). Build centered Greenbank to Alder Mill. Dispatch a two-coach Sparrow and a one-car timber Sparrow, both from Greenbank. Advance 12.25 seconds. The coach has carried 25 people and is bringing 24 more home at $71 each.
+
+| Second | Cash | Freight receipts | Fares | Riders delivered | People aboard |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 12.25 | $38,075 | $3,500 | $1,775 | 25 | 24 |
+| 18 | $39,779 | $3,500 | $3,479 | 49 | 15 |
+| 72 | $59,530 | $17,500 | $9,230 | 130 | 15 |
+
+At second 18 the treasury increases by $1,704 for the 24 people already on board. The 15 new passengers will pay later. At second 72 the railway serves two towns and still owes all ten furniture loads.
