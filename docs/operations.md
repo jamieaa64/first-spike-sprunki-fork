@@ -52,6 +52,30 @@ Each scenario opens in January 1872. A month lasts five simulation seconds, so a
 
 A fiscal period is two years. The first runs from January 1872 to December 1873, or 120 seconds at 1×. New station rates and maintenance shop service both end with the period.
 
+### The two-year report
+
+**Books** also shows a report on one fiscal period. It opens on the latest finished period. A list picks an earlier one, or the one still running. When a period ends, the Books button reads **new report** until you open the tab. The game does not pause. The mark is not saved, so a reload clears it.
+
+The first table shows income and cash. It lists opening cash, the four kinds of receipts and their total, train upkeep, track and station upkeep, interest, the operating result, purchases, bonds, shares and closing cash. Money spent is negative. A finished period is set beside the one before it, with the change.
+
+The second table is the balance sheet at the end of the period.
+
+| Row | What it counts |
+| --- | --- |
+| Cash | The treasury |
+| Track | Segments and bridges at their price in normal times, with second tracks |
+| Stations, shops and towers | Their purchase price, including the free first engine shop |
+| Trains | Engines at their price when new, and cars |
+| Industries paid for | What you paid for them |
+| Own shares in the treasury | What they would bring if sold |
+| Shares of other railroads | What they would bring if sold |
+| Less bonds | $4,000 for each bond outstanding |
+| Net worth | The rows above together. The share price is set from it |
+| Less stockholders’ money | Opening cash less the first bond |
+| Profit since the start | Net worth less the stockholders’ money |
+
+The sheet is taken at the end of the period, just before the stockholders set the new price. Your treasury shares are therefore valued at the old price. The running period shows the sheet as things stand today and no change, because part of a period cannot fairly be measured against a whole one. Before the first period ends, the report shows only the figures so far.
+
 ### New stations
 
 Deliveries to a new station pay double from its opening until the current fiscal period ends, as in the original game (M 59, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). This covers passengers, mail and freight. Only the destination and the delivery date count. A load that arrives in the next period pays the normal rate, even if it was quoted double. A station built late in a period gets only the months left. A [rate war](#rivals-and-rate-wars) replaces the double rate with half. At the start of a new game every station you build is new.

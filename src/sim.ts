@@ -23,6 +23,9 @@ import {
   period,
   receipts,
   periodMonths,
+  netWorth,
+  validSheets,
+  type Holdings,
   type Book,
   type Calendar,
 } from './books.ts'
@@ -137,7 +140,7 @@ import {
 // Share of plain track's price that its land brings when it is taken up.
 export const landShare = 1 / 3
 export const depot = stationSize(1).price
-export const version = 20
+export const version = 21
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -261,6 +264,8 @@ export function createSimulation(scenario: Scenario) {
       epoch: 0,
     } as Calendar,
     books: [openBook(cash)] as Book[],
+    // The balance sheet at the end of each fiscal period, apart from cash.
+    sheets: [] as Holdings[],
     nextTrain: 1,
     seed,
     priority: null as Priority | null,
@@ -353,6 +358,7 @@ export function createSimulation(scenario: Scenario) {
       !Number.isFinite(s.cash) ||
       ![s.earned, s.loads, s.time].every((v) => Number.isFinite(v) && v >= 0) ||
       !validBooks(s.calendar, s.books, s.time, s.cash) ||
+      !validSheets(s.sheets, s.books) ||
       s.towns.length !== towns.length ||
       !s.towns.every((id, i) => id === townIds[i]) ||
       s.stationOwners.length !== towns.length ||
@@ -1923,41 +1929,40 @@ export function createSimulation(scenario: Scenario) {
   }
   const trackValue = (edges: Edge[]) =>
     edges.reduce((sum, [a, b]) => sum + edgeCost(a, b), 0)
-  // Assets at what they cost, stock at what it would bring, less the bonds.
-  function worth(s: State) {
-    const facilities =
-      s.reach.reduce((n, reach) => n + (stationSize(reach)?.price ?? 0), 0) +
-      s.engineShops.filter(Boolean).length * engineShopPrice +
-      s.shops.filter(Boolean).length * shopPrice +
-      s.towers.length * towerPrice +
-      s.sites.reduce((n, { paid }) => n + paid, 0)
-    const track = s.track.reduce(
-      (n, [a, b, , two, bridge]) =>
-        n + edgeCost(a, b, bridge) * (two ? 1 + doublingRate : 1),
-      0,
-    )
-    const rolling = s.trains.reduce(
-      (n, t) =>
-        n +
-        engineModel(t.engine)!.price +
-        Math.max(0, t.cars.length - 1) * extraCar,
-      0,
-    )
+  // Everything on the balance sheet but cash. Every part is whole dollars.
+  function holdings(s: State): Holdings {
     const { price, total, treasury } = s.shares
-    const stock = s.rivals.reduce(
-      (n, rival) =>
-        n + saleValue(rival.shares.price, publicShares(rival), rival.held),
-      saleValue(price, total - treasury - raided(s), treasury),
-    )
-    return Math.round(
-      s.cash +
-        facilities +
-        track +
-        rolling +
-        stock -
-        s.bonds.length * bondValue,
-    )
+    return {
+      track: Math.round(
+        s.track.reduce(
+          (n, [a, b, , two, bridge]) =>
+            n + edgeCost(a, b, bridge) * (two ? 1 + doublingRate : 1),
+          0,
+        ),
+      ),
+      facilities:
+        s.reach.reduce((n, reach) => n + (stationSize(reach)?.price ?? 0), 0) +
+        s.engineShops.filter(Boolean).length * engineShopPrice +
+        s.shops.filter(Boolean).length * shopPrice +
+        s.towers.length * towerPrice,
+      trains: s.trains.reduce(
+        (n, t) =>
+          n +
+          engineModel(t.engine)!.price +
+          Math.max(0, t.cars.length - 1) * extraCar,
+        0,
+      ),
+      industries: s.sites.reduce((n, { paid }) => n + paid, 0),
+      treasury: saleValue(price, total - treasury - raided(s), treasury),
+      stock: s.rivals.reduce(
+        (n, rival) =>
+          n + saleValue(rival.shares.price, publicShares(rival), rival.held),
+        0,
+      ),
+      bonds: s.bonds.length * bondValue,
+    }
   }
+  const worth = (s: State) => netWorth(s.cash, holdings(s))
   // The player's shares held by other railroads.
   const raided = (s: State) =>
     s.rivals.reduce((sum, { stake }) => sum + stake, 0)
@@ -2890,7 +2895,11 @@ export function createSimulation(scenario: Scenario) {
         if (month % 12 === 0) moveClimate(s, i)
         if (month % 12 === 0 && !s.ending) flood(s, i)
         if (month % 12 === 0 && !s.ending) develop(s, i)
-        if (!s.ending && month % periodMonths === 0) meet(s, i, month)
+        if (month % periodMonths === 0) {
+          // As the stockholders see it, before they set the new price.
+          s.sheets.push(holdings(s))
+          if (!s.ending) meet(s, i, month)
+        }
         if (s.ending) {
           s.time = i
           return
@@ -3022,6 +3031,7 @@ export function createSimulation(scenario: Scenario) {
     setSignal,
     rivalAt,
     premium,
+    holdings,
     worth,
     nextRate,
     yearlyInterest,

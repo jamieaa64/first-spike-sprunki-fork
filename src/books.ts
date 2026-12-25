@@ -60,21 +60,49 @@ export function date(calendar: Calendar, time: number) {
 // The original's fiscal period is two years. The first starts with the calendar.
 export const periodMonths = 24
 export const period = (month: number) => Math.floor(month / periodMonths)
-export function annual(calendar: Calendar, books: Book[]) {
-  const years: (Book & { year: number; closing: number })[] = []
+// Sums the monthly books over spans of that many months, from the first one.
+function spans(calendar: Calendar, books: Book[], length: number) {
+  const sums: (Book & { year: number; closing: number })[] = []
   books.forEach((book, i) => {
-    if (i % 12 === 0)
-      years.push({
+    if (i % length === 0)
+      sums.push({
         ...openBook(book.opening),
         year: calendar.year + i / 12,
         closing: 0,
       })
-    const year = years.at(-1)!
-    for (const a of accounts) year[a] += book[a]
-    year.closing = closing(book)
+    const sum = sums.at(-1)!
+    for (const a of accounts) sum[a] += book[a]
+    sum.closing = closing(book)
   })
-  return years
+  return sums
 }
+export const annual = (calendar: Calendar, books: Book[]) =>
+  spans(calendar, books, 12)
+// The last one is the unfinished period.
+export const periods = (calendar: Calendar, books: Book[]) =>
+  spans(calendar, books, periodMonths)
+// The balance sheet apart from cash. Assets count at what they cost and stock
+// at what it would bring. Bonds are what is owed.
+export const assets = [
+  'track',
+  'facilities',
+  'trains',
+  'industries',
+  'treasury',
+  'stock',
+] as const
+export type Holdings = Record<(typeof assets)[number] | 'bonds', number>
+export const netWorth = (cash: number, held: Holdings) =>
+  assets.reduce((sum, a) => sum + held[a], cash) - held.bonds
+// One sheet is kept for each closed period. The books give its cash.
+export const validSheets = (sheets: Holdings[], books: Book[]) =>
+  Array.isArray(sheets) &&
+  sheets.length === period(books.length - 1) &&
+  sheets.every((held) =>
+    [...assets, 'bonds' as const].every(
+      (a) => Number.isSafeInteger(held?.[a]) && held[a] >= 0,
+    ),
+  )
 export function validBooks(
   calendar: Calendar,
   books: Book[],

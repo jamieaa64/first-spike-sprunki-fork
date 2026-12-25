@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 20
+[Handbook](README.md) · Version 21
 
 ## Finding the correct railway
 
@@ -18,17 +18,18 @@ This covers another version, another scenario, damaged JSON and a failed check. 
 
 ## Validation
 
-Restore checks the version and scenario, town order, books, finite and whole numbers, stations, track, rivals, finance fields, trains, routes and loads. A train's engine must be known and its path must follow built track. Books must each close at the next one's opening cash, and the last at `cash`. It does not reconcile every receipt. Do not treat restore as a complete validator for arbitrary user uploads.
+Restore checks the version and scenario, town order, books, finite and whole numbers, stations, track, rivals, finance fields, balance sheets, trains, routes and loads. A train's engine must be known and its path must follow built track. Books must each close at the next one's opening cash, and the last at `cash`. It does not reconcile every receipt. Do not treat restore as a complete validator for arbitrary user uploads.
 
 ## Snapshot fields
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 20 | Any other value is rejected |
+| `version` | Save format, 21 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
 | `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |
 | `books[]` | One book per month: opening cash and the net amount for each account | Each book must close at the next one's opening cash, and the last at `cash` |
+| `sheets[]` | One balance sheet for each finished fiscal period: `track`, `facilities`, `trains`, `industries`, `treasury`, `stock` and `bonds`, in dollars. Cash comes from the books | One for every 24 finished months, each figure a whole number of at least 0 |
 | `people[]` | New passengers for each destination every six normal seconds, by town | 0 for farms, camps and mines, and at most 20 |
 | `sites[]` | The industries on the map: tile `p`, `kind`, and what the player `paid` for it | One for each tile, on dry land. The list is replaced when it changes, never edited |
 | `active` | The last town to receive a load this year, or null | Cleared each January |

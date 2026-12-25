@@ -190,6 +190,8 @@ Version 20 adds heights and grades (M 51, 53). As in R (`backend_low.ml`), only 
 - Curves cost nothing. In the original they slow trains too.
 - The slope under the engine counts, not the steepest under the whole train.
 
+Version 21 adds the two-year report. The manual gives a balance sheet and an income statement by fiscal period (M 99–101). Its assets are cash, treasury stock, other railroads' stock, facilities, industries, real estate, track and rolling stock, valued mostly at cost, with stock at what it would bring and track at its price in normal times. Loans and stockholders' equity are set against them to give the profit. R lists the same rows (`balance_sheet_d.ml`), and keeps upkeep and interest apart from purchases (`income_statement_d.ml`). We follow those rules, except that we have no real estate. These are our own choices: the period is set beside the one before it, where the original sets this period beside the lifetime; the sheet is stored at the end of each period; freight is one line, not three; and track miles, the efficiency report (M 104–105) and the stock price graph (M 102–103) are left out.
+
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 
 Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight.

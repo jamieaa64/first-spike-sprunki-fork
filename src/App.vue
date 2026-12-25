@@ -15,6 +15,7 @@ import {
   type Rival,
 } from './rivals'
 import RouteEditor from './RouteEditor.vue'
+import PeriodReport from './PeriodReport.vue'
 import { catalog, engineModel } from './engines'
 import { engineShopPrice, shopPrice, stationSize } from './stations'
 import { payClass, type Traffic } from './pay'
@@ -595,6 +596,15 @@ watch(
       proposeFirst()
   },
 )
+// A period has closed since the Books tab was last open.
+const unread = ref(false)
+watch(
+  () => state.sheets.length,
+  (now, before) => (unread.value = now > before && tab.value !== 'books'),
+)
+watch(tab, (now) => {
+  if (now === 'books') unread.value = false
+})
 // Rate wars this survey would start.
 const provoked = computed(() =>
   quote.value.stops.flatMap(([i]) => {
@@ -816,6 +826,7 @@ onUnmounted(() => {
           @click="show(name)"
         >
           {{ name[0].toUpperCase() + name.slice(1) }}
+          <span v-if="name === 'books' && unread">· new report</span>
         </button>
       </nav>
       <p role="alert" v-if="blocked" class="tip">
@@ -1315,6 +1326,7 @@ onUnmounted(() => {
           month. Bond interest is due each December, when cash below zero also
           costs 12%.
         </p>
+        <PeriodReport :sim="sim" :state="state" />
         <h2>Shares</h2>
         <p>
           <b>{{ perShare(state.shares.price) }} a share.</b> Your treasury holds

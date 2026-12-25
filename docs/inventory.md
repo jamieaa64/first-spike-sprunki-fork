@@ -10,7 +10,7 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | --- | --- | --- | --- | --- |
 | T01 | Pause and speed | Working | Pause, 1×, 2×, 5× and hidden-tab suppression. Whole-second steps drive markets and arrivals. | UI, SIM |
 | T02 | Historical calendar | Working | Months advance with the simulation from January 1872. The date sets pay rates and the engines for sale. It does not yet affect industry. | UI, SIM, M 150 |
-| T03 | Financial close | Partial | Monthly books and a two-year comparison. Upkeep and interest are included. Two-year fiscal periods limit new station rates and shop service, with no period statement. The historical game compressed service into multiyear accounts. | M 99–105, 150 |
+| T03 | Financial close | Partial | Monthly books, a yearly comparison and a report on each two-year period beside the one before. Upkeep and interest are included. Two-year periods limit new station rates and shop service. The historical game compressed service into multiyear accounts. | M 99–105, 150 |
 | T04 | Dated engine catalog | Working | Eight original models, each sold for fifty years. No regional lists or prototypes. | SIM, M 151 onward |
 | T05 | Engine performance | Partial | Model speed and strength, route length, grades and car count affect journey time. Curves, traction and load state do not. | SIM, M 51, 63–71, 82 |
 | T06 | Aging and upkeep | Working | Upkeep rises with age. A maintenance or engine shop cuts it to a quarter for trains that pass in the same fiscal period. It does not depend on use. The manual connects age to maintenance expense. | M 71, 101 |
@@ -77,9 +77,9 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 
 | ID | Capability | Status | Finding or missing decision | Evidence |
 | --- | --- | --- | --- | --- |
-| F01 | Treasury | Partial | Opening cash is a bond and stockholders' money. Net worth is shown. No balance sheet. | SIM, M 95–99 |
+| F01 | Treasury | Partial | Opening cash is a bond and stockholders' money. Each finished period has a balance sheet that adds up to net worth. No real estate or track miles. | SIM, M 95–99 |
 | F02 | Operating profitability | Working | Yearly operating result after train, track and station upkeep and interest. Fuel and staff are not separate. | SIM, UI, M 99–101 |
-| F03 | Financial reporting | Partial | Company and train totals exist. No period statements, performance trend, efficiency report or annual replay. | UI, M 99–105 |
+| F03 | Financial reporting | Partial | Company and train totals, and an income statement and balance sheet for each period, with the change from the last. No lifetime column, split of freight by class, share price graph, efficiency report or annual replay. | UI, M 99–105 |
 | F04 | Bonds and refinancing | Partial | Fixed-rate $4,000 bonds, rates by debt, economy and bankruptcies, early repayment. No fees or loan calls. | M 96–98, 103 |
 | F05 | Financial distress | Partial | Overdraft at 12%, voluntary bankruptcy that halves unpaid bonds and stops track laying, and dismissal. | SIM, M 98, S 5 |
 | F06 | Stock and control | Partial | Share prices, trades of 100, splits, offers of new shares and a treasury holding. No shareholder ledger or votes. | M 95–97, 102, 111–112 |

@@ -1,0 +1,183 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import type { Simulation, State } from './sim'
+import {
+  netWorth,
+  operating,
+  periods,
+  purchases,
+  financing,
+  receipts,
+  type Account,
+  type Book,
+} from './books'
+import { bondValue } from './finance'
+
+const props = defineProps<{ sim: Simulation; state: State }>()
+
+const all = computed(() => periods(props.state.calendar, props.state.books))
+const closed = computed(() => props.state.sheets.length)
+// Null follows the latest closed period.
+const picked = ref<number | null>(null)
+const shown = computed(() => {
+  const i = picked.value
+  return i !== null && i <= closed.value ? i : Math.max(0, closed.value - 1)
+})
+const open = computed(() => shown.value === closed.value)
+// 1872–73
+const name = (i: number) => {
+  const { year } = all.value[i]
+  return year + '–' + String((year + 1) % 100).padStart(2, '0')
+}
+function pick(event: Event) {
+  const i = Number((event.target as HTMLSelectElement).value)
+  picked.value = i === Math.max(0, closed.value - 1) ? null : i
+}
+
+const money = (x: number) =>
+  (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US')
+const signed = (x: number) => (x > 0 ? '+' : '') + money(x)
+
+// The period shown and the one before it, if there is one.
+const columns = computed(() =>
+  shown.value ? [shown.value, shown.value - 1] : [shown.value],
+)
+// An unfinished period is not measured against a whole one.
+const changes = computed(() => !open.value && columns.value.length > 1)
+const headings = computed(() => [
+  ...columns.value.map((i) => (i === closed.value ? 'So far' : name(i))),
+  ...(changes.value ? ['Change'] : []),
+])
+
+type Line = { label: string; values: number[]; total?: boolean }
+const line = (
+  label: string,
+  value: (i: number) => number,
+  total = false,
+): Line => {
+  const values = columns.value.map(value)
+  if (changes.value) values.push(values[0] - values[1])
+  return { label, values, total }
+}
+
+const names: Record<Account, string> = {
+  fares: 'Passengers',
+  mail: 'Mail',
+  freight: 'Freight',
+  priority: 'Priority shipments',
+  trainUpkeep: 'Train upkeep',
+  lineUpkeep: 'Track and station upkeep',
+  interest: 'Interest on bonds and overdraft',
+  construction: 'Track and stations bought or taken up',
+  equipment: 'Engines and cars',
+  bonds: 'Bonds sold and repaid',
+  shares: 'Shares and other railroads',
+}
+const account = (a: Account) => line(names[a], (i) => all.value[i][a])
+const sum = (book: Book, of: Account[]) => of.reduce((n, a) => n + book[a], 0)
+const income = computed(() => [
+  line('Opening cash', (i) => all.value[i].opening),
+  ...operating.slice(0, 4).map(account),
+  line('Revenue', (i) => receipts(all.value[i]), true),
+  ...operating.slice(4).map(account),
+  line('Operating result', (i) => sum(all.value[i], operating), true),
+  ...[...purchases, ...financing].map(account),
+  line('Closing cash', (i) => all.value[i].closing, true),
+])
+
+// A closed period's sheet as it was stored, or the open one as it stands.
+const sheet = (i: number) =>
+  i === closed.value
+    ? { cash: props.state.cash, ...props.sim.holdings(props.state) }
+    : { cash: all.value[i].closing, ...props.state.sheets[i] }
+const worth = (i: number) => netWorth(sheet(i).cash, sheet(i))
+// What the stockholders paid in at the start, beside the first bond.
+const stake = computed(() => props.state.books[0].opening - bondValue)
+const balance = computed(() => [
+  line('Cash', (i) => sheet(i).cash),
+  line('Track', (i) => sheet(i).track),
+  line('Stations, shops and towers', (i) => sheet(i).facilities),
+  line('Trains', (i) => sheet(i).trains),
+  line('Industries paid for', (i) => sheet(i).industries),
+  line('Own shares in the treasury', (i) => sheet(i).treasury),
+  line('Shares of other railroads', (i) => sheet(i).stock),
+  line('Less bonds', (i) => -sheet(i).bonds),
+  line('Net worth', worth, true),
+  line('Less stockholders’ money', () => -stake.value),
+  line('Profit since the start', (i) => worth(i) - stake.value, true),
+])
+const statements = computed(() => [
+  { title: 'Income and cash', lines: income.value },
+  { title: 'Balance sheet', lines: balance.value },
+])
+</script>
+
+<template>
+  <h2>Two-year report</h2>
+  <label for="period">Fiscal period</label>
+  <select id="period" :value="shown" @change="pick">
+    <option v-for="(_, i) in all" :value="all.length - 1 - i">
+      {{ name(all.length - 1 - i) }}{{ i === 0 ? ' · not finished' : '' }}
+    </option>
+  </select>
+  <p v-if="!closed">
+    The first report is complete at the end of {{ name(0) }}. These are the
+    figures so far.
+  </p>
+  <p v-else-if="open">
+    This period is not finished, so no change is shown. Its balance sheet is as
+    things stand today.
+  </p>
+  <table v-for="{ title, lines } in statements" :key="title" class="report">
+    <caption>
+      {{
+        title
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th v-for="heading in headings" scope="col">{{ heading }}</th>
+      </tr>
+    </thead>
+    <tbody v-for="{ label, values, total } in lines" :class="{ total }">
+      <tr>
+        <th :colspan="headings.length" scope="rowgroup">{{ label }}</th>
+      </tr>
+      <tr>
+        <td v-for="(value, i) in values">
+          {{ changes && i === 2 ? signed(value) : money(value) }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</template>
+
+<style scoped>
+/* Each label has its own line, so three amounts fit a narrow panel. */
+.report {
+  table-layout: fixed;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.report caption {
+  text-align: left;
+  font:
+    bold 16px Georgia,
+    serif;
+}
+.report th,
+.report td {
+  padding: 2px 0;
+  border: none;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.report thead th,
+.report td {
+  border-bottom: 1px solid #dacdae;
+}
+.report tbody th {
+  padding-top: 6px;
+  text-align: left;
+}
+</style>

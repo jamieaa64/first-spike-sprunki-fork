@@ -32,6 +32,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [collisions.mjs](../test/collisions.mjs) | Hold and Proceed signals and train collisions |
 | [grades.mjs](../test/grades.mjs) | Heights, climbs and the quickest way |
 | [growth.mjs](../test/growth.mjs) | Growing towns, and industries that open, close, change or are paid for |
+| [report.mjs](../test/report.mjs) | Period totals, stored balance sheets and net worth |
 | [removal.mjs](../test/removal.mjs) | Taking up track, and trains that need it |
 | [signals.mjs](../test/signals.mjs) | Blocks, waiting, right of way, towers, second track and pausing |
 | [priority.mjs](../test/priority.mjs) | Priority requests: pickup, hand-over, fee, withdrawal, rerouting and the saved seed |
@@ -71,6 +72,7 @@ These are repeatable procedures. The table does not imply that every case has al
 | B22 | Run no trains until the stockholders warn and then replace you | The panel says you have been replaced, time stops and New game starts over |
 | B23 | Play cutthroat rivals with no shares in the treasury until one buys, then buy half | Each purchase is announced and shown on Books. The rival sells and the game goes on |
 | B24 | Run until the economy changes and survey the same line | Books, Markets and Build name the new state, and the track price differs while station prices do not |
+| B25 | Run past December 1875 from another tab, then open Books at 390 px width | The Books button read **new report**. The report shows 1874–75 beside 1872–73 with the change, nothing runs off the side, and the list reaches the earlier and the running period |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 
