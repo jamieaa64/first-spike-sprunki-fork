@@ -2,9 +2,9 @@
 
 [Handbook](README.md) · Evidence and recommendations, not current behavior
 
-This page checks the Iron Valley plan against the 1990 IBM PC game. It extends the [feature inventory](inventory.md), whose source keys M and S are used here. Page numbers are printed manual pages.
+This page checks the Iron Valley plan against the 1990 IBM PC game. **Authenticity is the goal.** The owner wants a game inspired by Railroad Tycoon that plays authentically. Where this plan and the original differ, prefer the original's rule unless there is a stated reason. Names, art, text and code remain our own. It extends the [feature inventory](inventory.md), whose source keys M and S are used here. Page numbers are printed manual pages.
 
-**R** is [bluddy/rails](https://github.com/bluddy/rails) at commit 6487ea2, an MIT-licensed OCaml remake of the DOS game. Its comments compare it with the original's behavior. It is one author's reconstruction and has not been checked against the DOS program here. Treat R as strong evidence, not proof. Use it to understand the original, and keep Iron Valley's own formulas and values.
+**R** is [bluddy/rails](https://github.com/bluddy/rails) at commit 6487ea2, an MIT-licensed OCaml remake of the DOS game. Its comments compare it with the original's behavior. It is one author's reconstruction and has not been checked against the DOS program here. Treat R as strong evidence, not proof. Use it to understand the original's rules. Write the code and set the values independently.
 
 ## Direction
 
@@ -13,8 +13,8 @@ The plan covers the right systems. The present build is a sound base, but it is 
 | Topic | Original | Iron Valley today | Recommendation |
 | --- | --- | --- | --- |
 | Trains | Two to four scheduled stops, up to eight mixed cars, car changes at each stop, optional wait until full (M 64–79) | Two endpoints, one cargo, one to four cars, freight returns empty | Treat as the core of the game. Replace the two-endpoint model before adding more rules on top of it |
-| Pay | Sensitivity to time and distance falls from mail, through passengers, to bulk. The manual calls bulk a flat fee by the ton (M 82) | Timber, grain and ore gain $300 per tile. Mail gains $110 per tile and ignores time | Decide whether this inversion is wanted. It makes long bulk hauls the best freight and gives mail no reason to be fast |
-| Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Fixed when the train is bought | Build with the calendar. This is what makes an old engine a problem |
+| Pay | Sensitivity to time and distance falls from mail, through passengers, to bulk. The manual calls bulk a flat fee by the ton (M 82) | Built. Five classes, with mail the most sensitive and bulk the least | See [pay as built](#pay-as-built) |
+| Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Built. Rates fall every January | Dated engines should follow, so that players can keep up |
 | Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
 | Costs | Train, track and station maintenance, and interest (M 101) | None | Needed before growth has a downside |
 | Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | One size with a reach of 1, one per town | Add sizes with costs. Allow stations at industries away from towns |
@@ -61,6 +61,14 @@ The opening route takes 8 seconds each way. These figures come from arithmetic, 
 
 The proposal is to start playtests at 5 seconds per month and keep 30 for the boundary tests. Both scenarios now use 5. The pace is scenario data, and each save keeps the pace it started with, so it can change without a new save format.
 
+### Pay as built
+
+[pay.ts](../src/pay.ts) follows the structure described above: a distance term that weakens from mail to bulk, a speed compared with a standard that rises every year, and a general decline. Lumber stands beside the original's slow freight, furniture beside manufactured goods, and grain, timber and ore keep the classes R gives grain, wood and coal.
+
+Three values are ours. A full car of any class earns on one scale, so the original's 25 percent bonus for mail is left out. One tile counts as four of the original's, because our maps are small. Without that, bulk beats mail even on the longest line.
+
+Both maps were tested with every pair of towns, for ten minutes each, using the best engine and train length for each traffic. Bulk earned most on most lines under about nine tiles, and mail on most lines over thirteen. Passengers came close behind on lines between large towns. No traffic was best everywhere.
+
 ## Finance reference
 
 - A railroad starts with $1,000,000: a $500,000 bond at 4 percent and 100,000 shares at $5 (M 95–96).
@@ -81,15 +89,9 @@ The [milestones](design.md#subsequent-milestones) have not been changed. These a
 
 ## Agreed on 2026-12-24
 
-The owner accepted the split of milestone 1 above and the change of pay. The first part, IDs, calendar and books, is in save version 5. The new pay rules are not built yet.
+The owner accepted the split of milestone 1 above and the change of pay. The first part, IDs, calendar and books, is in save version 5. The pay rules followed.
 
-| Traffic | Today | Agreed direction |
-| --- | --- | --- |
-| Mail | $110 per tile, time ignored | Most sensitive to speed and distance |
-| Passengers | Fare rises with distance and speed | Second to mail. Keep the present fare structure and rebalance it against mail |
-| Bulk freight | $300 per tile, time ignored | Close to a flat fee per load |
-
-Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight. Exact values and the class of lumber and furniture are still to be chosen.
+Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight.
 
 `restore` also rejects negative cash, which must change before operating costs are added. See [before enabling expenses](modernization.md#before-enabling-expenses).
 

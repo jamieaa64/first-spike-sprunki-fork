@@ -16,7 +16,8 @@
 | --- | --- | --- |
 | [scenarios.ts](../src/scenarios.ts) | Map dimensions, start funds, terrain, town demand, sites, optional contract | Town array order and width are part of save compatibility |
 | [market.ts](../src/market.ts) | Commodity catalog, industry inputs, eligible orders and production | Stocks are carloads. Several sites can contribute to a single depot market |
-| [passengers.ts](../src/passengers.ts) | Directional waiting counts, capacity, queue validation and fare equation | Matrix row is origin, column is destination, diagonal stays zero |
+| [pay.ts](../src/pay.ts) | Pay classes and the rate for a load or rider | Pure function of traffic, distance, time and year. Called when a train loads |
+| [passengers.ts](../src/passengers.ts) | Directional waiting counts, capacity, queue validation | Matrix row is origin, column is destination, diagonal stays zero |
 | [books.ts](../src/books.ts) | Calendar, monthly books, yearly totals and their validation | Each month's closing cash is the next month's opening cash |
 | [sim.ts](../src/sim.ts) | Company state, graph, services, settlement, objectives and import | Simulation tests run without Vue, Phaser or a browser |
 | [App.vue](../src/App.vue) | Input, clock driver, autosave and scenario switching | Rendering and opening reports must not change market state |

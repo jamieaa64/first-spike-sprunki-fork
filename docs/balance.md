@@ -2,6 +2,16 @@
 
 [Handbook](README.md) · Measurements from [cb287c4](https://github.com/keiserjb/iron-valley/tree/cb287c467234a313c75694ee64ee9f84bfba9578)
 
+**These figures predate the current pay rules.** They are kept as a baseline. Under the current rules, the same ten minutes on the same line end as follows. Rates fall during the run, which covers ten years.
+
+| Traffic | Best purchase | Rate at the start | Receipts | Ending cash |
+| --- | --- | ---: | ---: | ---: |
+| Passengers | Red Swift, one coach | $133 | $125,822 | $153,422 |
+| Timber | Sparrow, one car | $2,596 | $87,874 | $128,474 |
+| Mail | Red Swift, two cars | $2,160 | $150,138 | $175,338 |
+
+Timber is still held to 36 loads by the full sawmill. The rest of this page describes the baseline.
+
 Which purchase makes the biggest difference on the same line? Run the following command from the project root with Node 24.
 
 ```sh

@@ -16,8 +16,8 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | T06 | Aging and upkeep | Missing | No fleet purchase dates, usage costs or aging. The manual connects age to maintenance expense. | M 71, 101 |
 | T07 | Replacement and retirement | Missing | No way to upgrade a working engine, sell one or withdraw a service. | UI, M 71 |
 | T08 | Reliability | Open | No random equipment failure system. Age alone does not establish a historical breakdown probability. | M 71, 80 |
-| T09 | Long-run rate changes | Missing | Service creation stores a fixed quote. Historical evidence establishes a general downward trend, not an annual schedule. | SIM, M 82 |
-| T10 | Timeliness by freight class | Partial | Commodity and direct distance affect the price. Transit time does not. The manual distinguishes time-sensitive mail from bulk freight. | SIM, M 81–82 |
+| T09 | Long-run rate changes | Working | Rates fall each January, fastest for mail. Each load keeps its pickup rate. Historical evidence establishes a general downward trend, not an annual schedule. | SIM, M 82 |
+| T10 | Timeliness by freight class | Working | Five classes differ in sensitivity to distance and speed. The manual distinguishes time-sensitive mail from bulk freight. | SIM, M 81–82 |
 | T11 | Local rate changes | Missing | No opening incentives, temporary premiums or competitive rate cuts. | M 58–60, 109–110 |
 | T12 | Business cycle | Missing | No economy-wide conditions. Documented effects include financing, construction and traffic supply. A direct universal multiplier on receipts is unverified. | M 96, 103 |
 | T13 | Progression at different speeds | Partial | Existing timing tests cover freight. Future tests must cover fiscal closes, discoveries and event sequences as well. | TEST, M 150 |

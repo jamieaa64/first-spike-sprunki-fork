@@ -1,20 +1,15 @@
-import {
-  seats,
-  passengerOffice,
-  validOffice,
-  replenish,
-  fare,
-} from './passengers.ts'
+import { seats, passengerOffice, validOffice, replenish } from './passengers.ts'
 import {
   openBook,
   validBooks,
   type Account,
+  date,
   type Book,
   type Calendar,
 } from './books.ts'
+import { rate, type Traffic } from './pay.ts'
 import { valley, type Scenario } from './scenarios.ts'
 import {
-  goods,
   catchment,
   options as marketOptions,
   markets as makeMarkets,
@@ -22,7 +17,6 @@ import {
   production,
   capacity,
   extraCar,
-  type Cargo,
 } from './market.ts'
 export const depot = 8500
 export const version = 5
@@ -38,7 +32,6 @@ const legacyEngines = ['sparrow', 'red-swift']
 const engineModel = (id: string) => engines.find((e) => e.id === id)
 export type Edge = [number, number]
 type Track = [...Edge, owner: string]
-export type Traffic = Cargo | 'Passengers'
 type Train = {
   id: number
   owner: string
@@ -202,7 +195,9 @@ export function createSimulation(scenario: Scenario) {
         ([a, b, owner]) =>
           owner === player &&
           valid(a) &&
-          valid(b) && distance(a, b) > 0 && distance(a, b) < 1.5,
+          valid(b) &&
+          distance(a, b) > 0 &&
+          distance(a, b) < 1.5,
       ) ||
       !s.trains.every(
         (t) =>
@@ -396,6 +391,19 @@ export function createSimulation(scenario: Scenario) {
     return []
   }
 
+  // The current rate for a trip that takes this long.
+  function quote(
+    s: State,
+    t: Pick<Train, 'a' | 'b' | 'cargo' | 'duration'>,
+    second: number,
+  ) {
+    return rate(
+      t.cargo,
+      distance(towns[t.a].p, towns[t.b].p),
+      t.duration,
+      date(s.calendar, second).year,
+    )
+  }
   function service(
     s: State,
     a: number,
@@ -415,16 +423,7 @@ export function createSimulation(scenario: Scenario) {
     const input = profiles(s.stations)[a]?.sites.find(
       (site) => site.output === cargo,
     )?.input
-    const pay =
-      cargo === 'Passengers'
-        ? path.length
-          ? fare(distance(towns[a].p, towns[b].p), duration)
-          : 0
-        : path.length && goods[cargo]
-          ? goods[cargo].rate +
-            (cargo === 'Mail' ? 110 : 300) *
-              Math.round(distance(towns[a].p, towns[b].p))
-          : 0
+    const pay = path.length ? quote(s, { a, b, cargo, duration }, s.time) : 0
     const price = (model?.price ?? 0) + extraCar * (cars - 1)
     const error =
       !model || !path.length
@@ -498,7 +497,12 @@ export function createSimulation(scenario: Scenario) {
       ),
     )
   }
-  function load(s: State, t: Train) {
+  // Pay is fixed when a train is loaded and holds until it is delivered.
+  function load(s: State, t: Train, second = s.time) {
+    board(s, t)
+    if (t.loaded) t.pay = quote(s, t, second)
+  }
+  function board(s: State, t: Train) {
     if (t.cargo === 'Passengers') {
       const [from, to] = t.elapsed === 0 ? [t.a, t.b] : [t.b, t.a]
       t.loaded = Math.min(t.cars * seats, s.passengers.waiting[from][to])
@@ -579,7 +583,7 @@ export function createSimulation(scenario: Scenario) {
           (t.elapsed === 0 ||
             (t.cargo === 'Passengers' && t.elapsed === t.duration))
         )
-          load(s, t)
+          load(s, t, i)
     }
   }
   function position(t: Train, fraction = 0, offset = 0) {
@@ -677,7 +681,7 @@ export function createSimulation(scenario: Scenario) {
     }
     for (const t of s.trains)
       if (t.elapsed < t.duration) {
-        load(s, t)
+        board(s, t)
         if (!t.loaded) t.elapsed = 0
       }
     return restore(JSON.stringify(s))

@@ -38,7 +38,7 @@ These are repeatable procedures. The table does not imply that every case has al
 | --- | --- | --- |
 | B01 | Pause a fresh Iron Valley game. Select Pine Ridge, then Mill Creek | Preview shows 6 and 4 riders per destination, two stations and $28,400 total |
 | B02 | Clear. Tap the tile immediately east of Pine Ridge center, then Mill Creek | Farm and logging camp both appear. Quote falls to $26,900 |
-| B03 | Build the eastern line. Open Trains and change service | Timber, grain, mail and passengers are choices. A Sparrow coach quotes seven seconds and $103 per rider |
+| B03 | Build the eastern line. Open Trains and change service | Timber, grain, mail and passengers are choices. A Sparrow coach quotes seven seconds and $102 per rider |
 | B04 | Buy a coach. Attempt to schedule the reverse direction | Existing shuttle prevents a duplicate. Treasury changes once |
 | B05 | Resume. Reload on a return trip | Coach still runs, paid journeys persist and the next arrival adds one receipt |
 | B06 | Open Markets and schedule timber on the same line | Timber deliveries add lumber at Mill Creek. The passenger ledger stays separate |

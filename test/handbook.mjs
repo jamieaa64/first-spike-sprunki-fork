@@ -14,20 +14,24 @@ test('handbook opening quotes and live passenger queues', () => {
     assert.equal(valley.cash - s.cash, east ? 26900 : 28400)
     assert.equal(sim.options(0, 1, s.stations).includes('Grain'), east)
     const swift = sim.service(s, 0, 1, 'red-swift', 'Passengers').train
-    assert.deepEqual([swift.duration, swift.pay], [5, 144])
-    assert.equal(sim.service(s, 0, 1, 'sparrow', 'Timber').train.pay, 3500)
-    assert.equal(sim.service(s, 0, 1, 'sparrow', 'Mail').train.pay, 1420)
+    assert.deepEqual([swift.duration, swift.pay], [5, 133])
+    assert.deepEqual(
+      ['Timber', 'Mail'].map(
+        (c) => sim.service(s, 0, 1, 'sparrow', c).train.pay,
+      ),
+      east ? [2655, 1851] : [2596, 1620],
+    )
     assert.ok(sim.dispatch(s, 0, 1, 'sparrow', 'Passengers'))
     const t = s.trains[0]
     assert.deepEqual(
       [s.cash, t.duration, t.pay],
-      east ? [42100, 7, 103] : [40600, 8, 90],
+      east ? [42100, 7, 102] : [40600, 8, 92],
     )
     if (east) continue
     for (const expected of [
       [0, 10, 20, 20, 0, 0, 40600],
-      [8, 16, 4, 20, 20, 1800, 42400],
-      [16, 2, 8, 20, 40, 3600, 44200],
+      [8, 16, 4, 20, 20, 1840, 42440],
+      [16, 2, 8, 20, 40, 3680, 44280],
     ]) {
       sim.tick(s, expected[0] - s.time)
       const { waiting, riders, fares } = s.passengers

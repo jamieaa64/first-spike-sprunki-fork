@@ -52,7 +52,7 @@ Survey a gold tile on the east edge of Pine Ridge to collect grain from a nearby
 | Kingsport | Furniture | Lumber | Pine Ridge, Fairfield, Iron Hill |
 | Iron Hill | Ore | Mine | Kingsport |
 
-Every pair also supports mail. The first car is included in the engine price. Each additional car costs $2,400 and adds 12% to the base travel time before rounding. A train carries one commodity in up to four cars. Payout is based on the commodity and direct town distance. Only loaded cars earn revenue. Freight trains return empty.
+Every pair also supports mail. The first car is included in the engine price. Each additional car costs $2,400 and adds 12% to the base travel time before rounding. A train carries one commodity in up to four cars. Pay depends on the kind of cargo, the direct distance between towns, the trip time and the year. Rates fall every January. See [how pay is set](docs/operations.md#how-pay-is-set). Only loaded cars earn revenue. Freight trains return empty.
 
 Stock and orders are counted in carloads. Raw materials replenish every five simulation seconds. Mail and open orders replenish every eight. Each commodity has space for 12 loads and up to six open orders per town. A departure reserves stock, orders and any required processing space. Manufacturing converts one load to one finished load on arrival. Local consumption removes one finished load every 24 seconds. Trains leave with partial loads and wait when nothing can be shipped.
 
@@ -60,12 +60,12 @@ Stock and orders are counted in carloads. Raw materials replenish every five sim
 
 Each station costs $8,500. Orthogonal and diagonal segments cost $1,500 and $2,100 respectively. Bridging adds $3,800 per affected segment and mountain construction adds $2,400. Shared edges are free. Tracks join at common tile centers. Crossing between tiles does not create a junction.
 
-The game autosaves per browser and origin. Save version 5 adds the calendar, monthly books and IDs. Version 4 preserved version 3 freight progress and added passenger queues. The original save key stays intact. For versions 1 and 2, conversion follows the earlier freight migration rules. Existing trains retain per-car rates, with unsupported services reassigned to mail. The fleet ledger and delivery objective start fresh on conversion. Company cash, loads and freight income carry forward. New game replaces the current save after confirmation.
+The game autosaves per browser and origin. Save version 5 adds the calendar, monthly books and IDs. Version 4 preserved version 3 freight progress and added passenger queues. The original save key stays intact. For versions 1 and 2, conversion follows the earlier freight migration rules. Loads in transit retain their per-car rates, with unsupported services reassigned to mail. The fleet ledger and delivery objective start fresh on conversion. Company cash, loads and freight income carry forward. New game replaces the current save after confirmation.
 
 ## Implementation
 
-Use Node 24. The simulation in src/sim.ts, the calendar and books in src/books.ts and market logic in src/market.ts have no browser dependencies. src/map.ts renders the valley, track and trains. src/App.vue handles surveys, dispatch, the clock and storage.
+Use Node 24. The simulation in src/sim.ts, the calendar and books in src/books.ts, pay in src/pay.ts and market logic in src/market.ts have no browser dependencies. src/map.ts renders the valley, track and trains. src/App.vue handles surveys, dispatch, the clock and storage.
 
 Define maps in src/scenarios.ts. Each scenario supplies dimensions, terrain, town and industry placement, starting capital, a visual seed and an optional delivery contract. Save files rely on stable scenario IDs and town order. Both maps fit on one screen.
 
-Each scenario supports one station per town and one train per directed pair per commodity. Routes use the shortest track distance at purchase. Existing trains keep their paths when shortcuts open. Trains can share track without collision checks. Prices are fixed and there are no operating expenses yet.
+Each scenario supports one station per town and one train per directed pair per commodity. Routes use the shortest track distance at purchase. Existing trains keep their paths when shortcuts open. Trains can share track without collision checks. Equipment prices are fixed and there are no operating expenses yet.

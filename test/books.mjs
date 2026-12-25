@@ -45,7 +45,7 @@ test('a delivery on the first second of a month belongs to that month', () => {
   assert.equal(s.books.length, 2)
   assert.equal(s.books[0].freight, 0)
   assert.equal(s.books[1].opening, before)
-  assert.equal(s.books[1].freight, 3500)
+  assert.equal(s.books[1].freight, 2596)
 })
 
 test('the books explain every dollar, by year and by kind of traffic', () => {

@@ -12,7 +12,8 @@ for (const cargo of ['Passengers', 'Timber', 'Mail']) {
       if (!sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
         throw Error('Cannot build centered Pine Ridge to Mill Creek')
       const quote = sim.service(s, 0, 1, model.id, cargo, cars)
-      if (!sim.dispatch(s, 0, 1, model.id, cargo, cars)) throw Error(quote.error)
+      if (!sim.dispatch(s, 0, 1, model.id, cargo, cars))
+        throw Error(quote.error)
       const train = s.trains[0]
       const outlay = valley.cash - s.cash
       sim.tick(s, seconds)
@@ -24,7 +25,7 @@ for (const cargo of ['Passengers', 'Timber', 'Mail']) {
         cars,
         outlay,
         oneWay: train.duration,
-        rate: train.pay,
+        openingRate: quote.train.pay,
         delivered: cargo === 'Passengers' ? s.passengers.riders : s.loads,
         receipts: train.revenue,
         cash: s.cash,

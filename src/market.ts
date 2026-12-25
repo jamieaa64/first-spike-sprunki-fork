@@ -1,11 +1,11 @@
 // Stock, open orders and train capacity all use carloads.
 export const goods = {
-  Timber: { car: 'Log flat', color: '#ac693e', rate: 1400 },
-  Lumber: { car: 'Stake car', color: '#efbe65', rate: 2400 },
-  Grain: { car: 'Hopper', color: '#e59a1c', rate: 1600 },
-  Furniture: { car: 'Boxcar', color: '#ad4435', rate: 3200 },
-  Ore: { car: 'Gondola', color: '#788488', rate: 1850 },
-  Mail: { car: 'Postal van', color: '#4c8299', rate: 650 },
+  Timber: { car: 'Log flat', color: '#ac693e' },
+  Lumber: { car: 'Stake car', color: '#efbe65' },
+  Grain: { car: 'Hopper', color: '#e59a1c' },
+  Furniture: { car: 'Boxcar', color: '#ad4435' },
+  Ore: { car: 'Gondola', color: '#788488' },
+  Mail: { car: 'Postal van', color: '#4c8299' },
 }
 export type Cargo = keyof typeof goods
 export const cargoNames = Object.keys(goods) as Cargo[]

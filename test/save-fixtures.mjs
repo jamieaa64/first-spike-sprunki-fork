@@ -12,7 +12,7 @@ function fixture(name) {
   )
 }
 
-test('published v3 save matches original freight balances across conversion', () => {
+test('published v3 save settles its loads at the saved rate, then uses current rates', () => {
   const sim = createSimulation(valley)
   const raw = fixture('iron-valley-v3')
   const s = sim.restore(raw)
@@ -41,7 +41,7 @@ test('published v3 save matches original freight balances across conversion', ()
   sim.tick(s, 62)
   for (let i = 0; i < 248; i++) sim.tick(copy, 0.25)
   assert.deepEqual(copy, s)
-  assert.deepEqual(balances(s), [70, 48640, 37940, 15, 6, 4, 7])
+  assert.deepEqual(balances(s), [70, 50248, 39548, 15, 6, 4, 7])
 })
 
 test('published v4 save settles only the returning passengers and preserves the contract', () => {
@@ -67,6 +67,6 @@ test('published v4 save settles only the returning passengers and preserves the 
   sim.tick(s, 54)
   sim.tick(copy, 54)
   assert.deepEqual(copy, s)
-  assert.deepEqual(balances(s), [72, 59530, 17500, 5, 9230, 130, 15])
+  assert.deepEqual(balances(s), [72, 56196, 13680, 5, 9716, 130, 15])
   assert.deepEqual(sim.objective(s), { served: 2, delivered: 0, won: false })
 })

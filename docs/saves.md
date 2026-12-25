@@ -73,9 +73,9 @@ Run `node --test test/save-fixtures.mjs test/books.mjs` to check the three saved
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 6.5 | $12,120 | $1,420 | 1 | 0 | 0 | 1 |
 | 8 | $19,120 | $8,420 | 3 | 2 | 1 | 1 |
-| 70 | $48,640 | $37,940 | 15 | 6 | 4 | 7 |
+| 70 | $50,248 | $39,548 | 15 | 6 | 4 | 7 |
 
-The original freight simulator and the version 4 importer produced these same results. The newer map exposes the nearby farm on this station's service menu. Its additional inventory and passenger activity are outside the comparison.
+Loads already aboard settle at their saved rate. Later pickups use the current pay rules, so the last row changed when those were introduced. The version 4 importer matched the original simulator throughout. The newer map exposes the nearby farm on this station's service menu. Its additional inventory and passenger activity are outside the comparison.
 
 ### A coach coming home
 
@@ -85,6 +85,6 @@ The original freight simulator and the version 4 importer produced these same re
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 12.25 | $38,075 | $3,500 | $1,775 | 25 | 24 |
 | 18 | $39,779 | $3,500 | $3,479 | 49 | 15 |
-| 72 | $59,530 | $17,500 | $9,230 | 130 | 15 |
+| 72 | $56,196 | $13,680 | $9,716 | 130 | 15 |
 
 At second 18 the treasury increases by $1,704 for the 24 people already on board. The 15 new passengers will pay later. At second 72 the railway serves two towns and still owes all ten furniture loads.

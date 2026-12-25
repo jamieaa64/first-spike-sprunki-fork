@@ -19,9 +19,6 @@ export function replenish(office: Office, demand: number[]) {
     }),
   )
 }
-export function fare(distance: number, seconds: number) {
-  return Math.round((35 + distance * 9) * Math.min(1.5, distance / seconds))
-}
 export function validOffice(o: Office, count: number) {
   return (
     [o.riders, o.fares].every((n) => Number.isSafeInteger(n) && n >= 0) &&

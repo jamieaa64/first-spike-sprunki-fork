@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { seats } from './passengers'
-import { type Traffic, createSimulation, engines, depot } from './sim'
+import { createSimulation, engines, depot } from './sim'
+import { payClass, type Traffic } from './pay'
 import { date, annual, type Account } from './books'
 import { scenarios, valley } from './scenarios'
 import { launch } from './map'
@@ -279,7 +280,8 @@ function reset() {
     cars.value = 1
     engine.value = engines[0].id
     blocked.value = unreadable = false
-    if (backup) message.value = 'The unreadable save was kept as ' + backup + '.'
+    if (backup)
+      message.value = 'The unreadable save was kept as ' + backup + '.'
     save()
   }
 }
@@ -386,7 +388,8 @@ onUnmounted(() => {
           ><b
             >№ {{ t.id }} · {{ towns[t.a].name }}
             {{ t.cargo === 'Passengers' ? '↔' : '→' }} {{ towns[t.b].name }}</b
-          ><br />{{ engines.find((e) => e.id === t.engine)!.name }} · {{ t.cars }} ×
+          ><br />{{ engines.find((e) => e.id === t.engine)!.name }} ·
+          {{ t.cars }} ×
           {{ t.cargo === 'Passengers' ? 'Coach' : goods[t.cargo].car }}
           <template v-if="t.cargo === 'Passengers'"
             ><br />{{ t.ridersByLeg[0] }} out ·
@@ -401,9 +404,7 @@ onUnmounted(() => {
     </section>
     <aside>
       <nav>
-        <button :class="{ on: surveying }" @click="mode(true)">
-          Build
-        </button>
+        <button :class="{ on: surveying }" @click="mode(true)">Build</button>
         <button
           :class="{ on: !building && !marketsOpen && !booksOpen }"
           @click="mode(false)"
@@ -523,7 +524,10 @@ onUnmounted(() => {
           tile and its eight neighbors.
         </p>
         <div class="towns">
-          <button v-for="(t, i) in towns" @click="choose(stakes(state, [t.p])[0])">
+          <button
+            v-for="(t, i) in towns"
+            @click="choose(stakes(state, [t.p])[0])"
+          >
             {{ state.stations[i] >= 0 ? '◆ ' : '' }}{{ t.name }}
           </button>
         </div>
@@ -608,8 +612,8 @@ onUnmounted(() => {
               </div>
               <p class="tip">
                 {{ cars * seats }} seats · {{ money(offer.train.pay) }} per
-                rider · {{ offer.train.duration }}s each way. Coaches pick up at
-                both ends and run even when empty.
+                rider this year · {{ offer.train.duration }}s each way. Coaches
+                pick up at both ends and run even when empty.
               </p>
             </template>
             <template v-else>
@@ -621,11 +625,22 @@ onUnmounted(() => {
               <p v-if="!offer.error" class="tip">
                 {{ available(state, offer.train) }} of {{ cars }}
                 {{ cars === 1 ? 'car' : 'cars' }} ready ·
-                {{ money(offer.train.pay) }} per car ·
+                {{ money(offer.train.pay) }} per car this year ·
                 {{ offer.train.duration * 2 }}s round trip. Trains wait for at
                 least one load.
               </p></template
             >
+            <p>
+              {{ payClass(cargo) }} ·
+              {{
+                cargo === 'Mail' || cargo === 'Passengers'
+                  ? 'Pay depends on speed and distance.'
+                  : payClass(cargo) === 'Bulk freight'
+                    ? 'Pay hardly depends on speed or distance.'
+                    : 'Pay depends partly on speed and distance.'
+              }}
+              Rates fall over the years.
+            </p>
           </template>
           <p v-if="offer.error">{{ offer.error }}</p>
           <button class="buy" :disabled="!!offer.error" @click="buy">

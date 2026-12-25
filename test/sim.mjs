@@ -43,9 +43,13 @@ test('custom station and branch reuse existing track', () => {
   assert.deepEqual(q, survey(s, [b, c]))
   assert.ok(build(s, [p, b, c]))
   assert.ok(pathBetween(s, 0, 2).includes(b))
-  assert.equal(service(s, 0, 2, 'red-swift').train.pay, service(s, 0, 2, 'sparrow').train.pay)
   assert.ok(
-    service(s, 0, 2, 'red-swift').train.duration < service(s, 0, 2, 'sparrow').train.duration,
+    service(s, 0, 2, 'red-swift').train.pay >
+      service(s, 0, 2, 'sparrow').train.pay,
+  )
+  assert.ok(
+    service(s, 0, 2, 'red-swift').train.duration <
+      service(s, 0, 2, 'sparrow').train.duration,
   )
 })
 test('bridge and mountain premiums, reserve for first engine', () => {

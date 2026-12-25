@@ -56,11 +56,12 @@ test('empty departures earn nothing and still reach return passengers', () => {
   sim.tick(s, t.duration)
   assert.deepEqual(sim.objective(s), { served: 2, delivered: 0, won: false })
 })
-test('faster engines earn more per rider and leave bulk rates unchanged', () => {
+test('faster engines raise fares far more than bulk rates', () => {
   const { sim, s } = line()
   const rate = (engine, c) => sim.service(s, 0, 1, engine, c).train.pay
-  assert.ok(rate('red-swift', 'Passengers') > rate('sparrow', 'Passengers'))
-  assert.equal(rate('red-swift', 'Timber'), rate('sparrow', 'Timber'))
+  const gain = (c) => rate('red-swift', c) / rate('sparrow', c)
+  assert.ok(gain('Passengers') > 1.4)
+  assert.ok(gain('Timber') > 1 && gain('Timber') < 1.1)
   sim.tick(s, 6)
   assert.equal(s.passengers.waiting[0][1], 36)
   assert.equal(s.passengers.waiting[1][0], 24)

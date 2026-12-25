@@ -1,0 +1,50 @@
+import type { Cargo } from './market.ts'
+import { seats } from './passengers.ts'
+
+export type Traffic = Cargo | 'Passengers'
+// Classes run from the most to the least sensitive to distance and speed.
+// They follow the original game. docs/research.md explains the evidence.
+export const classes = [
+  'Mail',
+  'Passengers',
+  'Fast freight',
+  'Slow freight',
+  'Bulk freight',
+] as const
+const classOf: Record<Traffic, number> = {
+  Mail: 0,
+  Passengers: 1,
+  Furniture: 2,
+  Lumber: 3,
+  Grain: 3,
+  Timber: 4,
+  Ore: 4,
+}
+export const payClass = (traffic: Traffic) => classes[classOf[traffic]]
+// Dollars per point of value in a full car. Sets the size of the economy.
+const scale = 12
+// One of our tiles stands for about four on the original's larger maps.
+const tileLength = 4
+// Turns tiles per second into the speed units the standard below uses.
+const speedUnits = 20 / 3
+
+// Pay for one carload, or for one rider. Distance is the straight line between
+// towns. Seconds is the time the train takes, so detours and slow engines cost.
+export function rate(
+  traffic: Traffic,
+  distance: number,
+  seconds: number,
+  year: number,
+) {
+  const rank = classOf[traffic]
+  const reach = tileLength * distance * (5 - rank) + 40 * (rank + 1)
+  // Customers expect faster trains each year. Lower classes hardly notice.
+  const patience = 2 * rank * rank
+  const standard = (year - 1790) / 10
+  const pace =
+    ((speedUnits * distance) / seconds + patience) / (standard + patience)
+  // All rates drift down as well. 1872 is the reference year.
+  const era = 78 / (year - 1794)
+  const car = scale * reach * pace * era
+  return Math.round(traffic === 'Passengers' ? car / seats : car)
+}
