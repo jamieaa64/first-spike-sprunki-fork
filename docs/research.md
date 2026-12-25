@@ -196,6 +196,17 @@ Mail grows with towns, as current behavior. In the original, houses and city blo
 
 Version 22 counts the time trains wait for each other and points out the worst signal. This is our own aid. The original leaves the player to see it on the map.
 
+We also checked whether the Continental level is too harsh, over 20 simulated careers for each case. The robots replaced engines after 20 years.
+
+| Plan, all between Pine Ridge and Mill Creek | Jam notice | Outcome | Middle years served | Middle score |
+| --- | --- | --- | ---: | ---: |
+| Two trains, one track | Ignored | All dismissed | 76 | $1,492 |
+| Two trains, one track | Followed | All retired | 100 | $11,002 |
+| Four trains, two tracks | Ignored | All dismissed | 60 | $1,474 |
+| Four trains, two tracks | Followed | All retired | 100 | $7,834 |
+
+Following it meant one second track in the first plan, and usually a second track and one signal tower in the other. Waiting costs twice, since a late train makes fewer trips and is paid less for each. Easier levels pay enough to hide this. With dismissal switched off, the crowded railways only fell deeper into debt, so the stockholders were not the cause. We kept the original's pay for the level.
+
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 
 Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight.

@@ -45,7 +45,8 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 - Added a news history, route warnings and houses for growing towns, and halved the rate of industry changes, as save version 19.
 - Added heights and grades that slow trains, as save version 20.
 - Added the two-year report, mail that grows with towns, difficulty levels and retirement, as save version 21. Three subagents built them in separate worktrees.
-- Added a notice about jammed signals, as save version 22. The Continental level may be too harsh: two of three robot plans were dismissed in every game.
+- Added a notice about jammed signals, as save version 22.
+- Checked whether the Continental level is too harsh. It is not, so its values stay. Crowded track caused the dismissals. See `docs/research.md`.
 - Removed all support for older saves, at the owner's request. Mentions of converted saves in this note describe work that no longer exists.
 - Had the train code reviewed. Fixed an overfilled warehouse that made a save unreadable, a lost place when editing a route that visits a town twice, and a free reset of the pay clock.
 
