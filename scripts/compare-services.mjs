@@ -2,9 +2,12 @@
 import { createSimulation, engines, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
 
-// Marks every station as long established.
+// Marks every station as long established, without rivals, debt or a president
+// to replace.
 function settle(s) {
   s.competition = 'off'
+  s.bonds = []
+  s.shares.treasury = s.shares.total / 2
   s.opened = s.opened.map((month) => (month === null ? null : -1))
 }
 

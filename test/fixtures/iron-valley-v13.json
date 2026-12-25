@@ -1,0 +1,821 @@
+{
+  "version": 13,
+  "towns": ["pine-ridge", "mill-creek", "fairfield", "kingsport", "iron-hill"],
+  "calendar": {
+    "year": 1872,
+    "secondsPerMonth": 5,
+    "epoch": 0
+  },
+  "books": [
+    {
+      "opening": 40000,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -23,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": -2840,
+      "equipment": -5280,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 31848,
+      "fares": 0,
+      "mail": 0,
+      "freight": 1020,
+      "priority": 0,
+      "trainUpkeep": -17,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 32842,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -17,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 32816,
+      "fares": 0,
+      "mail": 152,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -12,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 32947,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -12,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 32926,
+      "fares": 265,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 33176,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 33161,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 33146,
+      "fares": 0,
+      "mail": 104,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 33235,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 33220,
+      "fares": 324,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 33529,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": -160,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 33354,
+      "fares": 0,
+      "mail": 0,
+      "freight": 924,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 34263,
+      "fares": 0,
+      "mail": 100,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 34348,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 34333,
+      "fares": 354,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 34672,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 34657,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 34642,
+      "fares": 0,
+      "mail": 102,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 34729,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 34714,
+      "fares": 282,
+      "mail": 0,
+      "freight": 0,
+      "priority": 368,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 35349,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 35334,
+      "fares": 0,
+      "mail": 0,
+      "freight": 912,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 36231,
+      "fares": 0,
+      "mail": 98,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -6,
+      "lineUpkeep": -9,
+      "interest": -160,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 36154,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -29,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 36116,
+      "fares": 174,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -22,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 36259,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -22,
+      "lineUpkeep": -9,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 36228,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -15,
+      "lineUpkeep": -16,
+      "interest": 0,
+      "construction": -3560,
+      "equipment": 0,
+      "bonds": 4000,
+      "shares": -21830
+    },
+    {
+      "opening": 14807,
+      "fares": 0,
+      "mail": 51,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": -8,
+      "lineUpkeep": -16,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    },
+    {
+      "opening": 14834,
+      "fares": 0,
+      "mail": 0,
+      "freight": 0,
+      "priority": 0,
+      "trainUpkeep": 0,
+      "lineUpkeep": 0,
+      "interest": 0,
+      "construction": 0,
+      "equipment": 0,
+      "bonds": 0,
+      "shares": 0
+    }
+  ],
+  "nextTrain": 4,
+  "seed": 4187559683,
+  "priority": null,
+  "lastFee": 368,
+  "opened": [0, 0, null, null, 27],
+  "reach": [1, 1, 0, 0, 1],
+  "engineShops": [true, false, false, false, false],
+  "shops": [false, false, false, false, false],
+  "served": [true, true, false, false, false],
+  "passengers": {
+    "waiting": [
+      [0, 64, 120, 120, 120],
+      [12, 0, 116, 116, 116],
+      [87, 87, 0, 87, 87],
+      [120, 120, 120, 0, 120],
+      [58, 58, 58, 58, 0]
+    ],
+    "fares": 1399,
+    "riders": 178
+  },
+  "scenarioId": "iron-valley",
+  "cash": 14834,
+  "markets": [
+    {
+      "stock": {
+        "Timber": 12,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 11
+      },
+      "orders": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 6,
+        "Furniture": 6,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 3
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 12
+      },
+      "orders": {
+        "Timber": 5,
+        "Lumber": 0,
+        "Grain": 6,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 5
+      },
+      "delivered": {
+        "Timber": 6,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 3
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 12,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 12
+      },
+      "orders": {
+        "Timber": 0,
+        "Lumber": 6,
+        "Grain": 0,
+        "Furniture": 6,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 12
+      },
+      "orders": {
+        "Timber": 0,
+        "Lumber": 6,
+        "Grain": 6,
+        "Furniture": 0,
+        "Ore": 6,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    },
+    {
+      "stock": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 12,
+        "Mail": 12
+      },
+      "orders": {
+        "Timber": 6,
+        "Lumber": 0,
+        "Grain": 6,
+        "Furniture": 6,
+        "Ore": 0,
+        "Mail": 6
+      },
+      "delivered": {
+        "Timber": 0,
+        "Lumber": 0,
+        "Grain": 0,
+        "Furniture": 0,
+        "Ore": 0,
+        "Mail": 0
+      }
+    }
+  ],
+  "earned": 3463,
+  "loads": 12,
+  "time": 145.5,
+  "stations": [69, 163, -1, -1, 82],
+  "stationOwners": ["player", "player", null, null, "player"],
+  "track": [
+    [69, 92, "player", false],
+    [92, 93, "player", false],
+    [93, 116, "player", false],
+    [116, 139, "player", false],
+    [139, 140, "player", false],
+    [140, 163, "player", false],
+    [69, 70, "player", false],
+    [70, 71, "player", false],
+    [71, 72, "player", false],
+    [72, 73, "player", false],
+    [73, 74, "player", false],
+    [74, 75, "player", false],
+    [75, 76, "player", false],
+    [76, 77, "player", false],
+    [77, 78, "player", false],
+    [78, 79, "player", false],
+    [79, 80, "player", false],
+    [80, 81, "player", false],
+    [81, 82, "player", false]
+  ],
+  "towers": [],
+  "dispatcher": true,
+  "competition": "friendly",
+  "rivals": [
+    {
+      "id": "blackwater",
+      "name": "Blackwater & Western",
+      "president": "Ada Thornbury",
+      "cash": 2517,
+      "stations": [-1, -1, 247, 238, -1],
+      "routes": [
+        {
+          "a": 2,
+          "b": 3,
+          "edges": [
+            [247, 248],
+            [248, 249],
+            [249, 250],
+            [250, 251],
+            [251, 252],
+            [252, 253],
+            [253, 254],
+            [254, 233],
+            [233, 234],
+            [234, 235],
+            [235, 236],
+            [236, 237],
+            [237, 238]
+          ]
+        }
+      ],
+      "revenue": 1175,
+      "bonds": 1,
+      "held": 200,
+      "shares": {
+        "total": 1000,
+        "treasury": 200,
+        "price": 11.99
+      }
+    }
+  ],
+  "wars": [null, null, null, null, null],
+  "climate": 2,
+  "bonds": [4, 5],
+  "bankruptcies": 0,
+  "receivership": false,
+  "shares": {
+    "total": 1000,
+    "treasury": 300,
+    "price": 74.6
+  },
+  "holders": {
+    "average": 38.28,
+    "anger": -1
+  },
+  "offer": {
+    "town": 4,
+    "price": 74.6
+  },
+  "dismissed": false,
+  "news": {
+    "second": 120,
+    "text": "Shares went from $36.00 to $54.25. Stockholders are delighted."
+  },
+  "trains": [
+    {
+      "id": 1,
+      "owner": "player",
+      "engine": "sparrow",
+      "bought": 0,
+      "serviced": 27,
+      "priority": false,
+      "stops": [
+        {
+          "town": 0,
+          "cars": ["Timber", "Timber"],
+          "wait": "any"
+        },
+        {
+          "town": 1,
+          "cars": [],
+          "wait": "none"
+        }
+      ],
+      "at": 0,
+      "moving": true,
+      "last": 69,
+      "held": 136,
+      "paused": false,
+      "path": [69, 92, 93, 116, 139, 140, 163],
+      "elapsed": 0,
+      "duration": 9,
+      "cars": [
+        {
+          "cargo": "Timber",
+          "load": {
+            "from": 0,
+            "to": 1,
+            "amount": 1,
+            "since": 136
+          }
+        },
+        {
+          "cargo": "Timber",
+          "load": {
+            "from": 0,
+            "to": 1,
+            "amount": 1,
+            "since": 136
+          }
+        }
+      ],
+      "revenue": 2856,
+      "trips": 3,
+      "receipts": [0, 1836]
+    },
+    {
+      "id": 2,
+      "owner": "player",
+      "engine": "sparrow",
+      "bought": 0,
+      "serviced": 25,
+      "priority": false,
+      "stops": [
+        {
+          "town": 0,
+          "cars": ["Passengers", "Passengers"],
+          "wait": "none"
+        },
+        {
+          "town": 1,
+          "cars": ["Passengers", "Passengers"],
+          "wait": "none"
+        }
+      ],
+      "at": 1,
+      "moving": true,
+      "last": 163,
+      "held": null,
+      "paused": false,
+      "path": [163, 140, 139, 116, 93, 92, 69],
+      "elapsed": 1,
+      "duration": 9,
+      "cars": [
+        {
+          "cargo": "Passengers",
+          "load": {
+            "from": 1,
+            "to": 0,
+            "amount": 20,
+            "since": 128
+          }
+        },
+        {
+          "cargo": "Passengers",
+          "load": {
+            "from": 1,
+            "to": 0,
+            "amount": 16,
+            "since": 128
+          }
+        }
+      ],
+      "revenue": 1767,
+      "trips": 5,
+      "receipts": [174, 1004]
+    },
+    {
+      "id": 3,
+      "owner": "player",
+      "engine": "sparrow",
+      "bought": 0,
+      "serviced": 28,
+      "priority": false,
+      "stops": [
+        {
+          "town": 0,
+          "cars": ["Mail"],
+          "wait": "any"
+        },
+        {
+          "town": 1,
+          "cars": ["Mail"],
+          "wait": "any"
+        }
+      ],
+      "at": 0,
+      "moving": true,
+      "last": 69,
+      "held": 144,
+      "paused": false,
+      "path": [69, 92, 93, 116, 139, 140, 163],
+      "elapsed": 0,
+      "duration": 8,
+      "cars": [
+        {
+          "cargo": "Mail",
+          "load": {
+            "from": 0,
+            "to": 1,
+            "amount": 1,
+            "since": 144
+          }
+        }
+      ],
+      "revenue": 607,
+      "trips": 6,
+      "receipts": [51, 300]
+    }
+  ]
+}

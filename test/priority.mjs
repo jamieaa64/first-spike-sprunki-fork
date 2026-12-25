@@ -246,6 +246,8 @@ test('offers join connected towns and suit what the origin supplies', () => {
 test('the seed fixes the offers, however the clock is stepped', () => {
   const run = (seed) => {
     const s = fast.fresh(100000, seed)
+    // The stockholders may not stop this long run.
+    s.shares.treasury = s.shares.total / 2
     for (const [a, b] of [
       [pine, mill],
       [mill, kingsport],

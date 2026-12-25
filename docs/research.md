@@ -19,7 +19,7 @@ The plan covers the right systems. The largest gaps are below.
 | Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, interest on an overdraft, and maintenance shops that save 75 percent (M 61–62) | Add bonds later |
 | Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, one per town. Enlarging a station costs the full price of the new size | Allow stations at industries away from towns |
 | Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Built, with signal towers and double track by the block | Add signal overrides later |
-| Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | Up to two, with rate wars. No stock or takeovers | Add bonds and stock next |
+| Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | Up to two, with rate wars, stock and takeovers. They never buy the player's stock | Let cutthroat rivals attempt takeovers |
 
 The designer notes say that without competition the game was "just a puzzle, or a race to accumulate cash" (M 172–173). Iron Valley's current goals, serving towns and delivering a quota, are close to that description.
 
@@ -134,6 +134,17 @@ Version 12 adds rivals and rate wars (M 107–110). As in the original, rivals h
 - The original keeps stations of different railroads at least five squares apart (M 108). We have one station for each town, so a railroad enters a rival's town through the rival's station.
 - Our maps have five and eight towns, so there are at most one and two rivals. Rivals do not fight each other.
 - R starts rate wars only with cutthroat competition. We follow that. Our friendly setting is the default.
+
+Version 13 adds bonds, stock and takeovers (M 95–98, 111–112). These follow the manual: opening capital split between a bond and stockholders, a 4% first bond, rates that rise with each bond and in bad times, no sales at 9%, interest each December, trades of a tenth of the opening shares, a split at $100, stockholders who judge the price each fiscal period, safety for a president whose treasury holds half the shares, new shares offered by a newly served town, bankruptcy, control above half of a rival's shares, a tender at twice the price, and orders to a controlled railroad. R supplied the share price and stockholder formulas (`player.ml` and `stock_market.ml`): net worth plus 2.5 times the period's receipts, divided by the shares, and dismissal after five more bad meetings than good ones. Points that differ or are our own:
+
+- An order moves the price by its share of what the public holds. That matches the manual's 10% on the opening issue, and grows as public shares run out.
+- The economy changes each January, by our own odds, and affects only bond rates. The original also changes construction costs and cargo supply (M 103).
+- A bond is $4,000 and there are 1,000 opening shares, to suit our opening cash.
+- A town always offers to buy shares when its first station joins an existing railway and stockholders are content. The manual says it may.
+- Rivals do not buy the player's stock, so the player cannot lose the railway to a takeover.
+- Fees on bond sales, which the manual mentions without a figure, are left out.
+
+Over 20 simulated games of up to 30 years on Cedar Bend, a president who ran no trains was replaced every time, at the median in 1888. One train was enough to keep the job.
 
 Rivals can fill a small map within a few years. After that a player can only grow through rate wars.
 

@@ -3,12 +3,27 @@ import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { createSimulation, depot, shuttle } from './sim'
 import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
 import { towerPrice } from './signals'
-import { competitions, playerShare, type Competition } from './rivals'
+import {
+  competitions,
+  playerShare,
+  transfer,
+  type Competition,
+  type Rival,
+} from './rivals'
 import RouteEditor from './RouteEditor.vue'
 import { catalog, engineModel } from './engines'
 import { engineShopPrice, shopPrice, stationSize } from './stations'
 import { payClass, type Traffic } from './pay'
-import { date, annual, operating, type Account, type Book } from './books'
+import {
+  date,
+  annual,
+  operating,
+  purchases,
+  financing,
+  type Account,
+  type Book,
+} from './books'
+import { bondValue, climates, lot, patience, warning } from './finance'
 import { scenarios, valley } from './scenarios'
 import { launch } from './map'
 import { cargoNames, goods, extraCar, capacity } from './market'
@@ -50,7 +65,7 @@ const newGame = () => {
   s.competition = rivalry.value
   return s
 }
-const key = scenario.id + ':12'
+const key = scenario.id + ':13'
 const state = reactive(newGame()),
   speed = ref(1),
   saved = ref(true),
@@ -58,7 +73,7 @@ const state = reactive(newGame()),
 let unreadable = false
 try {
   const raw =
-      [12, 11, 10, 9, 8, 7, 6, 5, 4, 3]
+      [13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3]
         .map((v) => localStorage.getItem(scenario.id + ':' + v))
         .find((v) => v !== null) ?? null,
     previous = localStorage.getItem('iron-valley:2'),
@@ -93,6 +108,61 @@ function improve(
   message.value = towns[town].name + ' now has ' + what + '.'
   save()
 }
+const perShare = (price: number) => '$' + price.toFixed(2)
+const player = 'player'
+// Runs a deal with a bank, the public or another railroad.
+function deal(done: boolean, text: string) {
+  message.value = done ? text : 'That deal is no longer possible.'
+  save()
+}
+const quoteStock = (id: string, buying: boolean) =>
+  sim.stockQuote(state, id, buying)
+function tradeShares(id: string, name: string, buying: boolean) {
+  const { price } = quoteStock(id, buying)
+  deal(
+    sim.tradeStock(state, id, buying),
+    (buying ? 'Bought ' : 'Sold ') +
+      lot +
+      ' shares of ' +
+      name +
+      ' at ' +
+      perShare(price) +
+      '.',
+  )
+}
+function bankrupt() {
+  if (
+    !confirm(
+      'Declare bankruptcy? Cash repays what bonds it can and half of the rest are written off. You lose your treasury shares, and cannot lay track until every bond is repaid.',
+    )
+  )
+    return
+  deal(sim.declareBankruptcy(state), 'Bankruptcy declared.')
+}
+const confidence = computed(() => {
+  const { anger } = state.holders
+  if (state.shares.treasury >= state.shares.total / 2)
+    return 'You hold half of the shares, so you cannot be replaced.'
+  if (anger >= warning)
+    return (
+      'Stockholders may replace you after ' +
+      (patience - anger) +
+      ' more bad ' +
+      (patience - anger === 1 ? 'meeting.' : 'meetings.')
+    )
+  return anger > 0
+    ? 'Stockholders are losing patience.'
+    : 'Stockholders are content.'
+})
+// The line a railroad you control is asked to build.
+const order = reactive<Record<string, { from: number; to: number }>>({})
+const orderFor = (rival: Rival) =>
+  sim.orderQuote(state, rival.id, ordered(rival).from, ordered(rival).to)
+const ordered = (rival: Rival) =>
+  (order[rival.id] ??= {
+    from: rival.stations.findIndex((p) => p >= 0),
+    to: -1,
+  })
 const larger = (town: number) => stationSize(state.reach[town] + 1)
 // This year beside the last one.
 const report = computed(() =>
@@ -105,13 +175,14 @@ const accountNames: Record<Account, string> = {
   priority: 'Priority shipments',
   trainUpkeep: 'Train upkeep',
   lineUpkeep: 'Track and station upkeep',
-  interest: 'Interest on overdraft',
+  interest: 'Interest on bonds and overdraft',
   construction: 'Track and stations',
   equipment: 'New engines and cars',
+  bonds: 'Bonds sold and repaid',
+  shares: 'Shares and other railroads',
 }
 const operatingResult = (book: Book) =>
   operating.reduce((sum, a) => sum + book[a], 0)
-const purchases: Account[] = ['construction', 'equipment']
 const points = ref<number[]>([]),
   tab = ref<'build' | 'trains' | 'markets' | 'books' | 'signals' | 'rivals'>(
     state.trains.length ? 'trains' : 'build',
@@ -344,6 +415,7 @@ function reset() {
       }
     Object.assign(state, newGame())
     for (const id in swaps) delete swaps[id]
+    for (const id in order) delete order[id]
     spot.value = -1
     points.value = []
     speed.value = 1
@@ -614,7 +686,16 @@ onUnmounted(() => {
         }}
       </p>
       <p role="status" v-if="message">{{ message }}</p>
-      <template v-if="tab === 'signals'">
+      <template v-if="state.dismissed">
+        <h2>You have been replaced</h2>
+        <p>
+          The stockholders met too many times without better news, and chose
+          another president. Your railway closed its books in {{ today }} with
+          shares at {{ perShare(state.shares.price) }}.
+        </p>
+        <button class="buy" @click="reset">New game</button>
+      </template>
+      <template v-else-if="tab === 'signals'">
         <h2>Signals</h2>
         <p>
           Stations and signal towers divide the line into blocks. One train at a
@@ -785,7 +866,8 @@ onUnmounted(() => {
         <div v-for="rival in state.rivals" class="market">
           <b>{{ rival.name }}</b>
           <p>
-            President {{ rival.president }} · {{ money(rival.cash) }} in hand
+            President {{ rival.president }} · {{ money(rival.cash) }} in hand ·
+            {{ rival.bonds }} {{ rival.bonds === 1 ? 'bond' : 'bonds' }}
           </p>
           <p>
             Serves
@@ -796,6 +878,124 @@ onUnmounted(() => {
                 .join(', ')
             }}
           </p>
+          <p>
+            Shares at {{ perShare(rival.shares.price) }}. You hold
+            {{ rival.held }} of {{ rival.shares.total }}, the company
+            {{ rival.shares.treasury }} and the public
+            {{ sim.publicShares(rival) }}.
+            <template v-if="sim.controls(rival)"
+              >You control this railroad.</template
+            >
+            <template v-else>More than half gives you control.</template>
+          </p>
+          <div class="buyers">
+            <button
+              v-if="!sim.tenderCost(rival)"
+              :disabled="!!quoteStock(rival.id, true).error"
+              @click="tradeShares(rival.id, rival.name, true)"
+            >
+              Buy {{ lot }} · {{ money(quoteStock(rival.id, true).amount) }}
+            </button>
+            <button
+              v-else
+              :disabled="sim.tenderCost(rival) > state.cash"
+              @click="
+                deal(
+                  sim.tender(state, rival.id),
+                  'You now own all of ' + rival.name + '.',
+                )
+              "
+            >
+              Buy all the rest at twice the price ·
+              {{ money(sim.tenderCost(rival)) }}
+            </button>
+            <button
+              :disabled="!rival.held"
+              @click="tradeShares(rival.id, rival.name, false)"
+            >
+              Sell {{ lot }} · {{ money(quoteStock(rival.id, false).amount) }}
+            </button>
+          </div>
+          <template v-if="sim.controls(rival)">
+            <div class="buyers">
+              <button
+                :disabled="rival.cash < transfer"
+                @click="
+                  deal(
+                    sim.takeCash(state, rival.id),
+                    'Took ' + money(transfer) + ' from ' + rival.name + '.',
+                  )
+                "
+              >
+                Take {{ money(transfer) }}
+              </button>
+              <button
+                :disabled="state.cash < transfer"
+                @click="
+                  deal(
+                    sim.takeCash(state, rival.id, -transfer),
+                    'Gave ' + money(transfer) + ' to ' + rival.name + '.',
+                  )
+                "
+              >
+                Give {{ money(transfer) }}
+              </button>
+              <button
+                v-if="rival.bonds"
+                :disabled="rival.cash < bondValue"
+                @click="
+                  deal(
+                    sim.repayRivalBond(state, rival.id),
+                    rival.name + ' repaid a bond.',
+                  )
+                "
+              >
+                Repay its bond · {{ money(bondValue) }}
+              </button>
+            </div>
+            <label
+              >Build from<select v-model="ordered(rival).from">
+                <option
+                  v-for="(town, i) in towns"
+                  :value="i"
+                  :disabled="rival.stations[i] < 0"
+                >
+                  {{ town.name }}
+                </option>
+              </select></label
+            >
+            <label
+              >to<select v-model="ordered(rival).to">
+                <option :value="-1" disabled>Choose a town</option>
+                <option
+                  v-for="(town, i) in towns"
+                  :value="i"
+                  :disabled="state.stations[i] >= 0 || !!sim.rivalAt(state, i)"
+                >
+                  {{ town.name }}
+                </option>
+              </select></label
+            >
+            <template v-if="ordered(rival).to >= 0">
+              <p v-if="orderFor(rival).error">{{ orderFor(rival).error }}</p>
+              <button
+                :disabled="!!orderFor(rival).error"
+                @click="
+                  deal(
+                    sim.orderTrack(
+                      state,
+                      rival.id,
+                      ordered(rival).from,
+                      ordered(rival).to,
+                    ),
+                    rival.name + ' has built the line.',
+                  )
+                "
+              >
+                Build with its cash · {{ money(orderFor(rival).price) }}
+              </button>
+            </template>
+          </template>
         </div>
         <template v-for="(war, i) in state.wars">
           <div v-if="war" class="market">
@@ -852,6 +1052,10 @@ onUnmounted(() => {
               <th scope="row">{{ accountNames[a] }}</th>
               <td v-for="y in report">{{ money(y[a]) }}</td>
             </tr>
+            <tr v-for="a in financing">
+              <th scope="row">{{ accountNames[a] }}</th>
+              <td v-for="y in report">{{ money(y[a]) }}</td>
+            </tr>
             <tr class="total">
               <th scope="row">Closing cash</th>
               <td v-for="y in report">{{ money(y.closing) }}</td>
@@ -861,8 +1065,70 @@ onUnmounted(() => {
         <p>
           The current year is to date. A fiscal period is two years, and this
           one ends with {{ periodEnd }}. Upkeep is billed at the end of each
-          month. Cash below zero costs 12% each December.
+          month. Bond interest is due each December, when cash below zero also
+          costs 12%.
         </p>
+        <h2>Shares</h2>
+        <p>
+          <b>{{ perShare(state.shares.price) }} a share.</b> Your treasury holds
+          {{ state.shares.treasury }} of {{ state.shares.total }}.
+          {{ confidence }}
+        </p>
+        <p>
+          The price is set again at the end of {{ periodEnd }}, from what the
+          railway is worth, now {{ money(sim.worth(state)) }}, and what it took
+          in over the period.
+        </p>
+        <div class="buyers">
+          <button
+            :disabled="!!quoteStock(player, true).error"
+            @click="tradeShares(player, 'your railway', true)"
+          >
+            Buy {{ lot }} · {{ money(quoteStock(player, true).amount) }}
+          </button>
+          <button
+            :disabled="!state.shares.treasury"
+            @click="tradeShares(player, 'your railway', false)"
+          >
+            Sell {{ lot }} · {{ money(quoteStock(player, false).amount) }}
+          </button>
+        </div>
+        <p v-if="state.offer" class="tip">
+          {{ towns[state.offer.town].name }} offers to buy {{ lot }} new shares
+          at {{ perShare(state.offer.price) }}, until the end of
+          {{ periodEnd }}.
+          <button
+            @click="deal(sim.acceptOffer(state), 'The new shares are sold.')"
+          >
+            Accept · {{ money(Math.round(state.offer.price * lot)) }}
+          </button>
+        </p>
+        <h2>Bonds</h2>
+        <p>
+          {{ climates[state.climate] }}. {{ state.bonds.length }}
+          {{ state.bonds.length === 1 ? 'bond' : 'bonds' }} of
+          {{ money(bondValue) }} outstanding, costing
+          {{ money(sim.yearlyInterest(state)) }} a year.
+          {{ sim.bondError(state) }}
+        </p>
+        <div class="buyers">
+          <button
+            :disabled="!!sim.bondError(state)"
+            @click="deal(sim.sellBond(state), 'Bond sold.')"
+          >
+            Sell a bond at {{ sim.nextRate(state) }}%
+          </button>
+          <button
+            v-if="state.bonds.length"
+            :disabled="state.cash < bondValue"
+            @click="deal(sim.repayBond(state), 'Bond repaid.')"
+          >
+            Repay the {{ Math.max(...state.bonds) }}% bond
+          </button>
+          <button v-if="state.bonds.length" @click="bankrupt">
+            Declare bankruptcy
+          </button>
+        </div>
       </template>
       <template v-else-if="tab === 'build'">
         <h2>Survey a line</h2>
@@ -1223,6 +1489,9 @@ p {
 }
 footer {
   border-top: 1px solid #c8bd9e;
+}
+aside td {
+  padding-left: 10px;
 }
 footer span {
   display: flex;

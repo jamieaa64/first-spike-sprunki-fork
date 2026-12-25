@@ -1,4 +1,5 @@
 import type { Edge } from './sim.ts'
+import type { Shares } from './finance.ts'
 
 // How rivals behave. Friendly ones keep to towns nobody serves. Cutthroat ones
 // also build into the player's stations.
@@ -14,6 +15,13 @@ export type Rival = {
   // Its station tile in each town, or -1.
   stations: number[]
   routes: { a: number; b: number; edges: Edge[] }[]
+  // Receipts since the last fiscal period ended.
+  revenue: number
+  // Bonds outstanding, all at the opening rate.
+  bonds: number
+  shares: Shares
+  // Shares the player holds. More than half gives control.
+  held: number
 }
 // Two railroads in one town. Service is counted in carloads delivered to and
 // taken from it, and starts again each fiscal period.
@@ -34,6 +42,10 @@ export const rivalCash = 8500
 // What a rival pays for the trains on a new route, and keeps in hand.
 export const rivalTrains = 1600
 export const rivalReserve = 1000
+// A rival with this much cash repays its bond, or buys its own shares.
+export const rivalSurplus = [12000, 34000] as const
+// Moved at a time between the player and a railroad the player controls.
+export const transfer = 1000
 // None appears in the first year. Then the chance each month is one in six.
 export const quietMonths = 12
 export const foundingChance = 1 / 6

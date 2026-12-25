@@ -8,6 +8,10 @@ export function settle(s, { engineShops = true } = {}) {
   s.dispatcher = false
   // Rivals are tested in rivals.mjs.
   s.competition = 'off'
+  // So are bonds and stock, in finance.mjs. The treasury holds half the
+  // shares, so the stockholders keep the president.
+  s.bonds = []
+  s.shares.treasury = s.shares.total / 2
   s.opened = s.opened.map((month) => (month === null ? null : -1))
   if (engineShops) s.engineShops = s.stations.map((p) => p >= 0)
   return s

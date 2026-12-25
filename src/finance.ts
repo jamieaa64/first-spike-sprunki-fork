@@ -1,0 +1,85 @@
+// Bonds, stock and the economy, after the original's rules.
+
+// The original opens with a bond and an equal sum from stockholders.
+export const bondValue = 4000
+export const openingRate = 4
+export const sharesIssued = 1000
+// Every trade is for this many shares, a tenth of the opening issue.
+export const lot = 100
+export const splitPrice = 100
+
+export const climates = [
+  'Panic',
+  'Recession',
+  'Normal times',
+  'Prosperity',
+  'Boom',
+]
+export const normalClimate = 2
+// Percent a year on the next bond. It rises with each one outstanding and with
+// each past bankruptcy, and falls in better times. None are sold at 9% or more.
+export const rateLimit = 9
+export const bondRate = (
+  outstanding: number,
+  climate: number,
+  bankruptcies: number,
+) => openingRate + outstanding + normalClimate - climate + bankruptcies
+
+// Each January. Times improve slowly, and a boom can end in a panic. The odds
+// are our own.
+export function nextClimate(climate: number, change: number, turn: number) {
+  if (change >= 1 / 3) return climate
+  if (turn < (climate + 1) / 8)
+    return climate === climates.length - 1 ? 0 : Math.max(0, climate - 1)
+  return Math.min(climates.length - 1, climate + 1)
+}
+
+// One company's stock. The company holds the treasury shares.
+export type Shares = { total: number; treasury: number; price: number }
+export type Holders = { average: number; anger: number }
+
+export const cents = (price: number) => Math.round(price * 100) / 100
+// What a share is worth: assets less debt, and two and a half times the last
+// period's receipts, shared among all shares.
+export const sharePrice = (worth: number, receipts: number, total: number) =>
+  Math.max(1, cents((worth + 2.5 * receipts) / total))
+
+// A large order moves the price, and is settled at the price it reaches. Selling
+// undoes the move of buying, so a round trip loses the difference.
+export const buyingPrice = (price: number, open: number) =>
+  cents(price * (1 + lot / open))
+export const sellingPrice = (price: number, open: number) =>
+  Math.max(0.01, cents(price / (1 + lot / (open + lot))))
+// What a holding would bring if it were all sold now.
+export function saleValue(price: number, open: number, held: number) {
+  let sum = 0
+  for (; held >= lot; held -= lot, open += lot) {
+    price = sellingPrice(price, open)
+    sum += Math.round(price * lot)
+  }
+  return sum
+}
+
+// Stockholders compare the price with its average over recent periods. The
+// first periods count in full, later ones less.
+export function judge({ average, anger }: Holders, price: number, met: number) {
+  const next = (average * 7 + price) / 8
+  const growth = ((price / next - 1) * 100) / Math.min(4, Math.max(1, met))
+  return {
+    average: cents(next),
+    anger: anger + (growth >= 10 ? -1 : growth > 2 ? 0 : 1),
+    mood:
+      growth >= 25
+        ? 'delighted'
+        : growth >= 10
+          ? 'pleased'
+          : growth > 5
+            ? 'uneasy'
+            : growth > 2
+              ? 'worried'
+              : 'angry',
+  }
+}
+// They warn at three and replace the president at five.
+export const warning = 3
+export const patience = 5

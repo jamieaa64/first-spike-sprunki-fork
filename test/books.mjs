@@ -72,10 +72,11 @@ test('the books explain every dollar, by year and by kind of traffic', () => {
   assert.equal(total('mail') + total('freight'), s.earned)
   assert.equal(total('construction'), -2840)
   assert.equal(total('equipment'), -4800)
-  // Interest needs a debt and priority fees need an offer, which this run does
-  // not arrange. See test/priority.mjs for the latter.
-  for (const a of accounts)
-    if (a !== 'interest' && a !== 'priority') assert.notEqual(total(a), 0)
+  // Interest needs a debt, priority fees need an offer, and bonds and shares
+  // need trades, none of which this run arranges. See test/priority.mjs and
+  // test/finance.mjs.
+  const idle = ['interest', 'priority', 'bonds', 'shares']
+  for (const a of accounts) if (!idle.includes(a)) assert.notEqual(total(a), 0)
 })
 
 test('an older save starts its calendar with an opening balance', () => {
@@ -104,7 +105,7 @@ test('a version 6 save converts to a tenth of the money and keeps running', () =
   const sim = createSimulation(valley)
   const old = JSON.parse(fixture('iron-valley-v6'))
   const s = sim.restore(fixture('iron-valley-v6'))
-  assert.equal(s.version, 12)
+  assert.equal(s.version, 13)
   assert.deepEqual([s.time, s.cash, s.books.length], [62.5, 3144, 13])
   // Rounding leaves at most a few dollars in one account of each month.
   s.books.forEach((book, i) => {
@@ -164,7 +165,7 @@ test('restore rejects books and identities that do not add up', () => {
     (b) => (b.trains[0].owner = 'rival'),
     (b) => (b.track[0][2] = 'rival'),
     (b) => (b.stationOwners[0] = null),
-    (b) => (b.version = 13),
+    (b) => (b.version = 14),
   ]) {
     const bad = structuredClone(s)
     change(bad)

@@ -1,7 +1,8 @@
-// Readers for saves from versions 1 through 11. Each step brings a save one
+// Readers for saves from versions 1 through 12. Each step brings a save one
 // version forward, and the last one hands over to restore in sim.ts. Nothing
 // here runs for a current save.
 import { accounts, closing, months, openBook } from './books.ts'
+import { normalClimate, sharePrice, sharesIssued } from './finance.ts'
 import { capacity, markets, type Catchment } from './market.ts'
 import { passengerOffice, seats } from './passengers.ts'
 
@@ -16,6 +17,8 @@ type World = {
   calendar: { year: number; secondsPerMonth: number; epoch: number }
   areas: (stations: number[]) => Catchment[]
   settle: (s: any, t: any) => void
+  worth: (s: any) => number
+  rivalWorth: (rival: any) => number
   networks: (s: { stations: number[]; track: Track[] }) => number[]
 }
 // Old shapes are only as reliable as the file they came from. The result is
@@ -91,6 +94,7 @@ export function modernize(s: Old, world: World) {
   if (s.version === 9) addSizes(s, world)
   if (s.version === 10) addSignals(s, world)
   if (s.version === 11) addRivals(s)
+  if (s.version === 12) addFinance(s, world)
 }
 
 // Everything in versions 3 and 4 belonged to the player and had no date.
@@ -236,4 +240,28 @@ function addRivals(s: Old) {
   s.wars = s.stations.map(() => null)
   s.news = null
   s.version = 12
+}
+
+// Version 13 adds bonds and stock. Older railways have no debt, and hold half
+// of their own shares, so their stockholders cannot replace the president.
+function addFinance(s: Old, world: World) {
+  for (const book of s.books) book.bonds = book.shares = 0
+  s.climate = normalClimate
+  s.bonds = []
+  s.bankruptcies = 0
+  s.receivership = false
+  s.offer = null
+  s.dismissed = false
+  for (const rival of s.rivals) {
+    rival.revenue = 0
+    rival.bonds = 0
+    rival.held = 0
+    rival.shares = { total: sharesIssued, treasury: 0, price: 1 }
+    rival.shares.price = sharePrice(world.rivalWorth(rival), 0, sharesIssued)
+  }
+  s.shares = { total: sharesIssued, treasury: 0, price: 1 }
+  const price = sharePrice(world.worth(s), 0, sharesIssued)
+  s.shares = { total: sharesIssued, treasury: sharesIssued / 2, price }
+  s.holders = { average: price, anger: 0 }
+  s.version = 13
 }

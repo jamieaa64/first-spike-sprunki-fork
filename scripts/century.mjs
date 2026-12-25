@@ -36,6 +36,9 @@ for (const shops of [false, true])
     const s = sim.fresh(20000)
     // Nine trains on a full map leave no room for rivals.
     s.competition = 'off'
+    // No debt, and a treasury that keeps the president for all 100 years.
+    s.bonds = []
+    s.shares.treasury = s.shares.total / 2
     for (const [a, b] of lines)
       if (!sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
         throw Error('Cannot build the network')

@@ -41,6 +41,10 @@ function rival(s, routes, cash = -1000000) {
     cash,
     stations: towns.map(() => -1),
     routes: routes.map(([a, b]) => ({ a, b, edges: lineOf(a, b) })),
+    revenue: 0,
+    bonds: 0,
+    held: 0,
+    shares: { total: 1000, treasury: 0, price: 5 },
   }
   for (const [a, b] of routes)
     for (const i of [a, b]) company.stations[i] = towns[i].p
@@ -132,13 +136,15 @@ test('a new game has friendly rivals, and none without them', () => {
   s.competition = 'off'
   build(s, pine, mill)
   sim.tick(s, 600)
-  assert.deepEqual([s.rivals, s.news], [[], null])
+  assert.deepEqual(s.rivals, [])
+  assert.doesNotMatch(s.news?.text ?? '', /Blackwater|Rate war/)
 })
 
 test('no rival appears in the first year or before the player has a station', () => {
   const idle = sim.fresh()
   sim.tick(idle, 600)
-  assert.deepEqual([idle.rivals, idle.news], [[], null])
+  assert.deepEqual(idle.rivals, [])
+  assert.doesNotMatch(idle.news?.text ?? '', /Blackwater|Rate war/)
   const founded = []
   for (let seed = 1; seed <= 60; seed++) {
     const s = sim.fresh(100000, seed)
@@ -334,9 +340,9 @@ test('the first council cannot decide, and service starts again', () => {
   assert.equal(s.wars[kingsport].periods, 1)
   // The month's service is counted after the council.
   assert.deepEqual(s.wars[kingsport].service, [0, rivalService(1)])
-  assert.equal(
+  assert.match(
     s.news.text,
-    'The council of Kingsport gives you 100% of its vote. The rate war goes on.',
+    /The council of Kingsport gives you 100% of its vote\. The rate war goes on\./,
   )
   assert.equal(s.stations[kingsport], towns[kingsport].p)
 })
@@ -465,7 +471,7 @@ test('a loser gives up everything within three tiles of the station', () => {
   assert.equal(s.rivals.length, 1)
   assert.equal(s.rivals[0].stations[kingsport], center)
   assert.ok(s.cash <= cash)
-  assert.match(s.news.text, /^Kingsport chose .* Your line there is gone\.$/)
+  assert.match(s.news.text, /Kingsport chose .* Your line there is gone\./)
   reloads(s)
 })
 

@@ -118,6 +118,21 @@ const rivalry = {
   news: null,
 }
 
+// What version 13 adds to any older save: no debt, and half of a first issue of
+// shares in the treasury, at what the railway is worth.
+const finance = (old, price) => ({
+  version: 13,
+  books: old.books.map((book) => ({ ...book, bonds: 0, shares: 0 })),
+  climate: 2,
+  bonds: [],
+  bankruptcies: 0,
+  receivership: false,
+  shares: { total: 1000, treasury: 500, price },
+  holders: { average: price, anger: 0 },
+  offer: null,
+  dismissed: false,
+})
+
 // What version 11 adds to any older save: no towers, signals off, single
 // track, and trains that run free.
 const signals = (old, trains = old.trains) => ({
@@ -155,6 +170,13 @@ test('published v7 save gains shops and keeps its stations at normal rates', () 
       old,
       old.trains.map((t) => ({ ...t, serviced: -1, priority: false })),
     ),
+    ...finance(old, 45.89),
+    books: old.books.map((book) => ({
+      ...book,
+      priority: 0,
+      bonds: 0,
+      shares: 0,
+    })),
   })
   assert.ok(s.stations.every((p, i) => p >= 0 && !sim.doubled(s, i)))
   // A mixed train on its way, a shuttle, one idle and one filling up.
@@ -223,6 +245,13 @@ test('published v8 save gains priority shipments with its shop intact', () => {
         old.trains.map((t) => ({ ...t, priority: false })),
       ).trains,
     ),
+    ...finance(old, 51.42),
+    books: old.books.map((book) => ({
+      ...book,
+      priority: 0,
+      bonds: 0,
+      shares: 0,
+    })),
   })
   assert.deepEqual(s.opened, [0, 0, null, 0, 26])
   assert.deepEqual(s.shops, [false, true, false, false, false])
@@ -265,6 +294,7 @@ test('published v9 save keeps its priority shipment under way', () => {
   assert.deepEqual(s, {
     ...old,
     ...signals(old),
+    ...finance(old, 98.36),
     reach: [1, 1, 0, 1, 1],
     engineShops: [true, false, false, false, false],
   })
@@ -297,7 +327,8 @@ test('published v9 save keeps its priority shipment under way', () => {
   sim.tick(s, 40)
   for (let i = 0; i < 160; i++) sim.tick(copy, 0.25)
   assert.deepEqual(copy, s)
-  assert.deepEqual(balances(s), [1406.5, 81614, 465, 465, 2419550607, 346])
+  // The yearly change in the economy draws on the same seed.
+  assert.deepEqual(balances(s), [1406.5, 81614, 465, 465, 1444691097, 346])
   // Both mail trains now carry it and it has spread to two more stations.
   assert.deepEqual(s.priority.stocked, [true, true, false, true, false])
   assert.deepEqual(
@@ -311,7 +342,7 @@ test('published v10 save gains signals, switched off, with a larger station and 
   const raw = fixture('iron-valley-v10')
   const s = sim.restore(raw)
   const old = JSON.parse(raw)
-  assert.deepEqual(s, { ...old, ...signals(old) })
+  assert.deepEqual(s, { ...old, ...signals(old), ...finance(old, 44.93) })
   assert.deepEqual(s.reach, [2, 1, 0, 1, 1])
   assert.deepEqual(s.engineShops, [true, false, false, false, false])
   assert.deepEqual(sim.riders(s), [9, 4, 3, 9, 2])
@@ -341,7 +372,8 @@ test('published v11 save reopens with a tower, double track and held trains', ()
   const sim = createSimulation(valley)
   const raw = fixture('iron-valley-v11')
   const s = sim.restore(raw)
-  assert.deepEqual(s, { ...JSON.parse(raw), ...rivalry })
+  const old = JSON.parse(raw)
+  assert.deepEqual(s, { ...old, ...rivalry, ...finance(old, 43) })
   assert.equal(s.dispatcher, true)
   assert.deepEqual(s.towers, [190])
   assert.deepEqual(
@@ -380,7 +412,19 @@ test('published v12 save reopens in the middle of a rate war', () => {
   const sim = createSimulation(valley)
   const raw = fixture('iron-valley-v12')
   const s = sim.restore(raw)
-  assert.deepEqual(s, JSON.parse(raw))
+  // The rival gains stock too, with no bond and nothing held by the player.
+  const old = JSON.parse(raw)
+  assert.deepEqual(s, {
+    ...old,
+    ...finance(old, 72),
+    rivals: old.rivals.map((r) => ({
+      ...r,
+      revenue: 0,
+      bonds: 0,
+      held: 0,
+      shares: { total: 1000, treasury: 0, price: 14.39 },
+    })),
+  })
   assert.equal(s.competition, 'friendly')
   const [rival] = s.rivals
   assert.deepEqual(
@@ -422,4 +466,6 @@ test('published v12 save reopens in the middle of a rate war', () => {
   )
   assert.equal(s.wars[3].periods, 2)
   assert.match(s.news.text, /^The council of Kingsport gives you 44% /)
+  // The stockholders meet in the same second, and the shares split.
+  assert.deepEqual(s.shares, { total: 2000, treasury: 1000, price: 53.26 })
 })
