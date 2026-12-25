@@ -22,6 +22,8 @@ export type Rival = {
   shares: Shares
   // Shares the player holds. More than half gives control.
   held: number
+  // Shares of the player's railway it holds. More than half ends the game.
+  stake: number
 }
 // Two railroads in one town. Service is counted in carloads delivered to and
 // taken from it, and starts again each fiscal period.
@@ -44,6 +46,8 @@ export const rivalTrains = 1600
 export const rivalReserve = 1000
 // A rival with this much cash repays its bond, or buys its own shares.
 export const rivalSurplus = [12000, 34000] as const
+// How often a cutthroat rival that could win control buys the player's shares.
+export const raidChance = 1 / 4
 // Moved at a time between the player and a railroad the player controls.
 export const transfer = 1000
 // None appears in the first year. Then the chance each month is one in six.

@@ -1,5 +1,4 @@
 import test from 'node:test'
-import { legacy } from './support/legacy.mjs'
 import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
 import {
@@ -11,7 +10,6 @@ import {
   createSimulation,
   tick,
   towns,
-  migrate,
 } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
 import { rate } from '../src/pay.ts'
@@ -110,20 +108,4 @@ test('irregular frames and mid-trip save preserve inventory and payments', () =>
   }
   tick(other, 100)
   assert.deepEqual(s, other)
-})
-test('v2 unsupported lines keep operating on mail, with original rates', () => {
-  const s = network()
-  const sim = createSimulation(valley)
-  const duration = sim.forecast(s, shuttle(1, 3, 'Mail'), 'sparrow').legs[0]
-  const path = sim.pathBetween(s, 1, 3)
-  const old = legacy(s)
-  old.trains = [
-    { a: 1, b: 3, path, engine: 0, elapsed: 2.3, duration, pay: 3900 },
-  ]
-  delete old.markets
-  const m = migrate(JSON.stringify(old))
-  assert.equal(m.trains[0].cars[0].cargo, 'Mail')
-  tick(m, duration)
-  // The saved rate of $3,900 is a tenth after conversion.
-  assert.equal(m.earned, 390)
 })

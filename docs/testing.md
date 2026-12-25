@@ -4,7 +4,7 @@
 
 ## Before a release
 
-Use a disposable browser profile for reset and migration tests. Keep personal railways in a separate profile. Record the commit, Node version, browser, viewport, map and save generation with each result.
+Use a disposable browser profile for reset and save tests. Keep personal railways in a separate profile. Record the commit, Node version, browser, viewport, map and save version with each result.
 
 | Command from repository root | What a pass tells us |
 | --- | --- |
@@ -20,8 +20,8 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 
 | File | What to inspect when it fails |
 | --- | --- |
-| [sim.mjs](../test/sim.mjs) | Unaffordable construction, graph reuse, disconnected stops, delivery timing and fixed-line conversion |
-| [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, time advances and legacy services |
+| [sim.mjs](../test/sim.mjs) | Unaffordable construction, graph reuse, disconnected stops, and delivery timing |
+| [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, and time advances |
 | [passengers.mjs](../test/passengers.mjs) | Independent queues, payment timing, trip direction, catchment and save continuity |
 | [services.mjs](../test/services.mjs) | Multi-stop routes, mixed cars, leaving rules and route changes |
 | [stations.mjs](../test/stations.mjs) | New station double rates, station sizes, shops and fiscal period boundaries |
@@ -31,7 +31,6 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [priority.mjs](../test/priority.mjs) | Priority requests: pickup, hand-over, fee, withdrawal, rerouting and the saved seed |
 | [scenarios.mjs](../test/scenarios.mjs) | Terrain, town placement, survey demand, scenario isolation and Cedar Bend victory |
 | [handbook.mjs](../test/handbook.mjs) | Opening quote changes or a stale [atlas](atlas.md) |
-| [save-fixtures.mjs](../test/save-fixtures.mjs) | Original freight-only save, returning passenger save and multi-stop save and shop and priority saves against [recorded balances](saves.md#frozen-examples) |
 | [documentation.mjs](../test/documentation.mjs) | Local file links, simple heading fragments and chapters missing from the handbook index |
 
 An atlas failure can indicate a real change to a route cost. Read the diff after regenerating. Do not blindly approve new numbers. The local link check covers inline links and the heading style in this handbook. It does not visit external references or validate their claims.
@@ -64,24 +63,18 @@ These are repeatable procedures. The table does not imply that every case has al
 | B20 | On Books, sell a bond, repay it, then buy and sell 100 shares | Cash, the Bonds and Shares rows and the yearly cost agree. The round trip loses money |
 | B21 | Buy more than half of a rival and order a line | Cash, give and repay buttons appear. The rival builds with its own cash |
 | B22 | Run no trains until the stockholders warn and then replace you | The panel says you have been replaced, time stops and New game starts over |
+| B23 | Play cutthroat rivals with no shares in the treasury until one buys, then buy half | Each purchase is announced and shown on Books. The rival sells and the game goes on |
+| B24 | Run until the economy changes and survey the same line | Books, Markets and Build name the new state, and the track price differs while station prices do not |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 
-## Save and upgrade checks
+## Save checks
 
-On a disposable origin, preserve an unmodified copy of each input fixture before loading it. Keep the initial and converted state in the test record. See [save compatibility](saves.md) for the key order and known conversion differences.
+On a disposable origin, keep a copy of each stored value before changing it. See [saves](saves.md) for the keys.
 
-- Load a version 12 railway. It has no bonds and its treasury holds half of its shares.
-- Load a version 11 railway. No rival appears, however long it runs.
-- Load a version 10 railway. Signals are off and all track is single.
-- Load a version 9 railway. Every station is a depot and each separate network has one engine shop.
-- Load a version 8 railway. No request is open and the books show a zero priority line.
-- Load a version 7 railway. Stations pay normal rates and there are no shops.
-- Load a version 6 railway. Money is a tenth, loads aboard pay their old rate and freight still returns empty.
-- Start with a version 3 freight service midway to a buyer. Confirm its path, cash, reserved order and arrival payment survive the addition of passenger queues.
 - Test a return coach with a different number of riders in each direction. Compare an uninterrupted run to one that reloads on the way back.
-- Try a mismatched map ID and a malformed queue. Verify that normal autosave leaves the old value untouched. A browser storage failure should be visible to the player.
-- Check that an older save remains available under its older key. Restoring the new snapshot twice must not rerun the historical migration.
+- Change the stored `version`, then the map ID, then damage a queue. Each time the game says the railway could not be read and leaves the stored value alone. A browser storage failure should be visible to the player.
+- Choose New game after that. A backup copy of the unread save appears beside the new one.
 
 ## Playtest questions
 

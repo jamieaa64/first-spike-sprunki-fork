@@ -26,10 +26,10 @@ test('worlds use their own coordinates, terrain, industries and saves', () => {
   assert.equal(a.options(1, 2)[0], 'Lumber')
   assert.equal(other.stations.length, 8)
   assert.throws(() => a.restore(JSON.stringify(other)))
-  delete s.scenarioId
   assert.equal(a.restore(JSON.stringify(s)).scenarioId, valley.id)
   assert.throws(() => b.restore(JSON.stringify(s)))
-  assert.throws(() => b.migrate(JSON.stringify(s)))
+  delete s.scenarioId
+  assert.throws(() => a.restore(JSON.stringify(s)), /different scenario/)
 })
 test('Cedar Bend can be won from starting cash through freight operations alone', () => {
   const sim = createSimulation(bend),

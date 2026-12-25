@@ -36,11 +36,13 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 - Added signals as save version 11: blocks, signal towers, double track, pausing, and a switch to turn signals off. Older saves start with them off.
 - Added rivals as save version 12: computer-run railroads with money, stations and track, and rate wars decided by town councils. New games can have none, friendly ones (the default) or cutthroat ones. Older saves have none.
 - Added bonds, stock and takeovers as save version 13, with an economy that sets bond rates. Stockholders can replace the player, which ends the game. Converted railways hold half of their own shares, so theirs cannot.
+- Added takeovers of the player by cutthroat rivals as save version 14. The economy now also changes track costs, cargo supply and rivals' income.
+- Removed all support for older saves, at the owner's request. Mentions of converted saves in this note describe work that no longer exists.
 - Had the train code reviewed. Fixed an overfilled warehouse that made a save unreadable, a lost place when editing a route that visits a town twice, and a free reset of the pay clock.
 
 ## Current state
 
-- `npm test` passed 164 of 164 at version 12. New tests are in `test/review.mjs`, `test/books.mjs`, `test/pay.mjs`, `test/costs.mjs`, `test/services.mjs`, `test/priority.mjs` and `test/stations.mjs`. A fuzz run of 30,000 random moves found no state that fails to reload. `npm run build` succeeds.
+- `npm test` passed 192 of 192 at version 13. New tests are in `test/review.mjs`, `test/books.mjs`, `test/pay.mjs`, `test/costs.mjs`, `test/services.mjs`, `test/priority.mjs` and `test/stations.mjs`. A fuzz run of 30,000 random moves found no state that fails to reload. `npm run build` succeeds.
 - The survey, Markets and save fixes were also checked in headless Chrome on Cedar Bend, with a coach running. A version 4 save was opened there, converted, run into 1873 and reloaded. A version 5 save was later run to 1877, where an engine was replaced and a train retired. In version 7 a mixed train, a converted version 6 save and a three-stop route were run there too, and version 8 was run past the end of its first fiscal period. The game was not otherwise playtested.
 - This work is on the branch `calendar-and-books`, not merged or pushed.
 
@@ -56,14 +58,14 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 - Pay will move toward the original: mail most sensitive to speed and distance, passengers next, bulk close to a flat fee.
 - Milestone 1 is split as `docs/research.md` recommends.
 - Passengers are part of the work at every stage.
+- Nobody has played the game, so older saves do not need to work.
 - Opening prices should suit 1872.
 - The game should be authentic. Prefer the original's rules, with our own names, art and values.
 
 ## Next steps
 
 1. Stations at industries away from towns. Markets, passenger queues and saves currently have one entry per town, so this needs a wider change.
-2. Let the economy change construction costs and cargo supply, and let cutthroat rivals buy the player's stock.
-3. Signal overrides, bridge types and collisions.
+2. Signal overrides, bridge types and collisions.
 
 ## Open questions for the owner
 

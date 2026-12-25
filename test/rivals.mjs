@@ -44,6 +44,7 @@ function rival(s, routes, cash = -1000000) {
     revenue: 0,
     bonds: 0,
     held: 0,
+    stake: 0,
     shares: { total: 1000, treasury: 0, price: 5 },
   }
   for (const [a, b] of routes)
@@ -660,6 +661,31 @@ test('a loss takes towers, and goods that came from the town', () => {
   assert.ok(s.trains.includes(t))
   assert.ok(t.cars.every((c) => c.load?.from !== kingsport))
   reloads(s)
+})
+
+test('a rival earns at the pace of the economy', () => {
+  for (const [climate, share] of [
+    [0, 4 / 6],
+    [2, 1],
+    [4, 8 / 6],
+  ]) {
+    const s = game()
+    s.climate = climate
+    const it = rival(s, [[fairfield, kingsport]])
+    const before = it.cash
+    sim.tick(s, 1)
+    assert.equal(
+      it.cash - before,
+      Math.round(income(fairfield, kingsport) * share),
+    )
+  }
+})
+
+test('a controlled rival brings no service to a rate war', () => {
+  const s = contest()
+  s.rivals[0].held = 600
+  sim.tick(s, 30)
+  assert.equal(s.wars[kingsport].service[1], 0)
 })
 
 test('random cutthroat games stay loadable, apart and on their track', () => {

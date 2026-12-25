@@ -48,6 +48,7 @@ import {
   lot,
   nextClimate,
   normalClimate,
+  pace,
   openingRate,
   patience,
   rateLimit,
@@ -69,6 +70,7 @@ import {
   majority,
   playerShare,
   quietMonths,
+  raidChance,
   rivalCash,
   rivalReserve,
   rivalSurplus,
@@ -104,7 +106,6 @@ import {
   type Stop,
   type Train,
 } from './trains.ts'
-import { addGoods, modernize } from './legacy.ts'
 import { valley, type Scenario } from './scenarios.ts'
 import {
   catchment,
@@ -119,7 +120,7 @@ import {
   extraCar,
 } from './market.ts'
 export const depot = stationSize(1).price
-export const version = 13
+export const version = 14
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -250,8 +251,9 @@ export function createSimulation(scenario: Scenario) {
     },
     // A newly served town's offer to buy a fresh issue of shares.
     offer: null as { town: number; price: number } | null,
-    // The stockholders have replaced the president, and the game is over.
-    dismissed: false,
+    // How the game ended: the stockholders replaced the president, or a rival
+    // took the railway over.
+    ending: null as 'dismissed' | 'takeover' | null,
     // The last thing a rival, a council or the stockholders did.
     news: null as { second: number; text: string } | null,
     trains: [] as Train[],
@@ -268,22 +270,11 @@ export function createSimulation(scenario: Scenario) {
   }
   const year = (s: State) => date(s.calendar, s.time).year
   const valid = (p: number) => Number.isInteger(p) && p >= 0 && p < cols * rows
-  const world = {
-    id: scenario.id,
-    townIds,
-    demand,
-    calendar: fresh().calendar,
-    areas: (stations: number[]) => profiles(stations),
-    networks,
-    settle,
-    worth,
-    rivalWorth,
-  }
   function restore(data: string): State {
     const s: State = JSON.parse(data)
-    if (![undefined, 5, 6, 7, 8, 9, 10, 11, 12, version].includes(s.version))
-      throw Error('Save is from a different version')
-    modernize(s, world)
+    if (s.version !== version) throw Error('Save is from a different version')
+    if (s.scenarioId !== scenario.id)
+      throw Error('Save is from a different scenario')
     const built = new Set(s.track.map(([a, b]) => key(a, b)))
     if (
       !validOffice(s.passengers, towns.length) ||
@@ -416,8 +407,12 @@ export function createSimulation(scenario: Scenario) {
       Number.isSafeInteger(s.bankruptcies) &&
       s.bankruptcies >= 0 &&
       typeof s.receivership === 'boolean' &&
-      typeof s.dismissed === 'boolean' &&
-      validShares(s.shares) &&
+      [null, 'dismissed', 'takeover'].includes(s.ending) &&
+      s.rivals.every(
+        ({ stake }) =>
+          Number.isSafeInteger(stake) && stake >= 0 && stake % lot === 0,
+      ) &&
+      validShares(s.shares, raided(s)) &&
       Number.isFinite(s.holders.average) &&
       s.holders.average > 0 &&
       Number.isSafeInteger(s.holders.anger) &&
@@ -535,9 +530,7 @@ export function createSimulation(scenario: Scenario) {
         load.amount > 0 &&
         load.amount <= carSize(cargo) &&
         Number.isSafeInteger(load.since) &&
-        load.since <= s.time &&
-        (load.pay === undefined ||
-          (Number.isFinite(load.pay) && load.pay >= 0)))
+        load.since <= s.time)
     )
   }
   const rivalAt = (s: State, town: number) =>
@@ -568,6 +561,9 @@ export function createSimulation(scenario: Scenario) {
     (distance(u, v) > 1 ? 210 : 150) +
     (isBridge(u, v) ? 380 : 0) +
     (hills(u) || hills(v) ? 240 : 0)
+  // What it costs today. The books of worth keep the price of normal times.
+  const priceOfTrack = (s: State, u: number, v: number) =>
+    Math.round(edgeCost(u, v) * pace(s.climate))
   // Station areas may not share a tile.
   function crowded(
     s: State,
@@ -637,7 +633,7 @@ export function createSimulation(scenario: Scenario) {
           const grade = hills(u) || hills(v)
           if (bridge) bridges++
           if (grade) grades++
-          cost += edgeCost(u, v)
+          cost += priceOfTrack(s, u, v)
         }
         u = v
       }
@@ -948,18 +944,18 @@ export function createSimulation(scenario: Scenario) {
     for (const t of s.trains) settle(s, t)
     return true
   }
-  const doublingCost = (block: Block) =>
+  const doublingCost = (s: State, block: Block) =>
     Math.round(
       block.edges
         .filter(([, , , double]) => !double)
-        .reduce((sum, [a, b]) => sum + edgeCost(a, b), 0) * doublingRate,
+        .reduce((sum, [a, b]) => sum + priceOfTrack(s, a, b), 0) * doublingRate,
     )
   // Lays a second track through the block that holds this segment.
   function doubleTrack(s: State, a: number, b: number) {
     const block = blocks(s).at(a, b)
-    if (!block || block.double || doublingCost(block) > s.cash) return false
+    if (!block || block.double || doublingCost(s, block) > s.cash) return false
     if (s.receivership) return false
-    post(s, 'construction', -doublingCost(block))
+    post(s, 'construction', -doublingCost(s, block))
     const edges = new Set(block.edges.map(([a, b]) => key(a, b)))
     s.track = s.track.map(([a, b, owner, double]): Track => [
       a,
@@ -974,7 +970,7 @@ export function createSimulation(scenario: Scenario) {
       .around(p)
       .map((block) => ({
         ...block,
-        cost: doublingCost(block),
+        cost: doublingCost(s, block),
         trains: occupants(s, block).map((t) => t.id),
         // Another train can enter now.
         clear: clear(s, block),
@@ -1213,7 +1209,7 @@ export function createSimulation(scenario: Scenario) {
   function board(s: State, t: Train, car: Car, second: number) {
     const from = t.stops[t.at].town
     const { cargo, load } = car
-    if (load && (load.from !== from || load.pay !== undefined)) return
+    if (load && load.from !== from) return
     const to = load?.to ?? destination(s, t.stops, t.at, cargo)
     const amount = Math.min(
       carSize(cargo) - (load?.amount ?? 0),
@@ -1400,6 +1396,7 @@ export function createSimulation(scenario: Scenario) {
     s.receivership = s.bonds.length > 0
     s.offer = null
     s.shares = { total: sharesIssued, treasury: 0, price: s.shares.price }
+    for (const rival of s.rivals) rival.stake = 0
     s.shares.price = sharePrice(worth(s), 0, sharesIssued)
     return true
   }
@@ -1419,8 +1416,7 @@ export function createSimulation(scenario: Scenario) {
     const rolling = s.trains.reduce(
       (n, t) =>
         n +
-        // An old save is valued before restore checks its engines.
-        (engineModel(t.engine)?.price ?? 0) +
+        engineModel(t.engine)!.price +
         Math.max(0, t.cars.length - 1) * extraCar,
       0,
     )
@@ -1428,7 +1424,7 @@ export function createSimulation(scenario: Scenario) {
     const stock = s.rivals.reduce(
       (n, rival) =>
         n + saleValue(rival.shares.price, publicShares(rival), rival.held),
-      saleValue(price, total - treasury, treasury),
+      saleValue(price, total - treasury - raided(s), treasury),
     )
     return Math.round(
       s.cash +
@@ -1439,6 +1435,11 @@ export function createSimulation(scenario: Scenario) {
         s.bonds.length * bondValue,
     )
   }
+  // The player's shares held by other railroads.
+  const raided = (s: State) =>
+    s.rivals.reduce((sum, { stake }) => sum + stake, 0)
+  // A treasury with half of the shares keeps the president safe.
+  const secure = (s: State) => s.shares.treasury >= s.shares.total / 2
   function rivalWorth(rival: Rival) {
     const { shares } = rival
     return Math.round(
@@ -1454,7 +1455,7 @@ export function createSimulation(scenario: Scenario) {
   // treasury.
   function holding(s: State, id: string) {
     if (id === player)
-      return { shares: s.shares, held: 0, own: s.shares.treasury }
+      return { shares: s.shares, held: raided(s), own: s.shares.treasury }
     const rival = s.rivals.find((r) => r.id === id)
     return rival && { shares: rival.shares, held: rival.held, own: rival.held }
   }
@@ -1575,7 +1576,12 @@ export function createSimulation(scenario: Scenario) {
   function meet(s: State, second: number, month: number) {
     for (const rival of s.rivals) {
       rival.shares.price = sharePrice(
-        rivalWorth(rival),
+        rivalWorth(rival) +
+          saleValue(
+            s.shares.price,
+            publicShares({ shares: s.shares, held: raided(s) }),
+            rival.stake,
+          ),
         rival.revenue,
         rival.shares.total,
       )
@@ -1591,12 +1597,13 @@ export function createSimulation(scenario: Scenario) {
       s.holders,
       price,
       month / periodMonths,
+      before,
     )
     s.shares.price = price
     s.holders = { average, anger }
     s.offer = null
-    const secure = s.shares.treasury >= s.shares.total / 2
-    s.dismissed = anger >= patience && !secure
+    const safe = secure(s)
+    if (anger >= patience && !safe) s.ending = 'dismissed'
     const text =
       'Shares went from $' +
       before.toFixed(2) +
@@ -1605,14 +1612,17 @@ export function createSimulation(scenario: Scenario) {
       '. Stockholders are ' +
       mood +
       '.'
-    if (split(s.shares)) s.holders.average = cents(average / 2)
+    if (split(s.shares)) {
+      s.holders.average = cents(average / 2)
+      for (const rival of s.rivals) rival.stake *= 2
+    }
     report(
       s,
       text +
         (price >= splitPrice ? ' Every share was split in two.' : '') +
-        (s.dismissed
+        (s.ending
           ? ' They have chosen another president.'
-          : anger >= warning && !secure
+          : anger >= warning && !safe
             ? ' They may replace you if this goes on.'
             : ''),
       second,
@@ -1723,7 +1733,8 @@ export function createSimulation(scenario: Scenario) {
           if (col < 0 || row < 0 || col >= cols || row >= rows) continue
           const v = cell(col, row)
           if (v === u || blocked(u, v, ends)) continue
-          const sum = cost.get(u)! + (laid.has(key(u, v)) ? 0 : edgeCost(u, v))
+          const sum =
+            cost.get(u)! + (laid.has(key(u, v)) ? 0 : priceOfTrack(s, u, v))
           if (sum < (cost.get(v) ?? Infinity)) {
             cost.set(v, sum)
             previous.set(v, u)
@@ -1766,7 +1777,11 @@ export function createSimulation(scenario: Scenario) {
     for (const rival of s.rivals) {
       for (const { a, b } of rival.routes) {
         const income = Math.round(
-          routeIncome(distance(towns[a].p, towns[b].p), demand[a] + demand[b]) /
+          (routeIncome(
+            distance(towns[a].p, towns[b].p),
+            demand[a] + demand[b],
+          ) *
+            pace(s.climate)) /
             (s.wars[a] || s.wars[b] ? 2 : 1),
         )
         rival.cash += income
@@ -1775,15 +1790,20 @@ export function createSimulation(scenario: Scenario) {
       if (month % 12 === 0)
         rival.cash -= (rival.bonds * bondValue * openingRate) / 100
       s.wars.forEach((war, town) => {
-        if (war?.rival === rival.id)
+        // One the player controls does not compete for the town.
+        if (war?.rival === rival.id && !controls(rival))
           war.service[1] += rivalService(
             rival.routes.filter(({ a, b }) => a === town || b === town).length,
           )
       })
+      if (rival.stake && (controls(rival) || secure(s)))
+        sellStake(s, rival, second)
       // One the player controls waits for orders.
       if (controls(rival)) continue
       if (random(s) < expansionChance) expand(s, rival, second)
       manage(rival)
+      if (s.competition === 'cutthroat') raid(s, rival, second)
+      if (s.ending) return
     }
     if (
       month >= quietMonths &&
@@ -1824,6 +1844,7 @@ export function createSimulation(scenario: Scenario) {
       revenue: 0,
       bonds: 1,
       held: 0,
+      stake: 0,
       shares: {
         total: sharesIssued,
         treasury: 0,
@@ -1844,6 +1865,50 @@ export function createSimulation(scenario: Scenario) {
   const controls = (rival: Rival) => rival.held > rival.shares.total / 2
   const publicShares = ({ shares, held }: { shares: Shares; held: number }) =>
     shares.total - shares.treasury - held
+  // Buys the player's shares, one order at a time, if it could go on to win
+  // control. As in the original, only one rival tries at a time, and never while
+  // the player's treasury holds half.
+  function raid(s: State, rival: Rival, second: number) {
+    const { shares } = s
+    const open = publicShares({ shares, held: raided(s) })
+    if (secure(s) || s.rivals.some((r) => r !== rival && r.stake)) return
+    let price = shares.price
+    let cost = 0
+    // The fewest shares, in whole orders, that make more than half.
+    const target = (Math.floor(shares.total / 2 / lot) + 1) * lot
+    for (let n = rival.stake, left = open; n < target; n += lot, left -= lot) {
+      if (left <= 0) return
+      price = buyingPrice(price, left)
+      cost += Math.round(price * lot)
+    }
+    if (cost + rivalReserve > rival.cash || random(s) >= raidChance) return
+    shares.price = buyingPrice(shares.price, open)
+    rival.cash -= Math.round(shares.price * lot)
+    rival.stake += lot
+    if (rival.stake > shares.total / 2) s.ending = 'takeover'
+    report(
+      s,
+      s.ending
+        ? rival.name + ' has taken over your railway.'
+        : rival.name +
+            ' now holds ' +
+            rival.stake +
+            ' of your ' +
+            shares.total +
+            ' shares.',
+      second,
+    )
+  }
+  // Without a chance of control, it lets its holding go.
+  function sellStake(s: State, rival: Rival, second: number) {
+    const { shares } = s
+    const open = publicShares({ shares, held: raided(s) })
+    shares.price = sellingPrice(shares.price, open)
+    rival.cash += Math.round(shares.price * lot)
+    rival.stake -= lot
+    if (!rival.stake)
+      report(s, rival.name + ' has sold its shares in your railway.', second)
+  }
   // Repays its bond when it can, then buys its own shares with a large surplus
   // or to keep ahead of the player's holding.
   function manage(rival: Rival) {
@@ -2081,14 +2146,12 @@ export function createSimulation(scenario: Scenario) {
     second: number,
   ) {
     const { from, to, amount, since } = load
-    const pay =
-      load.pay ??
-      rate(
-        cargo,
-        distance(towns[from].p, towns[to].p),
-        second - since,
-        date(s.calendar, since).year,
-      )
+    const pay = rate(
+      cargo,
+      distance(towns[from].p, towns[to].p),
+      second - since,
+      date(s.calendar, since).year,
+    )
     const receipt = Math.round(amount * pay * premium(s, to, second))
     if (cargo === 'Passengers') {
       s.passengers.riders += amount
@@ -2120,9 +2183,11 @@ export function createSimulation(scenario: Scenario) {
   }
   // New passengers per destination. Larger stations draw more.
   const riders = (s: State) =>
-    demand.map((n, i) => Math.round(n * (stationSize(s.reach[i])?.riders ?? 1)))
+    demand.map((n, i) =>
+      Math.round(n * (stationSize(s.reach[i])?.riders ?? 1) * pace(s.climate)),
+    )
   function tick(s: State, seconds: number) {
-    if (!Number.isFinite(seconds) || seconds <= 0 || s.dismissed) return
+    if (!Number.isFinite(seconds) || seconds <= 0 || s.ending) return
     const start = Math.floor(s.time)
     s.time = Math.round((s.time + seconds) * 1e9) / 1e9
     // Advance in economic seconds. Process all arrivals before new departures.
@@ -2134,14 +2199,14 @@ export function createSimulation(scenario: Scenario) {
         runRivals(s, i)
         const month = months(s.calendar, i)
         if (month % 12 === 0) moveClimate(s, i)
-        if (month % periodMonths === 0) meet(s, i, month)
-        if (s.dismissed) {
+        if (!s.ending && month % periodMonths === 0) meet(s, i, month)
+        if (s.ending) {
           s.time = i
           return
         }
       }
       if (s.priority && fee(s, i) < smallestFee) closePriority(s, 0)
-      production(areasOf(s), s.markets, i)
+      production(areasOf(s), s.markets, i, pace(s.climate))
       if (i % 6 === 0) replenish(s.passengers, riders(s))
       for (const t of s.trains)
         if (t.moving && t.held === null) advance(s, t, i)
@@ -2169,41 +2234,6 @@ export function createSimulation(scenario: Scenario) {
       visible,
       angle: Math.atan2(dy, dx),
     }
-  }
-
-  // Version 1 had seven fixed lines, each with one train.
-  function upgrade(raw: string) {
-    if (scenario.id !== valley.id)
-      throw Error('Legacy saves require Iron Valley')
-    const old = JSON.parse(raw)
-    const s = fresh()
-    const legacy = [
-      [0, 1, 3600],
-      [2, 1, 3100],
-      [1, 3, 7100],
-      [4, 1, 8300],
-      [2, 3, 9400],
-      [4, 3, 4500],
-      [0, 2, 4800],
-    ]
-    const trains = old.lines.map(({ id, elapsed }: Record<string, number>) => {
-      const [a, b, pay] = legacy[id]
-      s.cash = 1000000
-      build(s, [towns[a].p, towns[b].p])
-      const path = pathBetween(s, a, b)
-      const duration = tripTime(path, engines[0], 1)
-      return { a, b, path, elapsed, duration, pay, engine: 0 }
-    })
-    const { cash, earned, time, loads } = old
-    const { stations, track } = s
-    return migrate(
-      JSON.stringify({ stations, track, trains, cash, earned, time, loads }),
-    )
-  }
-  function migrate(raw: string) {
-    if (scenario.id !== valley.id)
-      throw Error('Legacy saves require Iron Valley')
-    return restore(JSON.stringify(addGoods(JSON.parse(raw), world)))
   }
 
   function objective(s: State) {
@@ -2294,6 +2324,8 @@ export function createSimulation(scenario: Scenario) {
     acceptOffer,
     controls,
     publicShares,
+    raided,
+    secure,
     takeCash,
     repayRivalBond,
     orderQuote,
@@ -2302,8 +2334,6 @@ export function createSimulation(scenario: Scenario) {
     retire,
     tick,
     position,
-    upgrade,
-    migrate,
     objective,
   }
 }
@@ -2335,7 +2365,5 @@ export const {
   dispatch,
   tick,
   position,
-  upgrade,
-  migrate,
   objective,
 } = createSimulation(valley)

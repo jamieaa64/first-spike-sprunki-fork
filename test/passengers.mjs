@@ -1,5 +1,4 @@
 import test from 'node:test'
-import { legacy } from './support/legacy.mjs'
 import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
 import { createSimulation, shuttle } from '../src/sim.ts'
@@ -90,38 +89,9 @@ test('an eastern depot serves the farm alongside the logging camp', () => {
   assert.equal(s.markets[1].delivered.Grain, 1)
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
 })
-test('v3 keeps its freight train in transit and malformed queues are rejected', () => {
+test('restore rejects a queue that cannot be', () => {
   const { sim, s } = line()
-  const old = legacy(s)
-  delete old.passengers
-  old.time = 2
-  old.trains = [
-    {
-      a: 0,
-      b: 1,
-      path: sim.pathBetween(s, 0, 1),
-      engine: 0,
-      elapsed: 2,
-      duration: 8,
-      pay: 2596,
-      cargo: 'Timber',
-      cars: 1,
-      loaded: 1,
-      trips: 0,
-      revenue: 0,
-    },
-  ]
-  const m = sim.restore(JSON.stringify(old))
-  const t = m.trains[0]
-  assert.deepEqual([t.moving, t.at, t.elapsed, t.duration], [true, 0, 2, 8])
-  assert.deepEqual(t.cars, [
-    {
-      cargo: 'Timber',
-      load: { from: 0, to: 1, amount: 1, since: 0, pay: 259.6 },
-    },
-  ])
-  sim.tick(m, 6)
-  assert.equal(m.earned, 260)
-  m.passengers.waiting[1][0] = -1
-  assert.throws(() => sim.restore(JSON.stringify(m)), /Invalid save/)
+  assert.ok(sim.restore(JSON.stringify(s)))
+  s.passengers.waiting[1][0] = -1
+  assert.throws(() => sim.restore(JSON.stringify(s)), /Invalid save/)
 })

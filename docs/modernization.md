@@ -4,13 +4,13 @@
 
 A player opens the annual report. The railroad carried more people this year but made less money. Did the fare fall? Did the engine get expensive to maintain? Did a second coach spend the year mostly empty? The first historical release should let the player answer those questions and decide whether to replace the engine.
 
-The following dates, tariffs and expenses are **illustrative test data**, and their amounts predate the tenfold price cut in save version 7. They are independent design choices for Iron Valley. See [historical questions](inventory.md#questions-that-remain-open) for the unresolved evidence.
+The following dates, tariffs and expenses are **illustrative test data**, and their amounts predate the tenfold price cut. They are independent design choices for Iron Valley. See [historical questions](inventory.md#questions-that-remain-open) for the unresolved evidence.
 
 ## Build sequence
 
 | Work item | Player-visible result | Prerequisite | Inventory |
 | --- | --- | --- | --- |
-| 1. Persistent identifiers | Older railways reopen with the same trains and destinations | Freeze version 4 input fixtures | F13 |
+| 1. Persistent identifiers | A reload keeps the same trains and destinations | Reload checks | F13 |
 | 2. Calendar and close | Date advances, pause holds it, one statement appears per completed month | Stable scenario and company identity | T01–T03, T13 |
 | 3. Trip receipts | Inspect origin, destination, quantity, tariff date and arrival payment | Clock, service and trip IDs | T09–T10, W13 |
 | 4. Catalog windows | The player can see what went on sale and which older models have left the catalog | Date and model IDs | T04–T05 |
@@ -58,7 +58,7 @@ Then hold the calendar fixed and compare two engines. Bulk timber should keep it
 
 ## A month that reconciles
 
-Suppose a railway opens with $50,000. The following independent accounting fixture tests cash classifications. Its proposed costs and financing are absent from version 4.
+Suppose a railway opens with $50,000. The following independent accounting fixture tests cash classifications. Its proposed costs and financing are not the game's values.
 
 | Posting | Cash movement | Cash afterward |
 | --- | ---: | ---: |
@@ -89,4 +89,4 @@ For example, with $36,000 cash and a pending $29,000 purchase, only $7,000 is av
 
 ## Before enabling expenses
 
-The current validator rejects negative cash. Decide how emergency credit works and how the player can stop an unprofitable service before introducing automatic debits. Test a company whose first maintenance charge exceeds its treasury. Its save must remain readable, its debt must appear in the report and at least one recovery action must be available. The game now follows the original here. See [bankruptcy](operations.md#bankruptcy).
+Cash can go below zero, and the game follows the original here. See [bankruptcy](operations.md#bankruptcy).

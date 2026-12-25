@@ -16,8 +16,6 @@ export type Load = {
   amount: number
   // Simulation second of pickup. Pay depends on the time since then.
   since: number
-  // Only on loads from older saves, which had already agreed a rate.
-  pay?: number
 }
 export type Car = { cargo: Traffic; load: Load | null }
 export type Train = {

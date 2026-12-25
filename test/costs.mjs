@@ -1,15 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
-import { readFileSync } from 'node:fs'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { rate } from '../src/pay.ts'
 import { valley } from '../src/scenarios.ts'
 import { catalog, engines, engineModel } from '../src/engines.ts'
 import { accounts, closing } from '../src/books.ts'
 
-const fixture = (name) =>
-  readFileSync(new URL('./fixtures/' + name + '.json', import.meta.url), 'utf8')
 function railway(options = {}, cash) {
   const sim = createSimulation({ ...valley, ...options })
   const s = sim.fresh(cash)
@@ -154,19 +151,6 @@ test('last year’s receipts roll over in January', () => {
   assert.equal(earned, s.trains[0].revenue)
   sim.tick(s, 1)
   assert.equal(s.trains[0].receipts[1], earned)
-})
-
-test('a version 5 save gains costs without a bill for the past', () => {
-  const sim = createSimulation(valley)
-  const old = JSON.parse(fixture('iron-valley-v5'))
-  const s = sim.restore(fixture('iron-valley-v5'))
-  assert.equal(s.version, 13)
-  assert.deepEqual([s.cash, s.time], [Math.round(old.cash / 10), old.time])
-  assert.deepEqual(s.served, [true, true, false, false, false])
-  assert.ok(s.trains.every((t) => sim.age(s, t) === 0))
-  for (const b of s.books) for (const a of accounts) assert.ok(a in b)
-  sim.tick(s, 20)
-  assert.deepEqual(sim.restore(JSON.stringify(s)), s)
 })
 
 test('a new century of clock time matches however it is stepped', () => {

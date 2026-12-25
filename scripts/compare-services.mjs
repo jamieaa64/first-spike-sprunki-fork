@@ -1,11 +1,23 @@
 // Run with Node 24 from the repository root. Each row starts a fresh railway.
 import { createSimulation, engines, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
+import { normalClimate } from '../src/finance.ts'
+
+// The economy stays at normal times, so figures compare across versions. The
+// yearly draw still happens.
+function holdNormal(s) {
+  Object.defineProperty(s, 'climate', {
+    enumerable: true,
+    get: () => normalClimate,
+    set: () => {},
+  })
+}
 
 // Marks every station as long established, without rivals, debt or a president
 // to replace.
 function settle(s) {
   s.competition = 'off'
+  holdNormal(s)
   s.bonds = []
   s.shares.treasury = s.shares.total / 2
   s.opened = s.opened.map((month) => (month === null ? null : -1))

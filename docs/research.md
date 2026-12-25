@@ -19,7 +19,7 @@ The plan covers the right systems. The largest gaps are below.
 | Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, interest on an overdraft, and maintenance shops that save 75 percent (M 61–62) | Add bonds later |
 | Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, one per town. Enlarging a station costs the full price of the new size | Allow stations at industries away from towns |
 | Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Built, with signal towers and double track by the block | Add signal overrides later |
-| Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | Up to two, with rate wars, stock and takeovers. They never buy the player's stock | Let cutthroat rivals attempt takeovers |
+| Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | Up to two, with rate wars, stock and takeovers | Playtest the pace of a takeover |
 
 The designer notes say that without competition the game was "just a puzzle, or a race to accumulate cash" (M 172–173). Iron Valley's current goals, serving towns and delivering a quota, are close to that description.
 
@@ -137,14 +137,23 @@ Version 12 adds rivals and rate wars (M 107–110). As in the original, rivals h
 
 Version 13 adds bonds, stock and takeovers (M 95–98, 111–112). These follow the manual: opening capital split between a bond and stockholders, a 4% first bond, rates that rise with each bond and in bad times, no sales at 9%, interest each December, trades of a tenth of the opening shares, a split at $100, stockholders who judge the price each fiscal period, safety for a president whose treasury holds half the shares, new shares offered by a newly served town, bankruptcy, control above half of a rival's shares, a tender at twice the price, and orders to a controlled railroad. R supplied the share price and stockholder formulas (`player.ml` and `stock_market.ml`): net worth plus 2.5 times the period's receipts, divided by the shares, and dismissal after five more bad meetings than good ones. Points that differ or are our own:
 
+- Stockholders are never pleased by a price below the last one. R looks only at the average, which called a falling price a success in a trial game. The manual says a fall makes them angry (M 96).
 - An order moves the price by its share of what the public holds. That matches the manual's 10% on the opening issue, and grows as public shares run out.
-- The economy changes each January, by our own odds, and affects only bond rates. The original also changes construction costs and cargo supply (M 103).
+- The economy changes each January, by our own odds. Version 13 used it only for bond rates; version 14 adds construction costs and cargo supply.
 - A bond is $4,000 and there are 1,000 opening shares, to suit our opening cash.
 - A town always offers to buy shares when its first station joins an existing railway and stockholders are content. The manual says it may.
-- Rivals do not buy the player's stock, so the player cannot lose the railway to a takeover.
 - Fees on bond sales, which the manual mentions without a figure, are left out.
 
 Over 20 simulated games of up to 30 years on Cedar Bend, a president who ran no trains was replaced every time, at the median in 1888. One train was enough to keep the job.
+
+Version 14 lets a cutthroat rival take the player over (M 107, 111), and lets the economy change track costs, cargo supply and rivals' income (M 103). R (`ai.ml`, `station.ml` and `tilemap.ml`) shows that only cutthroat rivals buy the player's stock, one rival at a time and never against a treasury with a majority, and that costs and supply both follow the factor 4 plus the climate, from 0 in a panic to 4 in a boom. These points differ or are our own:
+
+- A rival starts only when it could pay for control, and then buys 100 shares in about one month out of four. R weighs the two companies' values instead.
+- A rival sells its holding, one order a month, once your treasury holds half of the shares or you control the rival.
+- Only track costs follow the economy. Stations, towers and engines keep their prices. Orders from buyers keep their pace.
+- A rival the player controls does not compete in a rate war.
+
+In 20 simulated games on each map against cutthroat rivals, a player with one or two trains who ignored the purchases always lost the railway, at the median between 1880 and 1884, about 18 months after the first purchase. One who bought shares from the first purchase on kept it in 14 to 20 games of 20. Buying half of the shares in the first year always worked, and costs about $3,200 at the opening price on Iron Valley.
 
 Rivals can fill a small map within a few years. After that a player can only grow through rate wars.
 

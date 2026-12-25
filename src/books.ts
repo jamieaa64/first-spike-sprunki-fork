@@ -23,8 +23,7 @@ export const operating = accounts.filter(
 export const receipts = (book: Book) =>
   book.fares + book.mail + book.freight + book.priority
 export type Book = { opening: number } & Record<Account, number>
-// The date is counted from the epoch, in whole simulation seconds. Older saves
-// get an epoch at conversion, so their calendar starts at the opening date.
+// The date is counted from the epoch, in whole simulation seconds.
 export type Calendar = {
   year: number
   secondsPerMonth: number

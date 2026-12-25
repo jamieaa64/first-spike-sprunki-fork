@@ -1,6 +1,6 @@
 # Operating guide
 
-[Handbook](README.md) · Current rules for save version 13
+[Handbook](README.md) · Current rules
 
 ## Two ways to start the same railway
 
@@ -54,11 +54,25 @@ A fiscal period is two years. The first runs from January 1872 to December 1873,
 
 ### New stations
 
-Deliveries to a new station pay double from its opening until the current fiscal period ends, as in the original game (M 59, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). This covers passengers, mail and freight. Only the destination and the delivery date count. A load that arrives in the next period pays the normal rate, even if it was quoted double. A station built late in a period gets only the months left. A [rate war](#rivals-and-rate-wars) replaces the double rate with half. At the start of a new game every station you build is new. Stations in a railway saved before version 8 pay normal rates, because their age is unknown.
+Deliveries to a new station pay double from its opening until the current fiscal period ends, as in the original game (M 59, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). This covers passengers, mail and freight. Only the destination and the delivery date count. A load that arrives in the next period pays the normal rate, even if it was quoted double. A station built late in a period gets only the months left. A [rate war](#rivals-and-rate-wars) replaces the double rate with half. At the start of a new game every station you build is new.
 
 The Markets tab names the new stations and the last month of the bonus. A route quote marked **double rate** already includes it.
 
-A railway saved before the calendar existed starts in January 1872 with its cash as the opening balance. Pay rates and the engines for sale depend on the year.
+Pay rates and the engines for sale depend on the year.
+
+### The economy
+
+The economy is in one of five states, shown on **Books**, **Markets** and **Build**. A game starts in Normal times. Each January there is a one in three chance of a change. Times usually improve a step, but can slip back, and a Boom can end in a Panic.
+
+| State | Track price, goods, riders and rival income | Added to the bond rate |
+| --- | --- | ---: |
+| Panic | A third less | 2 |
+| Recession | A sixth less | 1 |
+| Normal times | As listed in this handbook | 0 |
+| Prosperity | A sixth more | −1 |
+| Boom | A third more | −2 |
+
+Track price covers new segments, bridges, mountains and second track, so it is cheaper to build in bad times. Stations, towers, engines, cars, shops, upkeep and fares do not change. Raw materials and mail appear at the changed pace, and so do new passengers, rounded for each town. Buyers' orders and factory work keep their pace. Net worth counts track at its normal price. Figures in this handbook for track, supply, riders and rival income are for normal times.
 
 ### Running costs
 
@@ -110,7 +124,7 @@ A new station is a depot. **Markets** enlarges it, and the larger size costs its
 
 The sizes and price ratios follow the original game (M 56–58, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). The passenger and upkeep scales are ours. A wider reach can add industries, which bring their stock and orders with them. Passenger numbers are rounded for each destination. Pine Ridge's 6 new riders become 9 or 12, and Fairfield's 3 become 5 or 6. Enlarging does not restart the [new station](#new-stations) bonus.
 
-The areas of two stations may not share a tile. A survey reports **Too close to another station**, and Markets says when there is no room to enlarge. Depots carried over from an older save may already overlap. They stay, but cannot grow into each other.
+The areas of two stations may not share a tile. A survey reports **Too close to another station**, and Markets says when there is no room to enlarge.
 
 Your first station, at the start of that survey, comes with an engine shop. More cost $1,700 each from **Markets** (M 61–62). Neither kind of shop can be added in a town at [war](#rivals-and-rate-wars). A new train is built at the first stop on its route that has one. If no stop does, it is built at the connected shop nearest by track to stop 1 and runs there empty. The Trains tab names the shop. A route with no connected shop cannot buy a train.
 
@@ -158,7 +172,7 @@ Pay is worked out at delivery. It uses the rates of the pickup year and the time
 
 | Roster message or symptom | What to inspect | Action |
 | --- | --- | --- |
-| Waiting for Timber, Grain or Ore | A raw producer adds one load every five seconds, up to 12 | Check whether other trains took the stock first, or change the stop's leaving rule |
+| Waiting for Timber, Grain or Ore | A raw producer adds one load every five seconds in normal [times](#the-economy), up to 12 | Check whether other trains took the stock first, or change the stop's leaving rule |
 | Waiting for Lumber or Furniture | The processor needs an incoming delivery. Local customers remove one finished load every 24 seconds when available | Check the upstream train and its destination |
 | Waiting for orders from a town | Each eligible commodity gets one new order every eight seconds, up to six | Look for a second buyer |
 | Waiting for warehouse space at a town | Finished goods and inbound raw loads can already account for all 12 spaces | Move the finished product to another town |
@@ -212,7 +226,7 @@ On the **Signals** tab, choose a piece of track or a station on the map to see t
 
 A station built on a tower's tile replaces the tower.
 
-Lamps on the map are green where another train may enter and red where it may not. **Use signals** can be switched off, like the original's No Collision option. Trains then pass through each other. The original instead makes the lower class wait in a siding. New games start with signals on. Older saves start with them off. Signal overrides such as Hold and Proceed, collisions and trains that take up length in a block are not built.
+Lamps on the map are green where another train may enter and red where it may not. **Use signals** can be switched off, like the original's No Collision option. Trains then pass through each other. The original instead makes the lower class wait in a siding. New games start with signals on. Signal overrides such as Hold and Proceed, collisions and trains that take up length in a block are not built.
 
 ### What a tower or second track buys
 
@@ -229,14 +243,14 @@ On single track the extra pair of trains only queues. Its loads age while it wai
 
 ## Rivals and rate wars
 
-The list beside **New game** sets the next game to **No rivals**, **Friendly rivals** or **Cutthroat rivals**. Friendly is the default for a fresh browser. Railways saved before version 12 have none. Iron Valley can have one rival and Cedar Bend two.
+The list beside **New game** sets the next game to **No rivals**, **Friendly rivals** or **Cutthroat rivals**. Friendly is the default for a fresh browser. Iron Valley can have one rival and Cedar Bend two.
 
 ### How a rival behaves
 
 As in the original (M 107–110, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)), a rival has money, stations and track, but its trains are only figures. It takes no cargo or riders from you. The numbers below are ours.
 
 - None appears in the first year. After that, once you have a station, one opens with $8,500 in one month in six, if it can find and afford a line between two towns nobody serves.
-- Each month it earns `1.5 × distance × the two towns' demand` for each route, halved if either end is in a rate war. It pays no upkeep.
+- Each month it earns `1.5 × distance × the two towns' demand` for each route in normal [times](#the-economy), halved if either end is in a rate war. It pays no upkeep.
 - In one month in three it looks to expand. It needs the price of the line, a depot and $1,600 for trains, and keeps $1,000 back.
 - Friendly rivals build only to towns without a station. Cutthroat ones also build into yours, preferring a fight one time in four or when no empty town will do.
 - Rivals do not fight each other. A company that has closed can open again.
@@ -274,7 +288,7 @@ These follow the original (M 95–98 and 111–112, see the [inventory sources](
 
 A new railway's opening cash is one $4,000 bond at 4% and the rest from stockholders: $4,500 in Iron Valley and $5,500 in Cedar Bend. There are 1,000 shares, so they open at $4.50 or $5.50. Interest is paid each December: $160 a year on the first bond.
 
-The next bond's rate is 4%, plus 1 for each bond outstanding and each past bankruptcy, plus or minus the economy. A Panic adds 2, a Recession adds 1, Normal times add nothing, Prosperity takes off 1 and a Boom takes off 2. No one lends at 9% or more. Each January there is a one in three chance of a change. Times usually improve a step, but can slip back, and a Boom can end in a Panic. The economy changes nothing but bond rates.
+The next bond's rate is 4%, plus 1 for each bond outstanding and each past bankruptcy, plus or minus the [economy](#the-economy). No one lends at 9% or more.
 
 Selling a bond brings in $4,000. Repaying costs $4,000 and retires the most expensive one first. A bond keeps its rate.
 
@@ -296,7 +310,7 @@ A new Iron Valley railway has $8,500 and 1,000 public shares at $4.50.
 | 6 | 500 | $9.90 | $990 |
 | Total | | | $4,186 |
 
-That leaves $4,314. Five purchases, $3,196, already make the job safe. Selling all 600 at once would bring $3,646, so the company's net worth falls from $4,500 to $3,960. The price stays at $9.90 until another trade or the next meeting. The same six purchases from a newly opened rival at $4.50 give control of it for the same money.
+That leaves $4,314. Five purchases, $3,196, already make the job safe from stockholders and from a [takeover](#takeovers). Selling all 600 at once would bring $3,646, so the company's net worth falls from $4,500 to $3,960. The price stays at $9.90 until another trade or the next meeting. The same six purchases from a newly opened rival at $4.50 give control of it for the same money.
 
 ### The stockholders
 
@@ -310,12 +324,16 @@ When a new station joins an existing railway and the stockholders are content, t
 
 ### Bankruptcy
 
-**Declare bankruptcy** needs at least one bond. Cash repays as many as it can. Half of those left are written off, rounding in the lender's favor, and the cheaper ones remain. You lose your treasury shares, the company is back to 1,000 shares, and each later bond costs a point more. While any bond is left you cannot borrow, lay track or add a second track. Repaying them all ends this.
+**Declare bankruptcy** needs at least one bond. Cash repays as many as it can. Half of those left are written off, rounding in the lender's favor, and the cheaper ones remain. You lose your treasury shares, a rival loses any it holds in you without payment, the company is back to 1,000 shares, and each later bond costs a point more. While any bond is left you cannot borrow, lay track or add a second track. Repaying them all ends this.
 
 ### A rival's shares
 
 The **Rivals** tab buys and sells rival shares by the same rules. A rival opens with 1,000 shares and one $4,000 bond. It repays the bond once it holds $12,000. It buys its own shares, 100 a month, when it holds $34,000 or when you hold more than it does, keeping $1,000 back. Once the public has none left, you can buy all the rest at twice the price.
 
-More than half of a rival's shares gives control. It then waits for your orders. You can take or give $1,000, have it repay its bond, or order it to build from one of its towns to a town with no railroad. A controlled rival still earns, and a rate war with it goes on. If it loses its last line, your shares are gone.
+More than half of a rival's shares gives control. It then waits for your orders. You can take or give $1,000, have it repay its bond, or order it to build from one of its towns to a town with no railroad. A controlled rival still earns, but it no longer competes in a rate war. The war and its half rates last until a council gives you the town, which takes some carloads of your own. If it loses its last line, your shares are gone.
 
-Rivals never buy your shares.
+### Takeovers
+
+Only cutthroat rivals buy your shares (M 107 and 111). A rival starts once its cash could pay for more than half of them, keeping $1,000 back. Then in about one month out of four it buys 100 at the new price. Only one rival does this at a time. Each purchase is announced, and **Books** shows the holding. More than half ends the game.
+
+A treasury with half of your shares stops it. The rival then sells 100 a month, as does one whose control you have taken. A rival that can no longer afford the rest keeps what it has. Its holding counts in its share price.

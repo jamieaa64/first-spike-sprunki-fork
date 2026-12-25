@@ -23,7 +23,15 @@ import {
   type Account,
   type Book,
 } from './books'
-import { bondValue, climates, lot, patience, warning } from './finance'
+import {
+  bondValue,
+  climates,
+  lot,
+  normalClimate,
+  pace,
+  patience,
+  warning,
+} from './finance'
 import { scenarios, valley } from './scenarios'
 import { launch } from './map'
 import { cargoNames, goods, extraCar, capacity } from './market'
@@ -43,8 +51,6 @@ const {
   near,
   water,
   restore,
-  upgrade,
-  migrate,
   profiles,
   coverage,
   options,
@@ -65,24 +71,16 @@ const newGame = () => {
   s.competition = rivalry.value
   return s
 }
-const key = scenario.id + ':13'
+const key = scenario.id + ':save'
 const state = reactive(newGame()),
   speed = ref(1),
   saved = ref(true),
   blocked = ref(false)
 let unreadable = false
 try {
-  const raw =
-      [13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3]
-        .map((v) => localStorage.getItem(scenario.id + ':' + v))
-        .find((v) => v !== null) ?? null,
-    previous = localStorage.getItem('iron-valley:2'),
-    old = localStorage.getItem('iron-valley:1')
-  unreadable = !!(raw ?? previous ?? old)
+  const raw = localStorage.getItem(key)
+  unreadable = raw !== null
   if (raw) Object.assign(state, restore(raw))
-  else if (scenario === valley && previous)
-    Object.assign(state, migrate(previous))
-  else if (scenario === valley && old) Object.assign(state, upgrade(old))
 } catch {
   blocked.value = true
   saved.value = false
@@ -139,10 +137,11 @@ function bankrupt() {
     return
   deal(sim.declareBankruptcy(state), 'Bankruptcy declared.')
 }
+const raiders = computed(() => state.rivals.filter(({ stake }) => stake))
 const confidence = computed(() => {
   const { anger } = state.holders
-  if (state.shares.treasury >= state.shares.total / 2)
-    return 'You hold half of the shares, so you cannot be replaced.'
+  if (sim.secure(state))
+    return 'You hold half of the shares, so you cannot be replaced or taken over.'
   if (anger >= warning)
     return (
       'Stockholders may replace you after ' +
@@ -163,6 +162,14 @@ const ordered = (rival: Rival) =>
     from: rival.stations.findIndex((p) => p >= 0),
     to: -1,
   })
+// Such as "Boom: track costs 33% more, and there is 33% more cargo."
+const economy = computed(() => {
+  const change = Math.round(Math.abs(pace(state.climate) - 1) * 100)
+  const more = state.climate > normalClimate ? 'more' : 'less'
+  return state.climate === normalClimate
+    ? climates[state.climate] + '.'
+    : `${climates[state.climate]}: track costs ${change}% ${more}, and there is ${change}% ${more} cargo.`
+})
 const larger = (town: number) => stationSize(state.reach[town] + 1)
 // This year beside the last one.
 const report = computed(() =>
@@ -686,9 +693,21 @@ onUnmounted(() => {
         }}
       </p>
       <p role="status" v-if="message">{{ message }}</p>
-      <template v-if="state.dismissed">
-        <h2>You have been replaced</h2>
-        <p>
+      <template v-if="state.ending">
+        <h2>
+          {{
+            state.ending === 'takeover'
+              ? 'Your railway was taken over'
+              : 'You have been replaced'
+          }}
+        </h2>
+        <p v-if="state.ending === 'takeover'">
+          {{ state.news?.text }} Its president has no place for you. Your books
+          closed in {{ today }} with shares at
+          {{ perShare(state.shares.price) }}. A treasury that holds half of the
+          shares cannot be bought out.
+        </p>
+        <p v-else>
           The stockholders met too many times without better news, and chose
           another president. Your railway closed its books in {{ today }} with
           shares at {{ perShare(state.shares.price) }}.
@@ -754,6 +773,7 @@ onUnmounted(() => {
       </template>
       <template v-else-if="tab === 'markets'">
         <h2>Station traffic</h2>
+        <p>{{ economy }}</p>
         <p>
           Choose a connected destination to schedule service. Unbuilt towns show
           center estimates. Passenger queues grow every 6s. A station reaches
@@ -1016,7 +1036,8 @@ onUnmounted(() => {
         <template v-if="state.competition !== 'off'">
           <p>
             You cannot cross a rival's track. Building into its station starts a
-            rate war, and cutthroat rivals may build into yours.
+            rate war. Cutthroat rivals may build into yours, or buy enough of
+            your shares to take you over.
           </p>
           <p>
             In a rate war deliveries to the town pay half. The council counts
@@ -1074,6 +1095,11 @@ onUnmounted(() => {
           {{ state.shares.treasury }} of {{ state.shares.total }}.
           {{ confidence }}
         </p>
+        <p v-for="rival in raiders" class="tip">
+          {{ rival.name }} holds {{ rival.stake }} of your shares. More than
+          half would cost you the railway. Raise your treasury to
+          {{ state.shares.total / 2 }} to stop it.
+        </p>
         <p>
           The price is set again at the end of {{ periodEnd }}, from what the
           railway is worth, now {{ money(sim.worth(state)) }}, and what it took
@@ -1105,7 +1131,7 @@ onUnmounted(() => {
         </p>
         <h2>Bonds</h2>
         <p>
-          {{ climates[state.climate] }}. {{ state.bonds.length }}
+          {{ economy }} {{ state.bonds.length }}
           {{ state.bonds.length === 1 ? 'bond' : 'bonds' }} of
           {{ money(bondValue) }} outstanding, costing
           {{ money(sim.yearlyInterest(state)) }} a year.
@@ -1170,8 +1196,8 @@ onUnmounted(() => {
           }}<b>{{ money(quote.cost - quote.stops.length * depot) }}</b>
         </div>
         <p>
-          {{ quote.bridges }} bridge segments · {{ quote.grades }} mountain
-          segments
+          {{ economy }} {{ quote.bridges }} bridge segments ·
+          {{ quote.grades }} mountain segments
         </p>
         <p v-for="{ town, rival } in provoked" class="tip">
           This starts a rate war with {{ rival }} in {{ town }}.

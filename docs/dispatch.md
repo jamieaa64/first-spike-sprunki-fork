@@ -6,7 +6,7 @@ Today a train has two to four stops, mixed cars and a leaving rule at each stop,
 
 ## What is built
 
-Save version 11 has [signals](operations.md#signals). Stations and towers bound the blocks, one train runs in a block or two on double track, and waiting trains are clear of the line. The longest wait enters first and cargo class breaks ties. The player can pause a train at the next signal and lay a second track. Not built: train length in a block, directional reservations, conflict reports, time broken down by cause and a maximum wait for stock.
+The game has [signals](operations.md#signals). Stations and towers bound the blocks, one train runs in a block or two on double track, and waiting trains are clear of the line. The longest wait enters first and cargo class breaks ties. The player can pause a train at the next signal and lay a second track. Not built: train length in a block, directional reservations, conflict reports, time broken down by cause and a maximum wait for stock.
 
 ## First give the player control of one train
 

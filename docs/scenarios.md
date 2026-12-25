@@ -25,7 +25,7 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 
 1. Define a new scenario in [scenarios.ts](../src/scenarios.ts), then include it in the exported scenarios array. Prefer a short lowercase ID with hyphens. Keep existing indexes stable in published scenarios.
 2. Assign at least two towns, with center coordinates one or more tiles inside the boundary. Separate centers by at least three tiles on one axis so placement squares are disjoint. Check the actual cells against water.
-3. Set demand as **people generated for every other destination every six seconds**. A town with demand five and seven destinations can generate 35 riders in one interval before caps. Adding destinations increases total potential travel.
+3. Set demand as **people generated for every other destination every six seconds** in normal [times](operations.md#the-economy). A town with demand five and seven destinations can generate 35 riders in one interval before caps. Adding destinations increases total potential travel.
 4. Place sites independently. A centered depot reaches a one-tile radius. An eligible edge placement can reach two tiles from town center. Check the extra site against every nearby town. The simulation rejects stations whose areas share a tile. Leave room between towns for larger stations, which reach two and three tiles.
 5. For each processor trace the upstream raw producer, intermediate service and final buyer. A cycle of processors with no initial stock or outside supplier cannot start. A destination buying a product must be a different town for a direct service.
 6. Use `node scripts/atlas.mjs` to regenerate the [atlas](atlas.md). Review the diff for unintended changes to other maps. The generator rewrites the whole file, so keep commentary in this guide.
@@ -34,7 +34,7 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 
 ## A worked survey check
 
-In Cedar Bend, choose Westfield and Easton in an otherwise empty survey on a fresh map. Westfield offers three new riders per destination every six seconds and Easton offers ten. The centered route quotes $5,550 for the two depots and construction. A Sparrow adds $1,600, leaving $2,350 from the $9,500 start.
+In Cedar Bend, choose Westfield and Easton in an otherwise empty survey on a fresh map. Westfield offers three new riders per destination every six seconds and Easton offers ten. The centered route quotes $5,550 for the two depots and construction in normal times. A Sparrow adds $1,600, leaving $2,350 from the $9,500 start.
 
 Westfield can ship ore to Easton. Easton lists furniture as a potential return product, but the workshop needs inbound lumber before it has any furniture to ship. The atlas lists market compatibility. Check current stock in Markets. Existing track or stations can also make an in-progress player's construction quote smaller.
 
@@ -42,5 +42,5 @@ Westfield can ship ore to Easton. Easton lists furniture as a potential return p
 
 - The atlas lists each centered pair once. It does not optimize bends, compare every station combination or guarantee profitability.
 - Scenario rules currently share the same locomotive and commodity catalogs. Regional tariffs and dated technology need additional data structures.
-- Width and town order are part of the [save format](saves.md). Use a new scenario ID for incompatible experiments or write a migration.
+- Width and town order are part of the [save format](saves.md). Use a new scenario ID for incompatible experiments or raise the save version.
 - Provide different stable site identities before adding ownership, closures or investment. For those proposals see [the changing world](world.md).

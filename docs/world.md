@@ -1,6 +1,6 @@
 # Towns, industries and a changing map
 
-[Handbook](README.md) · Proposed development beyond version 4 · Inventory W01–W15 and R04–R05
+[Handbook](README.md) · Proposed development · Inventory W01–W15 and R04–R05
 
 The current maps already separate town positions from site positions. In Iron Valley, a depot on the eastern edge of Pine Ridge reaches both a logging camp and a farm. In Cedar Bend an eastern depot at Easton adds a mine to the workshop's territory. The next step is to let those businesses change without losing the town or its travelers.
 
@@ -16,13 +16,11 @@ Give each settlement, site and station a permanent identity. Give each shipment 
 | Reservation | Shipment, seller, buyer, amount, terms and status | Committed supply and warehouse space |
 | Service | Stop sequence, equipment, loading policy, current leg | Projected pickup, delay reason, likely receipts |
 
-In version 4, the depot market pools inventory and the coverage cache assumes static sites. Before adding closures, move stock to sites, give queues a single town owner and make depot coverage a derived view. Recompute affected depots when a site opens, moves, converts or closes. Train reservations must survive that recomputation.
+Today the depot market pools inventory and the coverage cache assumes static sites. Before adding closures, move stock to sites, give queues a single town owner and make depot coverage a derived view. Recompute affected depots when a site opens, moves, converts or closes. Train reservations must survive that recomputation.
 
 ### Two producers, one station
 
 A depot reaches farms A and B. A holds four loads and B holds five. A train takes six. Under an illustrative oldest-stock-first rule with A's stock older, the manifest records four from A and two from B. B has three left. If A closes while the train is moving, the six loads stay on the train. The station should still show B's three available loads. Never reconstruct the split by dividing six equally at delivery.
-
-In an older pooled save, the split may be unknowable. Record that stock as a legacy lot associated with the depot and let it drain. Do not invent ownership or generate new opening stock on top of it.
 
 ## Change over time
 

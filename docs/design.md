@@ -2,7 +2,7 @@
 
 **Decision under review** — Make time matter before enlarging the map. The next playable milestone should let a player explain why a once-profitable line is struggling and choose whether to modernize it.
 
-This is a proposal for an original single-player browser game. The [feature inventory](inventory.md) records the shipped baseline, historical evidence and unresolved questions. Only the existing behavior described below is in the audited build. The proposed sequence and balancing decisions are open for playtesting. Amounts in this brief predate the tenfold price cut in save version 7.
+This is a proposal for an original single-player browser game. The [feature inventory](inventory.md) records the shipped baseline, historical evidence and unresolved questions. Only the existing behavior described below is in the audited build. The proposed sequence and balancing decisions are open for playtesting. Amounts in this brief predate the tenfold price cut.
 
 For detailed examples see [calendar and accounts](modernization.md), [local industry](world.md), [train orders and signals](dispatch.md) and [companies and capital](companies.md). The [handbook](README.md) identifies which systems are playable.
 
@@ -49,7 +49,7 @@ Age should first affect upkeep. Add reliability only after the player can see an
 
 ### Passenger service and fares
 
-**Implemented in save version 4.** Two-way shuttles, separate queues, seat limits and travel-time fares work on both maps. The [simulation tests](../test/passengers.mjs) cover the round trip below. The simulation stores the quoted fare and current leg progress. Dated accounting entries, era adjustments and operating costs remain planned.
+**Implemented.** Two-way shuttles, separate queues, seat limits and travel-time fares work on both maps. The [simulation tests](../test/passengers.mjs) cover the round trip below. The simulation stores the quoted fare and current leg progress. Dated accounting entries, era adjustments and operating costs remain planned.
 
 Give the player a passenger option on the opening map. A town with no industrial buyer can still support a passenger line. The first milestone should make it possible to buy a locomotive and coaches, complete a round trip and compare its operating result with a freight service. Keep mail, fares and freight receipts separate.
 
@@ -79,11 +79,9 @@ Record dated entries with a company, transaction category, amount and optional t
 
 Make the first report reconcile to the treasury. Distinguish an estimate based on a full train from actual earnings on partial loads. Show idle time, empty miles and cost per delivered car. A player looking at a loss should be able to tell whether the cause was a rate change, an empty train, aging equipment or network upkeep.
 
-Do not introduce forced failure until the player can suspend service, sell equipment or obtain financing. The current save validator rejects negative cash. Define the emergency credit rule and update the validator together before expenses can take cash below zero.
-
 ## Subsequent milestones
 
-Save version 7 builds most of milestone 2: route changes, car changes, leaving rules and return freight. Retirement came in version 6. Riders only board for the next stop, so through riders on a local or limited-stop service are not built. Save version 11 adds the signals and double track of milestone 5. Save version 12 adds the rivals and rate wars of milestone 6, without equity or control. Rival trains are not simulated, so they reserve no orders. Save version 13 adds the equity and control of milestone 6, and the debt and distress of milestone 4. Its economy changes only bond rates, and mergers are not built.
+Most of milestone 2 is built: route changes, car changes, leaving rules, return freight and retirement. Riders only board for the next stop, so through riders on a local or limited-stop service are not built. The signals and double track of milestone 5 are built. So are the rivals, rate wars, equity and control of milestone 6, and the debt, distress and downturns of milestone 4. Rival trains are not simulated, so they reserve no orders. Mergers are not built.
 
 | Order | Playable change | Exit test |
 | --- | --- | --- |
@@ -120,8 +118,6 @@ Introduce debt before equity. Show loan proceeds, interest dates, repayment term
 
 ## Data compatibility and release checks
 
-The current saves use ordered town and engine indexes. Add a versioned conversion to stable IDs before changing those lists. Preserve the old save until a converted copy validates. Distinguish scenario identity from save schema version. Never guess historical purchase dates from a train's position.
+The current saves use ordered town and engine indexes, and only the current format is read. See [saves](saves.md). Raise the save version when the format changes. Distinguish scenario identity from save format version.
 
-For an old save, propose starting the calendar at the scenario opening date, treating existing engines as newly commissioned and recording prior cash as an opening balance. Preserve lifetime receipts separately. Let in-transit legacy loads settle at their saved price. Apply current rates on the next pickup. Do not charge retroactive costs. Explain the conversion before replacing a player's active save.
-
-Run the existing tests and production build. Add fixtures for month and year rollover, catalog boundaries, same-tick arrivals, aging, pricing, overdraw recovery and conversions. Compare one large advance against many small ones. Check both maps in a browser, including a reload, a hidden tab and a switch between scenarios. Update the inventory with evidence whenever a capability changes status.
+Run the existing tests and production build. Add fixtures for month and year rollover, catalog boundaries, same-tick arrivals, aging, pricing, overdraw recovery and save reloads. Compare one large advance against many small ones. Check both maps in a browser, including a reload, a hidden tab and a switch between scenarios. Update the inventory with evidence whenever a capability changes status.

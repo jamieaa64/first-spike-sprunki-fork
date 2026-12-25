@@ -16,6 +16,9 @@ export const climates = [
   'Boom',
 ]
 export const normalClimate = 2
+// Track costs and cargo supply against normal times: from two thirds in a panic
+// to four thirds in a boom.
+export const pace = (climate: number) => (4 + climate) / 6
 // Percent a year on the next bond. It rises with each one outstanding and with
 // each past bankruptcy, and falls in better times. None are sold at 9% or more.
 export const rateLimit = 9
@@ -61,24 +64,24 @@ export function saleValue(price: number, open: number, held: number) {
 }
 
 // Stockholders compare the price with its average over recent periods. The
-// first periods count in full, later ones less.
-export function judge({ average, anger }: Holders, price: number, met: number) {
+// first periods count in full, later ones less. A price below the last one
+// never pleases them.
+export function judge(
+  { average, anger }: Holders,
+  price: number,
+  met: number,
+  last: number,
+) {
   const next = (average * 7 + price) / 8
   const growth = ((price / next - 1) * 100) / Math.min(4, Math.max(1, met))
-  return {
-    average: cents(next),
-    anger: anger + (growth >= 10 ? -1 : growth > 2 ? 0 : 1),
-    mood:
-      growth >= 25
-        ? 'delighted'
-        : growth >= 10
-          ? 'pleased'
-          : growth > 5
-            ? 'uneasy'
-            : growth > 2
-              ? 'worried'
-              : 'angry',
-  }
+  const moods = ['angry', 'worried', 'uneasy', 'pleased', 'delighted'] as const
+  const level = [2, 5, 10, 25].filter((n, i) =>
+    i < 2 ? growth > n : growth >= n,
+  ).length
+  const mood = moods[price < last ? Math.min(level, 2) : level]
+  const change =
+    mood === 'angry' ? 1 : mood === 'pleased' || mood === 'delighted' ? -1 : 0
+  return { average: cents(next), anger: anger + change, mood }
 }
 // They warn at three and replace the president at five.
 export const warning = 3

@@ -13,7 +13,6 @@ import {
   createSimulation,
   pathBetween,
   cell,
-  upgrade,
   restore,
   position,
   x,
@@ -112,19 +111,4 @@ test('all five towns reachable and payments independent of frame rate', () => {
   tick(s, 120)
   for (let i = 0; i < 480; i++) tick(copy, 0.25)
   assert.deepEqual(s, copy)
-})
-test('upgrade preserves seven legacy routes and treasury', () => {
-  const old = {
-    cash: 100,
-    earned: 30000,
-    time: 40,
-    loads: 8,
-    lines: Array.from({ length: 7 }, (_, id) => ({ id, elapsed: 5 })),
-  }
-  const s = upgrade(JSON.stringify(old))
-  assert.equal(s.trains.length, 7)
-  assert.equal(s.cash, 10)
-  assert.equal(s.loads, 8)
-  tick(s, 100)
-  assert.ok(s.cash > 10)
 })

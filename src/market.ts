@@ -63,11 +63,19 @@ export function production(
   industry: Catchment[],
   all: Market[],
   second: number,
+  // How fast goods appear against normal times. Orders keep their own pace.
+  pace = 1,
 ) {
+  // One in each normal interval, spread evenly at any other pace.
+  const due = (interval: number) =>
+    second % interval
+      ? 0
+      : Math.floor((second / interval) * pace) -
+        Math.floor((second / interval - 1) * pace)
   all.forEach((m, i) => {
     const site = industry[i]
     if (second % 8 === 0) {
-      m.stock.Mail = Math.min(capacity, m.stock.Mail + 1)
+      m.stock.Mail = Math.min(capacity, m.stock.Mail + due(8))
       for (const c of site.buys)
         m.orders[c] = Math.min(maxOrders, m.orders[c] + 1)
     }
@@ -75,7 +83,7 @@ export function production(
       if (!factory.input && second % 5 === 0)
         m.stock[factory.output] = Math.min(
           capacity,
-          m.stock[factory.output] + 1,
+          m.stock[factory.output] + due(5),
         )
       // Local customers keep mills operating even before the next line opens.
       if (factory.input && second % 24 === 0 && m.stock[factory.output])
