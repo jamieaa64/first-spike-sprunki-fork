@@ -13,6 +13,8 @@ Start with the [handbook](docs/README.md). It links the [operating guide](docs/o
 
 Read the [design brief](docs/design.md) for the proposed historical progression and [feature inventory](docs/inventory.md) for the implementation audit, primary sources, corrections and book references. The calendar and financial model are proposals.
 
+AI sessions follow the [Agent Handoff Protocol](https://github.com/cellear/agent-handoff) in [AGENT.md](AGENT.md): read `HANDOFF/` at the start and leave a new note there at the end. Lasting knowledge goes in `docs/`.
+
 ## Scenarios
 
 See the [scenario atlas](docs/atlas.md) for town demand, depot locations, freight buyers and construction quotes. Use the selector above the map. Each scenario autosaves independently in the current browser. Switching maps reloads the game and discards unbuilt survey points. New game resets only the selected railway.

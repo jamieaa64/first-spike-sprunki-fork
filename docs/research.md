@@ -1,0 +1,103 @@
+# Original game research
+
+[Handbook](README.md) · Evidence and recommendations, not current behavior
+
+This page checks the Iron Valley plan against the 1990 IBM PC game. It extends the [feature inventory](inventory.md), whose source keys M and S are used here. Page numbers are printed manual pages.
+
+**R** is [bluddy/rails](https://github.com/bluddy/rails) at commit 6487ea2, an MIT-licensed OCaml remake of the DOS game. Its comments compare it with the original's behavior. It is one author's reconstruction and has not been checked against the DOS program here. Treat R as strong evidence, not proof. Use it to understand the original, and keep Iron Valley's own formulas and values.
+
+## Direction
+
+The plan covers the right systems. The present build is a sound base, but it is a set of fixed shuttles rather than a railroad to run. The largest gaps are below.
+
+| Topic | Original | Iron Valley today | Recommendation |
+| --- | --- | --- | --- |
+| Trains | Two to four scheduled stops, up to eight mixed cars, car changes at each stop, optional wait until full (M 64–79) | Two endpoints, one cargo, one to four cars, freight returns empty | Treat as the core of the game. Replace the two-endpoint model before adding more rules on top of it |
+| Pay | Sensitivity to time and distance falls from mail, through passengers, to bulk. The manual calls bulk a flat fee by the ton (M 82) | Timber, grain and ore gain $300 per tile. Mail gains $110 per tile and ignores time | Decide whether this inversion is wanted. It makes long bulk hauls the best freight and gives mail no reason to be fast |
+| Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Fixed when the train is bought | Build with the calendar. This is what makes an old engine a problem |
+| Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | A clock in seconds, no date | A monthly close is an Iron Valley choice, not a historical rule. Consider monthly dates with a yearly report |
+| Costs | Train, track and station maintenance, and interest (M 101) | None | Needed before growth has a downside |
+| Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | One size with a reach of 1, one per town | Add sizes with costs. Allow stations at industries away from towns |
+| Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Trains pass through each other | Store where each train is on the track now, so blocks can be added later |
+| Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | None | See the note on order below |
+
+The designer notes say that without competition the game was "just a puzzle, or a race to accumulate cash" (M 172–173). Iron Valley's current goals, serving towns and delivering a quota, are close to that description.
+
+## How the original paid for a delivery
+
+R computes pay per car from distance, average speed, cargo class, calendar year, scenario start year and difficulty. See `car_delivery_money_and_speed` in its `src/rails_lib/backend/train.ml`. In outline:
+
+- Distance matters most for mail and progressively less for each class below it. Speed matters for every class, but a constant added for the lower classes makes it matter less for them.
+- The year appears in two divisors, so rates fall throughout the game. The first of them hits mail and passengers hardest.
+- The economic climate does not appear. It affects construction costs, cargo supply and borrowing instead (M 103).
+- A successful rate war doubles pay, and an ongoing one halves it.
+
+R and the manual disagree about bulk cargo. The manual says distance and speed do not matter. R keeps a small effect from both.
+
+This answers the first part of [open question 1](inventory.md#questions-that-remain-open) to the extent that R is accurate: the decline follows the calendar year, adjusted for the scenario's start year, and differs by cargo class.
+
+## Design history
+
+**D** is Jimmy Maher, [Railroad Tycoon](https://www.filfre.net/2017/03/railroad-tycoon/), The Digital Antiquarian, March 17, 2017. It is a secondary source that draws on Soren Johnson's interviews with Sid Meier and Bruce Shelley and on Russell Sipe's book.
+
+| Finding in D | What it means here |
+| --- | --- |
+| Hauling only passengers and mail was the best way to earn, and players could ignore production chains | **A risk in the agreed pay change.** Mail and passengers need limited demand, and bulk needs enough volume to compete. Test the best passenger, mail and freight openings against each other before settling values |
+| The whole game runs at the pace of the economy. An early trip from Baltimore to Washington could take six months, and each train stands for many | Choose the calendar pace before pay and costs, because everything else is balanced against it |
+| The game has two halves, running trains and running the company. Settings let players lean toward either | Keep both. Let a player automate dispatching or turn off aggressive rivals |
+| Priority shipments give players a reason to keep running trains once routes are set | Add one-off deliveries with a falling bonus (W14) soon after service editing |
+| Meier says the three rivals were written in the last two weeks. They do not run real trains | A first rival can be simple. It needs its own money, track and stations, but not simulated trains |
+| Limits of 32 trains and 32 stations were enough, and the fixed 100 years avoided a long, already decided ending | Supports leaving large maps until last and giving a career a fixed end |
+
+### Calendar pace
+
+The opening route takes 8 seconds each way. These figures come from arithmetic, not playtesting.
+
+| Seconds per month | One-way opening trip | A century at 1× | A century at 5× |
+| ---: | ---: | ---: | ---: |
+| 30, the test value in [modernization](modernization.md#calendar-contract) | About a week | 10 hours | 2 hours |
+| 5 | 1.6 months | 1 hour 40 minutes | 20 minutes |
+| 1.5 | 5.3 months | 30 minutes | 6 minutes |
+
+The proposal is to start playtests at 5 seconds per month and keep 30 for the boundary tests. The pace is scenario data, so it can change without a new save format.
+
+## Finance reference
+
+- A railroad starts with $1,000,000: a $500,000 bond at 4 percent and 100,000 shares at $5 (M 95–96).
+- New bonds cost more with each bond outstanding and in worse climates. None can be sold once the rate reaches 9 percent (M 96–97).
+- Shareholders judge the average return on investment over five years. The president cannot be fired while the treasury holds at least half the stock (M 96).
+- Cash may go negative. A company that ends the year below zero is charged 12 percent of the shortfall (M 98). This is a simple model for the emergency credit rule that [modernization](modernization.md#before-enabling-expenses) leaves open.
+- Bankruptcy is available at any time. It bars new track until cash is positive and the remaining bonds are repaid (M 98).
+
+## Recommended changes to the build order
+
+The [milestones](design.md#subsequent-milestones) have not been changed. These are proposals for the owner.
+
+1. **Split milestone 1.** Start with persistent IDs, a calendar and dated cash entries. Next add pay by elapsed time and era. Then add operating costs, dated engines and replacement. Each part can be played and tested by itself.
+2. **Design train movement once.** Return trips are currently worked out from a train's elapsed time across two endpoints. Multi-stop service and signal blocks both break that. Give each train an ordered stop list, a current leg and a position on the track when service editing is built, even though signals come later.
+3. **Bring service editing forward if milestone 1 grows.** It is the activity the player repeats most.
+4. **Put an owner on trains, track and stations with the new IDs.** Rivals can stay in milestone 6, but adding ownership later would mean another save conversion.
+5. **Keep large maps last.**
+
+## Agreed on 2026-12-24
+
+The owner accepted the split of milestone 1 above and the change of pay. The new pay rules are not built yet.
+
+| Traffic | Today | Agreed direction |
+| --- | --- | --- |
+| Mail | $110 per tile, time ignored | Most sensitive to speed and distance |
+| Passengers | Fare rises with distance and speed | Second to mail. Keep the present fare structure and rebalance it against mail |
+| Bulk freight | $300 per tile, time ignored | Close to a flat fee per load |
+
+Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight. Exact values and the class of lumber and furniture are still to be chosen.
+
+`restore` also rejects negative cash, which must change before operating costs are added. See [before enabling expenses](modernization.md#before-enabling-expenses).
+
+## Still unverified
+
+- Rival behavior, industry opening and closing odds, map dimensions, and engine prices and speeds.
+- R's accuracy against the DOS program.
+- A [VOGONS thread](https://www.vogons.org/viewtopic.php?t=105451) that reportedly decompiles the revenue routine. The site refused automated access, so it needs to be opened in a browser.
+- The two 1991 strategy books listed in the inventory.
+
+Last updated: 2026-12-24 by Claude

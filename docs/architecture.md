@@ -5,7 +5,7 @@
 ## Trace a purchase
 
 1. [App.vue](../src/App.vue) selects a scenario from the URL, creates a simulation and wraps the mutable state in Vue reactivity. Unbuilt survey points, panel selection, speed and feedback messages belong to the UI.
-2. [map.ts](../src/map.ts) converts pointer coordinates to a tile. The same UI function handles town buttons. A click in an already served town snaps to its depot during construction.
+2. [map.ts](../src/map.ts) converts pointer coordinates to a tile. The same UI function handles town buttons. The first and last points of a survey snap to the town's existing depot. Bends stay on the tile that was clicked.
 3. [sim.ts](../src/sim.ts) computes a survey. Only endpoints can place stations. It interpolates between stakes, deduplicates edges and quotes new costs. Build runs the survey again before committing. A rejected build leaves the treasury untouched.
 4. The service quote finds a shortest route by physical length across shared track. Dispatch checks equipment, cargo eligibility, duplicate service, upstream supply and funds. It deducts the purchase, boards the first load and appends the train. An eligible freight service can begin idle.
 5. The UI advances the simulation clock. Phaser asks for positions along each saved path. The rendering layer interpolates motion between whole seconds. It never awards receipts.

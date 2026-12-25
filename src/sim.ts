@@ -114,6 +114,7 @@ export function createSimulation(scenario: Scenario) {
   const valid = (p: number) => Number.isInteger(p) && p >= 0 && p < cols * rows
   function restore(data: string): State {
     const s: State = JSON.parse(data)
+    const built = new Set(s.track.map(([a, b]) => key(a, b)))
     // Saves from the single-map release predate scenario IDs.
     if (s.scenarioId === undefined) s.scenarioId = valley.id
     if (s.passengers === undefined) {
@@ -145,6 +146,8 @@ export function createSimulation(scenario: Scenario) {
           t.path.every(valid) &&
           t.path[0] === s.stations[t.a] &&
           t.path.at(-1) === s.stations[t.b] &&
+          t.path.slice(1).every((p, i) => built.has(key(t.path[i], p))) &&
+          Number.isInteger(t.engine) &&
           engines[t.engine] &&
           options(t.a, t.b, s.stations).includes(t.cargo) &&
           t.ridersByLeg.length === 2 &&
@@ -162,11 +165,21 @@ export function createSimulation(scenario: Scenario) {
           ) &&
           t.elapsed < 2 * t.duration &&
           Number.isFinite(t.elapsed) &&
-          Number.isFinite(t.pay),
+          Number.isFinite(t.pay) &&
+          t.pay >= 0,
       )
     )
       throw Error('Invalid save')
     return s
+  }
+  // A line starts and ends at a town's existing station. Bends stay where
+  // they were placed, even beside a station.
+  function stakes(s: State, points: number[]) {
+    return points.map((p, i) => {
+      if (i > 0 && i < points.length - 1) return p
+      const station = s.stations[near(p)] ?? -1
+      return station >= 0 ? station : p
+    })
   }
   // Digital straight line between survey stakes. Shared edges are paid for once.
   function survey(s: State, points: number[]) {
@@ -261,6 +274,27 @@ export function createSimulation(scenario: Scenario) {
     s.track.push(...q.edges)
     s.cash -= q.cost
     return true
+  }
+  // Labels each town with its connected network, or -1 without a station.
+  function networks(s: State) {
+    const links = new Map<number, number[]>()
+    for (const [a, b] of s.track) {
+      links.set(a, [...(links.get(a) ?? []), b])
+      links.set(b, [...(links.get(b) ?? []), a])
+    }
+    const label = new Map<number, number>()
+    s.stations.forEach((station, i) => {
+      if (station < 0 || label.has(station)) return
+      label.set(station, i)
+      const open = [station]
+      while (open.length)
+        for (const p of links.get(open.pop()!) ?? [])
+          if (!label.has(p)) {
+            label.set(p, i)
+            open.push(p)
+          }
+    })
+    return s.stations.map((station) => label.get(station) ?? -1)
   }
   // Shortest physical distance through shared track and junctions.
   function pathBetween(s: State, a: number, b: number) {
@@ -601,8 +635,10 @@ export function createSimulation(scenario: Scenario) {
     fresh,
     valid,
     restore,
+    stakes,
     survey,
     build,
+    networks,
     pathBetween,
     service,
     available,

@@ -1,0 +1,27 @@
+# Iron Valley Railway
+
+Read and follow AGENT.md in this project's root directory.
+
+This is an original browser-based railway management game, inspired by the 1990 IBM PC game Sid Meier's Railroad Tycoon. It uses Vue, Phaser, TypeScript and Vite on Node 24.
+
+## Where things go
+
+- `HANDOFF/` holds session journals, as AGENT.md describes.
+- `docs/` is this project's `DOC/` directory. Wherever AGENT.md says `DOC/`, use `docs/`. Do not create a separate `DOC/`.
+- Every file in `docs/` must be linked from `docs/README.md`. `test/documentation.mjs` checks this.
+
+Start with `docs/README.md`, then `docs/design.md` for the build order and `docs/inventory.md` for the evidence behind it.
+
+## Commands
+
+- `npm ci` installs dependencies.
+- `npm run dev` starts the game.
+- `npm test` runs the simulation and documentation tests.
+- `npm run build` type-checks and builds.
+
+## Rules
+
+- Keep the simulation (`src/sim.ts`, `src/market.ts`, `src/passengers.ts`, `src/scenarios.ts`) free of browser dependencies.
+- Saves must stay readable. Follow `docs/saves.md` before changing stored state.
+- Label documentation as current behavior or proposal. Cite a source for any claim about the original game.
+- Use original names, art and balance values. Do not copy assets or text from Railroad Tycoon.

@@ -13,7 +13,7 @@
 | 3 | `iron-valley:2` | migrate | Reconstructs markets and classifies older trains |
 | 4 | `iron-valley:1` | upgrade then migrate | Rebuilds fixed routes using legacy line IDs |
 
-Steps 3 and 4 apply only to Iron Valley. Lookup falls back when the newer key is absent. A parse or validation failure blocks normal writes to protect existing data. The app can display a fresh state in that case. Do not interpret that screen as proof that the storage key was deleted. Save failures during play can also mean storage is unavailable. There is no cloud backup or in-game import screen.
+Steps 3 and 4 apply only to Iron Valley. Lookup falls back when the newer key is absent. A parse or validation failure blocks normal writes to protect existing data. The app displays a fresh state and a warning in that case. Choosing New game first copies the unreadable current save to a key ending in `:backup-` and a timestamp. If the copy fails, nothing is replaced. Do not interpret that screen as proof that the storage key was deleted. Save failures during play can also mean storage is unavailable. There is no cloud backup or in-game import screen.
 
 The UI attempts writes after purchases, about every two seconds, on page hide and before switching scenarios. Conversion writes the current key. Earlier keys can remain as older snapshots. Running two tabs on the same scenario can overwrite the other tab's progress.
 
@@ -41,7 +41,7 @@ A train with duration eight and elapsed eleven is three seconds into its return.
 - V2 preserves company totals and existing train rates. It creates markets, assigns a single car, clears individual trip and revenue histories and attempts to load outward trains. Unsupported production chains can fall back to mail. This can restart progress measured by paid trips.
 - V1 maps the seven historical line IDs to endpoints and rates, then applies the V2 path. The mapping is private to the [upgrade function](../src/sim.ts). Reordering towns would break it.
 
-Validation checks many bounds, dimensions and path endpoints. It does not prove every saved train edge belongs to the built network or reconcile every receipt. Do not treat restore as a complete validator for arbitrary user uploads.
+Validation checks many bounds, dimensions and path endpoints. It requires a known engine, a payment of zero or more and a train path that follows built track. It does not reconcile every receipt. Do not treat restore as a complete validator for arbitrary user uploads.
 
 ## Before changing the schema
 

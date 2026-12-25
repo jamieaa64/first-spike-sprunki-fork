@@ -13,7 +13,9 @@ const {
   build,
   tick,
   towns,
+  stakes,
   survey,
+  networks,
   service,
   dispatch,
   near,
@@ -31,11 +33,13 @@ const state = reactive(fresh()),
   speed = ref(1),
   saved = ref(true),
   blocked = ref(false)
+let unreadable = false
 try {
   const raw =
       localStorage.getItem(key) ?? localStorage.getItem(scenario.id + ':3'),
     previous = localStorage.getItem('iron-valley:2'),
     old = localStorage.getItem('iron-valley:1')
+  unreadable = !!(raw ?? previous ?? old)
   if (raw) Object.assign(state, restore(raw))
   else if (scenario === valley && previous)
     Object.assign(state, migrate(previous))
@@ -66,7 +70,11 @@ watch(
   },
   { immediate: true, flush: 'sync' },
 )
-const quote = computed(() => survey(state, points.value))
+const line = computed(() => stakes(state, points.value))
+const quote = computed(() => survey(state, line.value))
+const network = computed(() => networks(state))
+const connected = (a: number, b: number) =>
+  network.value[a] >= 0 && network.value[a] === network.value[b]
 const offer = computed(() =>
   service(
     state,
@@ -178,15 +186,14 @@ function choose(p: number) {
     dest.value = i
     return
   }
-  if (i >= 0 && state.stations[i] >= 0) p = state.stations[i]
-  if (!points.value.length && (i < 0 || water(p))) {
+  if (!points.value.length && (i < 0 || water(stakes(state, [p])[0]))) {
     message.value = 'Begin on land inside a town square.'
     return
   }
   if (points.value.at(-1) !== p) points.value.push(p)
 }
 function construct() {
-  const path = points.value
+  const path = line.value
   if (!build(state, path)) return
   origin.value = near(path[0])
   dest.value = near(path.at(-1)!)
@@ -213,6 +220,23 @@ function buy() {
 }
 function reset() {
   if (confirm('Start over and replace your current railway?')) {
+    let backup = ''
+    if (blocked.value)
+      try {
+        const raw = localStorage.getItem(key)
+        if (raw) {
+          backup = key + ':backup-' + Date.now()
+          localStorage.setItem(backup, raw)
+        }
+      } catch {
+        // Without storage there is nothing to overwrite. With it, a failed
+        // copy must leave the original save alone.
+        if (unreadable) {
+          message.value =
+            'Could not back up the unreadable save, so nothing was replaced.'
+          return
+        }
+      }
     Object.assign(state, fresh())
     points.value = []
     speed.value = 1
@@ -220,7 +244,8 @@ function reset() {
     origin.value = dest.value = -1
     cars.value = 1
     engine.value = 0
-    blocked.value = false
+    blocked.value = unreadable = false
+    if (backup) message.value = 'The unreadable save was kept as ' + backup + '.'
     save()
   }
 }
@@ -230,7 +255,7 @@ onMounted(() => {
     sim,
     state,
     () => ({
-      points: building.value && !marketsOpen.value ? points.value : [],
+      points: building.value && !marketsOpen.value ? line.value : [],
       edges: building.value && !marketsOpen.value ? quote.value.edges : [],
       building: building.value && !marketsOpen.value,
     }),
@@ -352,6 +377,13 @@ onUnmounted(() => {
           Markets
         </button>
       </nav>
+      <p role="alert" v-if="blocked" class="tip">
+        {{
+          unreadable
+            ? 'Your saved railway could not be read. It has not been changed. Nothing you do now is saved until you choose New game, which keeps a copy of the unreadable save.'
+            : 'This browser is blocking storage, so this railway will not be saved.'
+        }}
+      </p>
       <p role="status" v-if="message">{{ message }}</p>
       <template v-if="marketsOpen">
         <h2>Station traffic</h2>
@@ -371,9 +403,7 @@ onUnmounted(() => {
             <template v-for="(town, j) in towns">
               <button
                 v-if="i !== j"
-                :disabled="
-                  !service(state, i, j, 0, 'Passengers').train.path.length
-                "
+                :disabled="!connected(i, j)"
                 @click="trade(i, j, 'Passengers')"
               >
                 {{ town.name }} · {{ state.passengers.waiting[i][j] }}
@@ -391,9 +421,7 @@ onUnmounted(() => {
               <template v-for="(buyer, j) in industry">
                 <button
                   v-if="i !== j && buyer.buys.includes(site.output)"
-                  :disabled="
-                    !service(state, i, j, 0, site.output).train.path.length
-                  "
+                  :disabled="!connected(i, j)"
                   @click="trade(i, j, site.output)"
                 >
                   → {{ towns[j].name }}
@@ -428,7 +456,7 @@ onUnmounted(() => {
           tile and its eight neighbors.
         </p>
         <div class="towns">
-          <button v-for="(t, i) in towns" @click="choose(t.p)">
+          <button v-for="(t, i) in towns" @click="choose(stakes(state, [t.p])[0])">
             {{ state.stations[i] >= 0 ? '◆ ' : '' }}{{ t.name }}
           </button>
         </div>
