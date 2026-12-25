@@ -24,7 +24,8 @@ test('worlds use their own coordinates, terrain, industries and saves', () => {
   assert.ok(b.hills(b.cell(3, 3)))
   assert.equal(b.options(1, 2)[0], 'Timber')
   assert.equal(a.options(1, 2)[0], 'Lumber')
-  assert.equal(other.stations.length, 8)
+  // Eight towns, then three industries.
+  assert.equal(other.stations.length, 11)
   assert.throws(() => a.restore(JSON.stringify(other)))
   assert.equal(a.restore(JSON.stringify(s)).scenarioId, valley.id)
   assert.throws(() => b.restore(JSON.stringify(s)))
@@ -65,11 +66,13 @@ test('survey towns expose scenario coordinates and live passenger demand', () =>
     const s = sim.fresh()
     const before = structuredClone(s.passengers.waiting)
     sim.tick(s, 6)
-    for (const [i, town] of sim.towns.entries()) {
+    const towns = sim.towns.filter((town) => !town.rural)
+    assert.equal(towns.length, scenario.towns.length)
+    for (const [i, town] of towns.entries()) {
       const { id, name, col, row, demand } = town
       assert.deepEqual({ id, name, col, row, demand }, scenario.towns[i])
       assert.equal(sim.cell(col, row), town.p)
-      const dest = (i + 1) % sim.towns.length
+      const dest = (i + 1) % towns.length
       assert.equal(
         s.passengers.waiting[i][dest],
         Math.min(queueLimit, before[i][dest] + demand),

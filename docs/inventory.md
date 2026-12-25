@@ -29,7 +29,7 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | W01 | Scenario selection | Working | Two original maps, distinct budgets and goals, separate browser saves. | WORLD, UI, TEST |
 | W02 | Economic geography | Partial | The scenery seed controls artwork. Settlement and industry placement are fixed. The historical manual describes variation across starts. | WORLD, MAP, M 149–150 |
 | W03 | Regional navigation | Missing | Whole map fits the canvas. No zoom levels, viewport indicator, city search or resource overlay. | MAP, M 19–31, 83, S 6 |
-| W04 | Independent industrial sites | Partial | Sites have separate map coordinates. Nearby sites pool stock and orders at a town depot. Site locations remain fixed. | WORLD, MARKET |
+| W04 | Independent industrial sites | Partial | Three raw producers on each map stand away from towns and can have their own stations. Sites near a town pool stock and orders at its depot. Site locations remain fixed. | WORLD, MARKET |
 | W05 | Population and service-led growth | Missing | No population, buildings added by growth or demand changes caused by service. | M 149, 171–173, S 6–8 |
 | W06 | Industrial openings and losses | Missing | Sites cannot appear, close or change type. The historical rule also covers player-financed sites. | M 58, 86–87 |
 | W07 | Player investment in industry | Missing | Construction buys track and stations only. The historical game allowed industrial investment subject to suitable sites. | M 86, A |
@@ -63,7 +63,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | R01 | Survey and build | Working | Waypoints, diagonals, live estimates, undo before purchase and charges only for new edges. | SIM, UI, TEST |
 | R02 | Bridges and difficult terrain | Partial | Three kinds of bridge, floods, wrecks and mountain surcharges. No elevation profile, tunnels or ferries. | SIM, MAP, M 49–54 |
 | R03 | Removal and rebuilding | Missing | Survey undo cannot remove completed track. Need a policy for trains using removed edges. | SIM, UI, M 54 |
-| R04 | Station placement | Partial | One station per town. Depot, station and terminal reach one, two and three tiles. Areas may not overlap. | SIM, M 56–60 |
+| R04 | Station placement | Partial | One station per town, farm, camp or mine. Depot, station and terminal reach one, two and three tiles. Areas may not overlap. | SIM, M 56–60 |
 | R05 | Station improvements | Partial | Engine and maintenance shops only. No yards, storage or passenger amenities. | SIM, UI, M 61–64 |
 | R06 | Pathfinding | Working | Shortest built distance at each departure. Tile centers make junctions. A new shortcut applies from the next departure. | SIM, TEST |
 | R07 | Equipment purchase | Working | Engines for sale that year and up to eight cars of mixed types. New trains are built at an engine shop. Up to 32 trains. | SIM, UI, TEST |

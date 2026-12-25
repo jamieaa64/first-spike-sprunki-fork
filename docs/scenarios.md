@@ -16,7 +16,8 @@ Start with one decision that the existing maps handle poorly. A new region could
 | river | Function from vertical pixel coordinate to horizontal pixel coordinate | Preview water tiles and bridge segments, especially along bends |
 | hills | Function of tile column and row | Review grade charges at the boundary |
 | towns | Ordered name, column, row and demand records | Placement squares do not overlap and centers are on land |
-| sites | Independent coordinates and industry details | At least one permitted depot can reach each intended producer |
+| places | Farms, camps and mines away from towns: ID, name, column, row and a raw producer | At least four tiles from every town, on dry land. A test checks this |
+| sites | Other industries, in and beside the towns, with their own coordinates | At least one permitted depot can reach each intended producer |
 | contract | Optional commodity and required delivered loads | There is a complete supply chain and a buyer |
 
 The river uses pixels while hills use tile coordinates. The simulation samples the river at a tile's vertical midpoint. A bridge charge can apply when a segment touches water or changes banks. A hill premium applies if either end of an edge is in the hills. Both charges can apply to the same edge.

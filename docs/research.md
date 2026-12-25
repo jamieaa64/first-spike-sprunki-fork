@@ -17,7 +17,7 @@ The plan covers the right systems. The largest gaps are below.
 | Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Built. Rates fall every January | Built with dated engines, so that players can keep up |
 | Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
 | Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, interest on an overdraft, and maintenance shops that save 75 percent (M 61–62) | Add bonds later |
-| Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, one per town. Enlarging a station costs the full price of the new size | Allow stations at industries away from towns |
+| Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, one for each town and each outlying farm, camp or mine. Enlarging a station costs the full price of the new size | Allow stations anywhere |
 | Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Built, with signal towers and double track by the block | Add signal overrides later |
 | Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | Up to two, with rate wars, stock and takeovers | Playtest the pace of a takeover |
 
@@ -165,6 +165,8 @@ Version 15 adds three kinds of river bridge, floods and wrecks (M 52–54, 80). 
 - Trains stop at the last signal before the gap, or leave by another way if there is one. A train already past that signal is lost.
 - Any line over the river gets a bridge. The original allows only straight bridges over one river square.
 - Rivals build trestles, as in R, but floods spare them.
+
+Version 16 lets a railway build stations at farms, camps and mines away from towns, as the original does (M 56–58). Where they stand and which ones there are is ours. The original lets a station go almost anywhere and adds up whatever its area holds. Ours are limited to marked places, and those only send goods.
 
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 

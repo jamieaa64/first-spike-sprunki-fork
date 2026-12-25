@@ -95,7 +95,20 @@ export function launch(
       rect(x - 16, y, 32, 4, '#4e9cb0')
       rect(x + rand() * 25 - 15, y, 6, 1, '#ace1de')
     }
-    for (const { x, y } of towns) {
+    for (const { x, y, rural } of towns) {
+      if (rural) {
+        // A barn and a shed.
+        for (const [a, b, w, h] of [
+          [x - 34, y - 30, 24, 18],
+          [x + 14, y - 24, 14, 12],
+        ]) {
+          rect(a, b, w + 2, h + 2, '#5b4330')
+          rect(a, b, w, h, '#a9794c')
+          rect(a - 2, b - 5, w + 4, 7, '#6d4a34')
+          rect(a + w / 2 - 3, b + h - 8, 6, 8, '#3f2c20')
+        }
+        continue
+      }
       for (let i = 0; i < 10; i++) {
         const a = x - 39 + (i % 5) * 17 + rand() * 6,
           b = y - 34 + Math.floor(i / 5) * 23 + rand() * 8
@@ -208,7 +221,7 @@ export function launch(
       rect(px(p) - 9, py(p) - 11, 18, 4, '#ad391d')
     }
     for (const edge of edges) rail(edge, true)
-    towns.forEach(({ name, x, y }, i) => {
+    towns.forEach(({ name, x, y, rural }, i) => {
       const p = state.stations[i],
         built = p >= 0
       if (!built && building) {
@@ -221,12 +234,22 @@ export function launch(
       const a = q >= 0 ? px(q) : x,
         b = q >= 0 ? py(q) : y
       rect(a - 10, b - 10, 20, 20, '#243c34')
-      rect(a - 7, b - 7, 14, 14, q >= 0 ? '#fef6d9' : '#e7b74f')
+      rect(
+        a - 7,
+        b - 7,
+        14,
+        14,
+        q >= 0
+          ? '#fef6d9'
+          : rural
+            ? goods[industry[i].outputs[0]].color
+            : '#e7b74f',
+      )
       if (q >= 0) {
         rect(a - 12, b - 12, 24, 6, built ? '#ad391d' : rivalColors[rival])
         rect(a - 3, b, 6, 7, '#623d25')
       }
-      ctx.font = 'bold 18px Georgia'
+      ctx.font = rural ? 'bold 14px Georgia' : 'bold 18px Georgia'
       ctx.textAlign = 'center'
       const w = ctx.measureText(name).width + 22
       rect(

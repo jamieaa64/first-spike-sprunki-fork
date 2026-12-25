@@ -23,14 +23,14 @@ function chapter(map) {
       ' tiles · ' +
       dollars(map.cash) +
       ' starting cash · Serve all ' +
-      towns.length +
+      map.towns.length +
       ' towns' +
       goal +
       '.',
     '',
     map.hint,
     '',
-    '### ' + map.title + ' towns',
+    '### ' + map.title + ' towns and industries',
     '',
     '| Center | Tile | New riders | Sites | Makes | Accepts besides mail |',
     '| --- | --- | ---: | --- | --- | --- |',
@@ -42,7 +42,7 @@ function chapter(map) {
       row(
         t.name,
         t.col + ', ' + t.row,
-        t.demand,
+        t.rural ? '—' : t.demand,
         list(area.sites.map((site) => site.name)),
         list(
           area.sites.map((site) =>
@@ -93,11 +93,22 @@ function chapter(map) {
             .options(i, j, s.stations)
             .filter((c) => c !== 'Mail' && c !== 'Passengers'),
         )
+      const rural = from.rural || towns[b].rural
+      const cargo = sim.options(a, b)[0]
+      if (rural && !cargo && !sim.options(b, a)[0]) continue
       const built = sim.build(s, path)
       // Quote normal rates, not the double rates of a new station.
       s.opened = s.opened.map((month) => (month === null ? null : -1))
       const quoted = built
-        ? sim.forecast(s, shuttle(a, b, 'Passengers'), 'sparrow')
+        ? sim.forecast(
+            s,
+            !rural
+              ? shuttle(a, b, 'Passengers')
+              : cargo
+                ? shuttle(a, b, cargo)
+                : shuttle(b, a, sim.options(b, a)[0]),
+            'sparrow',
+          )
         : null
       lines.push(
         row(
@@ -105,7 +116,7 @@ function chapter(map) {
           dollars(quote.cost),
           quote.bridges + ' / ' + quote.grades,
           quoted ? quoted.legs[0] + 's' : '—',
-          quoted ? fare(quoted.loads[0][0].pay) : '—',
+          quoted && !rural ? fare(quoted.loads[0][0].pay) : '—',
           freight(a, b),
           freight(b, a),
         ),
@@ -127,7 +138,7 @@ export function atlas() {
         ' coach. Fares are normal 1872 rates, without the bonus for new stations. Build includes track and two depots. Add ' +
         dollars(engines[0].price) +
         ' to start the train. Bridge and grade counts are charged segments. A blank time and fare mean construction failed the opening survey.',
-      'The last two columns show matching freight markets, including goods that need an upstream service first. Every pair also supports mail and passengers once connected. Figures use the survey in the listed direction.',
+      'The last two columns show matching freight markets, including goods that need an upstream service first. Farms, camps and mines appear only with places that buy their goods, and have no riders. Every pair of towns also supports mail and passengers once connected. Figures use the survey in the listed direction.',
       ...scenarios.map(chapter),
     ].join('\n\n') + '\n'
   )

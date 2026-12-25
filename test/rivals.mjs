@@ -132,7 +132,7 @@ test('a new game has friendly rivals, and none without them', () => {
   const s = sim.fresh()
   assert.deepEqual(
     [s.competition, s.rivals, s.wars, s.news],
-    ['friendly', [], [null, null, null, null, null], null],
+    ['friendly', [], Array(8).fill(null), null],
   )
   s.competition = 'off'
   build(s, pine, mill)
@@ -263,6 +263,9 @@ test('building into a rival station starts a rate war', () => {
     null,
     null,
     { rival: companies[0].id, periods: 0, service: [0, 0] },
+    null,
+    null,
+    null,
     null,
   ])
   assert.equal(
@@ -439,7 +442,7 @@ test('a rival left without track closes, and its other wars end', () => {
   s.wars[kingsport].periods = 0
   sim.tick(s, 1)
   assert.deepEqual(s.rivals, [])
-  assert.deepEqual(s.wars, [null, null, null, null, null])
+  assert.deepEqual(s.wars, [null, null, null, null, null, null, null, null])
   reloads(s)
 })
 
@@ -580,7 +583,11 @@ test('restore refuses rivals, wars and news that do not add up', () => {
     (b) => delete b.rivals,
     (b) => delete b.wars,
     (b) => delete b.news,
-    (b) => b.rivals.push({ ...b.rivals[0], stations: [-1, -1, -1, -1, -1] }),
+    (b) =>
+      b.rivals.push({
+        ...b.rivals[0],
+        stations: [-1, -1, -1, -1, -1, -1, -1, -1],
+      }),
     (b) => (b.rivals[0].id = b.wars[kingsport].rival = 'acme'),
     (b) => (b.rivals[0].name = 7),
     (b) => delete b.rivals[0].president,
@@ -621,7 +628,7 @@ test('friendly rivals never build into the player’s stations', () => {
     build(s, pine, mill)
     sim.tick(s, 600)
     assert.ok(s.rivals.length)
-    assert.deepEqual(s.wars, [null, null, null, null, null])
+    assert.deepEqual(s.wars, [null, null, null, null, null, null, null, null])
     assertApart(s, sim)
   }
 })

@@ -40,6 +40,15 @@ const town = (
   row,
   demand,
 })
+// A farm, camp or mine away from any town. A station there only sends its raw
+// goods. Keep it at least four tiles from every town.
+const place = (
+  id: string,
+  name: string,
+  col: number,
+  row: number,
+  industry: Industry,
+) => ({ id, name, col, row, industry })
 const site = (col: number, row: number, industry: Industry) => ({
   col,
   row,
@@ -61,6 +70,8 @@ export type Scenario = {
   river: (pixelY: number) => number
   hills: (col: number, row: number) => boolean
   towns: ReturnType<typeof town>[]
+  places: ReturnType<typeof place>[]
+  // Industries in and beside the towns.
   sites: ReturnType<typeof site>[]
   contract?: { cargo: Cargo; loads: number }
 }
@@ -84,6 +95,11 @@ export const valley: Scenario = {
     town('fairfield', 'Fairfield', 5, 11, 3),
     town('kingsport', 'Kingsport', 18, 10, 9),
     town('iron-hill', 'Iron Hill', 16, 3, 2),
+  ],
+  places: [
+    place('birch-camp', 'Birch Camp', 8, 2, camp),
+    place('meadow-farm', 'Meadow Farm', 20, 6, farm),
+    place('west-pit', 'West Pit', 1, 7, mine),
   ],
   sites: [
     site(3, 3, camp),
@@ -118,6 +134,11 @@ export const bend: Scenario = {
     town('larch', 'Larch', 20, 3, 3),
     town('granary', 'Granary', 25, 6, 5),
     town('coal-bluff', 'Coal Bluff', 23, 14, 2),
+  ],
+  places: [
+    place('spruce-camp', 'Spruce Camp', 8, 2, camp),
+    place('south-farm', 'South Farm', 17, 14, farm),
+    place('hollow-mine', 'Hollow Mine', 3, 14, mine),
   ],
   sites: [
     site(3, 3, mine),

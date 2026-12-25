@@ -120,7 +120,7 @@ import {
   extraCar,
 } from './market.ts'
 export const depot = stationSize(1).price
-export const version = 15
+export const version = 16
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -140,12 +140,24 @@ type Track = [
 export function createSimulation(scenario: Scenario) {
   const { cols, rows, river } = scenario
   const size = 40
-  const demand = scenario.towns.map((t) => t.demand)
+  // Towns come first in every list, then the farms, camps and mines.
+  const settlements = [
+    ...scenario.towns.map((t) => ({ ...t, rural: false })),
+    ...scenario.places.map(({ id, name, col, row }) => ({
+      id,
+      name,
+      col,
+      row,
+      demand: 0,
+      rural: true,
+    })),
+  ]
+  const demand = settlements.map((t) => t.demand)
   const x = (p: number) => p % cols
   const y = (p: number) => Math.floor(p / cols)
   const cell = (a: number, b: number) => a + b * cols
 
-  const towns = scenario.towns.map((town) => ({
+  const towns = settlements.map((town) => ({
     ...town,
     p: cell(town.col, town.row),
     x: town.col * size + 20,
@@ -164,7 +176,7 @@ export function createSimulation(scenario: Scenario) {
     )
   // A station collects from the tiles within its reach. No two stations may
   // claim the same tile. Unbuilt towns preview a depot on the center tile.
-  const sites = scenario.sites.map((site) => ({
+  const sites = [...scenario.sites, ...scenario.places].map((site) => ({
     ...site,
     p: cell(site.col, site.row),
   }))
@@ -180,6 +192,7 @@ export function createSimulation(scenario: Scenario) {
           sites
             .filter((site) => gap(p, site.p) <= reach)
             .map((site) => site.industry),
+          towns[near(p)]?.rural,
         ),
       )
     return cache.get(id)!
@@ -198,9 +211,10 @@ export function createSimulation(scenario: Scenario) {
   ): Traffic[] {
     if (!towns[a] || !towns[b] || a === b) return []
     const areas = profiles(stations, reach)
-    return [...marketOptions(areas[a], areas[b]), 'Passengers']
+    const goods = marketOptions(areas[a], areas[b])
+    return towns[a].rural || towns[b].rural ? goods : [...goods, 'Passengers']
   }
-  const townIds = scenario.towns.map((t) => t.id)
+  const townIds = towns.map((t) => t.id)
   // The seed decides which priority shipments a new game offers.
   const fresh = (cash = scenario.cash, seed = 1) => ({
     version,
@@ -704,7 +718,7 @@ export function createSimulation(scenario: Scenario) {
       if (p === undefined) continue
       const town = near(p)
       if (town < 0 || water(p)) {
-        error = 'Finish on land in a shaded town area.'
+        error = 'Finish on land in a shaded area.'
         continue
       }
       if (s.stations[town] >= 0 && s.stations[town] !== p)
@@ -719,7 +733,7 @@ export function createSimulation(scenario: Scenario) {
       }
     }
     if (points.length < 2 || near(points[0]) === near(points.at(-1)!))
-      error = 'Choose two different towns.'
+      error = 'Choose two different places.'
     for (let i = 1; i < points.length; i++) {
       const a = points[i - 1],
         b = points[i],
@@ -804,8 +818,9 @@ export function createSimulation(scenario: Scenario) {
     for (const t of s.trains) settle(s, t)
     post(s, 'construction', -q.cost)
     // Content stockholders bring a newly served town's leaders to invest.
-    if (expanding && q.stops.length && s.holders.anger <= 0 && !s.receivership)
-      s.offer = { town: q.stops.at(-1)![0], price: s.shares.price }
+    const joined = q.stops.filter(([i]) => !towns[i].rural).at(-1)
+    if (expanding && joined && s.holders.anger <= 0 && !s.receivership)
+      s.offer = { town: joined[0], price: s.shares.price }
     return true
   }
   function startWar(s: State, town: number, second = Math.floor(s.time)) {
@@ -1132,14 +1147,17 @@ export function createSimulation(scenario: Scenario) {
     for (let k = 1; k < stops.length; k++) {
       const { town } = stops[(i + k) % stops.length]
       if (town === stops[i].town) continue
-      if (cargo === 'Passengers' || areas[town].buys.includes(cargo))
+      if (
+        cargo === 'Passengers'
+          ? !towns[town].rural
+          : areas[town].buys.includes(cargo)
+      )
         return town
     }
     return -1
   }
   const supplies = (s: State, town: number): Traffic[] => [
-    'Passengers',
-    'Mail',
+    ...(towns[town].rural ? [] : (['Passengers', 'Mail'] as const)),
     ...areasOf(s)[town].outputs,
   ]
   // The cars leaving each stop if everything on the list is loaded. Two laps
@@ -1684,7 +1702,7 @@ export function createSimulation(scenario: Scenario) {
       return { ...none, error: 'You do not control this railroad.' }
     if (!(rival.stations[from] >= 0))
       return { ...none, error: 'It must build from one of its stations.' }
-    if (!towns[to] || rivalAt(s, to) || s.stations[to] >= 0)
+    if (!towns[to] || towns[to].rural || rivalAt(s, to) || s.stations[to] >= 0)
       return { ...none, error: 'Choose a town without a railroad.' }
     const [plan] = prospects(s, rival, from, [to])
     if (!plan) return { ...none, error: 'There is no way through.' }
@@ -1819,12 +1837,22 @@ export function createSimulation(scenario: Scenario) {
     const network = networks(s)
     const pairs = network.flatMap((n, from) =>
       network.flatMap((m, to) =>
-        n >= 0 && n === m && from !== to ? [[from, to]] : [],
+        n >= 0 &&
+        n === m &&
+        from !== to &&
+        !towns[from].rural &&
+        !towns[to].rural
+          ? [[from, to]]
+          : [],
       ),
     )
     const connected = new Set(pairs.flat()).size
     const roll = draw()
-    if (!pairs.length || roll >= priorityChance(connected, towns.length)) return
+    if (
+      !pairs.length ||
+      roll >= priorityChance(connected, scenario.towns.length)
+    )
+      return
     const pick = <T>(list: T[]) => list[Math.floor(draw() * list.length)]
     const [from, to] = pick(pairs)
     const kinds = supplies(s, from)
@@ -1833,6 +1861,7 @@ export function createSimulation(scenario: Scenario) {
           (p, i) =>
             i !== from &&
             network[i] === network[from] &&
+            !towns[i].rural &&
             (cargo === 'Passengers' ||
               coverage(p, s.reach[i]).buys.includes(cargo)),
         ),
@@ -1961,7 +1990,9 @@ export function createSimulation(scenario: Scenario) {
       found(s, second)
   }
   const unserved = (s: State) =>
-    towns.flatMap((_, i) => (s.stations[i] < 0 && !rivalAt(s, i) ? [i] : []))
+    towns.flatMap(({ rural }, i) =>
+      !rural && s.stations[i] < 0 && !rivalAt(s, i) ? [i] : [],
+    )
   function found(s: State, second: number) {
     const company = companies.find(
       ({ id }) => !s.rivals.some((r) => r.id === id),
@@ -2083,8 +2114,8 @@ export function createSimulation(scenario: Scenario) {
       own
         .flatMap((from) => prospects(s, rival, from, to).slice(0, 1))
         .sort((a, b) => b.income / b.price - a.income / a.price)[0]
-    const targets = towns.flatMap((_, i) =>
-      s.stations[i] >= 0 && !rivalAt(s, i) ? [i] : [],
+    const targets = towns.flatMap(({ rural }, i) =>
+      !rural && s.stations[i] >= 0 && !rivalAt(s, i) ? [i] : [],
     )
     const attack = s.competition === 'cutthroat' && random(s) < attackChance
     const plan =
@@ -2471,16 +2502,17 @@ export function createSimulation(scenario: Scenario) {
   }
 
   function objective(s: State) {
-    const served = s.served.filter(Boolean).length
+    const served = s.served.filter((done, i) => done && !towns[i].rural).length
+    const total = scenario.towns.length
     const contract = scenario.contract
     const delivered = contract
       ? s.markets.reduce((n, m) => n + m.delivered[contract.cargo], 0)
       : 0
     return {
       served,
+      total,
       delivered,
-      won:
-        served === towns.length && (!contract || delivered >= contract.loads),
+      won: served === total && (!contract || delivered >= contract.loads),
     }
   }
   return {

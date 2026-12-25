@@ -128,6 +128,12 @@ The areas of two stations may not share a tile. A survey reports **Too close to 
 
 Your first station, at the start of that survey, comes with an engine shop. More cost $1,700 each from **Markets** (M 61–62). Neither kind of shop can be added in a town at [war](#rivals-and-rate-wars). A new train is built at the first stop on its route that has one. If no stop does, it is built at the connected shop nearest by track to stop 1 and runs there empty. The Trains tab names the shop. A route with no connected shop cannot buy a train.
 
+### Farms, camps and mines
+
+Each map has three raw producers away from the towns, on Iron Valley Birch Camp, Meadow Farm and West Pit. Build a station there as you would in a town, at the same price. It loads timber, grain or ore, and nothing else: there are no passengers, no mail and no buyers, so trains come back empty unless the route has other stops.
+
+They do not count toward the towns you must serve. Rivals, rate wars, priority shipments and offers to buy shares stay in the towns. A station there can limit how far a nearby town's station can grow, because their areas may not overlap.
+
 ## Trains and routes
 
 A route has two to four stops. Each stop has a list of cars and a rule for leaving: **At once, even if empty**, **With at least one load** or **When every car is full**. A stop with no new cars leaves at once. The **Trains** tab builds the route. Choosing a station on the map adds a stop. A stop can repeat a town, but not twice in a row.

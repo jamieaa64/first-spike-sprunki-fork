@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 15
+[Handbook](README.md) · Version 16
 
 ## Finding the correct railway
 
@@ -24,9 +24,9 @@ Restore checks the version and scenario, town order, books, finite and whole num
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 15 | Any other value is rejected |
+| `version` | Save format, 16 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
-| `towns[]` | Town IDs in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
+| `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
 | `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |
 | `books[]` | One book per month: opening cash and the net amount for each account | Each book must close at the next one's opening cash, and the last at `cash` |
 | `seed` | State of the random generator for priority requests | Saved so that a reload cannot change what happens next. A new game in the app starts with a random seed |
@@ -40,7 +40,7 @@ Restore checks the version and scenario, town order, books, finite and whole num
 | `served[i]` | Whether the town has had a paid delivery | Outlives the trains that made it |
 | `cash`, `earned`, `loads` | Treasury, which can be negative, lifetime freight and mail receipts, delivered carloads | Passenger fares affect cash but have their own totals |
 | `time` | Elapsed simulation seconds including fractions | Whole seconds drive deliveries and replenishment |
-| `stations[i]` | Tile index or −1 for unbuilt | Index i follows scenario town order |
+| `stations[i]` | Tile index or −1 for unbuilt | Index i follows `towns[]` |
 | `stationOwners[i]` | Company that owns the station, or null | Only `player` exists today |
 | `track[]` | Two neighboring tile indexes, the owner, whether it has two tracks, then its bridge: `trestle`, `girder`, `masonry` or null on land | Width determines how all tile indexes decode |
 | `washout` | Tile pairs of the washed out bridge, or null | Always on built track over the river |

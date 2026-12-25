@@ -115,7 +115,16 @@ test('one train can leave it at a station for another to take on', () => {
   const second = start(s, shuttle(mill, kingsport, 'Mail'))
   assert.ok(first.priority && !second.priority)
   sim.tick(s, first.duration)
-  assert.deepEqual(s.priority.stocked, [true, true, false, false, false])
+  assert.deepEqual(s.priority.stocked, [
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ])
   until(s, () => second.priority)
   until(s, () => !s.priority)
   const fee = total(s, 'priority')
@@ -134,7 +143,16 @@ test('a station only passed through is not stocked', () => {
   const t = start(s, shuttle(pine, kingsport, 'Mail'))
   assert.ok(t.path.includes(s.stations[mill]))
   sim.tick(s, t.duration)
-  assert.deepEqual(s.priority.stocked, [true, false, false, true, false])
+  assert.deepEqual(s.priority.stocked, [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+  ])
 })
 
 test('two carriers arriving together are paid once', () => {

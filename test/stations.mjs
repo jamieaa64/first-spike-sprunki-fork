@@ -91,7 +91,7 @@ test('riders pay double too, and the forecast says so', () => {
 
 test('a station opened later in a period doubles only to the period end', () => {
   const s = line()
-  assert.deepEqual(s.opened, [0, 0, null, null, null])
+  assert.deepEqual(s.opened, [0, 0, null, null, null, null, null, null])
   sim.tick(s, 30)
   assert.ok(!sim.doubled(s, pine) && !sim.doubled(s, mill))
   build(s, mill, kingsport)
@@ -124,7 +124,16 @@ test('a shop costs 400 and needs a station, the cash and an empty site', () => {
   assert.ok(sim.buildShop(s, mill))
   assert.equal(s.cash, 0)
   assert.equal(s.books[0].construction, construction - shopPrice)
-  assert.deepEqual(s.shops, [false, true, false, false, false])
+  assert.deepEqual(s.shops, [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ])
   s.cash += 1000
   s.books[0].construction += 1000
   refused(mill)
@@ -261,7 +270,7 @@ test('each larger station costs its full price', () => {
     ],
   )
   const s = valleyLine()
-  assert.deepEqual(s.reach, [1, 1, 0, 0, 0])
+  assert.deepEqual(s.reach, [1, 1, 0, 0, 0, 0, 0, 0])
   for (const [reach, price] of [
     [2, 1700],
     [3, 3400],
@@ -309,11 +318,11 @@ test('station areas may not share a tile', () => {
 
 test('larger stations draw more passengers and cost more to keep', () => {
   const s = valleyLine()
-  assert.deepEqual(calm.riders(s), [6, 4, 3, 9, 2])
+  assert.deepEqual(calm.riders(s), [6, 4, 3, 9, 2, 0, 0, 0])
   calm.enlarge(s, pine)
   calm.enlarge(s, mill)
   calm.enlarge(s, mill)
-  assert.deepEqual(calm.riders(s), [9, 8, 3, 9, 2])
+  assert.deepEqual(calm.riders(s), [9, 8, 3, 9, 2, 0, 0, 0])
   const before = structuredClone(s.passengers.waiting)
   calm.tick(s, 6)
   assert.equal(s.passengers.waiting[pine][mill], before[pine][mill] + 9)
@@ -342,9 +351,27 @@ test('cargo newly in reach opens with its stock and orders', () => {
 
 test('the first station comes with the only free engine shop', () => {
   const s = valleyLine()
-  assert.deepEqual(s.engineShops, [true, false, false, false, false])
+  assert.deepEqual(s.engineShops, [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ])
   build(s, mill, kingsport, calm)
-  assert.deepEqual(s.engineShops, [true, false, false, false, false])
+  assert.deepEqual(s.engineShops, [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ])
 })
 
 test('an engine shop costs 1700 and also does the work of a shop', () => {
@@ -376,7 +403,7 @@ test('an engine shop costs 1700 and also does the work of a shop', () => {
 test('a train is built at the first stop on its route with a shop', () => {
   const s = valleyLine()
   build(s, mill, kingsport, calm)
-  s.engineShops = [false, true, false, true, false]
+  s.engineShops = [false, true, false, true, false, false, false, false]
   const stops = shuttle(pine, mill, 'Mail')
   assert.equal(calm.startingShop(s, stops), mill)
   const t = start(s, stops, calm)
@@ -389,7 +416,7 @@ test('otherwise it runs out from the nearest shop to its first stop', () => {
   const s = valleyLine()
   build(s, mill, kingsport, calm)
   // With shops at both, Mill Creek is the nearer one to Kingsport.
-  s.engineShops = [true, true, false, false, false]
+  s.engineShops = [true, true, false, false, false, false, false, false]
   const stops = [
     { town: kingsport, cars: ['Mail'], wait: 'none' },
     { town: pine, cars: [], wait: 'none' },

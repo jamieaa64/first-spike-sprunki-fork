@@ -245,11 +245,13 @@ const offer = computed(() => {
 function propose(a: number, b: number, cargo?: Traffic) {
   editing.value = null
   engine.value = shop.value[0].id
-  plan.value = shuttle(
-    a,
-    b,
-    cargo ?? options(a, b, state.stations, state.reach)[0] ?? 'Mail',
-  )
+  const goods = (from: number, to: number) =>
+    options(from, to, state.stations, state.reach)[0]
+  // A farm or mine only sends goods, so the train loads there first.
+  const back = !cargo && !goods(a, b) && goods(b, a)
+  plan.value = back
+    ? shuttle(b, a, back)
+    : shuttle(a, b, cargo ?? goods(a, b) ?? 'Mail')
 }
 function proposeFirst() {
   const n = towns.length
@@ -394,7 +396,7 @@ function choose(p: number) {
     return
   }
   if (!points.value.length && (i < 0 || water(stakes(state, [p])[0]))) {
-    message.value = 'Begin on land inside a town square.'
+    message.value = 'Begin on land inside a highlighted area.'
     return
   }
   if (points.value.at(-1) !== p) points.value.push(p)
@@ -611,7 +613,7 @@ onUnmounted(() => {
         >
       </div>
       <p>
-        <b>{{ goal.served }} / {{ towns.length }} towns served.</b>
+        <b>{{ goal.served }} / {{ goal.total }} towns served.</b>
         <span v-if="scenario.contract"
           >&nbsp; {{ goal.delivered }} / {{ scenario.contract.loads }}
           {{ scenario.contract.cargo.toLowerCase() }} loads delivered.</span
@@ -619,7 +621,7 @@ onUnmounted(() => {
         {{
           goal.won
             ? 'Railway complete! All objectives met.'
-            : goal.served < towns.length
+            : goal.served < goal.total
               ? 'Carry passengers or deliver cargo for every town.'
               : 'Finish the freight contract to win.'
         }}
@@ -865,11 +867,14 @@ onUnmounted(() => {
           <p v-if="larger(i) && sim.enlargeError(state, i).includes('overlap')">
             No room for a larger station here.
           </p>
-          <p>Passengers waiting</p>
-          <div class="buyers">
+          <p v-if="towns[i].rural">
+            No town here. The station only sends goods.
+          </p>
+          <p v-else>Passengers waiting</p>
+          <div v-if="!towns[i].rural" class="buyers">
             <template v-for="(town, j) in towns">
               <button
-                v-if="i !== j"
+                v-if="i !== j && !town.rural"
                 :disabled="!connected(i, j)"
                 @click="trade(i, j, 'Passengers')"
               >
@@ -896,8 +901,10 @@ onUnmounted(() => {
               </template>
             </div>
           </template>
-          <p>Mail in stock · {{ state.markets[i].stock.Mail }}</p>
-          <p>
+          <p v-if="!towns[i].rural">
+            Mail in stock · {{ state.markets[i].stock.Mail }}
+          </p>
+          <p v-if="!towns[i].rural">
             Orders ·
             {{
               area.buys
@@ -1013,7 +1020,7 @@ onUnmounted(() => {
             <label
               >Build from<select v-model="ordered(rival).from">
                 <option
-                  v-for="(town, i) in towns"
+                  v-for="(town, i) in towns.filter((t) => !t.rural)"
                   :value="i"
                   :disabled="rival.stations[i] < 0"
                 >
@@ -1025,7 +1032,7 @@ onUnmounted(() => {
               >to<select v-model="ordered(rival).to">
                 <option :value="-1" disabled>Choose a town</option>
                 <option
-                  v-for="(town, i) in towns"
+                  v-for="(town, i) in towns.filter((t) => !t.rural)"
                   :value="i"
                   :disabled="state.stations[i] >= 0 || !!sim.rivalAt(state, i)"
                 >
@@ -1196,8 +1203,9 @@ onUnmounted(() => {
       <template v-else-if="tab === 'build'">
         <h2>Survey a line</h2>
         <p>
-          Tap a tile in a highlighted town to place a station. Add bends
-          anywhere, then end in another town. Or pick town centers below.
+          Tap a highlighted tile to place a station. Add bends anywhere, then
+          end in another highlighted area. Or pick a place below. Farms, camps
+          and mines only send raw goods.
         </p>
         <p class="tip">
           {{ scenario.hint }}
@@ -1218,8 +1226,11 @@ onUnmounted(() => {
           · {{ points.length }} points
         </p>
         <p v-for="[i, p] in quote.stops">
-          <b>{{ towns[i].name }}</b> · {{ towns[i].demand }} riders per
-          destination every 6s · Mail
+          <b>{{ towns[i].name }}</b>
+          <template v-if="!towns[i].rural">
+            · {{ towns[i].demand }} riders per destination every 6s ·
+            Mail</template
+          >
           <span v-for="site in coverage(p).sites">
             · {{ site.name }} ({{ site.output }})</span
           >
@@ -1297,7 +1308,7 @@ onUnmounted(() => {
             <button @click="proposeFirst">Cancel</button>
           </p>
         </template>
-        <p v-else>Build a line between two towns to start running trains.</p>
+        <p v-else>Build a line between two places to start running trains.</p>
         <p><button @click="mode(true)">Back to construction</button></p>
       </template>
     </aside>

@@ -19,15 +19,23 @@ export const capacity = 12
 export const maxOrders = 6
 export const extraCar = 240
 export type Catchment = ReturnType<typeof catchment>
-export function catchment(sites: Industry[]) {
-  const buys = Array.from(
-    new Set<Cargo>(['Mail', ...sites.flatMap((site) => site.buys)]),
-  )
+// A rural station only sends raw goods. Nobody there buys anything.
+export function catchment(all: Industry[], rural = false) {
+  const sites = rural ? all.filter((site) => !site.input) : all
+  const buys = rural
+    ? []
+    : Array.from(
+        new Set<Cargo>(['Mail', ...sites.flatMap((site) => site.buys)]),
+      )
   const outputs = Array.from(new Set(sites.map((site) => site.output)))
   return { sites, buys, outputs }
 }
 export function options(source: Catchment, buyer: Catchment): Cargo[] {
-  return [...source.outputs.filter((c) => buyer.buys.includes(c)), 'Mail']
+  const mail = [source, buyer].every(({ buys }) => buys.includes('Mail'))
+  return [
+    ...source.outputs.filter((c) => buyer.buys.includes(c)),
+    ...(mail ? (['Mail'] as const) : []),
+  ]
 }
 function ledger(initial: (c: Cargo) => number) {
   return Object.fromEntries(cargoNames.map((c) => [c, initial(c)])) as Record<
@@ -39,7 +47,9 @@ export function markets(industry: Catchment[]) {
   return industry.map((site) => ({
     stock: ledger((c) =>
       c === 'Mail'
-        ? 4
+        ? site.buys.includes('Mail')
+          ? 4
+          : 0
         : site.sites.some((f) => f.output === c && !f.input)
           ? 6
           : 0,
@@ -75,7 +85,8 @@ export function production(
   all.forEach((m, i) => {
     const site = industry[i]
     if (second % 8 === 0) {
-      m.stock.Mail = Math.min(capacity, m.stock.Mail + due(8))
+      if (site.buys.includes('Mail'))
+        m.stock.Mail = Math.min(capacity, m.stock.Mail + due(8))
       for (const c of site.buys)
         m.orders[c] = Math.min(maxOrders, m.orders[c] + 1)
     }

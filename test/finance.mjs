@@ -712,7 +712,7 @@ test('the economy leaves stations, engines, towers and worth alone', () => {
 test('normal times make one load of each in its usual interval', () => {
   const s = game()
   const areas = towns.map(() => ({ buys: [], sites: [] }))
-  areas[pine] = { buys: [], sites: [{ output: 'Timber' }] }
+  areas[pine] = { buys: ['Mail'], sites: [{ output: 'Timber' }] }
   const [plain, paced] = [markets(areas), markets(areas)]
   for (const m of [plain, paced]) m[pine].stock.Mail = m[pine].stock.Timber = 0
   for (let second = 1; second <= 2000; second++) {
@@ -756,9 +756,9 @@ test('new passengers follow the pace, to the nearest rider', () => {
     s.climate = climate
     return sim.riders(s)
   }
-  assert.deepEqual(riders(2), [6, 4, 3, 9, 2])
-  assert.deepEqual(riders(0), [4, 3, 2, 6, 1])
-  assert.deepEqual(riders(4), [8, 5, 4, 12, 3])
+  assert.deepEqual(riders(2), [6, 4, 3, 9, 2, 0, 0, 0])
+  assert.deepEqual(riders(0), [4, 3, 2, 6, 1, 0, 0, 0])
+  assert.deepEqual(riders(4), [8, 5, 4, 12, 3, 0, 0, 0])
 })
 
 // A rival without routes, so its money moves only when it trades.
