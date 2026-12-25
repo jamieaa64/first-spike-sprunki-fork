@@ -83,7 +83,7 @@ Do not introduce forced failure until the player can suspend service, sell equip
 
 ## Subsequent milestones
 
-Save version 7 builds most of milestone 2: route changes, car changes, leaving rules and return freight. Retirement came in version 6. Riders only board for the next stop, so through riders on a local or limited-stop service are not built. Save version 11 adds the signals and double track of milestone 5.
+Save version 7 builds most of milestone 2: route changes, car changes, leaving rules and return freight. Retirement came in version 6. Riders only board for the next stop, so through riders on a local or limited-stop service are not built. Save version 11 adds the signals and double track of milestone 5. Save version 12 adds the rivals and rate wars of milestone 6, without equity or control. Rival trains are not simulated, so they reserve no orders.
 
 | Order | Playable change | Exit test |
 | --- | --- | --- |
@@ -111,6 +111,8 @@ These proposals follow the [wiki cross-check](inventory.md#wiki-cross-check). Th
 - **An express meets a freight train.** With automatic dispatch, protect the occupied section. If both request a free section together, give the express precedence and show the freight train's delay. Let it proceed once clear. Compare with an upgraded passing section. An operations overlay should make the reason for the delay visible without covering the train with terrain detail.
 
 ### Competition and finance
+
+The [operating guide](operations.md#rivals-and-rate-wars) describes the rivals as built. They differ from this proposal: they keep no trains or shared reservations.
 
 Give each company its own treasury, network, fleet and obligations. Keep markets shared. Start with one rival choosing among feasible routes using expected traffic, construction outlay and a liquidity reserve. Record its reasoning in a developer log. It must not spend the player's funds or claim cargo twice. Any economic concessions to the AI require explicit difficulty settings.
 

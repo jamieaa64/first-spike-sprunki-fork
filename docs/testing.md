@@ -25,6 +25,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [passengers.mjs](../test/passengers.mjs) | Independent queues, payment timing, trip direction, catchment and save continuity |
 | [services.mjs](../test/services.mjs) | Multi-stop routes, mixed cars, leaving rules and route changes |
 | [stations.mjs](../test/stations.mjs) | New station double rates, station sizes, shops and fiscal period boundaries |
+| [rivals.mjs](../test/rivals.mjs) | Founding, expansion, trespass, rate wars and council results |
 | [signals.mjs](../test/signals.mjs) | Blocks, waiting, right of way, towers, second track and pausing |
 | [priority.mjs](../test/priority.mjs) | Priority requests: pickup, hand-over, fee, withdrawal, rerouting and the saved seed |
 | [scenarios.mjs](../test/scenarios.mjs) | Terrain, town placement, survey demand, scenario isolation and Cedar Bend victory |
@@ -57,6 +58,8 @@ These are repeatable procedures. The table does not imply that every case has al
 | B15 | Enlarge a station, then add an engine shop there | $1,700 is charged for each. Markets names the new size and the added industries. A new train that stops there first is built there |
 | B16 | Run two trains on one line. Open Signals, choose the track, build a tower mid-line | $425 is charged once. The block splits in two, lamps turn red behind a running train and a held train says so in the roster |
 | B17 | Choose Pause at next signal for a train, then Resume | It stops at the next station or tower and leaves again after Resume |
+| B18 | Start a new game with cutthroat rivals and run past a year with one station built. Open Rivals | A company appears with its towns, cash and colored track. No crossing its track is allowed |
+| B19 | Survey into a rival station and build | The survey warns of a rate war. The town shows a half badge, shop buttons are disabled and Rivals shows your share |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 
@@ -64,6 +67,7 @@ The [operating example](operations.md#follow-the-first-coach) uses time zero. Fo
 
 On a disposable origin, preserve an unmodified copy of each input fixture before loading it. Keep the initial and converted state in the test record. See [save compatibility](saves.md) for the key order and known conversion differences.
 
+- Load a version 11 railway. No rival appears, however long it runs.
 - Load a version 10 railway. Signals are off and all track is single.
 - Load a version 9 railway. Every station is a depot and each separate network has one engine shop.
 - Load a version 8 railway. No request is open and the books show a zero priority line.

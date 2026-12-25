@@ -1,6 +1,6 @@
 # Feature inventory and evidence
 
-Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valley/tree/59402eae73b2a341607369545246c9da39111eeb). The calendar, books and save rows reflect save version 6. The train and schedule rows reflect save version 7. The local rate rows reflect save version 8. The upkeep, station and equipment purchase rows reflect save version 10. The train management and capacity rows reflect save version 11. The special consignment row reflects save version 9. The passenger and station rows reflect the [version 4 update](https://github.com/keiserjb/iron-valley/commit/cb287c467234a313c75694ee64ee9f84bfba9578). See the [design brief](design.md) for proposed behavior and release tests. The comparison scope is the original IBM PC game and its printed documentation. Deluxe, sequels, ports and later independent projects are outside that scope.
+Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valley/tree/59402eae73b2a341607369545246c9da39111eeb). The calendar, books and save rows reflect save version 6. The train and schedule rows reflect save version 7. The local rate rows reflect save version 8. The upkeep, station and equipment purchase rows reflect save version 10. The train management and capacity rows reflect save version 11. The special consignment row reflects save version 9. The rival, rate war and difficulty rows reflect save version 12. The passenger and station rows reflect the [version 4 update](https://github.com/keiserjb/iron-valley/commit/cb287c467234a313c75694ee64ee9f84bfba9578). See the [design brief](design.md) for proposed behavior and release tests. The comparison scope is the original IBM PC game and its printed documentation. Deluxe, sequels, ports and later independent projects are outside that scope.
 
 **Read down the status column for the actual game.** Working means the named Iron Valley capability exists. Partial names the smaller behavior that exists. Missing means no working equivalent was found. Open flags an evidence or design question. A historical reference identifies a topic for comparison, not a requirement to duplicate it. Source keys link to the bibliography below. Manual page numbers refer to printed pages, which differ from PDF positions.
 
@@ -18,7 +18,7 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | T08 | Reliability | Open | No random equipment failure system. Age alone does not establish a historical breakdown probability. | M 71, 80 |
 | T09 | Long-run rate changes | Working | Rates fall each January, fastest for mail. Each load is paid at its pickup year's rates. Historical evidence establishes a general downward trend, not an annual schedule. | SIM, M 82 |
 | T10 | Timeliness by freight class | Working | Five classes differ in sensitivity to distance and speed. The manual distinguishes time-sensitive mail from bulk freight. | SIM, M 81–82 |
-| T11 | Local rate changes | Partial | Deliveries to a new station pay double until the fiscal period ends. No other temporary premiums or competitive rate cuts. | SIM, M 58–60, 109–110 |
+| T11 | Local rate changes | Partial | Deliveries to a new station pay double until the fiscal period ends. A rate war halves it, and winning one doubles it for a period. No other temporary premiums. | SIM, M 58–60, 109–110 |
 | T12 | Business cycle | Missing | No economy-wide conditions. Documented effects include financing, construction and traffic supply. A direct universal multiplier on receipts is unverified. | M 96, 103 |
 | T13 | Progression at different speeds | Partial | Existing timing tests cover freight. Future tests must cover fiscal closes, discoveries and event sequences as well. | TEST, M 150 |
 
@@ -83,11 +83,11 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | F04 | Bonds and refinancing | Missing | No interest, debt capacity, loan calls or refinancing choices. | M 96–98, 103 |
 | F05 | Financial distress | Partial | Cash can go negative at 12% a year. No bankruptcy or dismissal. IBM notes also describe consequences after bankruptcy. | SIM, M 98, S 5 |
 | F06 | Stock and control | Missing | No shareholder ledger, new issues, stock splits, buybacks, broker, valuation or votes. | M 95–97, 102, 111–112 |
-| F07 | Rival companies | Missing | All trains belong to one implicit owner. No independent planning, rival capital or personalities. Equal accounting rules are an Iron Valley proposal. | SIM, M 107–108, 103 |
-| F08 | Geographic rivalry | Missing | No access rights, contested stations, service comparisons or rate wars. | M 107–110 |
+| F07 | Rival companies | Partial | Up to two computer railroads with their own names, cash, stations and track. Trains are figures. No personalities or share of traffic. | SIM, M 107–108, 103 |
+| F08 | Geographic rivalry | Partial | Contested stations, half rates and council votes on carloads served. A loss removes property within three tiles. No access rights. | M 107–110 |
 | F09 | Takeovers and subsidiaries | Missing | No purchase of control, parent-company orders, transfers or dissolution. | M 111–112, S 5 |
 | F10 | Shareholder confidence | Missing | No dismissal, return-on-investment history or change in management. | M 32, 96 |
-| F11 | Difficulty and simulation options | Missing | Speed is independent of difficulty. No selectable operations, market complexity or rival aggression. | M 16–18, S 14 |
+| F11 | Difficulty and simulation options | Partial | No rivals, friendly or cutthroat, and signals on or off. Speed is independent. No difficulty or market complexity setting. | M 16–18, S 14 |
 | F12 | Winning and retirement | Partial | Served towns and optional delivery goal. No career cutoff, retirement evaluation, leaderboard or forced loss. | WORLD, SIM, M 32, S 14 |
 | F13 | Save continuity | Working | Scenario-specific local autosaves and legacy migrations. No named slots, portable export or cloud sync. | UI, SIM, TEST |
 | F14 | Learning tools | Partial | Scenario hints, market screen and README walkthrough. No interactive tutorial or contextual explanation of financial changes. | UI, M 35–48 |
@@ -120,7 +120,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 
 ## Code and test index
 
-- [SIM](../src/sim.ts) — createSimulation, survey, build, pathBetween, service, available, dispatch, reroute, buildTower, doubleTrack, pause, enlarge, buildEngineShop, buildShop, fee, deliver, tick, objective, restore and migrations.
+- [SIM](../src/sim.ts) — createSimulation, survey, build, pathBetween, service, available, dispatch, reroute, runRivals, buildTower, doubleTrack, pause, enlarge, buildEngineShop, buildShop, fee, deliver, tick, objective, restore and migrations.
 - [MARKET](../src/market.ts) — goods, buyer eligibility, stock, orders and production. [WORLD](../src/scenarios.ts) — scenario data, sites, hints and objectives.
 - [UI](../src/App.vue) — time controls, save selection, market view and train purchase. [Route form](../src/RouteEditor.vue) — stops and cars. [MAP](../src/map.ts) — rendering and input.
 - TEST — [construction and service](../test/sim.mjs), [market and migration](../test/markets.mjs), [scenarios](../test/scenarios.mjs). The initial audit covered sixteen tests. Later coverage includes [passengers and depot reach](../test/passengers.mjs) and the [handbook opening](../test/handbook.mjs). A row citing code alone is an inspection finding. These tests do not establish historical fidelity.

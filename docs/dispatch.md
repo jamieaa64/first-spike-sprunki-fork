@@ -74,4 +74,4 @@ A siding only helps when a train fits between its clearance points. Two routes t
 
 Break elapsed journey time into movement, station work, demand wait, signal hold and disruption. Attribute each second to one category. Show the most delayed trains, the busiest sections and whether the delay changed receipts or only running costs. Keep station dwell separate from time waiting to enter a station.
 
-Compare unconstrained and protected runs with identical manifests. Require no simultaneous occupancy of an exclusive section, no duplicate receipt after a hold, no train stranded by a confirmed edit and no change in ownership from operating another company's track. Pair these checks with the [shared demand cases](companies.md#shared-demand-and-dispatch).
+Compare unconstrained and protected runs with identical manifests. Require no simultaneous occupancy of an exclusive section, no duplicate receipt after a hold, no train stranded by a confirmed edit and no change in ownership from operating another company's track. Railroads do not share track, so the ownership check applies only if access rights are ever added.

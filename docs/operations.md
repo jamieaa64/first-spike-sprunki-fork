@@ -1,6 +1,6 @@
 # Operating guide
 
-[Handbook](README.md) · Current rules for save version 11
+[Handbook](README.md) · Current rules for save version 12
 
 ## Two ways to start the same railway
 
@@ -40,7 +40,7 @@ Let D be the straight-line distance in tiles between town centers. Let L be the 
 - Seconds for a leg = `ceil(L × (1 + extra time per car × (C − 1)) / engine speed)`. See [engines](#engines).
 - Time for a rider = seconds since boarding, including any wait at a stop.
 - Fare per rider comes from the [pay rules](#how-pay-is-set) for a full coach, divided by its 20 seats.
-- Arrival receipt = riders on that leg × fare per rider, doubled if the destination is a [new station](#new-stations).
+- Arrival receipt = riders on that leg × fare per rider, doubled if the destination is a [new station](#new-stations), or halved if it is in a [rate war](#rivals-and-rate-wars).
 
 A Red Swift costs $2,900 against the Sparrow's $1,600. On the centered route its normal 1872 fare is $13.35 per rider, at five seconds each way. At 20 riders the fare advantage is $83 per paid leg, and $166 while the destination pays double. At normal rates, sixteen equally full legs would cover the $1,300 purchase premium from the fare difference alone. At double rates it takes eight. That comparison ignores time saved and higher upkeep, and assumes full coaches. Check the actual queues before buying.
 
@@ -54,7 +54,7 @@ A fiscal period is two years. The first runs from January 1872 to December 1873,
 
 ### New stations
 
-Deliveries to a new station pay double from its opening until the current fiscal period ends, as in the original game (M 59, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). This covers passengers, mail and freight. Only the destination and the delivery date count. A load that arrives in the next period pays the normal rate, even if it was quoted double. A station built late in a period gets only the months left. At the start of a new game every station you build is new. Stations in a railway saved before version 8 pay normal rates, because their age is unknown.
+Deliveries to a new station pay double from its opening until the current fiscal period ends, as in the original game (M 59, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). This covers passengers, mail and freight. Only the destination and the delivery date count. A load that arrives in the next period pays the normal rate, even if it was quoted double. A station built late in a period gets only the months left. A [rate war](#rivals-and-rate-wars) replaces the double rate with half. At the start of a new game every station you build is new. Stations in a railway saved before version 8 pay normal rates, because their age is unknown.
 
 The Markets tab names the new stations and the last month of the bonus. A route quote marked **double rate** already includes it.
 
@@ -112,7 +112,7 @@ The sizes and price ratios follow the original game (M 56–58, see the [invento
 
 The areas of two stations may not share a tile. A survey reports **Too close to another station**, and Markets says when there is no room to enlarge. Depots carried over from an older save may already overlap. They stay, but cannot grow into each other.
 
-Your first station, at the start of that survey, comes with an engine shop. More cost $1,700 each from **Markets** (M 61–62). A new train is built at the first stop on its route that has one. If no stop does, it is built at the connected shop nearest by track to stop 1 and runs there empty. The Trains tab names the shop. A route with no connected shop cannot buy a train.
+Your first station, at the start of that survey, comes with an engine shop. More cost $1,700 each from **Markets** (M 61–62). Neither kind of shop can be added in a town at [war](#rivals-and-rate-wars). A new train is built at the first stop on its route that has one. If no stop does, it is built at the connected shop nearest by track to stop 1 and runs there empty. The Trains tab names the shop. A route with no connected shop cannot buy a train.
 
 ## Trains and routes
 
@@ -181,6 +181,45 @@ Single-car Sparrow mail trains between Pine Ridge and Kingsport, all bought at o
 | Signals off | $0 | 66 | $19,824 | 132 | $39,648 |
 
 On single track the extra pair of trains only queues. Its loads age while it waits, so receipts fall. The tower nearly matches a second track here for a quarter of the price.
+
+## Rivals and rate wars
+
+The list beside **New game** sets the next game to **No rivals**, **Friendly rivals** or **Cutthroat rivals**. Friendly is the default for a fresh browser. Railways saved before version 12 have none. Iron Valley can have one rival and Cedar Bend two.
+
+### How a rival behaves
+
+As in the original (M 107–110, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)), a rival has money, stations and track, but its trains are only figures. It takes no cargo or riders from you. The numbers below are ours.
+
+- None appears in the first year. After that, once you have a station, one opens with $8,500 in one month in six, if it can find and afford a line between two towns nobody serves.
+- Each month it earns `1.5 × distance × the two towns' demand` for each route, halved if either end is in a rate war. It pays no upkeep.
+- In one month in three it looks to expand. It needs the price of the line, a depot and $1,600 for trains, and keeps $1,000 back.
+- Friendly rivals build only to towns without a station. Cutthroat ones also build into yours, preferring a fight one time in four or when no empty town will do.
+- Rivals do not fight each other. A company that has closed can open again.
+
+Railroads cannot share or cross track. They meet only in a station. To build into a town a rival serves, end your line on its station tile. The survey warns that this starts a rate war, even against a friendly rival.
+
+### A rate war
+
+Deliveries to the town pay half, even to a new station, and no engine or maintenance shop can be built there. Shops already there keep working.
+
+The town council meets at the end of each two-year [fiscal period](#the-calendar-and-the-books). It counts carloads delivered to the town and taken from it. A coach of 20 riders is one carload. The rival is credited `0.35 × (1 + its routes to the town)` carloads a month. From the second meeting of the war, two thirds of the total wins. Otherwise the count starts again.
+
+- **If you win**, the war ends, deliveries to the town pay double for the next period and the rival loses every line that ends at or passes through its station there. It also loses stations left without a line.
+- **If you lose**, everything you have within three tiles of the station is removed without payment: stations, shops, track, towers and trains. A moving train whose current leg touches that area goes too. Other trains drop the lost stops, and are removed if no route is left to run. Towns you served still count toward the goal.
+
+The **Rivals** tab shows the latest news, each company with its towns and cash, and your share in each war. Rival track and stations have their own color, and a town at war shows **½**. Buying shares, takeovers, control of a rival and bonds are not built.
+
+### Holding a contested town
+
+In 20 trial games on Pine Ridge to Mill Creek, recorded in [research](research.md):
+
+| What served the town | Result |
+| --- | --- |
+| No trains | Lost every war |
+| One train, or two with a signal tower | About 60% of the vote. Nothing was settled |
+| Two trains on double track | About 70% of the vote. Won every war |
+
+Holding a town and winning it are different. Before the first vote, plan for enough trains and track to pass two thirds. If you cannot, expect to lose what is nearby.
 
 ### How pay is set
 
