@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { settle } from './support/settle.mjs'
 import {
   fresh,
   build,
@@ -77,6 +78,7 @@ test('disconnected stations cannot dispatch until linked', () => {
 test('deliver once, return empty, resume from save', () => {
   const s = fresh()
   build(s, [a, b])
+  settle(s)
   dispatch(s, shuttle(0, 1, 'Timber'), 'sparrow')
   const train = s.trains[0],
     d = train.duration

@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { settle } from './support/settle.mjs'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
 import { rate } from '../src/pay.ts'
@@ -18,7 +19,7 @@ function network(cash = 100000, world = sim) {
     [pine, ironHill],
   ])
     assert.ok(world.build(s, [world.towns[a].p, world.towns[b].p]))
-  return s
+  return settle(s)
 }
 // No new riders, so passenger counts are exactly what a test puts in.
 function quiet() {

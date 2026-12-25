@@ -1,4 +1,4 @@
-// Readers for saves from versions 1 through 6. Each step brings a save one
+// Readers for saves from versions 1 through 7. Each step brings a save one
 // version forward, and the last one hands over to restore in sim.ts. Nothing
 // here runs for a current save.
 import { accounts, closing, months, openBook } from './books.ts'
@@ -83,6 +83,7 @@ export function modernize(s: Old, world: World) {
   }
   if (s.version === 5) addCosts(s)
   if (s.version === 6) addStops(s)
+  if (s.version === 7) addShops(s)
 }
 
 // Everything in versions 3 and 4 belonged to the player and had no date.
@@ -175,4 +176,13 @@ function addStops(s: Old) {
     }
   })
   s.version = 7
+}
+
+// Version 8 adds maintenance shops and double rates at new stations. Existing
+// stations count as long established.
+function addShops(s: Old) {
+  s.opened = s.stations.map((p: number) => (p >= 0 ? -1 : null))
+  s.shops = s.stations.map(() => false)
+  for (const t of s.trains) t.serviced = -1
+  s.version = 8
 }

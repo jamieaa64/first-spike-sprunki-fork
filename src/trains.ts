@@ -26,6 +26,8 @@ export type Train = {
   engine: string
   // Month of purchase, counted like the books. Replacing the engine resets it.
   bought: number
+  // Month it last passed a maintenance shop, or -1.
+  serviced: number
   stops: Stop[]
   // The stop the train is at, or last left while moving. After a change of
   // route it can be nowhere on the list. Then it is -1 at a station, or -2 on

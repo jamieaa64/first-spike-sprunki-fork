@@ -102,11 +102,19 @@ test('published v4 save settles only the returning passengers and preserves the 
   assert.deepEqual(sim.objective(s), { served: 2, delivered: 0, won: false })
 })
 
-test('published v7 save reopens unchanged with its multi-stop trains', () => {
+test('published v7 save gains shops and keeps its stations at normal rates', () => {
   const sim = createSimulation(valley)
   const raw = fixture('iron-valley-v7')
   const s = sim.restore(raw)
-  assert.deepEqual(s, JSON.parse(raw))
+  const old = JSON.parse(raw)
+  assert.deepEqual(s, {
+    ...old,
+    version: 8,
+    opened: [-1, -1, -1, -1, -1],
+    shops: [false, false, false, false, false],
+    trains: old.trains.map((t) => ({ ...t, serviced: -1 })),
+  })
+  assert.ok(s.stations.every((p, i) => p >= 0 && !sim.doubled(s, i)))
   // A mixed train on its way, a shuttle, one idle and one filling up.
   assert.deepEqual(
     s.trains.map((t) => [
@@ -139,4 +147,42 @@ test('published v7 save reopens unchanged with its multi-stop trains', () => {
     balances(s),
     [102.5, 22416, 4895, 20, 246, 2651, 7, 17, 0, 1],
   )
+})
+
+test('published v8 save reopens with its shop and its double-rate station', () => {
+  const sim = createSimulation(valley)
+  const raw = fixture('iron-valley-v8')
+  const s = sim.restore(raw)
+  assert.deepEqual(s, JSON.parse(raw))
+  assert.deepEqual(s.opened, [0, 0, null, 0, 26])
+  assert.deepEqual(s.shops, [false, true, false, false, false])
+  // Only Iron Hill opened in the current period.
+  assert.deepEqual(
+    s.towns.map((_, i) => sim.doubled(s, i)),
+    [false, false, false, false, true],
+  )
+  // The mail and timber trains pass the shop. The Iron Hill train does not.
+  assert.deepEqual(
+    s.trains.map((t) => [t.serviced, sim.serviced(s, t), t.moving]),
+    [
+      [25, true, true],
+      [27, true, true],
+      [-1, false, true],
+    ],
+  )
+  const balances = (state) => [
+    state.time,
+    state.cash,
+    state.earned,
+    state.loads,
+    state.passengers.riders,
+    state.passengers.fares,
+    ...state.trains.map((t) => t.trips),
+  ]
+  assert.deepEqual(balances(s), [142.5, 34742, 10324, 21, 0, 0, 6, 9, 0])
+  const copy = sim.restore(JSON.stringify(s))
+  sim.tick(s, 40)
+  for (let i = 0; i < 160; i++) sim.tick(copy, 0.25)
+  assert.deepEqual(copy, s)
+  assert.deepEqual(balances(s), [182.5, 37740, 11916, 27, 80, 1686, 8, 11, 4])
 })

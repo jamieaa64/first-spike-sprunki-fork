@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { settle } from './support/settle.mjs'
 import { readFileSync } from 'node:fs'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { bend, valley } from '../src/scenarios.ts'
@@ -14,6 +15,7 @@ function railway(secondsPerMonth = 30) {
   const sim = createSimulation({ ...valley, secondsPerMonth })
   const s = sim.fresh()
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
+  settle(s)
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'sparrow'))
   return { sim, s }
 }
@@ -99,7 +101,7 @@ test('a version 6 save converts to a tenth of the money and keeps running', () =
   const sim = createSimulation(valley)
   const old = JSON.parse(fixture('iron-valley-v6'))
   const s = sim.restore(fixture('iron-valley-v6'))
-  assert.equal(s.version, 7)
+  assert.equal(s.version, 8)
   assert.deepEqual([s.time, s.cash, s.books.length], [62.5, 3144, 13])
   // Rounding leaves at most a few dollars in one account of each month.
   s.books.forEach((book, i) => {
@@ -138,7 +140,7 @@ test('restore rejects books and identities that do not add up', () => {
     (b) => (b.trains[0].owner = 'rival'),
     (b) => (b.track[0][2] = 'rival'),
     (b) => (b.stationOwners[0] = null),
-    (b) => (b.version = 8),
+    (b) => (b.version = 9),
   ]) {
     const bad = structuredClone(s)
     change(bad)

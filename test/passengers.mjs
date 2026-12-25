@@ -1,6 +1,7 @@
 import test from 'node:test'
 import { legacy } from './support/legacy.mjs'
 import assert from 'node:assert/strict'
+import { settle } from './support/settle.mjs'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { rate } from '../src/pay.ts'
 import { valley, bend } from '../src/scenarios.ts'
@@ -11,6 +12,7 @@ function line(map = valley) {
   const sim = createSimulation(map),
     s = sim.fresh()
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
+  settle(s)
   return { sim, s }
 }
 const riders = (t) => t.cars.reduce((n, car) => n + (car.load?.amount ?? 0), 0)

@@ -17,22 +17,24 @@ test('handbook opening quotes and live passenger queues', () => {
       const q = sim.forecast(s, shuttle(0, 1, cargo), engine)
       return [q.legs[0], q.loads[0][0].pay]
     }
-    assert.deepEqual(quote('red-swift', 'Passengers'), [5, 13.35])
+    // Both stations are new, so every delivery pays double at first.
+    assert.ok(sim.doubled(s, 0) && sim.doubled(s, 1))
+    assert.deepEqual(quote('red-swift', 'Passengers'), [5, 26.7])
     assert.deepEqual(
       ['Timber', 'Mail'].map((c) => quote('sparrow', c)[1]),
-      east ? [266, 185] : [260, 162],
+      east ? [532, 370] : [520, 324],
     )
     assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow'))
     const t = s.trains[0]
     assert.deepEqual(
       [s.cash, t.duration, quote('sparrow', 'Passengers')[1]],
-      east ? [4210, 7, 10.19] : [4060, 8, 9.2],
+      east ? [4210, 7, 20.38] : [4060, 8, 18.4],
     )
     if (east) continue
     for (const expected of [
       [0, 10, 20, 20, 0, 0, 4060],
-      [8, 16, 4, 20, 20, 184, 4228],
-      [16, 2, 8, 20, 40, 368, 4380],
+      [8, 16, 4, 20, 20, 368, 4412],
+      [16, 2, 8, 20, 40, 736, 4748],
     ]) {
       sim.tick(s, expected[0] - s.time)
       const { waiting, riders, fares } = s.passengers

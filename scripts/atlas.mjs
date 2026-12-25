@@ -94,6 +94,8 @@ function chapter(map) {
             .filter((c) => c !== 'Mail' && c !== 'Passengers'),
         )
       const built = sim.build(s, path)
+      // Quote normal rates, not the double rates of a new station.
+      s.opened = s.opened.map((month) => (month === null ? null : -1))
       const quoted = built
         ? sim.forecast(s, shuttle(a, b, 'Passengers'), 'sparrow')
         : null

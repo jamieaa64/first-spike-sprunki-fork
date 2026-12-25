@@ -48,6 +48,9 @@ export function date(calendar: Calendar, time: number) {
   const n = months(calendar, time)
   return { year: calendar.year + Math.floor(n / 12), month: n % 12 }
 }
+// The original's fiscal period is two years. The first starts with the calendar.
+export const periodMonths = 24
+export const period = (month: number) => Math.floor(month / periodMonths)
 export function annual(calendar: Calendar, books: Book[]) {
   const years: (Book & { year: number; closing: number })[] = []
   books.forEach((book, i) => {

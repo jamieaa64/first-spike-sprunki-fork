@@ -2,6 +2,11 @@
 import { createSimulation, engines, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
 
+// Marks every station as long established.
+function settle(s) {
+  s.opened = s.opened.map((month) => (month === null ? null : -1))
+}
+
 const seconds = 600
 const sim = createSimulation(valley)
 const results = []
@@ -11,6 +16,8 @@ for (const cargo of ['Passengers', 'Timber', 'Mail']) {
       const s = sim.fresh()
       if (!sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
         throw Error('Cannot build centered Pine Ridge to Mill Creek')
+      // Compare normal rates, not the double rates of a new station.
+      settle(s)
       const stops = shuttle(0, 1, cargo, cars)
       const quote = sim.forecast(s, stops, model.id)
       if (!sim.dispatch(s, stops, model.id))
@@ -56,6 +63,7 @@ for (let count = 1; count <= chain.length; count++) {
       !sim.build(s, [sim.towns[a].p, sim.towns[b].p])
     )
       throw Error('Cannot construct branch for ' + cargo)
+    settle(s)
     if (!sim.dispatch(s, shuttle(a, b, cargo, 2), 'sparrow'))
       throw Error('Cannot dispatch ' + cargo)
   }

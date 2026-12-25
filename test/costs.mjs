@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { settle } from './support/settle.mjs'
 import { readFileSync } from 'node:fs'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { rate } from '../src/pay.ts'
@@ -13,6 +14,7 @@ function railway(options = {}, cash) {
   const sim = createSimulation({ ...valley, ...options })
   const s = sim.fresh(cash)
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
+  settle(s)
   return { sim, s }
 }
 const month = valley.secondsPerMonth
@@ -153,7 +155,7 @@ test('a version 5 save gains costs without a bill for the past', () => {
   const sim = createSimulation(valley)
   const old = JSON.parse(fixture('iron-valley-v5'))
   const s = sim.restore(fixture('iron-valley-v5'))
-  assert.equal(s.version, 7)
+  assert.equal(s.version, 8)
   assert.deepEqual([s.cash, s.time], [Math.round(old.cash / 10), old.time])
   assert.deepEqual(s.served, [true, true, false, false, false])
   assert.ok(s.trains.every((t) => sim.age(s, t) === 0))

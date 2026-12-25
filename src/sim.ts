@@ -10,6 +10,8 @@ import {
   type Account,
   date,
   months,
+  period,
+  periodMonths,
   type Book,
   type Calendar,
 } from './books.ts'
@@ -19,6 +21,8 @@ import {
   engines,
   forSale,
   overdraftRate,
+  shopPrice,
+  shopRate,
   upkeep,
 } from './engines.ts'
 import { rate, type Traffic } from './pay.ts'
@@ -50,7 +54,7 @@ import {
   extraCar,
 } from './market.ts'
 export const depot = 850
-export const version = 7
+export const version = 8
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -123,6 +127,11 @@ export function createSimulation(scenario: Scenario) {
     books: [openBook(cash)] as Book[],
     nextTrain: 1,
     // Towns with a paid delivery. This outlives the trains that made it.
+    // Month each station opened, counted like the books, or -1 if it is older
+    // than the books. Null without a station.
+    opened: towns.map((): number | null => null),
+    // Maintenance shops.
+    shops: towns.map(() => false),
     served: towns.map(() => false),
     passengers: passengerOffice(demand),
     scenarioId: scenario.id,
@@ -157,7 +166,7 @@ export function createSimulation(scenario: Scenario) {
   }
   function restore(data: string): State {
     const s: State = JSON.parse(data)
-    if (![undefined, 5, 6, version].includes(s.version))
+    if (![undefined, 5, 6, 7, version].includes(s.version))
       throw Error('Save is from a different version')
     modernize(s, world)
     const built = new Set(s.track.map(([a, b]) => key(a, b)))
@@ -171,6 +180,18 @@ export function createSimulation(scenario: Scenario) {
       s.stationOwners.length !== towns.length ||
       !s.stationOwners.every(
         (o, i) => o === (s.stations[i] >= 0 ? player : null),
+      ) ||
+      s.opened.length !== towns.length ||
+      !s.opened.every((month, i) =>
+        s.stations[i] < 0
+          ? month === null
+          : Number.isSafeInteger(month) &&
+            month! >= -1 &&
+            month! < s.books.length,
+      ) ||
+      s.shops.length !== towns.length ||
+      !s.shops.every(
+        (shop, i) => typeof shop === 'boolean' && (!shop || s.stations[i] >= 0),
       ) ||
       s.served.length !== towns.length ||
       !s.served.every((v) => typeof v === 'boolean') ||
@@ -199,6 +220,9 @@ export function createSimulation(scenario: Scenario) {
           Number.isSafeInteger(t.bought) &&
           t.bought >= 0 &&
           t.bought < s.books.length &&
+          Number.isSafeInteger(t.serviced) &&
+          t.serviced >= -1 &&
+          t.serviced < s.books.length &&
           t.receipts.length === 2 &&
           t.receipts.every((n) => Number.isSafeInteger(n) && n >= 0) &&
           engineModel(t.engine) &&
@@ -348,6 +372,7 @@ export function createSimulation(scenario: Scenario) {
     for (const [i, p] of q.stops) {
       s.stations[i] = p
       s.stationOwners[i] = player
+      s.opened[i] = months(s.calendar, s.time)
       const area = coverage(p),
         m = s.markets[i]
       const [initial] = makeMarkets([area])
@@ -358,6 +383,23 @@ export function createSimulation(scenario: Scenario) {
     }
     s.track.push(...q.edges.map(([a, b]): Track => [a, b, player]))
     post(s, 'construction', -q.cost)
+    return true
+  }
+  // Deliveries to a new station earn double until the fiscal period ends.
+  const doubled = (s: State, town: number, second = s.time) =>
+    s.opened[town] !== null &&
+    period(s.opened[town]!) === period(months(s.calendar, second))
+  // The last month of the current fiscal period.
+  function periodEnd(s: State) {
+    const now = months(s.calendar, s.time)
+    const last = (period(now) + 1) * periodMonths - 1
+    return { year: s.calendar.year + Math.floor(last / 12), month: last % 12 }
+  }
+  function buildShop(s: State, town: number) {
+    if (!(s.stations[town] >= 0) || s.shops[town] || s.cash < shopPrice)
+      return false
+    s.shops[town] = true
+    post(s, 'construction', -shopPrice)
     return true
   }
   // Labels each town with its connected network, or -1 without a station.
@@ -532,12 +574,13 @@ export function createSimulation(scenario: Scenario) {
           seconds += legs[k]
           if (stops[(k + 1) % stops.length].town === to) break
         }
-        const pay = rate(
-          cargo,
-          distance(towns[stop.town].p, towns[to].p),
-          seconds,
-          year(s),
-        )
+        const pay =
+          rate(
+            cargo,
+            distance(towns[stop.town].p, towns[to].p),
+            seconds,
+            year(s),
+          ) * (doubled(s, to) ? 2 : 1)
         return { cargo, to, seconds, pay }
       }),
     )
@@ -569,6 +612,7 @@ export function createSimulation(scenario: Scenario) {
       owner: player,
       engine,
       bought: months(s.calendar, s.time),
+      serviced: -1,
       stops: copyStops(stops),
       at: 0,
       moving: false,
@@ -703,7 +747,12 @@ export function createSimulation(scenario: Scenario) {
   }
   const age = (s: State, t: Train, month = months(s.calendar, s.time)) =>
     Math.floor((month - t.bought) / 12)
+  // Whether the train has passed a maintenance shop this fiscal period.
+  const serviced = (s: State, t: Train, month = months(s.calendar, s.time)) =>
+    t.serviced >= 0 && period(t.serviced) === period(month)
   const yearlyUpkeep = (s: State, t: Train, month?: number) =>
+    Math.round(fullUpkeep(s, t, month) * (serviced(s, t, month) ? shopRate : 1))
+  const fullUpkeep = (s: State, t: Train, month?: number) =>
     upkeep.train(
       engineModel(t.engine)!.price,
       longest(s, t.stops),
@@ -765,6 +814,8 @@ export function createSimulation(scenario: Scenario) {
     t.moving = false
     t.at = t.at === -2 ? -1 : (t.at + 1) % t.stops.length
     const town = s.stations.indexOf(here(t))
+    if (s.shops.some((shop, i) => shop && t.path.includes(s.stations[i])))
+      t.serviced = months(s.calendar, second)
     let paid = false
     for (const car of t.cars)
       if (car.load?.to === town) {
@@ -792,7 +843,7 @@ export function createSimulation(scenario: Scenario) {
         second - since,
         date(s.calendar, since).year,
       )
-    const receipt = Math.round(amount * pay)
+    const receipt = Math.round(amount * pay * (doubled(s, to, second) ? 2 : 1))
     if (cargo === 'Passengers') {
       s.passengers.riders += amount
       s.passengers.fares += receipt
@@ -940,6 +991,10 @@ export function createSimulation(scenario: Scenario) {
     year,
     age,
     yearlyUpkeep,
+    serviced,
+    doubled,
+    periodEnd,
+    buildShop,
     replaceEngine,
     retire,
     tick,

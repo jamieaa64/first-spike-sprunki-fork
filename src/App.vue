@@ -3,7 +3,7 @@ import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { createSimulation, depot, shuttle } from './sim'
 import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
 import RouteEditor from './RouteEditor.vue'
-import { catalog, engineModel } from './engines'
+import { catalog, engineModel, shopPrice } from './engines'
 import type { Traffic } from './pay'
 import { date, annual, operating, type Account, type Book } from './books'
 import { scenarios, valley } from './scenarios'
@@ -35,7 +35,7 @@ const {
   replaceEngine,
   retire,
 } = sim
-const key = scenario.id + ':7'
+const key = scenario.id + ':8'
 const state = reactive(fresh()),
   speed = ref(1),
   saved = ref(true),
@@ -43,7 +43,7 @@ const state = reactive(fresh()),
 let unreadable = false
 try {
   const raw =
-      [7, 6, 5, 4, 3]
+      [8, 7, 6, 5, 4, 3]
         .map((v) => localStorage.getItem(scenario.id + ':' + v))
         .find((v) => v !== null) ?? null,
     previous = localStorage.getItem('iron-valley:2'),
@@ -61,14 +61,17 @@ const money = (x: number) =>
   (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US')
 const year = computed(() => sim.year(state))
 const shop = computed(() => catalog(year.value))
+const monthName = ({ year, month }: { year: number; month: number }) =>
+  new Date(2000, month).toLocaleString('en-US', { month: 'long' }) + ' ' + year
 const today = computed(() => {
-  const { year, month } = date(state.calendar, state.time)
-  return (
-    new Date(2000, month).toLocaleString('en-US', { month: 'long' }) +
-    ' ' +
-    year
-  )
+  return monthName(date(state.calendar, state.time))
 })
+const periodEnd = computed(() => monthName(sim.periodEnd(state)))
+function addShop(town: number) {
+  if (!sim.buildShop(state, town)) return
+  message.value = towns[town].name + ' now has a maintenance shop.'
+  save()
+}
 // This year beside the last one.
 const report = computed(() =>
   annual(state.calendar, state.books).slice(-2).reverse(),
@@ -452,7 +455,10 @@ onUnmounted(() => {
           <summary>
             {{ age(state, t) }}
             {{ age(state, t) === 1 ? 'year' : 'years' }} old · Upkeep
-            {{ money(yearlyUpkeep(state, t)) }} a year · Earned
+            {{ money(yearlyUpkeep(state, t)) }} a year{{
+              sim.serviced(state, t) ? ', serviced' : ''
+            }}
+            · Earned
             {{ money(t.receipts[0]) }} this year,
             {{ money(t.receipts[1]) }} last year
           </summary>
@@ -510,6 +516,23 @@ onUnmounted(() => {
         >
           <b>{{ towns[i].name }}</b> ·
           {{ state.stations[i] >= 0 ? 'Station' : 'Estimate' }}
+          <p v-if="sim.doubled(state, i)">
+            <b>New station.</b> Deliveries here pay double through
+            {{ periodEnd }}.
+          </p>
+          <p v-if="state.shops[i]">
+            Maintenance shop. Trains that pass through pay a quarter of their
+            upkeep through {{ periodEnd }}.
+          </p>
+          <p v-else-if="state.stations[i] >= 0">
+            <button
+              :disabled="state.cash < shopPrice"
+              :aria-label="'Build a maintenance shop at ' + towns[i].name"
+              @click="addShop(i)"
+            >
+              Build a maintenance shop · {{ money(shopPrice) }}
+            </button>
+          </p>
           <p>Passengers waiting</p>
           <div class="buyers">
             <template v-for="(town, j) in towns">
@@ -589,7 +612,8 @@ onUnmounted(() => {
           </tbody>
         </table>
         <p>
-          The current year is to date. Upkeep is billed at the end of each
+          The current year is to date. A fiscal period is two years, and this
+          one ends with {{ periodEnd }}. Upkeep is billed at the end of each
           month. Cash below zero costs 12% each December.
         </p>
       </template>

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import { legacy } from './support/legacy.mjs'
 import assert from 'node:assert/strict'
+import { settle } from './support/settle.mjs'
 import {
   fresh,
   restore,
@@ -26,7 +27,7 @@ function network() {
     [0, 4],
   ])
     assert.ok(build(s, [towns[a].p, towns[b].p]))
-  return s
+  return settle(s)
 }
 test('invalid commodities and invalid train lengths do not charge', () => {
   const s = network(),

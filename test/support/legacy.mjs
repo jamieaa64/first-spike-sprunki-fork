@@ -10,9 +10,12 @@ export function legacy(state) {
     'nextTrain',
     'stationOwners',
     'served',
+    'opened',
+    'shops',
   ])
     delete s[field]
   s.track = s.track.map(([a, b]) => [a, b])
+  for (const t of s.trains) delete t.serviced
   return s
 }
 // A converted two-stop train in the old terms, to compare with a fixture.

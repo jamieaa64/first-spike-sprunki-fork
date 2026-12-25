@@ -30,42 +30,45 @@ function choose(cargo, year) {
   ).id
 }
 const results = []
-for (const life of [10, 15, 20, 30, Infinity]) {
-  const sim = createSimulation(valley)
-  const s = sim.fresh(20000)
-  for (const [a, b] of lines)
-    if (!sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
-      throw Error('Cannot build the network')
-  for (let y = 0; y < 100; y++) {
-    const year = sim.year(s)
-    for (const [a, b, cargo, cars] of services)
-      if (
-        s.cash > 4500 &&
-        !s.trains.some(
-          (t) =>
-            t.stops[0].town === a &&
-            t.stops[1].town === b &&
-            t.stops[0].cars[0] === cargo,
+for (const shops of [false, true])
+  for (const life of [10, 15, 20, 30, Infinity]) {
+    const sim = createSimulation(valley)
+    const s = sim.fresh(20000)
+    for (const [a, b] of lines)
+      if (!sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
+        throw Error('Cannot build the network')
+    if (shops) for (const town of [1, 3]) sim.buildShop(s, town)
+    for (let y = 0; y < 100; y++) {
+      const year = sim.year(s)
+      for (const [a, b, cargo, cars] of services)
+        if (
+          s.cash > 4500 &&
+          !s.trains.some(
+            (t) =>
+              t.stops[0].town === a &&
+              t.stops[1].town === b &&
+              t.stops[0].cars[0] === cargo,
+          )
         )
-      )
-        sim.dispatch(s, shuttle(a, b, cargo, cars), choose(cargo, year))
-    for (const t of s.trains)
-      if (sim.age(s, t) >= life && s.cash > 3000)
-        sim.replaceEngine(s, t.id, choose(t.stops[0].cars[0], year))
-    sim.tick(s, 12 * valley.secondsPerMonth)
+          sim.dispatch(s, shuttle(a, b, cargo, cars), choose(cargo, year))
+      for (const t of s.trains)
+        if (sim.age(s, t) >= life && s.cash > 3000)
+          sim.replaceEngine(s, t.id, choose(t.stops[0].cars[0], year))
+      sim.tick(s, 12 * valley.secondsPerMonth)
+    }
+    const years = annual(s.calendar, s.books)
+    const result = (from) =>
+      years
+        .slice(from, from + 10)
+        .reduce((n, y) => n + operating.reduce((m, a) => m + y[a], 0), 0)
+    results.push({
+      shops,
+      replaceAt: life,
+      trains: s.trains.length,
+      firstDecade: result(0),
+      fifthDecade: result(40),
+      lastDecade: result(90),
+      cash: s.cash,
+    })
   }
-  const years = annual(s.calendar, s.books)
-  const result = (from) =>
-    years
-      .slice(from, from + 10)
-      .reduce((n, y) => n + operating.reduce((m, a) => m + y[a], 0), 0)
-  results.push({
-    replaceAt: life,
-    trains: s.trains.length,
-    firstDecade: result(0),
-    fifthDecade: result(40),
-    lastDecade: result(90),
-    cash: s.cash,
-  })
-}
 console.table(results)

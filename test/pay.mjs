@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { settle } from './support/settle.mjs'
 import { rate, payClass } from '../src/pay.ts'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
@@ -34,6 +35,7 @@ test('a load is paid at its pickup year even when it arrives in the next', () =>
   const sim = createSimulation({ ...valley, secondsPerMonth: 1 })
   const s = sim.fresh()
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
+  settle(s)
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow'))
   const t = s.trains[0]
   const jump = structuredClone(s)

@@ -117,6 +117,7 @@ const uncouple = (i: number, k: number) =>
       <template v-if="load.cargo !== payClass(load.cargo)"
         >{{ payClass(load.cargo) }} ·
       </template>
+      <template v-if="sim.doubled(state, load.to)">double rate · </template>
       {{ sim.available(state, stop.town, load.to, load.cargo) }} ready
     </p>
     <button v-if="stops.length > 2" @click="remove(i)">Remove stop</button>
