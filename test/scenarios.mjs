@@ -1,7 +1,7 @@
 import { queueLimit } from '../src/passengers.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation } from '../src/sim.ts'
+import { createSimulation, shuttle } from '../src/sim.ts'
 import { valley, bend, scenarios } from '../src/scenarios.ts'
 
 test('all town centers are buildable and their station areas do not overlap', () => {
@@ -36,7 +36,7 @@ test('Cedar Bend can be won from starting cash through freight operations alone'
     s = sim.fresh()
   const route = (a, b, cargo) => {
     assert.ok(sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
-    assert.ok(sim.dispatch(s, a, b, 'sparrow', cargo))
+    assert.ok(sim.dispatch(s, shuttle(a, b, cargo), 'sparrow'))
   }
   route(1, 2, 'Timber')
   sim.tick(s, 600)

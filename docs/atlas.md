@@ -6,13 +6,13 @@ Generated with `node scripts/atlas.mjs` using [scenario data](../src/scenarios.t
 
 Coordinates are column, row from the top left, starting at zero. New riders are added per destination every six seconds, subject to the queue cap. Alternate depot rows show land tiles where coverage differs from the town center.
 
-Each route uses a fresh treasury, centered stations, no bends and one Sparrow coach. Build includes track and two depots. Add $16,000 to start the train. Bridge and grade counts are charged segments. A blank time and fare mean construction failed the opening survey.
+Each route uses a fresh treasury, centered stations, no bends and one Sparrow coach. Build includes track and two depots. Add $1,600 to start the train. Bridge and grade counts are charged segments. A blank time and fare mean construction failed the opening survey.
 
 The last two columns show matching freight markets, including goods that need an upstream service first. Every pair also supports mail and passengers once connected. Figures use the survey in the listed direction.
 
 ## Iron Valley
 
-22 × 14 tiles · $85,000 starting cash · Serve all 5 towns.
+22 × 14 tiles · $8,500 starting cash · Serve all 5 towns.
 
 Start with timber from Pine Ridge to Mill Creek. Take lumber to Kingsport to make furniture.
 
@@ -38,20 +38,20 @@ Start with timber from Pine Ridge to Mill Creek. Take lumber to Kingsport to mak
 
 | Town pair | Build | Bridge / grade | One way | Per rider | First to second | Second to first |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| Pine Ridge ↔ Mill Creek | $28,400 | 0 / 0 | 8s | $92 | Timber | — |
-| Pine Ridge ↔ Fairfield | $30,200 | 0 / 0 | 9s | $101 | — | Grain |
-| Pine Ridge ↔ Kingsport | $51,300 | 2 / 0 | 18s | $165 | — | Furniture |
-| Pine Ridge ↔ Iron Hill | $44,100 | 2 / 0 | 13s | $147 | Timber | — |
-| Mill Creek ↔ Fairfield | $25,400 | 0 / 0 | 6s | $83 | Lumber | Grain |
-| Mill Creek ↔ Kingsport | $39,900 | 2 / 0 | 11s | $106 | Lumber | — |
-| Mill Creek ↔ Iron Hill | $41,300 | 3 / 0 | 9s | $98 | — | — |
-| Fairfield ↔ Kingsport | $44,700 | 2 / 0 | 14s | $139 | Grain | Furniture |
-| Fairfield ↔ Iron Hill | $42,100 | 1 / 0 | 15s | $141 | Grain | — |
-| Kingsport ↔ Iron Hill | $28,700 | 0 / 0 | 8s | $93 | Furniture | Ore |
+| Pine Ridge ↔ Mill Creek | $2,840 | 0 / 0 | 8s | $9.20 | Timber | — |
+| Pine Ridge ↔ Fairfield | $3,020 | 0 / 0 | 9s | $10.11 | — | Grain |
+| Pine Ridge ↔ Kingsport | $5,130 | 2 / 0 | 18s | $16.49 | — | Furniture |
+| Pine Ridge ↔ Iron Hill | $4,410 | 2 / 0 | 13s | $14.68 | Timber | — |
+| Mill Creek ↔ Fairfield | $2,540 | 0 / 0 | 6s | $8.31 | Lumber | Grain |
+| Mill Creek ↔ Kingsport | $3,990 | 2 / 0 | 11s | $10.57 | Lumber | — |
+| Mill Creek ↔ Iron Hill | $4,130 | 3 / 0 | 9s | $9.80 | — | — |
+| Fairfield ↔ Kingsport | $4,470 | 2 / 0 | 14s | $13.94 | Grain | Furniture |
+| Fairfield ↔ Iron Hill | $4,210 | 1 / 0 | 15s | $14.08 | Grain | — |
+| Kingsport ↔ Iron Hill | $2,870 | 0 / 0 | 8s | $9.32 | Furniture | Ore |
 
 ## Cedar Bend
 
-28 × 17 tiles · $95,000 starting cash · Serve all 8 towns and deliver 10 loads of Furniture.
+28 × 17 tiles · $9,500 starting cash · Serve all 8 towns and deliver 10 loads of Furniture.
 
 Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with lumber, then sell furniture to a farm or mine.
 
@@ -80,31 +80,31 @@ Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with
 
 | Town pair | Build | Bridge / grade | One way | Per rider | First to second | Second to first |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| Westfield ↔ Greenbank | $29,000 | 0 / 1 | 7s | $81 | — | Timber |
-| Westfield ↔ Alder Mill | $34,100 | 0 / 2 | 9s | $91 | — | — |
-| Westfield ↔ Dale | $39,500 | 0 / 1 | 14s | $131 | — | Grain |
-| Westfield ↔ Easton | $55,500 | 2 / 2 | 18s | $159 | Ore | Furniture |
-| Westfield ↔ Larch | $59,700 | 2 / 4 | 17s | $179 | — | Timber |
-| Westfield ↔ Granary | $69,000 | 2 / 4 | 24s | $209 | — | Grain |
-| Westfield ↔ Coal Bluff | $64,600 | 1 / 3 | 25s | $212 | — | — |
-| Greenbank ↔ Alder Mill | $27,800 | 0 / 0 | 8s | $84 | Timber | — |
-| Greenbank ↔ Dale | $27,500 | 0 / 0 | 8s | $90 | — | Grain |
-| Greenbank ↔ Easton | $45,600 | 2 / 0 | 14s | $155 | — | Furniture |
-| Greenbank ↔ Larch | $52,200 | 2 / 0 | 19s | $166 | — | — |
-| Greenbank ↔ Granary | $57,900 | 2 / 0 | 23s | $201 | — | Grain |
-| Greenbank ↔ Coal Bluff | $60,900 | 2 / 2 | 22s | $185 | Timber | — |
-| Alder Mill ↔ Dale | $29,600 | 0 / 0 | 9s | $98 | Lumber | Grain |
-| Alder Mill ↔ Easton | $34,600 | 1 / 0 | 10s | $98 | Lumber | — |
-| Alder Mill ↔ Larch | $41,400 | 2 / 0 | 12s | $113 | — | Timber |
-| Alder Mill ↔ Granary | $47,100 | 2 / 0 | 15s | $163 | Lumber | Grain |
-| Alder Mill ↔ Coal Bluff | $53,700 | 2 / 2 | 17s | $152 | — | — |
-| Dale ↔ Easton | $41,100 | 2 / 0 | 12s | $111 | Grain | Furniture |
-| Dale ↔ Larch | $43,900 | 1 / 0 | 16s | $164 | Grain | — |
-| Dale ↔ Granary | $49,600 | 1 / 0 | 20s | $172 | — | — |
-| Dale ↔ Coal Bluff | $50,400 | 2 / 2 | 14s | $155 | Grain | — |
-| Easton ↔ Larch | $27,200 | 0 / 0 | 7s | $86 | Furniture | — |
-| Easton ↔ Granary | $29,300 | 0 / 0 | 9s | $91 | Furniture | Grain |
-| Easton ↔ Coal Bluff | $32,300 | 0 / 2 | 8s | $90 | Furniture | Ore |
-| Larch ↔ Granary | $26,300 | 0 / 0 | 7s | $77 | — | Grain |
-| Larch ↔ Coal Bluff | $40,100 | 0 / 2 | 13s | $121 | Timber | — |
-| Granary ↔ Coal Bluff | $35,000 | 0 / 2 | 9s | $101 | Grain | — |
+| Westfield ↔ Greenbank | $2,900 | 0 / 1 | 7s | $8.13 | — | Timber |
+| Westfield ↔ Alder Mill | $3,410 | 0 / 2 | 9s | $9.07 | — | — |
+| Westfield ↔ Dale | $3,950 | 0 / 1 | 14s | $13.14 | — | Grain |
+| Westfield ↔ Easton | $5,550 | 2 / 2 | 18s | $15.90 | Ore | Furniture |
+| Westfield ↔ Larch | $5,970 | 2 / 4 | 17s | $17.95 | — | Timber |
+| Westfield ↔ Granary | $6,900 | 2 / 4 | 24s | $20.91 | — | Grain |
+| Westfield ↔ Coal Bluff | $6,460 | 1 / 3 | 25s | $21.18 | — | — |
+| Greenbank ↔ Alder Mill | $2,780 | 0 / 0 | 8s | $8.36 | Timber | — |
+| Greenbank ↔ Dale | $2,750 | 0 / 0 | 8s | $8.97 | — | Grain |
+| Greenbank ↔ Easton | $4,560 | 2 / 0 | 14s | $15.50 | — | Furniture |
+| Greenbank ↔ Larch | $5,220 | 2 / 0 | 19s | $16.62 | — | — |
+| Greenbank ↔ Granary | $5,790 | 2 / 0 | 23s | $20.10 | — | Grain |
+| Greenbank ↔ Coal Bluff | $6,090 | 2 / 2 | 22s | $18.45 | Timber | — |
+| Alder Mill ↔ Dale | $2,960 | 0 / 0 | 9s | $9.80 | Lumber | Grain |
+| Alder Mill ↔ Easton | $3,460 | 1 / 0 | 10s | $9.81 | Lumber | — |
+| Alder Mill ↔ Larch | $4,140 | 2 / 0 | 12s | $11.34 | — | Timber |
+| Alder Mill ↔ Granary | $4,710 | 2 / 0 | 15s | $16.31 | Lumber | Grain |
+| Alder Mill ↔ Coal Bluff | $5,370 | 2 / 2 | 17s | $15.23 | — | — |
+| Dale ↔ Easton | $4,110 | 2 / 0 | 12s | $11.11 | Grain | Furniture |
+| Dale ↔ Larch | $4,390 | 1 / 0 | 16s | $16.41 | Grain | — |
+| Dale ↔ Granary | $4,960 | 1 / 0 | 20s | $17.15 | — | — |
+| Dale ↔ Coal Bluff | $5,040 | 2 / 2 | 14s | $15.50 | Grain | — |
+| Easton ↔ Larch | $2,720 | 0 / 0 | 7s | $8.55 | Furniture | — |
+| Easton ↔ Granary | $2,930 | 0 / 0 | 9s | $9.07 | Furniture | Grain |
+| Easton ↔ Coal Bluff | $3,230 | 0 / 2 | 8s | $8.97 | Furniture | Ore |
+| Larch ↔ Granary | $2,630 | 0 / 0 | 7s | $7.70 | — | Grain |
+| Larch ↔ Coal Bluff | $4,010 | 0 / 2 | 13s | $12.11 | Timber | — |
+| Granary ↔ Coal Bluff | $3,500 | 0 / 2 | 9s | $10.11 | Grain | — |

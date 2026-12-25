@@ -1,5 +1,5 @@
 // Run with Node 24 from the repository root. Each row starts a fresh railway.
-import { createSimulation, engines } from '../src/sim.ts'
+import { createSimulation, engines, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
 
 const seconds = 600
@@ -11,9 +11,10 @@ for (const cargo of ['Passengers', 'Timber', 'Mail']) {
       const s = sim.fresh()
       if (!sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
         throw Error('Cannot build centered Pine Ridge to Mill Creek')
-      const quote = sim.service(s, 0, 1, model.id, cargo, cars)
-      if (!sim.dispatch(s, 0, 1, model.id, cargo, cars))
-        throw Error(quote.error)
+      const stops = shuttle(0, 1, cargo, cars)
+      const quote = sim.forecast(s, stops, model.id)
+      if (!sim.dispatch(s, stops, model.id))
+        throw Error(sim.service(s, stops, model.id).error)
       const train = s.trains[0]
       const outlay = valley.cash - s.cash
       sim.tick(s, seconds)
@@ -29,7 +30,7 @@ for (const cargo of ['Passengers', 'Timber', 'Mail']) {
         cars,
         outlay,
         oneWay: train.duration,
-        openingRate: quote.train.pay,
+        openingRate: quote.loads[0][0].pay,
         delivered: cargo === 'Passengers' ? s.passengers.riders : s.loads,
         receipts: train.revenue,
         upkeep,
@@ -48,17 +49,17 @@ const chain = [
 ]
 const stages = []
 for (let count = 1; count <= chain.length; count++) {
-  const s = sim.fresh(250000)
+  const s = sim.fresh(25000)
   for (const [a, b, cargo] of chain.slice(0, count)) {
     if (
       !sim.pathBetween(s, a, b).length &&
       !sim.build(s, [sim.towns[a].p, sim.towns[b].p])
     )
       throw Error('Cannot construct branch for ' + cargo)
-    if (!sim.dispatch(s, a, b, 'sparrow', cargo, 2))
+    if (!sim.dispatch(s, shuttle(a, b, cargo, 2), 'sparrow'))
       throw Error('Cannot dispatch ' + cargo)
   }
-  const outlay = 250000 - s.cash
+  const outlay = 25000 - s.cash
   sim.tick(s, seconds)
   stages.push({
     services: count,

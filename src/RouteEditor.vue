@@ -1,0 +1,150 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { Simulation, State } from './sim'
+import { goods } from './market'
+import { payClass, type Traffic } from './pay'
+import { maxStops, type Stop } from './trains'
+
+const props = defineProps<{ sim: Simulation; state: State; engine: string }>()
+// The parent owns the list. Every change replaces it.
+const stops = defineModel<Stop[]>({ required: true })
+
+const towns = computed(() =>
+  props.sim.towns
+    .map((town, i) => ({ name: town.name, i }))
+    .filter(({ i }) => props.state.stations[i] >= 0),
+)
+const forecast = computed(() =>
+  props.sim.planError(props.state, stops.value)
+    ? null
+    : props.sim.forecast(props.state, stops.value, props.engine),
+)
+const carName = (cargo: Traffic) =>
+  cargo === 'Passengers' ? 'Coach' : goods[cargo].car + ' · ' + cargo
+const money = (n: number) =>
+  '$' +
+  n.toLocaleString('en-US', {
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+  })
+// Only cargo that a later stop on this route takes.
+const choices = (i: number) =>
+  props.sim
+    .supplies(props.state, stops.value[i].town)
+    .filter(
+      (cargo) => props.sim.destination(props.state, stops.value, i, cargo) >= 0,
+    )
+function change(i: number, stop: Partial<Stop>) {
+  stops.value = stops.value.map((old, j) =>
+    i === j ? { ...old, ...stop } : old,
+  )
+}
+function move(i: number, town: number) {
+  const supplies = props.sim.supplies(props.state, town)
+  change(i, {
+    town,
+    cars: stops.value[i].cars.filter((cargo) => supplies.includes(cargo)),
+  })
+}
+function add() {
+  const last = stops.value.at(-1)?.town
+  const first = stops.value[0]?.town
+  const town =
+    towns.value.find(({ i }) => i !== last && i !== first) ??
+    towns.value.find(({ i }) => i !== last)
+  if (town)
+    stops.value = [...stops.value, { town: town.i, cars: [], wait: 'none' }]
+}
+const remove = (i: number) =>
+  (stops.value = stops.value.filter((_, j) => j !== i))
+const uncouple = (i: number, k: number) =>
+  change(i, { cars: stops.value[i].cars.filter((_, j) => j !== k) })
+</script>
+
+<template>
+  <fieldset v-for="(stop, i) in stops" :key="i">
+    <legend>Stop {{ i + 1 }}</legend>
+    <select
+      :aria-label="'Town for stop ' + (i + 1)"
+      :value="stop.town"
+      @change="move(i, +($event.target as HTMLSelectElement).value)"
+    >
+      <option v-for="t in towns" :value="t.i">{{ t.name }}</option>
+    </select>
+    <p>
+      {{ stop.cars.length ? 'Leaves with' : 'Leaves with no new cars' }}
+    </p>
+    <div class="buyers">
+      <button
+        v-for="(cargo, k) in stop.cars"
+        class="on"
+        :aria-label="'Remove ' + carName(cargo) + ' from stop ' + (i + 1)"
+        @click="uncouple(i, k)"
+      >
+        {{ carName(cargo) }} ×
+      </button>
+    </div>
+    <p>Add a car</p>
+    <div class="buyers">
+      <button
+        v-for="cargo in choices(i)"
+        :aria-label="'Add ' + carName(cargo) + ' at stop ' + (i + 1)"
+        @click="change(i, { cars: [...stop.cars, cargo] })"
+      >
+        + {{ carName(cargo) }}
+      </button>
+    </div>
+    <template v-if="stop.cars.length">
+      <label
+        >Leave<select
+          :value="stop.wait"
+          @change="
+            change(i, {
+              wait: ($event.target as HTMLSelectElement).value as Stop['wait'],
+            })
+          "
+        >
+          <option value="none">At once, even if empty</option>
+          <option value="any">With at least one load</option>
+          <option value="full">When every car is full</option>
+        </select></label
+      >
+    </template>
+    <p v-for="load in forecast?.loads[i]" class="tip">
+      {{ load.cargo }} to {{ sim.towns[load.to].name }} ·
+      {{ money(load.pay) }}
+      {{ load.cargo === 'Passengers' ? 'a rider' : 'a car' }} in
+      {{ load.seconds }}s ·
+      <template v-if="load.cargo !== payClass(load.cargo)"
+        >{{ payClass(load.cargo) }} ·
+      </template>
+      {{ sim.available(state, stop.town, load.to, load.cargo) }} ready
+    </p>
+    <button v-if="stops.length > 2" @click="remove(i)">Remove stop</button>
+  </fieldset>
+  <p>
+    <button v-if="stops.length < maxStops" @click="add">Add a stop</button>
+  </p>
+  <p v-if="forecast">
+    Round trip {{ forecast.legs.reduce((a, b) => a + b, 0) }}s without waiting.
+    Pay falls while a load waits or travels.
+  </p>
+</template>
+
+<style scoped>
+fieldset {
+  border: 1px solid #c9b48e;
+  margin: 0 0 12px;
+  padding: 10px;
+  min-width: 0;
+}
+legend {
+  font: bold 15px Georgia;
+}
+select {
+  margin-bottom: 8px;
+}
+label {
+  display: block;
+  margin-top: 10px;
+}
+</style>

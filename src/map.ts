@@ -213,23 +213,18 @@ export function launch(
         ctx.rotate(pos.angle)
         return true
       }
-      for (let i = train.cars - 1; i >= 0; i--) {
+      for (let i = train.cars.length - 1; i >= 0; i--) {
         if (!place(18 + i * 19)) continue
-        if (train.cargo === 'Passengers') {
+        const { cargo, load } = train.cars[i]
+        if (cargo === 'Passengers') {
           rect(-9, -6, 18, 12, '#153856')
           for (let w = -7; w < 7; w += 4) rect(w, -3, 3, 6, '#ffe8ae')
           ctx.restore()
           continue
         }
         rect(-9, -6, 18, 12, '#392f21')
-        rect(
-          -7,
-          -4,
-          14,
-          8,
-          i < train.loaded ? goods[train.cargo].color : '#958f77',
-        )
-        if (i < train.loaded) rect(-6, -4, 12, 2, '#ffe7b3')
+        rect(-7, -4, 14, 8, load ? goods[cargo].color : '#958f77')
+        if (load) rect(-6, -4, 12, 2, '#ffe7b3')
         ctx.restore()
       }
       if (!place(0)) continue

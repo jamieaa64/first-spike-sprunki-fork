@@ -1,9 +1,10 @@
 import { writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { scenarios } from '../src/scenarios.ts'
-import { createSimulation, engines } from '../src/sim.ts'
+import { createSimulation, engines, shuttle } from '../src/sim.ts'
 
 const dollars = (n) => '$' + n.toLocaleString('en-US')
+const fare = (n) => dollars(Number(n.toFixed(2))).replace(/\.\d$/, '$&0')
 const list = (values) => values.join(', ') || '—'
 const row = (...values) => '| ' + values.join(' | ') + ' |'
 
@@ -93,16 +94,16 @@ function chapter(map) {
             .filter((c) => c !== 'Mail' && c !== 'Passengers'),
         )
       const built = sim.build(s, path)
-      const train = built
-        ? sim.service(s, a, b, 'sparrow', 'Passengers').train
+      const quoted = built
+        ? sim.forecast(s, shuttle(a, b, 'Passengers'), 'sparrow')
         : null
       lines.push(
         row(
           pair,
           dollars(quote.cost),
           quote.bridges + ' / ' + quote.grades,
-          train ? train.duration + 's' : '—',
-          train ? dollars(train.pay) : '—',
+          quoted ? quoted.legs[0] + 's' : '—',
+          quoted ? fare(quoted.loads[0][0].pay) : '—',
           freight(a, b),
           freight(b, a),
         ),

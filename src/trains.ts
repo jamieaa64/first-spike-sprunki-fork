@@ -1,0 +1,84 @@
+import { seats } from './passengers.ts'
+import type { Traffic } from './pay.ts'
+
+// The original game's limits.
+export const maxStops = 4
+export const maxCars = 8
+export const maxTrains = 32
+// When to leave a stop: at once, with anything aboard, or with every car full.
+export type Wait = 'none' | 'any' | 'full'
+// Cars lists what the train takes when it leaves this stop. Loaded cars for
+// towns further on stay coupled whether or not they are listed.
+export type Stop = { town: number; cars: Traffic[]; wait: Wait }
+export type Load = {
+  from: number
+  to: number
+  amount: number
+  // Simulation second of pickup. Pay depends on the time since then.
+  since: number
+  // Only on loads from older saves, which had already agreed a rate.
+  pay?: number
+}
+export type Car = { cargo: Traffic; load: Load | null }
+export type Train = {
+  id: number
+  owner: string
+  engine: string
+  // Month of purchase, counted like the books. Replacing the engine resets it.
+  bought: number
+  stops: Stop[]
+  // The stop the train is at, or last left while moving. After a change of
+  // route it can be nowhere on the list. Then it is -1 at a station, or -2 on
+  // the way to one, and stop 0 comes next.
+  at: number
+  moving: boolean
+  // The current leg. A waiting train keeps the leg that brought it here.
+  path: number[]
+  elapsed: number
+  duration: number
+  cars: Car[]
+  revenue: number
+  trips: number
+  // Receipts for this year and the last.
+  receipts: [number, number]
+}
+export const carSize = (cargo: Traffic) => (cargo === 'Passengers' ? seats : 1)
+
+// The cars that leave a stop: loaded ones first, then empties to make up the
+// list. Used both for real trains and to plan the longest one a route needs.
+export function couple(aboard: Car[], listed: Traffic[]): Car[] {
+  const cars = aboard.filter((car) => car.load)
+  const spare = cars.map((car) => car.cargo)
+  for (const cargo of listed) {
+    const i = spare.indexOf(cargo)
+    if (i >= 0) spare.splice(i, 1)
+    else cars.push({ cargo, load: null })
+  }
+  return cars
+}
+export function readyToLeave(train: Train) {
+  const { cars, wait } = train.stops[train.at]
+  if (wait === 'none' || !cars.length) return true
+  return wait === 'any'
+    ? train.cars.some((car) => car.load)
+    : train.cars.every((car) => car.load?.amount === carSize(car.cargo))
+}
+// Passengers and mail run both ways. Freight comes home empty.
+export function shuttle(
+  a: number,
+  b: number,
+  cargo: Traffic,
+  cars = 1,
+): Stop[] {
+  const list = (): Traffic[] => Array.from({ length: cars }, () => cargo)
+  const wait: Wait = cargo === 'Passengers' ? 'none' : 'any'
+  const both = cargo === 'Passengers' || cargo === 'Mail'
+  return [
+    { town: a, cars: list(), wait },
+    { town: b, cars: both ? list() : [], wait: both ? wait : 'none' },
+  ]
+}
+// A plain copy. The interface hands over reactive objects, which
+// structuredClone refuses.
+export const copyStops = (stops: Stop[]): Stop[] =>
+  stops.map(({ town, cars, wait }) => ({ town, cars: [...cars], wait }))

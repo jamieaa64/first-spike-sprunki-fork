@@ -17,7 +17,7 @@ export type Industry = {
 }
 export const capacity = 12
 export const maxOrders = 6
-export const extraCar = 2400
+export const extraCar = 240
 export type Catchment = ReturnType<typeof catchment>
 export function catchment(sites: Industry[]) {
   const buys = Array.from(

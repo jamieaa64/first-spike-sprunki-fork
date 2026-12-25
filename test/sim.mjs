@@ -8,6 +8,8 @@ import {
   survey,
   dispatch,
   service,
+  shuttle,
+  createSimulation,
   pathBetween,
   cell,
   upgrade,
@@ -16,6 +18,8 @@ import {
   x,
   y,
 } from '../src/sim.ts'
+import { valley } from '../src/scenarios.ts'
+import { rate } from '../src/pay.ts'
 const bills = (s) =>
   s.books.reduce((sum, m) => sum + m.trainUpkeep + m.lineUpkeep, 0)
 const [a, b, c, d, e] = towns.map((t) => t.p)
@@ -30,7 +34,7 @@ test('invalid, unaffordable, or duplicate construction never charges', () => {
     [a, cell(21, 0), c],
   ])
     assert.equal(build(s, plan), false)
-  assert.equal(s.cash, 85000)
+  assert.equal(s.cash, 8500)
   assert.ok(build(s, [a, b]))
   const before = structuredClone(s)
   assert.equal(build(s, [b, a]), false)
@@ -45,41 +49,42 @@ test('custom station and branch reuse existing track', () => {
   assert.deepEqual(q, survey(s, [b, c]))
   assert.ok(build(s, [p, b, c]))
   assert.ok(pathBetween(s, 0, 2).includes(b))
+  const sim = createSimulation(valley)
+  const quote = (engine) => sim.forecast(s, shuttle(0, 2, 'Mail'), engine)
   assert.ok(
-    service(s, 0, 2, 'red-swift').train.pay >
-      service(s, 0, 2, 'sparrow').train.pay,
+    quote('red-swift').loads[0][0].pay > quote('sparrow').loads[0][0].pay,
   )
-  assert.ok(
-    service(s, 0, 2, 'red-swift').train.duration <
-      service(s, 0, 2, 'sparrow').train.duration,
-  )
+  assert.ok(quote('red-swift').legs[0] < quote('sparrow').legs[0])
 })
 test('bridge and mountain premiums, reserve for first engine', () => {
   const s = fresh()
   const q = survey(s, [a, cell(16, 1), e])
   assert.ok(q.bridges > 0 && q.grades > 0)
-  s.cash = survey(s, [a, b]).cost + 15999
+  s.cash = survey(s, [a, b]).cost + 1599
   assert.equal(build(s, [a, b]), false)
 })
 test('disconnected stations cannot dispatch until linked', () => {
   const s = fresh()
-  s.cash = 200000
+  s.cash = 20000
   build(s, [a, b])
   build(s, [d, e])
-  assert.equal(dispatch(s, 0, 4, 'sparrow'), false)
+  const route = shuttle(0, 4, 'Timber')
+  assert.equal(dispatch(s, route, 'sparrow'), false)
   build(s, [b, d])
-  assert.ok(dispatch(s, 0, 4, 'sparrow'))
-  assert.equal(dispatch(s, 0, 4, 'red-swift'), false)
+  assert.ok(dispatch(s, route, 'sparrow'))
+  assert.equal(service(s, route, 'red-swift').error, '')
 })
 test('deliver once, return empty, resume from save', () => {
   const s = fresh()
   build(s, [a, b])
-  dispatch(s, 0, 1, 'sparrow')
+  dispatch(s, shuttle(0, 1, 'Timber'), 'sparrow')
   const train = s.trains[0],
     d = train.duration
   const cash = s.cash
   tick(s, d)
-  assert.equal(s.cash, cash + train.pay + bills(s))
+  // One Timber load after 8 seconds in 1872, a tenth of the old $2,596.
+  assert.equal(rate('Timber', Math.hypot(6, 4), d, 1872), 260)
+  assert.equal(s.cash, cash + 260 + bills(s))
   assert.equal(position(train).x, x(b))
   assert.equal(position(train).y, y(b))
   tick(s, d)
@@ -90,14 +95,14 @@ test('deliver once, return empty, resume from save', () => {
 })
 test('all five towns reachable and payments independent of frame rate', () => {
   const s = fresh()
-  for (const [i, j] of [
-    [0, 1],
-    [1, 2],
-    [1, 3],
-    [3, 4],
+  for (const [i, j, cargo] of [
+    [0, 1, 'Timber'],
+    [1, 2, 'Lumber'],
+    [1, 3, 'Lumber'],
+    [3, 4, 'Furniture'],
   ]) {
     assert.ok(build(s, [towns[i].p, towns[j].p]))
-    assert.ok(dispatch(s, i, j, 'sparrow'))
+    assert.ok(dispatch(s, shuttle(i, j, cargo), 'sparrow'))
     tick(s, 300)
   }
   const copy = structuredClone(s)
@@ -115,8 +120,8 @@ test('upgrade preserves seven legacy routes and treasury', () => {
   }
   const s = upgrade(JSON.stringify(old))
   assert.equal(s.trains.length, 7)
-  assert.equal(s.cash, 100)
+  assert.equal(s.cash, 10)
   assert.equal(s.loads, 8)
   tick(s, 100)
-  assert.ok(s.cash > 100)
+  assert.ok(s.cash > 10)
 })

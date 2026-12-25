@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
-import { seats } from './passengers'
-import { createSimulation, depot } from './sim'
+import { createSimulation, depot, shuttle } from './sim'
+import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
+import RouteEditor from './RouteEditor.vue'
 import { catalog, engineModel } from './engines'
-import { payClass, type Traffic } from './pay'
+import type { Traffic } from './pay'
 import { date, annual, operating, type Account, type Book } from './books'
 import { scenarios, valley } from './scenarios'
 import { launch } from './map'
@@ -26,7 +27,6 @@ const {
   restore,
   upgrade,
   migrate,
-  available,
   profiles,
   coverage,
   options,
@@ -35,7 +35,7 @@ const {
   replaceEngine,
   retire,
 } = sim
-const key = scenario.id + ':6'
+const key = scenario.id + ':7'
 const state = reactive(fresh()),
   speed = ref(1),
   saved = ref(true),
@@ -43,7 +43,7 @@ const state = reactive(fresh()),
 let unreadable = false
 try {
   const raw =
-      [6, 5, 4, 3]
+      [7, 6, 5, 4, 3]
         .map((v) => localStorage.getItem(scenario.id + ':' + v))
         .find((v) => v !== null) ?? null,
     previous = localStorage.getItem('iron-valley:2'),
@@ -89,43 +89,48 @@ const purchases: Account[] = ['construction', 'equipment']
 const points = ref<number[]>([]),
   building = ref(!state.trains.length),
   message = ref('')
-const origin = ref(state.stations.findIndex((p) => p >= 0)),
-  dest = ref(state.stations.findIndex((p, i) => p >= 0 && i !== origin.value)),
+// The route on the Trains tab: a new train's, or the one being changed.
+const plan = ref<Stop[]>([]),
+  editing = ref<number | null>(null),
   engine = ref(catalog(sim.year(state))[0].id)
 const marketsOpen = ref(false),
-  booksOpen = ref(false),
-  cars = ref(1),
-  cargo = ref<Traffic>('Mail')
+  booksOpen = ref(false)
 const surveying = computed(
   () => building.value && !marketsOpen.value && !booksOpen.value,
 )
 const industry = computed(() => profiles(state.stations))
-const choices = computed(() =>
-  options(origin.value, dest.value, state.stations),
-)
-watch(
-  choices,
-  (values) => {
-    cargo.value = values[0] ?? 'Mail'
-    message.value = ''
-  },
-  { immediate: true, flush: 'sync' },
-)
 const line = computed(() => stakes(state, points.value))
 const quote = computed(() => survey(state, line.value))
 const network = computed(() => networks(state))
 const connected = (a: number, b: number) =>
   network.value[a] >= 0 && network.value[a] === network.value[b]
-const offer = computed(() =>
-  service(
-    state,
-    origin.value,
-    dest.value,
-    engine.value,
-    cargo.value,
-    cars.value,
-  ),
-)
+const edited = computed(() => state.trains.find((t) => t.id === editing.value))
+const offer = computed(() => {
+  const train = edited.value
+  if (!train) return service(state, plan.value, engine.value)
+  const error = sim.planError(state, plan.value)
+  const price = error ? 0 : sim.rerouteCost(state, train, plan.value)
+  return {
+    price,
+    error: error || (price > state.cash ? 'Insufficient funds.' : ''),
+  }
+})
+function propose(a: number, b: number, cargo?: Traffic) {
+  editing.value = null
+  engine.value = shop.value[0].id
+  plan.value = shuttle(
+    a,
+    b,
+    cargo ?? options(a, b, state.stations)[0] ?? 'Mail',
+  )
+}
+function proposeFirst() {
+  const n = towns.length
+  for (let a = 0; a < n; a++)
+    for (let b = a + 1; b < n; b++) if (connected(a, b)) return propose(a, b)
+  editing.value = null
+  plan.value = []
+}
 const stops = computed(() =>
   towns.map((t, i) => ({ ...t, i })).filter((t) => state.stations[t.i] >= 0),
 )
@@ -144,43 +149,58 @@ function switchMap(event: Event) {
   }
   location.assign(url)
 }
-function status(t: (typeof state.trains)[number]) {
-  if (t.cargo === 'Passengers') {
-    const returning = t.elapsed >= t.duration
-    return (
-      t.loaded +
-      '/' +
-      seats * t.cars +
-      ' seats → ' +
-      towns[returning ? t.a : t.b].name +
-      ' · ' +
-      ((returning ? 2 : 1) * t.duration - t.elapsed) +
-      's'
-    )
-  }
-  if (t.loaded)
-    return (
-      t.loaded +
-      '/' +
-      t.cars +
-      ' ' +
-      t.cargo +
-      ' · ' +
-      (t.duration - t.elapsed) +
-      's'
-    )
-  if (t.elapsed) return 'Returning · ' + (2 * t.duration - t.elapsed) + 's'
-  if (!state.markets[t.a].stock[t.cargo]) return 'Waiting for ' + t.cargo
-  if (!state.markets[t.b].orders[t.cargo]) return 'Waiting for orders'
-  return 'Warehouse full'
+const carName = (cargo: Traffic) =>
+  cargo === 'Passengers' ? 'Coach' : goods[cargo].car
+// Such as "2 Mail car, 1 Coach".
+function consist(t: Train) {
+  const counts = new Map<Traffic, number>()
+  for (const { cargo } of t.cars)
+    counts.set(cargo, (counts.get(cargo) ?? 0) + 1)
+  return (
+    [...counts].map(([cargo, n]) => n + ' × ' + carName(cargo)).join(', ') ||
+    'Engine only'
+  )
 }
-function trade(a: number, b: number, c: Traffic) {
-  origin.value = a
-  dest.value = b
-  cargo.value = c
-  cars.value = 1
-  engine.value = shop.value[0].id
+function aboard(t: Train) {
+  const counts = new Map<Traffic, number>()
+  for (const { cargo, load } of t.cars)
+    if (load) counts.set(cargo, (counts.get(cargo) ?? 0) + load.amount)
+  return (
+    [...counts]
+      .map(([c, n]) => n + ' ' + (c === 'Passengers' ? 'riders' : c))
+      .join(', ') || 'Empty'
+  )
+}
+function status(t: Train) {
+  if (t.moving) {
+    const next = towns[state.stations.indexOf(t.path.at(-1)!)].name
+    return aboard(t) + ' → ' + next + ' · ' + (t.duration - t.elapsed) + 's'
+  }
+  if (t.at < 0) return 'Changing route'
+  const { town } = t.stops[t.at]
+  const short = t.cars.find(
+    ({ cargo, load }) => (load?.amount ?? 0) < carSize(cargo),
+  )
+  if (!short) return 'Leaving ' + towns[town].name
+  const { cargo } = short
+  const to = short.load?.to ?? sim.destination(state, t.stops, t.at, cargo)
+  const reason =
+    cargo === 'Passengers' || !state.markets[town].stock[cargo]
+      ? cargo
+      : !state.markets[to].orders[cargo]
+        ? cargo + ' orders from ' + towns[to].name
+        : 'warehouse space at ' + towns[to].name
+  return towns[town].name + ' · ' + aboard(t) + ' · Waiting for ' + reason
+}
+function trade(a: number, b: number, cargo: Traffic) {
+  propose(a, b, cargo)
   mode(false)
+}
+function edit(t: Train) {
+  editing.value = t.id
+  plan.value = copyStops(t.stops)
+  mode(false)
+  document.querySelector('aside')?.scrollIntoView({ block: 'nearest' })
 }
 function undo() {
   points.value.pop()
@@ -230,8 +250,10 @@ function choose(p: number) {
       message.value = 'Select an operating station.'
       return
     }
-    origin.value = dest.value < 0 ? i : dest.value
-    dest.value = i
+    if (plan.value.at(-1)?.town === i) return
+    if (plan.value.length === maxStops)
+      message.value = 'A route has ' + maxStops + ' stops at most.'
+    else plan.value = [...plan.value, { town: i, cars: [], wait: 'none' }]
     return
   }
   if (!points.value.length && (i < 0 || water(stakes(state, [p])[0]))) {
@@ -243,28 +265,23 @@ function choose(p: number) {
 function construct() {
   const path = line.value
   if (!build(state, path)) return
-  origin.value = near(path[0])
-  dest.value = near(path.at(-1)!)
-  cars.value = 1
-  engine.value = shop.value[0].id
+  propose(near(path[0]), near(path.at(-1)!))
   points.value = []
   mode(false)
   save()
 }
 function buy() {
-  if (
-    dispatch(
-      state,
-      origin.value,
-      dest.value,
-      engine.value,
-      cargo.value,
-      cars.value,
-    )
-  ) {
+  const train = edited.value
+  if (train) {
+    if (!sim.reroute(state, train.id, plan.value)) return
+    proposeFirst()
+    message.value =
+      'Train ' + train.id + ' takes its new route from the next station.'
+  } else {
+    if (!dispatch(state, plan.value, engine.value)) return
     message.value = 'Train ' + state.trains.at(-1)!.id + ' dispatched.'
-    save()
   }
+  save()
 }
 function reset() {
   if (confirm('Start over and replace your current railway?')) {
@@ -289,9 +306,8 @@ function reset() {
     points.value = []
     speed.value = 1
     mode(true)
-    origin.value = dest.value = -1
-    cars.value = 1
     engine.value = shop.value[0].id
+    proposeFirst()
     blocked.value = unreadable = false
     if (backup)
       message.value = 'The unreadable save was kept as ' + backup + '.'
@@ -311,6 +327,7 @@ function swap(id: number) {
 function scrap(id: number) {
   if (!confirm('Retire train ' + id + '? Anything aboard is lost.')) return
   retire(state, id)
+  if (editing.value === id) proposeFirst()
   message.value = 'Train ' + id + ' retired.'
   save()
 }
@@ -322,6 +339,7 @@ watch(shop, (now, before) => {
     message.value =
       'New in the shop: ' + added.map((m) => m.name).join(' and ') + '.'
 })
+proposeFirst()
 let game: ReturnType<typeof launch>, timer: number, clock: number
 onMounted(() => {
   game = launch(
@@ -423,18 +441,13 @@ onUnmounted(() => {
       <div v-for="t in state.trains" :key="t.id" class="row roster">
         <span
           ><b
-            >№ {{ t.id }} · {{ towns[t.a].name }}
-            {{ t.cargo === 'Passengers' ? '↔' : '→' }} {{ towns[t.b].name }}</b
-          ><br />{{ engineModel(t.engine)!.name }} · {{ t.cars }} ×
-          {{ t.cargo === 'Passengers' ? 'Coach' : goods[t.cargo].car }}
-          <template v-if="t.cargo === 'Passengers'"
-            ><br />{{ t.ridersByLeg[0] }} out ·
-            {{ t.ridersByLeg[1] }} back</template
-          ></span
+            >№ {{ t.id }} ·
+            {{ t.stops.map((stop) => towns[stop.town].name).join(' → ') }}</b
+          ><br />{{ engineModel(t.engine)!.name }} · {{ consist(t) }}</span
         >
         <span
           >{{ status(t) }}<br />{{ money(t.revenue) }} earned · {{ t.trips }}
-          {{ t.trips === 1 ? 'trip' : 'trips' }}</span
+          {{ t.trips === 1 ? 'delivery' : 'deliveries' }}</span
         >
         <details>
           <summary>
@@ -452,11 +465,13 @@ onUnmounted(() => {
               :value="m.id"
               :disabled="m.price > state.cash"
             >
-              {{ m.name }} · {{ m.speed }}× · +{{ Math.round(m.drag * 100) }}%
-              time per car · {{ money(m.price) }}
+              {{ m.name }} · {{ money(m.price) }} · {{ m.speed }}× · +{{
+                Math.round(m.drag * 100)
+              }}% time per car
             </option>
           </select>
           <button :disabled="!swaps[t.id]" @click="swap(t.id)">Replace</button>
+          <button @click="edit(t)">Change route</button>
           <button @click="scrap(t.id)">Retire train</button>
         </details>
       </div>
@@ -632,92 +647,37 @@ onUnmounted(() => {
         </p>
       </template>
       <template v-else>
-        <h2>Dispatch a train</h2>
-        <template v-if="stops.length">
-          <label
-            >From<select v-model="origin" @change="message = ''">
-              <option v-for="t in stops" :value="t.i">
-                {{ t.name }} · {{ industry[t.i].outputs.join(' + ') }}
-              </option>
-            </select></label
-          >
-          <label
-            >To<select v-model="dest" @change="message = ''">
-              <option v-for="t in stops" :value="t.i">{{ t.name }}</option>
-            </select></label
-          >
-          <label
+        <h2>{{ edited ? 'Change train ' + edited.id : 'Dispatch a train' }}</h2>
+        <template v-if="plan.length">
+          <label v-if="!edited"
             >Engine<select v-model="engine" @change="message = ''">
               <option v-for="m in shop" :value="m.id">
-                {{ m.name }} · {{ m.speed }}× · +{{ Math.round(m.drag * 100) }}%
-                time per car · {{ money(m.price) }}
+                {{ m.name }} · {{ money(m.price) }} · {{ m.speed }}× · +{{
+                  Math.round(m.drag * 100)
+                }}% time per car
               </option>
             </select></label
           >
-
-          <label
-            >Service<select v-model="cargo" @change="message = ''">
-              <option v-for="c in choices" :value="c">
-                {{ c === 'Passengers' ? 'Coach' : goods[c].car }} · {{ c }}
-              </option>
-            </select></label
-          >
-          <label
-            >Train length<select v-model="cars" @change="message = ''">
-              <option v-for="n in 4" :value="n">
-                {{ n }}
-                {{
-                  n === 1
-                    ? 'car included'
-                    : 'cars · +' + money((n - 1) * extraCar)
-                }}
-              </option>
-            </select></label
-          >
-          <template v-if="offer.train.path.length">
-            <template v-if="cargo === 'Passengers'">
-              <div class="row">
-                Waiting out
-                <b>{{ state.passengers.waiting[origin][dest] }}</b> Back
-                <b>{{ state.passengers.waiting[dest][origin] }}</b>
-              </div>
-              <p class="tip">
-                {{ cars * seats }} seats · {{ money(offer.train.pay) }} per
-                rider this year · {{ offer.train.duration }}s each way. Coaches
-                pick up at both ends and run even when empty.
-              </p>
-            </template>
-            <template v-else>
-              <p>Choose Coach under Service for a two-way passenger train.</p>
-              <div class="row">
-                Stock <b>{{ state.markets[origin].stock[cargo] }}</b> Orders
-                <b>{{ state.markets[dest].orders[cargo] }}</b>
-              </div>
-              <p v-if="!offer.error" class="tip">
-                {{ available(state, offer.train) }} of {{ cars }}
-                {{ cars === 1 ? 'car' : 'cars' }} ready ·
-                {{ money(offer.train.pay) }} per car this year ·
-                {{ offer.train.duration * 2 }}s round trip. Trains wait for at
-                least one load.
-              </p></template
-            >
-            <p>
-              {{ payClass(cargo) }} ·
-              {{
-                cargo === 'Mail' || cargo === 'Passengers'
-                  ? 'Pay depends on speed and distance.'
-                  : payClass(cargo) === 'Bulk freight'
-                    ? 'Pay hardly depends on speed or distance.'
-                    : 'Pay depends partly on speed and distance.'
-              }}
-              Rates fall over the years. Every car after the first slows the
-              train by the percentage beside its engine.
-            </p>
-          </template>
-          <p v-if="offer.error">{{ offer.error }}</p>
+          <RouteEditor
+            v-model="plan"
+            :sim="sim"
+            :state="state"
+            :engine="edited?.engine ?? engine"
+          />
+          <p>
+            One car is included. Each one after that costs
+            {{ money(extraCar) }} and slows the train. You can also add a stop
+            by choosing a station on the map.
+          </p>
+          <p v-if="offer.error" role="alert">{{ offer.error }}</p>
           <button class="buy" :disabled="!!offer.error" @click="buy">
-            Buy &amp; dispatch · {{ money(offer.price) }}
+            {{ edited ? 'Change route' : 'Buy & dispatch' }} ·
+            {{ money(offer.price) }}
           </button>
+          <p v-if="edited">
+            Loads the new route cannot deliver are lost.
+            <button @click="proposeFirst">Cancel</button>
+          </p>
         </template>
         <p v-else>Build a line between two towns to start running trains.</p>
         <p><button @click="mode(true)">Back to construction</button></p>

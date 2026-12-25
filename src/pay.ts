@@ -22,7 +22,7 @@ const classOf: Record<Traffic, number> = {
 }
 export const payClass = (traffic: Traffic) => classes[classOf[traffic]]
 // Dollars per point of value in a full car. Sets the size of the economy.
-const scale = 12
+const scale = 1.2
 // One of our tiles stands for about four on the original's larger maps.
 const tileLength = 4
 // Turns tiles per second into the speed units the standard below uses.
@@ -46,5 +46,8 @@ export function rate(
   // All rates drift down as well. 1872 is the reference year.
   const era = 78 / (year - 1794)
   const car = scale * reach * pace * era
-  return Math.round(traffic === 'Passengers' ? car / seats : car)
+  // Whole dollars for a carload, dollars and cents for a ticket.
+  return traffic === 'Passengers'
+    ? Math.round((100 * car) / seats) / 100
+    : Math.round(car)
 }

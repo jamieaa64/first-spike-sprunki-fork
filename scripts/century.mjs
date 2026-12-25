@@ -1,6 +1,6 @@
 // Run with Node 24 from the repository root. One network runs for a century
 // under different rules for when to replace an engine.
-import { createSimulation } from '../src/sim.ts'
+import { createSimulation, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
 import { catalog } from '../src/engines.ts'
 import { annual, operating } from '../src/books.ts'
@@ -32,7 +32,7 @@ function choose(cargo, year) {
 const results = []
 for (const life of [10, 15, 20, 30, Infinity]) {
   const sim = createSimulation(valley)
-  const s = sim.fresh(200000)
+  const s = sim.fresh(20000)
   for (const [a, b] of lines)
     if (!sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
       throw Error('Cannot build the network')
@@ -40,13 +40,18 @@ for (const life of [10, 15, 20, 30, Infinity]) {
     const year = sim.year(s)
     for (const [a, b, cargo, cars] of services)
       if (
-        s.cash > 45000 &&
-        !s.trains.some((t) => t.a === a && t.b === b && t.cargo === cargo)
+        s.cash > 4500 &&
+        !s.trains.some(
+          (t) =>
+            t.stops[0].town === a &&
+            t.stops[1].town === b &&
+            t.stops[0].cars[0] === cargo,
+        )
       )
-        sim.dispatch(s, a, b, choose(cargo, year), cargo, cars)
+        sim.dispatch(s, shuttle(a, b, cargo, cars), choose(cargo, year))
     for (const t of s.trains)
-      if (sim.age(s, t) >= life && s.cash > 30000)
-        sim.replaceEngine(s, t.id, choose(t.cargo, year))
+      if (sim.age(s, t) >= life && s.cash > 3000)
+        sim.replaceEngine(s, t.id, choose(t.stops[0].cars[0], year))
     sim.tick(s, 12 * valley.secondsPerMonth)
   }
   const years = annual(s.calendar, s.books)
