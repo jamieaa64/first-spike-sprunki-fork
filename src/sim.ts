@@ -37,6 +37,11 @@ import {
   rightOfWay,
   towerPrice,
   type Block,
+  crashGap,
+  crashSteps,
+  orders,
+  type Order,
+  type Override,
 } from './signals.ts'
 import {
   bondRate,
@@ -120,7 +125,7 @@ import {
   extraCar,
 } from './market.ts'
 export const depot = stationSize(1).price
-export const version = 16
+export const version = 17
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -255,6 +260,8 @@ export function createSimulation(scenario: Scenario) {
     washout: null as Edge[] | null,
     // Tiles with a signal tower. Every station has signals of its own.
     towers: [] as number[],
+    // Signals the player has set by hand.
+    overrides: [] as Override[],
     // Whether signals hold trains. Off, they pass through each other.
     dispatcher: true,
     competition: 'friendly' as Competition,
@@ -350,6 +357,12 @@ export function createSimulation(scenario: Scenario) {
           valid(p) &&
           !s.stations.includes(p) &&
           s.track.some(([a, b]) => a === p || b === p),
+      ) ||
+      new Set(s.overrides.map(([p, q]) => p + ',' + q)).size !==
+        s.overrides.length ||
+      !s.overrides.every(
+        ([p, q, order]) =>
+          orders.includes(order) && signal(s, p) && built.has(key(p, q)),
       ) ||
       s.served.length !== towns.length ||
       !s.served.every((v) => typeof v === 'boolean') ||
@@ -531,6 +544,8 @@ export function createSimulation(scenario: Scenario) {
       Number.isSafeInteger(t.elapsed) &&
       t.elapsed >= 0 &&
       typeof t.paused === 'boolean' &&
+      typeof t.forced === 'boolean' &&
+      (!t.forced || (t.moving && t.held === null)) &&
       (t.held === null ||
         (t.moving &&
           Number.isSafeInteger(t.held) &&
@@ -1058,13 +1073,33 @@ export function createSimulation(scenario: Scenario) {
   // Lets waiting trains into free blocks.
   function signalTrains(s: State, second: number) {
     for (const t of s.trains.filter((t) => t.held !== null).sort(rightOfWay))
-      while (t.held !== null && !t.paused && clear(s, blockAhead(s, t))) {
+      while (t.held !== null && !t.paused) {
+        const next = t.path[t.path.indexOf(t.last) + 1]
+        const order = s.dispatcher ? orderAt(s, t.last, next) : undefined
+        if (order === 'hold') break
+        if (!order && !clear(s, blockAhead(s, t))) break
+        if (order) s.overrides = without(s, t.last, next)
+        t.forced = order === 'proceed'
         t.held = null
         const { from, to } = segment(s, t)
         if (to.time > from.time) break
         t.last = to.p
         t.held = second
+        t.forced = false
       }
+  }
+  // The signal at p for trains that leave it toward its neighbor q.
+  const orderAt = (s: State, p: number, q: number) =>
+    s.overrides.find(([a, b]) => a === p && b === q)?.[2]
+  const without = (s: State, p: number, q: number) =>
+    s.overrides.filter(([a, b]) => a !== p || b !== q)
+  function setSignal(s: State, p: number, q: number, order: Order | null) {
+    if (!signal(s, p) || !s.track.some(([a, b]) => key(a, b) === key(p, q)))
+      return false
+    s.overrides = without(s, p, q)
+    if (order) s.overrides.push([p, q, order])
+    signalTrains(s, Math.floor(s.time))
+    return true
   }
   function towerError(s: State, p: number) {
     if (signal(s, p)) return 'This tile already has signals.'
@@ -1132,6 +1167,8 @@ export function createSimulation(scenario: Scenario) {
       }))
   function setDispatcher(s: State, on: boolean) {
     s.dispatcher = on
+    // Trains pass through each other without signals, so none is at risk.
+    if (!on) for (const t of s.trains) t.forced = false
     signalTrains(s, Math.floor(s.time))
   }
   function pause(s: State, id: number, paused: boolean) {
@@ -1299,6 +1336,7 @@ export function createSimulation(scenario: Scenario) {
       moving: false,
       last: s.stations[shop],
       held: null,
+      forced: false,
       paused: false,
       path,
       elapsed: 0,
@@ -2237,6 +2275,10 @@ export function createSimulation(scenario: Scenario) {
       s.wars[i] = null
       if (s.offer?.town === i) s.offer = null
     })
+    const left = new Set(s.track.map(([a, b]) => key(a, b)))
+    s.overrides = s.overrides.filter(
+      ([p, q]) => signal(s, p) && left.has(key(p, q)),
+    )
     s.trains = s.trains.filter((t) => !doomed.has(t) && shorten(s, t))
   }
   // The last tile a moving train has reached.
@@ -2287,9 +2329,11 @@ export function createSimulation(scenario: Scenario) {
     if (to.p === t.path.at(-1)) return arrive(s, t, second)
     t.last = to.p
     t.held = second
+    t.forced = false
   }
   function arrive(s: State, t: Train, second: number) {
     t.moving = false
+    t.forced = false
     t.at = t.at === -2 ? -1 : (t.at + 1) % t.stops.length
     const town = s.stations.indexOf(here(t))
     if (
@@ -2420,13 +2464,71 @@ export function createSimulation(scenario: Scenario) {
       )
     })
   }
+  // Trains that will meet within a second. Only a train let in on a Proceed
+  // signal is in danger. A single track has room for one train in any place, a
+  // double track for two.
+  function collision(s: State) {
+    if (!s.dispatcher || !s.trains.some((t) => t.forced)) return []
+    const running = s.trains.filter((t) => t.moving && t.held === null)
+    const ways = running.map((t) => {
+      const { to } = segment(s, t)
+      const block = blockAhead(s, t)
+      const lines = t.path.slice(1).map((p, i) => ({
+        from: t.path[i],
+        to: p,
+        far: distance(t.path[i], p),
+      }))
+      const total = pathLength(t.path)
+      // Where it is after this part of the second.
+      const at = (part: number) => {
+        const elapsed = Math.min(t.elapsed + part, to.time)
+        let left = (elapsed / t.duration) * total
+        const line =
+          lines.find(({ far }) =>
+            left < far ? true : ((left -= far), false),
+          ) ?? lines.at(-1)!
+        const share = Math.min(1, left / line.far)
+        return {
+          x: x(line.from) + (x(line.to) - x(line.from)) * share,
+          y: y(line.from) + (y(line.to) - y(line.from)) * share,
+          line,
+        }
+      }
+      return { t, block, at }
+    })
+    const near = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+      Math.hypot(a.x - b.x, a.y - b.y) < crashGap
+    const signals = [...s.towers, ...s.stations.filter((p) => p >= 0)].map(
+      (p) => ({ x: x(p), y: y(p) }),
+    )
+    const double = new Set(
+      s.track.filter((line) => line[3]).map(([a, b]) => key(a, b)),
+    )
+    for (let step = 1; step <= crashSteps; step++) {
+      // There is room for any number beside a signal.
+      const places = ways
+        .map(({ t, block, at }) => ({ t, block, ...at(step / crashSteps) }))
+        .filter((place) => !signals.some((p) => near(p, place)))
+      for (const place of places) {
+        const together = places.filter(
+          (other) => other.block === place.block && near(place, other),
+        )
+        const room = double.has(key(place.line.from, place.line.to)) ? 2 : 1
+        if (together.length > room && together.some(({ t }) => t.forced))
+          return together.map(({ t }) => t)
+      }
+    }
+    return []
+  }
   // Shippers take the lost kinds of cargo off every other train and out of
   // every station.
-  function wreck(s: State, t: Train, second: number) {
+  function wreck(s: State, trains: Train[], what: string, second: number) {
     const lost = new Set(
-      t.cars.flatMap(({ cargo, load }) => (load ? [cargo] : [])),
+      trains.flatMap((t) =>
+        t.cars.flatMap(({ cargo, load }) => (load ? [cargo] : [])),
+      ),
     )
-    retire(s, t.id)
+    for (const t of trains) retire(s, t.id)
     for (const other of s.trains)
       for (const car of other.cars)
         if (lost.has(car.cargo)) unload(s, other, car)
@@ -2438,9 +2540,7 @@ export function createSimulation(scenario: Scenario) {
     })
     report(
       s,
-      'Train ' +
-        t.id +
-        ' is lost at the washed out bridge.' +
+      what +
         (lost.size
           ? ' Shippers have withdrawn all ' +
             [...lost].join(' and ').toLowerCase() +
@@ -2472,7 +2572,15 @@ export function createSimulation(scenario: Scenario) {
       if (s.priority && fee(s, i) < smallestFee) closePriority(s, 0)
       production(areasOf(s), s.markets, i, pace(s.climate))
       if (i % 6 === 0) replenish(s.passengers, riders(s))
-      for (const t of s.trains.filter((t) => plunges(s, t))) wreck(s, t, i)
+      for (const t of s.trains.filter((t) => plunges(s, t)))
+        wreck(s, [t], `Train ${t.id} is lost at the washed out bridge.`, i)
+      for (let hit = collision(s); hit.length; hit = collision(s))
+        wreck(
+          s,
+          hit,
+          `Trains ${hit.map(({ id }) => id).join(' and ')} have collided and are lost.`,
+          i,
+        )
       for (const t of s.trains)
         if (t.moving && t.held === null) advance(s, t, i)
       for (const t of s.trains) if (!t.moving) stand(s, t, i)
@@ -2578,6 +2686,8 @@ export function createSimulation(scenario: Scenario) {
     blocksAt,
     setDispatcher,
     pause,
+    orderAt,
+    setSignal,
     rivalAt,
     premium,
     worth,

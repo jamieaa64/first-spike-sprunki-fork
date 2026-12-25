@@ -39,6 +39,7 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 - Added takeovers of the player by cutthroat rivals as save version 14. The economy now also changes track costs, cargo supply and rivals' income.
 - Added three kinds of bridge, floods and wrecks as save version 15.
 - Added stations at farms, camps and mines away from towns as save version 16. They follow the towns in every per-town list and are marked `rural`.
+- Added Hold and Proceed signals and collisions between trains as save version 17.
 - Removed all support for older saves, at the owner's request. Mentions of converted saves in this note describe work that no longer exists.
 - Had the train code reviewed. Fixed an overfilled warehouse that made a save unreadable, a lost place when editing a route that visits a town twice, and a free reset of the pay clock.
 
@@ -66,7 +67,7 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 
 ## Next steps
 
-1. Signal overrides and collisions between trains.
+1. Larger maps, with a view that scrolls or zooms.
 
 ## Open questions for the owner
 
@@ -75,5 +76,5 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 
 ## Files
 
-- Created: `src/bridges.ts`, `test/bridges.mjs`, `test/places.mjs`, `src/trains.ts`, `src/legacy.ts`, `src/RouteEditor.vue`, `test/services.mjs`, `test/fixtures/iron-valley-v7.json`, `src/books.ts`, `src/pay.ts`, `src/engines.ts`, `scripts/century.mjs`, `test/pay.mjs`, `test/costs.mjs`, `test/fixtures/iron-valley-v6.json`, `test/books.mjs`, `test/support/legacy.mjs`, `test/fixtures/iron-valley-v5.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/research.md`, `test/review.mjs`, this note
+- Created: `src/bridges.ts`, `test/bridges.mjs`, `test/places.mjs`, `test/collisions.mjs`, `src/trains.ts`, `src/legacy.ts`, `src/RouteEditor.vue`, `test/services.mjs`, `test/fixtures/iron-valley-v7.json`, `src/books.ts`, `src/pay.ts`, `src/engines.ts`, `scripts/century.mjs`, `test/pay.mjs`, `test/costs.mjs`, `test/fixtures/iron-valley-v6.json`, `test/books.mjs`, `test/support/legacy.mjs`, `test/fixtures/iron-valley-v5.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/research.md`, `test/review.mjs`, this note
 - Modified: `README.md`, `docs/README.md`, `docs/architecture.md`, `docs/design.md`, `docs/saves.md`, `src/App.vue`, `src/map.ts`, `src/scenarios.ts`, `src/sim.ts`, other files in `docs/`, `test/` and `scripts/`

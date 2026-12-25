@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Order } from './signals'
 import { bridgeType, type BridgeKind } from './bridges'
 import { watch, computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { createSimulation, depot, shuttle } from './sim'
@@ -363,6 +364,35 @@ function buildTower() {
   if (!sim.buildTower(state, spot.value)) return
   message.value = 'Signal tower built.'
   save()
+}
+const compass = [
+  'east',
+  'southeast',
+  'south',
+  'southwest',
+  'west',
+  'northwest',
+  'north',
+  'northeast',
+]
+// The ways out of the chosen signal.
+const spotSignals = computed(() => {
+  const p = spot.value
+  if (!spotBlocks.value.length || !sim.signal(state, p)) return []
+  return state.track
+    .filter(([a, b]) => a === p || b === p)
+    .map(([a, b]) => {
+      const q = a === p ? b : a
+      const turn = Math.atan2(sim.y(q) - sim.y(p), sim.x(q) - sim.x(p))
+      return {
+        q,
+        way: compass[(Math.round((turn / Math.PI) * 4) + 8) % 8],
+        order: sim.orderAt(state, p, q) ?? null,
+      }
+    })
+})
+function setSignal(q: number, order: Order | null) {
+  if (sim.setSignal(state, spot.value, q, order)) save()
 }
 function doubleBlock(block: (typeof spotBlocks.value)[number]) {
   if (!sim.doubleTrack(state, block.edges[0][0], block.edges[0][1])) return
@@ -799,6 +829,31 @@ onUnmounted(() => {
               </button>
               <p v-if="b.error">{{ b.error }}</p>
             </template>
+          </div>
+          <div v-if="spotSignals.length && state.dispatcher" class="market">
+            <b>Signals here</b>
+            <div v-for="{ q, way, order } in spotSignals">
+              <p>Trains going {{ way }}</p>
+              <div class="buyers">
+                <button
+                  v-for="[choice, label] in [
+                    [null, 'Normal'],
+                    ['hold', 'Hold'],
+                    ['proceed', 'Proceed'],
+                  ] as const"
+                  :class="{ on: order === choice }"
+                  :aria-pressed="order === choice"
+                  @click="setSignal(q, choice)"
+                >
+                  {{ label }}
+                </button>
+              </div>
+            </div>
+            <p>
+              Hold stops every train until you change it. Proceed lets the next
+              train in even if the block is in use, or its bridge is out. Trains
+              can then collide.
+            </p>
           </div>
           <template v-if="spotBlocks.length">
             <p v-if="sim.towerError(state, spot)">

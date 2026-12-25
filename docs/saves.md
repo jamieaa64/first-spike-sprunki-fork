@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 16
+[Handbook](README.md) · Version 17
 
 ## Finding the correct railway
 
@@ -24,7 +24,7 @@ Restore checks the version and scenario, town order, books, finite and whole num
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 16 | Any other value is rejected |
+| `version` | Save format, 17 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
 | `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |
@@ -49,6 +49,7 @@ Restore checks the version and scenario, town order, books, finite and whole num
 | `competition` | `off`, `friendly` or `cutthroat` | Fixed for the game |
 | `rivals[]` | Company `id`, `name`, `president`, `cash`, `stations[i]` tile or −1, and `routes` of two town indexes and track `edges` | One station per town across rivals is assumed |
 | `wars[i]` | Null, or the rival `id`, council meetings so far in `periods` and carloads for the player and rival in `service` | Present exactly where both have a station |
+| `overrides[]` | Signal tile, the neighbor it guards the way to, then `hold` or `proceed` | At a station or tower, along built track, one for each direction |
 | `climate` | Economy from 0, Panic, to 4, Boom | Sets bond rates, track prices, supply and rival income |
 | `bonds[]`, `bankruptcies`, `receivership` | Rate of each $4,000 bond, past bankruptcies and whether track laying is stopped | |
 | `shares` | Own `total`, `treasury` and `price` | Counts are multiples of 100 |
@@ -72,6 +73,7 @@ Each train stores the following.
 | `path[]`, `elapsed`, `duration` | Tiles of the current leg and progress along it in seconds. A waiting train keeps the leg that brought it |
 | `cars[]` | Cargo and `load`, which is null or `from`, `to`, `amount` and `since`, the second of pickup. |
 | `last`, `held` | The station or tower tile a moving train last passed or stopped at, and the second it began waiting there. `held` is null while it runs | A running train must be between `last` and the next signal |
+| `forced` | Whether a running train entered its block on a Proceed signal | Always false for one that waits |
 | `paused` | The player's order to stop at the next signal | |
 | `serviced` | Month the train last passed a shop, counted like the books, or −1 | Cuts upkeep within the same fiscal period |
 | `priority` | Whether the train is carrying the priority shipment | Only true while a request is open |

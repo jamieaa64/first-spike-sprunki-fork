@@ -18,7 +18,7 @@ The plan covers the right systems. The largest gaps are below.
 | Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
 | Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, interest on an overdraft, and maintenance shops that save 75 percent (M 61–62) | Add bonds later |
 | Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, one for each town and each outlying farm, camp or mine. Enlarging a station costs the full price of the new size | Allow stations anywhere |
-| Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Built, with signal towers and double track by the block | Add signal overrides later |
+| Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Built, with signal towers and double track by the block and orders to hold or proceed | |
 | Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | Up to two, with rate wars, stock and takeovers | Playtest the pace of a takeover |
 
 The designer notes say that without competition the game was "just a puzzle, or a race to accumulate cash" (M 172–173). Iron Valley's current goals, serving towns and delivering a quota, are close to that description.
@@ -121,7 +121,6 @@ Version 11 adds signals (M 53–54, 88–93). It differs from the original in fo
 - Signal towers may stand on 45-degree bends. The original asks for straight track, but there the player lays every tile, and our surveyed lines bend by themselves. On the Pine Ridge to Kingsport line, no tile would have qualified.
 - A second track is laid through a whole block at once, not tile by tile.
 - With signals switched off, trains pass through each other. The original's No Collision option makes the lower class wait in a siding (M 93).
-- Overriding a signal, and the collisions that can cause, are not built.
 
 New track can join two blocks that each hold a train. Both trains then finish their run, passing through each other if they meet, and the limit applies from the next train on.
 
@@ -167,6 +166,12 @@ Version 15 adds three kinds of river bridge, floods and wrecks (M 52–54, 80). 
 - Rivals build trestles, as in R, but floods spare them.
 
 Version 16 lets a railway build stations at farms, camps and mines away from towns, as the original does (M 56–58). Where they stand and which ones there are is ours. The original lets a station go almost anywhere and adds up whatever its area holds. Ours are limited to marked places, and those only send goods.
+
+Version 17 adds Hold and Proceed signals and collisions between trains (M 80, 89–92). The orders, the return to normal after one train, and the losses follow the manual. As in R (`backend_low.ml`), trains collide when more share a place than its tracks allow, in either direction. These points differ or are our own:
+
+- Only a train let in by Proceed can start a collision. New track can join two occupied blocks, and switching signals back on can leave several trains in one block. Those trains pass each other safely, because the player gave no order.
+- Trains collide within half a tile of each other. R compares map squares.
+- Trains stop by themselves before a washed out bridge. In the original the player has to set those signals to Hold (M 174).
 
 Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 

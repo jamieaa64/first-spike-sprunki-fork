@@ -38,6 +38,8 @@ export type Train = {
   // the second it began to wait there for the next block. Null while it runs.
   last: number
   held: number | null
+  // Whether it entered this block on a Proceed signal. Only then can it collide.
+  forced: boolean
   // The player's order to stop at the next signal.
   paused: boolean
   // The current leg. A waiting train keeps the leg that brought it here.

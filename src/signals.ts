@@ -9,6 +9,16 @@ export const doublingRate = 0.5
 type Line = readonly [number, number, string, boolean, BridgeKind | null]
 // Track between signals. A switch does not divide a block, so every branch
 // belongs to it until the next signal.
+// The player's orders for the signal at one tile that guards the way to the
+// next. Hold stops every train. Proceed lets one in, then goes back to normal.
+export type Order = 'hold' | 'proceed'
+export type Override = [at: number, toward: number, order: Order]
+export const orders: Order[] = ['hold', 'proceed']
+// Trains closer than this many tiles are in the same place.
+export const crashGap = 0.5
+// How often a second is checked. The fastest trains close in eight tiles a
+// second, so none can jump past another between two checks.
+export const crashSteps = 16
 export type Block = { edges: Line[]; double: boolean }
 const edgeKey = (a: number, b: number) => Math.min(a, b) + ',' + Math.max(a, b)
 

@@ -17,6 +17,7 @@ export function launch(
     position,
     isBridge,
     washed,
+    orderAt,
     river,
     near,
     water,
@@ -295,10 +296,17 @@ export function launch(
               0,
               Math.PI * 2,
             )
-            ctx.fillStyle = clear ? '#4fc06a' : '#e0402a'
+            const order = orderAt(state, p, q)
+            ctx.fillStyle =
+              order === 'proceed'
+                ? '#f5c933'
+                : clear && !order
+                  ? '#4fc06a'
+                  : '#e0402a'
             ctx.fill()
-            ctx.strokeStyle = '#1c2a24'
-            ctx.lineWidth = 1.5
+            // A white ring marks a signal set by hand.
+            ctx.strokeStyle = order ? '#ffffff' : '#1c2a24'
+            ctx.lineWidth = order ? 3 : 1.5
             ctx.stroke()
           }
     for (const p of points) {

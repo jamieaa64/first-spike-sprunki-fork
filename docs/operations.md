@@ -232,6 +232,20 @@ On the **Signals** tab, choose a piece of track or a station on the map to see t
 
 A station built on a tower's tile replaces the tower.
 
+Lamps on the map are green where another train may enter and red where it may not. **Use signals** can be switched off, like the original's No Collision option. Trains then pass through each other and never collide. The original instead makes the lower class wait in a siding. New games start with signals on.
+
+### Hold, Proceed and collisions
+
+Choose a station or tower on the **Signals** tab to set its signals by hand (M 91–92). Each direction out of it has its own.
+
+- **Normal** lets a train in when the block has room.
+- **Hold** stops every train until you change it. The lamp is red with a white ring.
+- **Proceed** lets the next train in at once, whatever is in the block, then goes back to Normal. The lamp is yellow with a white ring.
+
+Proceed helps when a slow train waits behind a faster one, or when two routes through the same block do not touch. It also carries the only risk of a collision. A train let in that way is lost, with every train it runs into, when they come within half a tile of each other on single track. Double track has room for two trains in one place, in either direction, but not for three. Any number may stand at a signal. A Proceed signal before a washed out bridge sends the train into the gap.
+
+A collision has the same price as a lost bridge: the engines, cars and cargo are gone without compensation, and shippers withdraw every load of the same kinds of cargo from your trains and stations (M 80).
+
 ### Bridges and floods
 
 A line that crosses the river needs a bridge. Choose its kind on the **Build** tab when you survey the line. The price is for each segment over the river, on top of the track, and most crossings have two. It follows the [economy](#the-economy).
@@ -247,8 +261,6 @@ A block that crosses a trestle cannot get a second track. To replace a bridge wi
 From the fifth year on, a flood may wash out one bridge each January. It is rebuilt free of charge a year later, and cannot be replaced or doubled until then. Trains wait at the last signal before the gap, or take another way if your track offers one. A signal tower near each bank therefore protects your trains.
 
 A train that has already passed that signal is lost with its cars and cargo. Shippers then withdraw every load of the same kinds of cargo from your other trains and your stations.
-
-Lamps on the map are green where another train may enter and red where it may not. **Use signals** can be switched off, like the original's No Collision option. Trains then pass through each other. The original instead makes the lower class wait in a siding. New games start with signals on. Signal overrides such as Hold and Proceed, collisions between trains and trains that take up length in a block are not built.
 
 ### What a tower or second track buys
 
