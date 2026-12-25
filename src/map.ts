@@ -193,6 +193,14 @@ export function launch(
       rect(x - w / 2, y + 62, w, 26, built ? '#87341a' : '#243c34')
       ctx.fillStyle = '#fff4cf'
       ctx.fillText(name, x, y + 81)
+      // As in the original, P marks the pickup and D the destination.
+      const { priority } = state
+      const letter = priority?.stocked[i] ? 'P' : priority?.to === i ? 'D' : ''
+      if (letter) {
+        rect(x + w / 2 + 2, y + 62, 26, 26, '#f0c04a')
+        ctx.fillStyle = '#28382d'
+        ctx.fillText(letter, x + w / 2 + 15, y + 81)
+      }
     })
     for (const p of points) {
       ctx.beginPath()

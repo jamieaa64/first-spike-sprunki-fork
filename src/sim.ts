@@ -25,7 +25,15 @@ import {
   shopRate,
   upkeep,
 } from './engines.ts'
-import { rate, type Traffic } from './pay.ts'
+import { classes, payClass, rate, type Traffic } from './pay.ts'
+import {
+  carries,
+  nextRandom,
+  priorityChance,
+  priorityFee,
+  smallestFee,
+  type Priority,
+} from './priority.ts'
 import {
   carSize,
   copyStops,
@@ -54,7 +62,7 @@ import {
   extraCar,
 } from './market.ts'
 export const depot = 850
-export const version = 8
+export const version = 9
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -115,7 +123,8 @@ export function createSimulation(scenario: Scenario) {
     return [...marketOptions(areas[a], areas[b]), 'Passengers']
   }
   const townIds = scenario.towns.map((t) => t.id)
-  const fresh = (cash = scenario.cash) => ({
+  // The seed decides which priority shipments a new game offers.
+  const fresh = (cash = scenario.cash, seed = 1) => ({
     version,
     // Stations, markets and queues follow this order.
     towns: [...townIds],
@@ -126,12 +135,16 @@ export function createSimulation(scenario: Scenario) {
     } as Calendar,
     books: [openBook(cash)] as Book[],
     nextTrain: 1,
+    seed,
+    priority: null as Priority | null,
+    // What the last priority shipment paid, or 0 if it was withdrawn.
+    lastFee: 0,
+    // Month each station opened, counted like the books, or -1 if it is older
+    // than the books. Null without a station.
     opened: towns.map((): number | null => null),
     // Maintenance shops.
     shops: towns.map(() => false),
     // Towns with a paid delivery. This outlives the trains that made it.
-    // Month each station opened, counted like the books, or -1 if it is older
-    // than the books. Null without a station.
     served: towns.map(() => false),
     passengers: passengerOffice(demand),
     scenarioId: scenario.id,
@@ -166,7 +179,7 @@ export function createSimulation(scenario: Scenario) {
   }
   function restore(data: string): State {
     const s: State = JSON.parse(data)
-    if (![undefined, 5, 6, 7, version].includes(s.version))
+    if (![undefined, 5, 6, 7, 8, version].includes(s.version))
       throw Error('Save is from a different version')
     modernize(s, world)
     const built = new Set(s.track.map(([a, b]) => key(a, b)))
@@ -193,6 +206,11 @@ export function createSimulation(scenario: Scenario) {
       !s.shops.every(
         (shop, i) => typeof shop === 'boolean' && (!shop || s.stations[i] >= 0),
       ) ||
+      !Number.isSafeInteger(s.seed) ||
+      s.seed < 0 ||
+      !Number.isSafeInteger(s.lastFee) ||
+      s.lastFee < 0 ||
+      !validPriority(s) ||
       s.served.length !== towns.length ||
       !s.served.every((v) => typeof v === 'boolean') ||
       !Number.isSafeInteger(s.nextTrain) ||
@@ -229,6 +247,8 @@ export function createSimulation(scenario: Scenario) {
           [t.revenue, t.trips].every(
             (v) => Number.isSafeInteger(v) && v >= 0,
           ) &&
+          typeof t.priority === 'boolean' &&
+          (!t.priority || s.priority !== null) &&
           !planError(s, t.stops) &&
           validPlace(s, t, built) &&
           t.cars.every((car) => validCar(s, t, car)),
@@ -236,6 +256,23 @@ export function createSimulation(scenario: Scenario) {
     )
       throw Error('Invalid save')
     return s
+  }
+  function validPriority({ priority: p, stations, time }: State) {
+    return (
+      p === null ||
+      (classes.includes(p.kind) &&
+        p.from !== p.to &&
+        [p.from, p.to].every((i) => stations[i] >= 0) &&
+        Number.isSafeInteger(p.since) &&
+        p.since >= 0 &&
+        p.since <= time &&
+        p.stocked.length === towns.length &&
+        p.stocked.every(
+          (v, i) => typeof v === 'boolean' && (!v || stations[i] >= 0),
+        ) &&
+        p.stocked[p.from] &&
+        !p.stocked[p.to])
+    )
   }
   function validPlace(s: State, t: Train, built: Set<number>) {
     const n = t.stops.length
@@ -613,6 +650,7 @@ export function createSimulation(scenario: Scenario) {
       engine,
       bought: months(s.calendar, s.time),
       serviced: -1,
+      priority: false,
       stops: copyStops(stops),
       at: 0,
       moving: false,
@@ -655,6 +693,10 @@ export function createSimulation(scenario: Scenario) {
       for (const car of t.cars) board(s, t, car, second)
       if (!readyToLeave(t)) return
     } else t.cars = t.cars.filter((car) => car.load)
+    t.priority =
+      !!s.priority &&
+      s.priority.stocked[s.stations.indexOf(here(t))] &&
+      carries(t.cars, s.priority)
     const next = t.stops[(t.at + 1) % t.stops.length].town
     t.path = route(s, here(t), s.stations[next])
     t.duration = tripTime(t.path, engineModel(t.engine)!, t.cars.length)
@@ -810,12 +852,75 @@ export function createSimulation(scenario: Scenario) {
     if (december) for (const t of s.trains) t.receipts = [0, t.receipts[0]]
     s.books.push(openBook(s.cash))
   }
+  function fee(s: State, second = s.time) {
+    if (!s.priority) return 0
+    const { from, to, since } = s.priority
+    return priorityFee(
+      distance(towns[from].p, towns[to].p),
+      (Math.floor(second) - since) / s.calendar.secondsPerMonth,
+      date(s.calendar, second).year,
+    )
+  }
+  function closePriority(s: State, paid: number) {
+    s.priority = null
+    s.lastFee = paid
+    for (const t of s.trains) t.priority = false
+  }
+  // Once a month there may be a new request, between two connected towns and
+  // for a class of cargo that the first one supplies.
+  function seekPriority(s: State, second: number) {
+    if (s.priority) return
+    const draw = () => {
+      const { seed, value } = nextRandom(s.seed)
+      s.seed = seed
+      return value
+    }
+    const network = networks(s)
+    const pairs = network.flatMap((n, from) =>
+      network.flatMap((m, to) =>
+        n >= 0 && n === m && from !== to ? [[from, to]] : [],
+      ),
+    )
+    const connected = new Set(pairs.flat()).size
+    const roll = draw()
+    if (!pairs.length || roll >= priorityChance(connected, towns.length)) return
+    const pick = <T>(list: T[]) => list[Math.floor(draw() * list.length)]
+    const [from, to] = pick(pairs)
+    const kinds = supplies(s, from)
+      .filter((cargo) =>
+        s.stations.some(
+          (p, i) =>
+            i !== from &&
+            network[i] === network[from] &&
+            (cargo === 'Passengers' || coverage(p).buys.includes(cargo)),
+        ),
+      )
+      .map(payClass)
+    s.priority = {
+      kind: pick([...new Set(kinds)]),
+      from,
+      to,
+      since: second,
+      stocked: towns.map((_, i) => i === from),
+    }
+  }
   function arrive(s: State, t: Train, second: number) {
     t.moving = false
     t.at = t.at === -2 ? -1 : (t.at + 1) % t.stops.length
     const town = s.stations.indexOf(here(t))
     if (s.shops.some((shop, i) => shop && t.path.includes(s.stations[i])))
       t.serviced = months(s.calendar, second)
+    if (t.priority && s.priority) {
+      t.priority = false
+      s.priority.stocked[town] = true
+      if (town === s.priority.to) {
+        const paid = fee(s, second)
+        post(s, 'priority', paid)
+        t.revenue += paid
+        t.receipts[0] += paid
+        closePriority(s, paid)
+      }
+    }
     let paid = false
     for (const car of t.cars)
       if (car.load?.to === town) {
@@ -872,8 +977,11 @@ export function createSimulation(scenario: Scenario) {
     const areas = profiles(s.stations)
     for (let i = start + 1; i <= Math.floor(s.time); i++) {
       // The first second of a month closes the last one before anything else.
-      if ((i - s.calendar.epoch) % s.calendar.secondsPerMonth === 0)
+      if ((i - s.calendar.epoch) % s.calendar.secondsPerMonth === 0) {
         closeMonth(s)
+        seekPriority(s, i)
+      }
+      if (s.priority && fee(s, i) < smallestFee) closePriority(s, 0)
       production(areas, s.markets, i)
       if (i % 6 === 0) replenish(s.passengers, demand)
       for (const t of s.trains)
@@ -995,6 +1103,7 @@ export function createSimulation(scenario: Scenario) {
     doubled,
     periodEnd,
     buildShop,
+    fee,
     replaceEngine,
     retire,
     tick,

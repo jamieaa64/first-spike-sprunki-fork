@@ -12,10 +12,18 @@ export function legacy(state) {
     'served',
     'opened',
     'shops',
+    'seed',
+    'priority',
+    'lastFee',
   ])
     delete s[field]
   s.track = s.track.map(([a, b]) => [a, b])
-  for (const t of s.trains) delete t.serviced
+  for (const t of s.trains) {
+    delete t.serviced
+    delete t.priority
+  }
+  // Old books had no priority account.
+  for (const book of s.books ?? []) delete book.priority
   return s
 }
 // A converted two-stop train in the old terms, to compare with a fixture.

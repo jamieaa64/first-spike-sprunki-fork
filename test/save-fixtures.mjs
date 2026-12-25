@@ -109,10 +109,14 @@ test('published v7 save gains shops and keeps its stations at normal rates', () 
   const old = JSON.parse(raw)
   assert.deepEqual(s, {
     ...old,
-    version: 8,
+    version: 9,
+    books: old.books.map((book) => ({ ...book, priority: 0 })),
+    seed: 63,
+    priority: null,
+    lastFee: 0,
     opened: [-1, -1, -1, -1, -1],
     shops: [false, false, false, false, false],
-    trains: old.trains.map((t) => ({ ...t, serviced: -1 })),
+    trains: old.trains.map((t) => ({ ...t, serviced: -1, priority: false })),
   })
   assert.ok(s.stations.every((p, i) => p >= 0 && !sim.doubled(s, i)))
   // A mixed train on its way, a shuttle, one idle and one filling up.
@@ -149,11 +153,21 @@ test('published v7 save gains shops and keeps its stations at normal rates', () 
   )
 })
 
-test('published v8 save reopens with its shop and its double-rate station', () => {
+test('published v8 save gains priority shipments with its shop intact', () => {
   const sim = createSimulation(valley)
   const raw = fixture('iron-valley-v8')
   const s = sim.restore(raw)
-  assert.deepEqual(s, JSON.parse(raw))
+  const old = JSON.parse(raw)
+  // The seed follows from the time of the save.
+  assert.deepEqual(s, {
+    ...old,
+    version: 9,
+    books: old.books.map((book) => ({ ...book, priority: 0 })),
+    seed: 143,
+    priority: null,
+    lastFee: 0,
+    trains: old.trains.map((t) => ({ ...t, priority: false })),
+  })
   assert.deepEqual(s.opened, [0, 0, null, 0, 26])
   assert.deepEqual(s.shops, [false, true, false, false, false])
   // Only Iron Hill opened in the current period.

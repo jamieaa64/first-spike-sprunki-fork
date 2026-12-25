@@ -101,13 +101,13 @@ test('a version 6 save converts to a tenth of the money and keeps running', () =
   const sim = createSimulation(valley)
   const old = JSON.parse(fixture('iron-valley-v6'))
   const s = sim.restore(fixture('iron-valley-v6'))
-  assert.equal(s.version, 8)
+  assert.equal(s.version, 9)
   assert.deepEqual([s.time, s.cash, s.books.length], [62.5, 3144, 13])
   // Rounding leaves at most a few dollars in one account of each month.
   s.books.forEach((book, i) => {
     assert.ok(Math.abs(book.opening - old.books[i].opening / 10) <= 0.5)
     for (const a of accounts)
-      assert.ok(Math.abs(book[a] - old.books[i][a] / 10) <= 2, a + ' ' + i)
+      assert.ok(Math.abs(book[a] - (old.books[i][a] ?? 0) / 10) <= 2, a + ' ' + i)
   })
   assert.deepEqual(
     s.trains.map((t) => [t.revenue, t.receipts]),
@@ -140,7 +140,7 @@ test('restore rejects books and identities that do not add up', () => {
     (b) => (b.trains[0].owner = 'rival'),
     (b) => (b.track[0][2] = 'rival'),
     (b) => (b.stationOwners[0] = null),
-    (b) => (b.version = 9),
+    (b) => (b.version = 10),
   ]) {
     const bad = structuredClone(s)
     change(bad)

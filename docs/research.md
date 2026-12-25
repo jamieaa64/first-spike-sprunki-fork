@@ -12,7 +12,7 @@ The plan covers the right systems. The largest gaps are below.
 
 | Topic | Original | Iron Valley today | Recommendation |
 | --- | --- | --- | --- |
-| Trains | Two to four scheduled stops, up to eight mixed cars, car changes at each stop, optional wait until full (M 64–79) | Built, with the same limits | Add priority shipments and station buildings next |
+| Trains | Two to four scheduled stops, up to eight mixed cars, car changes at each stop, optional wait until full (M 64–79) | Built, with the same limits | Add engine shops and other station buildings next |
 | Pay | Sensitivity to time and distance falls from mail, through passengers, to bulk. The manual calls bulk a flat fee by the ton (M 82) | Built. Five classes, with mail the most sensitive and bulk the least | See [pay as built](#pay-as-built) |
 | Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Built. Rates fall every January | Built with dated engines, so that players can keep up |
 | Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
@@ -45,7 +45,7 @@ This answers the first part of [open question 1](inventory.md#questions-that-rem
 | Hauling only passengers and mail was the best way to earn, and players could ignore production chains | **A risk in the agreed pay change.** Mail and passengers need limited demand, and bulk needs enough volume to compete. Test the best passenger, mail and freight openings against each other before settling values |
 | The whole game runs at the pace of the economy. An early trip from Baltimore to Washington could take six months, and each train stands for many | Choose the calendar pace before pay and costs, because everything else is balanced against it |
 | The game has two halves, running trains and running the company. Settings let players lean toward either | Keep both. Let a player automate dispatching or turn off aggressive rivals |
-| Priority shipments give players a reason to keep running trains once routes are set | Add one-off deliveries with a falling bonus (W14) soon after service editing |
+| Priority shipments give players a reason to keep running trains once routes are set | Built in version 9 |
 | Meier says the three rivals were written in the last two weeks. They do not run real trains | A first rival can be simple. It needs its own money, track and stations, but not simulated trains |
 | Limits of 32 trains and 32 stations were enough, and the fixed 100 years avoided a long, already decided ending | Supports leaving large maps until last and giving a career a fixed end |
 
@@ -113,6 +113,8 @@ The owner accepted the split of milestone 1 above and the change of pay. The fir
 The owner also found the opening prices too high for 1872, so version 7 divides all money by ten. The balance between prices, pay and upkeep is unchanged.
 
 Version 8 adds maintenance shops and double rates at new stations. The manual gives a new station double rates until the current fiscal period ends (M 59), and a period is two years (M 150). Engine shops, where the original starts every new train (M 61), are not built.
+
+Version 9 adds priority shipments (M 85–86). R shows that a request asks for a class of cargo, that any car of the class carries it beside a normal load, and that requests become more common as the network grows. Its file is `src/rails_lib/backend/priority_shipment.ml`. The fee and the odds are our own values. Unlike R, a request always joins two connected towns and asks for a class its origin supplies, because our small maps would otherwise offer many that cannot be delivered.
 
 Passengers are part of every stage: coaches need IDs, dated fare entries, running costs and scheduled stops along with freight.
 

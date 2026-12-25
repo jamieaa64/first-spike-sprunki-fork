@@ -1,4 +1,4 @@
-// Readers for saves from versions 1 through 7. Each step brings a save one
+// Readers for saves from versions 1 through 8. Each step brings a save one
 // version forward, and the last one hands over to restore in sim.ts. Nothing
 // here runs for a current save.
 import { accounts, closing, months, openBook } from './books.ts'
@@ -84,6 +84,7 @@ export function modernize(s: Old, world: World) {
   if (s.version === 5) addCosts(s)
   if (s.version === 6) addStops(s)
   if (s.version === 7) addShops(s)
+  if (s.version === 8) addPriority(s)
 }
 
 // Everything in versions 3 and 4 belonged to the player and had no date.
@@ -126,7 +127,7 @@ function addStops(s: Old) {
   )
   s.books = s.books.map((old: Old, i: number) => {
     const book = openBook(tenth(old.opening))
-    for (const a of accounts) book[a] = tenth(old[a])
+    for (const a of accounts) book[a] = tenth(old[a] ?? 0)
     // Rounding can leave a dollar or two. The largest account absorbs it.
     const largest = accounts.reduce((m, a) =>
       Math.abs(book[a]) > Math.abs(book[m]) ? a : m,
@@ -185,4 +186,14 @@ function addShops(s: Old) {
   s.shops = s.stations.map(() => false)
   for (const t of s.trains) t.serviced = -1
   s.version = 8
+}
+
+// Version 9 adds priority shipments.
+function addPriority(s: Old) {
+  s.books = s.books.map((book: Old) => ({ ...openBook(0), ...book }))
+  s.seed = Math.floor(s.time) + 1
+  s.priority = null
+  s.lastFee = 0
+  for (const t of s.trains) t.priority = false
+  s.version = 9
 }

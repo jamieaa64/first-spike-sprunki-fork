@@ -4,11 +4,11 @@ import { createSimulation, depot, shuttle } from './sim'
 import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
 import RouteEditor from './RouteEditor.vue'
 import { catalog, engineModel, shopPrice } from './engines'
-import type { Traffic } from './pay'
+import { payClass, type Traffic } from './pay'
 import { date, annual, operating, type Account, type Book } from './books'
 import { scenarios, valley } from './scenarios'
 import { launch } from './map'
-import { goods, extraCar, capacity } from './market'
+import { cargoNames, goods, extraCar, capacity } from './market'
 const request = new URLSearchParams(location.search).get('scenario')
 const scenario = scenarios.find((s) => s.id === request) ?? valley
 const sim = createSimulation(scenario)
@@ -35,15 +35,16 @@ const {
   replaceEngine,
   retire,
 } = sim
-const key = scenario.id + ':8'
-const state = reactive(fresh()),
+const newGame = () => fresh(undefined, Math.floor(Math.random() * 2 ** 32))
+const key = scenario.id + ':9'
+const state = reactive(newGame()),
   speed = ref(1),
   saved = ref(true),
   blocked = ref(false)
 let unreadable = false
 try {
   const raw =
-      [8, 7, 6, 5, 4, 3]
+      [9, 8, 7, 6, 5, 4, 3]
         .map((v) => localStorage.getItem(scenario.id + ':' + v))
         .find((v) => v !== null) ?? null,
     previous = localStorage.getItem('iron-valley:2'),
@@ -80,6 +81,7 @@ const accountNames: Record<Account, string> = {
   fares: 'Passenger fares',
   mail: 'Mail',
   freight: 'Freight',
+  priority: 'Priority shipments',
   trainUpkeep: 'Train upkeep',
   lineUpkeep: 'Track and station upkeep',
   interest: 'Interest on overdraft',
@@ -304,7 +306,7 @@ function reset() {
           return
         }
       }
-    Object.assign(state, fresh())
+    Object.assign(state, newGame())
     points.value = []
     speed.value = 1
     mode(true)
@@ -333,6 +335,29 @@ function scrap(id: number) {
   message.value = 'Train ' + id + ' retired.'
   save()
 }
+// A priority shipment asks for a class of cargo. These cars can carry it.
+const priorityCars = computed(() =>
+  (['Passengers', ...cargoNames] as Traffic[])
+    .filter((cargo) => payClass(cargo) === state.priority?.kind)
+    .map(carName)
+    .join(' or '),
+)
+watch(
+  () => state.priority,
+  (now, before) => {
+    if (now)
+      message.value =
+        'Priority shipment from ' +
+        towns[now.from].name +
+        ' to ' +
+        towns[now.to].name +
+        '.'
+    else if (before)
+      message.value = state.lastFee
+        ? 'Priority shipment delivered for ' + money(state.lastFee) + '.'
+        : 'The priority shipment was withdrawn.'
+  },
+)
 // Announce new models and drop withdrawn ones from the dispatch form.
 watch(shop, (now, before) => {
   if (!now.some((m) => m.id === engine.value)) engine.value = now[0].id
@@ -440,6 +465,22 @@ onUnmounted(() => {
         }}
       </p>
 
+      <p v-if="state.priority" class="tip">
+        <b
+          >Priority · {{ towns[state.priority.from].name }} →
+          {{ towns[state.priority.to].name }} ·
+          {{ money(sim.fee(state)) }} now</b
+        ><br />
+        The fee falls until it is delivered. Any train with a
+        {{ priorityCars }} picks it up when it stops at
+        {{
+          towns
+            .filter((_, i) => state.priority!.stocked[i])
+            .map((town) => town.name)
+            .join(' or ')
+        }}.
+      </p>
+
       <div v-for="t in state.trains" :key="t.id" class="row roster">
         <span
           ><b
@@ -448,7 +489,10 @@ onUnmounted(() => {
           ><br />{{ engineModel(t.engine)!.name }} · {{ consist(t) }}</span
         >
         <span
-          >{{ status(t) }}<br />{{ money(t.revenue) }} earned · {{ t.trips }}
+          >{{ status(t) }}<b v-if="t.priority"> · Priority aboard</b><br />{{
+            money(t.revenue)
+          }}
+          earned · {{ t.trips }}
           {{ t.trips === 1 ? 'delivery' : 'deliveries' }}</span
         >
         <details>

@@ -31,6 +31,7 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
   - Readers for older saves moved to `src/legacy.ts`.
 
 - Added two of the original's station rules, as save version 8: double pay for deliveries to a new station until the two-year fiscal period ends, and maintenance shops that cut upkeep by 75%.
+- Added priority shipments as save version 9.
 
 ## Current state
 
@@ -55,9 +56,8 @@ This is the first handoff note. Earlier work was done in Codex sessions without 
 
 ## Next steps
 
-1. Priority shipments (M 85–86): a one-off load whose fee shrinks until it is delivered or cancelled.
-2. Engine shops, station sizes, and stations at industries away from towns.
-3. Signals and single-track blocks. Trains now store their current leg.
+1. Engine shops, station sizes, and stations at industries away from towns.
+2. Signals and single-track blocks. Trains now store their current leg.
 
 ## Open questions for the owner
 
