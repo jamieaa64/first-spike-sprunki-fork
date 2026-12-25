@@ -1,8 +1,12 @@
 # Service orders, signals and congestion
 
-[Handbook](README.md) · Proposed operations · Inventory R01–R12
+[Handbook](README.md) · Partly built. Sections after **What is built** are proposals · Inventory R01–R12
 
-Today a train has two to four stops, mixed cars and a leaving rule at each stop, and its route can be changed. See the [operating guide](operations.md#trains-and-routes). Trains can share the same space. These proposals extend that model in stages so each change can be tested separately.
+Today a train has two to four stops, mixed cars and a leaving rule at each stop, and its route can be changed. See the [operating guide](operations.md#trains-and-routes). These proposals extend that model in stages so each change can be tested separately.
+
+## What is built
+
+Save version 11 has [signals](operations.md#signals). Stations and towers bound the blocks, one train runs in a block or two on double track, and waiting trains are clear of the line. The longest wait enters first and cargo class breaks ties. The player can pause a train at the next signal and lay a second track. Not built: train length in a block, directional reservations, conflict reports, time broken down by cause and a maximum wait for stock.
 
 ## First give the player control of one train
 
@@ -40,6 +44,8 @@ Give 20 people at Pine Ridge a Kingsport destination and another 10 a Mill Creek
 For freight, test a loaded return on a compatible route using separate buyer reservations in each direction. Recheck whether the assigned cars can carry the new product. A postal van does not become a hopper because grain is waiting. Make any equipment swap visible, priced and timed before the player confirms it.
 
 ## Then make track scarce
+
+The first model of protected sections is built, as described above. The rest of this section is a proposal.
 
 Group track into protected sections bounded by safe stopping points. A section can have one authorized movement at a time in the first model. A long train still occupies the section behind it until its final car clears. A signal displays permission to enter. The dispatcher owns the permission.
 

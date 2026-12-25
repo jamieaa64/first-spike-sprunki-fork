@@ -83,7 +83,7 @@ Do not introduce forced failure until the player can suspend service, sell equip
 
 ## Subsequent milestones
 
-Save version 7 builds most of milestone 2: route changes, car changes, leaving rules and return freight. Retirement came in version 6. Riders only board for the next stop, so through riders on a local or limited-stop service are not built.
+Save version 7 builds most of milestone 2: route changes, car changes, leaving rules and return freight. Retirement came in version 6. Riders only board for the next stop, so through riders on a local or limited-stop service are not built. Save version 11 adds the signals and double track of milestone 5.
 
 | Order | Playable change | Exit test |
 | --- | --- | --- |

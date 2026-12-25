@@ -1,6 +1,6 @@
 # Save compatibility
 
-[Handbook](README.md) · Version 10
+[Handbook](README.md) · Version 11
 
 ## Finding the correct railway
 
@@ -8,18 +8,19 @@
 
 | Lookup order | Key | Reader | Result |
 | --- | --- | --- | --- |
-| 1 | `iron-valley:10` or `cedar-bend:10` | restore | Current snapshot |
-| 2 | Same scenario with suffix `:9` | restore | Adds station sizes and engine shops |
-| 3 | Same scenario with suffix `:8` | restore | Adds priority shipments |
-| 4 | Same scenario with suffix `:7` | restore | Adds shops and station opening months |
-| 5 | Same scenario with suffix `:6` | restore | Divides money by ten and gives trains stops |
-| 6 | Same scenario with suffix `:5` | restore | Adds running costs, engine ages and served towns |
-| 7 | Same scenario with suffix `:4` | restore | Adds IDs, owners, a calendar and an opening balance |
-| 8 | Same scenario with suffix `:3` | restore | As above, and adds a passenger office if absent |
-| 9 | `iron-valley:2` | migrate | Reconstructs markets and classifies older trains |
-| 10 | `iron-valley:1` | upgrade then migrate | Rebuilds fixed routes using legacy line IDs |
+| 1 | `iron-valley:11` or `cedar-bend:11` | restore | Current snapshot |
+| 2 | Same scenario with suffix `:10` | restore | Adds signals, switched off |
+| 3 | Same scenario with suffix `:9` | restore | Adds station sizes and engine shops |
+| 4 | Same scenario with suffix `:8` | restore | Adds priority shipments |
+| 5 | Same scenario with suffix `:7` | restore | Adds shops and station opening months |
+| 6 | Same scenario with suffix `:6` | restore | Divides money by ten and gives trains stops |
+| 7 | Same scenario with suffix `:5` | restore | Adds running costs, engine ages and served towns |
+| 8 | Same scenario with suffix `:4` | restore | Adds IDs, owners, a calendar and an opening balance |
+| 9 | Same scenario with suffix `:3` | restore | As above, and adds a passenger office if absent |
+| 10 | `iron-valley:2` | migrate | Reconstructs markets and classifies older trains |
+| 11 | `iron-valley:1` | upgrade then migrate | Rebuilds fixed routes using legacy line IDs |
 
-Each older version also passes through every later step. The readers are in [legacy.ts](../src/legacy.ts). Steps 9 and 10 apply only to Iron Valley. Lookup falls back when the newer key is absent. A parse or validation failure blocks normal writes to protect existing data. The app displays a fresh state and a warning in that case. Choosing New game first copies the unreadable current save to a key ending in `:backup-` and a timestamp. If the copy fails, nothing is replaced. Do not interpret that screen as proof that the storage key was deleted. Save failures during play can also mean storage is unavailable. There is no cloud backup or in-game import screen.
+Each older version also passes through every later step. The readers are in [legacy.ts](../src/legacy.ts). Steps 10 and 11 apply only to Iron Valley. Lookup falls back when the newer key is absent. A parse or validation failure blocks normal writes to protect existing data. The app displays a fresh state and a warning in that case. Choosing New game first copies the unreadable current save to a key ending in `:backup-` and a timestamp. If the copy fails, nothing is replaced. Do not interpret that screen as proof that the storage key was deleted. Save failures during play can also mean storage is unavailable. There is no cloud backup or in-game import screen.
 
 The UI attempts writes after purchases, about every two seconds, on page hide and before switching scenarios. Conversion writes the current key. Earlier keys can remain as older snapshots. Running two tabs on the same scenario can overwrite the other tab's progress.
 
@@ -27,7 +28,7 @@ The UI attempts writes after purchases, about every two seconds, on page hide an
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 10 | Absent before version 5. Versions 5 to 9 are converted. Any other value is rejected |
+| `version` | Save format, 11 | Absent before version 5. Versions 5 to 10 are converted. Any other value is rejected |
 | `scenarioId` | Map identity | Missing IDs default to Iron Valley. A different ID is rejected |
 | `towns[]` | Town IDs in the order used by stations, markets, queues and train stops | Must match the scenario. If towns are ever reordered, this list says how to convert a save |
 | `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |
@@ -45,7 +46,9 @@ The UI attempts writes after purchases, about every two seconds, on page hide an
 | `time` | Elapsed simulation seconds including fractions | Whole seconds drive deliveries and replenishment |
 | `stations[i]` | Tile index or −1 for unbuilt | Index i follows scenario town order |
 | `stationOwners[i]` | Company that owns the station, or null | Only `player` exists today |
-| `track[]` | Two neighboring tile indexes, then the owner | Width determines how all tile indexes decode |
+| `track[]` | Two neighboring tile indexes, the owner, then whether it has two tracks | Width determines how all tile indexes decode |
+| `towers[]` | Tiles with a signal tower | On track, never on a station |
+| `dispatcher` | Whether signals hold trains | Off in converted saves |
 | `markets[i]` | Stock, orders and lifetime delivered counts keyed by commodity | New commodities need defaults in every ledger |
 | `passengers.waiting[a][b]` | People at a bound for b | Square matrix in town order, zero diagonal, range 0–120 |
 | `passengers.riders`, `passengers.fares` | Completed journeys and passenger receipts | Excludes people still aboard |
@@ -60,6 +63,8 @@ Each train stores the following.
 | `at`, `moving` | The stop the train is at or last left. After a route change −1 means a station not on the list, and −2 the way to one |
 | `path[]`, `elapsed`, `duration` | Tiles of the current leg and progress along it in seconds. A waiting train keeps the leg that brought it |
 | `cars[]` | Cargo and `load`, which is null or `from`, `to`, `amount` and `since`, the second of pickup. Loads from older saves also have `pay` |
+| `last`, `held` | The station or tower tile a moving train last passed or stopped at, and the second it began waiting there. `held` is null while it runs | A running train must be between `last` and the next signal |
+| `paused` | The player's order to stop at the next signal | |
 | `serviced` | Month the train last passed a shop, counted like the books, or −1 | Cuts upkeep within the same fiscal period |
 | `priority` | Whether the train is carrying the priority shipment | Only true while a request is open |
 | `revenue`, `trips`, `receipts` | Lifetime receipts, paid arrivals, and receipts for this year and last |
@@ -68,6 +73,7 @@ A load's `amount` counts riders in a coach and is one carload otherwise. Riders 
 
 ## What migrations preserve
 
+- V10 keeps everything. All track is single, there are no towers and signals are off. No train is paused or waiting, and each moving train is placed past the stations behind it.
 - V9 keeps everything. Every station becomes a depot. Each separate network gets one engine shop, at its first station in town order, and trains passing it are serviced. Depots whose areas overlap stay as they are.
 - V8 keeps everything. Each book gains a zero priority account. There is no open request, and the seed is the save's whole seconds plus one.
 - V7 keeps everything. Existing stations get an unknown age, so they pay normal rates. There are no shops and no train is serviced. Stations built after conversion pay double as usual.
@@ -92,7 +98,7 @@ Relevant tests cover [fixed lines](../test/sim.mjs), [legacy mail](../test/marke
 
 ## Frozen examples
 
-Run `node --test test/save-fixtures.mjs test/books.mjs test/costs.mjs` to check the saved railways. [iron-valley-v5.json](../test/fixtures/iron-valley-v5.json) and [iron-valley-v6.json](../test/fixtures/iron-valley-v6.json) have a coach and a mail train running in the thirteenth month. Both are converted on load. [iron-valley-v7.json](../test/fixtures/iron-valley-v7.json) has four trains, one of them mixed on three stops, and is converted on load. [iron-valley-v8.json](../test/fixtures/iron-valley-v8.json) has a maintenance shop, a station still paying double and three moving trains, and is converted on load. [iron-valley-v9.json](../test/fixtures/iron-valley-v9.json) has a priority shipment under way and is converted on load. [iron-valley-v10.json](../test/fixtures/iron-valley-v10.json) is a current save with an enlarged station and a train running empty from the engine shop to its first stop, and must reopen unchanged. The [priority tests](../test/priority.mjs) cover the request rules. The [cost tests](../test/costs.mjs) and [books tests](../test/books.mjs) check them. The version 3 and 4 examples are described below. All were generated with the simulation and contain no personal browser data. Keep these inputs frozen when adding new versions. Add a new example for each schema generation.
+Run `node --test test/save-fixtures.mjs test/books.mjs test/costs.mjs` to check the saved railways. [iron-valley-v5.json](../test/fixtures/iron-valley-v5.json) and [iron-valley-v6.json](../test/fixtures/iron-valley-v6.json) have a coach and a mail train running in the thirteenth month. Both are converted on load. [iron-valley-v7.json](../test/fixtures/iron-valley-v7.json) has four trains, one of them mixed on three stops, and is converted on load. [iron-valley-v8.json](../test/fixtures/iron-valley-v8.json) has a maintenance shop, a station still paying double and three moving trains, and is converted on load. [iron-valley-v9.json](../test/fixtures/iron-valley-v9.json) has a priority shipment under way and is converted on load. [iron-valley-v10.json](../test/fixtures/iron-valley-v10.json) is a current save with an enlarged station and a train running empty from the engine shop to its first stop, and is converted on load. [iron-valley-v11.json](../test/fixtures/iron-valley-v11.json) is a current save with a tower, a block of double track and two trains waiting at signals, and must reopen unchanged. The [signal tests](../test/signals.mjs) cover blocks and waiting. The [priority tests](../test/priority.mjs) cover the request rules. The [cost tests](../test/costs.mjs) and [books tests](../test/books.mjs) check them. The version 3 and 4 examples are described below. All were generated with the simulation and contain no personal browser data. Keep these inputs frozen when adding new versions. Add a new example for each schema generation.
 
 ### An incoming timber train
 

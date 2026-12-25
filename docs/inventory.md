@@ -1,6 +1,6 @@
 # Feature inventory and evidence
 
-Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valley/tree/59402eae73b2a341607369545246c9da39111eeb). The calendar, books and save rows reflect save version 6. The train and schedule rows reflect save version 7. The local rate rows reflect save version 8. The upkeep, station and equipment purchase rows reflect save version 10. The special consignment row reflects save version 9. The passenger and station rows reflect the [version 4 update](https://github.com/keiserjb/iron-valley/commit/cb287c467234a313c75694ee64ee9f84bfba9578). See the [design brief](design.md) for proposed behavior and release tests. The comparison scope is the original IBM PC game and its printed documentation. Deluxe, sequels, ports and later independent projects are outside that scope.
+Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valley/tree/59402eae73b2a341607369545246c9da39111eeb). The calendar, books and save rows reflect save version 6. The train and schedule rows reflect save version 7. The local rate rows reflect save version 8. The upkeep, station and equipment purchase rows reflect save version 10. The train management and capacity rows reflect save version 11. The special consignment row reflects save version 9. The passenger and station rows reflect the [version 4 update](https://github.com/keiserjb/iron-valley/commit/cb287c467234a313c75694ee64ee9f84bfba9578). See the [design brief](design.md) for proposed behavior and release tests. The comparison scope is the original IBM PC game and its printed documentation. Deluxe, sequels, ports and later independent projects are outside that scope.
 
 **Read down the status column for the actual game.** Working means the named Iron Valley capability exists. Partial names the smaller behavior that exists. Missing means no working equivalent was found. Open flags an evidence or design question. A historical reference identifies a topic for comparison, not a requirement to duplicate it. Source keys link to the bibliography below. Manual page numbers refer to printed pages, which differ from PDF positions.
 
@@ -69,8 +69,8 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | R07 | Equipment purchase | Working | Engines for sale that year and up to eight cars of mixed types. New trains are built at an engine shop. Up to 32 trains. | SIM, UI, TEST |
 | R08 | Recurring train orders | Partial | Two to four stops with a car list at each. Passengers and mail load both ways by default. Freight returns empty unless cars are added. Routes can be changed. | SIM, M 69–78 |
 | R09 | Loading policy | Partial | Each stop leaves at once, with any load or with every car full. No timetable, maximum wait or configurable priority. | SIM, M 75–78, 82 |
-| R10 | Train management | Partial | Numbered roster, cargo, wait status, trips, age, upkeep and yearly receipts. Replace, retire or change route and cars. No naming, individual pause or temporary diversion. | UI, M 65–78, 92 |
-| R11 | Capacity and signals | Missing | Overlapping paths share infrastructure without occupancy constraints. No dispatch blocks, passing capacity, signals or double track. | SIM, M 53, 88–93 |
+| R10 | Train management | Partial | Numbered roster, cargo, wait status, trips, age, upkeep and yearly receipts. Replace, retire, pause at the next signal or change route and cars. No naming or temporary diversion. | UI, M 65–78, 92 |
+| R11 | Capacity and signals | Partial | Blocks between stations and towers, one train or two on double track, and right of way by wait then class. Can be switched off. No signal overrides, train length or sidings. | SIM, UI, MAP, M 53–54, 88–93 |
 | R12 | Accidents and repair | Missing | No wrecks, washouts, recovery costs or temporary closure. | M 52, 80, 88–93 |
 
 ## Company, competitors and career
@@ -120,7 +120,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 
 ## Code and test index
 
-- [SIM](../src/sim.ts) — createSimulation, survey, build, pathBetween, service, available, dispatch, reroute, enlarge, buildEngineShop, buildShop, fee, deliver, tick, objective, restore and migrations.
+- [SIM](../src/sim.ts) — createSimulation, survey, build, pathBetween, service, available, dispatch, reroute, buildTower, doubleTrack, pause, enlarge, buildEngineShop, buildShop, fee, deliver, tick, objective, restore and migrations.
 - [MARKET](../src/market.ts) — goods, buyer eligibility, stock, orders and production. [WORLD](../src/scenarios.ts) — scenario data, sites, hints and objectives.
 - [UI](../src/App.vue) — time controls, save selection, market view and train purchase. [Route form](../src/RouteEditor.vue) — stops and cars. [MAP](../src/map.ts) — rendering and input.
 - TEST — [construction and service](../test/sim.mjs), [market and migration](../test/markets.mjs), [scenarios](../test/scenarios.mjs). The initial audit covered sixteen tests. Later coverage includes [passengers and depot reach](../test/passengers.mjs) and the [handbook opening](../test/handbook.mjs). A row citing code alone is an inspection finding. These tests do not establish historical fidelity.

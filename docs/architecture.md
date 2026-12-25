@@ -1,6 +1,6 @@
 # Simulation architecture
 
-[Handbook](README.md) · Current implementation, save version 10
+[Handbook](README.md) · Current implementation, save version 11
 
 ## Trace a purchase
 
@@ -20,8 +20,9 @@
 | [pay.ts](../src/pay.ts) | Pay classes and the rate for a load or rider | Pure function of traffic, distance, time and year. Called at delivery and for quotes |
 | [trains.ts](../src/trains.ts) | Route, car and load types, limits, coupling and leaving rules | Loaded cars are never dropped by coupling |
 | [stations.ts](../src/stations.ts) | Station sizes, shop prices and the shop discount | Reach is the size number, 1 to 3 |
+| [signals.ts](../src/signals.ts) | Blocks, tower price, second-track cost share and right of way | A switch never divides a block |
 | [priority.ts](../src/priority.ts) | Priority request type, fee, odds, carrying cars and random generator | The generator state lives in the save |
-| [legacy.ts](../src/legacy.ts) | Readers for save versions 1 through 9 | Never runs for a current save |
+| [legacy.ts](../src/legacy.ts) | Readers for save versions 1 through 10 | Never runs for a current save |
 | [passengers.ts](../src/passengers.ts) | Directional waiting counts, capacity, queue validation | Matrix row is origin, column is destination, diagonal stays zero |
 | [books.ts](../src/books.ts) | Calendar, two-year fiscal periods, monthly books, yearly totals and their validation | Each month's closing cash is the next month's opening cash |
 | [sim.ts](../src/sim.ts) | Company state, graph, services, settlement, objectives and import | Simulation tests run without Vue, Phaser or a browser |
@@ -42,8 +43,9 @@ The clock accepts fractional advances. For each integer boundary crossed, the si
 
 1. On the first second of a month, bill upkeep to the last book, add December interest on negative cash, then open a new book. Receipts on that second belong to the new month. If no priority shipment is open, one may appear. Then, every second, withdraw a request whose fee is below the minimum.
 2. Update freight production and orders. Replenish passenger queues on multiples of six.
-3. Move every active train by one second. Settle arrivals: mark a train serviced if the leg touched an engine or maintenance shop, pass on or pay a priority shipment, double receipts at a new station, credit the treasury, clear delivered loads and make any finished goods available.
-4. In train array order, each waiting train couples its stop's cars, loads what it can and leaves if the stop's rule is met. A departing train with a suitable car takes the priority shipment from a stocked station. This lets a mill receive timber and dispatch lumber in the same second. Earlier trains have priority when several departures compete for the same stock.
+3. Move every running train that is not waiting at a signal by one second. On reaching a signal inside its leg it starts waiting there. Settle arrivals: mark a train serviced if the leg touched an engine or maintenance shop, pass on or pay a priority shipment, double receipts at a new station, credit the treasury, clear delivered loads and make any finished goods available.
+4. In train array order, each waiting train couples its stop's cars, loads what it can and leaves if the stop's rule is met. A departing train with a suitable car takes the priority shipment from a stocked station. Every departure first waits at its signal.
+5. Let waiting trains into blocks with room, longest wait first, then cargo class, then ID. A train that is not held up passes a signal in the same second. Paused trains stay. This lets a mill receive timber and dispatch lumber in the same second. Earlier trains have priority when several departures compete for the same stock.
 
 A train that stops loads again each second until it may leave. Only an arrival that delivers something increments the trip count.
 
@@ -55,9 +57,10 @@ A train that stops loads again each second until it may leave. Only an arrival t
 - A paid trip serves both endpoints. Merely building through a town serves neither its industries nor its passengers.
 - The double rate is judged at delivery against the destination's `opened` month. A quote uses the current month, so it can differ from the receipt across a period boundary.
 - A serviced train's yearly upkeep is rounded after taking a quarter, then billed by month.
+- Blocks are derived from track, stations and towers and are not saved. Only running trains occupy them. A train's `held` second is saved, so a reload keeps the queue order.
 - All cash changes go through `post` in sim.ts, which also records them in the open month. Never change `cash` directly.
 - Station size sets upkeep and the riders added every six seconds. A delivery cannot fill finished goods past capacity.
-- Cash changes on construction, enlargement, shops, dispatch, engine replacement, paid arrivals and month ends. Pause and repaint cannot generate money.
+- Cash changes on construction, towers, second track, enlargement, shops, dispatch, engine replacement, paid arrivals and month ends. Pause and repaint cannot generate money.
 
 ## A change checklist
 

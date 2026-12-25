@@ -1,6 +1,6 @@
 # Operating guide
 
-[Handbook](README.md) · Current rules for save version 10
+[Handbook](README.md) · Current rules for save version 11
 
 ## Two ways to start the same railway
 
@@ -69,7 +69,7 @@ Upkeep is billed at the end of each month, one twelfth of the yearly amount.
 | Engine | 4% of its price when new, plus 0.75% of its price for each year of age |
 | Each car | $15 |
 | Depot, station, terminal | $40, $80, $160 |
-| Track segment | $4 |
+| Track segment | $4, or $8 with two tracks |
 
 A one-car Sparrow costs $79 a year when new, $199 at ten years old and $319 at twenty. A train is charged for the most cars its route ever pulls. Upkeep is charged even if the train is idle. A maintenance or engine shop cuts the train's share to a quarter.
 
@@ -96,7 +96,7 @@ Upkeep can push cash below zero. Each December the company then pays 12% of the 
 
 An engine that leaves the shop keeps running. Fast engines suit mail and passengers. Strong ones suit long freight trains.
 
-Open a train in the roster to see its age, its upkeep and what it earned this year and last. **Replace engine** takes effect at once, wherever the train is. Loads stay aboard and are paid at delivery as usual. **Retire train** removes it. Loads aboard earn nothing and their buyers' orders reopen. Goods and riders still at their pickup station go back. Towns it served still count toward the goal. There is no refund for the old engine in either case.
+Open a train in the roster to see its age, its upkeep and what it earned this year and last. **Replace engine** takes effect at once, wherever the train is. A moving train stays on the same stretch between signals. Loads stay aboard and are paid at delivery as usual. **Retire train** removes it. Loads aboard earn nothing and their buyers' orders reopen. Goods and riders still at their pickup station go back. Towns it served still count toward the goal. There is no refund for the old engine in either case.
 
 ## Stations and engine shops
 
@@ -150,6 +150,38 @@ The table uses 1872 rates. The same request on the seven-tile line opens at $796
 
 When the fee drops below $150 the request is withdrawn. For a request made in January 1872 on the seven-tile line, that is after 36 months. The fee is paid on arrival, on its own **Priority shipments** line in the books, and counts in that train's earnings. A new station does not double it. It does not count as a delivery for a town, the freight contract or the train's delivery count.
 
+## Signals
+
+Stations and [signal towers](#building-signals) divide the line into blocks (M 53–54, 88–93, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). A switch does not, so all its branches belong to one block until the next signal. One train may run in a block, in either direction, or two if the block has two tracks throughout.
+
+A train waits at a signal until the block ahead has room. Any number can wait there, and a waiting train is clear of every block, so the line cannot lock up. This includes a station the train is only passing through. The longest wait enters first. Cargo class breaks a tie, with mail first and an empty train last. Waiting counts toward the time that sets pay.
+
+**Pause at next signal** in the roster holds a train at the next station or tower. A train paused at one of its stops keeps loading. **Resume** releases it. The roster shows **Held** or **Paused** and where.
+
+### Building signals
+
+On the **Signals** tab, choose a piece of track or a station on the map to see the blocks there, their length, their tracks and which train is in them.
+
+- A signal tower costs $425, half a depot as in the original. It cannot go on a switch, a sharp turn, a bridge or beside one. The original allows only straight track. We also allow 45-degree bends, because our surveyed lines bend by themselves.
+- A second track is laid through a whole block for half that track's construction cost, and doubles its upkeep. The cost share is ours. Track added to the block later has one track.
+
+A station built on a tower's tile replaces the tower.
+
+Lamps on the map are green where another train may enter and red where it may not. **Use signals** can be switched off, like the original's No Collision option. Trains then pass through each other. The original instead makes the lower class wait in a siding. New games start with signals on. Older saves start with them off. Signal overrides such as Hold and Proceed, collisions and trains that take up length in a block are not built.
+
+### What a tower or second track buys
+
+Single-car Sparrow mail trains between Pine Ridge and Kingsport, all bought at once, for 600 seconds. The line is $5,130 to build with its two depots. The tower stands at tile (10, 6), 8 of the line's 18 tiles from Pine Ridge. These runs use normal rates, drop priority offers and start with $30,000.
+
+| Line | Extra cost | Loads, 2 trains | Receipts, 2 trains | Loads, 4 trains | Receipts, 4 trains |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Single track | $0 | 33 | $5,152 | 33 | $2,882 |
+| Single track with one tower | $425 | 61 | $17,044 | 62 | $9,064 |
+| Two tracks | $1,715 | 66 | $19,824 | 66 | $10,304 |
+| Signals off | $0 | 66 | $19,824 | 132 | $39,648 |
+
+On single track the extra pair of trains only queues. Its loads age while it waits, so receipts fall. The tower nearly matches a second track here for a quarter of the price.
+
 ### How pay is set
 
 Every kind of traffic belongs to one of five classes, as in the original game. The class decides how much distance, speed and the year matter.
@@ -186,6 +218,8 @@ Pay is worked out at delivery. It uses the rates of the pickup year and the time
 | Waiting for Lumber or Furniture | The processor needs an incoming delivery. Local customers remove one finished load every 24 seconds when available | Check the upstream train and its destination |
 | Waiting for orders from a town | Each eligible commodity gets one new order every eight seconds, up to six | Look for a second buyer |
 | Waiting for warehouse space at a town | Finished goods and inbound raw loads can already account for all 12 spaces | Move the finished product to another town |
+| Held at a town or a signal tower | Another train is in the block ahead | Add a tower, lay a second track or retire a train |
+| Paused | The train was told to stop | Choose **Resume** in the roster |
 | Few riders on the return | Each direction has its own demand | Compare both platforms under Markets before adding capacity |
 | Furniture progress stays at zero | Making furniture fills a warehouse | Deliver the furniture to a buyer |
 
