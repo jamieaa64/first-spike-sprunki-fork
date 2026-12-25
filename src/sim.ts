@@ -1,3 +1,14 @@
+import {
+  industry,
+  goods,
+  options,
+  markets,
+  validMarket,
+  production,
+  capacity,
+  extraCar,
+  type Cargo,
+} from './market.ts'
 export const cols = 22,
   rows = 14,
   size = 40
@@ -5,11 +16,11 @@ export const x = (p: number) => p % cols
 export const y = (p: number) => Math.floor(p / cols)
 export const cell = (a: number, b: number) => a + b * cols
 export const towns = [
-  { name: 'Pine Ridge', p: cell(3, 3), cargo: 'Timber' },
-  { name: 'Mill Creek', p: cell(9, 7), cargo: 'Lumber' },
-  { name: 'Fairfield', p: cell(5, 11), cargo: 'Grain' },
-  { name: 'Kingsport', p: cell(18, 10), cargo: 'Mail' },
-  { name: 'Iron Hill', p: cell(16, 3), cargo: 'Ore' },
+  { name: 'Pine Ridge', p: cell(3, 3) },
+  { name: 'Mill Creek', p: cell(9, 7) },
+  { name: 'Fairfield', p: cell(5, 11) },
+  { name: 'Kingsport', p: cell(18, 10) },
+  { name: 'Iron Hill', p: cell(16, 3) },
 ].map((t) => ({ ...t, x: x(t.p) * size + 20, y: y(t.p) * size + 20 }))
 export const river = (h: number) =>
   510 + 36 * Math.sin(h / 61) + 14 * Math.cos(h / 26)
@@ -37,9 +48,15 @@ type Train = {
   duration: number
   pay: number
   engine: number
+  cargo: Cargo
+  cars: number
+  loaded: number
+  revenue: number
+  trips: number
 }
 export const fresh = () => ({
   cash: 85000,
+  markets: markets(),
   earned: 0,
   loads: 0,
   time: 0,
@@ -59,6 +76,8 @@ export function restore(data: string): State {
     ![s.cash, s.earned, s.loads, s.time].every(
       (v) => Number.isFinite(v) && v >= 0,
     ) ||
+    s.markets.length !== towns.length ||
+    !s.markets.every(validMarket) ||
     s.stations.length !== towns.length ||
     !s.stations.every(
       (p, i) => p === -1 || (valid(p) && near(p) === i && !water(p)),
@@ -74,7 +93,19 @@ export function restore(data: string): State {
         t.path[0] === s.stations[t.a] &&
         t.path.at(-1) === s.stations[t.b] &&
         engines[t.engine] &&
+        options(t.a, t.b).includes(t.cargo) &&
+        Number.isInteger(t.cars) &&
+        t.cars >= 1 &&
+        t.cars <= 4 &&
+        Number.isInteger(t.loaded) &&
+        t.loaded >= 0 &&
+        t.loaded <= t.cars &&
+        Number.isSafeInteger(t.duration) &&
         t.duration > 0 &&
+        [t.revenue, t.trips, t.elapsed].every(
+          (v) => Number.isSafeInteger(v) && v >= 0,
+        ) &&
+        t.elapsed < 2 * t.duration &&
         Number.isFinite(t.elapsed) &&
         Number.isFinite(t.pay),
     )
@@ -180,51 +211,152 @@ export function pathBetween(s: State, a: number, b: number) {
   }
   return []
 }
-export function service(s: State, a: number, b: number, engine: number) {
+
+export function service(
+  s: State,
+  a: number,
+  b: number,
+  engine: number,
+  cargo: Cargo = options(a, b)[0] ?? 'Mail',
+  cars = 1,
+) {
   const path = pathBetween(s, a, b),
     model = engines[engine]
   const length = path
     .slice(1)
     .reduce((sum, p, i) => sum + distance(path[i], p), 0)
-  const duration = Math.ceil(length / (model?.speed || 1))
-  const pay = path.length
-    ? 1400 + 300 * Math.round(distance(towns[a].p, towns[b].p))
-    : 0
+  const duration = Math.ceil(
+    (length * (1 + 0.12 * (cars - 1))) / (model?.speed || 1),
+  )
+  const pay =
+    path.length && goods[cargo]
+      ? goods[cargo].rate +
+        (cargo === 'Mail' ? 110 : 300) *
+          Math.round(distance(towns[a].p, towns[b].p))
+      : 0
+  const price = (model?.price ?? 0) + extraCar * (cars - 1)
   const error =
     !model || !path.length
       ? 'Connect two stations first.'
-      : s.trains.some((t) => t.a === a && t.b === b)
-        ? 'Already running in this direction.'
-        : model.price > s.cash
-          ? 'Insufficient funds.'
-          : ''
-  return { train: { a, b, path, engine, elapsed: 0, duration, pay }, error }
+      : !options(a, b).includes(cargo)
+        ? 'No market for this cargo.'
+        : !Number.isInteger(cars) || cars < 1 || cars > 4
+          ? 'Choose one to four cars.'
+          : s.trains.some((t) => t.a === a && t.b === b && t.cargo === cargo)
+            ? 'This cargo already has service.'
+            : price > s.cash
+              ? 'Insufficient funds.'
+              : cargo !== 'Mail' &&
+                  industry[a].input &&
+                  !s.trains.some(
+                    (t) => t.b === a && t.cargo === industry[a].input,
+                  )
+                ? 'Start a ' +
+                  industry[a].input +
+                  ' service to ' +
+                  towns[a].name +
+                  ' first.'
+                : ''
+  return {
+    train: {
+      a,
+      b,
+      path,
+      engine,
+      elapsed: 0,
+      duration,
+      pay,
+      cargo,
+      cars,
+      loaded: 0,
+      trips: 0,
+      revenue: 0,
+    },
+    price,
+    error,
+  }
 }
-export function dispatch(s: State, a: number, b: number, engine: number) {
-  const { train, error } = service(s, a, b, engine)
+// A departure reserves both cargo and buyer orders. Inbound materials
+// reserve warehouse space until converted into finished goods at arrival.
+export function available(s: State, t: Train) {
+  const buyer = s.markets[t.b],
+    site = industry[t.b]
+  const inTransit = s.trains.reduce(
+    (n, other) =>
+      n + (other.b === t.b && other.cargo === t.cargo ? other.loaded : 0),
+    0,
+  )
+  const room =
+    site.input === t.cargo
+      ? capacity - buyer.stock[site.output] - inTransit
+      : capacity
+  return Math.max(
+    0,
+    Math.min(
+      t.cars,
+      s.markets[t.a].stock[t.cargo],
+      buyer.orders[t.cargo],
+      room,
+    ),
+  )
+}
+function load(s: State, t: Train) {
+  t.loaded = available(s, t)
+  s.markets[t.a].stock[t.cargo] -= t.loaded
+  s.markets[t.b].orders[t.cargo] -= t.loaded
+}
+export function dispatch(
+  s: State,
+  a: number,
+  b: number,
+  engine: number,
+  cargo?: Cargo,
+  cars = 1,
+) {
+  const { train, error, price } = service(s, a, b, engine, cargo, cars)
   if (error) return false
-  s.cash -= engines[engine].price
+  s.cash -= price
+  load(s, train)
   s.trains.push(train)
   return true
 }
+function deliver(s: State, t: Train) {
+  const amount = t.loaded * t.pay,
+    site = industry[t.b],
+    buyer = s.markets[t.b]
+  buyer.delivered[t.cargo] += t.loaded
+  if (site.input === t.cargo) buyer.stock[site.output] += t.loaded
+  s.loads += t.loaded
+  s.cash += amount
+  s.earned += amount
+  t.revenue += amount
+  t.trips++
+  t.loaded = 0
+}
 export function tick(s: State, seconds: number) {
   if (!Number.isFinite(seconds) || seconds <= 0) return
-  s.time += seconds
-  for (const t of s.trains) {
-    const count = (v: number) => Math.floor((v + t.duration) / (2 * t.duration))
-    const loads = count(t.elapsed + seconds) - count(t.elapsed)
-    t.elapsed += seconds
-    s.loads += loads
-    s.cash += loads * t.pay
-    s.earned += loads * t.pay
+  const start = Math.floor(s.time)
+  s.time = Math.round((s.time + seconds) * 1e9) / 1e9
+  // Advance in economic seconds. Process all arrivals before new departures.
+  for (let i = start + 1; i <= Math.floor(s.time); i++) {
+    production(s.markets, i)
+    for (const t of s.trains) {
+      if (!t.loaded && t.elapsed === 0) continue
+      t.elapsed = (t.elapsed + 1) % (2 * t.duration)
+      if (t.elapsed === t.duration) deliver(s, t)
+    }
+    for (const t of s.trains) if (!t.elapsed && !t.loaded) load(s, t)
   }
 }
-export function position(t: Train) {
-  const phase = (t.elapsed / t.duration) % 2,
+export function position(t: Train, fraction = 0, offset = 0) {
+  const phase =
+      (t.elapsed + (t.loaded || t.elapsed ? fraction : 0)) / t.duration,
     reverse = phase >= 1
   const path = reverse ? [...t.path].reverse() : t.path
   const lengths = path.slice(1).map((p, i) => distance(path[i], p))
-  let left = (phase % 1) * lengths.reduce((a, b) => a + b, 0)
+  let left = (phase % 1) * lengths.reduce((a, b) => a + b, 0) - offset
+  const visible = left >= 0
+  left = Math.max(0, left)
   let i = 0
   while (i < lengths.length - 1 && left >= lengths[i]) left -= lengths[i++]
   const a = path[i],
@@ -234,6 +366,7 @@ export function position(t: Train) {
   return {
     x: x(a) + (dx * left) / lengths[i],
     y: y(a) + (dy * left) / lengths[i],
+    visible,
     angle: Math.atan2(dy, dx),
   }
 }
@@ -258,7 +391,7 @@ export function upgrade(raw: string) {
     const { train } = service(s, a, b, 0)
     s.trains.push({ ...train, elapsed, pay })
   }
-  return restore(
+  return migrate(
     JSON.stringify({
       ...s,
       cash: old.cash,
@@ -267,4 +400,37 @@ export function upgrade(raw: string) {
       loads: old.loads,
     }),
   )
+}
+
+// Earlier trains retain their per-car rate. Unserved or incompatible
+// commodities fall back to mail so old networks can keep operating.
+export function migrate(raw: string) {
+  const s: State = JSON.parse(raw)
+  s.markets = markets()
+  const supported = new Set<number>()
+  for (let pass = 0; pass < industry.length; pass++) {
+    for (const t of s.trains) {
+      const site = industry[t.a]
+      if (
+        (!site.input || supported.has(t.a)) &&
+        industry[t.b].input === site.output
+      )
+        supported.add(t.b)
+    }
+  }
+  for (const t of s.trains) {
+    t.cargo =
+      industry[t.a].input && !supported.has(t.a) ? 'Mail' : options(t.a, t.b)[0]
+    t.cars = 1
+    t.loaded = 0
+    t.trips = 0
+    t.revenue = 0
+    t.elapsed = Math.floor(t.elapsed) % (2 * t.duration)
+  }
+  for (const t of s.trains)
+    if (t.elapsed < t.duration) {
+      load(s, t)
+      if (!t.loaded) t.elapsed = 0
+    }
+  return restore(JSON.stringify(s))
 }

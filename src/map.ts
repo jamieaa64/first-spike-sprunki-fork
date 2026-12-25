@@ -1,3 +1,4 @@
+import { goods } from './market'
 import Phaser from 'phaser'
 import {
   towns,
@@ -171,14 +172,31 @@ export function launch(
       ctx.stroke()
     }
     for (const train of state.trains) {
-      const pos = position(train)
-      ctx.save()
-      ctx.translate(pos.x * size + 20, pos.y * size + 20)
-      ctx.rotate(pos.angle)
-      rect(-27, -6, 18, 12, '#49271e')
-      rect(-25, -5, 14, 10, train.engine ? '#b34525' : '#db9820')
+      // Each car follows the track around bends and rolls out of the depot.
+      const place = (offset: number) => {
+        const pos = position(train, state.time % 1, offset / size)
+        if (!pos.visible) return false
+        ctx.save()
+        ctx.translate(pos.x * size + 20, pos.y * size + 20)
+        ctx.rotate(pos.angle)
+        return true
+      }
+      for (let i = train.cars - 1; i >= 0; i--) {
+        if (!place(18 + i * 19)) continue
+        rect(-9, -6, 18, 12, '#392f21')
+        rect(
+          -7,
+          -4,
+          14,
+          8,
+          i < train.loaded ? goods[train.cargo].color : '#958f77',
+        )
+        if (i < train.loaded) rect(-6, -4, 12, 2, '#ffe7b3')
+        ctx.restore()
+      }
+      if (!place(0)) continue
       rect(-7, -6, 19, 12, '#242827')
-      rect(-8, -8, 9, 16, '#892e22')
+      rect(-8, -8, 9, 16, train.engine ? '#b02d19' : '#3e535b')
       rect(-6, -5, 5, 10, '#ffcb64')
       rect(7, -4, 5, 8, '#101717')
       rect(11, -2, 3, 4, '#fffdda')
