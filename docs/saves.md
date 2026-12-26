@@ -10,7 +10,7 @@ The game writes after purchases, about every two seconds, on page hide and befor
 
 ## One format
 
-[restore](../src/sim.ts) reads the current format only. The version number goes up whenever the format changes, without a converter, so a save from before the change no longer loads. Nobody has played the game yet. Converters can be added when the game has players.
+[restore](../src/sim/saves.ts) reads the current format only. The version number goes up whenever the format changes, without a converter, so a save from before the change no longer loads. Nobody has played the game yet. Converters can be added when the game has players.
 
 ## A save that cannot be read
 
@@ -98,7 +98,7 @@ A load's `amount` counts riders in a coach and is one carload otherwise. Riders 
 
 ## Before changing the format
 
-1. Raise `version` in [sim.ts](../src/sim.ts).
+1. Raise `version` in [state.ts](../src/sim/state.ts).
 2. Add each new field to the checks in `restore`, and to the tables above.
 3. Test that a running game reloads unchanged, partway through a trip, and that another version is rejected.
 

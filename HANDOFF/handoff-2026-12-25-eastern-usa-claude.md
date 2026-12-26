@@ -14,6 +14,7 @@ Follows [track, stations and shuffled industries](handoff-2026-12-25-track-stati
 - **Rivals.** Up to three on this map. They build more slowly there, and a route's income has a limit on every map.
 - **Speed.** The map draws in pieces, rival searches are bounded, and track routes share one graph.
 - **Engines.** The Cricket (1828) and Heron (1836).
+- **Smaller files.** `src/sim.ts` is now the clock and seventeen parts in `src/sim/`, each using only earlier parts. No rule changed. See [how the simulation is divided](../docs/walkthrough.md#how-the-simulation-is-divided).
 - **Docs.** A [code walkthrough](../docs/walkthrough.md).
 
 ## What worked, what didn't

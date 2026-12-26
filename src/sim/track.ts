@@ -1,0 +1,411 @@
+// Laying track, bridges, tunnels and second track, and what they cost.
+import {
+  type Edge,
+  type Track,
+  player,
+  type State,
+  type StatePart,
+} from './state.ts'
+import { tunnelPrice, longestTunnel, tunnelDepth } from '../tunnels.ts'
+import { bridgeType, bridgeTypes, type BridgeKind } from '../bridges.ts'
+import { pace } from '../finance.ts'
+import { doublingRate, type Block } from '../signals.ts'
+import { catalog } from '../engines.ts'
+import { depot } from '../stations.ts'
+import type { LandPart } from './land.ts'
+import type { RoutesPart } from './routes.ts'
+import type { SignalsPart } from './signals.ts'
+
+export function createTrack({
+  key,
+  distance,
+  cell,
+  x,
+  y,
+  isBridge,
+  hills,
+  water,
+  heights,
+  sea,
+  valid,
+  year,
+  post,
+  washed,
+  grade,
+  inTunnel,
+  settle,
+  blocks,
+  occupants,
+  clear,
+}: LandPart & StatePart & RoutesPart & SignalsPart) {
+  // Railroads may not share or cross each other's track. They can only meet in
+  // a station.
+  function trespass(lines: Edge[]) {
+    const tiles = new Set(lines.flat())
+    const known = new Set(lines.map(([a, b]) => key(a, b)))
+    return (u: number, v: number, stations: number[]) =>
+      [u, v].some((p) => tiles.has(p) && !stations.includes(p)) ||
+      known.has(key(u, v)) ||
+      (distance(u, v) > 1 && known.has(key(cell(x(u), y(v)), cell(x(v), y(u)))))
+  }
+
+  const rivalLines = (s: State) =>
+    s.rivals.flatMap((rival) => rival.routes.flatMap((route) => route.edges))
+
+  const plainCost = (u: number, v: number) => (distance(u, v) > 1 ? 210 : 150)
+
+  const edgeCost = (u: number, v: number, works: Track[4] = 'trestle') =>
+    plainCost(u, v) +
+    (works === 'tunnel'
+      ? Math.round(tunnelPrice * distance(u, v))
+      : (isBridge(u, v) ? bridgeType(works!).price : 0) +
+        (hills(u) || hills(v) ? 240 : 0))
+
+  // What it costs today. The books of worth keep the price of normal times.
+  const priceOfTrack = (s: State, u: number, v: number, works?: Track[4]) =>
+    Math.round(edgeCost(u, v, works) * pace(s.climate))
+
+  const bridgesForSale = (s: State) =>
+    bridgeTypes.filter((type) => type.year <= year(s))
+
+  // The segments of one bridge: those that share a river tile.
+  function crossing(s: State, a: number, b: number) {
+    const found = new Set<Track>()
+    const open = [a, b].filter(water)
+    const seen = new Set(open)
+    for (const line of s.track)
+      if (key(line[0], line[1]) === key(a, b)) found.add(line)
+    while (open.length) {
+      const p = open.pop()!
+      for (const line of s.track) {
+        if (line[0] !== p && line[1] !== p) continue
+        found.add(line)
+        for (const q of [line[0], line[1]])
+          if (water(q) && !seen.has(q)) {
+            seen.add(q)
+            open.push(q)
+          }
+      }
+    }
+    return [...found]
+  }
+
+  // Every bridge, or those that touch one tile.
+  function bridges(s: State, p?: number) {
+    const seen = new Set<ReturnType<typeof key>>()
+    return s.track.flatMap(([a, b]) => {
+      if (!isBridge(a, b) || seen.has(key(a, b))) return []
+      const lines = crossing(s, a, b)
+      for (const [u, v] of lines) seen.add(key(u, v))
+      return p === undefined || lines.some(([u, v]) => u === p || v === p)
+        ? [lines]
+        : []
+    })
+  }
+
+  // Replacing a bridge costs the full price of the new one.
+  function upgradeQuote(s: State, a: number, b: number, kind: BridgeKind) {
+    const type = bridgeType(kind)
+    const lines = crossing(s, a, b)
+    const price = lines.reduce(
+      (n, [, , , double]) =>
+        n +
+        Math.round(
+          type.price * pace(s.climate) * (double ? 1 + doublingRate : 1),
+        ),
+      0,
+    )
+    const error = washed(s, a, b)
+      ? 'Wait until the bridge is rebuilt.'
+      : !lines.some(
+            ([, , , , now]) =>
+              now && bridgeType(now as BridgeKind).risk > type.risk,
+          )
+        ? 'Choose a better bridge.'
+        : type.year > year(s)
+          ? 'Not for sale yet.'
+          : s.receivership
+            ? 'Repay every bond before building bridges.'
+            : price > s.cash
+              ? 'Insufficient funds.'
+              : ''
+    return { price, error }
+  }
+
+  function upgradeBridge(s: State, a: number, b: number, kind: BridgeKind) {
+    const { price, error } = upgradeQuote(s, a, b, kind)
+    if (error) return false
+    const lines = new Set(crossing(s, a, b).map(([u, v]) => key(u, v)))
+    s.track = s.track.map(([u, v, owner, double, bridge]): Track => [
+      u,
+      v,
+      owner,
+      double,
+      lines.has(key(u, v)) ? kind : bridge,
+    ])
+    post(s, 'construction', -price)
+    return true
+  }
+
+  // Where a tunnel can replace part of a line. As in the original it runs
+  // straight and level, so it comes out where the ground is no higher than
+  // where it went in, starting from the lower or the higher side. It passes
+  // under open land only.
+  function bores(s: State, squares: number[]) {
+    const used = new Set(s.track.flatMap(([a, b]) => [a, b]))
+    const mouths = new Set(
+      s.track.flatMap(([a, b, , , works]) =>
+        works === 'tunnel' ? [a, b] : [],
+      ),
+    )
+    const found: number[][] = []
+    for (let i = 0; i < squares.length - 2; i++) {
+      const start = squares[i]
+      if (mouths.has(start) || water(start)) continue
+      const step = squares[i + 1] - start
+      let best = 0
+      let top = Infinity
+      for (let n = 1; n <= longestTunnel && i + n < squares.length; n++) {
+        const p = squares[i + n]
+        if (p - squares[i + n - 1] !== step || isBridge(squares[i + n - 1], p))
+          break
+        // `top` is the lowest square passed under so far.
+        const mouth = Math.max(heights[start], heights[p])
+        if (n > 1 && top > mouth && !mouths.has(p)) {
+          const peak = Math.max(
+            ...squares.slice(i + 1, i + n).map((q) => heights[q]),
+          )
+          if (peak >= mouth + tunnelDepth) best = n
+        }
+        if (used.has(p) || squares.indexOf(p) !== squares.lastIndexOf(p)) break
+        top = Math.min(top, heights[p])
+      }
+      if (!best) continue
+      found.push(squares.slice(i, i + best + 1))
+      i += best
+    }
+    return found
+  }
+
+  // What a line through these squares costs. Distant squares are joined by a
+  // digital straight line. Shared edges are paid for once.
+  function measure(
+    s: State,
+    points: number[],
+    bridge: BridgeKind,
+    tunnel = false,
+  ) {
+    const squares = points.slice(0, 1)
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1],
+        b = points[i],
+        dx = x(b) - x(a),
+        dy = y(b) - y(a)
+      const steps = Math.max(Math.abs(dx), Math.abs(dy))
+      for (let j = 1; j <= steps; j++)
+        squares.push(
+          cell(
+            Math.round(x(a) + (dx * j) / steps),
+            Math.round(y(a) + (dy * j) / steps),
+          ),
+        )
+    }
+    const tunnels = tunnel ? bores(s, squares) : []
+    const under = new Set(
+      tunnels.flatMap((bore) => bore.slice(1).map((p, i) => key(bore[i], p))),
+    )
+    const known = new Set(s.track.map(([a, b]) => key(a, b)))
+    const edges: Edge[] = []
+    let cost = 0,
+      bridges = 0,
+      grades = 0,
+      steepest = 0
+    for (let i = 1; i < squares.length; i++) {
+      const [u, v] = [squares[i - 1], squares[i]]
+      if (known.has(key(u, v))) continue
+      known.add(key(u, v))
+      edges.push([u, v])
+      const bore = under.has(key(u, v))
+      cost += priceOfTrack(s, u, v, bore ? 'tunnel' : bridge)
+      if (bore) continue
+      steepest = Math.max(steepest, Math.abs(grade(u, v)))
+      if (isBridge(u, v)) bridges++
+      if (hills(u) || hills(v)) grades++
+    }
+    return { edges, cost, bridges, grades, steepest, tunnels }
+  }
+
+  // Rules for the track itself, wherever it runs.
+  function trackError(
+    s: State,
+    points: number[],
+    { edges, bridges }: ReturnType<typeof measure>,
+    bridge: BridgeKind,
+  ) {
+    if (s.receivership && edges.length)
+      return 'Repay every bond before laying more track.'
+    const foreign = trespass(rivalLines(s))
+    const ends = [points[0], points.at(-1)!].filter((p) =>
+      s.rivals.some(({ stations }) => stations.includes(p)),
+    )
+    if (edges.some((edge) => edge.some(sea)))
+      return 'Track cannot cross open water.'
+    if (edges.some(([u, v]) => foreign(u, v, ends)))
+      return "You cannot cross a rival's track."
+    if (edges.some((edge) => edge.some((p) => inTunnel(s, p))))
+      return 'Track cannot cross or join a tunnel.'
+    return bridges && bridgeType(bridge).year > year(s)
+      ? 'That bridge is not for sale yet.'
+      : ''
+  }
+
+  // Leaves a new railway enough for its first engine and any depots still
+  // needed to run it.
+  function budgetError(s: State, cost: number, depots = 0) {
+    if (cost > s.cash) return 'Insufficient funds.'
+    const first =
+      Math.min(...catalog(year(s)).map((e) => e.price)) + depots * depot
+    if (s.trains.length || cost + first <= s.cash) return ''
+    return (
+      'Reserve $' +
+      first.toLocaleString('en-US') +
+      (depots
+        ? ' for stations and your first engine.'
+        : ' for your first engine.')
+    )
+  }
+
+  const stationCount = (s: State) => s.stations.filter((p) => p >= 0).length
+
+  // Track can run anywhere on land, with or without stations.
+  function trackQuote(
+    s: State,
+    points: number[],
+    bridge: BridgeKind = 'trestle',
+    tunnel = false,
+  ) {
+    if (!points.every(valid))
+      return { ...measure(s, [], bridge), error: 'Off the map.' }
+    const line = measure(s, points, bridge, tunnel)
+    const error =
+      points.length < 2
+        ? 'Lay at least one piece of track.'
+        : [points[0], points.at(-1)!].some(water)
+          ? 'Start and finish on land.'
+          : trackError(s, points, line, bridge) ||
+            (!line.cost
+              ? 'There is already track here.'
+              : budgetError(s, line.cost, Math.max(0, 2 - stationCount(s))))
+    return { ...line, error }
+  }
+
+  function addTrack(
+    s: State,
+    { edges, tunnels }: ReturnType<typeof measure>,
+    bridge: BridgeKind,
+  ) {
+    const under = new Set(
+      tunnels.flatMap((bore) => bore.slice(1).map((p, i) => key(bore[i], p))),
+    )
+    s.queues = []
+    s.track.push(
+      ...edges.map(([a, b]): Track => [
+        a,
+        b,
+        player,
+        false,
+        under.has(key(a, b)) ? 'tunnel' : isBridge(a, b) ? bridge : null,
+      ]),
+    )
+    for (const t of s.trains) settle(s, t)
+  }
+
+  function layTrack(
+    s: State,
+    points: number[],
+    bridge: BridgeKind = 'trestle',
+    tunnel = false,
+  ) {
+    const q = trackQuote(s, points, bridge, tunnel)
+    if (q.error) return false
+    addTrack(s, q, bridge)
+    post(s, 'construction', -q.cost)
+    return true
+  }
+
+  const doublingCost = (s: State, block: Block) =>
+    Math.round(
+      block.edges
+        .filter(([, , , double]) => !double)
+        .reduce(
+          (sum, [a, b, , , bridge]) => sum + priceOfTrack(s, a, b, bridge),
+          0,
+        ) * doublingRate,
+    )
+
+  function doublingError(s: State, block: Block) {
+    if (block.edges.some(([a, b]) => washed(s, a, b)))
+      return 'Wait until the bridge is rebuilt.'
+    if (block.edges.some(([, , , , works]) => works === 'tunnel'))
+      return 'A tunnel carries one track. A signal tower outside it divides the line.'
+    if (
+      block.edges.some(
+        ([, , , , works]) =>
+          works && works !== 'tunnel' && !bridgeType(works).double,
+      )
+    )
+      return 'A wooden trestle carries one track. Replace the bridge first.'
+    return doublingCost(s, block) > s.cash ? 'Insufficient funds.' : ''
+  }
+
+  // Lays a second track through the block that holds this segment.
+  function doubleTrack(s: State, a: number, b: number) {
+    const block = blocks(s).at(a, b)
+    if (!block || block.double || doublingError(s, block)) return false
+    if (s.receivership) return false
+    post(s, 'construction', -doublingCost(s, block))
+    const edges = new Set(block.edges.map(([a, b]) => key(a, b)))
+    s.queues = []
+    s.track = s.track.map(([a, b, owner, double, bridge]): Track => [
+      a,
+      b,
+      owner,
+      double || edges.has(key(a, b)),
+      bridge,
+    ])
+    return true
+  }
+
+  const blocksAt = (s: State, p: number) =>
+    blocks(s)
+      .around(p)
+      .map((block) => ({
+        ...block,
+        cost: doublingCost(s, block),
+        error: doublingError(s, block),
+        trains: occupants(s, block).map((t) => t.id),
+        // Another train can enter now.
+        clear: clear(s, block),
+      }))
+
+  return {
+    trespass,
+    plainCost,
+    edgeCost,
+    priceOfTrack,
+    bridgesForSale,
+    bridges,
+    upgradeQuote,
+    upgradeBridge,
+    measure,
+    trackError,
+    budgetError,
+    stationCount,
+    trackQuote,
+    addTrack,
+    layTrack,
+    doubleTrack,
+    blocksAt,
+  }
+}
+export type TrackPart = ReturnType<typeof createTrack>

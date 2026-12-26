@@ -6,7 +6,7 @@
 
 1. [App.vue](../src/App.vue) selects a scenario from the URL, creates a simulation and wraps the mutable state in Vue reactivity. Unbuilt survey points, panel selection, speed and feedback messages belong to the UI.
 2. [map.ts](../src/map.ts) resolves hits in reverse drawing order for inspection. Build, Trains and Signals use the underlying tile. The camera lives here too. It is not saved, and the simulation never sees it. While building, it also reports each square a drag crosses. `lay` in [board.ts](../src/board.ts) accepts only a square beside the end of the line, and takes track up when the line doubles back. A line starts and ends exactly where it is laid.
-3. [sim.ts](../src/sim.ts) prices track with `trackQuote` and a station with `stationQuote`. `layTrack` and `placeStation` run the same checks again before committing. The interface passes every square of the line. `survey` and `build` do both in one step, with a depot at each end, for scripts and tests. They may pass distant points, which are joined with a straight line. It deduplicates edges and quotes new costs. Build runs the survey again before committing. The first station gets an engine shop. A rejected build leaves the treasury untouched.
+3. The [simulation](../src/sim.ts) prices track with `trackQuote` and a station with `stationQuote`. `layTrack` and `placeStation` run the same checks again before committing. The interface passes every square of the line. `survey` and `build` do both in one step, with a depot at each end, for scripts and tests. They may pass distant points, which are joined with a straight line. It deduplicates edges and quotes new costs. Build runs the survey again before committing. The first station gets an engine shop. A rejected build leaves the treasury untouched.
 4. [RouteEditor.vue](../src/RouteEditor.vue) edits a list of stops. The service quote checks the engine, the route, the car and train limits and funds. Every pair of stops in a row must be joined by track, and every car needs a supplier and a later buyer. Dispatch deducts the engine and extra cars, picks an engine shop, appends the train and runs its first second there. It can begin idle. Reroute applies the same route checks to a running train.
 5. The UI advances the simulation clock. Phaser asks for positions along each saved path. The rendering layer interpolates motion between whole seconds. It never awards receipts.
 
@@ -18,7 +18,7 @@
 | [market.ts](../src/market.ts) | Commodity catalog, industry inputs, eligible orders and production | Stocks are carloads. Several sites can contribute to a single depot market |
 | [grades.ts](../src/grades.ts) | Heights from a scenario's hills, and how much a climb slows a train | A train's place on its leg follows from the time of each segment, so use `covered` and not distance |
 | [tunnels.ts](../src/tunnels.ts) | The price and limits of a tunnel | Whether a segment is level depends on the track, so `effort` needs the state |
-| [growth.ts](../src/growth.ts) | Rates and limits for growing towns and changing industries | `sim.ts` replaces the list of industries through `setSites`, so that station areas are worked out again |
+| [growth.ts](../src/growth.ts) | Rates and limits for growing towns and changing industries | The simulation replaces the list of industries through `setSites`, so that station areas are worked out again |
 | [engines.ts](../src/engines.ts) | Engine models, sale dates and upkeep rates | A model's ID never changes. Never remove one that a save could hold |
 | [pay.ts](../src/pay.ts) | Pay classes and the rate for a load or rider | Pure function of traffic, distance, time and year. Called at delivery and for quotes |
 | [trains.ts](../src/trains.ts) | Route, car and load types, limits, coupling and leaving rules | Loaded cars are never dropped by coupling |
@@ -26,12 +26,13 @@
 | [bridges.ts](../src/bridges.ts) | Kinds of bridge, their prices, years and flood risk | A trestle never carries two tracks |
 | [signals.ts](../src/signals.ts) | Blocks, tower price, second-track cost share and right of way | A switch never divides a block |
 | [career.ts](../src/career.ts) | Difficulty levels, difficulty factor, retirement score and posts | Pure functions. [CareerScore.vue](../src/CareerScore.vue) shows the sum |
-| [finance.ts](../src/finance.ts) | Bond rates, economy, share and trade prices, stockholder judgment | Pure functions. Money moves in sim.ts |
+| [finance.ts](../src/finance.ts) | Bond rates, economy, share and trade prices, stockholder judgment | Pure functions. Money moves in [sim/finance.ts](../src/sim/finance.ts) |
 | [rivals.ts](../src/rivals.ts) | Rival and war types, companies, odds, incomes and council thresholds | Rivals have no simulated trains |
 | [priority.ts](../src/priority.ts) | Priority request type, fee, odds, carrying cars and random generator | The generator state lives in the save |
 | [passengers.ts](../src/passengers.ts) | Directional waiting counts, capacity, queue validation | Matrix row is origin, column is destination, diagonal stays zero |
 | [books.ts](../src/books.ts) | Calendar, two-year fiscal periods, monthly books, yearly totals and their validation | Each month's closing cash is the next month's opening cash |
-| [sim.ts](../src/sim.ts) | Company state, graph, services, settlement, objectives and import | Simulation tests run without Vue, Phaser or a browser |
+| [sim.ts](../src/sim.ts) | Joins the parts below, runs the clock, checks the objective | Simulation tests run without Vue, Phaser or a browser |
+| [sim/](../src/sim/state.ts) | Company state and every rule that acts on it, in seventeen parts | A part uses only parts created before it. The [walkthrough](walkthrough.md#how-the-simulation-is-divided) lists them |
 | [App.vue](../src/App.vue), [RouteEditor.vue](../src/RouteEditor.vue), [ShipList.vue](../src/ShipList.vue) | Input, clock driver, autosave and scenario switching | Rendering and opening reports must not change market state |
 | [resources.ts](../src/resources.ts) | Places a region's industries for each new game | Draws only from the random source it is given, so a seed repeats a layout |
 | [regions/](../src/regions/eastern-usa.ts) | Generated terrain and cities | Change [region.mjs](../scripts/region.mjs) and run it again. Do not edit by hand |
@@ -75,7 +76,7 @@ A train that stops loads again each second until it may leave. Only an arrival t
 - Blocks are derived from track, stations and towers and are not saved. Only running trains occupy them. A train's `held` second is saved, so a reload keeps the queue order.
 - `priceOfTrack` follows the economy and prices purchases. `edgeCost` is the normal price used for net worth.
 - A rival's cash is its own and is not in the books. Money between it and the player goes through the `shares` account.
-- All cash changes go through `post` in sim.ts, which also records them in the open month. Never change `cash` directly.
+- All cash changes go through `post` in [state.ts](../src/sim/state.ts), which also records them in the open month. Never change `cash` directly.
 - Station size sets upkeep and the riders added every six seconds. A delivery cannot fill finished goods past capacity.
 - Cash changes on construction, towers, second track, enlargement, shops, dispatch, engine replacement, paid arrivals and month ends. Pause and repaint cannot generate money.
 

@@ -1,0 +1,162 @@
+// What a station at a square would reach: the towns, industries and goods. Also
+// the industries a new game starts with.
+import { dealResources } from '../resources.ts'
+import { nextRandom } from '../priority.ts'
+import { type Site, industryType } from '../growth.ts'
+import { stationSizes } from '../stations.ts'
+import {
+  type Catchment,
+  catchment,
+  options as marketOptions,
+} from '../market.ts'
+import type { Traffic } from '../pay.ts'
+import type { Scenario } from '../scenarios.ts'
+import type { LandPart } from './land.ts'
+
+export function createCoverage(
+  scenario: Scenario,
+  { cols, rows, height, water, towns, terrain, cell, gap, distance }: LandPart,
+) {
+  // A works stands in the middle of its city. Nothing else goes there.
+  const land = { cols, rows, height, water }
+
+  const centers = towns.map(({ p }) => p)
+
+  // The industries of a region, and the seed that follows.
+  function deal(seed: number) {
+    const sites = dealResources(
+      towns.filter(({ demand }) => demand),
+      land,
+      () => {
+        const next = nextRandom(seed)
+        seed = next.seed
+        return next.value
+      },
+      [],
+      towns.filter(({ demand }) => !demand).map(({ p }) => p),
+    )
+    return { sites, seed }
+  }
+
+  // A station collects from the tiles within its reach. No two stations may
+  // claim the same tile. Unbuilt towns preview a depot on the center tile.
+  const startingSites: Site[] = terrain
+    ? deal(scenario.seed).sites
+    : [...scenario.sites, ...scenario.places].map(({ col, row, industry }) => ({
+        p: cell(col, row),
+        kind: industry.id,
+        paid: 0,
+      }))
+
+  // The towns whose center a station here would reach, nearest first. It serves
+  // all of their people.
+  const within = new Map<number, number[]>()
+
+  function townsWithin(p: number, reach = 1) {
+    const id = p * (stationSizes.length + 1) + reach
+    if (!within.has(id))
+      within.set(
+        id,
+        towns
+          .flatMap((t, i) => (!t.rural && gap(p, t.p) <= reach ? [i] : []))
+          .sort((a, b) => distance(p, towns[a].p) - distance(p, towns[b].p)),
+      )
+    return within.get(id)!
+  }
+
+  // A city of a region that is not founded yet has nobody.
+  const inhabited = (people: number[], i: number) =>
+    !towns[i].history || people[i] > 0
+
+  // One set of areas for each list of industries. The list is replaced, never
+  // changed, when an industry opens or closes.
+  const caches = new WeakMap<Site[], Map<number, Catchment>>()
+
+  function coverage(
+    p: number,
+    reach = 1,
+    sites = startingSites,
+    people = scenario.towns.map(({ demand }) => demand),
+  ) {
+    const rural = !townsWithin(p, reach).some((i) => inhabited(people, i))
+    if (!caches.has(sites)) caches.set(sites, new Map())
+    const cache = caches.get(sites)!
+    const id = 2 * (p * (stationSizes.length + 1) + reach) + (rural ? 1 : 0)
+    if (!cache.has(id))
+      cache.set(
+        id,
+        catchment(
+          sites
+            .filter((site) => gap(p, site.p) <= reach)
+            .map((site) => industryType(site.kind)),
+          rural,
+        ),
+      )
+    return cache.get(id)!
+  }
+
+  const profile = (
+    i: number,
+    stations: number[],
+    reach: number[],
+    sites: Site[],
+    people?: number[],
+  ) =>
+    stations[i] >= 0
+      ? coverage(stations[i], reach[i], sites, people)
+      : towns[i]
+        ? coverage(towns[i].p, 1, sites, people)
+        : nowhere
+
+  const profiles = (
+    stations: number[],
+    reach: number[] = [],
+    sites = startingSites,
+    people?: number[],
+  ) =>
+    Array.from({ length: Math.max(towns.length, stations.length) }, (_, i) =>
+      profile(i, stations, reach, sites, people),
+    )
+
+  const nowhere = catchment([], true)
+
+  // Whether people travel to and from here. A station in the country has none
+  // unless its area takes in the middle of a town.
+  const populated = (stations: number[], reach: number[], i: number) =>
+    stations[i] >= 0
+      ? townsWithin(stations[i], reach[i]).length > 0
+      : !!towns[i] && !towns[i].rural
+
+  const industry = profiles([])
+
+  function options(
+    a: number,
+    b: number,
+    stations: number[] = [],
+    reach: number[] = [],
+    sites = startingSites,
+  ): Traffic[] {
+    const areas = profiles(stations, reach, sites)
+    if (!areas[a] || !areas[b] || a === b) return []
+    const goods = marketOptions(areas[a], areas[b])
+    return [a, b].every((i) => populated(stations, reach, i))
+      ? [...goods, 'Passengers']
+      : goods
+  }
+
+  return {
+    land,
+    centers,
+    deal,
+    startingSites,
+    townsWithin,
+    inhabited,
+    coverage,
+    profile,
+    profiles,
+    nowhere,
+    industry,
+    options,
+  }
+}
+export type CoveragePart = ReturnType<typeof createCoverage>

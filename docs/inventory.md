@@ -120,7 +120,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 
 ## Code and test index
 
-- [SIM](../src/sim.ts) — createSimulation, survey, build, pathBetween, service, available, dispatch, reroute, runRivals, sellBond, declareBankruptcy, tradeStock, tender, orderTrack, meet, buildTower, doubleTrack, pause, enlarge, buildEngineShop, buildShop, fee, deliver, tick, objective, restore and migrations.
+- [SIM](../src/sim.ts) and its parts in [src/sim](../src/sim/state.ts) — createSimulation, survey, build, pathBetween, service, available, dispatch, reroute, runRivals, sellBond, declareBankruptcy, tradeStock, tender, orderTrack, meet, buildTower, doubleTrack, pause, enlarge, buildEngineShop, buildShop, fee, deliver, tick, objective and restore.
 - [MARKET](../src/market.ts) — goods, buyer eligibility, stock, orders and production. [WORLD](../src/scenarios.ts) — scenario data, sites, hints and objectives.
 - [UI](../src/App.vue) — time controls, save selection, market view and train purchase. [Route form](../src/RouteEditor.vue) — stops and cars. [MAP](../src/map.ts) — rendering and input.
 - TEST — [construction and service](../test/sim.mjs), [markets](../test/markets.mjs), [scenarios](../test/scenarios.mjs). The initial audit covered sixteen tests. Later coverage includes [passengers and depot reach](../test/passengers.mjs) and the [handbook opening](../test/handbook.mjs). A row citing code alone is an inspection finding. These tests do not establish historical fidelity.

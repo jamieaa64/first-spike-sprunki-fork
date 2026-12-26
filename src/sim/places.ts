@@ -1,0 +1,196 @@
+// Towns, farms and stations as they stand now: names, people, markets and who
+// serves them.
+import { period, months, periodMonths } from '../books.ts'
+import { type Catchment, markets as makeMarkets, mailTown } from '../market.ts'
+import type { Track, State } from './state.ts'
+import { stationSize } from '../stations.ts'
+import { pace } from '../finance.ts'
+import type { LandPart } from './land.ts'
+import type { CoveragePart } from './coverage.ts'
+
+export function createPlaces({
+  gap,
+  towns,
+  x,
+  size,
+  y,
+  distance,
+  inhabited,
+  townsWithin,
+  profile,
+  profiles,
+}: LandPart & CoveragePart) {
+  const inReach = (s: State, i: number, p: number) =>
+    s.stations[i] >= 0 && gap(s.stations[i], p) <= s.reach[i]
+
+  const settled = (s: State, i: number) => !!towns[i] && inhabited(s.people, i)
+
+  const settledWithin = (s: State, p: number, reach: number) =>
+    townsWithin(p, reach).filter((i) => settled(s, i))
+
+  const isTown = (s: State, i: number) =>
+    s.stations[i] >= 0
+      ? settledWithin(s, s.stations[i], s.reach[i]).length > 0
+      : settled(s, i) && !towns[i].rural
+
+  // A town that a station with another name serves.
+  const taken = (s: State, i: number) =>
+    !!towns[i] &&
+    s.stations[i] < 0 &&
+    s.stations.some((_, j) => inReach(s, j, towns[i].p))
+
+  const nameOf = (s: State, i: number) =>
+    towns[i]?.name ?? s.outposts[i - towns.length]
+
+  // Where cargo to and from here is measured from.
+  const spot = (s: State, i: number) =>
+    s.stations[i] >= 0 ? s.stations[i] : towns[i].p
+
+  // New passengers for each destination before station size and the economy.
+  const peopleAt = (s: State, i: number) =>
+    s.stations[i] >= 0
+      ? townsWithin(s.stations[i], s.reach[i]).reduce(
+          (sum, town) => sum + s.people[town],
+          0,
+        )
+      : towns[i] && !taken(s, i)
+        ? s.people[i]
+        : 0
+
+  // Everything a train can stop at or a station could serve, for display. The
+  // towns and places come first, then the stations away from all of them.
+  const places = (s: State) =>
+    s.stations.map((p, i) => {
+      const at = towns[i]?.p ?? p
+      return {
+        name: nameOf(s, i),
+        p: at,
+        x: x(at) * size + 20,
+        y: y(at) * size + 20,
+        rural: !isTown(s, i),
+        // Served by another station, or a station that is gone.
+        hidden: taken(s, i) || (towns[i] ? !settled(s, i) : p < 0),
+        // A station that is gone, a city that is not founded yet, or one whose
+        // name a station beside it bears.
+        absent: towns[i]
+          ? !settled(s, i) ||
+            (taken(s, i) && s.outposts.includes(towns[i].name))
+          : p < 0,
+      }
+    })
+
+  // Much quicker than all of them on a large map.
+  const areaOf = (s: State, i: number) =>
+    profile(i, s.stations, s.reach, s.sites, s.people)
+
+  const areasOf = (s: State) => profiles(s.stations, s.reach, s.sites, s.people)
+
+  const rivalAt = (s: State, town: number) =>
+    s.rivals.find((rival) => rival.stations[town] >= 0)
+
+  // Nobody waits for a town's own station once another one serves the town.
+  function clearQueues(s: State) {
+    s.stations.forEach((p, i) => {
+      if (!taken(s, i) && (towns[i] || p >= 0)) return
+      s.passengers.waiting[i].fill(0)
+      for (const row of s.passengers.waiting) row[i] = 0
+    })
+  }
+
+  // What deliveries to a town pay, against the normal rate. A rate war halves
+  // it. New stations, and stations won in a war, pay double.
+  const premium = (s: State, town: number, second = s.time) =>
+    s.wars[town] ? 0.5 : doubled(s, town, second) ? 2 : 1
+
+  // Deliveries to a new station earn double until the fiscal period ends.
+  const doubled = (s: State, town: number, second = s.time) =>
+    s.opened[town] !== null &&
+    period(s.opened[town]!) === period(months(s.calendar, second))
+
+  // The last month of the current fiscal period.
+  function periodEnd(s: State) {
+    const now = months(s.calendar, s.time)
+    const last = (period(now) + 1) * periodMonths - 1
+    return { year: s.calendar.year + Math.floor(last / 12), month: last % 12 }
+  }
+
+  // Cargo that a new or larger station reaches for the first time.
+  function openMarkets(s: State, i: number, before: Catchment) {
+    const area = areaOf(s, i)
+    const m = s.markets[i]
+    const [initial] = makeMarkets([area])
+    for (const c of area.outputs)
+      if (!before.outputs.includes(c)) m.stock[c] = initial.stock[c]
+    for (const c of area.buys)
+      if (!before.buys.includes(c)) m.orders[c] = initial.orders[c]
+  }
+
+  // Labels each town with its connected network, or -1 without a station.
+  function networks(s: { stations: number[]; track: Track[] }) {
+    const links = new Map<number, number[]>()
+    for (const [a, b] of s.track) {
+      links.set(a, [...(links.get(a) ?? []), b])
+      links.set(b, [...(links.get(b) ?? []), a])
+    }
+    const label = new Map<number, number>()
+    s.stations.forEach((station, i) => {
+      if (station < 0 || label.has(station)) return
+      label.set(station, i)
+      const open = [station]
+      while (open.length)
+        for (const p of links.get(open.pop()!) ?? [])
+          if (!label.has(p)) {
+            label.set(p, i)
+            open.push(p)
+          }
+    })
+    return s.stations.map((station) => label.get(station) ?? -1)
+  }
+
+  const nearest = (s: State, p: number) =>
+    towns
+      .filter((_, i) => settled(s, i))
+      .reduce((t, u) => (distance(u.p, p) < distance(t.p, p) ? u : t)).name
+
+  // New passengers per destination. Larger stations draw more.
+  const riders = (s: State) =>
+    s.stations.map((_, i) =>
+      Math.round(
+        peopleAt(s, i) *
+          (stationSize(s.reach[i])?.riders ?? 1) *
+          pace(s.climate),
+      ),
+    )
+
+  // Loads of mail each town sends in eight normal seconds. It grows with the
+  // town and the station, as passengers do.
+  const mail = (s: State) =>
+    s.stations.map(
+      (_, i) =>
+        (peopleAt(s, i) * (stationSize(s.reach[i])?.riders ?? 1)) / mailTown,
+    )
+
+  return {
+    inReach,
+    settled,
+    settledWithin,
+    isTown,
+    taken,
+    nameOf,
+    spot,
+    places,
+    areaOf,
+    areasOf,
+    rivalAt,
+    clearQueues,
+    premium,
+    doubled,
+    periodEnd,
+    openMarkets,
+    networks,
+    nearest,
+    riders,
+    mail,
+  }
+}
+export type PlacesPart = ReturnType<typeof createPlaces>

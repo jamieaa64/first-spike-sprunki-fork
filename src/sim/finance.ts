@@ -1,0 +1,453 @@
+// Bonds, shares, stockholders, the monthly bills and the career.
+import {
+  bondValue,
+  bondRate,
+  rateLimit,
+  sharesIssued,
+  sharePrice,
+  saleValue,
+  buyingPrice,
+  sellingPrice,
+  lot,
+  nextClimate,
+  climates,
+  type Shares,
+  splitPrice,
+  cents,
+  judge,
+  patience,
+  warning,
+} from '../finance.ts'
+import { type Edge, player, type State, type StatePart } from './state.ts'
+import {
+  type Holdings,
+  netWorth,
+  periodMonths,
+  receipts,
+  openBook,
+  months,
+} from '../books.ts'
+import { doublingRate, towerPrice } from '../signals.ts'
+import { stationSize, engineShopPrice, shopPrice, depot } from '../stations.ts'
+import { engineModel, upkeep, overdraftRate } from '../engines.ts'
+import { extraCar } from '../market.ts'
+import { type Rival, rivalTrains, transfer as transferSize } from '../rivals.ts'
+import {
+  stakeLimit,
+  yearPoints,
+  retirementScore,
+  difficultyFactor,
+  type Level,
+  career,
+} from '../career.ts'
+import type { TrackPart } from './track.ts'
+import type { TrainsPart } from './trains.ts'
+
+export function createFinance({
+  post,
+  random,
+  report,
+  edgeCost,
+  yearlyUpkeep,
+}: StatePart & TrackPart & TrainsPart) {
+  const yearlyInterest = (s: State) =>
+    Math.round((s.bonds.reduce((sum, rate) => sum + rate, 0) * bondValue) / 100)
+
+  const nextRate = (s: State) =>
+    bondRate(s.bonds.length, s.climate, s.bankruptcies)
+
+  function bondError(s: State) {
+    return s.receivership
+      ? 'No one will lend until every bond is repaid.'
+      : nextRate(s) >= rateLimit
+        ? 'No one will lend at less than ' + rateLimit + '%.'
+        : ''
+  }
+
+  function sellBond(s: State) {
+    if (bondError(s)) return false
+    s.bonds.push(nextRate(s))
+    post(s, 'bonds', bondValue)
+    return true
+  }
+
+  // The most expensive one goes first.
+  function repayBond(s: State) {
+    if (!s.bonds.length || s.cash < bondValue) return false
+    s.bonds.splice(s.bonds.indexOf(Math.max(...s.bonds)), 1)
+    post(s, 'bonds', -bondValue)
+    if (!s.bonds.length) s.receivership = false
+    return true
+  }
+
+  const bankruptError = (s: State) =>
+    s.bonds.length ? '' : 'There are no bonds to be relieved of.'
+
+  // Cash repays what it can, half of the other bonds are written off, and the
+  // company's own shares are lost.
+  function declareBankruptcy(s: State) {
+    if (bankruptError(s)) return false
+    while (repayBond(s));
+    s.bonds.sort((a, b) => a - b)
+    s.bonds.length = Math.ceil(s.bonds.length / 2)
+    s.bankruptcies++
+    s.receivership = s.bonds.length > 0
+    s.offer = null
+    s.shares = { total: sharesIssued, treasury: 0, price: s.shares.price }
+    for (const rival of s.rivals) rival.stake = 0
+    s.shares.price = sharePrice(worth(s), 0, sharesIssued)
+    return true
+  }
+
+  const trackValue = (edges: Edge[]) =>
+    edges.reduce((sum, [a, b]) => sum + edgeCost(a, b), 0)
+
+  // Everything on the balance sheet but cash. Every part is whole dollars.
+  function holdings(s: State): Holdings {
+    const { price, total, treasury } = s.shares
+    return {
+      sharePrice: price,
+      track: Math.round(
+        s.track.reduce(
+          (n, [a, b, , two, bridge]) =>
+            n + edgeCost(a, b, bridge) * (two ? 1 + doublingRate : 1),
+          0,
+        ),
+      ),
+      facilities:
+        s.reach.reduce((n, reach) => n + (stationSize(reach)?.price ?? 0), 0) +
+        s.engineShops.filter(Boolean).length * engineShopPrice +
+        s.shops.filter(Boolean).length * shopPrice +
+        s.towers.length * towerPrice,
+      trains: s.trains.reduce(
+        (n, t) =>
+          n +
+          engineModel(t.engine)!.price +
+          Math.max(0, t.cars.length - 1) * extraCar,
+        0,
+      ),
+      industries: s.sites.reduce((n, { paid }) => n + paid, 0),
+      treasury: saleValue(price, total - treasury - raided(s), treasury),
+      stock: s.rivals.reduce(
+        (n, rival) =>
+          n + saleValue(rival.shares.price, publicShares(rival), rival.held),
+        0,
+      ),
+      bonds: s.bonds.length * bondValue,
+    }
+  }
+
+  const worth = (s: State) => netWorth(s.cash, holdings(s))
+
+  // The player's shares held by other railroads.
+  const raided = (s: State) =>
+    s.rivals.reduce((sum, { stake }) => sum + stake, 0)
+
+  // A treasury with half of the shares keeps the president safe.
+  const secure = (s: State) => s.shares.treasury >= s.shares.total / 2
+
+  function rivalWorth(rival: Rival) {
+    const { shares } = rival
+    return Math.round(
+      rival.cash +
+        trackValue(rival.routes.flatMap(({ edges }) => edges)) +
+        rival.stations.filter((p) => p >= 0).length * depot +
+        rival.routes.length * rivalTrains +
+        saleValue(shares.price, publicShares(rival), shares.treasury) -
+        rival.bonds * bondValue,
+    )
+  }
+
+  // The player's trades in its own stock, or in a rival's. Own shares go to the
+  // treasury.
+  function holding(s: State, id: string) {
+    if (id === player)
+      return { shares: s.shares, held: raided(s), own: s.shares.treasury }
+    const rival = s.rivals.find((r) => r.id === id)
+    return rival && { shares: rival.shares, held: rival.held, own: rival.held }
+  }
+
+  function stockQuote(s: State, id: string, buying: boolean) {
+    const stock = holding(s, id)
+    if (!stock) return { price: 0, amount: 0, error: 'No such railroad.' }
+    const open = publicShares(stock)
+    if (buying ? !open : !stock.own)
+      return {
+        price: 0,
+        amount: 0,
+        error: buying ? 'The public has no shares left.' : 'You hold none.',
+      }
+    const price = (buying ? buyingPrice : sellingPrice)(
+      stock.shares.price,
+      open,
+    )
+    const amount = Math.round(price * lot)
+    const rival = s.rivals.find((r) => r.id === id)
+    const error = !buying
+      ? ''
+      : rival && oneTooMany(s, rival)
+        ? 'This level allows no more holdings in other railroads.'
+        : amount > s.cash
+          ? 'Not enough cash.'
+          : ''
+    return { price, amount, error }
+  }
+
+  // Whether shares in this railroad would be one holding too many.
+  const oneTooMany = (s: State, rival: Rival) =>
+    !rival.held &&
+    s.rivals.filter(({ held }) => held).length >= stakeLimit(s.level)
+
+  function tradeStock(s: State, id: string, buying: boolean) {
+    const { price, amount, error } = stockQuote(s, id, buying)
+    if (error) return false
+    const rival = s.rivals.find((r) => r.id === id)
+    const change = buying ? lot : -lot
+    if (rival) rival.held += change
+    else s.shares.treasury += change
+    ;(rival ?? s).shares.price = price
+    post(s, 'shares', buying ? -amount : amount)
+    return true
+  }
+
+  // With no public shares left, all of the rest can be had at twice the price.
+  function tenderCost(rival: Rival) {
+    const rest = rival.shares.total - rival.held
+    return publicShares(rival) || !rest
+      ? 0
+      : Math.round(2 * rival.shares.price * rest)
+  }
+
+  function tender(s: State, id: string) {
+    const rival = s.rivals.find((r) => r.id === id)
+    const cost = rival && tenderCost(rival)
+    if (!rival || !cost || cost > s.cash || oneTooMany(s, rival)) return false
+    post(s, 'shares', -cost)
+    rival.held = rival.shares.total
+    rival.shares.treasury = 0
+    return true
+  }
+
+  function acceptOffer(s: State) {
+    if (!s.offer) return false
+    s.shares.total += lot
+    post(s, 'shares', Math.round(s.offer.price * lot))
+    s.offer = null
+    return true
+  }
+
+  // Moves money from a railroad the player controls, or to it if negative.
+  function takeCash(s: State, id: string, amount = transferSize) {
+    const rival = s.rivals.find((r) => r.id === id)
+    if (!rival || !controls(rival) || !Number.isSafeInteger(amount))
+      return false
+    if (amount > 0 ? rival.cash < amount : s.cash < -amount) return false
+    rival.cash -= amount
+    // Buyers see the money go, so the shares lose or gain what it was worth.
+    const { shares } = rival
+    shares.price = Math.max(
+      1,
+      Math.round((shares.price - amount / shares.total) * 100) / 100,
+    )
+    post(s, 'shares', amount)
+    return true
+  }
+
+  function repayRivalBond(s: State, id: string) {
+    const rival = s.rivals.find((r) => r.id === id)
+    if (!rival || !controls(rival) || !rival.bonds || rival.cash < bondValue)
+      return false
+    rival.bonds--
+    rival.cash -= bondValue
+    return true
+  }
+
+  function moveClimate(s: State, second: number) {
+    const next = nextClimate(s.climate, random(s), random(s))
+    if (next === s.climate) return
+    const better = next > s.climate
+    s.climate = next
+    report(
+      s,
+      (better ? 'Trade is better: ' : 'Trade is worse: ') +
+        climates[next].toLowerCase() +
+        '.',
+      second,
+    )
+  }
+
+  // A price of 100 or more splits every share in two.
+  function split(shares: Shares) {
+    if (shares.price < splitPrice) return false
+    shares.total *= 2
+    shares.treasury *= 2
+    shares.price = cents(shares.price / 2)
+    return true
+  }
+
+  // The stockholders meet at the end of each fiscal period.
+  function meet(s: State, second: number, month: number) {
+    for (const rival of s.rivals) {
+      rival.shares.price = sharePrice(
+        rivalWorth(rival) +
+          saleValue(
+            s.shares.price,
+            publicShares({ shares: s.shares, held: raided(s) }),
+            rival.stake,
+          ),
+        rival.revenue,
+        rival.shares.total,
+      )
+      rival.revenue = 0
+      if (split(rival.shares)) rival.held *= 2
+    }
+    const received = s.books
+      .slice(month - periodMonths, month)
+      .reduce((sum, book) => sum + receipts(book), 0)
+    const before = s.shares.price
+    const price = sharePrice(worth(s), received, s.shares.total)
+    const { average, anger, mood } = judge(
+      s.holders,
+      price,
+      month / periodMonths,
+      before,
+    )
+    s.shares.price = price
+    s.holders = { average, anger }
+    s.offer = null
+    const safe = secure(s)
+    if (anger >= patience && !safe) s.ending = 'dismissed'
+    const text =
+      'Shares went from $' +
+      before.toFixed(2) +
+      ' to $' +
+      price.toFixed(2) +
+      '. Stockholders are ' +
+      mood +
+      '.'
+    if (split(s.shares)) {
+      s.holders.average = cents(average / 2)
+      for (const rival of s.rivals) rival.stake *= 2
+    }
+    report(
+      s,
+      text +
+        (price >= splitPrice ? ' Every share was split in two.' : '') +
+        (s.ending
+          ? ' They have chosen another president.'
+          : anger >= warning && !safe
+            ? ' They may replace you if this goes on.'
+            : ''),
+      second,
+    )
+  }
+
+  // Bills for the open month, then a new month.
+  function closeMonth(s: State) {
+    const month = s.books.length - 1
+    const bill = (yearly: number) => -Math.round(yearly / 12)
+    let total = 0
+    for (const t of s.trains) {
+      const charge = bill(yearlyUpkeep(s, t, month))
+      t.upkeep[0] -= charge
+      total += charge
+    }
+    post(s, 'trainUpkeep', total)
+    const segments = s.track.reduce((n, [, , , two]) => n + (two ? 2 : 1), 0)
+    const stations = s.reach.reduce(
+      (sum, reach) => sum + (stationSize(reach)?.upkeep ?? 0),
+      0,
+    )
+    post(s, 'lineUpkeep', bill(stations + segments * upkeep.segment))
+    const december = month % 12 === 11
+    if (december && s.bonds.length) post(s, 'interest', -yearlyInterest(s))
+    if (december && s.cash < 0)
+      post(s, 'interest', Math.round(s.cash * overdraftRate))
+    if (december) {
+      for (const t of s.trains) {
+        t.receipts = [0, t.receipts[0]]
+        t.upkeep = [0, t.upkeep[0]]
+        t.waits = [0, t.waits[0]]
+        t.run = [0, t.run[0]]
+        t.loaded = [0, t.loaded[0]]
+      }
+      s.queues = s.queues
+        .filter(([, , now]) => now)
+        .map(([p, q, now]) => [p, q, 0, now])
+    }
+    s.books.push(openBook(s.cash))
+  }
+
+  const controls = (rival: Rival) => rival.held > rival.shares.total / 2
+
+  const publicShares = ({ shares, held }: { shares: Shares; held: number }) =>
+    shares.total - shares.treasury - held
+
+  const pointsThisYear = (s: State) =>
+    yearPoints(
+      s.level,
+      s.competition === 'cutthroat',
+      s.dispatcher && !s.unsignalled,
+    )
+
+  function serveYear(s: State) {
+    s.points += pointsThisYear(s)
+    s.unsignalled = !s.dispatcher
+  }
+
+  // The score if the president left now, or as the game ended.
+  function retirement(s: State) {
+    const years = Math.floor(months(s.calendar, s.time) / 12)
+    return retirementScore(
+      worth(s),
+      years,
+      s.rivals.filter(controls).length,
+      s.ending === 'dismissed' || s.ending === 'takeover',
+      difficultyFactor(s.points, years, pointsThisYear(s)),
+      s.books.reduce((total, book) => total + receipts(book), 0),
+    )
+  }
+
+  // Chosen before a new game.
+  function setLevel(s: State, level: Level) {
+    s.level = level
+    s.years = career(level).years
+  }
+
+  function endCareer(s: State) {
+    if (s.ending) return false
+    s.ending = 'retired'
+    return true
+  }
+
+  return {
+    yearlyInterest,
+    nextRate,
+    bondError,
+    sellBond,
+    repayBond,
+    bankruptError,
+    declareBankruptcy,
+    holdings,
+    worth,
+    raided,
+    secure,
+    stockQuote,
+    tradeStock,
+    tenderCost,
+    tender,
+    acceptOffer,
+    takeCash,
+    repayRivalBond,
+    moveClimate,
+    meet,
+    closeMonth,
+    controls,
+    publicShares,
+    serveYear,
+    retirement,
+    setLevel,
+    endCareer,
+  }
+}
+export type FinancePart = ReturnType<typeof createFinance>

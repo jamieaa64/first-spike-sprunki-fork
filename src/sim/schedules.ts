@@ -1,0 +1,276 @@
+// Planning a train: its stops, its cars and what a lap would pay.
+import {
+  type Stop,
+  type Car,
+  couple,
+  maxStops,
+  maxCars,
+  type Train,
+  maxTrains,
+} from '../trains.ts'
+import { type Traffic, rate } from '../pay.ts'
+import { cargoNames, extraCar } from '../market.ts'
+import { engineModel, forSale } from '../engines.ts'
+import { date } from '../books.ts'
+import { revenueShare } from '../career.ts'
+import type { State, StatePart } from './state.ts'
+import type { PlacesPart } from './places.ts'
+import type { RoutesPart } from './routes.ts'
+import type { LandPart } from './land.ts'
+
+export function createSchedules({
+  distance,
+  year,
+  isTown,
+  areaOf,
+  nameOf,
+  premium,
+  spot,
+  pathBetween,
+  tripTime,
+  pathLength,
+  here,
+}: LandPart & StatePart & PlacesPart & RoutesPart) {
+  // The next town on the route that will take this cargo, or -1. A stop back at
+  // the same town does not count.
+  function destination(s: State, stops: Stop[], i: number, cargo: Traffic) {
+    for (let k = 1; k < stops.length; k++) {
+      const { town } = stops[(i + k) % stops.length]
+      if (town === stops[i].town) continue
+      if (
+        cargo === 'Passengers'
+          ? isTown(s, town)
+          : areaOf(s, town).buys.includes(cargo)
+      )
+        return town
+    }
+    return -1
+  }
+
+  const supplies = (s: State, town: number): Traffic[] => [
+    ...(isTown(s, town) ? (['Passengers', 'Mail'] as const) : []),
+    ...areaOf(s, town).outputs,
+  ]
+
+  // The cars leaving each stop if everything that can be is loaded. A car can
+  // stay on past a stop that lists none, so this runs a lap more than there are
+  // stops to settle. A train that
+  // changes route starts from the next stop with the loads it has.
+  function consists(
+    s: State,
+    stops: Stop[],
+    cars: Car[] = [],
+    first = 0,
+    seen = (_cars: Car[]) => {},
+  ) {
+    const result: Car[][] = []
+    for (let n = 0; n < (stops.length + 1) * stops.length; n++) {
+      const i = (first + n) % stops.length
+      const stop = stops[i]
+      // A car without a load to pick up, or a buyer for it, runs empty.
+      const emptied = cars.map((car) =>
+        car.load && car.load.to >= 0 && car.load.to !== stop.town
+          ? car
+          : { ...car, load: null },
+      )
+      cars = couple(emptied, stop.cars).map((car) => ({
+        ...car,
+        load: car.load ?? {
+          from: stop.town,
+          to:
+            stop.cars.length || supplies(s, stop.town).includes(car.cargo)
+              ? destination(s, stops, i, car.cargo)
+              : -1,
+          amount: 1,
+          since: 0,
+        },
+      }))
+      seen(cars)
+      result[i] = cars
+    }
+    return result
+  }
+
+  const longest = (s: State, stops: Stop[]) =>
+    Math.max(1, ...consists(s, stops).map((cars) => cars.length))
+
+  // What a route needs even after a supplier or buyer on it has closed.
+  function routeError(s: State, stops: Stop[]) {
+    if (stops.length < 2 || stops.length > maxStops)
+      return 'Choose two to ' + maxStops + ' stops.'
+    if (!stops.every(({ town }) => s.stations[town] >= 0))
+      return 'Connect two stations first.'
+    const next = (i: number) => stops[(i + 1) % stops.length].town
+    if (stops.some((stop, i) => stop.town === next(i)))
+      return 'Choose a different town for each stop in a row.'
+    if (stops.some((stop, i) => !pathBetween(s, stop.town, next(i)).length))
+      return 'Connect every stop by track first.'
+    if (!stops.every((stop) => ['none', 'any', 'full'].includes(stop.wait)))
+      return 'Choose when to leave each stop.'
+    if (stops.every((stop) => !stop.cars.length)) return 'Add at least one car.'
+    const known = (cargo: Traffic) =>
+      cargo === 'Passengers' || cargoNames.includes(cargo)
+    return stops.every(
+      ({ cars }) => cars.length <= maxCars && cars.every(known),
+    )
+      ? ''
+      : 'A train can pull ' + maxCars + ' cars at most.'
+  }
+
+  function planError(s: State, stops: Stop[]) {
+    const error = routeError(s, stops)
+    if (error) return error
+    for (const [i, { town, cars }] of stops.entries())
+      for (const cargo of cars) {
+        if (!supplies(s, town).includes(cargo))
+          return nameOf(s, town) + ' does not supply ' + cargo + '.'
+        if (destination(s, stops, i, cargo) < 0)
+          return 'No other stop buys ' + cargo + '.'
+      }
+    if (longest(s, stops) > maxCars)
+      return 'A train can pull ' + maxCars + ' cars at most.'
+    return ''
+  }
+
+  // One lap without delays. Tariffs apply at pickup, premiums at delivery.
+  function forecast(s: State, stops: Stop[], engine: string, train?: Train) {
+    const model = engineModel(engine)!
+    const cars = consists(s, stops)
+    const legs = stops.map((stop, i) =>
+      tripTime(
+        s,
+        pathBetween(s, stop.town, stops[(i + 1) % stops.length].town),
+        model,
+        cars[i].length,
+      ),
+    )
+    const change = train && transfer(s, train, stops)
+    const start = change?.town ?? startingShop(s, stops)
+    const first = change?.found ?? stops.findIndex(({ town }) => town === start)
+    let departure = Math.floor(s.time)
+    if (train?.moving) departure += train.duration - train.elapsed
+    if (first < 0 && start >= 0)
+      departure += tripTime(s, pathBetween(s, start, stops[0].town), model, 0)
+    const departures: number[] = []
+    for (let n = 0; n < stops.length; n++) {
+      const i = (Math.max(0, first) + n) % stops.length
+      departures[i] = departure
+      departure += legs[i]
+    }
+    const loads = stops.map((stop, i) =>
+      [
+        ...new Set(
+          stop.cars.length
+            ? stop.cars
+            : cars[i].flatMap(({ cargo, load }) =>
+                load!.from === stop.town && load!.to >= 0 ? [cargo] : [],
+              ),
+        ),
+      ].flatMap((cargo) => {
+        const to = destination(s, stops, i, cargo)
+        if (to < 0) return []
+        let seconds = 0
+        for (let k = i; ; k = (k + 1) % stops.length) {
+          seconds += legs[k]
+          if (stops[(k + 1) % stops.length].town === to) break
+        }
+        const multiplier = premium(s, to, departures[i] + seconds)
+        const pay =
+          rate(
+            cargo,
+            distance(spot(s, stop.town), spot(s, to)),
+            seconds,
+            date(s.calendar, departures[i]).year,
+          ) *
+          multiplier *
+          revenueShare(s.level)
+        return [{ cargo, to, seconds, pay, multiplier }]
+      }),
+    )
+    return { legs, loads }
+  }
+
+  function service(s: State, stops: Stop[], engine: string) {
+    const model = engineModel(engine)
+    const plan = planError(s, stops)
+    const price =
+      (model?.price ?? 0) + (plan ? 0 : extraCar * (longest(s, stops) - 1))
+    const error =
+      !model || !forSale(model, year(s))
+        ? 'Choose an engine that is for sale.'
+        : plan ||
+          (s.trains.length >= maxTrains
+            ? 'A railroad can run ' + maxTrains + ' trains at most.'
+            : startingShop(s, stops) < 0
+              ? 'No engine shop is connected to this route.'
+              : price > s.cash
+                ? 'Insufficient funds.'
+                : '')
+    return { price, error }
+  }
+
+  // Where a new train is built: at the first stop with an engine shop, or else
+  // at the shop closest to the first stop.
+  function startingShop(s: State, stops: Stop[]) {
+    const stop = stops.find(({ town }) => s.engineShops[town])
+    if (stop) return stop.town
+    let nearest = -1,
+      best = Infinity
+    s.engineShops.forEach((shop, i) => {
+      if (!shop) return
+      const path = pathBetween(s, i, stops[0].town)
+      const length = path.length ? pathLength(path) : Infinity
+      if (length < best) [nearest, best] = [i, length]
+    })
+    return nearest
+  }
+
+  // Where a changed train stands in its new route, and the loads it keeps. A
+  // train on the move still delivers at the station ahead.
+  function transfer(s: State, t: Train, stops: Stop[]) {
+    const town = s.stations.indexOf(t.moving ? t.path.at(-1)! : here(t))
+    // The same town can be on the route twice. Take the next visit from here.
+    const n = stops.length
+    const current = Math.max(0, t.at + (t.moving ? 1 : 0))
+    const order = stops.map((_, k) => (current + k) % n)
+    const found = order.find((i) => stops[i].town === town) ?? -1
+    // A waiting train keeps what it loaded here if the new route takes it to
+    // the same place. The rest goes back to the station.
+    const same = found >= 0 && !stops[found].cars.length
+    const listed =
+      t.moving || found < 0
+        ? []
+        : same
+          ? t.cars.map(({ cargo }) => cargo)
+          : [...stops[found].cars]
+    const kept = new Set(
+      t.cars.filter(({ cargo, load }) => {
+        if (!load) return false
+        if (t.moving && load.to === town) return true
+        if (t.moving || load.from !== town)
+          return stops.some((stop) => stop.town === load.to)
+        const i = listed.indexOf(cargo)
+        if (i < 0 || destination(s, stops, found, cargo) !== load.to)
+          return false
+        listed.splice(i, 1)
+        return true
+      }),
+    )
+    const keeps = (car: Car) => kept.has(car)
+    return { town, found, keeps }
+  }
+
+  return {
+    destination,
+    supplies,
+    consists,
+    longest,
+    routeError,
+    planError,
+    forecast,
+    service,
+    startingShop,
+    transfer,
+  }
+}
+export type SchedulesPart = ReturnType<typeof createSchedules>

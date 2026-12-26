@@ -1,0 +1,344 @@
+// Industries that open and close, and cities that are founded and grow.
+import {
+  type Site,
+  industryType,
+  firstRun,
+  worksGap,
+  siteRadius,
+  industryChance,
+  historicSize,
+  catchUp,
+  lead,
+  boom,
+  largestTown,
+  settledYears,
+} from '../growth.ts'
+import { markets as makeMarkets } from '../market.ts'
+import { industries, type Scenario } from '../scenarios.ts'
+import { date, months } from '../books.ts'
+import { dealResources } from '../resources.ts'
+import type { State, StatePart } from './state.ts'
+import type { PlacesPart } from './places.ts'
+import type { LandPart } from './land.ts'
+import type { CoveragePart } from './coverage.ts'
+import type { StationsPart } from './stations.ts'
+
+export function createIndustries(
+  scenario: Scenario,
+  {
+    near,
+    distance,
+    terrain,
+    towns,
+    gap,
+    x,
+    y,
+    cols,
+    rows,
+    cell,
+    water,
+    hills,
+    deal,
+    land,
+    centers,
+    random,
+    post,
+    report,
+    settled,
+    areasOf,
+    openMarkets,
+    isTown,
+    nearest,
+    inReach,
+    clearQueues,
+    survey,
+  }: LandPart & CoveragePart & StatePart & PlacesPart & StationsPart,
+) {
+  // The shortest timber run on the map, which suits a first railway, and where
+  // the goods can go after that. Null once no mill can be fed.
+  function opening(s: State) {
+    const at = (site: Site) => (settled(s, near(site.p)) ? near(site.p) : -1)
+    const type = (site: Site) => industryType(site.kind)
+    const runs = s.sites.flatMap((mill) => {
+      const { input } = type(mill)
+      if (!input || at(mill) < 0) return []
+      return s.sites
+        .filter((from) => {
+          const { input: needs, output } = type(from)
+          return !needs && output === input && at(from) >= 0
+        })
+        .map((from) => ({ from, mill, length: distance(from.p, mill.p) }))
+    })
+    if (!runs.length) return null
+    const { from, mill, length } = runs.reduce((a, b) =>
+      b.length < a.length ? b : a,
+    )
+    const product = type(mill).output
+    const buyers = s.sites
+      .filter((site) => type(site).input === product && at(site) >= 0)
+      .sort((a, b) => distance(a.p, mill.p) - distance(b.p, mill.p))
+    return {
+      from: at(from),
+      to: at(mill),
+      cargo: type(from).output,
+      length,
+      product,
+      next: buyers.length
+        ? { town: at(buyers[0]), makes: type(buyers[0]).output }
+        : null,
+    }
+  }
+
+  // Deals the towns' industries out afresh. Farms, camps and mines away from
+  // the towns stay, since they are named for what they make.
+  function shuffleIndustries(s: State) {
+    const count = scenario.sites.length
+    const settled = s.sites
+    if (terrain) {
+      for (let attempt = 0; attempt < 300; attempt++) {
+        const { sites, seed } = deal(s.seed)
+        s.seed = seed
+        s.sites = sites
+        if (fairStart(s)) {
+          s.markets = makeMarkets(areasOf(s))
+          return
+        }
+      }
+      s.sites = settled
+      return
+    }
+    for (let attempt = 0; attempt < 500; attempt++) {
+      const kinds = settled.slice(0, count).map(({ kind }) => kind)
+      for (let i = count - 1; i > 0; i--) {
+        const j = Math.floor(random(s) * (i + 1))
+        ;[kinds[i], kinds[j]] = [kinds[j], kinds[i]]
+      }
+      s.sites = settled.map((site, i) => ({
+        ...site,
+        kind: kinds[i] ?? site.kind,
+      }))
+      if (fairStart(s)) {
+        s.markets = makeMarkets(areasOf(s))
+        return
+      }
+    }
+    s.sites = settled
+  }
+
+  // Works stand in a town and apart from what feeds them, so goods have to
+  // travel. The first timber run is short and leaves money for an engine.
+  function fairStart(s: State) {
+    const first = opening(s)
+    return (
+      !!first?.next &&
+      first.length <= firstRun &&
+      !survey(s, [towns[first.from].p, towns[first.to].p]).error &&
+      s.sites.every(({ p, kind }) => {
+        const { input } = industryType(kind)
+        return (
+          !input ||
+          (near(p) >= 0 &&
+            s.sites.every(
+              (other) =>
+                industryType(other.kind).output !== input ||
+                gap(p, other.p) > worksGap / 2,
+            ))
+        )
+      })
+    )
+  }
+
+  // Everyone's markets follow the new list. Goods already in stock stay, and
+  // loads under way are still accepted.
+  function setSites(s: State, sites: Site[]) {
+    const before = areasOf(s)
+    s.sites = sites
+    s.stations.forEach((_, i) => openMarkets(s, i, before[i]))
+  }
+
+  // Open land for an industry close to a place, nearest first.
+  function openLand(s: State, center: number, kind: string) {
+    const taken = new Set([
+      ...towns.map(({ p }) => p),
+      ...s.stations,
+      ...s.rivals.flatMap(({ stations }) => stations),
+      ...s.sites.map(({ p }) => p),
+      ...s.track.flatMap(([a, b]) => [a, b]),
+    ])
+    // Another works that uses the same material may be too close.
+    const works = industryType(kind).input
+      ? s.sites.filter((site) => site.kind === kind)
+      : []
+    if (center < 0) return []
+    const across = 2 * siteRadius + 1
+    return Array.from({ length: across * across }, (_, i) => [
+      x(center) - siteRadius + (i % across),
+      y(center) - siteRadius + Math.floor(i / across),
+    ])
+      .filter(([i, j]) => i >= 0 && j >= 0 && i < cols && j < rows)
+      .map(([i, j]) => cell(i, j))
+      .filter(
+        (p) =>
+          !water(p) &&
+          !hills(p) &&
+          !taken.has(p) &&
+          works.every((site) => gap(p, site.p) > worksGap),
+      )
+      .sort((a, b) => distance(a, center) - distance(b, center) || a - b)
+  }
+
+  function investQuote(s: State, town: number, kind: string) {
+    const { price = 0, input, name } = industryType(kind)
+    const p = openLand(s, s.stations[town], kind)[0] ?? -1
+    const error =
+      !price || (input && !isTown(s, town))
+        ? 'It cannot be built here.'
+        : !(s.stations[town] >= 0)
+          ? 'Build a station first.'
+          : input && s.sites.some((site) => site.kind === kind) && p < 0
+            ? `No room, or another ${name.toLowerCase()} is too close.`
+            : p < 0
+              ? 'There is no suitable site.'
+              : price > s.cash
+                ? 'Insufficient funds.'
+                : ''
+    return { price, p, error }
+  }
+
+  function invest(s: State, town: number, kind: string) {
+    const { price, p, error } = investQuote(s, town, kind)
+    if (error) return false
+    post(s, 'construction', -price)
+    setSites(s, [...s.sites, { p, kind, paid: price }])
+    return true
+  }
+
+  // One industry opens, closes or changes. The last of its kind stays, so that
+  // every product keeps a maker and a buyer. So do the farms, camps and mines
+  // that a place is named after.
+  function changeIndustry(s: State, second: number) {
+    if (random(s) >= industryChance) return
+    const pick = <T>(list: T[]): T | undefined =>
+      list[Math.floor(random(s) * list.length)]
+    const event = pick(['open', 'close', 'change'])
+    const kind = pick(industries)!
+    const label = kind.name.toLowerCase()
+    if (event === 'open') {
+      const town = pick(towns.filter((t, i) => !t.rural && settled(s, i)))
+      const p = town && pick(openLand(s, town.p, kind.id))
+      if (p === undefined) return
+      setSites(s, [...s.sites, { p, kind: kind.id, paid: 0 }])
+      return report(s, `New ${label} near ${nearest(s, p)}.`, second)
+    }
+    const old = pick(
+      s.sites.filter(
+        (site) =>
+          !towns.some((t) => t.rural && t.p === site.p) &&
+          s.sites.filter((other) => other.kind === site.kind).length > 1,
+      ),
+    )
+    if (!old) return
+    const was = industryType(old.kind).name.toLowerCase()
+    const rest = s.sites.filter((site) => site !== old)
+    if (event === 'close') {
+      setSites(s, rest)
+      return report(
+        s,
+        `The ${was} near ${nearest(s, old.p)} has closed.`,
+        second,
+      )
+    }
+    if (
+      kind.id === old.kind ||
+      (kind.input &&
+        rest.some(
+          (site) => site.kind === kind.id && gap(site.p, old.p) <= worksGap,
+        ))
+    )
+      return
+    setSites(s, [...rest, { ...old, kind: kind.id }])
+    report(
+      s,
+      `The ${was} near ${nearest(s, old.p)} has become a ${label}.`,
+      second,
+    )
+  }
+
+  // Each January the cities of a region are founded and follow their history.
+  // Paid deliveries in the year speed one up and can take it further.
+  function growCities(s: State, second: number) {
+    const now = date(s.calendar, second).year
+    towns.forEach(({ history, name }, i) => {
+      if (!history) return
+      const n = s.people[i]
+      if (!n) {
+        if (now >= history.founded) foundCity(s, i, second)
+        return
+      }
+      const goal = historicSize(history.sizes, now - scenario.year)
+      const lively = s.lively[i] ? 1 : 0
+      const chance =
+        n + 1 <= goal ? catchUp[lively] : lively && n < goal + lead ? boom : 0
+      if (n >= largestTown || random(s) >= chance) return
+      s.people[i]++
+      if (s.people[i] % 5 === 0) report(s, `${name} is growing.`, second)
+    })
+    s.lively = s.lively.map(() => false)
+  }
+
+  // A new city brings its own industries. A station already there serves it and
+  // takes its name.
+  function foundCity(s: State, i: number, second: number) {
+    const before = areasOf(s)
+    const { p, name } = towns[i]
+    s.people[i] = 1
+    s.sites = dealResources([towns[i]], land, () => random(s), s.sites, [
+      ...centers.filter((center) => center !== p),
+      ...s.stations.filter((at) => at >= 0),
+      ...s.rivals.flatMap(({ routes }) =>
+        routes.flatMap(({ edges }) => edges.flat()),
+      ),
+      ...s.track.flatMap(([a, b]) => [a, b]),
+    ])
+    s.stations.forEach((_, j) => openMarkets(s, j, before[j]))
+    const station = s.stations.findIndex((_, j) => inReach(s, j, p))
+    if (station >= towns.length) s.outposts[station - towns.length] = name
+    clearQueues(s)
+    report(
+      s,
+      station < 0
+        ? `${name} has been founded.`
+        : `${name} has been founded beside your station.`,
+      second,
+    )
+  }
+
+  // Each January industries come and go and places grow. On a map without a
+  // history, that is the town served last and any other.
+  function develop(s: State, second: number) {
+    const { active } = s
+    s.active = null
+    if (terrain) growCities(s, second)
+    if (months(s.calendar, second) < settledYears * 12) return
+    // A region has room for more to happen each year.
+    const rounds = Math.max(1, Math.round(scenario.towns.length / 20))
+    for (let round = 0; round < rounds; round++) {
+      if (!terrain) growTowns(s, active, second)
+      changeIndustry(s, second)
+    }
+  }
+
+  function growTowns(s: State, active: number | null, second: number) {
+    const chosen = Math.floor(random(s) * scenario.towns.length)
+    for (const i of new Set([active ?? chosen, chosen])) {
+      const n = s.people[i]
+      if (!n || Math.floor(random(s) * largestTown) < n) continue
+      s.people[i]++
+      if (s.people[i] % 5 === 0)
+        report(s, `${towns[i].name} is growing.`, second)
+    }
+  }
+
+  return { opening, shuffleIndustries, investQuote, invest, develop }
+}
+export type IndustriesPart = ReturnType<typeof createIndustries>

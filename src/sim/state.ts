@@ -1,0 +1,191 @@
+// Everything that changes during a game, as plain data that can be saved, and the
+// few helpers that every other part uses.
+import {
+  type Calendar,
+  openBook,
+  type Book,
+  type Holdings,
+  noWork,
+  type Work,
+  type Account,
+  date,
+} from '../books.ts'
+import { type Priority, nextRandom } from '../priority.ts'
+import { passengerOffice } from '../passengers.ts'
+import { markets as makeMarkets } from '../market.ts'
+import type { Queue, Override } from '../signals.ts'
+import type { Competition, Rival, War } from '../rivals.ts'
+import { type Level, career } from '../career.ts'
+import {
+  normalClimate,
+  openingRate,
+  sharesIssued,
+  sharePrice,
+  bondValue,
+  type Shares,
+} from '../finance.ts'
+import type { Train } from '../trains.ts'
+import type { BridgeKind } from '../bridges.ts'
+import type { Scenario } from '../scenarios.ts'
+import type { LandPart } from './land.ts'
+import type { CoveragePart } from './coverage.ts'
+
+export const version = 26
+// The only company so far. Rivals will bring their own IDs.
+export const player = 'player'
+export type News = { second: number; text: string }
+// How much old news a railway keeps.
+export const maxPapers = 11
+export type Edge = [number, number]
+export type Track = [
+  ...Edge,
+  owner: string,
+  double: boolean,
+  // The bridge or tunnel that carries it, if any.
+  works: BridgeKind | 'tunnel' | null,
+]
+
+// Makes the function that starts a new game. What it returns is the state.
+function newGames(
+  scenario: Scenario,
+  { towns, settlements, startingSites, industry }: LandPart & CoveragePart,
+) {
+  // The seed decides which priority shipments a new game offers.
+  const fresh = (cash = scenario.cash, seed = 1) => ({
+    version,
+    // Stations, markets and queues follow this order.
+    towns: towns.map((t) => t.id),
+    // The names of stations away from every town, farm, camp and mine. They
+    // follow the towns in every list below.
+    outposts: [] as string[],
+    calendar: {
+      year: scenario.year,
+      secondsPerMonth: scenario.secondsPerMonth,
+      epoch: 0,
+    } as Calendar,
+    books: [openBook(cash)] as Book[],
+    // The balance sheet at the end of each fiscal period, apart from cash.
+    sheets: [] as Holdings[],
+    // This fiscal period and the one before it.
+    work: [noWork(), noWork()] as [Work, Work],
+    nextTrain: 1,
+    seed,
+    priority: null as Priority | null,
+    // What the last priority shipment paid, or 0 if it was withdrawn.
+    lastFee: 0,
+    // Month each station opened, counted like the books, or -1 if it is older
+    // than the books. Null without a station.
+    opened: towns.map((): number | null => null),
+    // How many tiles each station reaches: 1, 2 or 3. Zero without a station.
+    reach: towns.map(() => 0),
+    engineShops: towns.map(() => false),
+    // Maintenance shops.
+    shops: towns.map(() => false),
+    // Towns with a paid delivery. This outlives the trains that made it.
+    served: towns.map(() => false),
+    // Passengers from each town to every other in six normal seconds.
+    people: settlements.map((t) => t.demand),
+    // The industries now on the map.
+    sites: startingSites.map((site) => ({ ...site })),
+    // The last town to receive a load this year. It is the likeliest to grow.
+    active: null as number | null,
+    // The towns with a paid delivery this year.
+    lively: settlements.map(() => false),
+    passengers: passengerOffice(settlements.map((t) => t.demand)),
+    scenarioId: scenario.id,
+    cash,
+    markets: makeMarkets(industry),
+    earned: 0,
+    loads: 0,
+    time: 0,
+    stations: towns.map(() => -1),
+    stationOwners: towns.map(() => null) as (string | null)[],
+    track: [] as Track[],
+    // The bridge a flood has taken, until it is rebuilt.
+    washout: null as Edge[] | null,
+    // Tiles with a signal tower. Every station has signals of its own.
+    towers: [] as number[],
+    // Signals the player has set by hand.
+    // Where trains waited for each other. New track or signals start it afresh.
+    queues: [] as Queue[],
+    overrides: [] as Override[],
+    // Whether signals hold trains. Off, they pass through each other.
+    dispatcher: true,
+    competition: 'friendly' as Competition,
+    // Both are fixed for the game. The level sets what pays and, through
+    // `setLevel`, how many years the career lasts.
+    level: 'branch' as Level,
+    years: career('branch').years as number,
+    // Difficulty points for each year served, and whether signals have been
+    // off at any time in this one.
+    points: 0,
+    unsignalled: false,
+    rivals: [] as Rival[],
+    // A rate war in each town, or null.
+    wars: towns.map((): War | null => null),
+    climate: normalClimate,
+    // The yearly rate of each bond outstanding.
+    bonds: [openingRate],
+    bankruptcies: 0,
+    // After a bankruptcy no track is laid until every bond is repaid.
+    receivership: false,
+    shares: {
+      total: sharesIssued,
+      treasury: 0,
+      price: sharePrice(cash - bondValue, 0, sharesIssued),
+    } as Shares,
+    holders: {
+      average: sharePrice(cash - bondValue, 0, sharesIssued),
+      anger: 0,
+    },
+    // A newly served town's offer to buy a fresh issue of shares.
+    offer: null as { town: number; price: number } | null,
+    // How the game ended: the stockholders replaced the president, a rival
+    // took the railway over, or the president retired.
+    ending: null as 'dismissed' | 'takeover' | 'retired' | null,
+    // The last thing a rival, a council or the stockholders did.
+    news: null as News | null,
+    // The news before that, newest first.
+    papers: [] as News[],
+    trains: [] as Train[],
+  })
+
+  return fresh
+}
+export type State = ReturnType<ReturnType<typeof newGames>>
+
+export function createState(
+  scenario: Scenario,
+  parts: LandPart & CoveragePart,
+) {
+  const fresh = newGames(scenario, parts)
+
+  const townIds = parts.towns.map((t) => t.id)
+
+  // Every change to the treasury goes through the open month.
+  function post(s: State, account: Account, amount: number) {
+    s.cash += amount
+    s.books.at(-1)![account] += amount
+  }
+
+  const year = (s: State) => date(s.calendar, s.time).year
+
+  function report(s: State, text: string, second = Math.floor(s.time)) {
+    // Several towns can vote in the same second.
+    if (s.news?.second === second) {
+      s.news = { second, text: s.news.text + ' ' + text }
+      return
+    }
+    if (s.news) s.papers = [s.news, ...s.papers].slice(0, maxPapers)
+    s.news = { second, text }
+  }
+
+  function random(s: State) {
+    const { seed, value } = nextRandom(s.seed)
+    s.seed = seed
+    return value
+  }
+
+  return { townIds, fresh, post, year, report, random }
+}
+export type StatePart = ReturnType<typeof createState>

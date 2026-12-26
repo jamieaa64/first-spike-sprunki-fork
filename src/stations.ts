@@ -15,3 +15,4 @@ export const shopPrice = 400
 export const shopRate = 0.25
 // The original game's limit.
 export const maxStations = 32
+export const depot = stationSize(1).price
