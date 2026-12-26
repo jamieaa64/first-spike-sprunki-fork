@@ -10,7 +10,3 @@
 - `npm test`: 348 pass. The build passes. The new train status has not been looked at in a browser.
 - One year of simulation with signals off, on the 1,000-train test railway: 35% of train time spent pulled over, nobody stuck, 40 ms for each simulated second against 2 ms with signals on. With 100 trains it is 3.5 ms.
 - Four tests changed because of the new order. Two now run on double track, the raid test has another seed, and the Cedar Bend win allows more time after the last line, which now takes about 180 seconds instead of under 90.
-
-## Proposal, not built
-
-A clear warning for steep grades while laying track, with the steep squares marked on the map. The original asks whether to go ahead from 1.5% up (M 51). The Build tab already gives the steepest grade.

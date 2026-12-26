@@ -520,7 +520,7 @@ How much depends on the engine and the number of cars. A strong freight engine k
 
 Anything steeper than about 3% counts the same. The locomotive guide shows every engine with one to eight cars on level track or a climb.
 
-The Build tab shows the steepest grade of the line you are planning. A bend around a hill often costs one more segment and saves seconds on every trip. With a strong engine the straight way over can be the quicker one. Trains take the quickest way between two stations for an ordinary train, not the shortest. All engines take the same way. The way up can take longer than the way back.
+The Build tab shows the steepest grade of the line you are planning. From 1.5% up it warns you, the bar under the map says so as you lay the line, and the map marks each steep piece in red with its grade. You can build it all the same. Track in a tunnel is level and never marked. A bend around a hill often costs one more segment and saves seconds on every trip. With a strong engine the straight way over can be the quicker one. Trains take the quickest way between two stations for an ordinary train, not the shortest. All engines take the same way. The way up can take longer than the way back.
 
 Mountains are the steepest ground and also cost $240 more for each segment. A [tunnel](#tunnels) avoids both. The first line, from Pine Ridge to Mill Creek, is level.
 

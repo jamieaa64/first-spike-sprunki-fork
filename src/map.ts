@@ -47,6 +47,8 @@ export function launch(
     edges: Edge[]
     // The squares of each tunnel being planned.
     tunnels: number[][]
+    // The steep pieces of the line being planned, uphill.
+    steep: { from: number; to: number; percent: number }[]
     building: boolean
     laying: boolean
     // A station being placed: whether one is, where, and how far it reaches.
@@ -743,6 +745,7 @@ export function launch(
       points,
       edges,
       tunnels,
+      steep,
       building,
       siting,
       site,
@@ -1153,6 +1156,14 @@ export function launch(
           ctx.strokeRect(x(p) * size + 4, y(p) * size + 4, size - 8, size - 8)
       ctx.setLineDash([])
     }
+    for (const { from, to } of steep) {
+      ctx.beginPath()
+      ctx.moveTo(px(from), py(from))
+      ctx.lineTo(px(to), py(to))
+      ctx.strokeStyle = '#e0241a'
+      ctx.lineWidth = Math.max(9, 5 / zoom)
+      ctx.stroke()
+    }
     for (const [i, p] of points.entries()) {
       ctx.beginPath()
       const end = i === 0 || i === points.length - 1
@@ -1163,6 +1174,20 @@ export function launch(
       ctx.lineWidth = end ? 3 : 1.5
       ctx.stroke()
     }
+    // How steep, on the middle of each piece, while there is room to read it.
+    if (!far)
+      for (const { from, to, percent } of steep) {
+        const [a, b] = [(px(from) + px(to)) / 2, (py(from) + py(to)) / 2]
+        const label = percent.toFixed(1) + '%'
+        ctx.font = 'bold 12px Arial'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        const width = ctx.measureText(label).width + 8
+        ctx.fillStyle = '#a3150d'
+        ctx.fillRect(a - width / 2, b - 8, width, 16)
+        ctx.fillStyle = '#ffffff'
+        ctx.fillText(label, a, b)
+      }
     for (const train of state.trains) {
       // Most trains of a large railway are out of sight.
       if (!onScreen(train.path)) continue

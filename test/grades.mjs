@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { climb, slowest } from '../src/grades.ts'
+import { climb, slowest, steepGrade } from '../src/grades.ts'
 import { engineModel, engines, strain } from '../src/engines.ts'
 import { mph } from '../src/units.ts'
 import { createSimulation, shuttle } from '../src/sim.ts'
@@ -51,6 +51,29 @@ test('a line around a hill is quicker than one over it', () => {
   assert.ok(q.steepest >= 1.5)
   assert.ok(around.track.length > over.track.length)
   for (const i of [0, 1]) assert.ok(legs(around)[i] < legs(over)[i])
+})
+
+test('a survey lists the steep pieces from the low end to the high end', () => {
+  const s = cedar.fresh()
+  const ends = [easton, larch].map((i) => cedar.towns[i].p)
+  const { steep, steepest } = cedar.survey(s, ends)
+  assert.ok(steep.length > 0)
+  assert.equal(Math.max(...steep.map(({ percent }) => percent)), steepest)
+  for (const { from, to, percent } of steep) {
+    assert.ok(percent >= steepGrade)
+    assert.ok(cedar.height(from) < cedar.height(to))
+  }
+  // The same pieces, whichever end the line starts from.
+  const sorted = (list) => list.map((p) => p.from + '-' + p.to).sort()
+  assert.deepEqual(
+    sorted(cedar.survey(s, ends.toReversed()).steep),
+    sorted(steep),
+  )
+  const flat = createSimulation(valley)
+  assert.deepEqual(
+    flat.survey(flat.fresh(), [flat.towns[0].p, flat.towns[1].p]).steep,
+    [],
+  )
 })
 
 test('a strong engine goes over the hill quicker than around it', () => {

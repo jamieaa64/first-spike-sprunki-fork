@@ -1243,6 +1243,7 @@ onMounted(() => {
           ? [spot.value]
           : [],
       tunnels: laying.value ? quote.value.tunnels : [],
+      steep: laying.value ? quote.value.steep : [],
       edges: laying.value
         ? quote.value.edges
         : doubling.value
@@ -1456,7 +1457,10 @@ onUnmounted(() => {
           around.</template
         >
         <span v-if="laying && points.length > 1">
-          · <b>Line so far {{ money(quote.cost) }}</b></span
+          · <b>Line so far {{ money(quote.cost) }}</b
+          ><b v-if="quote.steep.length">
+            · Steep grade, {{ quote.steepest.toFixed(1) }}%</b
+          ></span
         >
       </div>
       <RailwayMoment
@@ -2670,9 +2674,19 @@ onUnmounted(() => {
           {{ quote.grades }} mountain
           {{ quote.grades === 1 ? 'section' : 'sections' }}
         </p>
-        <p v-if="quote.steepest" class="tip">
-          <b>Steepest grade {{ quote.steepest.toFixed(1) }}%.</b> Trains slow down going up it, most of all long ones with a weak engine. The numbers on the map are heights, so bend
-          the line around the high ones.
+        <p v-if="quote.steep.length" class="tip warning" role="status">
+          <b
+            >Steep grade: {{ quote.steepest.toFixed(1) }}% on
+            {{ quote.steep.length }}
+            {{ quote.steep.length === 1 ? 'section' : 'sections' }}.</b
+          >
+          Long trains and weak engines will crawl up the parts marked red on the
+          map. The numbers there are heights, so bend the line around the high
+          ones.
+        </p>
+        <p v-else-if="quote.steepest" class="tip">
+          <b>Steepest grade {{ quote.steepest.toFixed(1) }}%.</b> Trains slow
+          down a little going up it.
         </p>
         <label v-if="bored.tunnels.length"
           >Hills<select v-model="tunnel">
@@ -2835,6 +2849,10 @@ select.scenario {
   background: #f5e8c6;
   padding: 10px;
   border-left: 3px solid #ba792f;
+}
+.warning {
+  background: #f8d9cf;
+  border-left-color: #a3150d;
 }
 .market {
   border-top: 1px solid #c9b48e;

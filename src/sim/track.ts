@@ -1,4 +1,5 @@
 // Laying track, bridges, tunnels and second track, and what they cost.
+import { steepGrade } from '../grades.ts'
 import { priced } from '../prices.ts'
 import {
   type Edge,
@@ -218,6 +219,8 @@ export function createTrack({
     )
     const known = new Set(s.track.map(([a, b]) => key(a, b)))
     const edges: Edge[] = []
+    // The steep pieces, each from its lower end to its upper one.
+    const steep: { from: number; to: number; percent: number }[] = []
     let cost = 0,
       bridges = 0,
       grades = 0,
@@ -230,11 +233,17 @@ export function createTrack({
       const bore = under.has(key(u, v))
       cost += priceOfTrack(s, u, v, bore ? 'tunnel' : bridge)
       if (bore) continue
-      steepest = Math.max(steepest, Math.abs(grade(u, v)))
+      const rise = grade(u, v)
+      const percent = Math.abs(rise)
+      steepest = Math.max(steepest, percent)
+      if (percent >= steepGrade)
+        steep.push(
+          rise > 0 ? { from: u, to: v, percent } : { from: v, to: u, percent },
+        )
       if (isBridge(u, v)) bridges++
       if (hills(u) || hills(v)) grades++
     }
-    return { edges, cost, bridges, grades, steepest, tunnels }
+    return { edges, cost, bridges, grades, steepest, steep, tunnels }
   }
 
   // Rules for the track itself, wherever it runs.

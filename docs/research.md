@@ -290,6 +290,7 @@ Before the later industries were added, of 60 games of Cedar Bend run without an
 **Heights and grades** (M 51, 53). As in R (`backend_low.ml`), only climbs cost time, the loss grows with the square of the grade, and bridges are level. These points are our own:
 
 - The size of the loss. R works with heights that our maps do not have.
+- The warning. The original stops and asks whether to go ahead with each section of 1.5% or more (M 51). We use the same limit but only mark the pieces and warn, because a line is planned as a whole here and nothing is paid until it is built.
 - How power counts. In R, speed is horsepower divided by weight and grade together, up to the engine's top speed (`train.ml`), so a strong engine with a light train loses nothing on a small climb. We have no horsepower. The time each extra car adds on the level (`drag`) also sets the loss on a climb, by `strain` in `engines.ts`. An American with three cars loses what every train did before. Empty cars count like full ones, as on the level.
 - Every train takes the same way, the quickest for that ordinary train, even where a strong engine would be quicker over the hill.
 - Trains choose the quickest way. R looks for the shortest.
