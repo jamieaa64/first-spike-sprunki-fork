@@ -2,7 +2,7 @@
 // changes during a game.
 import { heading } from '../pay.ts'
 import { relief } from '../grades.ts'
-import { stocks } from '../engines.ts'
+import { stocks, type Engine } from '../engines.ts'
 import { cash } from '../units.ts'
 import type { Scenario } from '../scenarios.ts'
 
@@ -13,7 +13,7 @@ export function createLand(scenario: Scenario) {
   const { cols, rows, river } = scenario
 
   // The engines this map's shops sell in one year or another.
-  const stock = stocks[scenario.stock ?? 'america']
+  const stock: readonly Engine[] = stocks[scenario.stock ?? 'america']
   const money = (amount: number) => cash(amount, scenario.currency)
 
   const size = 40

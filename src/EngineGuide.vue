@@ -43,7 +43,7 @@ const annual = computed(() =>
 )
 const trial = computed(() =>
   stock
-    .filter((m) => m.id === 'atlantic' || m.id === 'mikado')
+    .filter((m) => ['atlantic', 'mikado', 'de-glehn', 'p8'].includes(m.id))
     .map((m) => m.name + ' ' + mph(m, cars.value, grade.value) + ' mph')
     .join(' · '),
 )
@@ -103,8 +103,12 @@ const availability = computed(() => {
         </button>
         <div class="trial">
           <b>Short train or long?</b>
-          <p>
+          <p v-if="stock.some((m) => m.id === 'atlantic')">
             The Atlantic is quicker with a few cars. The Mikado catches up
+            as the train grows.
+          </p>
+          <p v-else>
+            The de Glehn Atlantic is quicker with a few cars. The P 8 catches up
             as the train grows.
           </p>
           <button @click="cars = 2">2 cars</button>
@@ -132,7 +136,7 @@ const availability = computed(() => {
         </div>
         <div class="plate">
           <small
-            >{{ isSteam(id) ? 'Steam' : 'Diesel' }} ·
+            >{{ isSteam(id) ? 'Steam' : info.electric ? 'Electric' : 'Diesel' }} ·
             {{ info.role }}</small
           >
           <Locomotive :id="id" />

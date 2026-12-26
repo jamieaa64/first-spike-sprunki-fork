@@ -323,15 +323,23 @@ function population(name, state) {
   })
 }
 // Riders for every other city in six normal seconds: 9 for New York in 1830,
-// 5 for a city of 30,000, 3 for 5,000 and 1 for a village.
+// 5 for a city of 30,000, 3 for 5,000 and 1 for a village. A region can set how
+// many people send nine.
 const size = (people) =>
-  people && Math.min(20, Math.max(1, Math.round(9 * (people / 202589) ** 0.3)))
+  people &&
+  Math.min(
+    20,
+    Math.max(
+      1,
+      Math.round(9 * (people / (region.ninePeople ?? 202589)) ** 0.3),
+    ),
+  )
 const cities = names
   .map((name) => {
     const [found] = places
       .filter(
         (q) =>
-          q.name === name &&
+          q.name === (region.aka?.[name] ?? name) &&
           (region.countries ?? ['United States of America', 'Canada']).includes(
             q.adm0name,
           ) &&

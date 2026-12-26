@@ -26,12 +26,15 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 
 ## A region
 
-**Current behavior.** Eastern USA and Western USA are regions: large maps of real places. They set these fields, and leaves `river`, `hills`, `knolls`, `places` and `sites` empty.
+**Current behavior.** Eastern USA, Western USA and Central Europe are regions: large maps of real places. They set these fields, and leaves `river`, `hills`, `knolls`, `places` and `sites` empty.
 
 | Field | What it holds |
 | --- | --- |
 | terrain | One string for each row and one character for each square. `0` to `9` is a height, `=` a river and `~` the sea or a lake. Heights of five and more are mountains |
 | frontier | Optional. Turns on pay by direction and cheaper bonds, and lists the towns on each side and the bonus for joining them |
+| stock, currency | Optional. Which list of engines the shop sells, and the sign shown before money |
+| common | Optional. The kinds of industry there from the start, in place of the usual ones |
+| companies | Optional. Rivals with names of their own |
 | milesPerSquare | How long a square reads on screen. The small maps use two |
 
 [region.mjs](../scripts/region.mjs) writes [eastern-usa.ts](../src/regions/eastern-usa.ts) and [western-usa.ts](../src/regions/western-usa.ts). What differs between them, such as the center, scale, rivers and cities, is in [regions.mjs](../scripts/regions.mjs). The first lines of the script name the downloads it needs. Coasts, lakes, rivers and city positions come from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), and heights from [NOAA's ETOPO1](https://www.ncei.noaa.gov/products/etopo-global-relief-model). City sizes come from [United States Historical City Populations, 1790–2010](https://github.com/cestastanford/historical-us-city-populations), compiled at Stanford from the census. All three are in the public domain. The choice of cities is our own. The script keeps rivers one square wide, so one bridge crosses them, and moves nothing by hand.
@@ -41,6 +44,8 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 Western USA differs in three ways. A height is measured from the low ground around the square, because the plains climb a mile without a hill. Sizes are for 1866, 1876 and so on, drawn between the census counts. Its founding years are from general knowledge and have not been checked.
 
 Three cities in four begin with a works, unless it would stand too close to another or to its supplier. High ground has more mines and timber, and low ground more farms. An industry can also keep to one or the other with `land` in [scenarios.ts](../src/scenarios.ts).
+
+Central Europe's cities are in [europe.mjs](../scripts/europe.mjs) and written to [europe.ts](../src/regions/europe.ts). Coasts, rivers and city positions come from Natural Earth and heights from NOAA's ETOPO1, as above. City sizes are described under [research](research.md#central-europe). Where a scenario sets `common`, industries are dealt only on land joined to its first city, so islands get none.
 
 A region has no goal of serving every town. It also changes how rivals plan, as described in the [operating guide](operations.md#eastern-usa).
 

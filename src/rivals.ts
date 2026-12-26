@@ -41,6 +41,12 @@ export const companies = [
   { id: 'northern-cross', name: 'Northern Cross', president: 'Silas Crane' },
   { id: 'gulf-lakes', name: 'Gulf & Lakes', president: 'Josiah Pell' },
 ]
+// The railroads of Central Europe.
+export const europeanCompanies = [
+  { id: 'amber-coast', name: 'Amber Coast', president: 'Klara Vogt' },
+  { id: 'alpine-junction', name: 'Alpine Junction', president: 'Henri Delorme' },
+  { id: 'two-rivers', name: 'Two Rivers', president: 'Marek Sobol' },
+]
 export const rivalCash = 8500
 // What a rival pays for the trains on a new route, and keeps in hand.
 export const rivalTrains = 1600

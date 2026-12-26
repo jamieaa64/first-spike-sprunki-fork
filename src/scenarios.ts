@@ -1,7 +1,9 @@
 import type { Cargo, Industry } from './market.ts'
 import type { Stock } from './engines.ts'
+import { europeanCompanies } from './rivals.ts'
 import * as east from './regions/eastern-usa.ts'
 import * as west from './regions/western-usa.ts'
+import * as centre from './regions/europe.ts'
 
 const camp: Industry = {
   id: 'camp',
@@ -155,6 +157,78 @@ const factory: Industry = {
   input: 'Steel',
   buys: ['Steel', 'Coal', 'Grain', 'Mail'],
 }
+// The economy of Europe. Coal and steel are shared with the other maps, but
+// Europe's steel goes to arms, and its cloth is woven from wool.
+const sheepfarm: Industry = {
+  id: 'sheepfarm',
+  late: true,
+  price: 3400,
+  name: 'Sheep farm',
+  output: 'Wool',
+  buys: ['Fertilizer', 'Mail'],
+}
+const woolmill: Industry = {
+  id: 'woolmill',
+  late: true,
+  price: 5100,
+  name: 'Woollen mill',
+  output: 'Textiles',
+  input: 'Wool',
+  buys: ['Wool', 'Coal', 'Mail'],
+}
+const vineyard: Industry = {
+  id: 'vineyard',
+  late: true,
+  land: 'low',
+  price: 3400,
+  name: 'Vineyard',
+  output: 'Grapes',
+  buys: ['Fertilizer', 'Mail'],
+}
+const winery: Industry = {
+  id: 'winery',
+  late: true,
+  price: 3400,
+  name: 'Winery',
+  output: 'Wine',
+  input: 'Grapes',
+  buys: ['Grapes', 'Mail'],
+}
+const nitratepit: Industry = {
+  id: 'nitratepit',
+  late: true,
+  name: 'Nitrate pit',
+  output: 'Nitrates',
+  buys: ['Mail'],
+}
+const chemworks: Industry = {
+  id: 'chemworks',
+  late: true,
+  price: 5100,
+  name: 'Chemical works',
+  output: 'Fertilizer',
+  input: 'Nitrates',
+  buys: ['Nitrates', 'Coal', 'Mail'],
+}
+const armsworks: Industry = {
+  id: 'armsworks',
+  late: true,
+  price: 6800,
+  name: 'Arms works',
+  output: 'Armaments',
+  input: 'Steel',
+  buys: ['Steel', 'Coal', 'Mail'],
+}
+// Wool comes ashore here, and wine and arms go abroad.
+const harbor: Industry = {
+  id: 'harbor',
+  late: true,
+  land: 'coast',
+  price: 5100,
+  name: 'Harbor',
+  output: 'Wool',
+  buys: ['Wine', 'Armaments', 'Mail'],
+}
 export const industries = [
   camp,
   sawmill,
@@ -174,6 +248,14 @@ export const industries = [
   oremine,
   smelter,
   orchard,
+  sheepfarm,
+  woolmill,
+  vineyard,
+  winery,
+  nitratepit,
+  chemworks,
+  armsworks,
+  harbor,
 ]
 // The everyday industries of a map.
 export const commonKinds = ({ common }: { common?: string[] }) =>
@@ -251,6 +333,8 @@ export type Scenario = {
   // dollars if not given.
   stock?: Stock
   currency?: string
+  // The railroads that can compete here. The American ones if not given.
+  companies?: { id: string; name: string; president: string }[]
   // How long a square reads on screen. Two miles if not given.
   milesPerSquare?: number
 }
@@ -535,5 +619,43 @@ export const western: Scenario = {
   places: [],
   sites: [],
 }
+// From Brittany to Hungary and from Jutland to central Italy. The world wars
+// are not modeled.
+export const europe: Scenario = {
+  id: 'europe',
+  title: 'Central Europe',
+  common: [
+    'mine',
+    'steelworks',
+    'armsworks',
+    'sheepfarm',
+    'woolmill',
+    'vineyard',
+    'winery',
+    'nitratepit',
+    'chemworks',
+    'harbor',
+  ],
+  later: { well: 1910, refinery: 1910, autos: 1920, factory: 1950 },
+  cols: 256,
+  rows: 192,
+  seed: 1900,
+  cash: 9000,
+  year: 1900,
+  secondsPerMonth: 20,
+  rivals: 3,
+  hint: 'Join two cities a short way apart, or take coal to a steel mill nearby.',
+  terrain: centre.terrain,
+  milesPerSquare: 5.5,
+  stock: 'europe',
+  currency: '£',
+  companies: europeanCompanies,
+  river: () => -1,
+  hills: () => false,
+  knolls: [],
+  towns: settlements(centre.cities),
+  places: [],
+  sites: [],
+}
 // The first one opens when the address names none.
-export const scenarios = [eastern, western, territory, valley, bend]
+export const scenarios = [eastern, western, europe, territory, valley, bend]

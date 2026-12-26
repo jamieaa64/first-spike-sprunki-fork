@@ -22,8 +22,25 @@ const america = [
   engine('sd40', 'SD40', 1966, 6800, 2.6, 0.012),
   engine('fp45', 'FP45', 1967, 8000, 3.2, 0.05),
 ]
+// Types that ran on the continent of Europe, priced and rated beside the
+// American ones. Electric engines need no wires here, as in the original.
+const europe = [
+  engine('g7', 'Prussian G 7', 1893, 2300, 1.1, 0.035, 1924),
+  engine('de-glehn', 'de Glehn Atlantic', 1900, 4100, 2.1, 0.11, 1914),
+  engine('p8', 'Prussian P 8', 1906, 3900, 1.8, 0.06, 1935),
+  engine('s36', 'Bavarian S 3/6', 1908, 4900, 2.3, 0.08, 1931),
+  engine('crocodile', 'Swiss Crocodile', 1920, 4800, 1.5, 0.015, 1940),
+  engine('br01', 'DRG 01', 1926, 5300, 2.5, 0.065, 1949),
+  engine('e18', 'DRG E 18', 1935, 5900, 2.8, 0.055, 1955),
+  engine('br50', 'DRG 50', 1939, 4500, 1.9, 0.022, 1959),
+  engine('a1242', 'SNCF 242 A 1', 1946, 6500, 2.6, 0.025, 1960),
+  engine('v200', 'DB V 200', 1956, 6000, 3, 0.035, 1977),
+  engine('e40', 'DB E 40', 1957, 6200, 2.6, 0.014, 1979),
+  engine('re66', 'Swiss Re 6/6', 1972, 7600, 3.2, 0.012),
+  engine('tgv', 'TGV Sud-Est', 1978, 12000, 4.5, 0.08),
+]
 // What the shops of each part of the world sell.
-export const stocks = { america }
+export const stocks = { america, europe }
 export type Stock = keyof typeof stocks
 // Every type once, though two parts of the world can share one.
 export const engines = [...new Set(Object.values(stocks).flat())]
