@@ -28,5 +28,7 @@ export const mph = (model: Engine, cars = 1, grade = 0) =>
 // Over a whole leg, so climbs and extra cars count.
 export const averageMph = (squares: number, seconds: number) =>
   Math.round((squares / seconds) * mphPerSpeed)
+// Keeps wheel numbers such as 4-4-0 on one line.
+export const unbroken = (name: string) => name.replaceAll('-', '\u2011')
 export const speeds = (model: Engine) =>
   `${mph(model)} mph · ${mph(model, maxCars)} mph with ${maxCars} cars`

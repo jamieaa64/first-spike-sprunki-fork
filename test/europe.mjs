@@ -111,8 +111,9 @@ test('Europe sells its own engines, with a choice in every year', () => {
   // The high-speed sets are the fastest by a wide margin, and dear.
   const tgv = engineModel('tgv')
   const sets = [tgv, engineModel('eurostar')]
-  // Japan's bullet trains are measured in japan-engines.mjs.
-  const bullets = stocks.japan.filter((m) => m.speed > 3)
+  // Japan's bullet trains are measured in japan-engines.mjs, and the Gautrain in
+  // africa-engines.mjs.
+  const bullets = [...stocks.japan, ...stocks.africa].filter((m) => m.speed > 3)
   assert.ok(sets[1].speed > tgv.speed && sets[1].price > tgv.price)
   for (const other of engines.filter((m) => ![...sets, ...bullets].includes(m))) {
     assert.ok(tgv.speed >= 1.3 * other.speed, other.id)

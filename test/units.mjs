@@ -26,6 +26,13 @@ test('speeds read in miles per hour', () => {
       108, 180, 190, 200,
     ],
   )
+  assert.deepEqual(
+    stocks.africa.map((m) => mph(m)),
+    [
+      32, 48, 42, 54, 40, 62, 52, 66, 74, 68, 64, 100, 72, 84, 92, 80, 108, 98,
+      94, 120, 152,
+    ],
+  )
   assert.equal(speeds(engineModel('american')), '40 mph · 22 mph with 8 cars')
 })
 

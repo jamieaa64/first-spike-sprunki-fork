@@ -201,7 +201,11 @@ The years were checked in search results and not in the full articles. The paint
 
 ### Japanese locomotives
 
-**Current behavior.** Twenty-one real types stand ready for a Japan map, which is not built. The original has none, so there was nothing to follow. Their prices, speeds and drag come from the real figures, by the relation that the engines of the other maps show. [Research for Japan](research-japan.md#4-locomotives-and-trainsets) has the table, the sources, the method and what is unverified.
+**Current behavior.** Twenty-one real types are sold on the Japan map. The original has none, so there was nothing to follow. Their prices, speeds and drag come from the real figures, by the relation that the engines of the other maps show. [Research for Japan](research-japan.md#4-locomotives-and-trainsets) has the table, the sources, the method and what is unverified.
+
+### South African locomotives
+
+**Current behavior.** Twenty-one real types, from 1859 to the Gautrain, are sold on the South Africa map. The original has none, so railway history is the source. Their prices, speeds and drag come from the real figures by the same method as Japan's. [Research for South Africa](research-south-africa.md#4-locomotives) has the table, the sources, the changes made by judgment and what is unverified. Most steam engines there have no recorded top speed, so ours are estimates.
 
 ### Money, rivals and economy
 

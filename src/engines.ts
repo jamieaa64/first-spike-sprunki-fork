@@ -89,8 +89,35 @@ const japan = [
   engine('series-500', '500 Series', 1997, 14300, 4.75, 0.05, 2012),
   engine('e5', 'E5 Series', 2011, 15500, 5, 0.06),
 ]
+// Types that ran in South Africa, from the Cape's first line to the Gautrain. Their
+// figures come from the real engines by the same method as Japan's, in
+// docs/research-south-africa.md. The gauge and the wires are left out here too.
+const africa = [
+  engine('cape-no9', 'No. 9 0-4-0T', 1859, 1300, 0.8, 0.05, 1882),
+  engine('cape-town', 'Cape Town 0-4-2', 1860, 2000, 1.2, 0.15, 1881),
+  engine('cape-goods', 'Cape 1st Class 2-6-0', 1876, 2000, 1.05, 0.065, 1892),
+  engine('cape-express', 'Cape 1st Class 4-4-0', 1879, 2300, 1.35, 0.16, 1894),
+  engine('natal-d', 'Natal Class D 4-8-2T', 1888, 2400, 1, 0.018, 1912),
+  engine('cape-6th', 'Cape 6th Class 4-6-0', 1893, 2900, 1.55, 0.095, 1916),
+  engine('nzasm-46', '46 Tonner 0-6-4T', 1893, 2700, 1.3, 0.04, 1912),
+  engine('sar-3', 'Class 3 4-8-2', 1909, 3800, 1.65, 0.024, 1930),
+  engine('sar-16', 'Class 16 4-6-2', 1914, 3800, 1.85, 0.07, 1936),
+  engine('sar-1e', 'Class 1E', 1925, 4200, 1.7, 0.018, 1955),
+  engine('sar-gl', 'GL Garratt 4-8-2+2-8-4', 1929, 4400, 1.6, 0.01, 1955),
+  engine('sar-16e', 'Class 16E 4-6-2', 1935, 5200, 2.5, 0.065, 1960),
+  engine('sar-19d', 'Class 19D 4-8-2', 1937, 3700, 1.8, 0.04, 1965),
+  engine('sar-15f', 'Class 15F 4-8-2', 1938, 4900, 2.1, 0.028, 1958),
+  engine('sar-25nc', 'Class 25NC 4-8-4', 1953, 5500, 2.3, 0.03, 1975),
+  engine('sar-gma', 'GMA Garratt 4-8-2+2-8-4', 1954, 5400, 2, 0.01, 1980),
+  engine('sar-6e1', 'Class 6E1', 1969, 6300, 2.7, 0.04, 2012),
+  engine('sar-34', 'Class 34', 1971, 6400, 2.45, 0.018, 2012),
+  engine('sar-9e', 'Class 9E', 1978, 6900, 2.35, 0.009, 2012),
+  // The last two stay on sale to the end, as the EF66 does.
+  engine('sar-19e', 'Class 19E', 2009, 8300, 3, 0.014, 2080),
+  engine('gautrain', 'Gautrain', 2010, 10800, 3.8, 0.09, 2080),
+]
 // What the shops of each part of the world sell.
-export const stocks = { america, britain, europe, japan }
+export const stocks = { africa, america, britain, europe, japan }
 export type Stock = keyof typeof stocks
 // Every type once, though two parts of the world can share one.
 export const engines = [...new Set(Object.values(stocks).flat())]

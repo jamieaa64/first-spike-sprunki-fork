@@ -47,19 +47,21 @@ A line that is nothing but a ferry is poor business. In five years from 1872, on
 
 ### First lines in South Africa
 
-**Measured 2026-12-26**, with the British engines that the map borrows for now, so measure again once it sells its own. The test is the one used for Japan: two trains of the fastest engine that the money could buy, no rivals, the starting money of the year, and three layouts of industries. The mail train had two cars. Money is in pounds, and in rand from 1975.
+**Measured 2026-12-26**, with the map's own engines. The test is the one used for Japan: two trains of the fastest engine that the money could buy, no rivals, the starting money of the year, and three layouts of industries. The mail train had two cars. Money is in pounds, and in rand from 1975.
 
 | Line | First year | Track and stations | Cash after the first train, or both | Cash after 5 years |
 | --- | ---: | ---: | ---: | ---: |
-| Cape Town to Paarl | 1870 | 2,934 | 2,732 | 10,388 to 11,498 |
-| Durban to Pietermaritzburg | 1870 | 3,821 | 1,845 | 18,455 to 19,750 |
-| Port Elizabeth to Grahamstown | 1870 | 4,330 | 1,336 | 2,413 to 2,934 |
-| Johannesburg to Pretoria | 1886 | 2,044 | 1,956 | 10,861 to 12,979 |
-| Kimberley to Bloemfontein | 1886 | 3,648 | 352 | 21,934 to 23,478 |
-| Johannesburg to Pretoria | 1925 | 3,982 | 5,299 | 34,372 to 34,731 |
-| Durban to Pietermaritzburg | 1925 | 5,299 | 3,982 | 35,385 to 42,967 |
-| Johannesburg to Pretoria | 1975 | 12,218 | 3,847 | 95,408 to 121,588 |
-| Durban to Pietermaritzburg | 1975 | 16,260 | 5,195 | 110,848 to 133,860 |
+| Cape Town to Paarl | 1870 | 2,934 | 4,844 | 10,174 to 11,069 |
+| Durban to Pietermaritzburg | 1870 | 3,821 | 3,957 | 14,311 to 15,276 |
+| Port Elizabeth to Grahamstown | 1870 | 4,330 | 3,448 | 4,216 to 4,589 |
+| Johannesburg to Pretoria | 1886 | 2,044 | 3,006 | 8,783 to 10,305 |
+| Kimberley to Bloemfontein | 1886 | 3,648 | 1,402 | 13,201 |
+| Johannesburg to Pretoria | 1925 | 3,982 | 1,492 | 43,376 to 43,488 |
+| Durban to Pietermaritzburg | 1925 | 5,299 | 175 | 36,267 to 40,252 |
+| Johannesburg to Pretoria | 1975 | 12,218 | 10,585 | 148,754 to 180,810 |
+| Durban to Pietermaritzburg | 1975 | 16,260 | 6,543 | 158,249 to 183,104 |
+
+With the British engines the map first borrowed, 1870 and 1886 ended the same or higher, except on the Grahamstown line, and 1925 and 1975 mostly ended lower. On the last line the cash fell to 39 rand after one year, when the second train was bought.
 
 The first freight run that the map suggests also added to the cash in all twelve games tried, three for each first year. Port Elizabeth to Grahamstown shows that a hilly line between small towns barely covers its costs. Nothing was tuned to match another map. The opening cash of 12,000 was chosen so that a sensible first line leaves room for a second train: with 10,000, some first lines in 1925 and 1975 could not buy the engine they were built for. No automatic player has run this map for forty years.
 

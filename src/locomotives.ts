@@ -51,6 +51,34 @@ export type Japanese = {
   tank?: [number, number, number]
 }
 
+// The shape of a steam engine of southern Africa, above its wheels.
+export type African = {
+  paint: string
+  // The boiler, if it is not the color of the cab.
+  barrel?: string
+  // The bands and lines, and the edge of the running plate.
+  trim: string
+  edge?: string
+  // Top and height.
+  boiler: [number, number]
+  bands: number[]
+  // Its kind, its top and the color of its cap.
+  chimney: ['tall' | 'flared' | 'stub', number, string?]
+  // Where each dome starts and ends, its height and color.
+  domes: [number, number, number, string?][]
+  deck?: number
+  cab: 'flat' | 'round'
+  lamp: 'box' | 'round'
+  // Copper pipes along the boiler.
+  pipes?: true
+  deflectors?: true
+  // Side tanks: from, to and top.
+  tank?: [number, number, number]
+}
+
+// A Garratt has square or rounded ends to its tank and bunker.
+export type Garratt = { paint: string; tank: 'square' | 'round' }
+
 // Our own drawings and operating advice for each type. A steam engine is drawn
 // facing right. `wheels` are the driving wheels, and `lead` and `trail` the small
 // ones before and behind them, as distances from the back.
@@ -89,10 +117,17 @@ type Profile = {
   british?: British
   // A steam engine built in Japan. JapaneseSteam.vue draws all but its wheels.
   japanese?: Japanese
+  // A steam engine of southern Africa, and one with its boiler slung between two
+  // engines. AfricanSteam.vue and Garratt.vue draw all but their wheels.
+  african?: African
+  garratt?: Garratt
+  // The small wheels, if they are not the usual size.
+  smallRadius?: number
   // Solid driving wheels with round holes in place of spokes.
   discs?: true
-  // An electric, diesel or trainset drawn by JapaneseModern.vue.
-  modern?: true
+  // An electric, diesel or trainset drawn by JapaneseModern.vue, or by
+  // AfricanModern.vue.
+  modern?: true | 'africa'
   // The coaches of a trainset wear its paint: sides, windows and line, and the
   // roof if it is not white.
   coaches?: [sides: string, windows: string, line: string, roof?: string]
@@ -1052,6 +1087,406 @@ const profiles: Record<Engine['id'], Profile> = {
     coaches: ['#eceeed', '#38907a', '#df3687', '#38907a'],
     look: 'Green above and white below with a pink line between, behind the longest nose of all.',
     use: 'The fastest train of all. Give it passengers and mail over the greatest distances you have.',
+  },
+  'cape-no9': {
+    paint: '#23282a',
+    role: 'Early freight',
+    size: 0.8,
+    stack: [124, 4],
+    look: 'A tiny black engine with a tall flared chimney, a dome in the middle, side tanks for its water and nothing but a board to shelter the crew.',
+    use: 'It came to build the first line, and hauls stone and goods without hurry. It is cheap, hardly minds a long train and climbs well. Leave the riders to the Cape Town.',
+    british: {
+      paint: '#23282a',
+      barrel: '#2b3133',
+      frame: '#23282a', lining: '#b9553f', spokes: '#6d777a',
+      wheels: [44, 92], radius: 15,
+      boiler: [30, 137, 33, 22], bands: [58, 102], smokebox: 14,
+      chimney: [128, 4, 11],
+      dome: [82, 15],
+      tank: [36, 72, 40],
+      cab: 'board',
+      cylinders: 'outside',
+    },
+  },
+  'cape-town': {
+    paint: '#2f5a3c',
+    role: 'Pioneer passenger',
+    size: 0.92,
+    stack: [125, 5],
+    look: 'A green engine with a tall flared chimney and a great round dome, on two pairs of tall driving wheels with a small pair behind.',
+    use: 'The passenger engine of the first Cape line. It is quick with one or two coaches, and each one more slows it badly.',
+    british: {
+      paint: '#2f5a3c',
+      barrel: '#2f5a3c',
+      frame: '#2a3230', lining: '#d9a93f', spokes: '#4a7d5c',
+      wheels: [58, 98], radius: 17, trail: [22],
+      boiler: [36, 139, 30, 22], bands: [62, 104], smokebox: 14,
+      chimney: [130, 5, 12],
+      dome: [94, 16],
+      valve: [54, 'bonnet'],
+      cab: 'full',
+      cylinders: 'outside',
+      deck: 57,
+    },
+  },
+  'cape-goods': {
+    paint: '#2c3133',
+    role: 'Freight',
+    size: 0.9,
+    wheels: [50, 73, 96],
+    radius: 11,
+    lead: [124],
+    stack: [117, 6],
+    spokes: '#7d878a',
+    look: 'A slim black goods engine with a tall chimney, a big square lamp, a flat roof over the cab and a cowcatcher, on six small driving wheels.',
+    use: 'Goods over the first mountains. Slower than the Cape Town with one car, and ahead of it with four or more.',
+    african: {
+      paint: '#2c3133',
+      trim: '#a8604a',
+      boiler: [31, 22],
+      bands: [58, 82],
+      chimney: ['tall', 6],
+      domes: [[46, 58, 13]],
+      deck: 55,
+      cab: 'flat',
+      lamp: 'box',
+    },
+  },
+  'cape-express': {
+    paint: '#35603f',
+    role: 'Express',
+    size: 0.92,
+    wheels: [52, 87],
+    radius: 14.5,
+    lead: [115, 135],
+    stack: [117, 5],
+    spokes: '#8aa58e',
+    look: 'A neat green express with a slim boiler, a polished brass dome, a tall chimney and two pairs of driving wheels behind a four-wheel truck.',
+    use: 'Coaches and mail across the Karoo. Keep the train to two or three cars and give the freight to the 2-6-0.',
+    african: {
+      paint: '#35603f',
+      trim: '#d9b25a',
+      boiler: [30, 22],
+      bands: [58, 74],
+      chimney: ['tall', 5, '#c4703a'],
+      domes: [[82, 94, 14, '#d9a93f']],
+      deck: 51,
+      cab: 'flat',
+      lamp: 'box',
+    },
+  },
+  'natal-d': {
+    paint: '#24292c',
+    role: 'Mountain freight',
+    wheels: [44, 65, 86, 107],
+    radius: 10,
+    lead: [125, 139],
+    trail: [15],
+    smallRadius: 5.6,
+    stack: [117, 9],
+    spokes: '#7d878a',
+    look: 'A stout tank engine with long side tanks, eight small driving wheels, a dome, a sand box and a big square lamp.',
+    use: 'Built to climb from the sea to the plateau. It is slow, but a full train on a steep line troubles it less than anything else of its day.',
+    african: {
+      paint: '#24292c',
+      trim: '#b08a45',
+      boiler: [25, 27],
+      bands: [],
+      chimney: ['tall', 9],
+      domes: [[70, 86, 12], [92, 105, 9]],
+      deck: 57,
+      cab: 'round',
+      lamp: 'box',
+      tank: [40, 107, 34],
+    },
+  },
+  'cape-6th': {
+    paint: '#31593c',
+    role: 'Express',
+    wheels: [42, 72, 102],
+    radius: 14,
+    lead: [121, 138],
+    smallRadius: 6.2,
+    stack: [117, 8],
+    spokes: '#8aa58e',
+    look: 'A long green express with a brass dome and a square lamp, on six driving wheels and a four-wheel truck.',
+    use: 'It made the run from the Cape to the goldfields in two days. The express of its day, best with up to four cars. Leave heavy freight to the 46 Tonner.',
+    african: {
+      paint: '#31593c',
+      trim: '#d9b25a',
+      boiler: [26, 25],
+      bands: [60, 82, 98],
+      chimney: ['tall', 8, '#c4703a'],
+      domes: [[66, 80, 12, '#d9a93f']],
+      deck: 51,
+      cab: 'round',
+      lamp: 'box',
+    },
+  },
+  'nzasm-46': {
+    paint: '#2f4f47',
+    role: 'All-purpose',
+    wheels: [62, 86, 110],
+    radius: 12.5,
+    trail: [16, 34],
+    stack: [117, 6],
+    spokes: '#7f9f8e',
+    look: 'A dark green tank engine with high side tanks, a tall chimney, and its driving wheels well forward with four small ones under the coal.',
+    use: 'The workhorse of the goldfields. It suits goods and coaches alike, and is quicker than the Class D wherever the line is not steep.',
+    african: {
+      paint: '#2f4f47',
+      trim: '#7fa08f',
+      boiler: [27, 25],
+      bands: [],
+      chimney: ['tall', 6],
+      domes: [[78, 95, 14]],
+      deck: 55,
+      cab: 'round',
+      lamp: 'box',
+      tank: [40, 106, 31],
+    },
+  },
+  'sar-3': {
+    paint: '#2a3032',
+    role: 'Heavy freight',
+    wheels: [38, 61, 84, 107],
+    radius: 11,
+    lead: [126, 140],
+    trail: [15],
+    smallRadius: 6,
+    stack: [117, 13],
+    spokes: '#7d878a',
+    look: 'A fat black boiler set high over eight small driving wheels, with a short flared chimney and one low dome.',
+    use: 'Coal and heavy goods. It loses little speed with eight cars, and is quick enough for coaches in a hilly country.',
+    african: {
+      paint: '#2a3032',
+      trim: '#5d676a',
+      edge: '#c9cdc6',
+      boiler: [23, 31],
+      bands: [58, 80, 100],
+      chimney: ['flared', 13],
+      domes: [[70, 90, 6]],
+      deck: 55,
+      cab: 'round',
+      lamp: 'box',
+    },
+  },
+  'sar-16': {
+    paint: '#2c3336',
+    role: 'Express',
+    wheels: [44, 75, 106],
+    radius: 15,
+    lead: [127, 141],
+    trail: [16],
+    smallRadius: 6.2,
+    stack: [117, 12],
+    spokes: '#8b9598',
+    look: 'A handsome black express with a flared chimney and a round dome, on six tall driving wheels.',
+    use: 'Coaches and mail over long distances. With four cars or more, or on a stiff climb, the Class 3 does better.',
+    african: {
+      paint: '#2c3336',
+      trim: '#5d676a',
+      edge: '#c9cdc6',
+      boiler: [23, 28],
+      bands: [58, 80, 100],
+      chimney: ['flared', 12],
+      domes: [[66, 84, 8]],
+      deck: 49,
+      cab: 'round',
+      lamp: 'round',
+    },
+  },
+  'sar-1e': {
+    paint: '#3f6e4b',
+    role: 'Electric freight',
+    shape: 'box',
+    electric: true,
+    modern: 'africa',
+    look: 'A plain green box with a row of small windows, a lamp on the roof and a red beam and cowcatcher at each end.',
+    use: 'The first electric. It took over the coal of the Natal hills, and beats the Class 3 with any train and on any line. No express.',
+  },
+  'sar-gl': {
+    paint: '#343c40',
+    role: 'Heaviest hill freight',
+    wheels: [20, 32, 44, 56, 92, 104, 116, 128],
+    sets: 2,
+    radius: 5.8,
+    lead: [137.5, 145.5, 82.5],
+    trail: [2.5, 10.5, 65.5],
+    smallRadius: 3.7,
+    stack: [102, 23],
+    discs: true,
+    look: 'Two engines in one. The boiler and the cab hang between them, with a square water tank in front and a heap of coal behind.',
+    use: 'Eight cars up a mountain is what it was built for. Do not waste it on short trains or on the plain, where the Class 1E is as good.',
+    garratt: { paint: '#343c40', tank: 'square' },
+  },
+  'sar-16e': {
+    paint: '#272d30',
+    role: 'Fastest steam express',
+    wheels: [40, 76, 112],
+    radius: 17.7,
+    lead: [131.5, 144],
+    trail: [12],
+    smallRadius: 6,
+    stack: [117, 15],
+    spokes: '#c3cacb',
+    look: 'Six enormous driving wheels, the tallest on any narrow line, under a fat black boiler with hardly any chimney.',
+    use: 'The fastest steam engine here. Give it mail and coaches between great cities, with up to five cars. It tires on a climb.',
+    african: {
+      paint: '#272d30',
+      trim: '#7b878a',
+      edge: '#dfe3dc',
+      boiler: [18, 27],
+      bands: [52, 66, 80, 94],
+      chimney: ['stub', 14],
+      domes: [],
+      deck: 43,
+      cab: 'round',
+      lamp: 'round',
+      pipes: true,
+    },
+  },
+  'sar-19d': {
+    paint: '#2a2f31',
+    role: 'Light all-purpose',
+    wheels: [40, 64, 88, 112],
+    radius: 11.8,
+    lead: [130, 143],
+    trail: [17],
+    smallRadius: 6,
+    stack: [117, 11],
+    spokes: '#8b9598',
+    look: 'A slim black engine with a tall straight chimney and a large round dome, on eight driving wheels of middling size.',
+    use: 'A cheap engine for branch lines and small towns, with coaches or freight. It costs far less to buy and keep than the Class 15F.',
+    african: {
+      paint: '#2a2f31',
+      trim: '#b0693f',
+      edge: '#8d9698',
+      boiler: [27, 24],
+      bands: [54, 68, 98],
+      chimney: ['tall', 11],
+      domes: [[74, 94, 9]],
+      deck: 53,
+      cab: 'round',
+      lamp: 'round',
+      pipes: true,
+    },
+  },
+  'sar-15f': {
+    paint: '#2d3437',
+    role: 'All-purpose',
+    wheels: [36, 62, 88, 114],
+    radius: 12.8,
+    lead: [132, 144],
+    trail: [12],
+    smallRadius: 5.8,
+    stack: [117, 16],
+    spokes: '#8b9598',
+    look: 'A great black boiler with hardly any chimney, big smoke plates like ears beside the front, and eight driving wheels.',
+    use: 'The engine for everything on the main line. Slower than the Class 16E with coaches, but nearly level with it at eight cars and far better on hills.',
+    african: {
+      paint: '#2d3437',
+      trim: '#7b878a',
+      edge: '#8d9698',
+      boiler: [20, 30],
+      bands: [52, 66, 80, 94],
+      chimney: ['stub', 16],
+      domes: [],
+      deck: 51,
+      cab: 'round',
+      lamp: 'round',
+      pipes: true,
+      deflectors: true,
+    },
+  },
+  'sar-25nc': {
+    paint: '#23292c',
+    role: 'Main line, all-purpose',
+    wheels: [45, 67, 89, 111],
+    radius: 10.8,
+    lead: [128.5, 141.5],
+    trail: [9, 23],
+    smallRadius: 6,
+    stack: [117, 13],
+    discs: true,
+    look: 'The last great steam engine: a huge black boiler with a white line along the side, long smoke plates, and eight solid driving wheels between two four-wheel trucks.',
+    use: 'Heavy trains at speed across the dry plains. It pulls eight cars faster than any steam engine here, and will take coaches too.',
+    african: {
+      paint: '#23292c',
+      trim: '#7b878a',
+      edge: '#f0f1ea',
+      boiler: [17, 35],
+      bands: [52, 66, 80, 94],
+      chimney: ['stub', 13],
+      domes: [],
+      deck: 53,
+      cab: 'round',
+      lamp: 'round',
+      pipes: true,
+      deflectors: true,
+    },
+  },
+  'sar-gma': {
+    paint: '#2b3f39',
+    role: 'Hill freight',
+    wheels: [20, 32, 44, 56, 92, 104, 116, 128],
+    sets: 2,
+    radius: 6,
+    lead: [137.5, 145.5, 82.5],
+    trail: [2.5, 10.5, 65.5],
+    smallRadius: 3.7,
+    stack: [102, 23],
+    discs: true,
+    look: 'A Garratt with a rounded tank in front, a rounded bunker behind and the boiler slung between its two engines.',
+    use: 'Quicker than the GL, and just as easy with eight cars on a mountain. Buy it for coal and ore. The Class 25NC is the better one on the plain.',
+    garratt: { paint: '#2b3f39', tank: 'round' },
+  },
+  'sar-6e1': {
+    paint: '#84402f',
+    role: 'Electric express',
+    shape: 'box',
+    electric: true,
+    modern: 'africa',
+    look: 'A red-brown body with a cab at each end, yellow whiskers swept back from the nose and a red apron below.',
+    use: 'The fast one: coaches and mail between great cities. It handles freight too, but the Class 34 is better with a full train or on a climb.',
+  },
+  'sar-34': {
+    paint: '#7b3a2e',
+    role: 'Diesel freight',
+    shape: 'hood',
+    axles: 3,
+    modern: 'africa',
+    look: 'A long red-brown hood behind a cab near the front, with a yellow band that ends in a V on the nose.',
+    use: 'Freight of every kind, and coaches at a pinch. Only a little slower than the Class 6E1, and stronger.',
+  },
+  'sar-9e': {
+    paint: '#84402f',
+    role: 'Heaviest freight',
+    shape: 'box',
+    axles: 3,
+    electric: true,
+    modern: 'africa',
+    look: 'A very long red-brown engine with one cab, yellow whiskers, and a low back that carries the collector.',
+    use: 'Built for ore trains longer than any other. Eight cars or a mountain hardly slow it. With a short train it is a waste.',
+  },
+  'sar-19e': {
+    paint: '#c4292d',
+    role: 'Fast electric freight',
+    shape: 'box',
+    electric: true,
+    modern: 'africa',
+    look: 'Bright red over a green line and a broad yellow band, with one cab and louvers along the side.',
+    use: 'The modern coal hauler. It is the best for any long train, and quick enough for coaches where the Gautrain is too dear.',
+  },
+  gautrain: {
+    paint: '#d3c59c',
+    role: 'High-speed',
+    shape: 'highspeed',
+    electric: true,
+    modern: 'africa',
+    coaches: ['#d3c59c', '#213a47', '#26418f', '#d3c59c'],
+    look: 'A pale gold train with a blue line, dark windows, gold doors and a black windscreen that slopes to a rounded nose.',
+    use: 'By far the fastest here, for riders and mail between cities. Keep it to a few cars, since a long train or a hill robs it of its speed.',
   },
 }
 

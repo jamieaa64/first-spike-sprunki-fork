@@ -1240,8 +1240,7 @@ export const southAfrica: Scenario = {
   },
   townBuys: ['Wine', 'Sugar', 'Fish'],
   mainland: true,
-  // MERGE: change this line to `stock: 'africa'` once engines.ts has that list.
-  stock: 'britain',
+  stock: 'africa',
   companies: southAfricanCompanies,
   currency: '£',
   newCurrency: [1961, 'R'],
