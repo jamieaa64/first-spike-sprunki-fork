@@ -29,7 +29,14 @@ import {
   months,
 } from '../books.ts'
 import { doublingRate, towerPrice } from '../signals.ts'
-import { stationSize, engineShopPrice, shopPrice, depot } from '../stations.ts'
+import {
+  stationSize,
+  engineShopPrice,
+  shopPrice,
+  amenities,
+  amenityKinds,
+  depot,
+} from '../stations.ts'
 import { engineModel, upkeep, overdraftRate } from '../engines.ts'
 import { extraCar } from '../market.ts'
 import { type Rival, rivalTrains, transfer as transferSize } from '../rivals.ts'
@@ -165,6 +172,12 @@ export function createFinance(
         s.reach.reduce((n, reach) => n + priced(s, stationSize(reach)?.price ?? 0), 0) +
         s.engineShops.filter(Boolean).length * priced(s, engineShopPrice) +
         s.shops.filter(Boolean).length * priced(s, shopPrice) +
+        amenityKinds.reduce(
+          (n, kind) =>
+            n +
+            s[kind].filter(Boolean).length * priced(s, amenities[kind].price),
+          0,
+        ) +
         s.towers.length * priced(s, towerPrice),
       trains: s.trains.reduce(
         (n, t) =>

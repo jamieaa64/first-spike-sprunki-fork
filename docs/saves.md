@@ -24,7 +24,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 35 | Any other value is rejected |
+| `version` | Save format, 36 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
@@ -48,6 +48,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `reach[i]` | Tiles the station reaches: 1, 2 or 3, and 0 without a station | Sets catchment, upkeep and passenger numbers |
 | `engineShops[i]` | Whether the station has an engine shop | Only true where a station exists |
 | `shops[i]` | Whether the station has a maintenance shop | Only true where a station exists |
+| `restaurants[i]`, `hotels[i]` | Whether the station has one | Only true where a station exists |
 | `served[i]` | Whether the town has had a paid delivery | Outlives the trains that made it |
 | `cash`, `earned`, `loads` | Treasury, which can be negative, lifetime freight and mail receipts, delivered carloads | Passenger fares affect cash but have their own totals |
 | `time` | Elapsed simulation seconds including fractions | Whole seconds drive deliveries and replenishment |

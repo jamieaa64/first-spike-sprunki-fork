@@ -5,6 +5,9 @@ import {
   maxStations,
   depot,
   shopPrice,
+  amenities,
+  amenityKinds,
+  type Amenity,
   engineShopPrice,
 } from '../stations.ts'
 import { markets as makeMarkets } from '../market.ts'
@@ -159,6 +162,7 @@ export function createStations({
     s.reach.push(0)
     s.engineShops.push(false)
     s.shops.push(false)
+    for (const kind of amenityKinds) s[kind].push(false)
     s.served.push(false)
     s.wars.push(null)
     s.markets.push(...makeMarkets([nowhere]))
@@ -309,6 +313,22 @@ export function createStations({
     return true
   }
 
+  // Only towns send riders anywhere, so there are none to serve without one.
+  function buildAmenity(s: State, town: number, kind: Amenity) {
+    const price = priced(s, amenities[kind].price)
+    if (
+      !(s.stations[town] >= 0) ||
+      !settledWithin(s, s.stations[town], s.reach[town]).length ||
+      s[kind][town] ||
+      s.wars[town] !== null ||
+      s.cash < price
+    )
+      return false
+    s[kind][town] = true
+    post(s, 'construction', -price)
+    return true
+  }
+
   function enlargeError(s: State, town: number) {
     const size = stationSize(s.reach[town] + 1)
     if (!(s.stations[town] >= 0) || !size) return 'No larger station.'
@@ -352,6 +372,7 @@ export function createStations({
     build,
     startWar,
     buildShop,
+    buildAmenity,
     enlargeError,
     enlarge,
     buildEngineShop,

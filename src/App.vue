@@ -48,6 +48,8 @@ import { career, levels, type Level } from './career.ts'
 import { catalog, engineModel } from './engines'
 import { averageMph, miles, speeds } from './units'
 import {
+  amenities,
+  amenityKinds,
   engineShopPrice,
   shopPrice,
   stationSize,
@@ -138,6 +140,7 @@ const sim = through(
     'placeStation',
     'buildTower',
     'buildShop',
+    'buildAmenity',
     'buildEngineShop',
     'enlarge',
     'doubleTrack',
@@ -317,6 +320,7 @@ const accountNames: Record<Account, string> = {
   mail: 'Mail',
   freight: 'Freight',
   priority: 'Priority shipments',
+  lodging: 'Restaurants and hotels',
   trainUpkeep: 'Train upkeep',
   lineUpkeep: 'Track and station upkeep',
   interest: 'Interest on bonds and overdraft',
@@ -2104,6 +2108,15 @@ onUnmounted(() => {
               Trains that pass through pay a quarter of their upkeep through
               {{ periodEnd }}.
             </p>
+            <p v-if="amenityKinds.some((kind) => state[kind][i])">
+              {{
+                amenityKinds
+                  .filter((kind) => state[kind][i])
+                  .map((kind) => amenities[kind].name + '.')
+                  .join(' ')
+              }}
+              Every rider who arrives here spends a little more.
+            </p>
             <div v-if="state.stations[i] >= 0" class="buyers">
               <button
                 v-if="larger(i)"
@@ -2130,6 +2143,26 @@ onUnmounted(() => {
               >
                 Maintenance shop · {{ money(priced(state, shopPrice)) }}
               </button>
+              <template v-if="!towns[i].rural">
+                <button
+                  v-for="kind in amenityKinds.filter((k) => !state[k][i])"
+                  :key="kind"
+                  :disabled="
+                    !!state.wars[i] ||
+                    state.cash < priced(state, amenities[kind].price)
+                  "
+                  @click="
+                    improve(
+                      i,
+                      (s, town) => sim.buildAmenity(s, town, kind),
+                      'a ' + amenities[kind].name.toLowerCase(),
+                    )
+                  "
+                >
+                  {{ amenities[kind].name }} ·
+                  {{ money(priced(state, amenities[kind].price)) }}
+                </button>
+              </template>
             </div>
             <p
               v-if="larger(i) && sim.enlargeError(state, i).includes('overlap')"

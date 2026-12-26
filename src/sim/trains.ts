@@ -22,7 +22,7 @@ import { type Traffic, rate } from '../pay.ts'
 import { capacity, maxOrders, extraCar } from '../market.ts'
 import { carries } from '../priority.ts'
 import { queueLimit } from '../passengers.ts'
-import { shopRate } from '../stations.ts'
+import { amenities, amenityKinds, shopRate } from '../stations.ts'
 import { averageMph } from '../units.ts'
 import { revenueShare } from '../career.ts'
 import type { SchedulesPart } from './schedules.ts'
@@ -450,6 +450,12 @@ export function createTrains({
     if (cargo === 'Passengers') {
       s.passengers.riders += amount
       s.passengers.fares += receipt
+      // Meals and rooms are the station's income, not the train's.
+      const spend = amenityKinds.reduce(
+        (sum, kind) => sum + (s[kind][to] ? amenities[kind].spend : 0),
+        0,
+      )
+      if (spend) post(s, 'lodging', priced(s, amount * spend))
     } else {
       const buyer = s.markets[to]
       const site = areaOf(s, to).sites.find((f) => f.input === cargo)

@@ -13,6 +13,14 @@ export const engineShopPrice = 1700
 // period in which it passes through one. The original's shops also save 75%.
 export const shopPrice = 400
 export const shopRate = 0.25
+// What riders who arrive spend at a station, whatever they came for. As in the
+// original a hotel costs four times as much and takes twice as much.
+export const amenities = {
+  restaurants: { name: 'Restaurant', price: 400, spend: 1 },
+  hotels: { name: 'Hotel', price: 1600, spend: 2 },
+}
+export type Amenity = keyof typeof amenities
+export const amenityKinds = Object.keys(amenities) as Amenity[]
 // The original game's limit, kept on all maps but the regions.
 export const maxStations = 32
 export const depot = stationSize(1).price

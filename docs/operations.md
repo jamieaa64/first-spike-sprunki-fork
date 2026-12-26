@@ -150,7 +150,7 @@ A fiscal period is two years. The first runs from January 1872 to December 1873.
 
 **Books** also shows a report on one fiscal period. It opens on the latest finished period. A list picks an earlier one, or the one still running. When a period ends, the Books button reads **new report** until you open the tab. The game does not pause. The mark is not saved, so a reload clears it.
 
-The first table shows income and cash. It lists opening cash, the four kinds of receipts and their total, train upkeep, track and station upkeep, interest, the operating result, purchases, bonds, shares and closing cash. Money spent is negative. A finished period is set beside the one before it, with the change.
+The first table shows income and cash. It lists opening cash, the five kinds of receipts and their total, train upkeep, track and station upkeep, interest, the operating result, purchases, bonds, shares and closing cash. Money spent is negative. A finished period is set beside the one before it, with the change.
 
 The second table is the balance sheet at the end of the period.
 
@@ -298,6 +298,12 @@ Under the name of each of your stations, the map lists what is waiting to be pic
 | Terminal | $3,400 | 3 | $160 | 2 times |
 
 The sizes and price ratios follow the original game (M 56–58, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). The passenger and upkeep scales are ours. A wider reach can add industries, which bring their stock and orders with them. Passenger numbers are rounded for each destination. Pine Ridge's 6 new riders become 9 or 12, and Fairfield's 3 become 5 or 6. Enlarging does not restart the [new station](#new-stations) bonus.
+
+### Restaurants and hotels
+
+A station with a town in reach can have a restaurant, a hotel or both. Buy them under **Markets**. Every rider who arrives there then spends a little more, however far they came. A restaurant costs $400 and takes $1 from each. A hotel costs $1,600 and takes $2. All four sums are in 1872 dollars and move with [prices](#what-a-dollar-buys). There is no upkeep, but neither can be added in a town at war.
+
+So a restaurant pays for itself after 400 riders, or twenty full coaches, and a hotel after 800. A restaurant suits most towns with passenger trains. Keep hotels for the busy ones. The money has its own line in the books, **Restaurants and hotels**. It is not counted in a train's own receipts, and the difficulty level does not lower it.
 
 ### Mail
 

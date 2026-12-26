@@ -97,14 +97,15 @@ Missing from this list although the original had them: Grasshopper, Norris, Chal
 | From | What | State |
 | --- | --- | --- |
 | Original | Named trains | Built, see the [operating guide](operations.md#named-trains) |
-| Original | Restaurants and hotels | Next after the maps |
+| Original | Restaurants and hotels | Built, see the [operating guide](operations.md#restaurants-and-hotels) |
 | Original | Harbors, river landings and power plants on the USA maps | After England and Europe |
 | Original | Mallet | After England and Europe |
 | II | Rocket, Deltic, Shay, Big Boy, GG1 and Eurostar | After England and Europe. Check their real years first |
 | Deluxe, II | Africa, Australia, South America, Japan and others | Idea. A Japan map would have the Shinkansen |
 | Deluxe | Europe from the 1830s or 1870s | Idea. Needs earlier continental engines |
 | Original | Local, through, express and limited trains | Idea |
-| Original | Ferries, the switching yard and stores that keep cargo from spoiling | Idea |
+| Original | Ferries over wide water, slow and on single track | The owner would like these. Most use on the England and Europe maps |
+| Original | The switching yard and stores that keep cargo from spoiling | Idea |
 | II | Single missions with a goal, such as a line from the Cape to Cairo | Idea |
 
 Not planned: 3D, and cargo that travels without trains.

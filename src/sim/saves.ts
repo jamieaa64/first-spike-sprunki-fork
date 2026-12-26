@@ -10,7 +10,7 @@ import {
 } from './state.ts'
 import { validOffice } from '../passengers.ts'
 import { validBooks, validSheets, validWork, months } from '../books.ts'
-import { stationSize, stationSizes } from '../stations.ts'
+import { amenityKinds, stationSize, stationSizes } from '../stations.ts'
 import { orders } from '../signals.ts'
 import { validMarket, cargoNames } from '../market.ts'
 import { bridgeTypes, bridgeType, type BridgeKind } from '../bridges.ts'
@@ -91,6 +91,14 @@ export function createSaves(
         s.stations[i] < 0
           ? reach === 0
           : Number.isInteger(reach) && !!stationSize(reach),
+      ) ||
+      amenityKinds.some(
+        (kind) =>
+          s[kind]?.length !== count ||
+          !s[kind].every(
+            (has, i) =>
+              typeof has === 'boolean' && (!has || s.stations[i] >= 0),
+          ),
       ) ||
       s.engineShops.length !== count ||
       !s.engineShops.every(

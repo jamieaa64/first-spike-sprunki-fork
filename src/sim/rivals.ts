@@ -651,6 +651,7 @@ export function createRivals(
       s.opened[i] = null
       s.reach[i] = 0
       s.shops[i] = s.engineShops[i] = false
+      s.restaurants[i] = s.hotels[i] = false
       s.wars[i] = null
       if (!towns[i]) [s.markets[i]] = makeMarkets([nowhere])
       if (s.offer?.town === i) s.offer = null

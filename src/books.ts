@@ -5,6 +5,7 @@ export const accounts = [
   'mail',
   'freight',
   'priority',
+  'lodging',
   'trainUpkeep',
   'lineUpkeep',
   'interest',
@@ -22,7 +23,7 @@ export const operating = accounts.filter(
   (a) => !purchases.includes(a) && !financing.includes(a),
 )
 export const receipts = (book: Book) =>
-  book.fares + book.mail + book.freight + book.priority
+  book.fares + book.mail + book.freight + book.priority + book.lodging
 export type Book = { opening: number } & Record<Account, number>
 // The date is counted from the epoch, in whole simulation seconds.
 export type Calendar = {
@@ -57,6 +58,7 @@ export function openBook(opening: number): Book {
     mail: 0,
     freight: 0,
     priority: 0,
+    lodging: 0,
     trainUpkeep: 0,
     lineUpkeep: 0,
     interest: 0,

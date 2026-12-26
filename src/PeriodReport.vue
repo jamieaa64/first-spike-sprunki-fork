@@ -64,6 +64,7 @@ const names: Record<Account, string> = {
   mail: 'Mail',
   freight: 'Freight',
   priority: 'Priority shipments',
+  lodging: 'Restaurants and hotels',
   trainUpkeep: 'Train upkeep',
   lineUpkeep: 'Track and station upkeep',
   interest: 'Interest on bonds and overdraft',
@@ -77,9 +78,9 @@ const account = (a: Account) => line(names[a], (i) => all.value[i][a])
 const sum = (book: Book, of: Account[]) => of.reduce((n, a) => n + book[a], 0)
 const income = computed(() => [
   line('Opening cash', (i) => all.value[i].opening),
-  ...operating.slice(0, 4).map(account),
+  ...operating.slice(0, 5).map(account),
   line('Revenue', (i) => receipts(all.value[i]), true),
-  ...operating.slice(4).map(account),
+  ...operating.slice(5).map(account),
   line('Operating result', (i) => sum(all.value[i], operating), true),
   ...[...purchases, ...financing].map(account),
   line('Closing cash', (i) => all.value[i].closing, true),

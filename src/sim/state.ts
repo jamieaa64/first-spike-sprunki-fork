@@ -31,7 +31,7 @@ import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
-export const version = 35
+export const version = 36
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export type News = { second: number; text: string }
@@ -84,6 +84,8 @@ function newGames(
     engineShops: towns.map(() => false),
     // Maintenance shops.
     shops: towns.map(() => false),
+    restaurants: towns.map(() => false),
+    hotels: towns.map(() => false),
     // Towns with a paid delivery. This outlives the trains that made it.
     served: towns.map(() => false),
     // Passengers from each town to every other in six normal seconds.
