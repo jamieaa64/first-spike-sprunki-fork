@@ -196,7 +196,7 @@ export function createIndustries(
       .map(([i, j]) => cell(i, j))
       .filter(
         (p) =>
-          !water(p) &&
+          !land.water(p) &&
           !hills(p) &&
           !taken.has(p) &&
           suits(p, kind) &&

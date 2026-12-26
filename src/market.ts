@@ -19,6 +19,10 @@ export const goods = {
   Oil: { car: 'Oil tank car', color: '#4a3f5c' },
   Fuel: { car: 'Fuel tank car', color: '#d0608f' },
   Mail: { car: 'Postal van', color: '#4c8299' },
+  // England's own.
+  Hops: { car: 'Hop wagon', color: '#8aa63c' },
+  Beer: { car: 'Beer van', color: '#a8641e' },
+  Chemicals: { car: 'Salt wagon', color: '#e8e4ee' },
 }
 export type Cargo = keyof typeof goods
 export const cargoNames = Object.keys(goods) as Cargo[]
@@ -46,6 +50,8 @@ export type Industry = {
   // A raw producer that a region puts on high ground, only on low ground, or by
   // the sea.
   land?: 'high' | 'low' | 'coast'
+  // What it buys for shipment abroad, even with no town in reach.
+  exports?: Cargo[]
 }
 export const capacity = 12
 export const maxOrders = 6
@@ -56,16 +62,23 @@ export const mailTown = 5
 export type Catchment = ReturnType<typeof catchment>
 // Without a town in reach nobody travels, writes or keeps a shop. A works still
 // takes the material it uses.
-export function catchment(sites: Industry[], rural = false) {
+export function catchment(
+  sites: Industry[],
+  rural = false,
+  // What the towns of one map buy, beside the town goods.
+  local: Cargo[] = [],
+) {
   const outputs = Array.from(new Set(sites.map((site) => site.output)))
   const buys = Array.from(
     new Set<Cargo>(
       rural
-        ? sites.flatMap(({ input }) => (input ? [input] : []))
+        ? sites.flatMap(({ input, exports = [] }) =>
+          input ? [input, ...exports] : exports,
+        )
         : [
             'Mail',
             ...sites.flatMap((site) => site.buys),
-            ...townGoods.filter((c) => !outputs.includes(c)),
+            ...[...townGoods, ...local].filter((c) => !outputs.includes(c)),
           ],
     ),
   )

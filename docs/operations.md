@@ -46,6 +46,20 @@ This map runs from Chicago, St. Louis and New Orleans to the Pacific, and from S
 - One line that joins a city east of the Mississippi to one on the Pacific earns $10,000 in 1872 dollars, or $12,222 in 1866, once. In the east that is Chicago, Milwaukee, Green Bay, La Crosse, Peoria, Quincy, Memphis, Vicksburg, Baton Rouge or New Orleans. St. Louis is on the near bank and does not count. In the west it is Seattle, Tacoma, San Francisco, Santa Barbara, Los Angeles or San Diego. Both need a station, joined by your own track.
 - Mountains fill most of the land between Denver and California. Heights are measured from the low ground nearby, so the high plains are flat to build on.
 
+### England
+
+This map covers England, Wales and the south of Scotland, with real coasts, hills and main rivers. It begins in 1828. A square is a little over two miles across. It works like Eastern USA, with these differences:
+
+- Of its 109 towns, 106 are there at the start. Middlesbrough, Crewe and Barrow appear when they are founded.
+- Money is in pounds. A pound buys what a dollar does on the other maps, and prices follow the same [American index](#what-a-dollar-buys).
+- The shops sell [British engines](research.md#british-locomotives). At the start there is only the Royal George, which is slow. The Planet follows in 1830.
+- The industries are England's own. Harbors on the coast send cotton inland and buy merchandise, textiles and coal for export, even with no town in reach. Hop gardens supply breweries. Coal feeds steel mills, and steel feeds factories. Glass works make merchandise from nothing brought in. Cotton feeds textile mills.
+- Besides the usual town goods, every town buys beer and livestock.
+- Salt mines and chemical works arrive in 1840, and automobile plants in 1905.
+- Ireland, France and the Isle of Man show on the map. They have no towns, rivals or industries.
+- Towns stand close together, so most runs are short.
+- There is no bonus and no pay by direction.
+
 ### Railway scenes
 
 When the first train moves, watch it pull away from the station. The first crossing of each bridge design in a session shows a timber trestle, masonry arches or steel girders. New engines roll into the light when they enter the shop. Fireworks mark the first paid delivery, 100 freight and mail loads, 1,000 passengers, service to every town and completion of the scenario. A simultaneous win takes priority.
@@ -482,6 +496,14 @@ New kinds of industry arrive over the years. Each map has its own, in the years 
 
 Kinds of the same year arrive together in January, never before the third year of a game, and the news names a place for each. A small map gets one of each and a region gets several. Mills stand more than three tiles from their suppliers and buyers. If there is no room, they try again the next January. After that they open, close and change like the others.
 
+England has its own set. It opens with coal mines, steel mills, factories, harbors, textile mills, hop gardens, breweries, sheep farms and glass works.
+
+| Industry | Takes | Makes | Arrives |
+| --- | --- | --- | ---: |
+| Salt mine | | Chemicals | 1840 |
+| Chemical works | Chemicals | Merchandise | 1840 |
+| Automobile plant | Steel | Automobiles | 1905 |
+
 Every town buys food, fruit, merchandise, metal, fuel, textiles, paper and automobiles, unless it makes them. The map label leaves these out unless you choose the cargo in **All freight**. Coal has buyers from the start: any town with a workshop.
 
 On a region about three industries open, close or change each year. Half of the time the new one is a kind from this table, and such a kind does not turn back into an early one. So the old economy slowly gives way to the new.
@@ -498,6 +520,8 @@ You can pay for an industry yourself. Open **Pay for a new industry** at a stati
 | Textile mill, packing plant, paper mill | $5,100 |
 | Refinery, steel mill, factory | $6,800 |
 | Automobile plant | $8,500 |
+
+On England the prices are in pounds. A hop garden or sheep farm costs £3,400, a brewery or glass works £5,100 and a chemical works £6,800.
 
 Mines and oil wells cannot be built, nor can a kind that has not arrived yet or does not belong to the map. Two industries that use the same material have to stand more than six tiles apart. What you paid counts in the company's net worth until the industry closes. You earn from hauling its goods, not from the industry itself.
 

@@ -50,6 +50,7 @@ const smoke = computed(() =>
             'Textiles',
             'Paper',
             'Automobiles',
+            'Beer',
           ].includes(car.cargo)
         "
       >

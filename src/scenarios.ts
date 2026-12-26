@@ -2,6 +2,7 @@ import type { Cargo, Industry } from './market.ts'
 import type { Stock } from './engines.ts'
 import * as east from './regions/eastern-usa.ts'
 import * as west from './regions/western-usa.ts'
+import * as albion from './regions/england.ts'
 
 const camp: Industry = {
   id: 'camp',
@@ -155,6 +156,112 @@ const factory: Industry = {
   input: 'Steel',
   buys: ['Steel', 'Coal', 'Grain', 'Mail'],
 }
+// England's own. Some are like ones above, but buy nothing that is never made
+// there, such as timber or grain. Harbors bring cotton and take goods for export. The original
+// also brings hops in by sea, but ours grow at home.
+const colliery: Industry = {
+  id: 'colliery',
+  late: true,
+  name: 'Coal mine',
+  output: 'Coal',
+  buys: ['Mail'],
+}
+const forge: Industry = {
+  id: 'forge',
+  late: true,
+  price: 6800,
+  name: 'Steel mill',
+  output: 'Steel',
+  input: 'Coal',
+  buys: ['Coal', 'Mail'],
+}
+const manufactory: Industry = {
+  id: 'manufactory',
+  late: true,
+  price: 6800,
+  name: 'Factory',
+  output: 'Merchandise',
+  input: 'Steel',
+  buys: ['Steel', 'Coal', 'Mail'],
+}
+const cottonmill: Industry = {
+  id: 'cottonmill',
+  late: true,
+  price: 5100,
+  name: 'Textile mill',
+  output: 'Textiles',
+  input: 'Cotton',
+  buys: ['Cotton', 'Coal', 'Mail'],
+}
+const motorworks: Industry = {
+  id: 'motorworks',
+  late: true,
+  price: 8500,
+  name: 'Automobile plant',
+  output: 'Automobiles',
+  input: 'Steel',
+  buys: ['Steel', 'Coal', 'Mail'],
+}
+const dock: Industry = {
+  id: 'dock',
+  late: true,
+  land: 'coast',
+  name: 'Harbor',
+  output: 'Cotton',
+  buys: ['Merchandise', 'Textiles', 'Coal', 'Mail'],
+  exports: ['Merchandise', 'Textiles', 'Coal'],
+}
+const hopgarden: Industry = {
+  id: 'hopgarden',
+  late: true,
+  land: 'low',
+  price: 3400,
+  name: 'Hop garden',
+  output: 'Hops',
+  buys: ['Mail'],
+}
+const brewery: Industry = {
+  id: 'brewery',
+  late: true,
+  price: 5100,
+  name: 'Brewery',
+  output: 'Beer',
+  input: 'Hops',
+  buys: ['Hops', 'Coal', 'Mail'],
+}
+const sheepfarm: Industry = {
+  id: 'sheepfarm',
+  late: true,
+  price: 3400,
+  name: 'Sheep farm',
+  output: 'Livestock',
+  buys: ['Mail'],
+}
+const saltworks: Industry = {
+  id: 'saltworks',
+  late: true,
+  name: 'Salt mine',
+  output: 'Chemicals',
+  buys: ['Mail'],
+}
+const chemworks: Industry = {
+  id: 'chemworks',
+  late: true,
+  price: 6800,
+  name: 'Chemical works',
+  output: 'Merchandise',
+  input: 'Chemicals',
+  buys: ['Chemicals', 'Coal', 'Mail'],
+}
+// Glass and pottery need nothing brought in.
+const glassworks: Industry = {
+  id: 'glassworks',
+  late: true,
+  price: 5100,
+  name: 'Glass works',
+  output: 'Merchandise',
+  buys: ['Mail'],
+}
 export const industries = [
   camp,
   sawmill,
@@ -174,6 +281,18 @@ export const industries = [
   oremine,
   smelter,
   orchard,
+  dock,
+  hopgarden,
+  brewery,
+  sheepfarm,
+  saltworks,
+  chemworks,
+  glassworks,
+  colliery,
+  forge,
+  manufactory,
+  cottonmill,
+  motorworks,
 ]
 // The everyday industries of a map.
 export const commonKinds = ({ common }: { common?: string[] }) =>
@@ -242,6 +361,10 @@ export type Scenario = {
   // The industries that are there from the start and make up most of the map, by
   // ID. Those without `late` if not given.
   common?: string[]
+  // What the towns here buy beside the town goods.
+  townBuys?: Cargo[]
+  // Industries keep to land that the towns can reach.
+  mainland?: true
   contract?: { cargo: Cargo; loads: number }
   // A real region, square by square, in place of the river, hills and knolls.
   // Its industries are dealt out by resources.ts. See regions/.
@@ -535,5 +658,42 @@ export const western: Scenario = {
   places: [],
   sites: [],
 }
+// England, Wales and the south of Scotland.
+export const england: Scenario = {
+  id: 'england',
+  title: 'England',
+  common: [
+    'colliery',
+    'forge',
+    'manufactory',
+    'dock',
+    'cottonmill',
+    'hopgarden',
+    'brewery',
+    'sheepfarm',
+    'glassworks',
+  ],
+  later: { saltworks: 1840, chemworks: 1840, motorworks: 1905 },
+  townBuys: ['Beer', 'Livestock'],
+  stock: 'britain',
+  currency: '£',
+  cols: 256,
+  rows: 192,
+  seed: 1828,
+  cash: 8900,
+  year: 1828,
+  secondsPerMonth: 20,
+  rivals: 3,
+  hint: 'Join two towns a short way apart, or take coal to a steel mill nearby.',
+  terrain: albion.terrain,
+  mainland: true,
+  milesPerSquare: 2.35,
+  river: () => -1,
+  hills: () => false,
+  knolls: [],
+  towns: settlements(albion.cities),
+  places: [],
+  sites: [],
+}
 // The first one opens when the address names none.
-export const scenarios = [eastern, western, territory, valley, bend]
+export const scenarios = [eastern, western, england, territory, valley, bend]

@@ -22,8 +22,24 @@ const america = [
   engine('sd40', 'SD40', 1966, 6800, 2.6, 0.012),
   engine('fp45', 'FP45', 1967, 8000, 3.2, 0.05),
 ]
+// Types that ran in Britain, sold from the year docs/research.md gives.
+const britain = [
+  engine('royal-george', 'Royal George 0-6-0', 1828, 2550, 0.45, 0.12, 1857),
+  engine('planet', 'Planet 2-2-0', 1830, 3450, 0.7, 0.22, 1845),
+  engine('patentee', 'Patentee 2-2-2', 1834, 4200, 0.85, 0.16, 1860),
+  engine('iron-duke', 'Iron Duke 4-2-2', 1847, 6600, 1.4, 0.15, 1880),
+  engine('dx-goods', 'DX Goods 0-6-0', 1858, 6300, 1, 0.045, 1905),
+  engine('stirling', 'Stirling Single 4-2-2', 1870, 9000, 1.75, 0.14, 1915),
+  engine('midland-spinner', 'Midland Spinner 4-2-2', 1887, 10200, 2.05, 0.17, 1920),
+  engine('webb', 'Webb Compound 0-8-0', 1893, 8100, 1.2, 0.022, 1945),
+  engine('claud-hamilton', 'Claud Hamilton 4-4-0', 1900, 11400, 2, 0.1, 1940),
+  engine('gresley-a1', 'Gresley A1 4-6-2', 1922, 15000, 2.4, 0.065, 1952),
+  engine('stanier-8f', 'Stanier 8F 2-8-0', 1935, 13200, 1.8, 0.025, 1966),
+  engine('a4', 'A4 4-6-2', 1935, 16800, 2.75, 0.06, 1966),
+  engine('class-47', 'Class 47', 1962, 19800, 2.6, 0.015),
+]
 // What the shops of each part of the world sell.
-export const stocks = { america }
+export const stocks = { america, britain }
 export type Stock = keyof typeof stocks
 // Every type once, though two parts of the world can share one.
 export const engines = [...new Set(Object.values(stocks).flat())]

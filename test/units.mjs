@@ -8,6 +8,8 @@ test('speeds read in miles per hour', () => {
     engines.map((m) => mph(m)),
     [
       24, 20, 32, 40, 32, 44, 46, 64, 84, 88, 68, 80, 100, 108, 88, 96, 104, 128,
+      // Britain
+      18, 28, 34, 56, 40, 70, 82, 48, 80, 96, 72, 110, 104,
     ],
   )
   assert.equal(speeds(engineModel('american')), '40 mph · 22 mph with 8 cars')

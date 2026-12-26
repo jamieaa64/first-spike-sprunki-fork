@@ -23,11 +23,12 @@ See the [scenario atlas](docs/atlas.md) for town demand, depot locations, freigh
 | --- | --- | --- | --- |
 | Eastern USA | 256 × 192 | $8,900 | Build the best railway you can before you retire |
 | Western USA | 256 × 192 | $12,200 | Build the best railway you can before you retire |
+| England | 256 × 192 | £8,900 | Build the best railway you can before you retire |
 | Great Divide | 64 × 40 | $9,500 | Serve twenty towns |
 | Iron Valley | 22 × 14 | $8,500 | Serve five towns |
 | Cedar Bend | 28 × 17 | $9,500 | Serve eight towns and deliver ten carloads of furniture |
 
-The game opens on [Eastern USA](docs/operations.md#eastern-usa) in 1830, with 91 real cities. Others, such as Chicago and Atlanta, appear in the year they were founded. Scroll or pinch to [zoom, and drag to move around](docs/operations.md#zooming-and-moving-around). [Western USA](docs/operations.md#western-usa) begins in 1866, with ranches and mines and most of its inland towns still to come. It rewards a line from the Mississippi to the Pacific. The smaller maps suit a short game.
+The game opens on [Eastern USA](docs/operations.md#eastern-usa) in 1830, with 91 real cities. Others, such as Chicago and Atlanta, appear in the year they were founded. Scroll or pinch to [zoom, and drag to move around](docs/operations.md#zooming-and-moving-around). [Western USA](docs/operations.md#western-usa) begins in 1866, with ranches and mines and most of its inland towns still to come. It rewards a line from the Mississippi to the Pacific. [England](docs/operations.md#england) begins in 1828, with British engines, pounds, harbors, breweries and textile mills. The smaller maps suit a short game.
 
 A town counts after a paid passenger trip or freight delivery with that town as either endpoint. In Cedar Bend, start with Greenbank timber bound for Alder Mill. Extend across the river to Easton, then deliver furniture to Granary. Use mail to connect towns without matching industrial demand.
 

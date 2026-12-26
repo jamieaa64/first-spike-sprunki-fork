@@ -136,7 +136,27 @@ In [first-year runs](../test/handbook.mjs) starting at second zero with one Amer
 | SD40 | 1966 | [Production figures](https://www.hazegray.org/rail/product.htm) |
 | FP45 | 1967 | Santa Fe ([Wikipedia](https://en.wikipedia.org/wiki/EMD_FP45)) |
 
-The years were checked in search results and not in the full articles. The Mallet of 1904 was left out: it pulled the heaviest trains slowly, and with at most eight cars it would never be the best choice. Electric engines were left out because they need wires. Every map uses this list, so England and Europe will need their own.
+The years were checked in search results and not in the full articles. The Mallet of 1904 was left out: it pulled the heaviest trains slowly, and with at most eight cars it would never be the best choice. Electric engines were left out because they need wires. England has [its own list](#british-locomotives).
+
+### British locomotives
+
+**Current behavior.** England's shops sell these thirteen types, in our own drawings and paint. Prices, speeds, the penalty for extra cars and last years on sale are ours. Engines cost far more here than in America: England's towns stand close together and are quickly joined, and at American prices an automatic player earned more than twice as much as on Eastern USA. Each is set beside the American engine of the same years, and each period has a quick engine and a strong one. The original starts England with the Planet alone (M 151–160). Ours starts with the Royal George, since the Planet did not run until 1830.
+
+| Engine | First sold | Why that year |
+| --- | --- | --- |
+| Royal George 0-6-0 | 1828 | Timothy Hackworth built it in 1827 for the Stockton and Darlington ([Wikipedia](https://en.wikipedia.org/wiki/Timothy_Hackworth)) |
+| Planet 2-2-0 | 1830 | Robert Stephenson, for the Liverpool and Manchester ([Wikipedia](https://en.wikipedia.org/wiki/Planet_(locomotive))) |
+| Patentee 2-2-2 | 1834 | The type that followed the Planet. Stephenson supplied early ones by 1835 ([Wikipedia](https://en.wikipedia.org/wiki/2-2-2)). **The exact year is from general knowledge** |
+| Iron Duke 4-2-2 | 1847 | Great Western, built from 1846 ([Wikipedia](https://en.wikipedia.org/wiki/GWR_Iron_Duke_class)) |
+| DX Goods 0-6-0 | 1858 | London and North Western, built 1858 to 1874 ([Wikipedia](https://en.wikipedia.org/wiki/LNWR_DX_Goods_class)). The manual says 1855 |
+| Stirling Single 4-2-2 | 1870 | Great Northern ([Wikipedia](https://en.wikipedia.org/wiki/GNR_Stirling_4-2-2)) |
+| Midland Spinner 4-2-2 | 1887 | Midland Railway ([Science Museum](https://collection.sciencemuseumgroup.org.uk/objects/co205779/steam-locomotive-number-673)) |
+| Webb Compound 0-8-0 | 1893 | London and North Western ([Wikipedia](https://en.wikipedia.org/wiki/LNWR_Class_A)) |
+| Claud Hamilton 4-4-0 | 1900 | Great Eastern ([Wikipedia](https://en.wikipedia.org/wiki/GER_Classes_S46,_D56_and_H88)) |
+| Gresley A1 4-6-2 | 1922 | Great Northern ([Wikipedia](https://en.wikipedia.org/wiki/LNER_Gresley_Classes_A1_and_A3)) |
+| Stanier 8F 2-8-0 | 1935 | London, Midland and Scottish ([Wikipedia](https://en.wikipedia.org/wiki/LMS_Stanier_Class_8F)) |
+| A4 4-6-2 | 1935 | London and North Eastern ([Wikipedia](https://en.wikipedia.org/wiki/LNER_Class_A4)) |
+| Class 47 | 1962 | British Rail's most numerous main line diesel ([Wikipedia](https://en.wikipedia.org/wiki/British_Rail_Class_47)) |
 
 ### Choosing an engine
 
@@ -278,6 +298,16 @@ Track can be taken up for the value of its land (M 54). The original removes one
 - Lumber, furniture, fuel and automobiles are our own cargo. Cotton and textiles belong to England in the original, and we have them in the United States.
 - The original's worlds differ slightly in resources and industries (M 149). In ours, only Western USA has ore, metal and fruit. Those three, their years and the later western dates are our own and rough.
 - Small maps get few later kinds. The owner wants small maps kept simple and continents diverse.
+
+**England** (M 82, 149–151, and the World Economies Chart on the player aid card). The original's England carries mail, passengers, beer, livestock, manufactured goods, hops, textiles, steel, chemicals, cotton and coal. Harbors supply cotton and hops and buy goods. Ours follows that list and those chains. As in R (`freight.ml`), beer is fast freight, hops slow freight and chemicals bulk. These points differ or are our own:
+
+- An industry here makes one thing, so harbors bring only cotton. Hops come from hop gardens, which England had.
+- R's steel mill, factory and glass works are there from the start, and so are ours. Salt mines and chemical works arrive in 1840 and automobile plants in 1905. Those years are ours and not checked. Automobiles are not an English cargo in the original.
+- Glass works make merchandise, the same cargo as factories, and no separate pottery.
+- Every town buys beer and livestock. In R villages take beer and cities livestock.
+- Harbors also buy coal, which the manual's supplement says went by sea.
+- Cotton keeps the slow freight class it has on the American maps, though R counts it as bulk.
+- The rivals keep the names they have on every map.
 
 **A changing map** (M 58, 86–87). Industries open, close and change type, also those the player paid for, and engineers look for a site within three tiles. As in R (`tile_develop.ml`), development favors the place a train last served, larger towns resist growth more, and mines cannot be bought. Prices keep R's ratio to the opening treasury, so a sawmill costs 40% of it. These points are our own:
 

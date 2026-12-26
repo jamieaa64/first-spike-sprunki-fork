@@ -15,10 +15,28 @@ import type { LandPart } from './land.ts'
 
 export function createCoverage(
   scenario: Scenario,
-  { cols, rows, height, water, sea, towns, terrain, cell, gap, distance }: LandPart,
+  {
+    cols,
+    rows,
+    height,
+    water,
+    sea,
+    stranded,
+    towns,
+    terrain,
+    cell,
+    gap,
+    distance,
+  }: LandPart,
 ) {
   // A works stands in the middle of its city. Nothing else goes there.
-  const land = { cols, rows, height, water, sea }
+  const land = {
+    cols,
+    rows,
+    height,
+    water: (p: number) => water(p) || stranded(p),
+    sea,
+  }
 
   const centers = towns.map(({ p }) => p)
 
@@ -92,6 +110,7 @@ export function createCoverage(
             .filter((site) => gap(p, site.p) <= reach)
             .map((site) => industryType(site.kind)),
           rural,
+          scenario.townBuys,
         ),
       )
     return cache.get(id)!

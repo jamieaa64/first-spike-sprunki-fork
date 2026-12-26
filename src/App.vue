@@ -340,6 +340,8 @@ const traded = computed(() =>
     (c) => c !== 'Mail' && present.value.some(({ output }) => output === c),
   ),
 )
+// What every town here buys.
+const localGoods = [...townGoods, ...(scenario.townBuys ?? [])]
 const orderly = (c: Cargo) => c === 'Mail' || traded.value.includes(c)
 const cargo = ref<Cargo | null>(null)
 const siteTile = ref<number | null>(null)
@@ -1964,15 +1966,17 @@ onUnmounted(() => {
                 input
                   ? 'turns ' + input + ' into ' + output
                   : 'makes ' + output
-              }}. Its town buys
-              {{ buys.filter((c) => traded.includes(c)).join(', ') }}.
+              }}.<template v-if="buys.some((c) => traded.includes(c))">
+                Its town buys
+                {{ buys.filter((c) => traded.includes(c)).join(', ') }}.</template
+              >
             </p>
             <p>
               Every town also sends and takes passengers and mail<template
-                v-if="townGoods.some((c) => traded.includes(c))"
+                v-if="localGoods.some((c) => traded.includes(c))"
                 >, and buys
                 {{
-                  townGoods
+                  localGoods
                     .filter((c) => traded.includes(c))
                     .join(', ')
                     .toLowerCase()

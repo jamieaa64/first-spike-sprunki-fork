@@ -59,7 +59,7 @@ A square is a single number, `column + row × cols`. `x`, `y` and `cell` convert
 There are two kinds of map.
 
 - **Small maps** give a formula for the river and the hills. Their towns and industries are listed by hand.
-- **Regions**, so far Eastern USA and Western USA, have a `terrain` list with one string for each row: a digit is a height, `=` a river and `~` the sea or a lake. The files in [regions](../src/regions/eastern-usa.ts) are written by [region.mjs](../scripts/region.mjs) from public map and census data and the choices in [regions.mjs](../scripts/regions.mjs), so change those and not the files.
+- **Regions**, so far Eastern USA, Western USA and England, have a `terrain` list with one string for each row: a digit is a height, `=` a river and `~` the sea or a lake. The files in [regions](../src/regions/eastern-usa.ts) are written by [region.mjs](../scripts/region.mjs) from public map and census data and the choices in [regions.mjs](../scripts/regions.mjs), so change those and not the files.
 
 Code that treats them differently checks `terrain`, which a small map does not have.
 

@@ -43,7 +43,8 @@ const annual = computed(() =>
 )
 const trial = computed(() =>
   stock
-    .filter((m) => m.id === 'atlantic' || m.id === 'mikado')
+    // An express beside a freight engine, whichever the shops sell.
+    .filter((m) => ['atlantic', 'mikado', 'stirling', 'webb'].includes(m.id))
     .map((m) => m.name + ' ' + mph(m, cars.value, grade.value) + ' mph')
     .join(' · '),
 )

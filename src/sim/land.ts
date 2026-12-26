@@ -2,7 +2,7 @@
 // changes during a game.
 import { heading } from '../pay.ts'
 import { relief } from '../grades.ts'
-import { stocks } from '../engines.ts'
+import { stocks, type Engine } from '../engines.ts'
 import { cash } from '../units.ts'
 import type { Scenario } from '../scenarios.ts'
 
@@ -13,7 +13,7 @@ export function createLand(scenario: Scenario) {
   const { cols, rows, river } = scenario
 
   // The engines this map's shops sell in one year or another.
-  const stock = stocks[scenario.stock ?? 'america']
+  const stock: readonly Engine[] = stocks[scenario.stock ?? 'america']
   const money = (amount: number) => cash(amount, scenario.currency)
 
   const size = 40
@@ -58,6 +58,23 @@ export function createLand(scenario: Scenario) {
 
   // Nothing can be built on open water.
   const sea = (p: number) => ground(p) === '~'
+
+  // On a map of one mainland, the squares the towns can reach over land.
+  let mainland: Set<number> | undefined
+  const stranded = (p: number) => {
+    if (!scenario.mainland) return false
+    if (!mainland) {
+      mainland = new Set([towns[0].p])
+      for (const q of mainland)
+        for (let b = -1; b <= 1; b++)
+          for (let a = -1; a <= 1; a++) {
+            const [i, j] = [x(q) + a, y(q) + b]
+            if (i < 0 || j < 0 || i >= cols || j >= rows) continue
+            if (!sea(cell(i, j))) mainland.add(cell(i, j))
+          }
+    }
+    return !mainland.has(p)
+  }
 
   const water = (p: number) =>
     terrain
@@ -135,6 +152,7 @@ export function createLand(scenario: Scenario) {
     towns,
     terrain,
     sea,
+    stranded,
     water,
     isBridge,
     heights,
