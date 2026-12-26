@@ -288,3 +288,34 @@ test('the news is Japanese, and there is no fun in the war years', () => {
   assert.ok(solemn('japan', 1954))
   assert.ok(!japan.starts.some((y) => y >= 1937 && y <= 1950))
 })
+
+test('silk fades after 1930, but never quite dies', () => {
+  const silk = ['mulberry', 'silkmill', 'weaver']
+  const count = (s) =>
+    silk.map((kind) => s.sites.filter((site) => site.kind === kind).length)
+  const sum = (list) => list.reduce((a, b) => a + b, 0)
+  const start = (first, seed) => {
+    const world = createSimulation(startingIn(japan, first))
+    const s = world.fresh(undefined, seed)
+    world.shuffleIndustries(s)
+    s.competition = 'off'
+    s.shares.treasury = s.shares.total / 2
+    return { world, s }
+  }
+  let [early, before, after, late] = [0, 0, 0, 0]
+  for (const seed of [1, 2, 3]) {
+    early += sum(count(start(1872, seed).s))
+    late += sum(count(start(1955, seed).s))
+    const { world, s } = start(1930, seed)
+    before += sum(count(s))
+    for (let i = 0; i < 30; i++) {
+      world.tick(s, year)
+      assert.ok(count(s).every((n) => n > 0))
+    }
+    assert.equal(world.year(s), 1960)
+    after += sum(count(s))
+  }
+  assert.ok(after < before / 3, after + ' of ' + before)
+  assert.ok(late < early / 3, late + ' of ' + early)
+  assert.match(oddNews('japan', 1930, 10, []), /silk/)
+})

@@ -227,7 +227,7 @@ The populations are for each city proper, from census and official figures as gi
 
 - The arrival years are close to real events and mostly not checked. Steel follows the Yawata works of 1901. Textile mills are there from the start, because a spinning mill ran at Kagoshima in 1867.
 - Industries are dealt out anew in each game, so silk or coal can turn up where Japan had none. High ground, low ground and the sea are the only limits.
-- Silk never disappears, though the trade shrank after 1930. As on the other maps, later kinds slowly take the place of old ones.
+- Silk shrinks after 1930, when its price collapsed in the Depression. The rate is ours: each silk farm, mill or weaver has an 8% chance of closing each year, and none open by themselves. The month of the news line is ours too. As on the other maps, later kinds also slowly take the place of old ones.
 - Silk, tea, sake and fish are paid as fast freight, and cocoons and rice as slow freight.
 
 **Money.** Yen on screen, on the American price index, as with pounds in England. In 1872 a yen was worth about a dollar. The great inflation after 1945 is left out, because it would wipe out every debt. This is a deliberate liberty.

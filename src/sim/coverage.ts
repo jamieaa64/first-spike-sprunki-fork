@@ -1,6 +1,6 @@
 // What a station at a square would reach: the towns, industries and goods. Also
 // the industries a new game starts with.
-import { dealResources } from '../resources.ts'
+import { dealResources, fadeChance } from '../resources.ts'
 import { nextRandom } from '../priority.ts'
 import { type Site, industryType } from '../growth.ts'
 import { stationSizes } from '../stations.ts'
@@ -74,21 +74,32 @@ export function createCoverage(
         }
       : land
 
-  // The industries of a region, and the seed that follows.
+  // The industries of a region, and the seed that follows. A trade that has been
+  // shrinking for years has fewer left.
   function deal(seed: number) {
-    const sites = dealResources(
+    const draw = () => {
+      const next = nextRandom(seed)
+      seed = next.seed
+      return next.value
+    }
+    const dealt = dealResources(
       towns.filter(({ demand }) => demand),
       settledLand(towns.map(({ demand }) => demand)),
-      () => {
-        const next = nextRandom(seed)
-        seed = next.seed
-        return next.value
-      },
+      draw,
       [],
       towns.filter(({ demand }) => !demand).map(({ p }) => p),
       industries.filter(({ id }) => scenario.later[id] <= scenario.year),
       scenario.common && commonKinds(scenario),
     )
+    const kept = new Set<string>()
+    const sites = dealt.filter(({ kind }) => {
+      const years = scenario.year - (scenario.fades?.[kind] ?? scenario.year)
+      if (years <= 0 || !kept.has(kind)) {
+        kept.add(kind)
+        return true
+      }
+      return draw() < (1 - fadeChance) ** years
+    })
     return { sites, seed }
   }
 

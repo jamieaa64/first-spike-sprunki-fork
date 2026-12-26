@@ -18,7 +18,7 @@ import {
 import { markets as makeMarkets } from '../market.ts'
 import { commonKinds, industries, type Scenario } from '../scenarios.ts'
 import { date, months } from '../books.ts'
-import { dealResources, isWorks, suited } from '../resources.ts'
+import { dealResources, fadeChance, isWorks, suited } from '../resources.ts'
 import type { State, StatePart } from './state.ts'
 import type { PlacesPart } from './places.ts'
 import type { LandPart } from './land.ts'
@@ -308,6 +308,33 @@ export function createIndustries(
     }
   }
 
+  const fading = (id: string, year: number) =>
+    year > (scenario.fades?.[id] ?? Infinity)
+
+  // Each January some of a shrinking trade closes. The last of each kind stays.
+  function fade(s: State, second: number) {
+    const { year } = date(s.calendar, second)
+    const closed: Site[] = []
+    for (const site of s.sites) {
+      if (!fading(site.kind, year)) continue
+      const left = s.sites.filter(
+        (other) => other.kind === site.kind && !closed.includes(other),
+      )
+      if (left.length > 1 && random(s) < fadeChance) closed.push(site)
+    }
+    if (!closed.length) return
+    setSites(
+      s,
+      s.sites.filter((site) => !closed.includes(site)),
+    )
+    for (const { kind, p } of closed)
+      report(
+        s,
+        `The ${industryType(kind).name.toLowerCase()} near ${nearest(s, p)} has closed.`,
+        second,
+      )
+  }
+
   // One industry opens, closes or changes. The last of its kind stays, so that
   // every product keeps a maker and a buyer. So do the farms, camps and mines
   // that a place is named after.
@@ -318,7 +345,8 @@ export function createIndustries(
     const event = pick(['open', 'close', 'change'])
     // On a region half of the changes bring kinds that came after the start, so
     // the old economy gives way to the new.
-    const open = kindsIn(date(s.calendar, second).year)
+    const { year } = date(s.calendar, second)
+    const open = kindsIn(year).filter(({ id }) => !fading(id, year))
     const late = terrain ? open.filter(({ id }) => !common.has(id)) : []
     const kind = pick(late.length && random(s) < 0.5 ? late : open)!
     const label = kind.name.toLowerCase()
@@ -432,6 +460,7 @@ export function createIndustries(
     if (!early) introduce(s, second)
     if (terrain) growCities(s, second)
     if (early) return
+    fade(s, second)
     // A region has room for more to happen each year.
     const rounds = terrain
       ? Math.round(scenario.towns.length / townsPerChange)

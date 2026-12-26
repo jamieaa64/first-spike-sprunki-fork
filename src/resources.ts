@@ -27,6 +27,8 @@ const lateShare = 0.4
 const countryside = 14
 // Raw producers sure to be there of each kind that keeps to one part of the map.
 const homeProducers = 4
+// The chance each year that a works or farm in a shrinking trade closes.
+export const fadeChance = 0.08
 // Works and what feeds them stand further apart than this, so that goods have
 // to travel. Works of one kind keep twice the distance.
 const feedGap = 3

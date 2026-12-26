@@ -65,6 +65,7 @@ const japan: Headline[] = [
   [1889, 7, 'The Tokaido line now runs all the way from Tokyo to Kobe.'],
   [1914, 12, 'Tokyo Station has opened its doors.'],
   [1927, 12, 'Tokyo has opened a railway under its streets.'],
+  [1930, 10, 'The price of silk has collapsed, and mills are closing.'],
   [1934, 12, 'The Tanna Tunnel is open. Trains no longer go around by Gotemba.'],
   [1958, 11, 'The Kodama can take you from Tokyo to Osaka and back in a day.'],
   [

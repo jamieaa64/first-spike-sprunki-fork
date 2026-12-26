@@ -681,6 +681,9 @@ export type Scenario = {
   // The other industries of this map, by ID, and the year each arrives. Those of
   // the first year or before are there from the start.
   later: Record<string, number>
+  // Industries whose trade shrinks, by ID, and the last good year. The last of a
+  // kind stays.
+  fades?: Record<string, number>
   // The industries that are there from the start and make up most of the map, by
   // ID. Those without `late` if not given.
   common?: string[]
@@ -1109,6 +1112,8 @@ export const japan: Scenario = {
     autos: 1952,
     electronics: 1958,
   },
+  // The price of silk collapsed in the Depression, and nylon followed.
+  fades: { mulberry: 1930, silkmill: 1930, weaver: 1930 },
   townBuys: ['Rice', 'Sake', 'Tea', 'Fish', 'Silk'],
   mainland: true,
   stock: 'japan',
