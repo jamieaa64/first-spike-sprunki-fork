@@ -86,3 +86,9 @@ Use Node 24. The simulation in src/sim.ts and src/sim/, the calendar and books i
 Define maps in src/scenarios.ts. Each scenario supplies dimensions, terrain, town and industry placement, starting capital, a visual seed and an optional delivery contract. Save files rely on stable scenario IDs and town order.
 
 Stations go on any square of your track and serve what is in their area. Each departure takes the shortest built track, so a shortcut applies from the next departure. [Signals](docs/operations.md#signals) let one train at a time into each block of track, or two on double track. Trains, track and stations have [running costs](docs/operations.md#running-costs), and new [engines](docs/operations.md#engines) arrive over the years.
+
+## License
+
+Copyright (C) 2026 keiserjb. First Spike is free software under the [GNU General Public License](LICENSE), version 3 or any later version. You may use, change and share it, and what you share must stay under the same license. It comes with no warranty. The [credits](CREDITS.md) name the work of others in it.
+
+First Spike is inspired by Sid Meier's Railroad Tycoon (1990). It is not connected with, or endorsed by, Sid Meier or the owners of the Railroad Tycoon games.

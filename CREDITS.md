@@ -1,0 +1,42 @@
+# Credits
+
+First Spike is Copyright (C) 2026 keiserjb. It is free software under the [GNU General Public License](LICENSE), version 3 or any later version, except for the parts by others named here. AI tools wrote much of the code, art and text, directed by the owner.
+
+## Not affiliated
+
+First Spike is an independent, original game, inspired by Sid Meier's Railroad Tycoon (1990). It is not made, endorsed or approved by Sid Meier, or by the makers, publishers or owners of the Railroad Tycoon games. Those names and any trademarks belong to their owners, and are used only to say what inspired the game and what we studied. The game contains no code, art, sound or text from those games. The research notes quote a few short passages of the original's manual.
+
+Real railways, locomotives and trains appear under their historical names. No railway or manufacturer is connected with the game.
+
+## Software
+
+| Work | License |
+| --- | --- |
+| [Phaser](https://phaser.io), by Phaser Studio Inc., with parts by others | MIT, and similar terms for the parts |
+| [EventEmitter3](https://github.com/primus/eventemitter3), by Arnout Kazemier | MIT |
+| [Vue](https://vuejs.org), by Yuxi (Evan) You | MIT |
+| [Vite](https://vite.dev) and [TypeScript](https://www.typescriptlang.org), used to build | MIT and Apache 2.0 |
+| [rails](https://github.com/bluddy/rails), by Yotam Barnoy, a remake we studied for rules and values | MIT |
+
+Their notices are in [licenses.txt](public/licenses.txt), which is published with the game.
+
+## Maps and figures
+
+| Source | Used for | Terms |
+| --- | --- | --- |
+| [Natural Earth](https://www.naturalearthdata.com) | Coasts, lakes, rivers and city positions | Public domain |
+| [NOAA ETOPO1](https://www.ncei.noaa.gov/products/etopo-global-relief-model) | Heights | Public domain |
+| [United States Historical City Populations](https://github.com/cestastanford/historical-us-city-populations), by the Census Bureau and Erik Steiner, Spatial History Project, Stanford | Cities of the United States | Taken as public domain. The repository has no license file |
+| [Federal Reserve Bank of Minneapolis](https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator/consumer-price-index-1800-) | Prices by year | Figures only |
+| [Cabinet Office of Japan](https://www5.cao.go.jp/keizai-shimon/kaigi/special/future/keizai-jinkou_data/csv/file01.csv), census figures | Cities of Japan | CC BY |
+| [Wikidata](https://www.wikidata.org) | Positions and populations | CC0 |
+| [Wikipedia](https://www.wikipedia.org), in several languages | Populations, positions, dates and locomotive data | Text is CC BY-SA. We took facts |
+| [Cape census of 1891](https://archive.org/details/cu31924030434561), 1911 Encyclopædia Britannica, United Nations yearbooks | Cities of South Africa | Figures only |
+| populstat.info and [citypopulation.de](https://www.citypopulation.de/en/southafrica/) | Cities of South Africa | No license found for populstat.info, and that of the other was not checked. Figures only |
+
+Some figures are our own estimates. The [research notes](docs/research.md) say which, and where each kind came from.
+
+## Notes and working files
+
+- The [series notes](docs/series.md) restate facts from the [Railroad Tycoon Series Wiki](https://railroad-tycoon.fandom.com) in our own words.
+- [AGENT.md](AGENT.md) is the [Agent Handoff Protocol](https://github.com/cellear/agent-handoff). Its author has given it no license, so ours does not cover it.
