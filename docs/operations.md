@@ -324,6 +324,27 @@ The list under the map puts trains with the same stops, cars and rules for leavi
 - **Needs attention** shows only trains whose route needs a change, that are paused, that lost money after their first year, whose engine is fifteen years old, or that are stuck: half a year at one signal, or half of last year at all signals together.
 - An open group has orders for all of its trains: **Add a train**, **Change route of all** and **Replace engines**. A train that cannot change its route now keeps the old one, and a message names it. Replacing leaves out engines of the chosen kind bought within the last year.
 
+### The station list
+
+The buttons above the list switch between trains and stations. The **Markets** tab opens the stations, and the **Trains** tab the trains. Each row gives a station's size, what waits there and how many trains stop there. Choose one to open its page.
+
+- The search box finds names, and cargo that waits or sells there.
+- The list sorts by name, by what waits, or by the number of trains.
+- **Needs attention** shows stations where something waits but no train stops, where a full warehouse of freight is piling up, where trains are stuck, or where there is a rate war.
+
+On Eastern and Western USA, Markets no longer repeats every station. A place's page first shows ten destinations, those on your lines first, and **Show every destination** lists the rest.
+
+### The whole map
+
+On Eastern and Western USA, trains are not drawn one by one when the map is zoomed far out. The lines show the traffic instead, by the trains now on a trip that uses them:
+
+- Gray: no trains.
+- Cream: one to five.
+- Amber: six or more.
+- Red: trains wait half a year or more at a signal into this block, this year or last.
+
+A train you have chosen is still ringed. Names of stations in open country appear when you zoom in.
+
 ### Changing a route
 
 Choose **Edit route and cars** on a train's page. The change applies from the next station. Extra cars cost $240 each. Loads the new route still carries stay aboard and keep their pickup time. A moving train also delivers at the station ahead, even if the new route drops it. Loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train keeps what it loaded at this station only if the new route keeps a car for it here and takes it to the same town. The rest goes back to the station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.

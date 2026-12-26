@@ -151,16 +151,21 @@ export function createSignals({
     }
   }
 
-  // The signal that delays trains most, if any is jammed.
-  function jam(s: State) {
+  // The jammed signals, the one that delays trains most first.
+  function jams(s: State) {
+    if (!s.dispatcher) return []
     const year = 12 * s.calendar.secondsPerMonth
-    const [worst] = s.queues
+    const map = blocks(s)
+    return s.queues
       .map(([p, q, now, before]) => ({ p, q, waited: Math.max(now, before) }))
+      .filter(({ waited }) => waited >= jamShare * year)
       .sort((a, b) => b.waited - a.waited)
-    if (!s.dispatcher || !worst || worst.waited < jamShare * year) return null
-    const block = blocks(s).at(worst.p, worst.q)
-    return block ? { ...worst, years: worst.waited / year, block } : null
+      .flatMap((queue) => {
+        const block = map.at(queue.p, queue.q)
+        return block ? [{ ...queue, years: queue.waited / year, block }] : []
+      })
   }
+  const jam = (s: State) => jams(s)[0] ?? null
 
   // The signal at p for trains that leave it toward its neighbor q.
   const orderAt = (s: State, p: number, q: number) =>
@@ -222,6 +227,7 @@ export function createSignals({
     traffic,
     signalTrains,
     countWaits,
+    jams,
     jam,
     orderAt,
     setSignal,

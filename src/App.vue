@@ -15,6 +15,7 @@ import {
 import { createSimulation, shuttle } from './sim'
 import { live, through } from './live'
 import TrainList from './TrainList.vue'
+import StationList from './StationList.vue'
 import { nameLimit } from './sim/state.ts'
 import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
 import { towerPrice } from './signals'
@@ -115,6 +116,8 @@ const sim = through(
     'placeStation',
     'buildTower',
     'buildShop',
+    'buildEngineShop',
+    'enlarge',
     'doubleTrack',
     'upgradeBridge',
     'removeTrack',
@@ -322,6 +325,11 @@ const selected = computed(() =>
   state.trains.find((t) => t.id === selectedId.value),
 )
 const market = ref<number | null>(null)
+// Which list is under the map.
+const list = ref<'trains' | 'stations'>('trains')
+// On the page of a place on a region: whether all destinations are shown.
+const everywhere = ref(false)
+watch(market, () => (everywhere.value = false))
 // The kinds of industry on the map, and what they make. Towns would also buy
 // goods that nobody makes yet, so those stay out of sight.
 const present = computed(() => {
@@ -711,6 +719,8 @@ function clearSurvey() {
   message.value = ''
 }
 function save() {
+  // The player has just changed something, or time has passed.
+  refresh()
   if (blocked.value) return
   try {
     localStorage.setItem(key, JSON.stringify(railway))
@@ -723,6 +733,8 @@ function show(next: typeof tab.value) {
   market.value = null
   siteTile.value = null
   tab.value = next
+  if (next === 'trains') list.value = 'trains'
+  if (next === 'markets') list.value = 'stations'
   message.value = ''
 }
 const mode = (build: boolean) => show(build ? 'build' : 'trains')
@@ -805,10 +817,11 @@ const trackMiles = (lines: readonly (readonly [number, number, ...unknown[]])[])
 const shareOfYear = (seconds: number) =>
   Math.round((100 * seconds) / yearSeconds) + '%'
 const jam = computed(() => {
-  const worst = state.ending ? null : sim.jam(state)
+  const [worst, ...others] = state.ending ? [] : sim.jams(state)
   if (!worst) return null
   const town = towns.value[state.stations.indexOf(worst.p)]
   return {
+    others: others.length,
     ...worst,
     place: town
       ? 'at ' + town.name
@@ -912,6 +925,31 @@ function mapClick({ p, train, town, cargo: product }: MapTarget) {
     reveal()
   } else if (stationAt(p) >= 0) inspectTown(stationAt(p))
 }
+// Where passengers or a cargo from one place can go. On a large railway those
+// with the most waiting come first, then the nearest, and only a few are shown.
+const few = 10
+function destinations(i: number, cargo?: Cargo) {
+  const all = towns.value
+    .map(({ name, hidden, rural, p }, j) => ({ name, hidden, rural, p, j }))
+    .filter(
+      ({ hidden, rural, j }) =>
+        i !== j &&
+        !hidden &&
+        listed(i, j) &&
+        (cargo ? industry.value[j].buys.includes(cargo) : !rural),
+    )
+  if (!region) return all
+  const waiting = state.passengers.waiting[i]
+  const { p } = towns.value[i]
+  return all.sort(
+    (a, b) =>
+      +connected(i, b.j) - +connected(i, a.j) ||
+      (cargo ? 0 : waiting[b.j] - waiting[a.j]) ||
+      sim.distance(p, a.p) - sim.distance(p, b.p),
+  )
+}
+const shownOf = <T,>(all: T[]) =>
+  region && !everywhere.value ? all.slice(0, few) : all
 const incoming = (i: number) =>
   state.trains.filter((t) => t.moving && t.path.at(-1) === state.stations[i])
 function choose(p: number) {
@@ -1504,11 +1542,36 @@ onUnmounted(() => {
             ? 'Both tracks ahead are busy. Divide the block with a signal tower, or run fewer trains.'
             : 'The block ahead has one track, so one train at a time. Lay a second track, divide it with a signal tower, or run fewer trains.'
         }}
+        {{
+          jam.others
+            ? `Trains are also stuck at ${jam.others} other ${jam.others === 1 ? 'signal' : 'signals'}${region ? '. The whole map shows those lines in red.' : '.'}`
+            : ''
+        }}
         <button @click="showSignal(jam.p)">Show this signal</button>
       </p>
+      <div v-if="stops.length" class="lists">
+        <button
+          v-for="(n, name) in {
+            trains: state.trains.length,
+            stations: stops.length,
+          }"
+          :class="{ on: list === name }"
+          :aria-pressed="list === name"
+          @click="list = name"
+        >
+          {{ name === 'trains' ? 'Trains' : 'Stations' }} · {{ n }}
+        </button>
+      </div>
+      <StationList
+        v-if="list === 'stations' && stops.length"
+        :sim="sim"
+        :state="state"
+        :areas="industry"
+        @view="inspectTown"
+      />
 
       <TrainList
-        v-if="state.trains.length"
+        v-else-if="state.trains.length"
         :sim="sim"
         :state="state"
         :shop="shop"
@@ -1915,14 +1978,14 @@ onUnmounted(() => {
           </details>
         </template>
         <p v-if="region && market === null">
-          Your stations are listed here. Choose any city on the map to see what
+          Your stations are listed under the map. Choose one, or any city on the map, to see what
           it makes and buys, or to pay for a new industry at your station.
         </p>
         <template v-for="(area, i) in industry">
           <section
             v-if="
               market === null
-                ? !towns[i].hidden && (!region || state.stations[i] >= 0)
+                ? !towns[i].hidden && !region
                 : market === i
             "
             :id="'market-' + i"
@@ -2003,15 +2066,14 @@ onUnmounted(() => {
               traffic
             </p>
             <div v-if="!towns[i].rural" class="buyers">
-              <template v-for="(town, j) in towns">
-                <button
-                  v-if="i !== j && !town.rural && !town.hidden && listed(i, j)"
-                  :disabled="!connected(i, j)"
-                  @click="trade(i, j, 'Passengers')"
-                >
-                  {{ town.name }} · {{ state.passengers.waiting[i][j] }}
-                </button>
-              </template>
+              <button
+                v-for="{ name, j } in shownOf(destinations(i))"
+                :key="j"
+                :disabled="!connected(i, j)"
+                @click="trade(i, j, 'Passengers')"
+              >
+                {{ name }} · {{ state.passengers.waiting[i][j] }}
+              </button>
             </div>
             <template v-for="site in new Set(area.sites)">
               <p>
@@ -2030,22 +2092,22 @@ onUnmounted(() => {
                 <button v-if="site.input" @click="inspectCargo(site.input)">
                   Find {{ site.input }}
                 </button>
-                <template v-for="(buyer, j) in industry">
-                  <button
-                    v-if="
-                      i !== j &&
-                      !towns[j].hidden &&
-                      listed(i, j) &&
-                      buyer.buys.includes(site.output)
-                    "
-                    :disabled="!connected(i, j)"
-                    @click="trade(i, j, site.output)"
-                  >
-                    → {{ towns[j].name }}
-                  </button>
-                </template>
+                <button
+                  v-for="{ name, j } in shownOf(destinations(i, site.output))"
+                  :key="j"
+                  :disabled="!connected(i, j)"
+                  @click="trade(i, j, site.output)"
+                >
+                  → {{ name }}
+                </button>
               </div>
             </template>
+            <button
+              v-if="region && !everywhere"
+              @click="everywhere = true"
+            >
+              Show every destination
+            </button>
             <p v-if="!towns[i].rural">
               Orders ·
               {{
@@ -2746,6 +2808,11 @@ onUnmounted(() => {
   </footer>
 </template>
 <style>
+.lists {
+  display: flex;
+  gap: 4px;
+  margin-top: 16px;
+}
 select.scenario {
   width: auto;
   max-width: 100%;
@@ -2761,19 +2828,6 @@ select.scenario {
   gap: 8px;
 }
 
-.tip {
-  width: 100%;
-}
-.roster summary {
-  cursor: pointer;
-}
-.roster label {
-  display: block;
-  margin-top: 10px;
-}
-.roster details button {
-  margin-right: 6px;
-}
 .tip {
   background: #f5e8c6;
   padding: 10px;

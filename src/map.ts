@@ -87,6 +87,7 @@ export function launch(
     coverage,
     areasOf,
     traffic,
+    jams,
     networks,
     places,
     inReach,
@@ -131,7 +132,6 @@ export function launch(
     b > camera.y - margin &&
     a < camera.x + view.width / camera.zoom + margin &&
     b < camera.y + view.height / camera.zoom + margin
-  // The small overview, away from the edge of the map so it never hides one.
   // Whether any of a path could be in sight. A path never changes.
   const bounds = new WeakMap<number[], [number, number, number, number]>()
   function onScreen(path: number[]) {
@@ -156,6 +156,7 @@ export function launch(
       top < camera.y + view.height / camera.zoom + margin
     )
   }
+  // The small overview, away from the edge of the map so it never hides one.
   function overview() {
     const w = view.width * 0.2,
       h = (w * height) / width
@@ -640,6 +641,66 @@ export function launch(
     }
     ctx.restore()
   }
+  // How many trains run over each piece of track, and where they are stuck. A
+  // large railway takes a while to look through, so it is done twice a second.
+  let flowing = { at: -Infinity, lines: [] as [Edge, string, number][] }
+  const lineColors = {
+    'No trains': '#6d6a5c',
+    'Some trains': '#fdf4ce',
+    'Many trains': '#ffb638',
+    'Trains stuck': '#e02f1f',
+  }
+  const many = 6
+  function measureFlow() {
+    const name = (a: number, b: number) => Math.min(a, b) + ',' + Math.max(a, b)
+    const trains = new Map<string, number>()
+    for (const { path } of state.trains)
+      for (let i = 1; i < path.length; i++) {
+        const edge = name(path[i - 1], path[i])
+        trains.set(edge, (trains.get(edge) ?? 0) + 1)
+      }
+    const stuck = new Set(
+      jams(state).flatMap(({ block }) => block.edges.map(([a, b]) => name(a, b))),
+    )
+    return state.track.map(([a, b]): [Edge, string, number] => {
+      const n = trains.get(name(a, b)) ?? 0
+      const kind = stuck.has(name(a, b))
+        ? 'Trains stuck'
+        : n >= many
+          ? 'Many trains'
+          : n
+            ? 'Some trains'
+            : 'No trains'
+      return [[a, b], lineColors[kind], n >= many || stuck.has(name(a, b)) ? 4 : 2.5]
+    })
+  }
+  function flow() {
+    const now = performance.now()
+    if (now - flowing.at > 500) flowing = { at: now, lines: measureFlow() }
+    ctx.lineCap = 'round'
+    for (const under of [true, false])
+      for (const [[a, b], color, wide] of flowing.lines) {
+        ctx.beginPath()
+        ctx.moveTo(px(a), py(a))
+        ctx.lineTo(px(b), py(b))
+        ctx.strokeStyle = under ? '#2b2420' : color
+        ctx.lineWidth = (wide + (under ? 2 : 0)) / camera.zoom
+        ctx.stroke()
+      }
+    ctx.lineCap = 'butt'
+  }
+  // What the colors mean, in the lower left corner of the view.
+  function key() {
+    ctx.setTransform(1, 0, 0, 1, 10, view.height - 98)
+    rect(0, 0, 122, 88, '#203f36e6')
+    ctx.font = 'bold 13px Arial'
+    ctx.textAlign = 'left'
+    Object.entries(lineColors).forEach(([text, color], i) => {
+      rect(8, 13 + 20 * i, 20, 5, color)
+      ctx.fillStyle = '#fff6db'
+      ctx.fillText(text, 36, 20 + 20 * i)
+    })
+  }
   // A segment of a tunnel. The one at a mouth runs in the open to the portal,
   // and the rest is a dashed line over the hill.
   function bore([a, b]: Edge, preview = false) {
@@ -775,7 +836,10 @@ export function launch(
       for (const { edges } of routes)
         for (const edge of edges) rail(edge, false, false, rivalColors[i])
     })
-    for (const [a, b, , double, bridge] of state.track) {
+    // From far away a line shows how much it carries instead of its trains.
+    const distant = region && zoom < sheetZoom
+    if (distant) flow()
+    for (const [a, b, , double, bridge] of distant ? [] : state.track) {
       if (bridge === 'tunnel') {
         bore([a, b])
         continue
@@ -811,7 +875,7 @@ export function launch(
       ctx.strokeStyle = '#e7471688'
       ctx.stroke()
     }
-    for (const p of state.towers) {
+    for (const p of distant ? [] : state.towers) {
       rect(px(p) - 7, py(p) - 9, 14, 18, '#28382d')
       rect(px(p) - 5, py(p) - 7, 10, 9, '#fef6d9')
       rect(px(p) - 9, py(p) - 11, 18, 4, '#ad391d')
@@ -826,11 +890,16 @@ export function launch(
     // with a railway come first, then the largest.
     const all = places(state).map((place, i) => ({ ...place, i }))
     const weight = (i: number) =>
-      (state.stations[i] >= 0 ? 100 : 0) + (state.people[i] ?? 0)
-    if (region) all.sort((a, b) => weight(b.i) - weight(a.i))
+      (state.stations[i] >= 0 && !all[i].rural ? 100 : 0) +
+      (state.people[i] ?? 0)
+    const ranked = region
+      ? [...all].sort((a, b) => weight(b.i) - weight(a.i))
+      : all
     const names: { left: number; top: number; w: number }[] = []
-    all.forEach(({ name, x, y, p: center, rural, hidden, absent, i }) => {
-      if (absent || !seen(x, y, 200)) return
+    // The markers first, so that none covers a name.
+    const marked = ranked.flatMap((place) => {
+      const { x, y, p: center, rural, hidden, absent, i } = place
+      if (absent || !seen(x, y, 200)) return []
       const p = state.stations[i],
         built = p >= 0
       if (!built && building && !hidden) {
@@ -846,7 +915,9 @@ export function launch(
       const spot = region ? Math.max(15, 9 * letters) : 15
       hit(a - spot, b - spot, 2 * spot, 2 * spot, target)
       // The marker stays visible from a distance.
-      const grow = region ? Math.max(1, 0.4 * letters) : 1
+      const grow = region
+        ? Math.max(1, (rural || hidden ? 0.2 : 0.4) * letters)
+        : 1
       ctx.save()
       ctx.translate(a * (1 - grow), b * (1 - grow))
       ctx.scale(grow, grow)
@@ -867,6 +938,11 @@ export function launch(
         rect(a - 3, b, 6, 7, '#623d25')
       }
       ctx.restore()
+      // Stations in open country are too many to name from far away.
+      return region && far && rural ? [] : [{ ...place, a, b, built, rival, target }]
+    })
+    marked.forEach((place) => {
+      const { name, x, y, rural, hidden, i, a, b, built, rival, target } = place
       ctx.save()
       ctx.scale(letters, letters)
       const tag: typeof hit = (x, y, w, h, target) =>
@@ -1000,7 +1076,7 @@ export function launch(
       ctx.restore()
     })
     // A lamp on each side of a signal: green if another train may enter.
-    if (state.dispatcher) {
+    if (state.dispatcher && !distant) {
       const { around, free } = traffic(state)
       for (const p of [
         ...state.stations.filter((p) => p >= 0),
@@ -1090,6 +1166,19 @@ export function launch(
     for (const train of state.trains) {
       // Most trains of a large railway are out of sight.
       if (!onScreen(train.path)) continue
+      if (distant) {
+        if (train.id !== selected) continue
+        const { x: a, y: b } = position(state, train, state.time % 1, 0)
+        ctx.beginPath()
+        ctx.arc(a * size + 20, b * size + 20, 8 * letters, 0, 2 * Math.PI)
+        ctx.strokeStyle = '#173b32'
+        ctx.lineWidth = 6 * letters
+        ctx.stroke()
+        ctx.strokeStyle = '#ffe087'
+        ctx.lineWidth = 3 * letters
+        ctx.stroke()
+        continue
+      }
       // Each car follows the track around bends and rolls out of the depot.
       const place = (offset: number) => {
         const pos = position(state, train, state.time % 1, offset / size)
@@ -1240,6 +1329,7 @@ export function launch(
         (view.height / zoom) * scale,
       )
     }
+    if (distant && state.track.length) key()
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     texture.refresh()
   }

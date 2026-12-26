@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch } from 'vue'
 import {
   net,
   orders,
@@ -7,80 +7,80 @@ import {
   services,
   type Group,
   type Sorting,
-} from "./roster";
-import { priced } from "./prices";
-import { engineModel, type Engine } from "./engines";
-import type { Simulation, State } from "./sim";
-import type { Train } from "./trains";
+} from './roster'
+import { priced } from './prices'
+import { engineModel, type Engine } from './engines'
+import type { Simulation, State } from './sim'
+import type { Train } from './trains'
 
 const props = defineProps<{
-  sim: Simulation;
-  state: State;
-  shop: Engine[];
-  money: (x: number) => string;
-  status: (t: Train) => string;
-  consist: (t: Train) => string;
-}>();
+  sim: Simulation
+  state: State
+  shop: Engine[]
+  money: (x: number) => string
+  status: (t: Train) => string
+  consist: (t: Train) => string
+}>()
 const emit = defineEmits<{
-  view: [id: number];
-  edit: [ids: number[]];
-  another: [train: Train];
-  replace: [ids: number[], engine: string];
-}>();
+  view: [id: number]
+  edit: [ids: number[]]
+  another: [train: Train]
+  replace: [ids: number[], engine: string]
+}>()
 
-const search = ref("");
-const sorting = ref<Sorting>("number");
-const attention = ref(false);
-const open = ref(new Set<string>());
-const model = ref("");
+const search = ref('')
+const sorting = ref<Sorting>('number')
+const attention = ref(false)
+const open = ref(new Set<string>())
+const model = ref('')
 // Rows at first, and added by each press of the button.
-const step = 25;
-const most = ref(step);
-const mostTrains = ref(step);
-watch([search, sorting, attention], () => (most.value = step));
+const step = 25
+const most = ref(step)
+const mostTrains = ref(step)
+watch([search, sorting, attention], () => (most.value = step))
 
-const groups = computed(() => services(props.sim, props.state));
+const groups = computed(() => services(props.sim, props.state))
 const listed = computed(() =>
   roster(props.sim, props.state, groups.value, {
     search: search.value,
     sorting: sorting.value,
     attention: attention.value,
   }),
-);
+)
 const matching = computed(() =>
   listed.value.reduce((n, { trains }) => n + trains.length, 0),
-);
+)
 const needy = computed(() =>
   groups.value.reduce((n, { troubles }) => n + troubles.size, 0),
-);
+)
 const route = (t: Train) =>
-  t.stops.map(({ town }) => props.sim.nameOf(props.state, town)).join(" → ");
+  t.stops.map(({ town }) => props.sim.nameOf(props.state, town)).join(' → ')
 const load = (t: Train) =>
-  [...new Set(t.stops.flatMap(({ cars }) => cars))].join(", ") || "No cars";
-const total = (trains: Train[]) => trains.reduce((sum, t) => sum + net(t), 0);
+  [...new Set(t.stops.flatMap(({ cars }) => cars))].join(', ') || 'No cars'
+const total = (trains: Train[]) => trains.reduce((sum, t) => sum + net(t), 0)
 // Such as "3 old engine, 1 paused".
 function summary({ trains, troubles }: Group) {
-  const counts = new Map<string, number>();
+  const counts = new Map<string, number>()
   for (const { id } of trains)
     for (const text of troubles.get(id) ?? [])
-      counts.set(text, (counts.get(text) ?? 0) + 1);
-  return [...counts].map(([text, n]) => `${text} (${n})`).join(" · ");
+      counts.set(text, (counts.get(text) ?? 0) + 1)
+  return [...counts].map(([text, n]) => `${text} (${n})`).join(' · ')
 }
 function toggle(key: string) {
   // One at a time, so that orders never go to a group out of sight.
-  open.value = new Set(open.value.has(key) ? [] : [key]);
-  mostTrains.value = step;
-  model.value = "";
+  open.value = new Set(open.value.has(key) ? [] : [key])
+  mostTrains.value = step
+  model.value = ''
 }
-const ids = (trains: Train[]) => trains.map(({ id }) => id);
+const ids = (trains: Train[]) => trains.map(({ id }) => id)
 // An engine of the chosen kind is new enough already if bought this year.
 const replaceable = (trains: Train[]) =>
   trains.filter(
     (t) => t.engine !== model.value || props.sim.age(props.state, t) >= 1,
-  );
+  )
 const bill = (trains: Train[]) =>
   replaceable(trains).length *
-  priced(props.state, engineModel(model.value)?.price ?? 0);
+  priced(props.state, engineModel(model.value)?.price ?? 0)
 </script>
 
 <template>
@@ -106,8 +106,8 @@ const bill = (trains: Train[]) =>
     <p v-if="!matching">
       {{
         attention && !search
-          ? "Every train is doing fine."
-          : "No train matches."
+          ? 'Every train is doing fine.'
+          : 'No train matches.'
       }}
     </p>
     <p v-else-if="matching < state.trains.length">
@@ -124,7 +124,7 @@ const bill = (trains: Train[]) =>
           ><br />{{ consist(g.trains[0]) }} · {{ status(g.trains[0])
           }}<b v-if="g.trains[0].priority"> · Priority aboard</b
           ><em v-if="g.troubles.has(g.trains[0].id)"
-            ><br />{{ g.troubles.get(g.trains[0].id)!.join(" · ") }}</em
+            ><br />{{ g.troubles.get(g.trains[0].id)!.join(' · ') }}</em
           ></span
         ><span>{{ money(net(g.trains[0])) }}</span>
       </button>
@@ -136,7 +136,7 @@ const bill = (trains: Train[]) =>
         >
           <span
             ><b
-              >{{ open.has(g.key) ? "▾" : "▸" }} {{ route(g.trains[0]) }} ·
+              >{{ open.has(g.key) ? '▾' : '▸' }} {{ route(g.trains[0]) }} ·
               {{ g.trains.length }} trains</b
             ><br />{{ load(g.trains[0])
             }}<em v-if="summary(g)"><br />{{ summary(g) }}</em></span
@@ -178,7 +178,7 @@ const bill = (trains: Train[]) =>
               ><b>№ {{ t.id }}</b> · {{ engineModel(t.engine)!.name }} ·
               {{ status(t) }}<b v-if="t.priority"> · Priority aboard</b
               ><em v-if="g.troubles.has(t.id)"
-                ><br />{{ g.troubles.get(t.id)!.join(" · ") }}</em
+                ><br />{{ g.troubles.get(t.id)!.join(' · ') }}</em
               ></span
             ><span>{{ money(net(t)) }}</span>
           </button>

@@ -33,7 +33,7 @@
 | [books.ts](../src/books.ts) | Calendar, two-year fiscal periods, monthly books, yearly totals and their validation | Each month's closing cash is the next month's opening cash |
 | [sim.ts](../src/sim.ts) | Joins the parts below, runs the clock, checks the objective | Simulation tests run without Vue, Phaser or a browser |
 | [sim/](../src/sim/state.ts) | Company state and every rule that acts on it, in seventeen parts | A part uses only parts created before it. The [walkthrough](walkthrough.md#how-the-simulation-is-divided) lists them |
-| [App.vue](../src/App.vue), [RouteEditor.vue](../src/RouteEditor.vue), [TrainList.vue](../src/TrainList.vue) with [roster.ts](../src/roster.ts), [ShipList.vue](../src/ShipList.vue) | Input, clock driver, autosave and scenario switching | Rendering and opening reports must not change market state |
+| [App.vue](../src/App.vue), [RouteEditor.vue](../src/RouteEditor.vue), [TrainList.vue](../src/TrainList.vue) and [StationList.vue](../src/StationList.vue) with [roster.ts](../src/roster.ts), [ShipList.vue](../src/ShipList.vue) | Input, clock driver, autosave and scenario switching | Rendering and opening reports must not change market state |
 | [resources.ts](../src/resources.ts) | Places a region's industries for each new game | Draws only from the random source it is given, so a seed repeats a layout |
 | [regions/](../src/regions/eastern-usa.ts) | Generated terrain and cities | Change [regions.mjs](../scripts/regions.mjs) or [region.mjs](../scripts/region.mjs) and run it again. Do not edit by hand |
 | [map.ts](../src/map.ts) | Terrain cache, track, buildings, engines and coaches | Scenery randomness is independent of the economy |

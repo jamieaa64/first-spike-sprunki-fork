@@ -18,7 +18,11 @@ const towns = computed(() =>
   props.sim
     .places(props.state)
     .map((town, i) => ({ name: town.name, i }))
-    .filter(({ i }) => props.state.stations[i] >= 0),
+    .filter(({ i }) => props.state.stations[i] >= 0)
+    // A region has too many to look through in any other order.
+    .sort((a, b) =>
+      props.sim.scenario.terrain ? a.name.localeCompare(b.name) : a.i - b.i,
+    ),
 )
 const forecast = computed(() =>
   props.sim.planError(props.state, stops.value)
