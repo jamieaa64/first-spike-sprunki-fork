@@ -24,6 +24,8 @@ These runs use normal rates: the script treats both stations as long established
 | Iron Valley | $44,637 and $29,076 | $124,809 and $61,931 | $523,769 and $757,505 |
 | Cedar Bend | $78,499 and $72,353 | $202,851 and $217,835 | $1,115,269 and $653,953 |
 
+Central Europe, measured later the same day with the same player, ended its forty years from 1900 at £831,320 and £824,650, after £122,475 and £70,154 in ten. That is above Eastern USA and within the range of Western USA. It never went broke. The run stops in 1940, so it does not try the TGV.
+
 Western USA varies most, because a good east–west line there pays double. The player is cautious, runs only simple two-stop trains and is no measure of what a person would do. Nobody has played the game under these prices.
 
 ## The baseline
@@ -78,3 +80,5 @@ Adding the lumber service increases timber deliveries by 30 without changing the
 4. Repeat with low demand, longer distances and a second buyer before tuning global constants. These runs cover one corridor. They establish a baseline for future comparisons.
 
 For a change to the simulation, record the revision, scenario, starting funds, train configuration, interval and any unusual initial conditions. Preserve this baseline for comparison. If costs are introduced, update the script's reconciliation check to include them.
+
+Last updated: 2026-12-26 by Claude
