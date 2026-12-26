@@ -484,6 +484,18 @@ export function createFinance(
     s.years = career(level).years
   }
 
+  // The hidden key. It brings half of what the railway opened with, each time.
+  function embezzle(s: State) {
+    if (s.ending) return 0
+    const amount = Math.round(s.books[0].opening / 2)
+    post(s, 'embezzled', amount)
+    report(
+      s,
+      `The books show ${money(amount)} that nobody can explain. The auditor has gone fishing.`,
+    )
+    return amount
+  }
+
   function endCareer(s: State) {
     if (s.ending) return false
     s.ending = 'retired'
@@ -503,6 +515,7 @@ export function createFinance(
     worth,
     raided,
     secure,
+    embezzle,
     stockQuote,
     tradeStock,
     tenderCost,

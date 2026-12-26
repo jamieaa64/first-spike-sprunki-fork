@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { Retirement } from './career.ts'
-defineProps<{ result: Retirement; money: (n: number) => string }>()
+defineProps<{
+  result: Retirement
+  money: (n: number) => string
+  takings: number
+}>()
 </script>
 <template>
   <table>
@@ -44,6 +48,9 @@ defineProps<{ result: Retirement; money: (n: number) => string }>()
   <p v-if="result.score < result.calculated">
     Your score is capped at the railway’s lifetime receipts. Carry passengers,
     mail or freight to raise it.
+  </p>
+  <p v-if="takings">
+    <b>Not an honest score.</b> The president embezzled {{ money(takings) }}.
   </p>
   <p>
     <b>{{ result.post.name }}.</b> {{ result.post.words }}

@@ -756,6 +756,15 @@ A railway worth $123,456 in 1872 dollars after 30 years, with two other railroad
 | $35,000 | Senator |
 | $60,000 | Governor of the Territory |
 
+## Surprises
+
+The game never mentions these. They are in [surprises.ts](../src/surprises.ts), except the key.
+
+- **The embezzlement key.** Shift and 4 adds half of what the railway opened with, as often as you like. The original had such a key, see [the series](series.md#what-we-plan-to-use). The money raises net worth, but it is not revenue. Books lists it as **Embezzled**, and the retirement score says that it is not honest. The key does nothing while you type in a field.
+- **News from elsewhere.** Real events, such as the golden spike of 1869, reach the news a month later. Each belongs to its own part of the world.
+- **Tall tales.** Every third April the news has an unlikely story about one of your stations.
+- **The serpent.** On about one trip in thirteen, something swims beside a train on a ferry, where the water is wide enough.
+
 ## Rivals and rate wars
 
 The list beside **New game** sets the next game to **No rivals**, **Friendly rivals** or **Cutthroat rivals**. Friendly is the default for a fresh browser. Iron Valley can have one rival and Cedar Bend two.

@@ -71,7 +71,7 @@ test('the books explain every dollar, by year and by kind of traffic', () => {
   // Interest needs a debt, priority fees need an offer, and bonds and shares
   // need trades, none of which this run arranges. See test/priority.mjs and
   // test/finance.mjs. Lodging needs a restaurant: test/hotels.mjs. The bonus needs a map with a frontier: test/frontier.mjs.
-  const idle = ['interest', 'priority', 'lodging', 'bonds', 'shares', 'bonus']
+  const idle = ['interest', 'priority', 'lodging', 'bonds', 'shares', 'bonus', 'embezzled']
   for (const a of accounts) if (!idle.includes(a)) assert.notEqual(total(a), 0)
 })
 

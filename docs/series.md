@@ -106,7 +106,7 @@ Missing from this list although the original had them: Grasshopper, Norris, Chal
 | Original | Local, through, express and limited trains | Idea |
 | Original | Ferries over wide water, slow and on single track | Built, see the [operating guide](operations.md#ferries) |
 | Original | The switching yard and stores that keep cargo from spoiling | Idea |
-| Original | The embezzlement key, a cheat that adds money | Idea, remembered by the owner. [The Digital Antiquarian](https://www.filfre.net/2017/03/railroad-tycoon/) mentions it. For the Amiga, [WHDLoad's notes](https://www.whdload.de/games/RailroadTycoon.html) give Shift and 4 on the main map. Seen only in search results, and not checked for the PC. R has a cheat that adds $500,000 |
+| Original | The embezzlement key, a cheat that adds money | Built, see [surprises](operations.md#surprises). Remembered by the owner. [The Digital Antiquarian](https://www.filfre.net/2017/03/railroad-tycoon/) mentions it. For the Amiga, [WHDLoad's notes](https://www.whdload.de/games/RailroadTycoon.html) give Shift and 4 on the main map. Seen only in search results, and not checked for the PC. R has a cheat that adds $500,000 |
 | II | Single missions with a goal, such as a line from the Cape to Cairo | Idea |
 
 Not planned: 3D, and cargo that travels without trains.

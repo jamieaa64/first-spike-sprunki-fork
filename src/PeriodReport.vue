@@ -7,6 +7,7 @@ import {
   periods,
   purchases,
   financing,
+  embezzled,
   receipts,
   type Account,
   type Book,
@@ -73,6 +74,7 @@ const names: Record<Account, string> = {
   bonds: 'Bonds sold and repaid',
   shares: 'Shares and other railroads',
   bonus: 'Coast-to-coast bonus',
+  embezzled: 'Embezzled',
 }
 const account = (a: Account) => line(names[a], (i) => all.value[i][a])
 const sum = (book: Book, of: Account[]) => of.reduce((n, a) => n + book[a], 0)
@@ -82,7 +84,9 @@ const income = computed(() => [
   line('Revenue', (i) => receipts(all.value[i]), true),
   ...operating.slice(5).map(account),
   line('Operating result', (i) => sum(all.value[i], operating), true),
-  ...[...purchases, ...financing].map(account),
+  ...[...purchases, ...financing]
+    .filter((a) => a !== 'embezzled' || embezzled(props.state.books))
+    .map(account),
   line('Closing cash', (i) => all.value[i].closing, true),
 ])
 

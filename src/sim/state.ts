@@ -31,7 +31,7 @@ import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
-export const version = 39
+export const version = 40
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export type News = { second: number; text: string }

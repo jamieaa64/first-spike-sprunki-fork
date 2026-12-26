@@ -62,6 +62,7 @@ import {
   operating,
   purchases,
   financing,
+  embezzled,
   type Account,
   type Book,
 } from './books'
@@ -151,6 +152,7 @@ const sim = through(
     'invest',
     'nameRailroad',
     'endCareer',
+    'embezzle',
     'sellBond',
     'repayBond',
     'repayRivalBond',
@@ -329,6 +331,7 @@ const accountNames: Record<Account, string> = {
   bonds: 'Bonds sold and repaid',
   shares: 'Shares and other railroads',
   bonus: 'Coast-to-coast bonus',
+  embezzled: 'Embezzled',
 }
 const operatingResult = (book: Book) =>
   operating.reduce((sum, a) => sum + book[a], 0)
@@ -1134,6 +1137,16 @@ function rename(keep: boolean) {
   if (keep) save()
 }
 const result = computed(() => sim.retirement(state))
+const takings = computed(() => embezzled(state.books))
+// A key the game never mentions.
+function secretKey(event: KeyboardEvent) {
+  if (!event.shiftKey || event.code !== 'Digit4' || event.repeat) return
+  if (event.ctrlKey || event.metaKey || event.altKey || guide.value) return
+  if ((event.target as Element).closest?.('input, select, textarea')) return
+  if (!sim.embezzle(state)) return
+  message.value = 'Nobody saw that.'
+  save()
+}
 function leave() {
   if (!confirm('Retire for good? The game ends and cannot be resumed.')) return
   sim.endCareer(state)
@@ -1352,6 +1365,7 @@ onMounted(() => {
   }, 40)
   timer = window.setInterval(save, 2000)
   window.addEventListener('pagehide', save)
+  window.addEventListener('keydown', secretKey)
 })
 onUnmounted(() => {
   mapLayout.disconnect()
@@ -1359,6 +1373,7 @@ onUnmounted(() => {
   clearInterval(timer)
   clearInterval(clock)
   window.removeEventListener('pagehide', save)
+  window.removeEventListener('keydown', secretKey)
 })
 </script>
 
@@ -1703,7 +1718,7 @@ onUnmounted(() => {
           another president. Your railway closed its books in {{ today }} with
           shares at {{ perShare(state.shares.price) }}.
         </p>
-        <CareerScore :result="result" :money="money" />
+        <CareerScore :result="result" :money="money" :takings="takings" />
         <button class="buy" @click="reset">New game</button>
       </template>
       <template v-else-if="tab === 'inspect'">
@@ -2471,7 +2486,9 @@ onUnmounted(() => {
             </tr>
             <tr
               v-for="a in financing.filter(
-                (a) => a !== 'bonus' || scenario.frontier,
+                (a) =>
+                  (a !== 'bonus' || scenario.frontier) &&
+                  (a !== 'embezzled' || takings),
               )"
             >
               <th scope="row">{{ accountNames[a] }}</th>
@@ -2496,7 +2513,7 @@ onUnmounted(() => {
           {{ career(state.level).name }} level, a career of
           {{ state.years }} years. Retiring now would bring this.
         </p>
-        <CareerScore :result="result" :money="money" />
+        <CareerScore :result="result" :money="money" :takings="takings" />
         <p><button @click="leave">Retire now</button></p>
         <h2>Shares</h2>
         <p>

@@ -5,6 +5,7 @@ import type { Block } from './signals'
 import { isSteam, profile } from './locomotives'
 import Phaser from 'phaser'
 import type { State, Edge, Simulation } from './sim'
+import { serpent } from './surprises'
 
 // One color for each rival, in order of founding.
 export const rivalColors = ['#31559c', '#7a3a86', '#1f6f63']
@@ -668,6 +669,38 @@ export function launch(
     ctx.stroke()
     ctx.restore()
   }
+  // The serpent keeps to open water two squares from a ferry, and stays away
+  // where there is none.
+  function surface(x: number, y: number) {
+    const open = (c: number, d: number) =>
+      [c - 1, c, c + 1].every(
+        (n) => n >= 0 && n < cols && d >= 0 && d < rows && sim.sea(cell(n, d)),
+      );
+    const [c, d] = [Math.round(x), Math.round(y)];
+    const spot = [
+      [c + 2, d],
+      [c - 2, d],
+      [c, d + 2],
+      [c, d - 2],
+    ].find(([a, b]) => open(a, b));
+    if (!spot) return;
+    ctx.save();
+    ctx.translate(spot[0] * size + 20, spot[1] * size + 32);
+    for (const [x, w, h] of [
+      [-44, 14, 9],
+      [-22, 18, 16],
+      [2, 14, 11],
+    ]) {
+      rect(x, -h, w, h, "#1f5a45");
+      rect(x + 3, -h, w - 6, 3, "#79b58a");
+      rect(x - 3, 0, w + 6, 2, "#d8eef0");
+    }
+    rect(24, -28, 8, 28, "#1f5a45");
+    rect(24, -34, 20, 10, "#1f5a45");
+    rect(36, -32, 3, 3, "#ffe087");
+    rect(21, 0, 14, 2, "#d8eef0");
+    ctx.restore();
+  }
   // How many trains run over each piece of track, and where they are stuck. A
   // large railway takes a while to look through, so it is done twice a second.
   let flowing = { at: -Infinity, lines: [] as [Edge, string, number][] }
@@ -1235,6 +1268,10 @@ export function launch(
         ctx.lineWidth = 3 * letters
         ctx.stroke()
         continue
+      }
+      if (serpent(train.id, train.trips)) {
+        const { x: a, y: b } = position(state, train, state.time % 1, 0)
+        if (sim.sea(cell(Math.round(a), Math.round(b)))) surface(a, b)
       }
       // Each car follows the track around bends and rolls out of the depot.
       const place = (offset: number) => {
