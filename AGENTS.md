@@ -21,7 +21,7 @@ Start with `docs/README.md`, then `docs/design.md` for the build order and `docs
 
 ## Rules
 
-- Keep the simulation (`src/sim.ts`, `src/books.ts`, `src/pay.ts`, `src/engines.ts`, `src/trains.ts`, `src/priority.ts`, `src/stations.ts`, `src/signals.ts`, `src/bridges.ts`, `src/tunnels.ts`, `src/rivals.ts`, `src/finance.ts`, `src/market.ts`, `src/passengers.ts`, `src/scenarios.ts`, `src/growth.ts`, `src/grades.ts`) free of browser dependencies.
+- Keep the simulation (`src/sim.ts`, `src/books.ts`, `src/pay.ts`, `src/engines.ts`, `src/trains.ts`, `src/priority.ts`, `src/stations.ts`, `src/signals.ts`, `src/bridges.ts`, `src/tunnels.ts`, `src/rivals.ts`, `src/finance.ts`, `src/market.ts`, `src/passengers.ts`, `src/scenarios.ts`, `src/growth.ts`, `src/resources.ts`, `src/grades.ts`) free of browser dependencies.
 - Nobody has played the game yet, so old saves do not need to work. Raise the version number when stored state changes, and write no converters. See `docs/saves.md`.
 - Label documentation as current behavior or proposal. Cite a source for any claim about the original game.
 - The game should play authentically. Prefer the original game's rule over an invented one, and record why when it differs. See `docs/research.md`.

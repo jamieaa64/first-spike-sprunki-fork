@@ -16,6 +16,20 @@ Drag to move the map. While you lay track, a drag from the end of your line, fro
 
 From far away the map shows only names, track, trains and terrain. Goods, heights and what is waiting appear closer in. When only part of the map shows, a small overview in the corner frames it. Choose a place in the overview to go there. Opening a town, train or signal from a list moves the map to it.
 
+### Eastern USA
+
+This map covers the country from the Atlantic to Kansas City and from Montréal to the Gulf, with its real coasts, rivers and mountains. It begins in 1830 with two small engines on sale. A square is about six miles across.
+
+- Nothing can be built on the sea or the lakes. Rivers take a bridge.
+- There is no goal of serving every city. A railway can have 32 stations, so choose where to build.
+- The map fills in as the country was settled. In 1830 the large cities are on the coast and a few rivers, and most places inland are villages. Chicago, Atlanta, Kansas City and fifteen others are not there yet. The news reports each one when it is founded.
+- Cities follow their size in history. One with paid deliveries every year grows faster and can pass it. One without a railway tends to lag.
+- You can lay track and place a station where a city will be. When it is founded, your station serves it and takes its name.
+- Farms, camps, mines, sawmills and workshops are in new places in every game. A new city brings some of its own.
+- Up to three rivals open lines. Each starts from one of the better pairs of cities and builds to others close by.
+- From far away, names give way to each other. Cities with a railway come first, then the largest. While building, the first click from far away moves closer.
+- Under **Start at**, choose a city by name. Markets lists your own stations. Choose any city on the map to see what it makes and buys.
+
 ### Railway scenes
 
 When the first train moves, watch it pull away from the station. The first crossing of each bridge design in a session shows a timber trestle, masonry arches or steel girders. New engines roll into the light when they enter the shop. Fireworks mark the first paid delivery, 100 freight and mail loads, 1,000 passengers, service to every town and completion of the scenario. A simultaneous win takes priority.
@@ -179,12 +193,14 @@ Upkeep can push cash below zero. Each December the company then pays 12% of the 
 
 ### Engines
 
-Open **Locomotives** above the map to pause and browse all eight engines. Each illustration shows the model’s paint, body and running gear. Speed is shown in miles per hour on level track, with one car and with eight. Extra cars add time even when empty. With two cars the Meteor is faster than the Ox (76 mph against 66). With six cars the Ox wins (59 against 56).
+Open **Locomotives** above the map to pause and browse all ten engines. Each illustration shows the model’s paint, body and running gear. Speed is shown in miles per hour on level track, with one car and with eight. Extra cars add time even when empty. With two cars the Meteor is faster than the Ox (76 mph against 66). With six cars the Ox wins (59 against 56).
 
 Use **Compare locomotives** from a route plan or train details to compare every model's speed at that train's length. A slider changes the number of cars. Only a model on sale can be selected for a purchase plan. Selection costs nothing.
 
 | Engine | For sale | Price | Speed | Squares per second | Extra time per car |
 | --- | --- | ---: | ---: | ---: | ---: |
+| Cricket | 1828–1850 | $900 | 24 mph | 0.6 | 30% |
+| Heron | 1836–1865 | $1,250 | 32 mph | 0.8 | 18% |
 | Sparrow | 1848–1897 | $1,600 | 40 mph | 1.0 | 12% |
 | Red Swift | 1868–1917 | $2,900 | 64 mph | 1.6 | 12% |
 | Drover | 1877–1926 | $2,400 | 48 mph | 1.2 | 4% |

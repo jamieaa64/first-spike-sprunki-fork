@@ -3,9 +3,10 @@ import { computed } from 'vue'
 import type { Simulation, State } from './sim'
 import type { Train } from './trains'
 import { periods, receipts } from './books'
-import { milesPerSquare } from './units'
+import { milesPerSquare as usual } from './units'
 
 const props = defineProps<{ sim: Simulation; state: State }>()
+const milesPerSquare = props.sim.scenario.milesPerSquare ?? usual
 const emit = defineEmits<{ train: [id: number] }>()
 
 // The open period, then the one before it once there is one.
@@ -86,7 +87,7 @@ const trains = computed(() =>
         <tr v-for="t in trains" :key="t.id">
           <th scope="row">
             <button @click="emit('train', t.id)">№ {{ t.id }}</button>
-            {{ t.stops.map(({ town }) => sim.places(state)[town].name).join(' → ') }}
+            {{ t.stops.map(({ town }) => sim.nameOf(state, town)).join(' → ') }}
           </th>
           <td>{{ percent(sum(t.loaded), sum(t.run)) }}</td>
           <td>{{ money(net(t)) }}</td>

@@ -23,6 +23,23 @@ Start with one decision that the existing maps handle poorly. A new region could
 
 The river uses pixels while hills use tile coordinates. The simulation samples the river at a tile's vertical midpoint. A bridge charge can apply when a segment touches water or changes banks. A hill premium applies if either end of an edge is in the hills. Both charges can apply to the same edge.
 
+## A region
+
+**Current behavior.** Eastern USA is a region: a large map of a real place. It sets these fields, and leaves `river`, `hills`, `knolls`, `places` and `sites` empty.
+
+| Field | What it holds |
+| --- | --- |
+| terrain | One string for each row and one character for each square. `0` to `9` is a height, `=` a river and `~` the sea or a lake. Heights of five and more are mountains |
+| milesPerSquare | How long a square reads on screen. The other maps use two |
+
+[region.mjs](../scripts/region.mjs) writes [eastern-usa.ts](../src/regions/eastern-usa.ts). Its first lines name the downloads it needs. Coasts, lakes, rivers and city positions come from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), and heights from [NOAA's ETOPO1](https://www.ncei.noaa.gov/products/etopo-global-relief-model). City sizes come from [United States Historical City Populations, 1790–2010](https://github.com/cestastanford/historical-us-city-populations), compiled at Stanford from the census. All three are in the public domain. The choice of cities is our own. The script keeps rivers one square wide, so one bridge crosses them, and moves nothing by hand.
+
+[resources.ts](../src/resources.ts) deals out about 300 farms, camps, mines and works for each new game, all within 14 squares of a city. A city founded later brings a few of its own. Each city lists the year it was founded and its size in 1830 and every tenth year to 1930. A size grows with the 0.3 power of the people counted: 9 for New York in 1830, 5 for a city of 30,000, 3 for 5,000 and 1 for a village. The census leaves out places below 2,500, so the script assumes a village of 400 at the start or the founding, and an even rate of growth up to the first count. For Montréal, Toronto and Kingston it uses the Canada Year Book from 1861 on. The figures before that are rounded, and Kingston's is a guess. A founding year is the one in which a place was founded, laid out or first made a town. Most were checked against Wikipedia. Those for Milwaukee, Scranton, Lansing and Roanoke are from general knowledge, so check them before relying on them.
+
+Three cities in four begin with a works, unless it would stand too close to another or to its supplier. High ground has more mines and timber, and low ground more farms.
+
+A region has no goal of serving every town. It also changes how rivals plan, as described in the [operating guide](operations.md#eastern-usa).
+
 ## Add a map safely
 
 1. Define a new scenario in [scenarios.ts](../src/scenarios.ts), then include it in the exported scenarios array. Prefer a short lowercase ID with hyphens. Keep existing indexes stable in published scenarios.
@@ -50,3 +67,5 @@ Westfield can ship ore to Easton. Easton lists furniture as a potential return p
 - Scenario rules currently share the same locomotive and commodity catalogs. Regional tariffs and dated technology need additional data structures.
 - Width and town order are part of the [save format](saves.md). Use a new scenario ID for incompatible experiments or raise the save version.
 - Provide different stable site identities before adding ownership, closures or investment. For those proposals see [the changing world](world.md).
+
+Last updated: 2026-12-25 by Claude

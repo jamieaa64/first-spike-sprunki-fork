@@ -4,14 +4,22 @@ import { profile } from './locomotives'
 
 const props = defineProps<{ id: string; road?: number }>()
 const body = computed(() => profile(props.id))
+// Early engines are drawn smaller, from the coupling and the rail.
+const shrink = computed(() => {
+  const model = body.value
+  const size = 'size' in model ? model.size : 1
+  return 'translate(0 ' + 80 * (1 - size) + ') scale(' + size + ')'
+})
 const drivers = computed(() => {
   const model = body.value
   if (!('wheels' in model)) return null
   const { wheels, radius } = model
-  const angle = (props.road ?? 0) / radius
+  const size = 'size' in model ? model.size : 1
+  const angle = (props.road ?? 0) / (radius * size)
   return {
     wheels,
     radius,
+    size,
     angle,
     rodX: wheels[0] + radius * 0.54 * Math.cos(angle),
     rodY: 80 - radius + radius * 0.54 * Math.sin(angle),
@@ -21,8 +29,8 @@ const drivers = computed(() => {
 
 <template>
   <svg viewBox="-3 -2 160 85" aria-hidden="true" stroke-linejoin="round">
-    <path d="M0 61H148V66H0Z" fill="#1a2427" />
-    <g v-if="drivers">
+    <path d="M0 61H148V66H0Z" fill="#1a2427" :transform="shrink" />
+    <g v-if="drivers" :transform="shrink">
       <!-- Pilot, boiler, domes and stack -->
       <path
         d="M122 60L150 78H129L122 65Z"
@@ -48,6 +56,11 @@ const drivers = computed(() => {
         d="M112 25L109 5H126L123 25Z"
         fill="#222c30"
       />
+      <path
+        v-else-if="drivers.size < 1"
+        d="M114 20V3H121V20Z"
+        fill="#222c30"
+      />
       <path v-else d="M110 23V14H125V23Z" fill="#1c292e" />
       <path
         :d="
@@ -55,7 +68,9 @@ const drivers = computed(() => {
             ? 'M104 8H131'
             : id === 'red-swift'
               ? 'M108 6H127'
-              : 'M109 15H126'
+              : drivers.size < 1
+                ? 'M111 4H124'
+                : 'M109 15H126'
         "
         stroke="#d59944"
         stroke-width="3"
@@ -72,7 +87,11 @@ const drivers = computed(() => {
         width="102"
         :height="id === 'ox' ? 36 : 28"
         rx="7"
-        :fill="id === 'meteor' || id === 'ox' ? body.paint : '#29383a'"
+        :fill="
+          id === 'meteor' || id === 'ox' || drivers.size < 1
+            ? body.paint
+            : '#29383a'
+        "
         stroke="#112228"
         stroke-width="2"
       />

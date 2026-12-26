@@ -15,6 +15,7 @@ Iron Valley is a single-player browser game about building a railroad company. T
 | Can a rival take my railway? | [Takeovers](operations.md#takeovers) and [the economy](operations.md#the-economy) | How to stop one, and what a boom changes |
 | Where can I ship goods? | [Scenario atlas](atlas.md) | All centered town pairs and alternate depot coverage |
 | How do I design a new map? | [Scenario authoring](scenarios.md) | Configuration and playability checks |
+| How does the code work? | [Code walkthrough](walkthrough.md) | Startup, main flows and traps |
 | Where do I change the simulation? | [Architecture](architecture.md) | Current modules, event order and invariants |
 | What does a save contain? | [Saves](saves.md) | The current format and what restore checks |
 | How do I check a release? | [Release and playtest guide](testing.md) | Tests, browser checks and defect reports |

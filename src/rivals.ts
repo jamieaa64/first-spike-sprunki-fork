@@ -39,6 +39,7 @@ export const companies = [
     president: 'Ada Thornbury',
   },
   { id: 'northern-cross', name: 'Northern Cross', president: 'Silas Crane' },
+  { id: 'gulf-lakes', name: 'Gulf & Lakes', president: 'Josiah Pell' },
 ]
 export const rivalCash = 8500
 // What a rival pays for the trains on a new route, and keeps in hand.
@@ -54,11 +55,16 @@ export const transfer = 1000
 export const quietMonths = 12
 export const foundingChance = 1 / 6
 export const expansionChance = 1 / 3
+// On a region they build more slowly, so that the west is still open when its
+// cities appear.
+export const regionExpansion = 1 / 18
 // How often a cutthroat rival prefers a fight to an empty town.
 export const attackChance = 1 / 4
-// Dollars a month from one route. Halved by a rate war at either end.
+// Dollars a month from one route. Halved by a rate war at either end. However
+// long the line or large the towns, it is no more than a good train brings in.
+export const fullTrain = 400
 export const routeIncome = (distance: number, demand: number) =>
-  Math.round(1.5 * distance * demand)
+  Math.min(fullTrain, Math.round(1.5 * distance * demand))
 // Carloads a month that a rival moves through a contested town.
 export const rivalService = (routes: number) => 0.35 * (1 + routes)
 // The council needs two thirds, from the second fiscal period of the war.

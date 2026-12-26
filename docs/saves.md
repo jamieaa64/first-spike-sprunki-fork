@@ -4,7 +4,7 @@
 
 ## Finding the correct railway
 
-[App.vue](../src/App.vue) keeps one save for each scenario in browser local storage, under `iron-valley:save` or `cedar-bend:save`. The scheme, host and port all matter. A different port, browser profile or device can show an empty game. Check the scenario selector and origin first. A confirmed New game replaces the selected scenario's save. Avoid resetting while investigating lost progress.
+[App.vue](../src/App.vue) keeps one save for each scenario in browser local storage, under its ID and `:save`, such as `eastern-usa:save`. The scheme, host and port all matter. A different port, browser profile or device can show an empty game. Check the scenario selector and origin first. A confirmed New game replaces the selected scenario's save. Avoid resetting while investigating lost progress.
 
 The game writes after purchases, about every two seconds, on page hide and before switching scenarios. Running two tabs on the same scenario can overwrite the other tab's progress.
 
@@ -24,7 +24,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 25 | Any other value is rejected |
+| `version` | Save format, 26 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
 | `outposts[]` | Names of the stations away from every town, farm, camp and mine | They follow the towns in every list that has one entry for each town, except `people` and a rival's `stations`. A lost station keeps its entry with −1 in `stations`, and the next one reuses it |
@@ -35,6 +35,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `people[]` | New passengers for each destination every six normal seconds, by town | 0 for farms, camps and mines, and at most 20 |
 | `sites[]` | The industries on the map: tile `p`, `kind`, and what the player `paid` for it | One for each tile, on dry land. The list is replaced when it changes, never edited |
 | `active` | The last town to receive a load this year, or null | Cleared each January |
+| `lively` | Whether each town had a paid delivery this year | One entry for each town |
 | `seed` | State of the random generator for priority requests | Saved so that a reload cannot change what happens next. A new game in the app starts with a random seed |
 | `priority` | The open request or null: pay class `kind`, `from`, `to`, `since` second and `stocked[i]` for each pickup station | The origin is stocked and the destination is not |
 | `lastFee` | What the last request paid, or 0 if it was withdrawn or none has ended | Drives the message when a request closes |
@@ -101,4 +102,4 @@ A load's `amount` counts riders in a coach and is one carload otherwise. Riders 
 2. Add each new field to the checks in `restore`, and to the tables above.
 3. Test that a running game reloads unchanged, partway through a trip, and that another version is rejected.
 
-Last updated: 2026-12-25 by Codex
+Last updated: 2026-12-25 by Claude

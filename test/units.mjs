@@ -6,7 +6,7 @@ import { averageMph, miles, mph, speeds } from '../src/units.ts'
 test('speeds read in miles per hour', () => {
   assert.deepEqual(
     engines.map((m) => mph(m)),
-    [40, 64, 48, 84, 68, 108, 96, 140],
+    [24, 32, 40, 64, 48, 84, 68, 108, 96, 140],
   )
   assert.equal(speeds(engineModel('sparrow')), '40 mph · 22 mph with 8 cars')
 })

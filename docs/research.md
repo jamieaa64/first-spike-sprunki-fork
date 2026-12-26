@@ -57,7 +57,7 @@ Major Thriftwood’s DOS longplay shows the [square cursor and clustered terrain
 
 **Zooming.** The manual has four displays: regional, area, local and detail. Each new one centers on the pointer. A small window shows the world with a box around the part on screen (M 23–24, 28–30). The area display leaves out the terrain, and building needs the detail display. **Current behavior** follows the pointer and the boxed overview. Our zoom is continuous, keeps the terrain at every scale and allows building at any of them.
 
-**Map size.** Great Divide is 64 × 40 squares with twenty towns and eight outlying places. It stays within the original's 32 stations. The original's maps are larger still. One of our squares stands for about four of its squares, so this one covers a comparable region.
+**Map size.** Eastern USA is 256 × 192 squares with 109 cities, of which 91 exist in 1830. A square is 6.25 miles across, and the coasts, rivers and heights are real. See [how it is made](scenarios.md#a-region). A player may have 32 stations, as in the original. City sizes follow the census. The choice of cities and the places of industries are our own. How the original settled its map is not established by our sources, so the founding years and the pace of growth are our choice. Fares still use the same length for a square as on the smaller maps, so a short line can pay from the start.
 
 **Iron Valley today.** A switchable grid makes placement explicit, and the cursor still identifies individual squares with the lines off. See [operating rules](operations.md#inspect-the-railway). Original station, bridge, workshop and fireworks scenes keep the railway visible while play continues. Their triggers and timing are our choices. The footage does not establish DOS equivalents for all four.
 
@@ -175,9 +175,11 @@ Signals make busy lines a real limit. In ten minutes on Pine Ridge to Kingsport,
 **Rivals and rate wars** (M 107–110). As in the original, rivals have money, stations and track, but no real trains. The council's vote, half and double rates, the ban on new facilities during a war and the three-tile loss follow the manual. These points differ or are our own:
 
 - Votes compare total carloads. The manual says the council looks at every cargo the town supplies or demands, but gives no formula.
+- A rival's route never brings in more than $400 a month, about what a good train of the player's earns. Without this limit, trial games on Eastern USA gave rivals six times the player's cash.
+- On Eastern USA a rival builds about once in 18 months. At the pace of the smaller maps, trial rivals had taken 100 of 106 cities by 1850.
 - A rival's income, its service to a contested town and its timing are our own values. On Pine Ridge to Mill Creek, over 20 games, a neglected town was always lost, one train held about 60% of the vote without settling the war, and two trains on double track held about 70% and always won.
 - The original keeps stations of different railroads at least five squares apart (M 108). We have one station for each town, so a railroad enters a rival's town through the rival's station.
-- Our maps have five and eight towns, so there are at most one and two rivals. Rivals do not fight each other.
+- Iron Valley has at most one rival, Cedar Bend and Great Divide two, and Eastern USA three. Rivals do not fight each other.
 - R starts rate wars only with cutthroat competition. We follow that. Our friendly setting is the default.
 
 **Bonds, stock and takeovers** (M 95–98, 111–112). These follow the manual: opening capital split between a bond and stockholders, a 4% first bond, rates that rise with each bond and in bad times, no sales at 9%, interest each December, trades of a tenth of the opening shares, a split at $100, stockholders who judge the price each fiscal period, safety for a president whose treasury holds half the shares, new shares offered by a newly served town, bankruptcy, control above half of a rival's shares, a tender at twice the price, and orders to a controlled railroad. R supplied the share price and stockholder formulas (`player.ml` and `stock_market.ml`): net worth plus 2.5 times the period's receipts, divided by the shares, and dismissal after five more bad meetings than good ones. Points that differ or are our own:

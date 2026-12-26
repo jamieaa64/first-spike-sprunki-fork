@@ -21,11 +21,12 @@ See the [scenario atlas](docs/atlas.md) for town demand, depot locations, freigh
 
 | Scenario | Map | Starting cash | Goal |
 | --- | --- | --- | --- |
+| Eastern USA | 256 × 192 | $10,000 | Build the best railway you can before you retire |
 | Great Divide | 64 × 40 | $9,500 | Serve twenty towns |
 | Iron Valley | 22 × 14 | $8,500 | Serve five towns |
 | Cedar Bend | 28 × 17 | $9,500 | Serve eight towns and deliver ten carloads of furniture |
 
-The game opens on Great Divide. Scroll or pinch to [zoom, and drag to move around](docs/operations.md#zooming-and-moving-around). The two smaller maps suit a short game.
+The game opens on [Eastern USA](docs/operations.md#eastern-usa) in 1830, with 91 real cities. Others, such as Chicago and Atlanta, appear in the year they were founded. Scroll or pinch to [zoom, and drag to move around](docs/operations.md#zooming-and-moving-around). The smaller maps suit a short game.
 
 A town counts after a paid passenger trip or freight delivery with that town as either endpoint. In Cedar Bend, start with Greenbank timber bound for Alder Mill. Extend across the river to Easton, then deliver furniture to Granary. Use mail to connect towns without matching industrial demand.
 
@@ -33,7 +34,7 @@ A town counts after a paid passenger trip or freight delivery with that town as 
 
 Use **Grid** above the map to show or hide the squares. Point at a square to see its terrain, buildings and station coverage. The first departure, bridge crossings, locomotive introductions and railway milestones trigger [short animated scenes](docs/operations.md#railway-scenes).
 
-Speeds are shown in miles per hour, [distances in miles](docs/operations.md#miles-and-speed). **Locomotives** pauses the clock and shows all eight engines. Use **Compare locomotives** when planning a service to see how each one handles your route.
+Speeds are shown in miles per hour, [distances in miles](docs/operations.md#miles-and-speed). **Locomotives** pauses the clock and shows all ten engines. Use **Compare locomotives** when planning a service to see how each one handles your route.
 
 Each new game deals the towns' industries out afresh, so towns make and buy different things each time. The towns, the river, the hills and the outlying farms, camps and mines stay where they are. The Build tab suggests a first run for the map you have. The steps below use the standard layout, which you can open with `?scenario=iron-valley&layout=standard` in the address before starting a new game.
 

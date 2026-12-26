@@ -1,4 +1,5 @@
 import type { Cargo, Industry } from './market.ts'
+import { cities, terrain } from './regions/eastern-usa.ts'
 
 const camp: Industry = {
   id: 'camp',
@@ -43,12 +44,16 @@ const town = (
   col: number,
   row: number,
   demand: number,
+  // On a region: the year it was founded if after the start, and its size in
+  // history at the start and every tenth year after.
+  history?: { founded: number; sizes: number[] },
 ) => ({
   id,
   name,
   col,
   row,
   demand,
+  history,
 })
 // A farm, camp or mine away from any town. A station there only sends its raw
 // goods. Keep it at least four tiles from every town.
@@ -87,6 +92,11 @@ export type Scenario = {
   // Industries in and beside the towns.
   sites: ReturnType<typeof site>[]
   contract?: { cargo: Cargo; loads: number }
+  // A real region, square by square, in place of the river, hills and knolls.
+  // Its industries are dealt out by resources.ts. See regions/.
+  terrain?: string[]
+  // How long a square reads on screen. Two miles if not given.
+  milesPerSquare?: number
 }
 
 export const valley: Scenario = {
@@ -267,5 +277,29 @@ export const territory: Scenario = {
     site(40, 17, mine),
   ],
 }
+// The eastern half of North America, from real terrain and real cities.
+export const eastern: Scenario = {
+  id: 'eastern-usa',
+  title: 'Eastern USA',
+  cols: 256,
+  rows: 192,
+  seed: 1830,
+  cash: 10000,
+  year: 1830,
+  secondsPerMonth: 20,
+  rivals: 3,
+  hint: 'Join two cities a short way apart, or take timber to a sawmill nearby.',
+  terrain,
+  milesPerSquare: 6.25,
+  river: () => -1,
+  hills: () => false,
+  knolls: [],
+  // One that is not founded yet has nobody.
+  towns: cities.map(([id, name, col, row, founded, sizes]) =>
+    town(id, name, col, row, sizes[0], { founded, sizes }),
+  ),
+  places: [],
+  sites: [],
+}
 // The first one opens when the address names none.
-export const scenarios = [territory, valley, bend]
+export const scenarios = [eastern, territory, valley, bend]

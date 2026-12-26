@@ -80,10 +80,18 @@ test('cash can fall below zero, costs 12 percent a year, and still reloads', () 
 })
 
 test('engines enter and leave the shop by year, and there is always a choice', () => {
-  assert.deepEqual(
-    catalog(1872).map((e) => e.id),
-    ['sparrow', 'red-swift'],
-  )
+  for (const [year, ids] of [
+    [1830, ['cricket']],
+    [1840, ['cricket', 'heron']],
+    [1851, ['heron', 'sparrow']],
+    [1866, ['sparrow']],
+    [1872, ['sparrow', 'red-swift']],
+  ])
+    assert.deepEqual(
+      catalog(year).map((e) => e.id),
+      ids,
+    )
+  for (let year = 1830; year <= 1972; year++) assert.ok(catalog(year).length)
   for (let year = 1872; year <= 1972; year++)
     assert.ok(catalog(year).length > 1)
   const { sim, s } = railway({ year: 1897 }, 50000)

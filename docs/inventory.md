@@ -11,7 +11,7 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | T01 | Pause and speed | Working | Pause, 1×, 2×, 5× and hidden-tab suppression. At 1× each month takes 20 seconds. Whole-second steps drive markets and arrivals. | UI, SIM, M 21–22, 150 |
 | T02 | Historical calendar | Working | Months advance with the simulation from January 1872. The date sets pay rates and the engines for sale. It does not yet affect industry. | UI, SIM, M 150 |
 | T03 | Financial close | Partial | Monthly books, a yearly comparison and a report on each two-year period beside the one before. Upkeep and interest are included. Two-year periods limit new station rates and shop service. The historical game compressed service into multiyear accounts. | M 99–105, 150 |
-| T04 | Dated engine catalog | Working | Eight illustrated models, each sold for fifty years. The guide compares their roles to the manual. Both scenarios share one roster. | UI, SIM, M 63–64, 151–160 |
+| T04 | Dated engine catalog | Working | Ten illustrated models, each sold for fifty years except the two earliest, the Cricket and Heron, which leave sooner. The guide compares their roles to the manual. Both scenarios share one roster. | UI, SIM, M 63–64, 151–160 |
 | T05 | Engine performance | Partial | The guide compares timings on level track or the planned route. Model speed and strength, route length, grades and car count affect journey time. Curves, traction and load state do not. | SIM, M 51, 63–71, 82 |
 | T06 | Aging and upkeep | Working | Upkeep rises with age. A maintenance or engine shop cuts it to a quarter for trains that pass in the same fiscal period. It does not depend on use. The manual connects age to maintenance expense. | M 71, 101 |
 | T07 | Replacement and retirement | Working | Replace an engine at once or retire a train, with no refund, as M 71 describes. | UI, M 71 |
@@ -27,10 +27,10 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | ID | Capability | Status | Finding or missing decision | Evidence |
 | --- | --- | --- | --- | --- |
 | W01 | Scenario selection | Working | Two original maps, distinct budgets and goals, separate browser saves. | WORLD, UI, TEST |
-| W02 | Economic geography | Partial | The scenery seed controls artwork. Each new game shuffles the towns' industries under rules that keep the first run playable. Settlements, rivers and hills are fixed. The historical manual describes variation across starts. | WORLD, MAP, M 149–150 |
-| W03 | Regional navigation | Partial | Zoom from the whole map to single squares, move by dragging, and an overview of the part shown. The optional grid and keyboard or pointer cursor identify individual squares. Inspect trains, stations, industry and track. Freight overlays show suppliers, buyers and routes. No schematic view without terrain, and no city search. | MAP, M 19–31, 83, S 6 |
+| W02 | Economic geography | Partial | The scenery seed controls artwork. Each new game shuffles the towns' industries under rules that keep the first run playable. On Eastern USA cities are founded in their historical year. Rivers and hills are fixed. The historical manual describes variation across starts. | WORLD, MAP, M 149–150 |
+| W03 | Regional navigation | Partial | Zoom from the whole map to single squares, move by dragging, and an overview of the part shown. Eastern USA is a full region with 109 real cities, and Build has a list to find one. The optional grid and keyboard or pointer cursor identify individual squares. Inspect trains, stations, industry and track. Freight overlays show suppliers, buyers and routes. No schematic view without terrain. | MAP, M 19–31, 83, S 6 |
 | W04 | Independent industrial sites | Partial | Three raw producers on each map stand away from towns and can have their own stations. Sites near a town pool stock and orders at its depot. | WORLD, MARKET |
-| W05 | Population and service-led growth | Partial | Towns send more passengers and mail as they grow, and the town served last is the likeliest to grow. The map adds houses on neighboring land as town size increases. Freight orders do not grow. | M 149, 171–173, S 6–8 |
+| W05 | Population and service-led growth | Partial | Towns send more passengers and mail as they grow, and the town served last is the likeliest to grow. On Eastern USA cities follow their size in history, and service speeds them up. The map adds houses on neighboring land as town size increases. Freight orders do not grow. | M 149, 171–173, S 6–8 |
 | W06 | Industrial openings and losses | Working | Industries open, close and change type, also those the player paid for. The last of each kind stays. | M 58, 86–87 |
 | W07 | Player investment in industry | Working | Four kinds can be paid for near a station, if there is a suitable site. | M 86, A |
 | W08 | Depletion and technology-driven closures | Open | No depletion model. Natural exhaustion, deterministic lifetimes and era-specific closure curves remain unverified. | M 58, 86 |
@@ -40,7 +40,7 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valle
 | W12 | Inventory aging and storage | Partial | Finished goods have local consumption. Other stock caps out. No general loss of waiting freight or protective facilities. | MARKET, M 61–62 |
 | W13 | Passenger service | Partial | Coaches on routes of up to four stops, directional queues and fares are playable. Riders board only for the next stop. Larger stations draw more. Station amenities remain open. See the [passenger audit](#passenger-audit). | MARKET, SIM, UI, M 61–62, 69–72, 81–82 |
 | W14 | Special consignments | Partial | One priority shipment at a time, with a falling fee, withdrawal and hand-over between trains. No automatic rerouting. Cedar Bend's furniture contract is a separate cumulative count. | SIM, UI, MAP, M 77–78, 85–86 |
-| W15 | Regional economies | Partial | Town mixes differ. Both maps share commodity rates and production rules. No imports, ports, regional price incentives or dated starting economies. | WORLD, MARKET, M 149–150, S 6–8, A |
+| W15 | Regional economies | Partial | Town mixes differ. All maps share commodity rates and production rules. No imports, ports, regional price incentives or dated starting economies. | WORLD, MARKET, M 149–150, S 6–8, A |
 
 ### Passenger audit
 

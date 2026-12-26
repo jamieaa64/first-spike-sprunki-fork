@@ -2,6 +2,8 @@
 // for mail and passengers, strong ones for long freight trains, better every
 // few decades. Speed is tiles per second. Drag is the time each extra car adds.
 export const engines = [
+  engine('cricket', 'Cricket', 1828, 900, 0.6, 0.3, 1850),
+  engine('heron', 'Heron', 1836, 1250, 0.8, 0.18, 1865),
   engine('sparrow', 'Sparrow', 1848, 1600, 1, 0.12),
   engine('red-swift', 'Red Swift', 1868, 2900, 1.6, 0.12),
   engine('drover', 'Drover', 1877, 2400, 1.2, 0.04),
@@ -18,13 +20,15 @@ function engine<Id extends string>(
   price: number,
   speed: number,
   drag: number,
+  last = year + 49,
 ) {
-  return { id, name, year, price, speed, drag }
+  return { id, name, year, price, speed, drag, last }
 }
 export type Engine = (typeof engines)[number]
 export const engineModel = (id: string) => engines.find((e) => e.id === id)
-// Models stay in the shop for fifty years. Trains can run them for longer.
-export const lastSaleYear = (model: Engine) => model.year + 49
+// Models stay in the shop for fifty years unless given a last year. Trains can
+// run them for longer.
+export const lastSaleYear = (model: Engine) => model.last
 export const forSale = (model: Engine, year: number) =>
   model.year <= year && year < lastSaleYear(model) + 1
 export const catalog = (year: number) => engines.filter((e) => forSale(e, year))

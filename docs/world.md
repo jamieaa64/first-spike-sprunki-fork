@@ -58,7 +58,7 @@ For investment, show land and construction cost, time to open, input requirement
 
 ## Moving beyond the two small maps
 
-Keep the teaching scenarios deterministic. Use a larger experimental map to test navigation, simulation cost and service discovery before increasing the default size.
+**Measured on 2026-12-25.** A trial railway of 30 trains and 31 stations in 1842, with three rivals, saves in about 200 KB. In headless Chrome it runs at about 60 frames a second at 5×, both with the whole map in view and close up. Over two full careers in Node, a second of play took 0.3 ms at the median and 273 ms at worst, when a rival surveyed a new line.
 
 - At regional scale, show towns, main lines, river crossings and alerts. At town scale, reveal collection areas, producer inputs and available orders. Keep the selected train and survey through a zoom change.
 - Build a scenario validator for distinct IDs, dry starting sites, reachable producers and buyers, affordable opening lines and at least one recoverable path to each contract.
@@ -66,4 +66,6 @@ Keep the teaching scenarios deterministic. Use a larger experimental map to test
 - The current passenger matrix has one cell per ordered town pair, including the diagonal. Eight towns need 64 cells, 100 need 10,000 and 500 need 250,000. Measure replenishment and save size before choosing sparse demand or a limited set of destinations.
 - Run the same saved company with the camera stationary, panning and viewing a different region. Cash, traffic, closures and rival decisions must agree at the same simulation second.
 
-Great Divide, at 64 × 40, is the first larger map. It has zoom, an overview and rival searches that suit its size. A target size for a full campaign remains open. The two smaller maps stay as teaching and regression scenarios.
+Eastern USA, at 256 × 192 with 109 cities, is the first full region. The plan is to add the Western USA, England and Europe in the same way. The smaller maps stay as teaching and regression scenarios.
+
+Last updated: 2026-12-25 by Claude

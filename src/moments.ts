@@ -46,7 +46,7 @@ export function moments(sim: Simulation, s: State) {
       const t = s.trains.find((t) => t.moving && t.held === null)
       if (t) {
         departed = true
-        const station = (p: number) => sim.places(s)[s.stations.indexOf(p)].name
+        const station = (p: number) => sim.nameOf(s, s.stations.indexOf(p))
         film(
           t,
           'departure',
@@ -84,7 +84,7 @@ export function moments(sim: Simulation, s: State) {
     const title =
       !previous.won && goal.won
         ? 'Railway complete'
-        : goal.served === goal.total && previous.served < goal.total
+        : goal.total && goal.served === goal.total && previous.served < goal.total
           ? 'Every town served'
           : !loads && !riders
             ? 'First paid delivery'
@@ -103,8 +103,7 @@ export function moments(sim: Simulation, s: State) {
           sim.scenario.title +
             ' · ' +
             goal.served +
-            ' of ' +
-            goal.total +
+            (goal.total ? ' of ' + goal.total : '') +
             ' towns served',
         )
     }

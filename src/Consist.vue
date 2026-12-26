@@ -7,6 +7,11 @@ import Locomotive from './Locomotive.vue'
 
 const props = defineProps<{ engine: string; cars: Car[]; road: number }>()
 const steam = computed(() => 'wheels' in profile(props.engine))
+// Smoke leaves the stack, which sits lower and further back on a small engine.
+const size = computed(() => {
+  const model = profile(props.engine)
+  return 'size' in model ? model.size : 1
+})
 const smoke = computed(() =>
   Array.from({ length: 7 }, (_, i) => (props.road / 185 + i / 7) % 1),
 )
@@ -100,8 +105,8 @@ const smoke = computed(() =>
       <circle
         v-for="(age, i) in smoke"
         :key="i"
-        :cx="294 - age * 167"
-        :cy="57 - Math.sqrt(age) * 44"
+        :cx="178 + 116 * size - age * 167"
+        :cy="126 - 69 * size - Math.sqrt(age) * 44"
         :r="7 + age * 17"
         :opacity="(1 - age) * 0.86"
         fill="#fff3d5"

@@ -1,7 +1,8 @@
 import { writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { scenarios } from '../src/scenarios.ts'
-import { createSimulation, engines, shuttle } from '../src/sim.ts'
+import { engineModel } from '../src/engines.ts'
+import { createSimulation, shuttle } from '../src/sim.ts'
 
 const dollars = (n) => '$' + n.toLocaleString('en-US')
 const fare = (n) => dollars(Number(n.toFixed(2))).replace(/\.\d$/, '$&0')
@@ -127,6 +128,7 @@ function chapter(map) {
 }
 
 export function atlas() {
+  const sparrow = engineModel('sparrow')
   return (
     [
       '# Scenario atlas',
@@ -134,12 +136,13 @@ export function atlas() {
       'Generated with `node scripts/atlas.mjs` using [scenario data](../src/scenarios.ts) and the [simulation](../src/sim.ts). Edit the source or generator and regenerate this file.',
       'Coordinates are column, row from the top left, starting at zero. New riders are added per destination every six seconds, subject to the queue cap. Alternate depot rows show land tiles where coverage differs from the town center.',
       'Each route uses a fresh treasury, centered stations, no bends and one ' +
-        engines[0].name +
+        sparrow.name +
         ' coach. Fares are normal 1872 rates, without the bonus for new stations. Build includes track and two depots. Add ' +
-        dollars(engines[0].price) +
+        dollars(sparrow.price) +
         ' to start the train. Bridge and mountain counts are charged segments. A blank time and fare mean construction failed the opening survey.',
       'The last two columns show matching freight markets, including goods that need an upstream service first. Farms, camps and mines appear only with places that buy their goods, and have no riders. Every pair of towns also supports mail and passengers once connected. Figures use the survey in the listed direction.',
-      ...scenarios.map(chapter),
+      // A region's industries differ in every game, so there is nothing to list.
+      ...scenarios.filter(({ terrain }) => !terrain).map(chapter),
     ].join('\n\n') + '\n'
   )
 }

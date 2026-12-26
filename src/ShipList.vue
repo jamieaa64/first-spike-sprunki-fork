@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onUnmounted, shallowRef, toRaw, watch } from 'vue'
 import { options, type Catchment } from './market'
 import { carSize, shuttle } from './trains'
 import type { Traffic } from './pay'
@@ -16,30 +16,37 @@ type Shipment = { from: number; to: number; cargo: Traffic }
 
 // Everything one place makes and another buys. Riders and mail go both ways,
 // so each pair of towns is listed once for them.
-const shipments = computed(() => {
-  const towns = props.sim.places(props.state)
+function listShipments(state: State) {
+  const towns = props.sim.places(state)
   const { areas } = props
   const all: Shipment[] = []
+  const { stations } = state
+  // On a region, only what a station of the player's could send or receive.
+  const listed = (a: number, b: number) =>
+    !props.sim.scenario.terrain ||
+    (stations[a] >= 0 && stations[b] >= 0) ||
+    ((stations[a] >= 0 || stations[b] >= 0) &&
+      props.sim.distance(towns[a].p, towns[b].p) <= 25)
   for (let from = 0; from < towns.length; from++)
     for (let to = 0; to < towns.length; to++) {
       if (from === to || towns[from].hidden || towns[to].hidden) continue
+      if (!listed(from, to)) continue
       if (from < to && !towns[from].rural && !towns[to].rural)
         all.push({ from, to, cargo: 'Passengers' })
       for (const cargo of options(areas[from], areas[to]))
         if (cargo !== 'Mail' || from < to) all.push({ from, to, cargo })
     }
   return all
-})
-const connected = ({ from, to, cargo }: Shipment) =>
-  !props.sim.planError(props.state, shuttle(from, to, cargo))
+}
+const connected = (state: State, { from, to, cargo }: Shipment) =>
+  !props.sim.planError(state, shuttle(from, to, cargo))
 // Best earners first, for a one-car train that runs back and forth.
-const ready = computed(() =>
-  shipments.value
-    .filter(connected)
+const rank = (state: State, list: Shipment[]) =>
+  list
     .map((shipment) => {
       const { from, to, cargo } = shipment
       const { legs, loads } = props.sim.forecast(
-        props.state,
+        state,
         shuttle(from, to, cargo),
         props.engine,
       )
@@ -47,7 +54,7 @@ const ready = computed(() =>
         list.map((load) => {
           const origin = i ? to : from
           const waiting = props.sim.available(
-            props.state,
+            state,
             origin,
             load.to,
             cargo,
@@ -58,7 +65,7 @@ const ready = computed(() =>
             full: Math.round(load.pay * carSize(cargo)),
             ready: Math.round(load.pay * Math.min(carSize(cargo), waiting)),
             expires:
-              load.multiplier === 1 && props.sim.doubled(props.state, load.to),
+              load.multiplier === 1 && props.sim.doubled(state, load.to),
           }
         }),
       )
@@ -71,7 +78,7 @@ const ready = computed(() =>
       const needs =
         waiting ||
         cargo === 'Passengers' ||
-        props.state.markets[from].stock[cargo] ||
+        state.markets[from].stock[cargo] ||
         !makers.length ||
         makers.some((s) => !s.input)
           ? ''
@@ -84,23 +91,42 @@ const ready = computed(() =>
         worth,
       }
     })
-    .sort((a, b) => b.worth - a.worth),
+    .sort((a, b) => b.worth - a.worth)
+// A large railway has thousands of pairs, too many to work out again at every
+// change. So this looks at the plain state, once a second and when the engine
+// or the railway changes.
+const survey = () => {
+  const state = toRaw(props.state)
+  const all = listShipments(state)
+  const open = new Set(all.filter((shipment) => connected(state, shipment)))
+  return { ready: rank(state, [...open]), rest: all.filter((s) => !open.has(s)) }
+}
+const surveyed = shallowRef(survey())
+const refresh = () => (surveyed.value = survey())
+watch(
+  () => [props.engine, props.areas, props.state.track.length],
+  refresh,
 )
+const timer = setInterval(refresh, 1000)
+onUnmounted(() => clearInterval(timer))
+const ready = computed(() => surveyed.value.ready)
 const shown = 6
+// A large railway could carry thousands of things, so the rest are left out.
+const most = 40
 const groups = computed(() =>
   [
     { more: false, list: ready.value.slice(0, shown) },
-    { more: true, list: ready.value.slice(shown) },
+    { more: true, list: ready.value.slice(shown, most) },
   ].filter(({ list }) => list.length),
 )
 // Freight only, since riders and mail go anywhere.
 const later = computed(() =>
-  shipments.value.filter(
-    (shipment) => !twoWay(shipment.cargo) && !connected(shipment),
-  ),
+  surveyed.value.rest
+    .filter((shipment) => !twoWay(shipment.cargo))
+    .slice(0, most),
 )
 const twoWay = (cargo: Traffic) => cargo === 'Passengers' || cargo === 'Mail'
-const name = (i: number) => props.sim.places(props.state)[i].name
+const name = (i: number) => props.sim.nameOf(props.state, i)
 </script>
 
 <template>

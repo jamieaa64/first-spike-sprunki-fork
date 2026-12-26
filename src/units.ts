@@ -5,14 +5,14 @@ import { maxCars } from './trains.ts'
 // the railway. They are not a clock: the calendar runs far faster than a train
 // would, as in the original. So no trip shows a duration, a length or a count per
 // year. See docs/research.md.
-export const milesPerSquare = 2
+export const milesPerSquare = 2 // Unless the map says otherwise.
 // Miles per hour for an engine that crosses one square a second.
 const mphPerSpeed = 40
 
 const count = (n: number, one: string, many: string) =>
   n.toLocaleString('en-US') + ' ' + (n === 1 ? one : many)
-export const miles = (squares: number) =>
-  count(Math.round(squares * milesPerSquare), 'mile', 'miles')
+export const miles = (squares: number, each = milesPerSquare) =>
+  count(Math.round(squares * each), 'mile', 'miles')
 // Speed on level track. Extra cars slow a train even when empty.
 export const mph = (model: Engine, cars = 1) =>
   Math.round(

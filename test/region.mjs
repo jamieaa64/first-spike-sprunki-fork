@@ -1,0 +1,162 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createSimulation, shuttle } from '../src/sim.ts'
+import { eastern } from '../src/scenarios.ts'
+import { industryType } from '../src/growth.ts'
+import { fullTrain, routeIncome } from '../src/rivals.ts'
+
+const sim = createSimulation(eastern)
+const town = (name) => sim.towns.findIndex((t) => t.name === name)
+
+test('the terrain fills the map and every city can be reached by land', () => {
+  assert.equal(eastern.terrain.length, sim.rows)
+  assert.ok(eastern.terrain.every((row) => /^[0-9=~]+$/.test(row)))
+  assert.ok(eastern.terrain.every((row) => row.length === sim.cols))
+  const seen = new Set([sim.towns[0].p])
+  for (const p of seen)
+    for (const dx of [-1, 0, 1])
+      for (const dy of [-1, 0, 1]) {
+        const [col, row] = [sim.x(p) + dx, sim.y(p) + dy]
+        if (col < 0 || row < 0 || col >= sim.cols || row >= sim.rows) continue
+        if (!sim.sea(sim.cell(col, row))) seen.add(sim.cell(col, row))
+      }
+  assert.deepEqual(
+    sim.towns.filter(({ p }) => !seen.has(p)).map(({ name }) => name),
+    [],
+  )
+})
+
+test('rivers can be bridged and open water cannot be crossed', () => {
+  const s = sim.fresh(1e6)
+  const river = sim.trackQuote(s, [
+    sim.towns[town('Philadelphia')].p,
+    sim.towns[town('Philadelphia')].p + 2,
+  ])
+  assert.equal(river.error, '')
+  assert.ok(river.bridges > 0)
+  const ends = ['New York', 'Philadelphia'].map((name) => sim.towns[town(name)].p)
+  assert.match(sim.trackQuote(s, ends).error, /open water/)
+})
+
+test('industries are dealt out anew with room between works and suppliers', () => {
+  const gap = (a, b) =>
+    Math.max(Math.abs(sim.x(a) - sim.x(b)), Math.abs(sim.y(a) - sim.y(b)))
+  const layouts = new Set()
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const s = sim.fresh(undefined, seed)
+    sim.shuffleIndustries(s)
+    layouts.add(JSON.stringify(s.sites))
+    assert.ok(s.sites.length > 200)
+    assert.equal(new Set(s.sites.map((site) => site.p)).size, s.sites.length)
+    assert.ok(s.sites.every((site) => !sim.water(site.p)))
+    for (const works of s.sites.filter((site) => industryType(site.kind).input))
+      for (const other of s.sites)
+        if (industryType(other.kind).output === industryType(works.kind).input)
+          assert.ok(gap(works.p, other.p) > 3)
+    // The hint names a first run that the opening funds can pay for.
+    const first = sim.opening(s)
+    const quote = sim.survey(s, [
+      sim.towns[first.from].p,
+      sim.towns[first.to].p,
+    ])
+    assert.equal(quote.error, '')
+    assert.ok(quote.cost + 1000 < s.cash)
+  }
+  assert.equal(layouts.size, 5)
+})
+
+test('a first line earns money and there is no last goal to reach', () => {
+  const s = sim.fresh(undefined, 7)
+  const [a, b] = [town('Baltimore'), town('Washington')]
+  assert.ok(sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
+  assert.ok(sim.dispatch(s, shuttle(a, b, 'Passengers'), 'cricket'))
+  sim.tick(s, 480)
+  assert.ok(s.trains[0].revenue > 0)
+  const goal = sim.objective(s)
+  assert.equal(goal.served, 2)
+  assert.equal(goal.total, 0)
+  assert.equal(goal.won, false)
+  assert.deepEqual(sim.restore(JSON.stringify(s)), s)
+})
+
+test('rivals open on a region and none outearns a good train on a route', () => {
+  assert.equal(routeIncome(60, 20), fullTrain)
+  const s = sim.fresh(1e6, 3)
+  s.competition = 'friendly'
+  sim.build(s, [
+    sim.towns[town('Baltimore')].p,
+    sim.towns[town('Washington')].p,
+  ])
+  sim.tick(s, 20 * 12 * 8)
+  assert.equal(s.rivals.length, 3)
+  for (const { routes } of s.rivals)
+    for (const { edges } of routes)
+      assert.ok(edges.flat().every((p) => !sim.sea(p)))
+})
+
+test('a city is absent until it is founded and brings its own industries', () => {
+  const s = sim.fresh(1e6, 9)
+  const chicago = town('Chicago')
+  assert.equal(sim.year(s), 1830)
+  assert.ok(!sim.settled(s, chicago))
+  assert.ok(sim.places(s)[chicago].absent)
+  assert.equal(sim.riders(s)[chicago], 0)
+  assert.match(
+    sim.survey(s, [sim.towns[chicago].p, sim.towns[town('Milwaukee')].p]).error,
+    /beside a town/,
+  )
+  const near = (list) =>
+    list.filter(({ p }) => sim.distance(p, sim.towns[chicago].p) < 3).length
+  const before = near(s.sites)
+  sim.tick(s, 240 * 3 + 1)
+  assert.ok(sim.settled(s, chicago))
+  assert.ok(!sim.places(s)[chicago].absent)
+  assert.ok(near(s.sites) >= before)
+  assert.deepEqual(sim.restore(JSON.stringify(s)), s)
+})
+
+test('a station waiting where a city is founded serves it under its name', () => {
+  const s = sim.fresh(1e6, 9)
+  s.competition = 'off'
+  const { p } = sim.towns[town('Chicago')]
+  const line = [p, p + 1, p + 2, p + 3].filter((q) => !sim.water(q))
+  const points = line.length > 1 ? line : [p, p - 1]
+  assert.ok(sim.layTrack(s, points))
+  assert.ok(sim.placeStation(s, p, 1))
+  const slot = s.stations.indexOf(p)
+  assert.ok(slot >= sim.towns.length)
+  assert.notEqual(sim.nameOf(s, slot), 'Chicago')
+  assert.equal(sim.riders(s)[slot], 0)
+  sim.tick(s, 240 * 3 + 1)
+  assert.equal(sim.nameOf(s, slot), 'Chicago')
+  assert.ok(sim.riders(s)[slot] > 0)
+  assert.ok(sim.areasOf(s)[slot].buys.includes('Mail'))
+  // The label is drawn once.
+  assert.equal(
+    sim.places(s).filter((q) => q.name === 'Chicago' && !q.absent).length,
+    1,
+  )
+})
+
+test('cities follow history and paid deliveries take one past it', () => {
+  const grown = (served) => {
+    let sum = 0
+    for (const seed of [1, 2, 3]) {
+      const s = sim.fresh(1e6, seed)
+      s.competition = 'off'
+      // An idle company would lose its president, which ends the game.
+      s.shares.treasury = s.shares.total / 2 + 100
+      for (let year = 0; year < 30; year++) {
+        if (served) s.lively[town('Buffalo')] = true
+        sim.tick(s, 240)
+      }
+      sum += s.people[town('Buffalo')]
+      assert.ok(s.people[town('Chicago')] >= 4)
+      assert.equal(s.people[town('Birmingham')], 0)
+    }
+    return sum / 3
+  }
+  const [alone, helped] = [grown(false), grown(true)]
+  assert.ok(alone <= 7 && alone >= 4)
+  assert.ok(helped > 7)
+})

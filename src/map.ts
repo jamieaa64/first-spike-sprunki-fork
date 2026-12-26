@@ -7,7 +7,7 @@ import Phaser from 'phaser'
 import type { State, Edge, Simulation } from './sim'
 
 // One color for each rival, in order of founding.
-export const rivalColors = ['#31559c', '#7a3a86']
+export const rivalColors = ['#31559c', '#7a3a86', '#1f6f63']
 
 const decks = { trestle: '#805236', girder: '#56666f', masonry: '#a89d87' }
 // The part of the map on screen, in the map's own pixels, is never larger than
@@ -21,6 +21,14 @@ const closest = 2.5
 const zoomStep = 1.5
 // Below this only names, track and trains are drawn, as from a distance.
 const farAway = 0.65
+// The land of a region is drawn in pieces of this many squares a side, as they
+// come into view, and this many are kept.
+const piece = 16
+const pieces = 48
+// From further away one small sheet shows the whole region, at this many pixels
+// to a square.
+const sheetSize = 8
+const sheetZoom = 0.3
 export type MapTarget = {
   p: number
   train?: number
@@ -77,13 +85,14 @@ export function launch(
     height: level,
     industry,
     coverage,
-    profiles,
+    areasOf,
     blocksAt,
     networks,
     places,
     inReach,
     distance,
   } = sim
+  const centers = new Set(towns.map(({ p }) => p))
   const width = cols * size,
     height = rows * size
   const view = viewSize(sim)
@@ -149,15 +158,78 @@ export function launch(
   }
   // Cache the illustrated board until a town grows or industry changes.
   let painted: Board | undefined
-  function terrain(tiles: Board) {
-    let seed = scenario.seed
+  // Draws the squares from `left` and `top`, `wide` across and `tall` down.
+  // A strip of sand where open water meets the land.
+  function shore(p: number) {
+    const [a, b] = [x(p), y(p)]
+    const dry = (i: number, j: number) =>
+      a + i >= 0 &&
+      b + j >= 0 &&
+      a + i < cols &&
+      b + j < rows &&
+      !sim.sea(cell(a + i, b + j))
+    if (dry(-1, 0)) rect(0, 0, 4, size, '#efd38c')
+    if (dry(1, 0)) rect(size - 4, 0, 4, size, '#efd38c')
+    if (dry(0, -1)) rect(0, 0, size, 4, '#efd38c')
+    if (dry(0, 1)) rect(0, size - 4, size, 4, '#efd38c')
+  }
+  // A river square of a region runs to the middle of each water square beside it.
+  function stream(p: number) {
+    const [a, b] = [x(p), y(p)]
+    const arms = [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ].filter(
+      ([i, j]) =>
+        a + i >= 0 &&
+        b + j >= 0 &&
+        a + i < cols &&
+        b + j < rows &&
+        water(cell(a + i, b + j)),
+    )
+    for (const [wide, color] of [
+      [32, '#efd38c'],
+      [28, '#82ccca'],
+      [22, '#428da9'],
+    ] as const) {
+      const half = wide / 2
+      rect(px(p) - half, py(p) - half, wide, wide, color)
+      for (const [i, j] of arms)
+        rect(
+          px(p) + Math.min(0, i * 20) - (i ? 0 : half),
+          py(p) + Math.min(0, j * 20) - (j ? 0 : half),
+          i ? 20 : wide,
+          j ? 20 : wide,
+          color,
+        )
+    }
+  }
+  function terrain(
+    tiles: Board,
+    left = 0,
+    top = 0,
+    wide = cols,
+    tall = rows,
+  ) {
+    let seed = 1
     const rand = (n: number) =>
       Math.floor(((seed = (seed * 16807) % 2147483647) / 2147483647) * n)
-    tiles.forEach(({ ground, level, houses, site }, p) => {
+    const squares = Array.from(
+      { length: wide * tall },
+      (_, i) => cell(left + (i % wide), top + Math.floor(i / wide)),
+    )
+    for (const p of squares) {
+      const { ground, level, houses, site } = tiles[p]
+      // Each square scatters its details the same way in every drawing.
+      seed = ((scenario.seed + p * 7919) % 2147483646) + 1
+      rand(1)
       ctx.save()
       ctx.translate(x(p) * size, y(p) * size)
       const colors = {
         River: '#b6c77b',
+        'Open water': '#428da9',
         Mountain: '#aca36c',
         Hill: '#9eaf60',
         Cropland: '#bc9246',
@@ -166,6 +238,13 @@ export function launch(
         Plain: '#c7bf80',
       }
       rect(0, 0, size, size, colors[ground])
+      if (ground === 'Open water') {
+        for (let j = 0; j < 2; j++)
+          rect(rand(30), rand(38), 6, 1, '#82ccca66')
+        shore(p)
+        ctx.restore()
+        continue
+      }
       for (let i = 0; i < 10; i++)
         rect(rand(35), rand(38), 4, 2, i % 2 ? '#f7ecab44' : '#526e382a')
       if (ground === 'Mountain') {
@@ -233,7 +312,11 @@ export function launch(
         rect(30, 16, 4, 5, '#ffdb89')
       }
       ctx.restore()
-    })
+    }
+    if (scenario.terrain) {
+      for (const p of squares) if (water(p) && !sim.sea(p)) stream(p)
+      return
+    }
     // Join adjacent water squares at their centers, including diagonal bends.
     const centers = Array.from(
       { length: rows },
@@ -254,9 +337,82 @@ export function launch(
   }
   let texture: Phaser.Textures.CanvasTexture
   const land = document.createElement('canvas')
-  land.width = width
-  land.height = height
+  // A small map is drawn once in full. A region would need far too much memory,
+  // so this is only its small sheet, and pieces are drawn when they are needed.
+  const region = !!scenario.terrain
+  land.width = region ? cols * sheetSize : width
+  land.height = region ? rows * sheetSize : height
   const paper = land.getContext('2d')!
+  const drawn = new Map<number, { sheet: HTMLCanvasElement; tiles: Board }>()
+  // Whether a piece still shows what is on the land.
+  const current = (before: Board, tiles: Board, squares: number[]) =>
+    before === tiles ||
+    squares.every(
+      (p) =>
+        before[p].ground === tiles[p].ground &&
+        before[p].houses === tiles[p].houses &&
+        before[p].site === tiles[p].site,
+    )
+  function sketch(tiles: Board) {
+    const colors = {
+      'Open water': '#428da9',
+      River: '#5aa9c0',
+      Mountain: '#8d8160',
+      Hill: '#a3a764',
+      Cropland: '#cfab55',
+      Woodland: '#7f9f58',
+      Meadow: '#b6c77b',
+      Plain: '#c7bf80',
+    }
+    ctx.setTransform(sheetSize, 0, 0, sheetSize, 0, 0)
+    tiles.forEach(({ ground }, p) => {
+      rect(x(p), y(p), 1, 1, colors[ground])
+      if (ground !== 'Mountain') return
+      rect(x(p) + 0.25, y(p) + 0.35, 0.5, 0.5, '#6b6048')
+      rect(x(p) + 0.375, y(p) + 0.2, 0.25, 0.3, '#e4dbc0')
+    })
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+  }
+  function layLand(tiles: Board) {
+    if (!region || camera.zoom < sheetZoom)
+      return ctx.drawImage(land, 0, 0, width, height)
+    const last = (at: number, shown: number, all: number) =>
+      Math.min(Math.ceil(all / piece), Math.ceil((at + shown) / size / piece))
+    const right = last(camera.x, view.width / camera.zoom, cols)
+    const bottom = last(camera.y, view.height / camera.zoom, rows)
+    const screen = ctx
+    for (let j = Math.floor(camera.y / size / piece); j < bottom; j++)
+      for (let i = Math.floor(camera.x / size / piece); i < right; i++) {
+        const id = j * cols + i
+        const [left, top] = [i * piece, j * piece]
+        const wide = Math.min(piece, cols - left)
+        const tall = Math.min(piece, rows - top)
+        let known = drawn.get(id)
+        const squares = () =>
+          Array.from({ length: wide * tall }, (_, n) =>
+            cell(left + (n % wide), top + Math.floor(n / wide)),
+          )
+        if (known && current(known.tiles, tiles, squares())) known.tiles = tiles
+        else {
+          const sheet = known?.sheet ?? document.createElement('canvas')
+          sheet.width = wide * size
+          sheet.height = tall * size
+          ctx = sheet.getContext('2d')!
+          ctx.translate(-left * size, -top * size)
+          terrain(tiles, left, top, wide, tall)
+          ctx = screen
+          known = { sheet, tiles }
+        }
+        // The pieces used last are kept.
+        drawn.delete(id)
+        drawn.set(id, known)
+        ctx.drawImage(known.sheet, left * size, top * size)
+      }
+    for (const id of drawn.keys()) {
+      if (drawn.size <= pieces) break
+      drawn.delete(id)
+    }
+  }
   // Hit areas use the same logical coordinates and draw order as the canvas.
   const hits: {
     x: number
@@ -311,7 +467,7 @@ export function launch(
     if (!laying) return false
     if (points.length) return points.at(-1) === p
     return (
-      wholeMap() ||
+      (wholeMap() && !region) ||
       near(p) >= 0 ||
       state.track.some(([a, b]) => a === p || b === p)
     )
@@ -415,7 +571,12 @@ export function launch(
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
       const clicked = press && !press.moved
       press = dragged = null
-      if (clicked) select(inMap(p.x, p.y))
+      if (!clicked) return
+      // From far away a square is too small to choose for building, so the
+      // first click comes closer.
+      if (region && plan().building && camera.zoom < sheetZoom)
+        zoomTo(1, p.x, p.y)
+      else select(inMap(p.x, p.y))
     })
   }
   function rail(
@@ -435,7 +596,8 @@ export function launch(
     ctx.translate(px(a), py(a))
     ctx.rotate(Math.atan2(dy, dx))
     if (!preview && camera.zoom < farAway) {
-      const wide = double ? 9 : 5
+      // Thicker on a region, to stay visible from furthest away.
+      const wide = (double ? 9 : 5) * (region ? Math.max(1, 0.3 / camera.zoom) : 1)
       rect(0, -wide - 2, len, 2 * wide + 4, isBridge(a, b) ? deck : ties)
       rect(0, -wide + 2, len, 2 * wide - 4, '#fdf4ce')
       if (double) rect(0, -2, len, 4, ties)
@@ -507,7 +669,8 @@ export function launch(
     } = plan()
     if (painted !== tiles) {
       ctx = paper
-      terrain(tiles)
+      if (region) sketch(tiles)
+      else terrain(tiles)
       ctx = texture.getContext()
       painted = tiles
     }
@@ -518,25 +681,35 @@ export function launch(
     ctx.fillRect(0, 0, view.width, view.height)
     ctx.setTransform(zoom, 0, 0, zoom, -camera.x * zoom, -camera.y * zoom)
     ctx.imageSmoothingEnabled = zoom < 1
-    ctx.drawImage(land, 0, 0)
+    layLand(tiles)
     // Names and amounts keep their size on screen when the map shrinks.
     const letters = Math.max(1, 1 / zoom)
     hits.length = 0
+    const shown: number[] = []
     if (building) {
-      for (let p = 0; p < cols * rows; p++) {
-        if (!seen(px(p), py(p))) continue
-        if (near(p) >= 0 && !water(p) && state.stations[near(p)] < 0)
+      const [left, top] = [camera.x, camera.y].map((at) =>
+        Math.max(0, Math.floor(at / size)),
+      )
+      const right = Math.min(cols, (camera.x + view.width / zoom) / size)
+      const bottom = Math.min(rows, (camera.y + view.height / zoom) / size)
+      for (let j = top; j < bottom; j++)
+        for (let i = left; i < right; i++) shown.push(cell(i, j))
+    }
+    if (building) {
+      for (const p of shown) {
+        if (sim.settled(state, near(p)) && !water(p) && state.stations[near(p)] < 0)
           rect(
             px(p) - 20,
             py(p) - 20,
             size,
             size,
-            coverage(p, siting ? reach : 1, state.sites).sites.length > 1
+            coverage(p, siting ? reach : 1, state.sites, state.people).sites.length > 1
               ? '#ffae21bb'
               : '#fff09c66',
           )
         // As in the original's survey, each number is the height of its tile.
-        if (level(p) && !far) {
+        // Low ground on a region is close to level, so it goes without.
+        if (level(p) > (region ? 2 : 0) && !far) {
           ctx.font = 'bold 13px Georgia'
           ctx.textAlign = 'center'
           rect(px(p) - 7, py(p) - 8, 14, 16, '#fff4cfdb')
@@ -545,7 +718,7 @@ export function launch(
         }
       }
     }
-    if (grid) {
+    if (grid && !(region && zoom < sheetZoom)) {
       for (let a = size; a < width; a += size)
         rect(a, 0, 1, height, '#1e352f55')
       for (let b = size; b < height; b += size)
@@ -553,7 +726,9 @@ export function launch(
     }
     for (const { p, kind } of state.sites) {
       // The first industry of a town or place stands among its buildings.
-      if (towns.some((t) => t.p === p)) continue
+      if (centers.has(p)) continue
+      if (!seen(px(p), py(p)) || (region && zoom < sheetZoom && !cargo))
+        continue
       const industry = industryType(kind)
       const a = px(p),
         b = py(p)
@@ -621,11 +796,17 @@ export function launch(
     for (const squares of tunnels)
       for (let i = 1; i < squares.length; i++)
         bore([squares[i - 1], squares[i]], true)
-    const areas = profiles(state.stations, state.reach, state.sites)
+    const areas = areasOf(state)
     const network = networks(state)
-    places(state).forEach(({ name, x, y, p: center, rural, hidden }, i) => {
-      // A station in open country that is gone.
-      if (hidden && !towns[i]) return
+    // From a distance the names of a region's cities would cover each other. Those
+    // with a railway come first, then the largest.
+    const all = places(state).map((place, i) => ({ ...place, i }))
+    const weight = (i: number) =>
+      (state.stations[i] >= 0 ? 100 : 0) + (state.people[i] ?? 0)
+    if (region) all.sort((a, b) => weight(b.i) - weight(a.i))
+    const names: { left: number; top: number; w: number }[] = []
+    all.forEach(({ name, x, y, p: center, rural, hidden, absent, i }) => {
+      if (absent || !seen(x, y, 200)) return
       const p = state.stations[i],
         built = p >= 0
       if (!built && building && !hidden) {
@@ -638,7 +819,13 @@ export function launch(
       const a = q >= 0 ? px(q) : x,
         b = q >= 0 ? py(q) : y
       const target = { p: built ? p : center, town: i }
-      hit(a - 15, b - 15, 30, 30, target)
+      const spot = region ? Math.max(15, 9 * letters) : 15
+      hit(a - spot, b - spot, 2 * spot, 2 * spot, target)
+      // The marker stays visible from a distance.
+      const grow = region ? Math.max(1, 0.4 * letters) : 1
+      ctx.save()
+      ctx.translate(a * (1 - grow), b * (1 - grow))
+      ctx.scale(grow, grow)
       rect(a - 10, b - 10, 20, 20, '#243c34')
       rect(
         a - 7,
@@ -655,6 +842,7 @@ export function launch(
         rect(a - 12, b - 12, 24, 6, built ? '#ad391d' : rivalColors[rival])
         rect(a - 3, b, 6, 7, '#623d25')
       }
+      ctx.restore()
       ctx.save()
       ctx.scale(letters, letters)
       const tag: typeof hit = (x, y, w, h, target) =>
@@ -709,9 +897,20 @@ export function launch(
         ctx.stroke()
       }
       const top = Math.min(
-        (y + (far ? 30 : 62)) / letters,
+        region && far ? y / letters + 9 : (y + (far ? 30 : 62)) / letters,
         height / letters - 28 - 16 * lines.length,
       )
+      if (region && far) {
+        const box = { left: mid - w / 2, top, w }
+        const covers = names.some(
+          (other) =>
+            other.left < box.left + box.w &&
+            box.left < other.left + other.w &&
+            Math.abs(other.top - box.top) < 26,
+        )
+        if (covers) return ctx.restore()
+        names.push(box)
+      }
       tag(mid - w / 2, top, w, 26, target)
       rect(
         mid - w / 2,
@@ -844,7 +1043,7 @@ export function launch(
       ctx.strokeStyle = '#fff6cf'
       ctx.lineWidth = 2
       ctx.setLineDash([5, 4])
-      for (let p = 0; p < rows * cols; p++)
+      for (const p of shown)
         if (!points.includes(p) && distance(end, p) < 1.5)
           ctx.strokeRect(x(p) * size + 4, y(p) * size + 4, size - 8, size - 8)
       ctx.setLineDash([])
@@ -992,7 +1191,7 @@ export function launch(
         ctx.stroke()
       }
       for (const [i, { p, rural }] of towns.entries())
-        if (!rural)
+        if (!rural && sim.settled(state, i))
           rect(
             px(p) * scale - 3,
             py(p) * scale - 3,

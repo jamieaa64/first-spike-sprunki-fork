@@ -2,7 +2,11 @@ import { climb, relief } from './grades.ts'
 import {
   industryChance,
   industryType,
+  boom,
+  catchUp,
+  historicSize,
   largestTown,
+  lead,
   settledYears,
   siteRadius,
   worksGap,
@@ -93,6 +97,7 @@ import {
   companies,
   competitions,
   expansionChance,
+  regionExpansion,
   foundingChance,
   lossRadius,
   majority,
@@ -134,6 +139,7 @@ import {
   type Stop,
   type Train,
 } from './trains.ts'
+import { dealResources } from './resources.ts'
 import { industries, valley, type Scenario } from './scenarios.ts'
 import {
   catchment,
@@ -151,7 +157,7 @@ import {
 // Share of plain track's price that its land brings when it is taken up.
 export const landShare = 1 / 3
 export const depot = stationSize(1).price
-export const version = 25
+export const version = 26
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -185,6 +191,50 @@ type Track = [
   // The bridge or tunnel that carries it, if any.
   works: BridgeKind | 'tunnel' | null,
 ]
+// On a region: the height at which hills become mountains, how many towns a
+// rival looks at, from how many places and how far around them, and how many connected towns bring
+// the most priority shipments.
+const mountainHeight = 5
+const surveyTowns = 8
+const surveyHomes = 4
+const surveyMargin = 12
+const fullNetwork = 20
+// Squares to search, cheapest first. Equal ones keep the order they were first
+// added in.
+function queue() {
+  const heap: [cost: number, order: number, p: number][] = []
+  const order = new Map<number, number>()
+  const before = (i: number, j: number) =>
+    heap[i][0] - heap[j][0] || heap[i][1] - heap[j][1]
+  const swap = (i: number, j: number) => {
+    ;[heap[i], heap[j]] = [heap[j], heap[i]]
+  }
+  return {
+    push(p: number, cost: number) {
+      if (!order.has(p)) order.set(p, order.size)
+      let i = heap.push([cost, order.get(p)!, p]) - 1
+      for (; i > 0; i = (i - 1) >> 1) {
+        const up = (i - 1) >> 1
+        if (before(i, up) >= 0) break
+        swap(i, up)
+      }
+    },
+    // The next square, or -1 when none is left.
+    pop() {
+      if (!heap.length) return -1
+      swap(0, heap.length - 1)
+      const [, , p] = heap.pop()!
+      for (let i = 0; ; ) {
+        let least = i
+        for (const child of [2 * i + 1, 2 * i + 2])
+          if (child < heap.length && before(child, least) < 0) least = child
+        if (least === i) return p
+        swap(i, least)
+        i = least
+      }
+    },
+  }
+}
 export function createSimulation(scenario: Scenario) {
   const { cols, rows, river } = scenario
   const size = 40
@@ -197,6 +247,7 @@ export function createSimulation(scenario: Scenario) {
       col,
       row,
       demand: 0,
+      history: undefined,
       rural: true,
     })),
   ]
@@ -214,21 +265,70 @@ export function createSimulation(scenario: Scenario) {
   const stream = Array.from({ length: rows }, (_, row) =>
     river(row * size + 20),
   )
-  const water = (p: number) => Math.floor(stream[y(p)] / size) === x(p)
+  // A region's terrain has a character for each square instead: a height, = for
+  // a river and ~ for the sea or a lake.
+  const { terrain } = scenario
+  const ground = (p: number) => terrain?.[y(p)]?.[x(p)]
+  // Nothing can be built on open water.
+  const sea = (p: number) => ground(p) === '~'
+  const water = (p: number) =>
+    terrain
+      ? sea(p) || ground(p) === '='
+      : Math.floor(stream[y(p)] / size) === x(p)
   const bank = (p: number) => x(p) * size + 20 - stream[y(p)]
   const isBridge = (u: number, v: number) =>
-    water(u) || water(v) || bank(u) * bank(v) < 0
+    water(u) || water(v) || (!terrain && bank(u) * bank(v) < 0)
 
-  const hills = (p: number) => scenario.hills(x(p), y(p))
-  const heights = relief(cols, rows, scenario.knolls, scenario.hills, water)
+  const heights = terrain
+    ? terrain.flatMap((row, j) =>
+        [...row].map((char, i) =>
+          char === '='
+            ? // A river lies as low as the land beside it.
+              [-1, 0, 1]
+                .flatMap((b) =>
+                  [-1, 0, 1].map((a) => Number(terrain[j + b]?.[i + a])),
+                )
+                .filter((n) => !Number.isNaN(n))
+                .sort((a, b) => a - b)[0] ?? 0
+            : Number(char) || 0,
+        ),
+      )
+    : relief(cols, rows, scenario.knolls, scenario.hills, water)
+  const hills = (p: number) =>
+    terrain
+      ? !water(p) && heights[p] >= mountainHeight
+      : scenario.hills(x(p), y(p))
   const height = (p: number) => heights[p]
-  const near = (p: number) =>
-    towns.findIndex(
-      (t) => Math.max(Math.abs(x(t.p) - x(p)), Math.abs(y(t.p) - y(p))) <= 1,
+  const beside = new Map<number, number>()
+  towns.forEach(({ col, row }, i) => {
+    for (let b = -1; b <= 1; b++)
+      for (let a = -1; a <= 1; a++) {
+        const p = cell(col + a, row + b)
+        if (x(p) === col + a && !beside.has(p)) beside.set(p, i)
+      }
+  })
+  const near = (p: number) => beside.get(p) ?? -1
+  // A works stands in the middle of its city. Nothing else goes there.
+  const land = { cols, rows, height, water }
+  const centers = towns.map(({ p }) => p)
+  // The industries of a region, and the seed that follows.
+  function deal(seed: number) {
+    const sites = dealResources(
+      towns.filter(({ demand }) => demand),
+      land,
+      () => {
+        const next = nextRandom(seed)
+        seed = next.seed
+        return next.value
+      },
+      [],
+      towns.filter(({ demand }) => !demand).map(({ p }) => p),
     )
+    return { sites, seed }
+  }
   // A station collects from the tiles within its reach. No two stations may
   // claim the same tile. Unbuilt towns preview a depot on the center tile.
-  const startingSites: Site[] = [...scenario.sites, ...scenario.places].map(
+  const startingSites: Site[] = terrain ? deal(scenario.seed).sites : [...scenario.sites, ...scenario.places].map(
     ({ col, row, industry }) => ({
       p: cell(col, row),
       kind: industry.id,
@@ -255,13 +355,26 @@ export function createSimulation(scenario: Scenario) {
       )
     return within.get(id)!
   }
+  // A city of a region that is not founded yet has nobody.
+  const inhabited = (people: number[], i: number) =>
+    !towns[i].history || people[i] > 0
+  const settled = (s: State, i: number) =>
+    !!towns[i] && inhabited(s.people, i)
+  const settledWithin = (s: State, p: number, reach: number) =>
+    townsWithin(p, reach).filter((i) => settled(s, i))
   // One set of areas for each list of industries. The list is replaced, never
   // changed, when an industry opens or closes.
   const caches = new WeakMap<Site[], Map<number, Catchment>>()
-  function coverage(p: number, reach = 1, sites = startingSites) {
+  function coverage(
+    p: number,
+    reach = 1,
+    sites = startingSites,
+    people = scenario.towns.map(({ demand }) => demand),
+  ) {
+    const rural = !townsWithin(p, reach).some((i) => inhabited(people, i))
     if (!caches.has(sites)) caches.set(sites, new Map())
     const cache = caches.get(sites)!
-    const id = p * stationSizes.length + reach
+    const id = 2 * (p * (stationSizes.length + 1) + reach) + (rural ? 1 : 0)
     if (!cache.has(id))
       cache.set(
         id,
@@ -269,22 +382,31 @@ export function createSimulation(scenario: Scenario) {
           sites
             .filter((site) => gap(p, site.p) <= reach)
             .map((site) => industryType(site.kind)),
-          !townsWithin(p, reach).length,
+          rural,
         ),
       )
     return cache.get(id)!
   }
+  const profile = (
+    i: number,
+    stations: number[],
+    reach: number[],
+    sites: Site[],
+    people?: number[],
+  ) =>
+    stations[i] >= 0
+      ? coverage(stations[i], reach[i], sites, people)
+      : towns[i]
+        ? coverage(towns[i].p, 1, sites, people)
+        : nowhere
   const profiles = (
     stations: number[],
     reach: number[] = [],
     sites = startingSites,
+    people?: number[],
   ) =>
     Array.from({ length: Math.max(towns.length, stations.length) }, (_, i) =>
-      stations[i] >= 0
-        ? coverage(stations[i], reach[i], sites)
-        : towns[i]
-          ? coverage(towns[i].p, 1, sites)
-          : nowhere,
+      profile(i, stations, reach, sites, people),
     )
   const nowhere = catchment([], true)
   // Whether people travel to and from here. A station in the country has none
@@ -293,7 +415,10 @@ export function createSimulation(scenario: Scenario) {
     stations[i] >= 0
       ? townsWithin(stations[i], reach[i]).length > 0
       : !!towns[i] && !towns[i].rural
-  const isTown = (s: State, i: number) => populated(s.stations, s.reach, i)
+  const isTown = (s: State, i: number) =>
+    s.stations[i] >= 0
+      ? settledWithin(s, s.stations[i], s.reach[i]).length > 0
+      : settled(s, i) && !towns[i].rural
   // A town that a station with another name serves.
   const taken = (s: State, i: number) =>
     !!towns[i] &&
@@ -326,10 +451,19 @@ export function createSimulation(scenario: Scenario) {
         y: y(at) * size + 20,
         rural: !isTown(s, i),
         // Served by another station, or a station that is gone.
-        hidden: taken(s, i) || (!towns[i] && p < 0),
+        hidden: taken(s, i) || (towns[i] ? !settled(s, i) : p < 0),
+        // A station that is gone, a city that is not founded yet, or one whose
+        // name a station beside it bears.
+        absent: towns[i]
+          ? !settled(s, i) || (taken(s, i) && s.outposts.includes(towns[i].name))
+          : p < 0,
       }
     })
-  const areasOf = (s: State) => profiles(s.stations, s.reach, s.sites)
+  // Much quicker than all of them on a large map.
+  const areaOf = (s: State, i: number) =>
+    profile(i, s.stations, s.reach, s.sites, s.people)
+  const areasOf = (s: State) =>
+    profiles(s.stations, s.reach, s.sites, s.people)
   const industry = profiles([])
   function options(
     a: number,
@@ -385,6 +519,8 @@ export function createSimulation(scenario: Scenario) {
     sites: startingSites.map((site) => ({ ...site })),
     // The last town to receive a load this year. It is the likeliest to grow.
     active: null as number | null,
+    // The towns with a paid delivery this year.
+    lively: settlements.map(() => false),
     passengers: passengerOffice(settlements.map((t) => t.demand)),
     scenarioId: scenario.id,
     cash,
@@ -602,8 +738,10 @@ export function createSimulation(scenario: Scenario) {
       throw Error('Invalid save')
     return s
   }
-  function validGrowth({ people, sites, active }: State) {
+  function validGrowth({ people, sites, active, lively }: State) {
     return (
+      lively?.length === towns.length &&
+      lively.every((v) => typeof v === 'boolean') &&
       people.length === towns.length &&
       people.every(
         (n, i) =>
@@ -1057,6 +1195,8 @@ export function createSimulation(scenario: Scenario) {
     const ends = [points[0], points.at(-1)!].filter((p) =>
       s.rivals.some(({ stations }) => stations.includes(p)),
     )
+    if (edges.some((edge) => edge.some(sea)))
+      return 'Track cannot cross open water.'
     if (edges.some(([u, v]) => foreign(u, v, ends)))
       return "You cannot cross a rival's track."
     if (edges.some((edge) => edge.some((p) => inTunnel(s, p))))
@@ -1087,7 +1227,7 @@ export function createSimulation(scenario: Scenario) {
     tunnel = false,
   ) {
     if (!points.every(valid))
-      return { ...measure(s, [], bridge), error: 'Outside the valley' }
+      return { ...measure(s, [], bridge), error: 'Off the map.' }
     const line = measure(s, points, bridge, tunnel)
     const error =
       points.length < 2
@@ -1136,11 +1276,11 @@ export function createSimulation(scenario: Scenario) {
   // of the place it stands beside, or else of the nearest town or place in its
   // area. One in open country gets a name of its own, after the others.
   function slotFor(s: State, p: number, reach: number) {
-    if (near(p) >= 0) return near(p)
-    const [town] = townsWithin(p, reach)
+    if (settled(s, near(p))) return near(p)
+    const [town] = settledWithin(s, p, reach)
     if (town !== undefined) return town
     const [place] = towns
-      .flatMap((t, i) => (gap(p, t.p) <= reach ? [i] : []))
+      .flatMap((t, i) => (settled(s, i) && gap(p, t.p) <= reach ? [i] : []))
       .sort((a, b) => distance(p, towns[a].p) - distance(p, towns[b].p))
     if (place !== undefined) return place
     // A name can be used again once its station is gone.
@@ -1149,12 +1289,12 @@ export function createSimulation(scenario: Scenario) {
   }
   const endings = ['Junction', 'Siding', 'Crossing', 'Halt', 'Yard']
   function countryName(s: State, p: number) {
-    const names = endings.map((ending) => nearest(p) + ' ' + ending)
+    const names = endings.map((ending) => nearest(s, p) + ' ' + ending)
     const used = new Set(s.outposts.filter((_, i) => s.stations[towns.length + i] >= 0))
     for (let n = 2; ; n++) {
       const name = names.find((name) => !used.has(name))
       if (name) return name
-      names.push(nearest(p) + ' Junction ' + n)
+      names.push(nearest(s, p) + ' Junction ' + n)
     }
   }
   // A rival's station in a town that this area would take in.
@@ -1192,7 +1332,7 @@ export function createSimulation(scenario: Scenario) {
       town,
       name: !onMap ? '' : (towns[town]?.name ?? countryName(s, p)),
       // The towns it would serve, and their people.
-      serves: onMap ? townsWithin(p, reach) : [],
+      serves: onMap ? settledWithin(s, p, reach) : [],
       people: onMap
         ? townsWithin(p, reach).reduce((sum, i) => sum + s.people[i], 0)
         : 0,
@@ -1231,7 +1371,7 @@ export function createSimulation(scenario: Scenario) {
       s.outposts[i - towns.length] = name
     }
     if (s.stations.every((p) => p < 0)) s.engineShops[i] = true
-    const before = areasOf(s)[i]
+    const before = areaOf(s, i)
     s.stations[i] = p
     s.reach[i] = reach
     s.stationOwners[i] = player
@@ -1266,13 +1406,13 @@ export function createSimulation(scenario: Scenario) {
       return {
         ...measure(s, [], bridge),
         stops,
-        error: 'Outside the valley',
+        error: 'Off the map.',
       }
     let error = ''
     for (const p of [points[0], points.at(-1)!]) {
       if (p === undefined) continue
       const town = near(p)
-      if (town < 0 || water(p)) {
+      if (!settled(s, town) || water(p)) {
         error = 'Finish on land beside a town, farm, camp or mine.'
         continue
       }
@@ -1358,7 +1498,7 @@ export function createSimulation(scenario: Scenario) {
   }
   // Cargo that a new or larger station reaches for the first time.
   function openMarkets(s: State, i: number, before: Catchment) {
-    const area = areasOf(s)[i]
+    const area = areaOf(s, i)
     const m = s.markets[i]
     const [initial] = makeMarkets([area])
     for (const c of area.outputs)
@@ -1378,7 +1518,7 @@ export function createSimulation(scenario: Scenario) {
   // The larger station replaces the old one at its full price.
   function enlarge(s: State, town: number) {
     if (enlargeError(s, town)) return false
-    const before = areasOf(s)[town]
+    const before = areaOf(s, town)
     s.reach[town]++
     post(s, 'construction', -stationSize(s.reach[town]).price)
     openMarkets(s, town, before)
@@ -1426,7 +1566,14 @@ export function createSimulation(scenario: Scenario) {
   // more track is laid or a flood takes a bridge.
   const routes = new WeakMap<
     object,
-    { length: number; washout: Edge[] | null; paths: Map<number, number[]> }
+    {
+      length: number
+      washout: Edge[] | null
+      paths: Map<number, number[]>
+      // The whole railway, and what a flood has left of it.
+      whole: Graph
+      open: Graph
+    }
   >()
   function route(s: State, start: number, end: number) {
     let known = routes.get(s.track)
@@ -1435,6 +1582,8 @@ export function createSimulation(scenario: Scenario) {
         length: s.track.length,
         washout: s.washout,
         paths: new Map(),
+        whole: graph(s.track),
+        open: graph(s.track.filter(([a, b]) => !washed(s, a, b))),
       }
       routes.set(s.track, known)
     }
@@ -1442,9 +1591,8 @@ export function createSimulation(scenario: Scenario) {
     let path = known.paths.get(id)
     if (!path) {
       // Around a washed out bridge if possible. Otherwise trains wait for it.
-      const lines = s.track.filter(([a, b]) => !washed(s, a, b))
-      path = search(lines, start, end)
-      if (!path.length && s.washout) path = search(s.track, start, end)
+      path = search(known.open, start, end)
+      if (!path.length && s.washout) path = search(known.whole, start, end)
       known.paths.set(id, path)
     }
     return [...path]
@@ -1452,7 +1600,7 @@ export function createSimulation(scenario: Scenario) {
   // The shortest timber run on the map, which suits a first railway, and where
   // the goods can go after that. Null once no mill can be fed.
   function opening(s: State) {
-    const at = (site: Site) => near(site.p)
+    const at = (site: Site) => (settled(s, near(site.p)) ? near(site.p) : -1)
     const type = (site: Site) => industryType(site.kind)
     const runs = s.sites.flatMap((mill) => {
       const { input } = type(mill)
@@ -1488,6 +1636,19 @@ export function createSimulation(scenario: Scenario) {
   function shuffleIndustries(s: State) {
     const count = scenario.sites.length
     const settled = s.sites
+    if (terrain) {
+      for (let attempt = 0; attempt < 300; attempt++) {
+        const { sites, seed } = deal(s.seed)
+        s.seed = seed
+        s.sites = sites
+        if (fairStart(s)) {
+          s.markets = makeMarkets(areasOf(s))
+          return
+        }
+      }
+      s.sites = settled
+      return
+    }
     for (let attempt = 0; attempt < 500; attempt++) {
       const kinds = settled.slice(0, count).map(({ kind }) => kind)
       for (let i = count - 1; i > 0; i--) {
@@ -1535,8 +1696,22 @@ export function createSimulation(scenario: Scenario) {
   // level.
   const effort = (u: number, v: number, tunnel: boolean) =>
     distance(u, v) * (tunnel ? 1 : climb(grade(u, v)))
+  // Where track leads from each square, and the time that takes.
+  type Graph = Map<number, [to: number, time: number][]>
+  function graph(track: Track[]) {
+    const links: Graph = new Map()
+    const link = (from: number, to: number, tunnel: boolean) => {
+      if (!links.has(from)) links.set(from, [])
+      links.get(from)!.push([to, effort(from, to, tunnel)])
+    }
+    for (const [u, v, , , works] of track) {
+      link(u, v, works === 'tunnel')
+      link(v, u, works === 'tunnel')
+    }
+    return links
+  }
   // The quickest way, which can go around a hill.
-  function search(track: Track[], start: number, end: number): number[] {
+  function search(links: Graph, start: number, end: number): number[] {
     if (!valid(start) || !valid(end) || start === end) return []
     const dist = new Map([[start, 0]]),
       prev = new Map<number, number>(),
@@ -1551,10 +1726,8 @@ export function createSimulation(scenario: Scenario) {
         return path
       }
       open.delete(p)
-      for (const [u, v, , , works] of track) {
-        if (u !== p && v !== p) continue
-        const n = u === p ? v : u,
-          d = dist.get(p)! + effort(p, n, works === 'tunnel')
+      for (const [n, time] of links.get(p) ?? []) {
+        const d = dist.get(p)! + time
         if (d < (dist.get(n) ?? Infinity)) {
           dist.set(n, d)
           prev.set(n, p)
@@ -1852,10 +2025,16 @@ export function createSimulation(scenario: Scenario) {
     const works = industryType(kind).input
       ? s.sites.filter((site) => site.kind === kind)
       : []
-    return Array.from({ length: cols * rows }, (_, p) => p)
+    if (center < 0) return []
+    const across = 2 * siteRadius + 1
+    return Array.from({ length: across * across }, (_, i) => [
+      x(center) - siteRadius + (i % across),
+      y(center) - siteRadius + Math.floor(i / across),
+    ])
+      .filter(([i, j]) => i >= 0 && j >= 0 && i < cols && j < rows)
+      .map(([i, j]) => cell(i, j))
       .filter(
         (p) =>
-          gap(p, center) <= siteRadius &&
           !water(p) &&
           !hills(p) &&
           !taken.has(p) &&
@@ -1887,8 +2066,10 @@ export function createSimulation(scenario: Scenario) {
     setSites(s, [...s.sites, { p, kind, paid: price }])
     return true
   }
-  const nearest = (p: number) =>
-    towns.reduce((t, u) => (distance(u.p, p) < distance(t.p, p) ? u : t)).name
+  const nearest = (s: State, p: number) =>
+    towns
+      .filter((_, i) => settled(s, i))
+      .reduce((t, u) => (distance(u.p, p) < distance(t.p, p) ? u : t)).name
   // One industry opens, closes or changes. The last of its kind stays, so that
   // every product keeps a maker and a buyer. So do the farms, camps and mines
   // that a place is named after.
@@ -1900,11 +2081,11 @@ export function createSimulation(scenario: Scenario) {
     const kind = pick(industries)!
     const label = kind.name.toLowerCase()
     if (event === 'open') {
-      const town = pick(towns.filter((t) => !t.rural))
+      const town = pick(towns.filter((t, i) => !t.rural && settled(s, i)))
       const p = town && pick(openLand(s, town.p, kind.id))
       if (p === undefined) return
       setSites(s, [...s.sites, { p, kind: kind.id, paid: 0 }])
-      return report(s, `New ${label} near ${nearest(p)}.`, second)
+      return report(s, `New ${label} near ${nearest(s, p)}.`, second)
     }
     const old = pick(
       s.sites.filter(
@@ -1918,7 +2099,7 @@ export function createSimulation(scenario: Scenario) {
     const rest = s.sites.filter((site) => site !== old)
     if (event === 'close') {
       setSites(s, rest)
-      return report(s, `The ${was} near ${nearest(old.p)} has closed.`, second)
+      return report(s, `The ${was} near ${nearest(s, old.p)} has closed.`, second)
     }
     if (
       kind.id === old.kind ||
@@ -1931,15 +2112,72 @@ export function createSimulation(scenario: Scenario) {
     setSites(s, [...rest, { ...old, kind: kind.id }])
     report(
       s,
-      `The ${was} near ${nearest(old.p)} has become a ${label}.`,
+      `The ${was} near ${nearest(s, old.p)} has become a ${label}.`,
       second,
     )
   }
-  // Each January the town served last may grow, and so may any other.
+  // Each January the cities of a region are founded and follow their history.
+  // Paid deliveries in the year speed one up and can take it further.
+  function growCities(s: State, second: number) {
+    const now = date(s.calendar, second).year
+    towns.forEach(({ history, name }, i) => {
+      if (!history) return
+      const n = s.people[i]
+      if (!n) {
+        if (now >= history.founded) foundCity(s, i, second)
+        return
+      }
+      const goal = historicSize(history.sizes, now - scenario.year)
+      const lively = s.lively[i] ? 1 : 0
+      const chance =
+        n + 1 <= goal ? catchUp[lively] : lively && n < goal + lead ? boom : 0
+      if (n >= largestTown || random(s) >= chance) return
+      s.people[i]++
+      if (s.people[i] % 5 === 0) report(s, `${name} is growing.`, second)
+    })
+    s.lively = s.lively.map(() => false)
+  }
+  // A new city brings its own industries. A station already there serves it and
+  // takes its name.
+  function foundCity(s: State, i: number, second: number) {
+    const before = areasOf(s)
+    const { p, name } = towns[i]
+    s.people[i] = 1
+    s.sites = dealResources([towns[i]], land, () => random(s), s.sites, [
+      ...centers.filter((center) => center !== p),
+      ...s.stations.filter((at) => at >= 0),
+      ...s.rivals.flatMap(({ routes }) =>
+        routes.flatMap(({ edges }) => edges.flat()),
+      ),
+      ...s.track.flatMap(([a, b]) => [a, b]),
+    ])
+    s.stations.forEach((_, j) => openMarkets(s, j, before[j]))
+    const station = s.stations.findIndex((_, j) => inReach(s, j, p))
+    if (station >= towns.length) s.outposts[station - towns.length] = name
+    clearQueues(s)
+    report(
+      s,
+      station < 0
+        ? `${name} has been founded.`
+        : `${name} has been founded beside your station.`,
+      second,
+    )
+  }
+  // Each January industries come and go and places grow. On a map without a
+  // history, that is the town served last and any other.
   function develop(s: State, second: number) {
     const { active } = s
     s.active = null
+    if (terrain) growCities(s, second)
     if (months(s.calendar, second) < settledYears * 12) return
+    // A region has room for more to happen each year.
+    const rounds = Math.max(1, Math.round(scenario.towns.length / 20))
+    for (let round = 0; round < rounds; round++) {
+      if (!terrain) growTowns(s, active, second)
+      changeIndustry(s, second)
+    }
+  }
+  function growTowns(s: State, active: number | null, second: number) {
     const chosen = Math.floor(random(s) * scenario.towns.length)
     for (const i of new Set([active ?? chosen, chosen])) {
       const n = s.people[i]
@@ -1948,7 +2186,6 @@ export function createSimulation(scenario: Scenario) {
       if (s.people[i] % 5 === 0)
         report(s, `${towns[i].name} is growing.`, second)
     }
-    changeIndustry(s, second)
   }
   function doublingError(s: State, block: Block) {
     if (block.edges.some(([a, b]) => washed(s, a, b)))
@@ -2008,14 +2245,13 @@ export function createSimulation(scenario: Scenario) {
   // The next town on the route that will take this cargo, or -1. A stop back at
   // the same town does not count.
   function destination(s: State, stops: Stop[], i: number, cargo: Traffic) {
-    const areas = areasOf(s)
     for (let k = 1; k < stops.length; k++) {
       const { town } = stops[(i + k) % stops.length]
       if (town === stops[i].town) continue
       if (
         cargo === 'Passengers'
           ? isTown(s, town)
-          : areas[town].buys.includes(cargo)
+          : areaOf(s, town).buys.includes(cargo)
       )
         return town
     }
@@ -2023,7 +2259,7 @@ export function createSimulation(scenario: Scenario) {
   }
   const supplies = (s: State, town: number): Traffic[] => [
     ...(isTown(s, town) ? (['Passengers', 'Mail'] as const) : []),
-    ...areasOf(s)[town].outputs,
+    ...areaOf(s, town).outputs,
   ]
   // The cars leaving each stop if everything that can be is loaded. A car can
   // stay on past a stop that lists none, so this runs a lap more than there are
@@ -2242,7 +2478,7 @@ export function createSimulation(scenario: Scenario) {
   function available(s: State, from: number, to: number, cargo: Traffic) {
     if (cargo === 'Passengers') return s.passengers.waiting[from][to]
     const buyer = s.markets[to],
-      site = areasOf(s)[to].sites.find((f) => f.input === cargo)
+      site = areaOf(s, to).sites.find((f) => f.input === cargo)
     const inTransit = s.trains
       .flatMap((t) => t.cars)
       .filter((car) => car.cargo === cargo && car.load?.to === to).length
@@ -2648,7 +2884,7 @@ export function createSimulation(scenario: Scenario) {
       return { ...none, error: 'You do not control this railroad.' }
     if (!(rival.stations[from] >= 0))
       return { ...none, error: 'It must build from one of its stations.' }
-    if (!towns[to] || towns[to].rural || rivalAt(s, to) || s.stations[to] >= 0 || taken(s, to))
+    if (!settled(s, to) || towns[to].rural || rivalAt(s, to) || s.stations[to] >= 0 || taken(s, to))
       return { ...none, error: 'Choose a town without a railroad.' }
     const [plan] = prospects(s, rival, from, [to])
     if (!plan) return { ...none, error: 'There is no way through.' }
@@ -2809,7 +3045,7 @@ export function createSimulation(scenario: Scenario) {
     const roll = draw()
     if (
       !pairs.length ||
-      roll >= priorityChance(connected, scenario.towns.length)
+      roll >= priorityChance(connected, Math.min(fullNetwork, scenario.towns.length))
     )
       return
     const pick = <T>(list: T[]) => list[Math.floor(draw() * list.length)]
@@ -2821,7 +3057,7 @@ export function createSimulation(scenario: Scenario) {
             i !== from &&
             network[i] === network[from] &&
             isTown(s, i) &&
-            (cargo === 'Passengers' || areasOf(s)[i].buys.includes(cargo)),
+            (cargo === 'Passengers' || areaOf(s, i).buys.includes(cargo)),
         ),
       )
       .map(payClass)
@@ -2858,28 +3094,40 @@ export function createSimulation(scenario: Scenario) {
     // It may enter or leave a station shared with the player, but not touch
     // other track in a town.
     const ends = [from, ...to].filter((p) => s.stations.includes(p))
+    // On a region only the country around the places in question is searched.
+    const margin = terrain ? surveyMargin : Infinity
+    const [west, north] = [x, y].map(
+      (at) => Math.min(...[from, ...to].map(at)) - margin,
+    )
+    const [east, south] = [x, y].map(
+      (at) => Math.max(...[from, ...to].map(at)) + margin,
+    )
     const wanted = new Set(to)
     const cost = new Map([[from, 0]]),
       previous = new Map<number, number>(),
-      open = new Set([from])
-    while (open.size && wanted.size) {
-      let u = -1
-      for (const p of open) if (u < 0 || cost.get(p)! < cost.get(u)!) u = p
-      open.delete(u)
+      done = new Set<number>(),
+      open = queue()
+    open.push(from, 0)
+    while (wanted.size) {
+      const u = open.pop()
+      if (u < 0) break
+      if (done.has(u)) continue
+      done.add(u)
       if (wanted.delete(u) && !wanted.size) break
       for (let dy = -1; dy <= 1; dy++)
         for (let dx = -1; dx <= 1; dx++) {
           const col = x(u) + dx,
             row = y(u) + dy
           if (col < 0 || row < 0 || col >= cols || row >= rows) continue
+          if (col < west || row < north || col > east || row > south) continue
           const v = cell(col, row)
-          if (v === u || blocked(u, v, ends)) continue
+          if (done.has(v) || sea(v) || blocked(u, v, ends)) continue
           const sum =
             cost.get(u)! + (laid.has(key(u, v)) ? 0 : priceOfTrack(s, u, v))
           if (sum < (cost.get(v) ?? Infinity)) {
             cost.set(v, sum)
             previous.set(v, u)
-            open.add(v)
+            open.push(v, sum)
           }
         }
     }
@@ -2893,13 +3141,47 @@ export function createSimulation(scenario: Scenario) {
   }
   const rivalLine = (s: State, rival: Rival | null, from: number, to: number) =>
     rivalLinesTo(s, rival, from, [to])[0]
+  // A region has too many towns to survey a line to each.
+  const closest = (from: number, to: number[]) =>
+    terrain
+      ? [...to]
+          .sort(
+            (a, b) =>
+              distance(towns[from].p, towns[a].p) -
+              distance(towns[from].p, towns[b].p),
+          )
+          .slice(0, surveyTowns)
+      : to
+  // Places to build from, by what a straight line over plain land to the best of
+  // the closest towns would earn for its price.
+  function promising(s: State, from: number[], to: number[]) {
+    const value = (home: number) =>
+      Math.max(
+        0,
+        ...closest(
+          home,
+          to.filter((town) => town !== home),
+        ).map((town) => {
+          const far = distance(towns[home].p, towns[town].p)
+          return (
+            routeIncome(far, s.people[home] + s.people[town]) /
+            (far * plainCost(0, 1) + depot + rivalTrains)
+          )
+        }),
+      )
+    return from
+      .map((home) => ({ home, value: value(home) }))
+      .sort((a, b) => b.value - a.value)
+      .map(({ home }) => home)
+  }
   // Candidate routes for a rival, best value first.
   function prospects(
     s: State,
     rival: Rival | null,
     from: number,
-    to: number[],
+    all: number[],
   ) {
+    const to = closest(from, all)
     const start = rival?.stations[from] ?? towns[from].p
     const tiles = to.map((town) =>
       s.stations[town] >= 0 ? s.stations[town] : towns[town].p,
@@ -2955,7 +3237,7 @@ export function createSimulation(scenario: Scenario) {
         sellStake(s, rival, second)
       // One the player controls waits for orders.
       if (controls(rival)) continue
-      if (random(s) < expansionChance) expand(s, rival, second)
+      if (random(s) < (terrain ? regionExpansion : expansionChance)) expand(s, rival, second)
       manage(rival)
       if (s.competition === 'cutthroat') raid(s, rival, second)
       if (s.ending) return
@@ -2970,7 +3252,11 @@ export function createSimulation(scenario: Scenario) {
   }
   const unserved = (s: State) =>
     towns.flatMap(({ rural }, i) =>
-      !rural && s.stations[i] < 0 && !taken(s, i) && !rivalAt(s, i) ? [i] : [],
+      !rural &&
+      settled(s, i) &&
+      s.stations[i] < 0 &&
+      !taken(s, i) &&
+      !rivalAt(s, i) ? [i] : [],
     )
   function found(s: State, second: number) {
     const company = companies.find(
@@ -2978,16 +3264,29 @@ export function createSimulation(scenario: Scenario) {
     )
     if (!company) return
     const free = unserved(s)
-    const [best] = free
+    // On a region each railroad starts from one of the better places, by chance.
+    const ranked = promising(s, free, free)
+    const homes = terrain
+      ? Array.from(
+          { length: Math.min(surveyHomes, ranked.length) },
+          () =>
+            ranked.splice(
+              Math.floor(random(s) * Math.ceil(ranked.length / 4)),
+              1,
+            )[0],
+        )
+      : free
+    const [best] = homes
       .flatMap((home) =>
         prospects(
           s,
           null,
           home,
           free.filter((town) => town !== home),
-        ).slice(0, 1),
+        )
+          .filter(({ price }) => price + depot + rivalReserve <= rivalCash)
+          .slice(0, 1),
       )
-      .filter(({ price }) => price + depot + rivalReserve <= rivalCash)
       .sort((a, b) => b.income / b.price - a.income / a.price)
     if (!best) return
     const { from, town, tile, edges, price } = best
@@ -3090,7 +3389,7 @@ export function createSimulation(scenario: Scenario) {
   function expand(s: State, rival: Rival, second: number) {
     const own = towns.flatMap((_, i) => (rival.stations[i] >= 0 ? [i] : []))
     const search = (to: number[]) =>
-      own
+      (terrain ? promising(s, own, to).slice(0, surveyHomes) : own)
         .flatMap((from) => prospects(s, rival, from, to).slice(0, 1))
         .sort((a, b) => b.income / b.price - a.income / a.price)[0]
     const targets = towns.flatMap(({ rural }, i) =>
@@ -3381,7 +3680,7 @@ export function createSimulation(scenario: Scenario) {
       s.passengers.fares += receipt
     } else {
       const buyer = s.markets[to]
-      const site = areasOf(s)[to].sites.find((f) => f.input === cargo)
+      const site = areaOf(s, to).sites.find((f) => f.input === cargo)
       buyer.delivered[cargo] += amount
       // Goods returned by a changed train can have filled the warehouse since.
       if (site)
@@ -3402,10 +3701,12 @@ export function createSimulation(scenario: Scenario) {
     t.receipts[0] += receipt
     for (const i of [from, to]) {
       s.served[i] = true
-      for (const town of townsWithin(s.stations[i], s.reach[i]))
+      for (const town of settledWithin(s, s.stations[i], s.reach[i])) {
         s.served[town] = true
+        s.lively[town] = true
+      }
     }
-    s.active = townsWithin(s.stations[to], s.reach[to])[0] ?? s.active
+    s.active = settledWithin(s, s.stations[to], s.reach[to])[0] ?? s.active
     if (s.wars[to]) s.wars[to].service[0] += amount / carSize(cargo)
   }
   // New passengers per destination. Larger stations draw more.
@@ -3421,7 +3722,7 @@ export function createSimulation(scenario: Scenario) {
     )
   // Each January the lost bridge opens again, or a flood may take another.
   function flood(s: State, second: number) {
-    const place = ([a]: Edge) => nearest(a)
+    const place = ([a]: Edge) => nearest(s, a)
     if (s.washout) {
       report(
         s,
@@ -3665,7 +3966,8 @@ export function createSimulation(scenario: Scenario) {
 
   function objective(s: State) {
     const served = towns.filter(({ rural }, i) => !rural && s.served[i]).length
-    const total = scenario.towns.length
+    // A region has more towns than a railway can serve, and no last goal.
+    const total = terrain ? 0 : scenario.towns.length
     const contract = scenario.contract
     const delivered = contract
       ? s.markets.reduce((n, m) => n + m.delivered[contract.cargo], 0)
@@ -3674,7 +3976,7 @@ export function createSimulation(scenario: Scenario) {
       served,
       total,
       delivered,
-      won: served === total && (!contract || delivered >= contract.loads),
+      won: !terrain && served === total && (!contract || delivered >= contract.loads),
     }
   }
   return {
@@ -3682,6 +3984,7 @@ export function createSimulation(scenario: Scenario) {
     investQuote,
     invest,
     profiles,
+    areasOf,
     coverage,
     cols,
     rows,
@@ -3691,9 +3994,11 @@ export function createSimulation(scenario: Scenario) {
     cell,
     towns,
     places,
+    nameOf,
     townsWithin,
     river,
     water,
+    sea,
     isBridge,
     isTunnel,
     inTunnel,
@@ -3761,6 +4066,7 @@ export function createSimulation(scenario: Scenario) {
     pause,
     jam,
     nearest,
+    settled,
     orderAt,
     setSignal,
     rivalAt,

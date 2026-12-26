@@ -70,13 +70,18 @@ test('survey towns expose scenario coordinates and live passenger demand', () =>
     const towns = sim.towns.filter((town) => !town.rural)
     assert.equal(towns.length, scenario.towns.length)
     for (const [i, town] of towns.entries()) {
-      const { id, name, col, row, demand } = town
-      assert.deepEqual({ id, name, col, row, demand }, scenario.towns[i])
+      const { id, name, col, row, demand, history } = town
+      assert.deepEqual(
+        { id, name, col, row, demand, history },
+        scenario.towns[i],
+      )
       assert.equal(sim.cell(col, row), town.p)
       const dest = (i + 1) % towns.length
       assert.equal(
         s.passengers.waiting[i][dest],
-        Math.min(queueLimit, before[i][dest] + demand),
+        towns[dest].demand
+          ? Math.min(queueLimit, before[i][dest] + demand)
+          : 0,
       )
     }
   }

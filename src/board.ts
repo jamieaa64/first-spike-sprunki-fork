@@ -8,7 +8,19 @@ import type { Simulation, State } from './sim.ts'
 export function board(sim: Simulation, state: State) {
   const { cols, rows, x, y, towns, scenario } = sim
   const sites = new Map(state.sites.map((s) => [s.p, industryType(s.kind)]))
-  const farms = state.sites.filter((s) => s.kind === 'farm')
+  // Crops surround every farm.
+  const fields = new Set<number>()
+  for (const { p, kind } of state.sites)
+    if (kind === 'farm')
+      for (let b = -2; b <= 2; b++)
+        for (let a = -2; a <= 2; a++)
+          if (Math.hypot(a, b) <= 2.5 && x(p) + a >= 0 && x(p) + a < cols)
+            fields.add(p + a + b * cols)
+  const centers = new Map(
+    towns.flatMap((town, i) => (sim.settled(state, i) ? [[town.p, town]] : [])),
+  )
+  // Most of a region is a little above the sea, so only real hills are drawn.
+  const rise = scenario.terrain ? 2 : 0
   const houses = new Map<number, number>()
   const lots = [
     [-1, 0],
@@ -44,19 +56,19 @@ export function board(sim: Simulation, state: State) {
   return Array.from({ length: cols * rows }, (_, p) => {
     const n = (seed = (seed * 16807) % 2147483647) % 100
     const level = sim.height(p)
-    const town = towns.find((t) => t.p === p)
+    const town = centers.get(p)
     const site = sites.get(p)
-    const ground = sim.water(p)
+    const ground = sim.sea(p)
+      ? 'Open water'
+      : sim.water(p)
       ? 'River'
       : sim.hills(p)
         ? 'Mountain'
-        : level
+        : level > rise
           ? 'Hill'
           : houses.has(p) || town || site
             ? 'Plain'
-            : farms.some(
-                  (f) => Math.hypot(x(p) - x(f.p), y(p) - y(f.p)) <= 2.5,
-                ) && n < 76
+            : fields.has(p) && n < 76
               ? 'Cropland'
               : n < 30 + 14 * Math.sin(x(p) * 1.4 + y(p) * 0.8)
                 ? 'Woodland'
@@ -121,13 +133,13 @@ export function squareInfo(
   if (i >= 0)
     parts.push(
       (state.stations[i] === p ? 'Station at ' : 'In reach of ') +
-        sim.places(state)[i].name,
+        sim.nameOf(state, i),
     )
   if (ground === 'River' && !span) parts.push('Bridge required')
   else if (
     i < 0 &&
     !town &&
-    sim.near(p) >= 0 &&
+    sim.settled(state, sim.near(p)) &&
     state.stations[sim.near(p)] < 0 &&
     !sim.places(state)[sim.near(p)].hidden
   )

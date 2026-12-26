@@ -2,13 +2,31 @@ import { engineModel, type Engine } from './engines.ts'
 
 // Iron Valley's artwork and operating advice.
 const profiles = {
+  cricket: {
+    paint: '#7a3550',
+    role: 'Pioneer',
+    wheels: [24, 58],
+    radius: 12,
+    size: 0.8,
+    look: 'A plum-painted boiler, a tall thin stack and two pairs of small driving wheels.',
+    use: 'The cheapest engine to buy and keep. Give it one or two cars on a short line: every extra car slows it badly.',
+  },
+  heron: {
+    paint: '#1f6a70',
+    role: 'Early mixed traffic',
+    wheels: [26, 66],
+    radius: 15,
+    size: 0.88,
+    look: 'A teal boiler, a tall thin stack and longer-legged driving wheels.',
+    use: 'Quicker than the Cricket and less held back by extra cars. A sound buy for a young railway with coaches and a few wagons.',
+  },
   sparrow: {
     paint: '#227054',
     role: 'Branch line',
     wheels: [32, 63],
     radius: 13,
     look: 'A green cab, a flared stack and two pairs of driving wheels.',
-    use: 'Start with a short timber run. The lowest purchase price and upkeep leave cash for your next stretch of track.',
+    use: 'Start with a short timber run. A modest purchase price and upkeep leave cash for your next stretch of track.',
   },
   'red-swift': {
     paint: '#b73826',
@@ -67,6 +85,7 @@ const profiles = {
     role: string
     wheels?: number[]
     radius?: number
+    size?: number
     look: string
     use: string
   }

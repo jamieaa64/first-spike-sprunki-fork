@@ -78,7 +78,6 @@ const {
   dispatch,
   near,
   restore,
-  profiles,
   coverage,
   options,
   age,
@@ -220,7 +219,20 @@ const economy = computed(() => {
 })
 // Towns, farms, camps and mines, then stations in open country.
 const towns = computed(() => sim.places(state))
-const settled = sim.towns.filter((town) => !town.rural)
+// A region has too many cities to list with every other one.
+const region = !!scenario.terrain
+const listed = (i: number, j: number) =>
+  !region ||
+  state.stations[j] >= 0 ||
+  sim.distance(towns.value[i].p, towns.value[j].p) <= 25
+const settled = computed(() =>
+  sim.towns
+    .map(({ name, rural }, i) => ({ name, rural, i }))
+    .filter(({ rural, i }) => !rural && sim.settled(state, i)),
+)
+const byName = computed(() =>
+  [...settled.value].sort((a, b) => a.name.localeCompare(b.name)),
+)
 // The station whose area takes in a square, or the place beside it.
 function stationAt(p: number) {
   const i = state.stations.findIndex((_, i) => sim.inReach(state, i, p))
@@ -322,7 +334,7 @@ const spotBlocks = computed(() =>
     : [],
 )
 const industry = computed(() =>
-  profiles(state.stations, state.reach, state.sites),
+  sim.areasOf(state),
 )
 // Highlight only routes that can actually carry the selected freight.
 const freightPaths = computed(() => {
@@ -366,7 +378,7 @@ const outlineReach = computed(() => {
   return state.reach[i] + (larger(i) ? 1 : 0)
 })
 const stationArea = computed(() =>
-  coverage(stationSpot.value, stationReach.value, state.sites),
+  coverage(stationSpot.value, stationReach.value, state.sites, state.people),
 )
 const spotBridges = computed(() =>
   tab.value === 'signals' && spot.value >= 0
@@ -386,6 +398,7 @@ function replaceBridge(a: number, b: number, kind: BridgeKind) {
   save()
 }
 const network = computed(() => networks(state))
+const riders = computed(() => sim.riders(state))
 const loads = (n: number) => n + (n === 1 ? ' carload' : ' carloads')
 // What is ready to be picked up at a town or place, in words.
 function pickups(i: number) {
@@ -684,7 +697,10 @@ const yearSeconds = 12 * state.calendar.secondsPerMonth
 const traffic = (riders: number) =>
   riders <= 3 ? 'light' : riders <= 6 ? 'steady' : 'heavy'
 const trackMiles = (lines: readonly (readonly [number, number, ...unknown[]])[]) =>
-  miles(lines.reduce((sum, [a, b]) => sum + sim.distance(a, b), 0))
+  miles(
+    lines.reduce((sum, [a, b]) => sum + sim.distance(a, b), 0),
+    scenario.milesPerSquare,
+  )
 const shareOfYear = (seconds: number) =>
   Math.round((100 * seconds) / yearSeconds) + '%'
 const jam = computed(() => {
@@ -695,7 +711,7 @@ const jam = computed(() => {
     ...worst,
     place: town
       ? 'at ' + town.name
-      : 'at the tower near ' + sim.nearest(worst.p),
+      : 'at the tower near ' + sim.nearest(state, worst.p),
     way: wayTo(worst.p, worst.q),
   }
 })
@@ -766,6 +782,12 @@ function startAt(i: number) {
   const [p] = stakes(state, [towns.value[i].p])
   choose(p)
   map?.look(p, true)
+}
+function startAtCity(list: HTMLSelectElement) {
+  square.value = towns.value[+list.value].p
+  startAt(+list.value)
+  // The arrow keys lay track next.
+  document.getElementById('map')?.focus({ preventScroll: true })
 }
 function surveyFrom(i: number) {
   show('build')
@@ -1119,7 +1141,7 @@ onUnmounted(() => {
           @change="switchMap"
         >
           <option v-for="s in scenarios" :value="s.id">
-            {{ s.title }} · {{ s.towns.length }} towns
+            {{ s.title }}{{ s.terrain ? '' : ` · ${s.towns.length} towns` }}
           </option>
         </select>
         <div class="speeds" role="group" aria-label="Game speed">
@@ -1244,13 +1266,16 @@ onUnmounted(() => {
         >
       </div>
       <p>
-        <b>{{ goal.served }} / {{ goal.total }} towns served.</b>
+        <b v-if="region">{{ goal.served }} cities served.</b>
+        <b v-else>{{ goal.served }} / {{ goal.total }} towns served.</b>
         <span v-if="scenario.contract"
           >&nbsp; {{ goal.delivered }} / {{ scenario.contract.loads }}
           {{ scenario.contract.cargo.toLowerCase() }} loads delivered.</span
         >
         {{
-          goal.won
+          region
+            ? 'Build the best railway you can before you retire.'
+            : goal.won
             ? 'Railway complete! All objectives met.'
             : goal.served < goal.total
               ? 'Carry passengers or deliver cargo for every town.'
@@ -1733,9 +1758,17 @@ onUnmounted(() => {
             </p>
           </details>
         </template>
+        <p v-if="region && market === null">
+          Your stations are listed here. Choose any city on the map to see what
+          it makes and buys, or to pay for a new industry at your station.
+        </p>
         <template v-for="(area, i) in industry">
           <section
-            v-if="market === null ? !towns[i].hidden : market === i"
+            v-if="
+              market === null
+                ? !towns[i].hidden && (!region || state.stations[i] >= 0)
+                : market === i
+            "
             :id="'market-' + i"
             class="market"
           >
@@ -1810,13 +1843,13 @@ onUnmounted(() => {
               No town in reach, so no passengers or mail.
             </p>
             <p v-else>
-              Passengers by destination · {{ traffic(sim.riders(state)[i]) }}
+              Passengers by destination · {{ traffic(riders[i]) }}
               traffic
             </p>
             <div v-if="!towns[i].rural" class="buyers">
               <template v-for="(town, j) in towns">
                 <button
-                  v-if="i !== j && !town.rural && !town.hidden"
+                  v-if="i !== j && !town.rural && !town.hidden && listed(i, j)"
                   :disabled="!connected(i, j)"
                   @click="trade(i, j, 'Passengers')"
                 >
@@ -1846,6 +1879,7 @@ onUnmounted(() => {
                     v-if="
                       i !== j &&
                       !towns[j].hidden &&
+                      listed(i, j) &&
                       buyer.buys.includes(site.output)
                     "
                     :disabled="!connected(i, j)"
@@ -1864,7 +1898,9 @@ onUnmounted(() => {
                   .join(' · ')
               }}
             </p>
-            <details v-if="state.stations[i] >= 0">
+            <details
+              v-if="state.stations[i] >= 0 && (!region || market === i)"
+            >
               <summary>Pay for a new industry</summary>
               <p>
                 Your engineers pick a site within {{ siteRadius }} squares. Like
@@ -1995,11 +2031,11 @@ onUnmounted(() => {
             <label
               >Build from<select v-model="ordered(rival).from">
                 <option
-                  v-for="(town, i) in settled"
+                  v-for="{ name, i } in settled"
                   :value="i"
                   :disabled="rival.stations[i] < 0"
                 >
-                  {{ town.name }}
+                  {{ name }}
                 </option>
               </select></label
             >
@@ -2007,11 +2043,11 @@ onUnmounted(() => {
               >to<select v-model="ordered(rival).to">
                 <option :value="-1" disabled>Choose a town</option>
                 <option
-                  v-for="(town, i) in settled"
+                  v-for="{ name, i } in settled"
                   :value="i"
                   :disabled="state.stations[i] >= 0 || !!sim.rivalAt(state, i)"
                 >
-                  {{ town.name }}
+                  {{ name }}
                 </option>
               </select></label
             >
@@ -2374,7 +2410,17 @@ onUnmounted(() => {
           lay track.
         </p>
         <h3 v-if="!points.length">Start at</h3>
-        <div v-if="!points.length" class="towns">
+        <select
+          v-if="!points.length && region"
+          aria-label="City to start at"
+          @change="startAtCity($event.target as HTMLSelectElement)"
+        >
+          <option value="" disabled selected>Choose a city</option>
+          <option v-for="{ name, i } in byName" :key="i" :value="i">
+            {{ state.stations[i] >= 0 ? '◆ ' : '' }}{{ name }}
+          </option>
+        </select>
+        <div v-else-if="!points.length" class="towns">
           <button
             v-for="(t, i) in towns"
             v-show="!t.hidden"

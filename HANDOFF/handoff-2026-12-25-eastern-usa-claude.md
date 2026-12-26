@@ -1,0 +1,32 @@
+# Eastern USA, settlement and early engines
+
+Follows [track, stations and shuffled industries](handoff-2026-12-25-track-stations-and-shuffle-claude.md). Start here for the current state.
+
+## Current state
+
+- Work happens on `main`. The game opens on Eastern USA, 256 × 192 squares, in January 1830.
+- The owner is playtesting and sends feedback as they go. No known blockers.
+
+## What changed
+
+- **Region.** Real coasts, rivers, heights and cities, written by `scripts/region.mjs`. See [a region](../docs/scenarios.md#a-region).
+- **Settlement.** 91 cities exist in 1830 and 18 are founded in their historical year. Each follows its census size, and paid deliveries can take it further. See [Eastern USA](../docs/operations.md#eastern-usa).
+- **Rivals.** Up to three on this map. They build more slowly there, and a route's income has a limit on every map.
+- **Speed.** The map draws in pieces, rival searches are bounded, and track routes share one graph.
+- **Engines.** The Cricket (1828) and Heron (1836).
+- **Docs.** A [code walkthrough](../docs/walkthrough.md).
+
+## What worked, what didn't
+
+- Vue's reactive state is slow to read. Loops over all pairs of places stopped the page for seconds until they were cached or read through `toRaw`.
+- In a test, an idle company loses its president after ten years and the clock stops. Hold half the shares in the treasury for long runs.
+
+## Checks
+
+All 311 tests and the build pass, and `vue-tsc` finds no errors. In headless Chrome a railway of 30 trains ran at about 60 frames a second at 5×. Scripted careers ran from 1830 to 1870. Nobody has played a full career by hand.
+
+## Open
+
+- Western USA, England and Europe come next, in the same way. Great Divide goes once the owner is happy with Eastern USA.
+- Regions still use the same five goods as the small maps.
+- Founding years for Milwaukee, Scranton, Lansing and Roanoke, and early Canadian sizes, need a source.

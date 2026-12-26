@@ -116,7 +116,7 @@ const uncouple = (i: number, k: number) =>
       </select></label
     >
     <p v-for="load in forecast?.loads[i]" class="tip">
-      {{ load.cargo }} to {{ sim.places(state)[load.to].name }} ·
+      {{ load.cargo }} to {{ sim.nameOf(state, load.to) }} ·
       {{ money(load.pay) }}
       {{ load.cargo === 'Passengers' ? 'a rider' : 'a car' }} ·
       <template v-if="load.cargo !== payClass(load.cargo)"

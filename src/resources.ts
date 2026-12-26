@@ -1,0 +1,103 @@
+import type { Site } from './growth.ts'
+
+// Deals industries out over a region. A drawn map lists its own, but a region
+// has hundreds, and every new game places them afresh around its cities. A city
+// founded later brings its own.
+type Land = {
+  cols: number
+  rows: number
+  height: (p: number) => number
+  water: (p: number) => boolean
+}
+// The share of cities that begin with a works, and with a farm, camp or mine
+// on their edge.
+const worksShare = 0.75
+const edgeShare = 0.6
+// Raw producers near each city, and as many again in the country around it.
+const nearby = 1
+const countryside = 14
+// Works and what feeds them stand further apart than this, so that goods have
+// to travel. Works of one kind keep twice the distance.
+const feedGap = 3
+
+export function dealResources(
+  towns: { p: number }[],
+  { cols, rows, height, water }: Land,
+  random: () => number,
+  // What is there already, and squares where nothing can go.
+  before: Site[] = [],
+  blocked: number[] = [],
+): Site[] {
+  const sites = [...before]
+  const used = new Set([...blocked, ...before.map(({ p }) => p)])
+  const gap = (p: number, q: number) =>
+    Math.max(
+      Math.abs((p % cols) - (q % cols)),
+      Math.abs(Math.floor(p / cols) - Math.floor(q / cols)),
+    )
+  const clear = (p: number, kinds: string[], room: number) =>
+    sites.every((site) => !kinds.includes(site.kind) || gap(site.p, p) > room)
+  // A sawmill keeps clear of camps, and a workshop of sawmills.
+  const fits = (p: number, kind: string) =>
+    kind === 'sawmill'
+      ? clear(p, ['sawmill'], 2 * feedGap) &&
+        clear(p, ['camp', 'workshop'], feedGap)
+      : kind === 'workshop'
+        ? clear(p, ['workshop'], 2 * feedGap) && clear(p, ['sawmill'], feedGap)
+        : kind === 'camp'
+          ? clear(p, ['sawmill'], feedGap)
+          : true
+  const add = (p: number, kind: string) => {
+    if (!fits(p, kind)) return false
+    sites.push({ p, kind, paid: 0 })
+    used.add(p)
+    return true
+  }
+  // High ground has mines and timber, low ground farms, the north more timber.
+  const raw = (p: number) => {
+    const high = height(p) >= 3
+    const north = p < (cols * rows) / 4
+    const mine = high ? 0.45 : 0.15
+    const camp = high || north ? 0.45 : 0.3
+    const pick = random()
+    return pick < mine ? 'mine' : pick < mine + camp ? 'camp' : 'farm'
+  }
+  const open = (col: number, row: number) => {
+    const p = row * cols + col
+    return col > 0 &&
+      row > 0 &&
+      col < cols - 1 &&
+      row < rows - 1 &&
+      !water(p) &&
+      !used.has(p)
+      ? p
+      : -1
+  }
+  const shuffled = towns
+    .map(({ p }) => ({ p, order: random() }))
+    .sort((a, b) => a.order - b.order)
+  for (const { p } of shuffled) {
+    if (random() >= worksShare || used.has(p)) continue
+    const kind = random() < 0.55 ? 'sawmill' : 'workshop'
+    if (!add(p, kind)) add(p, kind === 'sawmill' ? 'workshop' : 'sawmill')
+  }
+  for (const { p } of towns) used.add(p)
+  const scatter = (p: number, from: number, to: number) => {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const step = () =>
+        Math.floor(random() * (2 * to + 1)) - to
+      const [i, j] = [step(), step()]
+      if (Math.max(Math.abs(i), Math.abs(j)) < from) continue
+      const q = open((p % cols) + i, Math.floor(p / cols) + j)
+      if (q >= 0 && add(q, raw(q))) return
+    }
+  }
+  for (const { p } of shuffled) {
+    if (random() < edgeShare) scatter(p, 1, 1)
+    for (let i = 0; i < nearby; i++) {
+      scatter(p, 2, 7)
+      scatter(p, 8, countryside)
+    }
+  }
+  return sites
+}
