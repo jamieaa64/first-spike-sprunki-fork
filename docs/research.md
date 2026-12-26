@@ -285,7 +285,7 @@ The figures are in [south-africa.mjs](../scripts/south-africa.mjs), and with a s
 - **Everyone is counted.** Several old tables give white residents apart, and some give only them. Those figures are never used as a town's total. Where only such a figure was found, as for early Swaziland, the town has an estimate instead.
 - **Townships belong to their city.** Soweto is in Johannesburg, Mdantsane in East London, Soshanguve in Pretoria, and Evaton and Sebokeng in Vereeniging. Some figures of 1970 still leave out townships that the law had placed in a homeland, as at Newcastle and King William's Town, so those sizes are too low.
 - 43 of the 117 towns have no count at all up to 1970. Their early sizes rest on estimates.
-- populstat.info states no licence. Only figures were taken from it, and they were not checked against the printed census.
+- populstat.info, by Jan Lahmeyer, states no license. Its [remarks](http://populstat.info/remarks.html) offer the raw data of one country free of charge, and sell larger sets. Only 288 figures for this one country were taken from it, and they were not checked against the printed census.
 - Sizes between those years are drawn evenly, and stay level after the last count. The choice of 117 cities is our own. Founding years mark the town or its municipality, not the first people there, who in most places came long before.
 
 ### Choosing an engine

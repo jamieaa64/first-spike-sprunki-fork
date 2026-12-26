@@ -26,13 +26,14 @@ Their notices are in [licenses.txt](public/licenses.txt), which is published wit
 | --- | --- | --- |
 | [Natural Earth](https://www.naturalearthdata.com) | Coasts, lakes, rivers and city positions | Public domain |
 | [NOAA ETOPO1](https://www.ncei.noaa.gov/products/etopo-global-relief-model) | Heights | Public domain |
-| [United States Historical City Populations](https://github.com/cestastanford/historical-us-city-populations), by the Census Bureau and Erik Steiner, Spatial History Project, Stanford | Cities of the United States | Taken as public domain. The repository has no license file |
+| [United States Historical City Populations](https://github.com/cestastanford/historical-us-city-populations), by the Census Bureau and Erik Steiner, Spatial History Project, Stanford | Cities of the United States | Its README says the data is public domain |
 | [Federal Reserve Bank of Minneapolis](https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator/consumer-price-index-1800-) | Prices by year | Figures only |
 | [Cabinet Office of Japan](https://www5.cao.go.jp/keizai-shimon/kaigi/special/future/keizai-jinkou_data/csv/file01.csv), census figures | Cities of Japan | CC BY |
 | [Wikidata](https://www.wikidata.org) | Positions and populations | CC0 |
 | [Wikipedia](https://www.wikipedia.org), in several languages | Populations, positions, dates and locomotive data | Text is CC BY-SA. We took facts |
 | [Cape census of 1891](https://archive.org/details/cu31924030434561), 1911 Encyclopædia Britannica, United Nations yearbooks | Cities of South Africa | Figures only |
-| populstat.info and [citypopulation.de](https://www.citypopulation.de/en/southafrica/) | Cities of South Africa | No license found for populstat.info, and that of the other was not checked. Figures only |
+| Thomas Brinkhoff: [City Population](https://www.citypopulation.de/en/southafrica/) | Cities of South Africa, mostly 2001 and 2011 | [CC BY 3.0](https://www.citypopulation.de/en/help/termsofuse/) |
+| Jan Lahmeyer: [Populstat](http://www.populstat.info/) | 288 figures for cities of South Africa, mostly 1911 to 1991 | No license stated. Its [remarks](http://populstat.info/remarks.html) offer the raw data of one country free of charge. Figures only |
 
 Some figures are our own estimates. The [research notes](docs/research.md) say which, and where each kind came from.
 
