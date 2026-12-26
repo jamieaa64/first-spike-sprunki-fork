@@ -3,6 +3,7 @@ import {
   version,
   player,
   maxPapers,
+  nameLimit,
   type State,
   type StatePart,
 } from './state.ts'
@@ -58,6 +59,8 @@ export function createSaves(
     const count = towns.length + (s.outposts?.length ?? NaN)
     const built = new Set(s.track.map(([a, b]) => key(a, b)))
     if (
+      typeof s.name !== 'string' ||
+      s.name.length > nameLimit ||
       !validOffice(s.passengers, count) ||
       !Number.isFinite(s.cash) ||
       ![s.earned, s.loads, s.time].every((v) => Number.isFinite(v) && v >= 0) ||

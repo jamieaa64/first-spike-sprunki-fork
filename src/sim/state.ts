@@ -30,10 +30,12 @@ import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
-export const version = 27
+export const version = 28
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export type News = { second: number; text: string }
+// The longest name a railroad can have.
+export const nameLimit = 48
 // How much old news a railway keeps.
 export const maxPapers = 11
 export type Edge = [number, number]
@@ -93,6 +95,9 @@ function newGames(
     lively: settlements.map(() => false),
     passengers: passengerOffice(settlements.map((t) => t.demand)),
     scenarioId: scenario.id,
+    // The railroad's name. Empty until it has two stations or the player picks
+    // one.
+    name: '',
     cash,
     markets: makeMarkets(industry),
     earned: 0,

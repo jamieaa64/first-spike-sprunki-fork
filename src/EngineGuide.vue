@@ -56,7 +56,7 @@ const availability = computed(() => {
   <dialog ref="dialog" aria-labelledby="guide-title" @close="emit('close')">
     <div class="mast">
       <div>
-        <small>Iron Valley Railway · {{ year }} · Paused</small>
+        <small>{{ state.name || 'New railroad' }} · {{ year }} · Paused</small>
         <h2 id="guide-title">Locomotive guide</h2>
       </div>
       <button @click="dialog?.close()">Close</button>

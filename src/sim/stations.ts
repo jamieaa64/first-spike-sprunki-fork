@@ -7,7 +7,7 @@ import {
   engineShopPrice,
 } from '../stations.ts'
 import { markets as makeMarkets } from '../market.ts'
-import { player, type Edge, type State, type StatePart } from './state.ts'
+import { nameLimit, player, type Edge, type State, type StatePart } from './state.ts'
 import { months } from '../books.ts'
 import type { BridgeKind } from '../bridges.ts'
 import type { LandPart } from './land.ts'
@@ -165,6 +165,31 @@ export function createStations({
     s.priority?.stocked.push(false)
   }
 
+  // Named for the first two places it served, once there are two.
+  function suggestedName(s: State) {
+    const first = towns
+      .map(({ name }, i) => ({ name, i }))
+      .filter(({ i }) => s.stations[i] >= 0)
+      .sort(
+        (a, b) =>
+          s.opened[a.i]! - s.opened[b.i]! ||
+          // The first station of all came with an engine shop.
+          Number(s.engineShops[b.i]) - Number(s.engineShops[a.i]),
+      )
+      .slice(0, 2)
+    return first.length < 2
+      ? ''
+      : first.map(({ name }) => name).join(' & ') + ' Railroad'
+  }
+
+  // The player's own name for the railroad. An empty one brings the suggested
+  // name back.
+  function nameRailroad(s: State, name: string) {
+    s.name =
+      name.trim().replace(/\s+/g, ' ').slice(0, nameLimit).trim() ||
+      suggestedName(s)
+  }
+
   function openStation(s: State, i: number, p: number, reach: number) {
     if (!towns[i]) {
       const name = countryName(s, p)
@@ -182,6 +207,7 @@ export function createStations({
     clearQueues(s)
     // It takes over from a tower on its tile.
     s.towers = s.towers.filter((tower) => tower !== p)
+    s.name ||= suggestedName(s)
   }
 
   // Content stockholders bring a newly served town's leaders to invest.
@@ -316,6 +342,7 @@ export function createStations({
   }
 
   return {
+    nameRailroad,
     stakes,
     stationQuote,
     placeStation,

@@ -13,6 +13,7 @@ import {
   shallowRef,
 } from 'vue'
 import { createSimulation, shuttle } from './sim'
+import { nameLimit } from './sim/state.ts'
 import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
 import { towerPrice } from './signals'
 import {
@@ -915,6 +916,21 @@ function buy() {
   }
   save()
 }
+const unnamed = 'New railroad'
+// The name being typed, or null.
+const renaming = ref<string | null>(null)
+const nameField = ref<HTMLInputElement>()
+function startRenaming() {
+  renaming.value = state.name
+  nextTick(() => nameField.value?.select())
+}
+function rename(keep: boolean) {
+  // Leaving the field after Enter or Escape comes here again.
+  if (renaming.value === null) return
+  if (keep) sim.nameRailroad(state, renaming.value)
+  renaming.value = null
+  if (keep) save()
+}
 const result = computed(() => sim.retirement(state))
 function leave() {
   if (!confirm('Retire for good? The game ends and cannot be resumed.')) return
@@ -1117,7 +1133,22 @@ onUnmounted(() => {
   <header>
     <div>
       <small>{{ today }}</small>
-      <h1>Iron Valley Railway</h1>
+      <form v-if="renaming !== null" @submit.prevent="rename(true)">
+        <input
+          ref="nameField"
+          v-model="renaming"
+          aria-label="Name of your railroad"
+          :placeholder="unnamed"
+          :maxlength="nameLimit"
+          @keydown.esc="rename(false)"
+          @blur="rename(true)"
+        />
+      </form>
+      <h1 v-else>
+        <button title="Rename your railroad" @click="startRenaming">
+          {{ state.name || unnamed }}
+        </button>
+      </h1>
     </div>
     <div>
       <small>Treasury</small><strong>{{ money(state.cash) }}</strong>
@@ -2741,6 +2772,9 @@ header div:first-child,
 .bar b {
   margin-right: auto;
 }
+header div:first-child {
+  flex: 1;
+}
 h1,
 h2,
 strong,
@@ -2761,6 +2795,30 @@ small {
   text-transform: uppercase;
   letter-spacing: 1.6px;
   color: #996121;
+}
+header h1 button,
+header form input {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px dashed transparent;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+}
+header h1 button {
+  cursor: text;
+}
+header h1 button:hover,
+header h1 button:focus-visible,
+header form input {
+  border-bottom-color: #d59944;
+}
+header form {
+  margin-top: 5px;
+  font: bold clamp(24px, 3vw, 42px) Georgia, serif;
 }
 header small {
   color: #efc578;
@@ -2973,7 +3031,7 @@ footer select {
     justify-content: space-between;
   }
   header div:first-child {
-    width: 100%;
+    flex: 1 0 100%;
   }
   strong {
     font-size: 18px;

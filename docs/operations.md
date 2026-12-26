@@ -8,6 +8,10 @@
 
 The strip shows ground, height, houses, active industries, nearby stations and track. A forest or field is scenery. Look for a logging camp or farm to get timber or grain. A town’s passenger and mail supply depends on its size. Houses illustrate that size. They do not add separate queues. A station can collect goods from sites within its reach.
 
+### Naming your railroad
+
+A railroad takes its name from the first two places it serves, such as Baltimore & Washington Railroad. Click the name at the top of the page to change it, at any time. Clear it to get the suggested one back. The name changes nothing else.
+
 ### Zooming and moving around
 
 Scroll over the map or pinch it to zoom in on the point under the pointer. The **−** and **+** buttons do the same around the middle, and **Whole map** zooms all the way out. With the map focused, the keys are −, + and 0. Once it is all in view, scrolling moves the page again.

@@ -108,6 +108,7 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B48 | Open the game without a scenario in the address. Choose Baltimore under Start at, lay track to Washington with Shift and the direction keys, build it and place a depot | Eastern USA opens in full in January 1830. The map moves to Baltimore. Both cities can be served and the line is priced |
 | B49 | On Eastern USA with about thirty trains, run at 5× and open each tab, then zoom in and move around | Names do not cover each other from afar. Drawing stays smooth, no tab stops the page, and Markets lists only your stations |
 | B50 | On a new Eastern USA game, look for Chicago on the map and under Start at. Run past January 1833 | It is on neither at first. Then the news says it was founded, and its name, houses and entry appear |
+| B51 | On a new game, build stations at two towns. Click the name at the top, type another, press Enter and reload | The name starts as New railroad, then joins the two towns. The new name stays after the reload. Escape leaves it alone, and clearing it brings back the suggested one |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 

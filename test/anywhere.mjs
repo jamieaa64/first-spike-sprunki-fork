@@ -130,3 +130,32 @@ test('names and places are used again after a station is lost', () => {
   assert.ok(sim.placeStation(s, cell(6, 5), 1))
   assert.equal(s.stations.length, towns.length + 1)
 })
+
+test('a railroad is named for its first two places until the player renames it', () => {
+  // Mill Creek opens first here, so it comes first.
+  const s = sim.fresh(60000)
+  assert.equal(s.name, '')
+  assert.ok(sim.layTrack(s, line))
+  assert.ok(sim.placeStation(s, towns[mill].p, 1))
+  assert.equal(s.name, '')
+  // A station in open country has no name to give.
+  assert.ok(sim.placeStation(s, cell(6, 5), 1))
+  assert.equal(s.name, '')
+  assert.ok(sim.placeStation(s, towns[pine].p, 1))
+  assert.equal(s.name, 'Mill Creek & Pine Ridge Railroad')
+  sim.nameRailroad(s, '  Great   Eastern ')
+  assert.equal(s.name, 'Great Eastern')
+  assert.equal(reload(s).name, 'Great Eastern')
+  sim.nameRailroad(s, 'x'.repeat(60))
+  assert.equal(reload(s).name.length, 48)
+  sim.nameRailroad(s, ' ')
+  assert.equal(s.name, 'Mill Creek & Pine Ridge Railroad')
+  assert.throws(() => reload({ ...s, name: 5 }))
+  assert.throws(() => reload({ ...s, name: 'x'.repeat(49) }))
+
+  // A name chosen before the first station stays.
+  const named = sim.fresh(60000)
+  sim.nameRailroad(named, 'Great Eastern')
+  assert.ok(sim.build(named, line))
+  assert.equal(named.name, 'Great Eastern')
+})

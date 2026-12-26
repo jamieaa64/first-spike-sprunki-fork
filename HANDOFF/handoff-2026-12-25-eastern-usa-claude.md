@@ -14,6 +14,7 @@ Follows [track, stations and shuffled industries](handoff-2026-12-25-track-stati
 - **Rivals.** Up to three on this map. They build more slowly there, and a route's income has a limit on every map.
 - **Speed.** The map draws in pieces, rival searches are bounded, and track routes share one graph.
 - **Engines.** Eighteen real American types from 1830 to 1967 replace the invented ones, in our own drawings. The owner asked for this. See [the dates and sources](../docs/research.md#locomotives).
+- **Railroad name.** It comes from the first two places served, and the player can change it at the top of the page.
 - **Smaller files.** `src/sim.ts` is now the clock and seventeen parts in `src/sim/`, each using only earlier parts. No rule changed. See [how the simulation is divided](../docs/walkthrough.md#how-the-simulation-is-divided).
 - **Docs.** A [code walkthrough](../docs/walkthrough.md).
 
@@ -24,11 +25,12 @@ Follows [track, stations and shuffled industries](handoff-2026-12-25-track-stati
 
 ## Checks
 
-All 311 tests and the build pass, and `vue-tsc` finds no errors. In headless Chrome a railway of 30 trains ran at about 60 frames a second at 5×. Scripted careers ran from 1830 to 1870. Nobody has played a full career by hand.
+All 312 tests and the build pass, and `vue-tsc` finds no errors. In headless Chrome a railway of 30 trains ran at about 60 frames a second at 5×. Scripted careers ran from 1830 to 1870. Nobody has played a full career by hand.
 
 ## Open
 
 - Western USA, England and Europe come next, in the same way. Great Divide goes once the owner is happy with Eastern USA.
+- The game needs a wider name than Iron Valley, which stays as the small map's name. The owner has not chosen one.
 - England and Europe need their own engines.
 - Regions still use the same five goods as the small maps.
 - Founding years for Milwaukee, Scranton, Lansing and Roanoke, and early Canadian sizes, need a source.

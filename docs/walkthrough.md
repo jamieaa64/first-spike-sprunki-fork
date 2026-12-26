@@ -96,6 +96,7 @@ if (speed.value && !guide.value && !document.hidden && !state.ending) {
 
 `fresh` in [sim/state.ts](../src/sim/state.ts) is the definition of the state, and the `State` type is derived from it. The main groups are:
 
+- **Identity:** `version`, `scenarioId` and the railroad's `name`.
 - **Time and money:** `time` in simulation seconds, `calendar`, `cash`, `books` (one for each month), `sheets` (one for each finished fiscal period), `work` (figures for efficiency), `bonds`, `shares` and `holders`.
 - **Track:** `track` (each piece holds two squares, its owner, whether it is double, and its bridge or tunnel), `towers`, `overrides` (signals set by hand), `queues` (where trains waited) and `washout` (the bridge a flood took).
 - **Places:** `stations`, `reach`, `opened`, `engineShops`, `shops`, `served`, `wars`, `markets` and `passengers.waiting`. Each has one entry for every place.
@@ -132,7 +133,7 @@ The rules are in [sim/stations.ts](../src/sim/stations.ts). Sizes, shops and the
 
 `stationQuote(s, square, size)` first decides which place the station will be, using `slotFor`: the town beside it, else a town or place inside its area, else an outpost with a name made from the nearest town. It rejects squares without your track, tunnels, overlapping areas and a rival's town.
 
-`placeStation` calls `openStation`, which adds an entry to every list of places for a new outpost (`addSlot`), gives the first station a free engine shop, records the opening month, starts a rate war if a rival is in the town (`startWar`), and fills the markets it reaches for the first time (`openMarkets`).
+`placeStation` calls `openStation`, which adds an entry to every list of places for a new outpost (`addSlot`), gives the first station a free engine shop, records the opening month, names the railroad after its first two places, starts a rate war if a rival is in the town (`startWar`), and fills the markets it reaches for the first time (`openMarkets`).
 
 `enlarge`, `buildEngineShop` and `buildShop` improve a station later. `invest`, in [sim/industries.ts](../src/sim/industries.ts), pays for a new industry near one.
 
