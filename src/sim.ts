@@ -2,7 +2,7 @@
 // only those created before it, so there are no circles.
 import { carSize, shuttle } from './trains.ts'
 import { date, months, periodMonths, noWork } from './books.ts'
-import { oddNews } from './surprises.ts'
+import { circus, circusCrowd, oddNews } from './surprises.ts'
 import { dollar, priced } from './prices.ts'
 import { smallestFee } from './priority.ts'
 import { production } from './market.ts'
@@ -148,6 +148,16 @@ export function createSimulation(scenario: Scenario) {
     )
   }
 
+  const circusAt = (s: State, second: number) => {
+    const { year, month } = date(s.calendar, second)
+    return circus(year, month, s.people, s.stations)
+  }
+  // Riders from each place, with the circus's own crowd.
+  function crowds(s: State, second: number) {
+    const tent = circusAt(s, second)
+    return riders(s).map((n, i) => (i === tent ? n * circusCrowd : n))
+  }
+
   function tick(s: State, seconds: number) {
     if (!Number.isFinite(seconds) || seconds <= 0 || s.ending) return
     const start = Math.floor(s.time)
@@ -183,6 +193,13 @@ export function createSimulation(scenario: Scenario) {
         )
         const odd = !s.ending && oddNews(scenario.id, now.year, now.month, served)
         if (odd) report(s, odd, i)
+        const tent = s.ending ? -1 : circusAt(s, i)
+        if (tent >= 0)
+          report(
+            s,
+            `The circus is in ${towns[tent].name}, and everyone wants to go. An elephant asked for a window seat.`,
+            i,
+          )
         if (s.ending) {
           s.time = i
           return
@@ -193,7 +210,7 @@ export function createSimulation(scenario: Scenario) {
       countLost(
         s,
         production(areasOf(s), s.markets, i, pace(s.climate), mail(s)),
-        i % 6 === 0 ? replenish(s.passengers, riders(s)) : [],
+        i % 6 === 0 ? replenish(s.passengers, crowds(s, i)) : [],
       )
       for (const t of s.trains.filter((t) => plunges(s, t)))
         wreck(s, [t], `Train ${t.id} is lost at the washed out bridge.`, i)

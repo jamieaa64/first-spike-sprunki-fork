@@ -5,7 +5,8 @@ import type { Block } from './signals'
 import { isSteam, profile } from './locomotives'
 import Phaser from 'phaser'
 import type { State, Edge, Simulation } from './sim'
-import { serpent } from './surprises'
+import { rainbow, rainbowPaint, serpent, visitor } from './surprises'
+import { date } from './books'
 
 // One color for each rival, in order of founding.
 export const rivalColors = ['#31559c', '#7a3a86', '#1f6f63']
@@ -669,6 +670,86 @@ export function launch(
     ctx.stroke()
     ctx.restore()
   }
+  // Who is about this month, and how much of it has gone.
+  function visiting() {
+    const { epoch, secondsPerMonth } = state.calendar
+    const { year, month } = date(state.calendar, state.time)
+    return {
+      who: visitor(sim.scenario.id, year, month),
+      part: ((state.time - epoch) % secondsPerMonth) / secondsPerMonth,
+    }
+  }
+  // A pale train that runs a real one's way, the wrong way around.
+  function haunt() {
+    const { who, part } = visiting()
+    const way = state.trains.find((t) => t.path.length > 3)?.path
+    if (who !== 'ghost' || !way) return
+    const ends = [...way].reverse()
+    ctx.save()
+    ctx.globalAlpha = 0.65 * Math.sin(part * Math.PI)
+    for (let i = 4; i >= 0; i--) {
+      const at = part * (ends.length - 1) - i * 0.45
+      if (at < 0) continue
+      const n = Math.min(Math.floor(at), ends.length - 2)
+      const [a, b] = [ends[n], ends[n + 1]]
+      const x = px(a) + (px(b) - px(a)) * (at - n)
+      const y = py(a) + (py(b) - py(a)) * (at - n)
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(Math.atan2(py(b) - py(a), px(b) - px(a)))
+      rect(-8, -5, 16, 10, '#e4f4f2')
+      rect(-5, -2, 10, 4, i ? '#9fc6c4' : '#fffbe0')
+      ctx.restore()
+    }
+    ctx.restore()
+  }
+  // Things that pass over the whole map, at any distance.
+  function sky() {
+    const { who, part } = visiting()
+    if (!who || who === 'ghost') return
+    ctx.save()
+    const from = -80 + part * (view.width + 160)
+    if (who === 'sleigh') {
+      ctx.translate(from, view.height * (0.32 - 0.14 * Math.sin(part * Math.PI)))
+      for (const x of [22, 40, 58]) {
+        rect(x, 0, 11, 5, '#5b3a26')
+        rect(x + 9, -5, 5, 6, '#5b3a26')
+        rect(x + 1, 5, 2, 5, '#5b3a26')
+        rect(x + 8, 5, 2, 5, '#5b3a26')
+      }
+      rect(71, -3, 3, 3, '#ff4b33')
+      rect(4, 3, 60, 1, '#f3e6b8')
+      rect(-16, -2, 22, 9, '#a3150d')
+      rect(-20, 9, 28, 2, '#ffe087')
+      rect(-6, -10, 7, 8, '#c92a1d')
+      rect(-6, -13, 7, 3, '#ffffff')
+      rect(-16, -9, 9, 8, '#7a5a34')
+    } else if (who === 'saucer') {
+      ctx.translate(
+        view.width - from,
+        view.height * 0.4 + 26 * Math.sin(part * 40),
+      )
+      rect(-8, -12, 16, 7, '#bfe6ea')
+      rect(-24, -5, 48, 7, '#9aa5a8')
+      rect(-14, 2, 28, 4, '#6f7b7e')
+      for (const [i, x] of [-18, -6, 6, 16].entries())
+        rect(
+          x,
+          -3,
+          4,
+          3,
+          (Math.floor(part * 60) + i) % 2 ? '#ffe087' : '#5ed08a',
+        )
+    } else {
+      ctx.translate(from, view.height * 0.3 + 10 * Math.sin(part * 12))
+      for (const [i, w] of [16, 26, 32, 32, 26, 16].entries())
+        rect(-w / 2, -40 + i * 7, w, 7, i % 2 ? '#fff4cf' : '#b8442f')
+      rect(-7, 2, 1, 9, '#392f21')
+      rect(6, 2, 1, 9, '#392f21')
+      rect(-7, 11, 14, 8, '#7a5a34')
+    }
+    ctx.restore()
+  }
   // The serpent keeps to open water two squares from a ferry, and stays away
   // where there is none.
   function surface(x: number, y: number) {
@@ -1253,6 +1334,7 @@ export function launch(
         ctx.fillStyle = '#ffffff'
         ctx.fillText(label, a, b)
       }
+    if (!distant && !reduced.matches) haunt()
     for (const train of state.trains) {
       // Most trains of a large railway are out of sight.
       if (!onScreen(train.path)) continue
@@ -1297,7 +1379,13 @@ export function launch(
         if (!place(18 + i * 19)) continue
         const { cargo, load } = train.cars[i]
         if (cargo === 'Passengers') {
-          rect(-9, -6, 18, 12, '#153856')
+          rect(
+            -9,
+            -6,
+            18,
+            12,
+            rainbow(train.name) ? rainbowPaint[i % 6] : '#153856',
+          )
           for (let w = -7; w < 7; w += 4) rect(w, -3, 3, 6, '#ffe8ae')
           ctx.restore()
           continue
@@ -1436,6 +1524,7 @@ export function launch(
     }
     if (distant && state.track.length) key()
     ctx.setTransform(1, 0, 0, 1, 0, 0)
+    if (!reduced.matches) sky()
     texture.refresh()
   }
   const game = new Phaser.Game({

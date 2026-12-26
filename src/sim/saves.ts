@@ -19,7 +19,7 @@ import { largestTown, industryType } from '../growth.ts'
 import { levels, mostPoints, career } from '../career.ts'
 import { classes } from '../pay.ts'
 import { type Shares, lot, climates } from '../finance.ts'
-import { competitions, companies } from '../rivals.ts'
+import { warTrains, competitions, companies } from '../rivals.ts'
 import { type Train, type Car, carSize, trainNameLimit } from '../trains.ts'
 import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
@@ -373,7 +373,10 @@ export function createSaves(
               Number.isSafeInteger(war.periods) &&
               war.periods >= 0 &&
               war.service.length === 2 &&
-              war.service.every(count)
+              war.service.every(count) &&
+              Number.isInteger(war.extra) &&
+              war.extra >= 0 &&
+              war.extra <= warTrains
       }) &&
       s.papers.length <= maxPapers &&
       [...(s.news === null ? [] : [s.news]), ...s.papers].every(

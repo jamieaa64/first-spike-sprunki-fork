@@ -21,7 +21,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | File | What to inspect when it fails |
 | --- | --- |
 | [board.mjs](../test/board.mjs) | Square contents on both maps, station reach, a delayed departure, first delivery, three bridge designs and a locomotive debut |
-| [surprises.mjs](../test/surprises.mjs) | Embezzled money in the books, news from elsewhere, and how seldom the serpent appears |
+| [surprises.mjs](../test/surprises.mjs) | Embezzled money in the books, news from elsewhere, visitors, the circus, names, and how seldom the serpent appears |
 | [sim.mjs](../test/sim.mjs) | Unaffordable construction, graph reuse, disconnected stops, and delivery timing |
 | [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, and time advances |
 | [mail.mjs](../test/mail.mjs) | Mail from towns of different sizes, station sizes, mail orders and split time advances |

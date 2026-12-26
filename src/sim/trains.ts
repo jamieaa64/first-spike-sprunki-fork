@@ -25,6 +25,7 @@ import { queueLimit } from '../passengers.ts'
 import { amenities, amenityKinds, shopRate } from '../stations.ts'
 import { averageMph } from '../units.ts'
 import { revenueShare } from '../career.ts'
+import { quip } from '../surprises.ts'
 import type { SchedulesPart } from './schedules.ts'
 import type { RoutesPart } from './routes.ts'
 import type { SignalsPart } from './signals.ts'
@@ -420,6 +421,8 @@ export function createTrains({
     t.name =
       name.trim().replace(/\s+/g, ' ').slice(0, trainNameLimit).trim() || t.name
     t.nameable = false
+    const words = quip(t.name)
+    if (words) report(s, words)
     return true
   }
 

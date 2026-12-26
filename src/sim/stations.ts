@@ -13,6 +13,7 @@ import {
 import { markets as makeMarkets } from '../market.ts'
 import { nameLimit, player, type Edge, type State, type StatePart } from './state.ts'
 import { months } from '../books.ts'
+import { quip } from '../surprises.ts'
 import type { BridgeKind } from '../bridges.ts'
 import type { LandPart } from './land.ts'
 import type { PlacesPart } from './places.ts'
@@ -194,6 +195,8 @@ export function createStations({
     s.name =
       name.trim().replace(/\s+/g, ' ').slice(0, nameLimit).trim() ||
       suggestedName(s)
+    const words = quip(s.name)
+    if (words) report(s, words)
   }
 
   function openStation(s: State, i: number, p: number, reach: number) {
@@ -291,7 +294,7 @@ export function createStations({
   function startWar(s: State, town: number, second = Math.floor(s.time)) {
     const rival = rivalAt(s, town)
     if (!rival || !(s.stations[town] >= 0)) return
-    s.wars[town] = { rival: rival.id, periods: 0, service: [0, 0] }
+    s.wars[town] = { rival: rival.id, periods: 0, service: [0, 0], extra: 0 }
     report(
       s,
       'Rate war with ' + rival.name + ' in ' + towns[town].name + '.',

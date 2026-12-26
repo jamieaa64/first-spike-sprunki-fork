@@ -2434,6 +2434,13 @@ onUnmounted(() => {
             <p>
               Your service this period:
               {{ Math.round(playerShare(war) * 100) }}%.
+              <b v-if="war.extra"
+                >{{
+                  state.rivals.find(({ id }) => id === war!.rival)!.name
+                }}
+                has {{ war.extra }} extra
+                {{ war.extra === 1 ? 'train' : 'trains' }} here.</b
+              >
               {{
                 war.periods
                   ? 'The council can decide at the end of ' + periodEnd + '.'
@@ -2448,7 +2455,8 @@ onUnmounted(() => {
           <p>
             You cannot cross a rival's track. Building into its station starts a
             rate war. Cutthroat rivals may build into yours, or buy enough of
-            your shares to take you over.
+            your shares to take you over. They pick towns where few of your
+            trains call, and add trains to the fight while their money lasts.
           </p>
           <p>
             In a rate war deliveries to the town pay half. The council counts

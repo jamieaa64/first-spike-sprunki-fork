@@ -28,6 +28,7 @@ import {
   openBook,
   months,
 } from '../books.ts'
+import { embezzled } from '../books.ts'
 import { doublingRate, towerPrice } from '../signals.ts'
 import {
   stationSize,
@@ -39,6 +40,7 @@ import {
 } from '../stations.ts'
 import { engineModel, upkeep, overdraftRate } from '../engines.ts'
 import { extraCar } from '../market.ts'
+import { excuse } from '../surprises.ts'
 import { type Rival, rivalTrains, transfer as transferSize } from '../rivals.ts'
 import {
   stakeLimit,
@@ -491,7 +493,7 @@ export function createFinance(
     post(s, 'embezzled', amount)
     report(
       s,
-      `The books show ${money(amount)} that nobody can explain. The auditor has gone fishing.`,
+      `The books show ${money(amount)} that nobody can explain. ${excuse(Math.round(embezzled(s.books) / amount))}`,
     )
     return amount
   }

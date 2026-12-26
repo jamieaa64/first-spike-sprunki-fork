@@ -8,6 +8,7 @@ import {
   rivalCash,
   rivalService,
   routeIncome,
+  warTrains,
 } from '../src/rivals.ts'
 import { stationSize } from '../src/stations.ts'
 
@@ -262,7 +263,7 @@ test('building into a rival station starts a rate war', () => {
     null,
     null,
     null,
-    { rival: companies[0].id, periods: 0, service: [0, 0] },
+    { rival: companies[0].id, periods: 0, service: [0, 0], extra: 0 },
     null,
     null,
     null,
@@ -336,6 +337,35 @@ test('a rival brings service to a contested town every month', () => {
   const [mine, theirs] = s.wars[fairfield].service
   assert.ok(Math.abs(theirs - 10 * 1.05) < 1e-9)
   assert.equal(mine, 0)
+})
+
+test('a cutthroat rival adds paid trains to one fight, while it can', () => {
+  const run = (competition, cash) => {
+    const s = game()
+    build(s, pine, mill)
+    const it = rival(s, [
+      [fairfield, kingsport],
+      [fairfield, mill],
+    ])
+    build(s, pine, fairfield)
+    // A second contested town, without the track to it.
+    s.wars[kingsport] = { ...structuredClone(s.wars[fairfield]) }
+    s.competition = competition
+    it.cash = cash
+    // The player serves both towns, Kingsport less.
+    s.wars[fairfield].service = [90, 0]
+    s.wars[kingsport].service = [60, 0]
+    sim.tick(s, 6)
+    return { s, it }
+  }
+  const { s, it } = run('cutthroat', 100000)
+  assert.equal(s.wars[kingsport].extra, warTrains)
+  assert.equal(s.wars[fairfield].extra, 0)
+  assert.ok(s.wars[kingsport].service[1] > s.wars[fairfield].service[1] + 30)
+  assert.ok(it.cash < 100000)
+  assert.equal(run('friendly', 100000).s.wars[kingsport].extra, 0)
+  // Without money for a year of trains it adds none.
+  assert.equal(run('cutthroat', 1000).s.wars[kingsport].extra, 0)
 })
 
 test('the first council cannot decide, and service starts again', () => {

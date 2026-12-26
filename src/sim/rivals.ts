@@ -19,6 +19,11 @@ import {
   votingPeriods,
   majority,
   lossRadius,
+  warTrains,
+  warTrainService,
+  warTrainCost,
+  regionAttack,
+  raidMonths,
 } from '../rivals.ts'
 import type { Edge, State, StatePart } from './state.ts'
 import { depot } from '../stations.ts'
@@ -318,25 +323,63 @@ export function createRivals(
       .sort((a, b) => b.income / b.price - a.income / a.price)
   }
 
+  // What a rival's lines bring in this month.
+  const monthly = (s: State, rival: Rival) =>
+    rival.routes.reduce(
+      (sum, { a, b }) =>
+        sum +
+        Math.round(
+          (routeIncome(worth(a, b), s.people[a] + s.people[b]) *
+            s.dollar *
+            pace(s.climate) *
+            (controls(rival) ? 1 : rivalShare(s.level))) /
+            (s.wars[a] || s.wars[b] ? 2 : 1),
+        ),
+      0,
+    )
+
+  // A cutthroat rival puts its trains into one fight at a time: the one it is
+  // in already, or else the town the player serves least. It adds one a month
+  // while the player still has more than a third of the vote and it can afford a
+  // year of them.
+  function fight(s: State, rival: Rival, second: number) {
+    const wars = s.wars.flatMap((war, town) =>
+      war?.rival === rival.id ? [{ war, town }] : [],
+    )
+    if (!wars.length) return
+    const cost = priced(s, warTrainCost)
+    const { war, town } =
+      wars.find(({ war }) => war.extra) ??
+      wars.sort((a, b) => a.war.service[0] - b.war.service[0])[0]
+    const winning = playerShare(war) < 1 - majority
+    const spare = rival.cash - priced(s, rivalReserve)
+    if (spare < cost * war.extra) war.extra = Math.floor(Math.max(0, spare) / cost)
+    else if (
+      !winning &&
+      war.service[0] &&
+      war.extra < warTrains &&
+      spare >= 12 * cost * (war.extra + 1)
+    ) {
+      war.extra++
+      if (war.extra === 1)
+        report(
+          s,
+          rival.name + ' is running extra trains to ' + towns[town].name + '.',
+          second,
+        )
+    }
+    rival.cash -= cost * war.extra
+    war.service[1] += warTrainService * war.extra
+  }
+
   function runRivals(s: State, second: number) {
     if (s.competition === 'off') return
     const month = months(s.calendar, second)
     if (month && month % periodMonths === 0) councils(s, second)
     for (const rival of s.rivals) {
-      for (const { a, b } of rival.routes) {
-        const income = Math.round(
-          (routeIncome(
-            worth(a, b),
-            s.people[a] + s.people[b],
-          ) *
-            s.dollar *
-            pace(s.climate) *
-            (controls(rival) ? 1 : rivalShare(s.level))) /
-            (s.wars[a] || s.wars[b] ? 2 : 1),
-        )
-        rival.cash += income
-        rival.revenue += income
-      }
+      const income = monthly(s, rival)
+      rival.cash += income
+      rival.revenue += income
       if (month % 12 === 0)
         rival.cash -= (rival.bonds * bondValue * openingRate) / 100
       s.wars.forEach((war, town) => {
@@ -350,8 +393,15 @@ export function createRivals(
         sellStake(s, rival, second)
       // One the player controls waits for orders.
       if (controls(rival)) continue
+      if (s.competition === 'cutthroat') fight(s, rival, second)
       if (random(s) < (terrain ? regionExpansion : expansionChance))
         expand(s, rival, second)
+      else if (
+        terrain &&
+        s.competition === 'cutthroat' &&
+        random(s) < regionAttack
+      )
+        expand(s, rival, second, true)
       manage(s, rival)
       if (s.competition === 'cutthroat') raid(s, rival, second)
       if (s.ending) return
@@ -453,8 +503,15 @@ export function createRivals(
       price = buyingPrice(price, left)
       cost += Math.round(price * lot)
     }
-    if (cost + priced(s, rivalReserve) > rival.cash || random(s) >= raidChance) return
-    shares.price = buyingPrice(shares.price, open)
+    const reserve = priced(s, rivalReserve)
+    const next = buyingPrice(shares.price, open)
+    if (
+      cost + reserve > rival.cash + raidMonths * monthly(s, rival) ||
+      Math.round(next * lot) + reserve > rival.cash ||
+      random(s) >= raidChance
+    )
+      return
+    shares.price = next
     rival.cash -= Math.round(shares.price * lot)
     rival.stake += lot
     if (rival.stake > shares.total / 2) s.ending = 'takeover'
@@ -494,7 +551,10 @@ export function createRivals(
     const open = publicShares(rival)
     if (
       !open ||
-      (rival.held <= shares.treasury && rival.cash < priced(s, rivalSurplus[1]))
+      // A cutthroat one has better uses for a surplus.
+      (rival.held <= shares.treasury &&
+        (s.competition === 'cutthroat' ||
+          rival.cash < priced(s, rivalSurplus[1])))
     )
       return
     const price = buyingPrice(shares.price, open)
@@ -505,19 +565,26 @@ export function createRivals(
     shares.treasury += lot
   }
 
-  function expand(s: State, rival: Rival, second: number) {
+  function expand(s: State, rival: Rival, second: number, fighting = false) {
     const own = towns.flatMap((_, i) => (rival.stations[i] >= 0 ? [i] : []))
     const search = (to: number[]) =>
       (terrain ? promising(s, own, to).slice(0, surveyHomes) : own)
         .flatMap((from) => prospects(s, rival, from, to).slice(0, 1))
         .sort((a, b) => b.income / b.price - a.income / a.price)[0]
-    const targets = towns.flatMap(({ rural }, i) =>
-      !rural && s.stations[i] >= 0 && !rivalAt(s, i) ? [i] : [],
-    )
-    const attack = s.competition === 'cutthroat' && random(s) < attackChance
+    // It picks its fights where few of the player's trains call.
+    const calls = (town: number) =>
+      s.trains.filter((t) => t.stops.some((stop) => stop.town === town)).length
+    const open = towns
+      .flatMap(({ rural }, i) =>
+        !rural && s.stations[i] >= 0 && !rivalAt(s, i) ? [i] : [],
+      )
+      .sort((a, b) => calls(a) - calls(b))
+    const targets = open.slice(0, Math.ceil(open.length / 2))
+    const attack =
+      fighting || (s.competition === 'cutthroat' && random(s) < attackChance)
     const plan =
       (attack && search(targets)) ||
-      search(unserved(s)) ||
+      (!fighting && search(unserved(s))) ||
       (s.competition === 'cutthroat' && search(targets))
     if (!plan || plan.price + priced(s, rivalReserve) > rival.cash) return
     extend(s, rival, plan, second)

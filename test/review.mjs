@@ -86,7 +86,7 @@ test('network labels agree with the route search', () => {
 test('a game saved in the middle of everything resumes exactly', () => {
   // This seed and timetable put the company in a raid during a boom.
   const sim = createSimulation({ ...valley, secondsPerMonth: 5 })
-  const s = sim.fresh(valley.cash, 8)
+  const s = sim.fresh(valley.cash, 16)
   s.competition = 'cutthroat'
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   for (const cargo of ['Timber', 'Passengers', 'Mail'])

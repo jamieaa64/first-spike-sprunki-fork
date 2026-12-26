@@ -3,7 +3,14 @@ import assert from 'node:assert/strict'
 import { createSimulation } from '../src/sim.ts'
 import { eastern, valley } from '../src/scenarios.ts'
 import { embezzled, financing } from '../src/books.ts'
-import { oddNews, serpent } from '../src/surprises.ts'
+import {
+  circus,
+  excuse,
+  oddNews,
+  quip,
+  serpent,
+  visitor,
+} from '../src/surprises.ts'
 
 test('embezzled money is cash, but never earnings, and stays in the books', () => {
   const sim = createSimulation(valley)
@@ -49,4 +56,47 @@ test('the news reaches a running game', () => {
 test('the serpent is seldom seen', () => {
   const trips = Array.from({ length: 130 }, (_, i) => i)
   assert.equal(trips.filter((n) => serpent(3, n)).length, 10)
+})
+
+test('visitors keep to their months', () => {
+  assert.equal(visitor('england', 1880, 11), 'sleigh')
+  assert.equal(visitor('england', 1881, 11), null)
+  assert.equal(visitor('western-usa', 1947, 6), 'saucer')
+  assert.equal(visitor('eastern-usa', 1947, 6), null)
+  const seen = new Set()
+  for (let year = 1830; year < 1870; year++)
+    for (let month = 0; month < 12; month++)
+      seen.add(visitor('europe', year, month))
+  assert.deepEqual(seen, new Set([null, 'sleigh', 'ghost', 'balloon']))
+})
+
+test('the circus fills the largest served town with riders', () => {
+  assert.equal(circus(1872, 5, [3, 9, 4], [1, -1, 2]), 2)
+  assert.equal(circus(1872, 6, [3, 9, 4], [1, -1, 2]), -1)
+  assert.equal(circus(1872, 5, [3, 9], [-1, -1]), -1)
+  const sim = createSimulation(valley)
+  const waiting = (year) => {
+    const s = sim.fresh(100000)
+    s.competition = 'off'
+    s.calendar.year = year
+    sim.build(s, [sim.towns[0].p, sim.towns[1].p])
+    sim.tick(s, 5 * s.calendar.secondsPerMonth + 1)
+    // Empty the platforms, then wait for the crowd.
+    s.passengers.waiting.forEach((row) => row.fill(0))
+    sim.tick(s, 12)
+    return [s, s.passengers.waiting.flat().reduce((n, m) => n + m, 0)]
+  }
+  const [s, crowd] = waiting(1872)
+  assert.match([s.news, ...s.papers].map((n) => n.text).join(' '), /circus/)
+  assert.ok(crowd > waiting(1873)[1])
+})
+
+test('some names have an answer', () => {
+  const sim = createSimulation(valley)
+  const s = sim.fresh()
+  sim.nameRailroad(s, 'Iron Valley Railway')
+  assert.match(s.news.text, /hats/)
+  assert.equal(quip('Night Mail'), '')
+  assert.notEqual(excuse(1), excuse(2))
+  assert.equal(excuse(50), excuse(5))
 })

@@ -31,6 +31,8 @@ export type War = {
   rival: string
   periods: number
   service: [player: number, rival: number]
+  // Extra trains a cutthroat rival is running to win it.
+  extra: number
 }
 export const companies = [
   {
@@ -79,6 +81,16 @@ export const routeIncome = (distance: number, demand: number) =>
   Math.min(fullTrain, Math.round(0.5 * distance * demand))
 // Carloads a month that a rival moves through a contested town.
 export const rivalService = (routes: number) => 0.35 * (1 + routes)
+// A cutthroat rival adds trains, one a month, to the fight it can win most
+// easily. Each brings this many carloads a month, and costs money to run.
+export const warTrains = 3
+export const warTrainService = 2.5
+export const warTrainCost = 60
+// How often one looks for a fight on a region, beside its other building.
+export const regionAttack = 1 / 24
+// A cutthroat rival starts buying the player's shares when its cash and this
+// many months of receipts would pay for control.
+export const raidMonths = 24
 // The council needs two thirds, from the second fiscal period of the war.
 export const majority = 2 / 3
 export const votingPeriods = 2
