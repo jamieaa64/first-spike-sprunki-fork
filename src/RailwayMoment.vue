@@ -312,7 +312,8 @@ const train = computed(
 <style scoped>
 .moment {
   position: fixed;
-  bottom: 3vh;
+  /* Above the line for messages. */
+  bottom: max(3vh, 64px);
   left: calc(50% - 182px);
   transform: translateX(-50%);
   width: min(560px, calc(100vw - 32px));

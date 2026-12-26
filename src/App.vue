@@ -76,7 +76,7 @@ import {
   warning,
 } from './finance'
 import { scenarios, startingIn } from './scenarios'
-import { launch, viewSize, type MapTarget } from './map'
+import { launch, rivalColors, viewSize, type MapTarget } from './map'
 import { board, lay, squareInfo, waiting } from './board'
 import { moments } from './moments'
 import RailwayMoment from './RailwayMoment.vue'
@@ -639,17 +639,20 @@ function moveSquare(event: KeyboardEvent) {
   if (extending) extend(square.value)
 }
 const goal = computed(() => sim.objective(state))
-function switchMap(event: Event) {
-  const id = (event.target as HTMLSelectElement).value
+// Choosing in a list only picks a map or city. A button beside it acts, since
+// typing a letter in a list already changes the choice.
+const nextMap = ref(scenario.id)
+const nextCity = ref<number | ''>('')
+function switchMap() {
   const url = new URL(location.href)
-  url.searchParams.set('scenario', id)
+  url.searchParams.set('scenario', nextMap.value)
   url.searchParams.delete('start')
   save()
   if (
     !saved.value &&
     !confirm('This railway could not be saved. Leave anyway?')
   ) {
-    ;(event.target as HTMLSelectElement).value = scenario.id
+    nextMap.value = scenario.id
     return
   }
   location.assign(url)
@@ -881,7 +884,27 @@ function reveal() {
     const top = nav.getBoundingClientRect().top
     if (top < 0 || top > window.innerHeight / 2)
       nav.scrollIntoView({ block: 'start' })
+    focusPanel()
   })
+}
+// A keyboard goes on from the top of the panel's new contents.
+function focusPanel() {
+  const heading =
+    document.querySelector<HTMLElement>('#dispatch') ??
+    document.querySelector<HTMLElement>('aside h2') ??
+    document.querySelector<HTMLElement>('aside nav .on')
+  if (heading?.tagName === 'H2') heading.tabIndex = -1
+  heading?.focus({ preventScroll: true })
+}
+// Many buttons vanish or go gray once they have done their work, which would
+// leave the keyboard nowhere.
+async function keepFocus(event: MouseEvent) {
+  const button = (event.target as Element).closest('button')
+  if (!button) return
+  await nextTick()
+  if (button.isConnected && !button.disabled) return
+  const now = document.activeElement
+  if (!now || now === document.body || now === button) focusPanel()
 }
 function planAnother() {
   proposeFirst()
@@ -916,19 +939,17 @@ function inspectCargo(c: Cargo | null) {
 function startAt(i: number) {
   const [p] = stakes(state, [towns.value[i].p])
   choose(p)
+  square.value = p
   map?.look(p, true)
-}
-function startAtCity(list: HTMLSelectElement) {
-  square.value = towns.value[+list.value].p
-  startAt(+list.value)
-  // The arrow keys lay track next.
-  document.getElementById('map')?.focus({ preventScroll: true })
+  // The arrow keys lay track next, and on a phone the map may be out of sight.
+  const box = document.getElementById('map')
+  box?.focus({ preventScroll: true })
+  box?.scrollIntoView({ block: 'nearest' })
 }
 function surveyFrom(i: number) {
   show('build')
   tool.value = 'track'
   startAt(i)
-  reveal()
 }
 function mapClick({ p, train, town, cargo: product }: MapTarget) {
   if (state.ending) return
@@ -1402,13 +1423,15 @@ onUnmounted(() => {
         <select
           class="scenario"
           aria-label="Scenario"
-          :value="scenario.id"
-          @change="switchMap"
+          v-model="nextMap"
         >
           <option v-for="s in scenarios" :value="s.id">
             {{ s.title }}{{ s.terrain ? '' : ` · ${s.towns.length} towns` }}
           </option>
         </select>
+        <button v-if="nextMap !== scenario.id" @click="switchMap">
+          Open map
+        </button>
         <div class="speeds" role="group" aria-label="Game speed">
           <button
             v-for="v in [0, 1, 2, 5]"
@@ -1494,13 +1517,16 @@ onUnmounted(() => {
       <div
         id="map"
         tabindex="0"
-        role="group"
+        role="application"
         aria-label="Railway map. Use arrow keys to inspect squares."
         aria-describedby="square-key"
         @keydown="moveSquare"
         @focus="square < 0 && (square = 0)"
         :class="{ inspect: inspecting }"
-        :style="{ aspectRatio: display.width + '/' + display.height }"
+        :style="{
+          aspectRatio: display.width + '/' + display.height,
+          '--ratio': display.width / display.height,
+        }"
       ></div>
       <div id="square-key" aria-live="polite">
         <template v-if="square >= 0"
@@ -1613,48 +1639,14 @@ onUnmounted(() => {
         }}
         {{
           jam.others
-            ? `Trains are also stuck at ${jam.others} other ${jam.others === 1 ? 'signal' : 'signals'}${region ? '. The whole map shows those lines in red.' : '.'}`
+            ? `Trains are also stuck at ${jam.others} other ${jam.others === 1 ? 'signal' : 'signals'}${region ? '. The whole map shows those lines as red dashes.' : '.'}`
             : ''
         }}
         <button @click="showSignal(jam.p)">Show this signal</button>
       </p>
-      <div v-if="stops.length" class="lists">
-        <button
-          v-for="(n, name) in {
-            trains: state.trains.length,
-            stations: stops.length,
-          }"
-          :class="{ on: list === name }"
-          :aria-pressed="list === name"
-          @click="list = name"
-        >
-          {{ name === 'trains' ? 'Trains' : 'Stations' }} · {{ n }}
-        </button>
-      </div>
-      <StationList
-        v-if="list === 'stations' && stops.length"
-        :sim="sim"
-        :state="state"
-        :areas="industry"
-        @view="inspectTown"
-      />
-
-      <TrainList
-        v-else-if="state.trains.length"
-        :sim="sim"
-        :state="state"
-        :shop="shop"
-        :money="money"
-        :status="status"
-        :consist="consist"
-        @view="inspectTrain"
-        @edit="editTrains"
-        @another="another"
-        @replace="replaceAll"
-      />
     </section>
-    <aside>
-      <nav>
+    <aside @click="keepFocus">
+      <nav aria-label="Panels">
         <button
           v-for="name in [
             'build',
@@ -1665,6 +1657,7 @@ onUnmounted(() => {
             'books',
           ] as const"
           :class="{ on: tab === name }"
+          :aria-pressed="tab === name"
           @click="show(name)"
         >
           {{ name[0].toUpperCase() + name.slice(1) }}
@@ -1678,7 +1671,6 @@ onUnmounted(() => {
             : 'This browser is blocking storage, so this railway will not be saved.'
         }}
       </p>
-      <p role="status" v-if="message">{{ message }}</p>
       <template v-if="state.ending">
         <h2>
           {{
@@ -2280,7 +2272,14 @@ onUnmounted(() => {
         <p v-else-if="!state.rivals.length">
           No other railroad has opened yet. The first may appear after a year.
         </p>
-        <div v-for="rival in state.rivals" class="market">
+        <div v-for="(rival, i) in state.rivals" class="market">
+          <i
+            class="swatch"
+            role="img"
+            aria-label="Color on the map"
+            title="Color on the map"
+            :style="{ background: rivalColors[i] }"
+          ></i>
           <b>{{ rival.name }}</b>
           <p>
             President {{ rival.president }} · {{ money(rival.cash) }} in hand ·
@@ -2781,13 +2780,20 @@ onUnmounted(() => {
         <select
           v-if="!points.length && region"
           aria-label="City to start at"
-          @change="startAtCity($event.target as HTMLSelectElement)"
+          v-model="nextCity"
         >
-          <option value="" disabled selected>Choose a city</option>
+          <option value="" disabled>Choose a city</option>
           <option v-for="{ name, i } in byName" :key="i" :value="i">
             {{ state.stations[i] >= 0 ? '◆ ' : '' }}{{ name }}
           </option>
         </select>
+        <button
+          v-if="!points.length && region"
+          :disabled="nextCity === ''"
+          @click="nextCity !== '' && startAt(nextCity)"
+        >
+          Start here
+        </button>
         <div v-else-if="!points.length" class="towns">
           <button
             v-for="(t, i) in towns"
@@ -2946,7 +2952,50 @@ onUnmounted(() => {
         <p><button @click="mode(true)">Back to construction</button></p>
       </template>
     </aside>
+    <div class="railway">
+      <div v-if="stops.length" class="lists">
+        <button
+          v-for="(n, name) in {
+            trains: state.trains.length,
+            stations: stops.length,
+          }"
+          :class="{ on: list === name }"
+          :aria-pressed="list === name"
+          @click="list = name"
+        >
+          {{ name === 'trains' ? 'Trains' : 'Stations' }} · {{ n }}
+        </button>
+      </div>
+      <StationList
+        v-if="list === 'stations' && stops.length"
+        :sim="sim"
+        :state="state"
+        :areas="industry"
+        @view="inspectTown"
+      />
+
+      <TrainList
+        v-else-if="state.trains.length"
+        :sim="sim"
+        :state="state"
+        :shop="shop"
+        :money="money"
+        :status="status"
+        :consist="consist"
+        @view="inspectTrain"
+        @edit="editTrains"
+        @another="another"
+        @replace="replaceAll"
+      />
+    </div>
   </main>
+  <!-- Always on the page, so that screen readers notice a new message. -->
+  <div class="message" :class="{ empty: !message }">
+    <span role="status">{{ message }}</span>
+    <button v-if="message" aria-label="Dismiss message" @click="message = ''">
+      ×
+    </button>
+  </div>
   <EngineGuide
     v-if="guide"
     :sim="sim"
@@ -2980,6 +3029,38 @@ onUnmounted(() => {
   </footer>
 </template>
 <style>
+/* Stays at the foot of the window until the end of the page is in sight. */
+.message {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 max(4vw, (100vw - 1320px)/2);
+  padding: 8px 12px;
+  background: #f5e8c6;
+  border: 1px solid #cab993;
+  border-left: 3px solid #ba792f;
+}
+.message.empty {
+  padding: 0;
+  border: 0;
+}
+.message button {
+  padding: 4px 10px;
+}
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border: 1px solid #28382d;
+}
+summary {
+  padding: 6px 0;
+}
 .lists {
   display: flex;
   gap: 4px;
@@ -3201,11 +3282,16 @@ strong {
   margin-top: 6px;
 }
 main {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) 340px;
   align-items: start;
-  gap: 24px;
+  gap: 0 24px;
 }
-section {
-  flex: 1;
+aside {
+  grid-area: 1 / 2 / 3;
+}
+section,
+.railway {
   min-width: 0;
 }
 .bar,
@@ -3239,10 +3325,16 @@ button {
   border: 1px solid #b4ad94;
   padding: 9px 12px;
 }
-button:hover,
 .on {
   background: #224439;
   color: white;
+}
+/* A finger leaves the last button it touched in this state. */
+@media (hover: hover) {
+  button:hover {
+    background: #224439;
+    color: white;
+  }
 }
 .guide-link {
   width: 100%;
@@ -3315,7 +3407,7 @@ aside p button + button {
   font-family: monospace;
 }
 #map:focus-visible {
-  outline-color: #b44317;
+  outline: 5px solid #b44317;
 }
 #map.inspect {
   cursor: pointer;
@@ -3423,6 +3515,42 @@ footer select {
   }
   footer {
     gap: 8px;
+  }
+  header {
+    padding-block: 12px;
+  }
+  header div:not(:first-child) {
+    flex: 1;
+    min-width: 0;
+  }
+  header small {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  /* Smaller letters make an iPhone zoom in on the field. */
+  select,
+  .tools select,
+  .finder input,
+  .christen input {
+    font-size: 16px;
+  }
+}
+@media (pointer: coarse) {
+  button,
+  .tools button,
+  .buyers button,
+  .towns button,
+  select {
+    min-height: 40px;
+  }
+}
+/* A phone on its side: the page shows below the map and beside it, so there is
+   always somewhere to scroll. */
+@media (max-height: 500px) {
+  #map {
+    width: min(100%, 70vh * var(--ratio));
+    width: min(100%, 70dvh * var(--ratio));
+    margin: 0 auto;
   }
 }
 </style>

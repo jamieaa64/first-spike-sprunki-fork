@@ -27,6 +27,12 @@ export const viewSize = ({ cols, rows, size }: Simulation) => ({
 })
 const closest = 2.5
 const zoomStep = 1.5
+// On a narrow screen the view is shrunk to fit. From this much on, sizes are
+// raised to match, so squares can be tapped and names read.
+const shrunk = 1.6
+// How wide a square must be to tap it, and the widest it gets, on that screen.
+const tapped = 28
+const widest = 48
 // Below this only names, track and trains are drawn, as from a distance.
 const farAway = 0.65
 // The land of a region is drawn in pieces of this many squares a side, as they
@@ -113,8 +119,12 @@ export function launch(
   const farthest = Math.min(view.width / width, view.height / height)
   // The upper left corner of the view and the scale. Neither is saved.
   const camera = { x: 0, y: 0, zoom: farthest }
+  // How many pixels of the view go into one of a narrow screen, and 1 elsewhere.
+  let narrow = 1
+  const nearest = () => Math.max(closest, (widest / size) * narrow)
+  const closeUp = () => Math.max(1, narrow > 1 ? (tapped / size) * narrow : 0)
   function clampCamera() {
-    camera.zoom = Math.min(closest, Math.max(farthest, camera.zoom))
+    camera.zoom = Math.min(nearest(), Math.max(farthest, camera.zoom))
     // A map smaller than the view stays in the middle.
     const clamp = (at: number, shown: number, all: number) =>
       shown >= all
@@ -128,7 +138,7 @@ export function launch(
   function zoomTo(zoom: number, a = view.width / 2, b = view.height / 2) {
     const before = camera.zoom
     const at = { x: camera.x + a / before, y: camera.y + b / before }
-    camera.zoom = Math.min(closest, Math.max(farthest, zoom))
+    camera.zoom = Math.min(nearest(), Math.max(farthest, zoom))
     camera.x = at.x - a / camera.zoom
     camera.y = at.y - b / camera.zoom
     clampCamera()
@@ -477,6 +487,8 @@ export function launch(
     small: boolean
     // The square where a drag would lay track.
     lay: number | null
+    // How far down the window a finger is.
+    finger: number | null
   } | null = null
   // The distance between two fingers.
   let pinch = 0
@@ -499,17 +511,20 @@ export function launch(
   }
   // Whether a drag from this square lays track. It goes on from the end of the
   // line, or starts one at a town or on the player's track. With the whole map
-  // in view there is nowhere to move to, so a line can start anywhere.
-  function lays(p: number) {
+  // in view there is nowhere to move to, so a line can start anywhere, but not
+  // under a finger, which may be scrolling the page.
+  function lays(p: number, touch: boolean) {
     const { laying, points } = plan()
     if (!laying) return false
     if (points.length) return points.at(-1) === p
     return (
-      (wholeMap() && !region) ||
+      (wholeMap() && !region && !touch) ||
       near(p) >= 0 ||
       state.track.some(([a, b]) => a === p || b === p)
     )
   }
+  const finger = ({ event }: Phaser.Input.Pointer) =>
+    'touches' in event ? (event.touches[0]?.clientY ?? null) : null
   function create(this: Phaser.Scene) {
     texture = this.textures.createCanvas('valley', view.width, view.height)!
     this.input.addPointer(1)
@@ -553,7 +568,7 @@ export function launch(
         const [a, b] = [p.x - press.x, p.y - press.y]
         if (press.small) return lookFrom(p.x, p.y)
         // A shaky click is still a click.
-        if (!press.moved && Math.hypot(a, b) < 8) return
+        if (!press.moved && Math.hypot(a, b) < 8 * narrow) return
         if (press.lay !== null) {
           // Only now, since a second finger would have meant zooming.
           const start = inMap(press.x, press.y)
@@ -566,7 +581,11 @@ export function launch(
       }
       if (press) {
         const [a, b] = [p.x - press.x, p.y - press.y]
-        press = { ...press, x: p.x, y: p.y, moved: true }
+        // The whole map cannot move, so a finger scrolls the page instead.
+        const now = finger(p)
+        if (wholeMap() && now !== null && press.finger !== null)
+          window.scrollBy(0, press.finger - now)
+        press = { ...press, x: p.x, y: p.y, moved: true, finger: now }
         camera.x -= a / camera.zoom
         camera.y -= b / camera.zoom
         clampCamera()
@@ -601,9 +620,9 @@ export function launch(
         const at = inMap(p.x, p.y)
         const tile = cell(Math.floor(at.x / size), Math.floor(at.y / size))
         point(tile)
-        if (lays(tile)) lay = tile
+        if (lays(tile, p.wasTouch)) lay = tile
       }
-      press = { x: p.x, y: p.y, moved: small, small, lay }
+      press = { x: p.x, y: p.y, moved: small, small, lay, finger: finger(p) }
     })
     // Choosing waits for the release, since a drag moves the map.
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
@@ -612,8 +631,13 @@ export function launch(
       if (!clicked) return
       // From far away a square is too small to choose for building, so the
       // first click comes closer.
-      if (region && plan().building && camera.zoom < sheetZoom)
-        zoomTo(1, p.x, p.y)
+      if (
+        plan().building &&
+        (narrow > 1
+          ? camera.zoom < farAway * narrow
+          : region && camera.zoom < sheetZoom)
+      )
+        zoomTo(closeUp(), p.x, p.y)
       else select(inMap(p.x, p.y))
     })
   }
@@ -824,26 +848,36 @@ export function launch(
   function flow() {
     const now = performance.now()
     if (now - flowing.at > 500) flowing = { at: now, lines: measureFlow() }
-    ctx.lineCap = 'round'
+    const scale = Math.max(1, narrow / 2)
     for (const under of [true, false])
       for (const [[a, b], color, wide] of flowing.lines) {
         ctx.beginPath()
         ctx.moveTo(px(a), py(a))
         ctx.lineTo(px(b), py(b))
         ctx.strokeStyle = under ? '#2b2420' : color
-        ctx.lineWidth = (wide + (under ? 2 : 0)) / camera.zoom
+        ctx.lineWidth = ((wide + (under ? 2 : 0)) * scale) / camera.zoom
+        // Dashes tell stuck track from busy track without the color.
+        const stuck = !under && color === lineColors['Trains stuck']
+        ctx.lineCap = stuck ? 'butt' : 'round'
+        ctx.setLineDash(
+          stuck ? [6, 4].map((n) => (n * scale) / camera.zoom) : [],
+        )
         ctx.stroke()
       }
+    ctx.setLineDash([])
     ctx.lineCap = 'butt'
   }
   // What the colors mean, in the lower left corner of the view.
   function key() {
-    ctx.setTransform(1, 0, 0, 1, 10, view.height - 98)
+    const scale = Math.max(1, 0.8 * narrow)
+    ctx.setTransform(scale, 0, 0, scale, 10, view.height - 10 - 88 * scale)
     rect(0, 0, 122, 88, '#203f36e6')
     ctx.font = 'bold 13px Arial'
     ctx.textAlign = 'left'
     Object.entries(lineColors).forEach(([text, color], i) => {
-      rect(8, 13 + 20 * i, 20, 5, color)
+      if (text === 'Trains stuck')
+        for (const x of [8, 15, 22]) rect(x, 13 + 20 * i, 5, 5, color)
+      else rect(8, 13 + 20 * i, 20, 5, color)
       ctx.fillStyle = '#fff6db'
       ctx.fillText(text, 36, 20 + 20 * i)
     })
@@ -907,8 +941,10 @@ export function launch(
       ctx = texture.getContext()
       painted = tiles
     }
+    const shrink = game.scale.displayScale.x
+    narrow = shrink > shrunk ? shrink : 1
     const { zoom } = camera
-    const far = zoom < farAway
+    const far = zoom < farAway * narrow
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.fillStyle = '#203f36'
     ctx.fillRect(0, 0, view.width, view.height)
@@ -916,7 +952,9 @@ export function launch(
     ctx.imageSmoothingEnabled = zoom < 1
     layLand(tiles)
     // Names and amounts keep their size on screen when the map shrinks.
-    const letters = Math.max(1, 1 / zoom)
+    const letters = Math.max(1, Math.max(1, 0.7 * narrow) / zoom)
+    // The small print under a name grows a little more than the name.
+    const print = narrow > 1 ? Math.max(1, (0.92 * narrow) / (letters * zoom)) : 1
     hits.length = 0
     const shown: number[] = []
     if (building) {
@@ -985,7 +1023,7 @@ export function launch(
         for (const edge of edges) rail(edge, false, false, rivalColors[i])
     })
     // From far away a line shows how much it carries instead of its trains.
-    const distant = region && zoom < sheetZoom
+    const distant = region && zoom < sheetZoom * Math.max(1, narrow / 2)
     if (distant) flow()
     for (const [a, b, , double, bridge] of distant ? [] : state.track) {
       if (bridge === 'tunnel') {
@@ -1064,7 +1102,11 @@ export function launch(
       const a = q >= 0 ? px(q) : x,
         b = q >= 0 ? py(q) : y
       const target = { p: built ? p : center, town: i }
-      const spot = region ? Math.max(15, 9 * letters) : 15
+      const spot = Math.max(
+        15,
+        region ? 9 * letters : 0,
+        narrow > 1 ? (12 * narrow) / zoom : 0,
+      )
       hit(a - spot, b - spot, 2 * spot, 2 * spot, target)
       // The marker stays visible from a distance.
       const grow = region
@@ -1155,10 +1197,10 @@ export function launch(
         ctx.stroke()
       }
       const top = Math.min(
-        region && far ? y / letters + 9 : (y + (far ? 30 : 62)) / letters,
-        height / letters - 28 - 16 * lines.length,
+        (region || narrow > 1) && far ? y / letters + 9 : (y + (far ? 30 : 62)) / letters,
+        height / letters - 28 - 16 * print * lines.length,
       )
-      if (region && far) {
+      if ((region || narrow > 1) && far) {
         const box = { left: mid - w / 2, top, w }
         const covers = names.some(
           (other) =>
@@ -1180,7 +1222,7 @@ export function launch(
       ctx.fillStyle = '#fff4cf'
       ctx.fillText(name, mid, top + 19)
       // What there is to ship, and what sells here.
-      ctx.font = 'bold 12px Arial'
+      ctx.font = `bold ${12 * print}px Arial`
       lines.forEach(({ label, products, words }, k) => {
         const line = label + ' ' + words.join(', ')
         const wide = ctx.measureText(line).width + 12
@@ -1200,7 +1242,7 @@ export function launch(
                 ctx.measureText(
                   (label + ' ' + words.slice(0, j + 1).join(', ')) + ', ',
                 ).width
-          tag(left, top + 26 + 16 * k, end - left, 16, {
+          tag(left, top + 26 + 16 * print * k, end - left, 16 * print, {
             ...target,
             cargo: product ?? undefined,
           })
@@ -1208,13 +1250,13 @@ export function launch(
         }
         rect(
           at - wide / 2,
-          top + 26 + 16 * k,
+          top + 26 + 16 * print * k,
           wide,
-          16,
+          16 * print,
           cargo ? (makes ? '#ffdc65' : '#b8f5ff') : '#fff4cfee',
         )
         ctx.fillStyle = '#28382d'
-        ctx.fillText(line, at, top + 38 + 16 * k)
+        ctx.fillText(line, at, top + 26 + 16 * print * k + 12 * print)
       })
       ctx.font = 'bold 18px Georgia'
       // Half rates, during a rate war.
@@ -1243,25 +1285,26 @@ export function launch(
             const q = a === p ? b : a
             const far = Math.hypot(px(q) - px(p), py(q) - py(p))
             ctx.beginPath()
-            ctx.arc(
-              px(p) + ((px(q) - px(p)) * 18) / far,
-              py(p) + ((py(q) - py(p)) * 18) / far,
-              4,
-              0,
-              Math.PI * 2,
-            )
+            const at = {
+              x: px(p) + ((px(q) - px(p)) * 18) / far,
+              y: py(p) + ((py(q) - py(p)) * 18) / far,
+            }
+            ctx.arc(at.x, at.y, 4, 0, Math.PI * 2)
             const order = orderAt(state, p, q)
+            const stop = order !== 'proceed' && (!free(block) || !!order)
             ctx.fillStyle =
               order === 'proceed'
                 ? '#f5c933'
-                : free(block) && !order
-                  ? '#4fc06a'
-                  : '#e0402a'
+                : stop
+                  ? '#e0402a'
+                  : '#4fc06a'
             ctx.fill()
             // A white ring marks a signal set by hand.
             ctx.strokeStyle = order ? '#ffffff' : '#1c2a24'
             ctx.lineWidth = order ? 3 : 1.5
             ctx.stroke()
+            // A bar tells red from green without the color.
+            if (stop) rect(at.x - 3, at.y - 1, 6, 2, '#ffffff')
           }
     }
     if (siting) {
@@ -1561,7 +1604,7 @@ export function launch(
     // Moves the map to a square that is out of sight or near the edge. Closer
     // work also brings the map up to full size.
     look(p: number, close = false) {
-      if (close && camera.zoom < 1) zoomTo(1)
+      if (close && camera.zoom < closeUp()) zoomTo(closeUp())
       if (seen(px(p), py(p), -80) || wholeMap()) return
       camera.x = px(p) - view.width / camera.zoom / 2
       camera.y = py(p) - view.height / camera.zoom / 2

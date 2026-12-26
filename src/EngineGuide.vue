@@ -121,7 +121,7 @@ const availability = computed(() => {
           <output>{{ trial }}</output>
         </div>
       </div>
-      <div class="detail" aria-live="polite">
+      <div class="detail">
         <label for="mobile-model" class="mobile"
           >Locomotive · speed · shop years</label
         >
@@ -135,7 +135,7 @@ const availability = computed(() => {
             {{ m.name }} · {{ mph(m, cars, grade) }} mph · {{ m.year }}–{{ lastSaleYear(m) }}
           </option>
         </select>
-        <div class="title">
+        <div class="title" aria-live="polite">
           <h3>{{ unbroken(model.name) }}</h3>
           <span>{{ availability }}</span>
         </div>

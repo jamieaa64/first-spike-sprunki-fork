@@ -196,7 +196,7 @@ const name = (i: number) => props.sim.nameOf(props.state, i)
               ? 'load'
               : 'loads'
         }}
-        · ${{ d.full.toLocaleString('en-US') }} full
+        · {{ sim.money(d.full) }} full
         <b v-if="d.expires"> · bonus expires</b>
       </span>
       <span v-if="s.needs"
