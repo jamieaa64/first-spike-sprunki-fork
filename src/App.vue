@@ -154,6 +154,7 @@ const sim = through(
     'embezzle',
     'sellBond',
     'repayBond',
+    'refinance',
     'repayRivalBond',
     'declareBankruptcy',
     'acceptOffer',
@@ -257,6 +258,7 @@ function bankrupt() {
     return
   deal(sim.declareBankruptcy(state), 'Bankruptcy declared.')
 }
+const swapRate = computed(() => sim.refinanceRate(state))
 const raiders = computed(() => state.rivals.filter(({ stake }) => stake))
 const confidence = computed(() => {
   const { anger } = state.holders
@@ -2568,6 +2570,18 @@ onUnmounted(() => {
             @click="deal(sim.repayBond(state), 'Bond repaid.')"
           >
             Repay the {{ Math.max(...state.bonds) }}% bond
+          </button>
+          <button
+            v-if="swapRate !== null"
+            :disabled="state.cash < bondValue"
+            @click="deal(sim.refinance(state), 'Bond refinanced.')"
+          >
+            Refinance the {{ Math.max(...state.bonds) }}% bond at
+            {{ swapRate }}% · saves
+            {{
+              money(((Math.max(...state.bonds) - swapRate) * bondValue) / 100)
+            }}
+            a year
           </button>
           <button v-if="state.bonds.length" @click="bankrupt">
             Declare bankruptcy

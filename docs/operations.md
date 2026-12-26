@@ -823,6 +823,8 @@ The next bond's rate is 4%, plus 1 for each bond outstanding (every second one o
 
 Selling a bond brings in $4,000. Repaying costs $4,000 and retires the most expensive one first. A bond keeps its rate.
 
+**Refinance** repays the most expensive bond and sells a new one in its place. Books shows it only when the new rate would be lower, with the saving in interest. It needs $4,000 in hand, because the old bond is repaid first. The original's manual advises doing this in a boom (M 103). Nothing tells you when the chance has come, and it lowers no debt.
+
 ### Shares
 
 Every trade is for 100 shares. A purchase moves the price up by 100 divided by the shares the public holds, and is settled at the new price. A sale moves it back down and is settled there, so buying and selling straight back loses money. Shares you buy in your own company go to its treasury. Holding half of them means you cannot be replaced.

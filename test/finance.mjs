@@ -121,6 +121,37 @@ test('the bond rate follows debt, the economy and past bankruptcies', () => {
   reloads(s)
 })
 
+test('refinancing swaps the dearest bond when that lowers its rate', () => {
+  const s = game()
+  s.bonds = [4, 5, 6]
+  fund(s, 4000)
+  // In the times they were sold in, there is nothing to gain.
+  assert.equal(sim.refinanceRate(s), null)
+  refused(s, () => sim.refinance(s))
+  s.climate = 4
+  assert.equal(sim.refinanceRate(s), 4)
+  assert.ok(sim.refinance(s))
+  assert.deepEqual(s.bonds, [4, 5, 4])
+  assert.ok(sim.refinance(s))
+  assert.deepEqual(s.bonds, [4, 4, 4])
+  assert.equal(s.cash, 4000)
+  // The three are now as cheap as they get.
+  refused(s, () => sim.refinance(s))
+  balanced(s)
+  reloads(s)
+  // It takes the price of a bond in hand, and lenders who still lend.
+  s.bonds = [4, 5, 6]
+  fund(s, 3999)
+  refused(s, () => sim.refinance(s))
+  fund(s, 4000)
+  s.receivership = true
+  refused(s, () => sim.refinance(s))
+  // A panic offers no help.
+  s.receivership = false
+  s.climate = 0
+  assert.equal(sim.refinanceRate(s), null)
+})
+
 test('repaying removes the dearest bond and needs its price', () => {
   const s = game()
   s.bonds = [4, 7, 5]

@@ -131,6 +131,24 @@ export function createFinance(
     return true
   }
 
+  // The rate a new bond would have in place of the most expensive one, or null
+  // if the swap would not lower it.
+  function refinanceRate(s: State) {
+    if (s.receivership || !s.bonds.length) return null
+    const rate = bondRate(
+      s.bonds.length - 1,
+      s.climate,
+      s.bankruptcies,
+      !!frontier,
+    )
+    return rate < rateLimit && rate < Math.max(...s.bonds) ? rate : null
+  }
+
+  // One bond at a time. The old one is repaid first, so it takes the cash.
+  function refinance(s: State) {
+    return refinanceRate(s) !== null && repayBond(s) && sellBond(s)
+  }
+
   const bankruptError = (s: State) =>
     s.bonds.length ? '' : 'There are no bonds to be relieved of.'
 
@@ -507,6 +525,8 @@ export function createFinance(
     bondError,
     sellBond,
     repayBond,
+    refinanceRate,
+    refinance,
     bankruptError,
     declareBankruptcy,
     holdings,
