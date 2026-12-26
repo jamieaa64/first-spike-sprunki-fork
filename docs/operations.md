@@ -783,6 +783,7 @@ As in the original (M 107–110, see the [inventory sources](inventory.md#source
 - Each month it earns `0.5 × distance × the two towns' demand`, up to $130, for each route in normal [times](#the-economy), halved if either end is in a rate war. It pays no upkeep.
 - In one month in three it looks to expand. It needs the price of the line, a depot and $1,600 for trains, and keeps $1,000 back.
 - Friendly rivals build only to towns without a station. Cutthroat ones also build into yours, preferring a fight one time in four or when no empty town will do.
+- A cutthroat rival leaves a town alone for the first two years after your station opens there, and for two years after you win it.
 - A cutthroat rival picks its fights among the half of your towns where the fewest of your trains call. On the large maps it also looks for one about once in four years, beside its other building.
 - Rivals do not fight each other. A company that has closed can open again.
 

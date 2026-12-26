@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { bend, valley } from '../src/scenarios.ts'
+import { months } from '../src/books.ts'
 import {
   companies,
   quietMonths,
@@ -9,6 +10,7 @@ import {
   rivalService,
   routeIncome,
   warTrains,
+  settleMonths,
 } from '../src/rivals.ts'
 import { stationSize } from '../src/stations.ts'
 
@@ -676,6 +678,32 @@ test('only a cutthroat rival attacks when no town is left', () => {
   }
   assert.equal(routes('friendly'), 1)
   assert.ok(routes('cutthroat') > 1)
+})
+
+test('a cutthroat rival leaves a new station alone for two years', () => {
+  // How many of 20 games see a rate war in the quiet months.
+  const wars = (age) => {
+    let count = 0
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = game()
+      s.seed = seed * 7919
+      s.competition = 'cutthroat'
+      build(s, pine, ironHill)
+      build(s, pine, mill)
+      rival(s, [[fairfield, kingsport]], 1000000)
+      const month = months(s.calendar, s.time) - age
+      s.opened = s.opened.map((m) => (m === null ? null : month))
+      let fought = false
+      for (let i = 0; i < settleMonths - 1; i++) {
+        sim.tick(s, 1)
+        fought ||= s.wars.some(Boolean)
+      }
+      if (fought) count++
+    }
+    return count
+  }
+  assert.equal(wars(0), 0)
+  assert.ok(wars(settleMonths) > 10)
 })
 
 test('a loss takes towers, and goods that came from the town', () => {

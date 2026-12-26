@@ -88,6 +88,8 @@ export const warTrainService = 1.5
 export const warTrainCost = 60
 // How often one looks for a fight on a region, beside its other building.
 export const regionAttack = 1 / 48
+// A cutthroat rival leaves a new station alone for this many months.
+export const settleMonths = 24
 // A cutthroat rival starts buying the player's shares when its cash and this
 // many months of receipts would pay for control.
 export const raidMonths = 12

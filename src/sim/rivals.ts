@@ -24,6 +24,7 @@ import {
   warTrainCost,
   regionAttack,
   raidMonths,
+  settleMonths,
 } from '../rivals.ts'
 import type { Edge, State, StatePart } from './state.ts'
 import { depot } from '../stations.ts'
@@ -576,7 +577,12 @@ export function createRivals(
       s.trains.filter((t) => t.stops.some((stop) => stop.town === town)).length
     const open = towns
       .flatMap(({ rural }, i) =>
-        !rural && s.stations[i] >= 0 && !rivalAt(s, i) ? [i] : [],
+        !rural &&
+        s.stations[i] >= 0 &&
+        !rivalAt(s, i) &&
+        months(s.calendar, second) - s.opened[i]! >= settleMonths
+          ? [i]
+          : [],
       )
       .sort((a, b) => calls(a) - calls(b))
     const targets = open.slice(0, Math.ceil(open.length / 2))
