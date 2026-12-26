@@ -1,4 +1,4 @@
-# Iron Valley Railway
+# First Spike
 
 Original browser-based railway management game built with Vue, Phaser, TypeScript and Vite. Use Node 24 and npm.
 

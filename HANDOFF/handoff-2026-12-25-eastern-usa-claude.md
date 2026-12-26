@@ -30,7 +30,7 @@ All 312 tests and the build pass, and `vue-tsc` finds no errors. In headless Chr
 ## Open
 
 - Western USA, England and Europe come next, in the same way. Great Divide goes once the owner is happy with Eastern USA.
-- The game needs a wider name than Iron Valley, which stays as the small map's name. The owner has not chosen one.
+- The game is now First Spike, chosen by the owner. Iron Valley stays as the small map's name. The local folder is still `iron-valley`. Claude Code's memory is tied to the folder's path, so copy it when renaming.
 - England and Europe need their own engines.
 - Regions still use the same five goods as the small maps.
 - Founding years for Milwaukee, Scranton, Lansing and Roanoke, and early Canadian sizes, need a source.

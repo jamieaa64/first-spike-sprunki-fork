@@ -1,8 +1,8 @@
 # Feature inventory and evidence
 
-Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/iron-valley/tree/59402eae73b2a341607369545246c9da39111eeb). See the [design brief](design.md) for proposed behavior and release tests. The comparison scope is the original IBM PC game and its printed documentation. Deluxe, sequels, ports and later independent projects are outside that scope.
+Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/first-spike/tree/59402eae73b2a341607369545246c9da39111eeb). See the [design brief](design.md) for proposed behavior and release tests. The comparison scope is the original IBM PC game and its printed documentation. Deluxe, sequels, ports and later independent projects are outside that scope.
 
-**Read down the status column for the actual game.** Working means the named Iron Valley capability exists. Partial names the smaller behavior that exists. Missing means no working equivalent was found. Open flags an evidence or design question. A historical reference identifies a topic for comparison, not a requirement to duplicate it. Source keys link to the bibliography below. Manual page numbers refer to printed pages, which differ from PDF positions.
+**Read down the status column for the actual game.** Working means the named First Spike capability exists. Partial names the smaller behavior that exists. Missing means no working equivalent was found. Open flags an evidence or design question. A historical reference identifies a topic for comparison, not a requirement to duplicate it. Source keys link to the bibliography below. Manual page numbers refer to printed pages, which differ from PDF positions.
 
 ## Time, technology and the economy
 
@@ -54,7 +54,7 @@ W13 spans several systems. The following evidence expands that row without chang
 | Hotels and restaurants can earn income from arriving passengers (pp. 61–62). | No passenger facilities or ancillary revenue. | Later, attribute facility receipts to the destination and prevent double payment on reload. |
 | Passenger receipts can be distinguished in company reporting (p. 101). | The header separates riders and fares from combined mail and freight. | Report passengers carried, occupancy and fares separately from mail receipts and freight carloads. |
 
-The manual supports these distinctions. Individual rider queues, seat counts and fare timing in the design brief are Iron Valley design choices. A century-long decline in passenger fares cannot be inferred from a statement about freight rates.
+The manual supports these distinctions. Individual rider queues, seat counts and fare timing in the design brief are First Spike design choices. A century-long decline in passenger fares cannot be inferred from a statement about freight rates.
 
 ## Construction and operations
 
@@ -98,7 +98,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 
 ### Findings that affect design
 
-| Feature | Evidence and interpretation | Consequence for Iron Valley |
+| Feature | Evidence and interpretation | Consequence for First Spike |
 | --- | --- | --- |
 | W03 • map information | M 19–31, 83 corroborates a network schematic distinct from a geographic view. | Separate what the map shows from how far the camera is zoomed. A dispatcher may want to hide terrain without losing trains or station reports. |
 | W04, R04 • station markets | M 56–58 describes combining activity from nearby settlements and industrial sites. Passing through an area alone does not establish pickup service. | Preview the people and sites reached by a proposed station. A station is a transfer point, not a synonym for a town. |
@@ -131,7 +131,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 
 **M** — MicroProse, [Railroad Tycoon manual](https://openretro.org/file/0b731eb2df7236fb5e83b1fe81f6416cc81e914a/Manual%20%28en%29.pdf), 1990. Consult the gameplay chapters and world notes separately from the illustrated history of railroading. The historical introduction of a real locomotive does not establish its exact first year in the game's shop. The designer notes on printed pp. 171–173 explain why company management and train operations use different time scales.
 
-**S** — MicroProse, [IBM PC technical supplement](https://www.dosdays.co.uk/media/games/rails/RailroadTycoon-TechnicalSupplement.pdf), especially printed pp. 5 and 14. **Correction to earlier research** — the manual ties retirement to difficulty and permits a later increase. The IBM correction allows up to 100 years at any starting difficulty and locks that difficulty. This supersedes the manual on this point for the IBM documentation reviewed. It does not establish behavior in every executable or port. The proposed Iron Valley career length remains undecided.
+**S** — MicroProse, [IBM PC technical supplement](https://www.dosdays.co.uk/media/games/rails/RailroadTycoon-TechnicalSupplement.pdf), especially printed pp. 5 and 14. **Correction to earlier research** — the manual ties retirement to difficulty and permits a later increase. The IBM correction allows up to 100 years at any starting difficulty and locks that difficulty. This supersedes the manual on this point for the IBM documentation reviewed. It does not establish behavior in every executable or port. The proposed First Spike career length remains undecided.
 
 **A** — MicroProse, [player aid cards](https://dosdays.co.uk/media/games/rails/RailroadTycoon-PlayerAidCards.pdf), 1990. Useful for identifying regional cargo relationships. Text extraction loses graphical relationships. No numerical production table was inferred from its reading order.
 

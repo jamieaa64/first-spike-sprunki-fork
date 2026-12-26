@@ -1,6 +1,6 @@
-# Iron Valley Railway handbook
+# First Spike handbook
 
-Iron Valley is a single-player browser game about building a railroad company. Today you can survey track, place depots, move passengers and goods, run production chains, fight rate wars with computer railroads, raise money with bonds and shares, and meet scenario goals. The long-term design asks whether the same railway can remain profitable as equipment, industries, customers and competitors change.
+First Spike is a single-player browser game about building a railroad company. Today you can survey track, place depots, move passengers and goods, run production chains, fight rate wars with computer railroads, raise money with bonds and shares, and meet scenario goals. The long-term design asks whether the same railway can remain profitable as equipment, industries, customers and competitors change.
 
 ## Where to start
 
@@ -32,10 +32,10 @@ Iron Valley is a single-player browser game about building a railroad company. T
 | Add another train or a passing track? | [Dispatch](dispatch.md), partly built | Hold opposing traffic until the last coach clears |
 | Lose the company or merge another? | [Companies](companies.md), mostly built | What is still proposed |
 
-The opening examples follow the current rules. The [survey fix](https://github.com/keiserjb/iron-valley/commit/a382cfe34cf1462e5a27e980e68b176d7051ec03) exposes town demand in the preview. Rates fall, engines age and new models arrive as the calendar advances. The Books tab shows the operating result after upkeep.
+The opening examples follow the current rules. The [survey fix](https://github.com/keiserjb/first-spike/commit/a382cfe34cf1462e5a27e980e68b176d7051ec03) exposes town demand in the preview. Rates fall, engines age and new models arrive as the calendar advances. The Books tab shows the operating result after upkeep.
 
 ## Keeping this useful
 
-When a rule changes, update the worked example and the test that checks it. When storage changes, document the oldest input you can still import and what happens to a train in motion. When a proposal becomes playable, update its inventory row and link the evidence. Keep historical observations tied to an edition and page. Label new balance values as Iron Valley choices.
+When a rule changes, update the worked example and the test that checks it. When storage changes, document the oldest input you can still import and what happens to a train in motion. When a proposal becomes playable, update its inventory row and link the evidence. Keep historical observations tied to an edition and page. Label new balance values as First Spike choices.
 
 If a source and the build disagree, describe them separately. For example, the [passenger audit](inventory.md#passenger-audit) records evidence about journey time. The [operating guide](operations.md#what-a-ticket-pays) gives the actual equation used here.

@@ -1,6 +1,6 @@
 # Balance study • the first ten minutes
 
-[Handbook](README.md) · Measurements from [cb287c4](https://github.com/keiserjb/iron-valley/tree/cb287c467234a313c75694ee64ee9f84bfba9578)
+[Handbook](README.md) · Measurements from [cb287c4](https://github.com/keiserjb/first-spike/tree/cb287c467234a313c75694ee64ee9f84bfba9578)
 
 **These figures predate the current pay rules and running costs.** They are kept as a baseline. Under the current rules, the same ten minutes on the same line end as follows. Rates fall during the run, which covers ten years.
 

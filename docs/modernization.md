@@ -4,7 +4,7 @@
 
 A player opens the annual report. The railroad carried more people this year but made less money. Did the fare fall? Did the engine get expensive to maintain? Did a second coach spend the year mostly empty? The first historical release should let the player answer those questions and decide whether to replace the engine.
 
-The following dates, tariffs and expenses are **illustrative test data**, and their amounts predate the tenfold price cut. They are independent design choices for Iron Valley. See [historical questions](inventory.md#questions-that-remain-open) for the unresolved evidence.
+The following dates, tariffs and expenses are **illustrative test data**, and their amounts predate the tenfold price cut. They are independent design choices for First Spike. See [historical questions](inventory.md#questions-that-remain-open) for the unresolved evidence.
 
 ## Build sequence
 

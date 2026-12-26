@@ -1,4 +1,6 @@
-# Iron Valley Railway
+# First Spike
+
+The game was called Iron Valley Railway until 2026-12-25. Iron Valley is now only the name of its smallest map.
 
 Read and follow AGENT.md in this project's root directory.
 

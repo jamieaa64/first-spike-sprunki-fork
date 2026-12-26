@@ -1,4 +1,4 @@
-# Iron Valley Railway • design brief
+# First Spike • design brief
 
 **Decision under review** — Make time matter before enlarging the map. The next playable milestone should let a player explain why a once-profitable line is struggling and choose whether to modernize it.
 
@@ -14,9 +14,9 @@ Keep Iron Valley as the five-town teaching map. Cedar Bend tests whether a netwo
 
 ## Why the current game never reaches 1950
 
-At [59402ea](https://github.com/keiserjb/iron-valley/tree/59402eae73b2a341607369545246c9da39111eeb), the header's 1872 is decorative. The clock counts simulation seconds. The catalog always offers the same two engines. A service stores a per-car payment at purchase. Delivery multiplies that number by loaded cars. Waiting for a century would have no effect on the rate.
+At [59402ea](https://github.com/keiserjb/first-spike/tree/59402eae73b2a341607369545246c9da39111eeb), the header's 1872 is decorative. The clock counts simulation seconds. The catalog always offers the same two engines. A service stores a per-car payment at purchase. Delivery multiplies that number by loaded cars. Waiting for a century would have no effect on the rate.
 
-For example, ship one car of timber from Pine Ridge to Mill Creek. Their centers are six columns and four rows apart. The direct distance rounds to seven. The current quote is $1,400 + 7 × $300 = **$3,500**. A longer route takes more time and a faster engine can earn more trips, but neither changes the $3,500. This calculation describes Iron Valley only. It is a useful baseline test.
+For example, ship one car of timber from Pine Ridge to Mill Creek. Their centers are six columns and four rows apart. The direct distance rounds to seven. The current quote is $1,400 + 7 × $300 = **$3,500**. A longer route takes more time and a faster engine can earn more trips, but neither changes the $3,500. This calculation describes First Spike only. It is a useful baseline test.
 
 Three effects need separate controls and separate explanations.
 

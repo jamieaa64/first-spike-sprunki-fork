@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · Evidence and recommendations, not current behavior
 
-This page checks the Iron Valley plan against the 1990 IBM PC game. **Authenticity is the goal.** The owner wants a game inspired by Railroad Tycoon that plays authentically. Where this plan and the original differ, prefer the original's rule unless there is a stated reason. Names, art, text and code remain our own. It extends the [feature inventory](inventory.md), whose source keys M and S are used here. Page numbers are printed manual pages.
+This page checks the First Spike plan against the 1990 IBM PC game. **Authenticity is the goal.** The owner wants a game inspired by Railroad Tycoon that plays authentically. Where this plan and the original differ, prefer the original's rule unless there is a stated reason. Names, art, text and code remain our own. It extends the [feature inventory](inventory.md), whose source keys M and S are used here. Page numbers are printed manual pages.
 
 **R** is [bluddy/rails](https://github.com/bluddy/rails) at commit 6487ea2, an MIT-licensed OCaml remake of the DOS game. Its comments compare it with the original's behavior. It is one author's reconstruction and has not been checked against the DOS program here. Treat R as strong evidence, not proof. Use it to understand the original's rules. Write the code and set the values independently.
 
@@ -10,18 +10,18 @@ This page checks the Iron Valley plan against the 1990 IBM PC game. **Authentici
 
 The plan covers the right systems. The largest gaps are below.
 
-| Topic | Original | Iron Valley today | Recommendation |
+| Topic | Original | First Spike today | Recommendation |
 | --- | --- | --- | --- |
 | Trains | Two to four scheduled stops, up to eight mixed cars, car changes at each stop, optional wait until full (M 64–79) | Built, with the same limits | Add the other station buildings later |
 | Pay | Sensitivity to time and distance falls from mail, through passengers, to bulk. The manual calls bulk a flat fee by the ton (M 82) | Built. Five classes, with mail the most sensitive and bulk the least | See [pay as built](#pay-as-built) |
 | Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Built. Rates fall every January | Built with dated engines, so that players can keep up |
-| Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
+| Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an First Spike choice, not a historical rule |
 | Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, interest on an overdraft, and maintenance shops that save 75 percent (M 61–62) | Add bonds later |
 | Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, on any square of the player's track, up to the original's 32. Enlarging a station costs the full price of the new size | Built with a choice of size at placement. Count each city square in reach instead of the whole town |
 | Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Built, with signal towers and double track by the block and orders to hold or proceed | |
 | Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | Up to two, with rate wars, stock and takeovers | Playtest the pace of a takeover |
 
-The designer notes say that without competition the game was "just a puzzle, or a race to accumulate cash" (M 172–173). Iron Valley's current goals, serving towns and delivering a quota, are close to that description.
+The designer notes say that without competition the game was "just a puzzle, or a race to accumulate cash" (M 172–173). First Spike's current goals, serving towns and delivering a quota, are close to that description.
 
 ## How the original paid for a delivery
 
@@ -59,7 +59,7 @@ Major Thriftwood’s DOS longplay shows the [square cursor and clustered terrain
 
 **Map size.** Eastern USA is 256 × 192 squares with 109 cities, of which 91 exist in 1830. A square is 6.25 miles across, and the coasts, rivers and heights are real. See [how it is made](scenarios.md#a-region). A player may have 32 stations, as in the original. City sizes follow the census. The choice of cities and the places of industries are our own. How the original settled its map is not established by our sources, so the founding years and the pace of growth are our choice. Fares still use the same length for a square as on the smaller maps, so a short line can pay from the start.
 
-**Iron Valley today.** A switchable grid makes placement explicit, and the cursor still identifies individual squares with the lines off. See [operating rules](operations.md#inspect-the-railway). Original station, bridge, workshop and fireworks scenes keep the railway visible while play continues. Their triggers and timing are our choices. The footage does not establish DOS equivalents for all four.
+**First Spike today.** A switchable grid makes placement explicit, and the cursor still identifies individual squares with the lines off. See [operating rules](operations.md#inspect-the-railway). Original station, bridge, workshop and fireworks scenes keep the railway visible while play continues. Their triggers and timing are our choices. The footage does not establish DOS equivalents for all four.
 
 ### Laying track
 
@@ -95,7 +95,7 @@ The opening route takes 8 seconds each way. These figures come from arithmetic, 
 | 5, earlier | 1.6 months | 1 hour 40 minutes | 20 minutes |
 | 1.5 | 5.3 months | 30 minutes | 6 minutes |
 
-**Current behavior.** The 1990 manual describes relative speeds from Frozen through Turbo (M 21–22) and maps a day of train operation to two financial years (M 150). D reports an early trip could consume six months. Iron Valley keeps the two-year reporting period. We chose 20 seconds per month to give the player time to watch trains and make several deliveries before the year turns. This is our pacing choice. We have no measurement of DOS wall-clock speed.
+**Current behavior.** The 1990 manual describes relative speeds from Frozen through Turbo (M 21–22) and maps a day of train operation to two financial years (M 150). D reports an early trip could consume six months. First Spike keeps the two-year reporting period. We chose 20 seconds per month to give the player time to watch trains and make several deliveries before the year turns. This is our pacing choice. We have no measurement of DOS wall-clock speed.
 
 The interface shows mph and miles for flavor. We chose two miles per map square and 40 mph for the American. No trip shows a duration, a length or a number per year, because calendar time in this game is not literal running time. The scale and speeds are ours, and they change only what is displayed.
 
@@ -132,7 +132,7 @@ The years were checked in search results and not in the full articles. The Malle
 
 ### Choosing an engine
 
-The manual compares a Ten-Wheeler hauling a short passenger train with a Consolidation hauling six coal cars (M 63). It illustrates the purchase decision and regional engines (M 64, 151–160). Our guide lets the player try both lengths on level track or compare an actual route. The Atlantic and Mikado demonstrate the reversal with our own timings. The comparisons are by service role. Each model in Iron Valley uses the same grade calculation, and steam and diesel upkeep both depend on price, age and the longest consist. The game never mentions the original on screen, at the owner's request. The closest manual pages by role are American M 152, Ten-Wheeler M 153, Consolidation M 152, Atlantic M 154, Mikado M 153, Blue Arrow M 155, Titan M 156, White Comet M 160.
+The manual compares a Ten-Wheeler hauling a short passenger train with a Consolidation hauling six coal cars (M 63). It illustrates the purchase decision and regional engines (M 64, 151–160). Our guide lets the player try both lengths on level track or compare an actual route. The Atlantic and Mikado demonstrate the reversal with our own timings. The comparisons are by service role. Each model in First Spike uses the same grade calculation, and steam and diesel upkeep both depend on price, age and the longest consist. The game never mentions the original on screen, at the owner's request. The closest manual pages by role are American M 152, Ten-Wheeler M 153, Consolidation M 152, Atlantic M 154, Mikado M 153, Blue Arrow M 155, Titan M 156, White Comet M 160.
 
 ### Pay as built
 
@@ -303,12 +303,12 @@ R also halves height differences on the two easier levels. We have not done this
 ## Still unverified
 
 - Rival behavior, industry opening and closing odds, map dimensions, and engine prices and speeds.
-- R's accuracy against the DOS program. [Wikipedia](https://en.wikipedia.org/wiki/Railroad_Tycoon_(video_game)) says the MS-DOS version was released as freeware in 2006. D describes the publisher's free download as the 1993 Deluxe edition, so check which edition a copy is. Timed deliveries in DOSBox could settle the pay questions. Freeware can be played for research, but its art, text and code are still under copyright and must not be copied into Iron Valley.
+- R's accuracy against the DOS program. [Wikipedia](https://en.wikipedia.org/wiki/Railroad_Tycoon_(video_game)) says the MS-DOS version was released as freeware in 2006. D describes the publisher's free download as the 1993 Deluxe edition, so check which edition a copy is. Timed deliveries in DOSBox could settle the pay questions. Freeware can be played for research, but its art, text and code are still under copyright and must not be copied into First Spike.
 - A [VOGONS thread](https://www.vogons.org/viewtopic.php?t=105451) that reportedly decompiles the revenue routine. The site refused automated access, so it needs to be opened in a browser.
 - The two 1991 strategy books listed in the inventory.
 
 ## Retirement score
 
-Iron Valley caps the calculated retirement score at lifetime operating receipts. This is our own balance rule. The first playtest review found that a president could earn a substantial post simply by retiring with the opening treasury. The cap leaves the previous calculation intact once receipts cover the score.
+First Spike caps the calculated retirement score at lifetime operating receipts. This is our own balance rule. The first playtest review found that a president could earn a substantial post simply by retiring with the opening treasury. The cap leaves the previous calculation intact once receipts cover the score.
 
 Last updated: 2026-12-25 by Claude

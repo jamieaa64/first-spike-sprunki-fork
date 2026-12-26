@@ -1,5 +1,5 @@
 {
-  "name": "iron-valley",
+  "name": "first-spike",
   "description": "",
   "scripts": {
     "test": "node --test test/*.mjs",
