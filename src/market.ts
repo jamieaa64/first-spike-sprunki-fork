@@ -13,6 +13,9 @@ export const goods = {
   Textiles: { car: 'Dry goods car', color: '#3f8f86' },
   Paper: { car: 'Paper car', color: '#b9a58a' },
   Automobiles: { car: 'Automobile car', color: '#c23b3b' },
+  Ore: { car: 'Ore car', color: '#a0522d' },
+  Metal: { car: 'Bullion car', color: '#d08a4e' },
+  Fruit: { car: 'Fruit car', color: '#e8842a' },
   Oil: { car: 'Oil tank car', color: '#4a3f5c' },
   Fuel: { car: 'Fuel tank car', color: '#d0608f' },
   Mail: { car: 'Postal van', color: '#4c8299' },
@@ -27,6 +30,8 @@ export const townGoods: Cargo[] = [
   'Textiles',
   'Paper',
   'Automobiles',
+  'Metal',
+  'Fruit',
 ]
 export type Industry = {
   id: string
@@ -36,8 +41,10 @@ export type Industry = {
   buys: Cargo[]
   // What a railroad pays to have one built, if it can.
   price?: number
-  // The year it first appears. Without one it is there from the start.
-  since?: number
+  // Only on the maps that list it, from the year they give.
+  late?: true
+  // A raw producer that a region puts on high ground, or only on low ground.
+  land?: 'high' | 'low'
 }
 export const capacity = 12
 export const maxOrders = 6

@@ -20,26 +20,26 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 
 | Center | Tile | New riders | Sites | Makes | Accepts besides mail |
 | --- | --- | ---: | --- | --- | --- |
-| Harrow | 6, 5 | 5 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Stillwater | 10, 11 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Colby | 4, 16 | 3 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Marlow | 13, 18 | 8 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Redfield | 6, 24 | 3 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Ashford | 14, 27 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Port Lomas | 23, 33 | 9 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Cutler | 8, 34 | 3 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Norwood | 24, 5 | 4 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Brandt | 23, 14 | 5 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Linden | 22, 23 | 3 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Eastmoor | 37, 8 | 5 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Halloway | 38, 17 | 10 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Dunmore | 36, 26 | 4 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Vesper | 40, 34 | 3 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Quarry Bend | 47, 5 | 3 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Sable Creek | 47, 13 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Union Fork | 57, 10 | 6 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Garrison | 58, 21 | 4 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Cape Orchard | 56, 32 | 7 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Harrow | 6, 5 | 5 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Stillwater | 10, 11 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Colby | 4, 16 | 3 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Marlow | 13, 18 | 8 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Redfield | 6, 24 | 3 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Ashford | 14, 27 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Port Lomas | 23, 33 | 9 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Cutler | 8, 34 | 3 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Norwood | 24, 5 | 4 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Brandt | 23, 14 | 5 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Linden | 22, 23 | 3 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Eastmoor | 37, 8 | 5 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Halloway | 38, 17 | 10 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Dunmore | 36, 26 | 4 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Vesper | 40, 34 | 3 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Quarry Bend | 47, 5 | 3 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Sable Creek | 47, 13 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Union Fork | 57, 10 | 6 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Garrison | 58, 21 | 4 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Cape Orchard | 56, 32 | 7 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
 | Pike Camp | 11, 3 | — | Logging camp | Timber | — |
 | Upper Pit | 20, 9 | — | Coal mine | Coal | — |
 | Long Acre | 17, 22 | — | Farm | Grain | — |
@@ -342,11 +342,11 @@ Start with timber from Pine Ridge to Mill Creek. Take lumber to Kingsport to mak
 
 | Center | Tile | New riders | Sites | Makes | Accepts besides mail |
 | --- | --- | ---: | --- | --- | --- |
-| Pine Ridge | 3, 3 | 6 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Mill Creek | 9, 7 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Fairfield | 5, 11 | 3 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Kingsport | 18, 10 | 9 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Iron Hill | 16, 3 | 2 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Pine Ridge | 3, 3 | 6 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Mill Creek | 9, 7 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Fairfield | 5, 11 | 3 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Kingsport | 18, 10 | 9 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Iron Hill | 16, 3 | 2 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
 | Birch Camp | 8, 2 | — | Logging camp | Timber | — |
 | Meadow Farm | 20, 6 | — | Farm | Grain | — |
 | West Pit | 1, 7 | — | Coal mine | Coal | — |
@@ -391,14 +391,14 @@ Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with
 
 | Center | Tile | New riders | Sites | Makes | Accepts besides mail |
 | --- | --- | ---: | --- | --- | --- |
-| Westfield | 3, 3 | 3 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Greenbank | 4, 9 | 5 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Alder Mill | 10, 6 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Dale | 9, 14 | 2 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Easton | 18, 9 | 10 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Larch | 20, 3 | 3 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Granary | 25, 6 | 5 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
-| Coal Bluff | 23, 14 | 2 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Westfield | 3, 3 | 3 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Greenbank | 4, 9 | 5 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Alder Mill | 10, 6 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Dale | 9, 14 | 2 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Easton | 18, 9 | 10 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Larch | 20, 3 | 3 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Granary | 25, 6 | 5 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
+| Coal Bluff | 23, 14 | 2 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles, Metal, Fruit |
 | Spruce Camp | 8, 2 | — | Logging camp | Timber | — |
 | South Farm | 17, 14 | — | Farm | Grain | — |
 | Hollow Mine | 3, 14 | — | Coal mine | Coal | — |

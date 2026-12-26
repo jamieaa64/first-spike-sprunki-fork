@@ -81,7 +81,13 @@ export function createSimulation(scenario: Scenario) {
     ...track,
     ...schedules,
   })
-  const finance = createFinance({ ...state, ...track, ...trains })
+  const finance = createFinance(scenario, {
+    ...land,
+    ...state,
+    ...places,
+    ...track,
+    ...trains,
+  })
   const rivals = createRivals(scenario, {
     ...land,
     ...coverage,
@@ -114,7 +120,7 @@ export function createSimulation(scenario: Scenario) {
     ...finance,
   })
   const { networks, areasOf, mail, riders } = places
-  const { closeMonth, moveClimate, holdings, meet, serveYear } = finance
+  const { closeMonth, moveClimate, holdings, meet, serveYear, joinSides } = finance
   const { seekPriority, fee, closePriority } = priority
   const { runRivals } = rivals
   const { flood, breakDown, plunges, wreck, collision } = accidents
@@ -172,6 +178,7 @@ export function createSimulation(scenario: Scenario) {
           return
         }
       }
+      joinSides(s, i)
       if (s.priority && fee(s, i) < smallestFee) closePriority(s, 0)
       countLost(
         s,

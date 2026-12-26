@@ -6,6 +6,7 @@ import {
   bend,
   territory,
   eastern,
+  western,
   industries,
 } from '../src/scenarios.ts'
 import { industryType } from '../src/growth.ts'
@@ -25,8 +26,8 @@ function world(scenario, seed) {
 }
 
 test('every cargo has a maker and a buyer, and each works its own supplier', () => {
-  for (const { later } of [valley, bend, territory, eastern]) {
-    const all = industries.filter(({ id, since }) => !since || later.includes(id))
+  for (const { later } of [valley, bend, territory, eastern, western]) {
+    const all = industries.filter(({ id, late }) => !late || later[id])
     for (const { output, input, buys } of all) {
       if (input) {
         assert.ok(all.some((other) => other.output === input), input)
@@ -38,7 +39,7 @@ test('every cargo has a maker and a buyer, and each works its own supplier', () 
         output,
       )
     }
-    for (const id of later) assert.ok(industryType(id).since, id)
+    for (const id of Object.keys(later)) assert.ok(industryType(id).late, id)
   }
   for (const c of cargoNames)
     assert.ok(c === 'Mail' || industries.some(({ output }) => output === c), c)
@@ -54,10 +55,10 @@ test('small maps gain only their own industries, in time', () => {
     for (let seed = 1; seed <= 12; seed++) {
       const { sim, s } = world(scenario, seed)
       const late = () =>
-        new Set(s.sites.map(({ kind }) => kind).filter((k) => industryType(k).since))
+        new Set(s.sites.map(({ kind }) => kind).filter((k) => industryType(k).late))
       assert.equal(late().size, 0)
       sim.tick(s, 20 * year)
-      assert.deepEqual([...late()].sort(), [...scenario.later].sort())
+      assert.deepEqual([...late()].sort(), Object.keys(scenario.later).sort())
       assert.deepEqual(plain(sim.restore(JSON.stringify(s))), plain(s))
     }
 })
@@ -78,12 +79,12 @@ test('a region starts simple and grows more diverse over a century', () => {
   const sizes = [5]
   for (const y of [1842, 1862, 1880, 1912]) {
     until(y)
-    for (const id of kinds()) assert.ok((industryType(id).since ?? 0) <= y, id)
+    for (const id of kinds()) assert.ok((eastern.later[id] ?? 0) <= y, id)
     sizes.push(kinds().size)
   }
   assert.deepEqual(sizes, [5, 7, 9, 14, 15])
   const share = () =>
-    s.sites.filter(({ kind }) => industryType(kind).since).length /
+    s.sites.filter(({ kind }) => industryType(kind).late).length /
     s.sites.length
   const before = share()
   until(1930)
@@ -94,6 +95,26 @@ test('a region starts simple and grows more diverse over a century', () => {
     for (const b of works)
       if (a !== b && industryType(a.kind).input === industryType(b.kind).input)
         assert.ok(sim.gap(a.p, b.p) > 6)
+})
+test('the West opens with its own industries and gains the rest in time', () => {
+  for (const seed of [1, 2, 3]) {
+    const { sim, s } = world(western, seed)
+    const kinds = () => new Set(s.sites.map(({ kind }) => kind))
+    const ground = () => {
+      for (const { p, kind } of s.sites) {
+        const { land } = industryType(kind)
+        if (land) assert.equal(sim.height(p) >= 3, land === 'high', kind)
+      }
+    }
+    assert.equal(sim.year(s), 1866)
+    for (const id of ['ranch', 'packer', 'oremine', 'smelter'])
+      assert.ok(kinds().has(id), id)
+    assert.equal(kinds().size, 9)
+    ground()
+    sim.tick(s, 52 * year)
+    assert.equal(kinds().size, 5 + Object.keys(western.later).length)
+    ground()
+  }
 })
 test('coal becomes steel and steel becomes merchandise', () => {
   const sim = createSimulation(valley)

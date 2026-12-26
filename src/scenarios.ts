@@ -1,5 +1,6 @@
 import type { Cargo, Industry } from './market.ts'
-import { cities, terrain } from './regions/eastern-usa.ts'
+import * as east from './regions/eastern-usa.ts'
+import * as west from './regions/western-usa.ts'
 
 const camp: Industry = {
   id: 'camp',
@@ -37,11 +38,38 @@ const mine: Industry = {
   output: 'Coal',
   buys: ['Timber', 'Grain', 'Furniture', 'Mail'],
 }
-// These arrive in later years, on the maps that list them. The years are ours,
-// close to real events. See docs/research.md.
+// Only the maps that list these have them. The years they give are ours, close to
+// real events. See docs/research.md.
+const oremine: Industry = {
+  id: 'oremine',
+  late: true,
+  land: 'high',
+  name: 'Ore mine',
+  output: 'Ore',
+  buys: ['Timber', 'Grain', 'Furniture', 'Mail'],
+}
+const smelter: Industry = {
+  id: 'smelter',
+  late: true,
+  price: 5100,
+  name: 'Smelter',
+  output: 'Metal',
+  input: 'Ore',
+  buys: ['Ore', 'Coal', 'Grain', 'Mail'],
+}
+const orchard: Industry = {
+  id: 'orchard',
+  late: true,
+  land: 'low',
+  price: 3400,
+  name: 'Orchard',
+  output: 'Fruit',
+  buys: ['Lumber', 'Grain', 'Furniture', 'Mail'],
+}
 const plantation: Industry = {
   id: 'plantation',
-  since: 1840,
+  late: true,
+  land: 'low',
   price: 3400,
   name: 'Cotton farm',
   output: 'Cotton',
@@ -49,7 +77,7 @@ const plantation: Industry = {
 }
 const textiles: Industry = {
   id: 'textiles',
-  since: 1840,
+  late: true,
   price: 5100,
   name: 'Textile mill',
   output: 'Textiles',
@@ -58,7 +86,7 @@ const textiles: Industry = {
 }
 const papermill: Industry = {
   id: 'papermill',
-  since: 1870,
+  late: true,
   price: 5100,
   name: 'Paper mill',
   output: 'Paper',
@@ -67,7 +95,7 @@ const papermill: Industry = {
 }
 const autos: Industry = {
   id: 'autos',
-  since: 1908,
+  late: true,
   price: 8500,
   name: 'Automobile plant',
   output: 'Automobiles',
@@ -76,14 +104,14 @@ const autos: Industry = {
 }
 const well: Industry = {
   id: 'well',
-  since: 1860,
+  late: true,
   name: 'Oil well',
   output: 'Oil',
   buys: ['Timber', 'Grain', 'Furniture', 'Mail'],
 }
 const refinery: Industry = {
   id: 'refinery',
-  since: 1860,
+  late: true,
   price: 6800,
   name: 'Refinery',
   output: 'Fuel',
@@ -92,7 +120,8 @@ const refinery: Industry = {
 }
 const ranch: Industry = {
   id: 'ranch',
-  since: 1865,
+  late: true,
+  land: 'low',
   price: 3400,
   name: 'Cattle ranch',
   output: 'Livestock',
@@ -100,7 +129,7 @@ const ranch: Industry = {
 }
 const packer: Industry = {
   id: 'packer',
-  since: 1865,
+  late: true,
   price: 5100,
   name: 'Packing plant',
   output: 'Food',
@@ -109,7 +138,7 @@ const packer: Industry = {
 }
 const steelworks: Industry = {
   id: 'steelworks',
-  since: 1875,
+  late: true,
   price: 6800,
   name: 'Steel mill',
   output: 'Steel',
@@ -118,7 +147,7 @@ const steelworks: Industry = {
 }
 const factory: Industry = {
   id: 'factory',
-  since: 1875,
+  late: true,
   price: 6800,
   name: 'Factory',
   output: 'Merchandise',
@@ -141,6 +170,9 @@ export const industries = [
   steelworks,
   factory,
   autos,
+  oremine,
+  smelter,
+  orchard,
 ]
 const town = (
   id: string,
@@ -174,6 +206,11 @@ const site = (col: number, row: number, industry: Industry) => ({
   industry,
 })
 
+// The rules of a map whose railways are meant to run east and west: pay by
+// direction, cheaper bonds, and a bonus for one line that joins any two towns of
+// these lists, by ID.
+export type Frontier = { east: string[]; west: string[]; bonus: number }
+
 export type Scenario = {
   id: string
   title: string
@@ -195,12 +232,14 @@ export type Scenario = {
   places: ReturnType<typeof place>[]
   // Industries in and beside the towns.
   sites: ReturnType<typeof site>[]
-  // Industries that arrive here in later years, by ID.
-  later: string[]
+  // The other industries of this map, by ID, and the year each arrives. Those of
+  // the first year or before are there from the start.
+  later: Record<string, number>
   contract?: { cargo: Cargo; loads: number }
   // A real region, square by square, in place of the river, hills and knolls.
   // Its industries are dealt out by resources.ts. See regions/.
   terrain?: string[]
+  frontier?: Frontier
   // How long a square reads on screen. Two miles if not given.
   milesPerSquare?: number
 }
@@ -208,7 +247,7 @@ export type Scenario = {
 export const valley: Scenario = {
   id: 'iron-valley',
   title: 'Iron Valley',
-  later: ['steelworks', 'factory'],
+  later: { steelworks: 1875, factory: 1875 },
   cols: 22,
   rows: 14,
   seed: 723,
@@ -250,7 +289,7 @@ export const valley: Scenario = {
 export const bend: Scenario = {
   id: 'cedar-bend',
   title: 'Cedar Bend',
-  later: ['ranch', 'packer'],
+  later: { ranch: 1874, packer: 1874 },
   cols: 28,
   rows: 17,
   seed: 3841,
@@ -301,7 +340,7 @@ export const bend: Scenario = {
 export const territory: Scenario = {
   id: 'great-divide',
   title: 'Great Divide',
-  later: ['ranch', 'packer', 'steelworks', 'factory'],
+  later: { ranch: 1874, packer: 1874, steelworks: 1875, factory: 1875 },
   cols: 64,
   rows: 40,
   seed: 5077,
@@ -386,22 +425,26 @@ export const territory: Scenario = {
     site(40, 17, mine),
   ],
 }
+const settlements = (cities: typeof east.cities) =>
+  cities.map(([id, name, col, row, founded, sizes]) =>
+    town(id, name, col, row, sizes[0], { founded, sizes }),
+  )
 // The eastern half of North America, from real terrain and real cities.
 export const eastern: Scenario = {
   id: 'eastern-usa',
   title: 'Eastern USA',
-  later: [
-    'plantation',
-    'textiles',
-    'well',
-    'refinery',
-    'ranch',
-    'packer',
-    'papermill',
-    'steelworks',
-    'factory',
-    'autos',
-  ],
+  later: {
+    plantation: 1840,
+    textiles: 1840,
+    well: 1860,
+    refinery: 1860,
+    ranch: 1865,
+    packer: 1865,
+    papermill: 1870,
+    steelworks: 1875,
+    factory: 1875,
+    autos: 1908,
+  },
   cols: 256,
   rows: 192,
   seed: 1830,
@@ -410,17 +453,76 @@ export const eastern: Scenario = {
   secondsPerMonth: 20,
   rivals: 3,
   hint: 'Join two cities a short way apart, or take timber to a sawmill nearby.',
-  terrain,
+  terrain: east.terrain,
   milesPerSquare: 6.25,
   river: () => -1,
   hills: () => false,
   knolls: [],
   // One that is not founded yet has nobody.
-  towns: cities.map(([id, name, col, row, founded, sizes]) =>
-    town(id, name, col, row, sizes[0], { founded, sizes }),
-  ),
+  towns: settlements(east.cities),
+  places: [],
+  sites: [],
+}
+// From the Mississippi to the Pacific. Mines, smelters and ranches are there from
+// the start, and most towns of the plains and mountains are not.
+export const western: Scenario = {
+  id: 'western-usa',
+  title: 'Western USA',
+  later: {
+    ranch: 1866,
+    packer: 1866,
+    oremine: 1866,
+    smelter: 1866,
+    plantation: 1875,
+    textiles: 1875,
+    steelworks: 1881,
+    factory: 1881,
+    orchard: 1888,
+    papermill: 1890,
+    well: 1895,
+    refinery: 1895,
+    autos: 1915,
+  },
+  cols: 256,
+  rows: 192,
+  seed: 1866,
+  cash: 10000,
+  year: 1866,
+  secondsPerMonth: 20,
+  rivals: 3,
+  hint: 'Join two cities a short way apart, or take timber to a sawmill nearby.',
+  terrain: west.terrain,
+  // The eastern ones stand on the far bank of the Mississippi.
+  frontier: {
+    east: [
+      'chicago',
+      'milwaukee',
+      'green-bay',
+      'la-crosse',
+      'peoria',
+      'quincy',
+      'memphis',
+      'vicksburg',
+      'baton-rouge',
+      'new-orleans',
+    ],
+    west: [
+      'seattle',
+      'tacoma',
+      'san-francisco',
+      'santa-barbara',
+      'los-angeles',
+      'san-diego',
+    ],
+    bonus: 10000,
+  },
+  milesPerSquare: 8,
+  river: () => -1,
+  hills: () => false,
+  knolls: [],
+  towns: settlements(west.cities),
   places: [],
   sites: [],
 }
 // The first one opens when the address names none.
-export const scenarios = [eastern, territory, valley, bend]
+export const scenarios = [eastern, western, territory, valley, bend]

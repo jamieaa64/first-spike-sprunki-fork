@@ -17,7 +17,7 @@ import {
 import { markets as makeMarkets } from '../market.ts'
 import { industries, type Scenario } from '../scenarios.ts'
 import { date, months } from '../books.ts'
-import { dealResources } from '../resources.ts'
+import { dealResources, highGround } from '../resources.ts'
 import type { State, StatePart } from './state.ts'
 import type { PlacesPart } from './places.ts'
 import type { LandPart } from './land.ts'
@@ -39,6 +39,7 @@ export function createIndustries(
     cell,
     water,
     hills,
+    height,
     deal,
     land,
     centers,
@@ -157,6 +158,11 @@ export function createIndustries(
     s.stations.forEach((_, i) => openMarkets(s, i, before[i]))
   }
 
+  // Some raw producers of a region keep to high or to low ground.
+  const suits = (p: number, kind: string) => {
+    const { land } = industryType(kind)
+    return !terrain || !land || height(p) >= highGround === (land === 'high')
+  }
   // Open land for an industry close to a place, nearest first.
   function openLand(s: State, center: number, kind: string) {
     const taken = new Set([
@@ -184,6 +190,7 @@ export function createIndustries(
           !water(p) &&
           !hills(p) &&
           !taken.has(p) &&
+          suits(p, kind) &&
           works.every((site) => gap(p, site.p) > worksGap),
       )
       .sort((a, b) => distance(a, center) - distance(b, center) || a - b)
@@ -221,7 +228,7 @@ export function createIndustries(
   // The kinds this map can have in a given year.
   const kindsIn = (year: number) =>
     industries.filter(
-      ({ id, since }) => !since || (scenario.later.includes(id) && since <= year),
+      ({ id, late }) => !late || scenario.later[id] <= year,
     )
   const kinds = (s: State) => kindsIn(date(s.calendar, s.time).year)
 
@@ -230,11 +237,12 @@ export function createIndustries(
   // another January.
   function introduce(s: State, second: number) {
     const missing = kindsIn(date(s.calendar, second).year).filter(
-      ({ id, since }) => since && !s.sites.some(({ kind }) => kind === id),
+      ({ id, late }) => late && !s.sites.some(({ kind }) => kind === id),
     )
-    for (const since of [...new Set(missing.map((k) => k.since!))].sort()) {
+    const dueIn = ({ id }: { id: string }) => scenario.later[id]
+    for (const due of [...new Set(missing.map(dueIn))].sort()) {
       const words: string[] = []
-      for (const kind of missing.filter((k) => k.since === since)) {
+      for (const kind of missing.filter((k) => dueIn(k) === due)) {
         const works = Math.max(1, Math.round(scenario.towns.length / 15))
         const wanted = works > 1 && !kind.input ? 2 * works : works
         const order = towns
@@ -279,7 +287,7 @@ export function createIndustries(
     // On a region half of the changes bring kinds that came after the start, so
     // the old economy gives way to the new.
     const open = kindsIn(date(s.calendar, second).year)
-    const late = terrain ? open.filter(({ since }) => since) : []
+    const late = terrain ? open.filter(({ late }) => late) : []
     const kind = pick(late.length && random(s) < 0.5 ? late : open)!
     const label = kind.name.toLowerCase()
     if (event === 'open') {
@@ -296,8 +304,8 @@ export function createIndustries(
           // On a region the newer kinds do not turn back into the old ones.
           (event === 'close' ||
             !terrain ||
-            !!kind.since ||
-            !industryType(site.kind).since) &&
+            !!kind.late ||
+            !industryType(site.kind).late) &&
           s.sites.filter((other) => other.kind === site.kind).length > 1,
       ),
     )
@@ -314,6 +322,7 @@ export function createIndustries(
     }
     if (
       kind.id === old.kind ||
+      !suits(old.p, kind.id) ||
       (kind.input &&
         rest.some(
           (site) =>
@@ -365,7 +374,7 @@ export function createIndustries(
         routes.flatMap(({ edges }) => edges.flat()),
       ),
       ...s.track.flatMap(([a, b]) => [a, b]),
-    ], kindsIn(date(s.calendar, second).year).filter(({ since }) => since))
+    ], kindsIn(date(s.calendar, second).year).filter(({ late }) => late))
     s.stations.forEach((_, j) => openMarkets(s, j, before[j]))
     const station = s.stations.findIndex((_, j) => inReach(s, j, p))
     if (station >= towns.length) s.outposts[station - towns.length] = name

@@ -106,6 +106,8 @@ export function createSaves(
       !validFinance(s) ||
       !validCareer(s) ||
       typeof s.dispatcher !== 'boolean' ||
+      typeof s.joined !== 'boolean' ||
+      (s.joined && !scenario.frontier) ||
       new Set(s.towers).size !== s.towers.length ||
       !s.towers.every(
         (p) =>

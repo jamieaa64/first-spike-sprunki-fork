@@ -40,21 +40,61 @@ import {
   type Level,
   career,
 } from '../career.ts'
+import type { Scenario } from '../scenarios.ts'
+import type { LandPart } from './land.ts'
+import type { PlacesPart } from './places.ts'
 import type { TrackPart } from './track.ts'
 import type { TrainsPart } from './trains.ts'
 
-export function createFinance({
-  post,
-  random,
-  report,
-  edgeCost,
-  yearlyUpkeep,
-}: StatePart & TrackPart & TrainsPart) {
+export function createFinance(
+  { frontier }: Scenario,
+  {
+    towns,
+    networks,
+    settledWithin,
+    post,
+    random,
+    report,
+    edgeCost,
+    yearlyUpkeep,
+  }: LandPart & StatePart & PlacesPart & TrackPart & TrainsPart,
+) {
   const yearlyInterest = (s: State) =>
     Math.round((s.bonds.reduce((sum, rate) => sum + rate, 0) * bondValue) / 100)
 
   const nextRate = (s: State) =>
-    bondRate(s.bonds.length, s.climate, s.bankruptcies)
+    bondRate(s.bonds.length, s.climate, s.bankruptcies, !!frontier)
+
+  // Pays once for a line between the two sides of the map.
+  function joinSides(s: State, second: number) {
+    if (!frontier || s.joined) return
+    // The stations whose areas take in one of these towns, and which.
+    const serving = (ids: string[]) =>
+      s.stations.flatMap((p, i) => {
+        const town =
+          p < 0
+            ? undefined
+            : settledWithin(s, p, s.reach[i]).find((t) =>
+                ids.includes(towns[t].id),
+              )
+        return town === undefined ? [] : [{ i, name: towns[town].name }]
+      })
+    const [east, west] = [serving(frontier.east), serving(frontier.west)]
+    if (!east.length || !west.length) return
+    const network = networks(s)
+    for (const a of east)
+      for (const b of west)
+        if (network[a.i] === network[b.i]) {
+          s.joined = true
+          post(s, 'bonus', frontier.bonus)
+          report(
+            s,
+            `Coast to coast! Your line joins ${a.name} and ${b.name}, and earns a bonus of $${frontier.bonus.toLocaleString('en-US')}.`,
+            second,
+          )
+          return
+        }
+  }
 
   function bondError(s: State) {
     return s.receivership
@@ -423,6 +463,7 @@ export function createFinance({
   return {
     yearlyInterest,
     nextRate,
+    joinSides,
     bondError,
     sellBond,
     repayBond,

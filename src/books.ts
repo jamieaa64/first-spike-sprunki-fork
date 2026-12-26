@@ -12,10 +12,11 @@ export const accounts = [
   'equipment',
   'bonds',
   'shares',
+  'bonus',
 ] as const
 export type Account = (typeof accounts)[number]
 // The rest are purchases and financing, not part of the operating result.
-export const financing: Account[] = ['bonds', 'shares']
+export const financing: Account[] = ['bonds', 'shares', 'bonus']
 export const purchases: Account[] = ['construction', 'equipment']
 export const operating = accounts.filter(
   (a) => !purchases.includes(a) && !financing.includes(a),
@@ -63,6 +64,7 @@ export function openBook(opening: number): Book {
     equipment: 0,
     bonds: 0,
     shares: 0,
+  bonus: 0,
   }
 }
 export function closing(book: Book) {

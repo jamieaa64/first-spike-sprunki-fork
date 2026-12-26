@@ -59,7 +59,7 @@ A square is a single number, `column + row × cols`. `x`, `y` and `cell` convert
 There are two kinds of map.
 
 - **Small maps** give a formula for the river and the hills. Their towns and industries are listed by hand.
-- **Regions**, so far Eastern USA, have a `terrain` list with one string for each row: a digit is a height, `=` a river and `~` the sea or a lake. The file [regions/eastern-usa.ts](../src/regions/eastern-usa.ts) is written by [region.mjs](../scripts/region.mjs) from public map and census data, so change the script and not the file.
+- **Regions**, so far Eastern USA and Western USA, have a `terrain` list with one string for each row: a digit is a height, `=` a river and `~` the sea or a lake. The files in [regions](../src/regions/eastern-usa.ts) are written by [region.mjs](../scripts/region.mjs) from public map and census data and the choices in [regions.mjs](../scripts/regions.mjs), so change those and not the files.
 
 Code that treats them differently checks `terrain`, which a small map does not have.
 
@@ -332,7 +332,7 @@ A new function that the interface or another part calls must be in the `return` 
 | Pay for a delivery | [pay.ts](../src/pay.ts), `deliver` in [sim/trains.ts](../src/sim/trains.ts), `premium` in [sim/places.ts](../src/sim/places.ts) |
 | Engines, speeds, upkeep | [engines.ts](../src/engines.ts), advice text in [locomotives.ts](../src/locomotives.ts) |
 | A small map | [scenarios.ts](../src/scenarios.ts) |
-| A region's land and cities | [region.mjs](../scripts/region.mjs), then [scenarios.ts](../src/scenarios.ts) |
+| A region's land and cities | [regions.mjs](../scripts/regions.mjs) and [region.mjs](../scripts/region.mjs), then [scenarios.ts](../src/scenarios.ts) |
 | Where a region's industries go | [resources.ts](../src/resources.ts) |
 | How cities and industries change | [growth.ts](../src/growth.ts), `develop` in [sim/industries.ts](../src/sim/industries.ts) |
 | What stations produce and buy | [market.ts](../src/market.ts), `coverage` in [sim/coverage.ts](../src/sim/coverage.ts) |
@@ -361,4 +361,4 @@ A new function that the interface or another part calls must be in the `return` 
 - **Special stop values.** After a reroute, a train's `at` can be −1 or −2, meaning it is not at a listed stop.
 - **Named exports of `sim.ts`.** The `fresh`, `tick` and similar exports at the bottom belong to Iron Valley. They are handy in tests. App code must use the instance for the chosen scenario.
 
-Last updated: 2026-12-25 by Claude
+Last updated: 2026-12-26 by Claude

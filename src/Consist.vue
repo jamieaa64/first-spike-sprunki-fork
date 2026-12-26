@@ -43,6 +43,8 @@ const smoke = computed(() =>
             'Furniture',
             'Merchandise',
             'Food',
+            'Fruit',
+            'Metal',
             'Livestock',
             'Cotton',
             'Textiles',

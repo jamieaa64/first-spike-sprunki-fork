@@ -264,6 +264,7 @@ const accountNames: Record<Account, string> = {
   equipment: 'New engines and cars',
   bonds: 'Bonds sold and repaid',
   shares: 'Shares and other railroads',
+  bonus: 'Coast-to-coast bonus',
 }
 const operatingResult = (book: Book) =>
   operating.reduce((sum, a) => sum + book[a], 0)
@@ -1333,6 +1334,14 @@ onUnmounted(() => {
               ? 'Carry passengers or deliver cargo for every town.'
               : 'Finish the freight contract to win.'
         }}
+        <template v-if="scenario.frontier">
+          Trips east and west pay double, and trips north and south pay half.
+          {{
+            state.joined
+              ? 'Your line joins the two sides.'
+              : `Join a city east of the Mississippi to one on the Pacific for ${money(scenario.frontier.bonus)}.`
+          }}
+        </template>
       </p>
 
       <p v-if="state.priority || state.wars.some(Boolean)">
@@ -2190,7 +2199,11 @@ onUnmounted(() => {
               <th scope="row">{{ accountNames[a] }}</th>
               <td v-for="y in report">{{ money(y[a]) }}</td>
             </tr>
-            <tr v-for="a in financing">
+            <tr
+              v-for="a in financing.filter(
+                (a) => a !== 'bonus' || scenario.frontier,
+              )"
+            >
               <th scope="row">{{ accountNames[a] }}</th>
               <td v-for="y in report">{{ money(y[a]) }}</td>
             </tr>

@@ -26,7 +26,12 @@ export const bondRate = (
   outstanding: number,
   climate: number,
   bankruptcies: number,
-) => openingRate + outstanding + normalClimate - climate + bankruptcies
+  // On a map with a frontier the rate rises with every second bond.
+  frontier = false,
+) =>
+  openingRate +
+  (frontier ? Math.floor(outstanding / 2) : outstanding) +
+  normalClimate - climate + bankruptcies
 
 // Each January. Times improve slowly, and a boom can end in a panic. The odds
 // are our own.

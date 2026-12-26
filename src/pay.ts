@@ -17,18 +17,21 @@ const classOf: Record<Traffic, number> = {
   Furniture: 2,
   Merchandise: 2,
   Food: 2,
+  Fruit: 2,
   Textiles: 2,
   Automobiles: 2,
   Livestock: 2,
   Lumber: 3,
   Grain: 3,
   Steel: 3,
+  Metal: 3,
   Cotton: 3,
   Paper: 3,
   Fuel: 3,
   Timber: 4,
   Coal: 4,
   Oil: 4,
+  Ore: 4,
 }
 export const payClass = (traffic: Traffic) => classes[classOf[traffic]]
 // Dollars per point of value in a full car. Sets the size of the economy.
@@ -37,6 +40,14 @@ const scale = 1.2
 const tileLength = 4
 // Turns tiles per second into the speed units the standard below uses.
 const speedUnits = 20 / 3
+
+// On a map with a frontier, what direction does to pay: twice as much due east or
+// west, half as much due north or south, and a blend of the two between.
+export const heading = (across: number, down: number) =>
+  across || down
+    ? (2 * Math.abs(across) + Math.abs(down) / 2) /
+      (Math.abs(across) + Math.abs(down))
+    : 1
 
 // Pay for one carload, or for one rider. Distance is the straight line between
 // towns. Seconds is the time the train takes, so detours and slow engines cost.

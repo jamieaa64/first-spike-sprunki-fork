@@ -111,6 +111,7 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B49 | On Eastern USA with about thirty trains, run at 5× and open each tab, then zoom in and move around | Names do not cover each other from afar. Drawing stays smooth, no tab stops the page, and Markets lists only your stations |
 | B50 | On a new Eastern USA game, look for Chicago on the map and under Start at. Run past January 1833 | It is on neither at first. Then the news says it was founded, and its name, houses and entry appear |
 | B51 | On a new game, build stations at two towns. Click the name at the top, type another, press Enter and reload | The name starts as New railroad, then joins the two towns. The new name stays after the reload. Escape leaves it alone, and clearing it brings back the suggested one |
+| B52 | Choose Western USA in the map list. Zoom in on the Rockies and on the plains, then look for an ore mine, a smelter and a ranch | It opens in January 1866 with the Pacific on the left. The Rockies are mountains and the plains are flat. All three industries are on the map |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 
@@ -143,4 +144,4 @@ Use a short title naming the decision that failed. Include map, starting cash, o
 
 The first calendar release needs tests for a leap across multiple closes, a tariff change during a journey, replacement on return, reserved cash during reload and a low-cash recovery path. The [modernization fixtures](modernization.md) supply the expected behavior. Keep these future tests distinct from the current release evidence.
 
-Last updated: 2026-12-25 by Claude
+Last updated: 2026-12-26 by Claude

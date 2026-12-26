@@ -28,6 +28,7 @@ import type { LandPart } from './land.ts'
 
 export function createTrains({
   distance,
+  favor,
   x,
   y,
   post,
@@ -389,7 +390,11 @@ export function createTrains({
       date(s.calendar, since).year,
     )
     const receipt = Math.round(
-      amount * pay * premium(s, to, second) * revenueShare(s.level),
+      amount *
+        pay *
+        favor(spot(s, from), spot(s, to)) *
+        premium(s, to, second) *
+        revenueShare(s.level),
     )
     if (cargo === 'Passengers') {
       s.passengers.riders += amount

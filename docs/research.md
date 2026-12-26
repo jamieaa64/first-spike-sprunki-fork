@@ -59,6 +59,14 @@ Major Thriftwood’s DOS longplay shows the [square cursor and clustered terrain
 
 **Map size.** Eastern USA is 256 × 192 squares with 109 cities, of which 91 exist in 1830. A square is 6.25 miles across, and the coasts, rivers and heights are real. See [how it is made](scenarios.md#a-region). A player may have 32 stations, as in the original. City sizes follow the census. The choice of cities and the places of industries are our own. How the original settled its map is not established by our sources, so the founding years and the pace of growth are our choice. Fares still use the same length for a square as on the smaller maps, so a short line can pay from the start.
 
+Western USA is as large, with 110 cities, of which 68 exist at its start in 1866, and a square is 8 miles across. The original's western world also begins in 1866 and runs from the Mississippi to the Pacific (M 12, 149–150).
+
+**The original's rules for the West** (M 82, 97, 150). East–west cargo pays double and north–south half, bond rates are lower, and a line from east of the Mississippi to the Pacific earns $1,000,000. Ours has all three on Western USA. The bonus is $10,000, because both it and the original's equal one opening treasury. As in R (`player.ml`), the bond rate counts bonds in pairs. These points differ or are our own:
+
+- Pay by direction follows the manual's figures. R (`train.ml`) counts one and a half times the distance across and half the distance up or down, and stops once the line is joined. Ours stays, since the manual names no end.
+- R pays the bonus when stations stand far enough east and west, joined or not (`backend.ml`). We ask for connected track, as the manual's words do, and list the cities that count.
+- Rivals gain from the direction of a route but cannot earn the bonus.
+
 **First Spike today.** A switchable grid makes placement explicit, and the cursor still identifies individual squares with the lines off. See [operating rules](operations.md#inspect-the-railway). Original station, bridge, workshop and fireworks scenes keep the railway visible while play continues. Their triggers and timing are our choices. The footage does not establish DOS equivalents for all four.
 
 ### Laying track
@@ -206,7 +214,7 @@ Signals make busy lines a real limit. In ten minutes on Pine Ridge to Kingsport,
 - On Eastern USA a rival builds about once in 18 months. At the pace of the smaller maps, trial rivals had taken 100 of 106 cities by 1850.
 - A rival's income, its service to a contested town and its timing are our own values. On Pine Ridge to Mill Creek, over 20 games, a neglected town was always lost, one train held about 60% of the vote without settling the war, and two trains on double track held about 70% and always won.
 - The original keeps stations of different railroads at least five squares apart (M 108). We have one station for each town, so a railroad enters a rival's town through the rival's station.
-- Iron Valley has at most one rival, Cedar Bend and Great Divide two, and Eastern USA three. Rivals do not fight each other.
+- Iron Valley has at most one rival, Cedar Bend and Great Divide two, and each region three. Rivals do not fight each other.
 - R starts rate wars only with cutthroat competition. We follow that. Our friendly setting is the default.
 
 **Bonds, stock and takeovers** (M 95–98, 111–112). These follow the manual: opening capital split between a bond and stockholders, a 4% first bond, rates that rise with each bond and in bad times, no sales at 9%, interest each December, trades of a tenth of the opening shares, a split at $100, stockholders who judge the price each fiscal period, safety for a president whose treasury holds half the shares, new shares offered by a newly served town, bankruptcy, control above half of a rival's shares, a tender at twice the price, and orders to a controlled railroad. R supplied the share price and stockholder formulas (`player.ml` and `stock_market.ml`): net worth plus 2.5 times the period's receipts, divided by the shares, and dismissal after five more bad meetings than good ones. Points that differ or are our own:
@@ -257,7 +265,8 @@ Track can be taken up for the value of its land (M 54). The original removes one
 - We found no cargo or industry tied to a date in the manual. Ours arrive by year at the owner's request, so that the economy changes during a game. The original's 1832 tutorial already has a steel mill (M 42).
 - The years are ours, near events known from general knowledge and not checked: Drake's oil well in 1859, Chicago's Union Stock Yards in 1865, Carnegie's Edgar Thomson steel works in 1875 and the Ford Model T in 1908. The cotton and paper years are rough.
 - Lumber, furniture, fuel and automobiles are our own cargo. Cotton and textiles belong to England in the original, and we have them in the United States.
-- Only Eastern USA gets every kind. The owner wants small maps kept simple and continents diverse.
+- The original's worlds differ slightly in resources and industries (M 149). In ours, only Western USA has ore, metal and fruit. Those three, their years and the later western dates are our own and rough.
+- Small maps get few later kinds. The owner wants small maps kept simple and continents diverse.
 
 **A changing map** (M 58, 86–87). Industries open, close and change type, also those the player paid for, and engineers look for a site within three tiles. As in R (`tile_develop.ml`), development favors the place a train last served, larger towns resist growth more, and mines cannot be bought. Prices keep R's ratio to the opening treasury, so a sawmill costs 40% of it. These points are our own:
 
@@ -320,4 +329,4 @@ R also halves height differences on the two easier levels. We have not done this
 
 First Spike caps the calculated retirement score at lifetime operating receipts. This is our own balance rule. The first playtest review found that a president could earn a substantial post simply by retiring with the opening treasury. The cap leaves the previous calculation intact once receipts cover the score.
 
-Last updated: 2026-12-25 by Claude
+Last updated: 2026-12-26 by Claude

@@ -1,5 +1,6 @@
 // The map itself: squares, water, heights and where the places are. Nothing here
 // changes during a game.
+import { heading } from '../pay.ts'
 import { relief } from '../grades.ts'
 import type { Scenario } from '../scenarios.ts'
 
@@ -100,6 +101,10 @@ export function createLand(scenario: Scenario) {
   const distance = (a: number, b: number) =>
     Math.hypot(x(a) - x(b), y(a) - y(b))
 
+  // What the direction of a trip does to its pay.
+  const favor = (a: number, b: number) =>
+    scenario.frontier ? heading(x(a) - x(b), y(a) - y(b)) : 1
+
   const gap = (p: number, q: number) =>
     Math.max(Math.abs(x(p) - x(q)), Math.abs(y(p) - y(q)))
 
@@ -127,6 +132,7 @@ export function createLand(scenario: Scenario) {
     height,
     near,
     distance,
+    favor,
     gap,
     key,
     valid,

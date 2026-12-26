@@ -35,6 +35,17 @@ This map covers the country from the Atlantic to Kansas City and from Montréal 
 - From far away, names give way to each other. Cities with a railway come first, then the largest. While building, the first click from far away moves closer.
 - Under **Start at**, choose a city by name. Markets lists your own stations. Choose any city on the map to see what it makes and buys.
 
+### Western USA
+
+This map runs from Chicago, St. Louis and New Orleans to the Pacific, and from Seattle and Duluth to northern Mexico. It begins in 1866. A square is eight miles across. It works like Eastern USA, with these differences:
+
+- Of its 110 cities, 68 are there at the start, and most are in the east or near the Pacific. Cheyenne, Reno, Phoenix, Spokane and others appear when they are founded.
+- Cattle ranches, packing plants, ore mines and smelters are there from the start. Ore mines are always on high ground, and ranches, cotton farms and orchards on low ground.
+- Trips due east or west pay double, and trips due north or south pay half. Other directions fall between.
+- The rate on a new bond goes up with every second bond, not every one.
+- One line that joins a city east of the Mississippi to one on the Pacific earns $10,000, once. In the east that is Chicago, Milwaukee, Green Bay, La Crosse, Peoria, Quincy, Memphis, Vicksburg, Baton Rouge or New Orleans. St. Louis is on the near bank and does not count. In the west it is Seattle, Tacoma, San Francisco, Santa Barbara, Los Angeles or San Diego. Both need a station, joined by your own track.
+- Mountains fill most of the land between Denver and California. Heights are measured from the low ground nearby, so the high plains are flat to build on.
+
 ### Railway scenes
 
 When the first train moves, watch it pull away from the station. The first crossing of each bridge design in a session shows a timber trestle, masonry arches or steel girders. New engines roll into the light when they enter the shop. Fireworks mark the first paid delivery, 100 freight and mail loads, 1,000 passengers, service to every town and completion of the scenario. A simultaneous win takes priority.
@@ -407,26 +418,29 @@ A route stays as it is when a supplier or buyer on it closes. Loads already unde
 
 ### New industries
 
-New kinds of industry arrive over the years. Each map has its own.
+New kinds of industry arrive over the years. Each map has its own, in the years below. Western USA begins with the four of 1866.
 
-| From | Industry | Takes | Makes | Maps |
-| ---: | --- | --- | --- | --- |
-| 1840 | Cotton farm | | Cotton | Eastern USA |
-| 1840 | Textile mill | Cotton | Textiles | Eastern USA |
-| 1860 | Oil well | | Oil | Eastern USA |
-| 1860 | Refinery | Oil | Fuel | Eastern USA |
-| 1865 | Cattle ranch | | Livestock | Eastern USA, Great Divide, Cedar Bend |
-| 1865 | Packing plant | Livestock | Food | Eastern USA, Great Divide, Cedar Bend |
-| 1870 | Paper mill | Timber | Paper | Eastern USA |
-| 1875 | Steel mill | Coal | Steel | Eastern USA, Great Divide, Iron Valley |
-| 1875 | Factory | Steel | Merchandise | Eastern USA, Great Divide, Iron Valley |
-| 1908 | Automobile plant | Steel | Automobiles | Eastern USA |
+| Industry | Takes | Makes | Eastern USA | Western USA | Small maps |
+| --- | --- | --- | ---: | ---: | --- |
+| Cattle ranch | | Livestock | 1865 | 1866 | 1874: Great Divide, Cedar Bend |
+| Packing plant | Livestock | Food | 1865 | 1866 | 1874: Great Divide, Cedar Bend |
+| Ore mine | | Ore | | 1866 | |
+| Smelter | Ore | Metal | | 1866 | |
+| Cotton farm | | Cotton | 1840 | 1875 | |
+| Textile mill | Cotton | Textiles | 1840 | 1875 | |
+| Steel mill | Coal | Steel | 1875 | 1881 | 1875: Great Divide, Iron Valley |
+| Factory | Steel | Merchandise | 1875 | 1881 | 1875: Great Divide, Iron Valley |
+| Orchard | | Fruit | | 1888 | |
+| Paper mill | Timber | Paper | 1870 | 1890 | |
+| Oil well | | Oil | 1860 | 1895 | |
+| Refinery | Oil | Fuel | 1860 | 1895 | |
+| Automobile plant | Steel | Automobiles | 1908 | 1915 | |
 
-Kinds of the same year arrive together in January, never before the third year of a game, and the news names a place for each. A small map gets one of each and Eastern USA gets several. Mills stand more than three tiles from their suppliers and buyers. If there is no room, they try again the next January. After that they open, close and change like the others.
+Kinds of the same year arrive together in January, never before the third year of a game, and the news names a place for each. A small map gets one of each and a region gets several. Mills stand more than three tiles from their suppliers and buyers. If there is no room, they try again the next January. After that they open, close and change like the others.
 
-Every town buys food, merchandise, fuel, textiles, paper and automobiles, unless it makes them. The map label leaves these out unless you choose the cargo in **All freight**. Coal has buyers from the start: any town with a workshop.
+Every town buys food, fruit, merchandise, metal, fuel, textiles, paper and automobiles, unless it makes them. The map label leaves these out unless you choose the cargo in **All freight**. Coal has buyers from the start: any town with a workshop.
 
-On Eastern USA about three industries open, close or change each year. Half of the time the new one is a kind that arrived later, and a later kind does not turn back into an early one. So the old economy slowly gives way to the new.
+On a region about three industries open, close or change each year. Half of the time the new one is a kind from this table, and such a kind does not turn back into an early one. So the old economy slowly gives way to the new.
 
 You can pay for an industry yourself. Open **Pay for a new industry** at a station on the **Markets** tab. Your engineers use the nearest open land within three tiles, so the site can be outside a depot's area. The panel warns you first.
 
@@ -606,7 +620,7 @@ These follow the original (M 95–98 and 111–112, see the [inventory sources](
 
 A new railway's opening cash is one $4,000 bond at 4% and the rest from stockholders: $4,500 in Iron Valley and $5,500 in Cedar Bend. There are 1,000 shares, so they open at $4.50 or $5.50. Interest is paid each December: $160 a year on the first bond.
 
-The next bond's rate is 4%, plus 1 for each bond outstanding and each past bankruptcy, plus or minus the [economy](#the-economy). No one lends at 9% or more.
+The next bond's rate is 4%, plus 1 for each bond outstanding (every second one on Western USA) and each past bankruptcy, plus or minus the [economy](#the-economy). No one lends at 9% or more.
 
 Selling a bond brings in $4,000. Repaying costs $4,000 and retires the most expensive one first. A bond keeps its rate.
 
@@ -658,4 +672,4 @@ Only cutthroat rivals buy your shares (M 107 and 111). A rival starts once its c
 
 A treasury with half of your shares stops it. The rival then sells 100 a month, as does one whose control you have taken. A rival that can no longer afford the rest keeps what it has. Its holding counts in its share price.
 
-Last updated: 2026-12-25 by Claude
+Last updated: 2026-12-26 by Claude

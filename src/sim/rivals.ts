@@ -104,6 +104,7 @@ export function createRivals(
     cell,
     sea,
     distance,
+    favor,
     gap,
     nowhere,
     random,
@@ -255,6 +256,10 @@ export function createRivals(
           .slice(0, surveyTowns)
       : to
 
+  // The distance between two towns as pay counts it.
+  const worth = (a: number, b: number) =>
+    distance(towns[a].p, towns[b].p) * favor(towns[a].p, towns[b].p)
+
   // Places to build from, by what a straight line over plain land to the best of
   // the closest towns would earn for its price.
   function promising(s: State, from: number[], to: number[]) {
@@ -265,9 +270,10 @@ export function createRivals(
           home,
           to.filter((town) => town !== home),
         ).map((town) => {
-          const far = distance(towns[home].p, towns[town].p)
+          const [a, b] = [towns[home].p, towns[town].p]
+          const far = distance(a, b)
           return (
-            routeIncome(far, s.people[home] + s.people[town]) /
+            routeIncome(far * favor(a, b), s.people[home] + s.people[town]) /
             (far * plainCost(0, 1) + depot + rivalTrains)
           )
         }),
@@ -303,7 +309,7 @@ export function createRivals(
         if (!line) return []
         const price = line.cost + depot + rivalTrains
         const income = routeIncome(
-          distance(towns[from].p, towns[town].p),
+          worth(from, town),
           s.people[from] + s.people[town],
         )
         return [{ from, town, tile, edges: line.edges, price, income }]
@@ -319,7 +325,7 @@ export function createRivals(
       for (const { a, b } of rival.routes) {
         const income = Math.round(
           (routeIncome(
-            distance(towns[a].p, towns[b].p),
+            worth(a, b),
             s.people[a] + s.people[b],
           ) *
             pace(s.climate) *

@@ -1,7 +1,9 @@
 // Draws a region's terrain from public domain map data and writes it to
 // src/regions. The downloads are large, so they stay out of the repository.
 //
-//   node scripts/region.mjs <folder with the downloads>
+//   node scripts/region.mjs <folder with the downloads> <region>
+//
+// regions.mjs lists the regions.
 //
 // Natural Earth (public domain), as GeoJSON:
 //   ne_50m_land, ne_50m_lakes, ne_10m_rivers_lake_centerlines,
@@ -13,15 +15,17 @@
 //   as 1790-2010_MASTER.csv
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { regions } from './regions.mjs'
 
-const folder = process.argv[2]
+const [, , folder, regionId] = process.argv
+const region = regions[regionId]
+if (!region) throw Error('Choose one of ' + Object.keys(regions).join(', '))
+const { milesPerSquare, center, start, major, names, founded, states } = region
 const json = (name) =>
   JSON.parse(readFileSync(join(folder, name + '.json'), 'utf8')).features
 
 const cols = 256
 const rows = 192
-const milesPerSquare = 6.25
-const center = [-81.5, 38.4]
 
 // Albers equal-area conic with the usual parallels for the United States.
 const rad = Math.PI / 180
@@ -59,14 +63,14 @@ function fill(features) {
       geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
     for (const shape of shapes) {
       const near = shape[0].some(
-        ([lon, lat]) => lon > -112 && lon < -50 && lat > 20 && lat < 56,
+        ([lon, lat]) => Math.abs(lon - center[0]) < 32 && lat > 20 && lat < 56,
       )
       if (!near) continue
       const rings = shape.map((ring) =>
         ring.map(([lon, lat]) =>
           // Far away points only need to stay far away.
           toSquare([
-            Math.min(-20, Math.max(-140, lon)),
+            Math.min(center[0] + 61.5, Math.max(center[0] - 58.5, lon)),
             Math.min(80, Math.max(5, lat)),
           ]),
         ),
@@ -106,12 +110,14 @@ const heights = new Map()
 for (const line of readFileSync(join(folder, 'elev.csv'), 'utf8').split('\n')) {
   if (!line) continue
   const [lat, lon, meters] = line.split(',').map(Number)
+  if (!Number.isFinite(meters)) continue
   heights.set(Math.round(lat * 30) * 100000 + Math.round(lon * 30), meters)
 }
 const meters = (lon, lat) =>
   heights.get(Math.round(lat * 30) * 100000 + Math.round(lon * 30)) ?? 0
 
 const map = Array.from({ length: rows }, () => Array(cols).fill('~'))
+const raised = map.map((row) => row.map(() => null))
 for (let y = 0; y < rows; y++)
   for (let x = 0; x < cols; x++) {
     if (samples(land, x, y) < 5 || samples(lakes, x, y) >= 5) continue
@@ -122,8 +128,32 @@ for (let y = 0; y < rows; y++)
     // Between the average and the top, so that ridges stand out.
     const mean = found.reduce((a, b) => a + b, 0) / found.length
     const height = mean + (Math.max(...found) - mean) * 0.35
-    map[y][x] = String(Math.min(9, Math.round(height / 140)))
+    raised[y][x] = { mean, height }
   }
+// The low ground around a square, evened out so that it has no steps.
+const window = (x, y, reach, of) => {
+  const found = []
+  for (let j = Math.max(0, y - reach); j <= Math.min(rows - 1, y + reach); j++)
+    for (let i = Math.max(0, x - reach); i <= Math.min(cols - 1, x + reach); i++)
+      if (of[j][i] !== null) found.push(of[j][i])
+  return found
+}
+const means = raised.map((row) => row.map((square) => square && square.mean))
+const lows = means.map((row, y) =>
+  row.map((mean, x) =>
+    mean === null ? null : Math.min(...window(x, y, 5, means)),
+  ),
+)
+raised.forEach((row, y) =>
+  row.forEach((square, x) => {
+    if (!square) return
+    const near = region.relief ? window(x, y, 5, lows) : [0]
+    const base = near.reduce((a, b) => a + b, 0) / near.length
+    map[y][x] = String(
+      Math.min(9, Math.max(0, Math.round((square.height - base) / 140))),
+    )
+  }),
+)
 // Ponds and islets are only noise at this scale.
 const around = [
   [1, 0],
@@ -153,16 +183,6 @@ for (let start = 0; start < cols * rows; start++) {
 
 // Rivers run from square to square by their sides, so that a line can only
 // cross one on a bridge.
-const major = [
-  'Mississippi', 'Missouri', 'Ohio', 'Tennessee', 'Cumberland', 'Wabash',
-  'Illinois', 'Arkansas', 'Red', 'White', 'Hudson', 'Mohawk', 'Connecticut',
-  'Delaware', 'Susquehanna', 'W. Branch Susquehanna', 'Potomac', 'James',
-  'Allegheny', 'Monongahela', 'Kanawha', 'Roanoke', 'Savannah', 'Altamaha',
-  'Cape Fear', 'Great Pee Dee', 'Santee', 'Congaree', 'Chattahoochee',
-  'Alabama', 'Tombigbee', 'Pearl', 'St. Lawrence', 'Ottawa', 'Kennebec',
-  'Penobscot', 'Merrimack', 'Wisconsin', 'Des Moines', 'Niagara', 'St. Clair',
-  'Saint John', 'Minnesota', 'Kentucky', 'Scioto',
-]
 const rivers = [
   ...json('ne_10m_rivers_lake_centerlines'),
   ...json('ne_10m_rivers_north_america').filter(({ properties }) =>
@@ -226,40 +246,6 @@ for (let again = true; again; ) {
     }
 }
 
-// The cities, larger ones of 1830 first. The choice is ours. It covers the
-// largest places of 1830 that stand far enough apart, and those that grew up
-// inland during the century.
-const names = [
-  'New York', 'Philadelphia', 'Boston', 'Baltimore', 'New Orleans',
-  'Cincinnati', 'Charleston', 'Albany', 'Washington,  D.C.', 'Pittsburgh',
-  'Richmond', 'Louisville', 'Providence', 'St. Louis', 'Montréal', 'Buffalo',
-  'Rochester', 'Savannah', 'Norfolk', 'Hartford', 'New Haven', 'Cleveland',
-  'Detroit', 'Nashville', 'Mobile', 'Memphis', 'Lexington', 'Portland',
-  'Worcester', 'Syracuse', 'Utica', 'Chicago', 'Toronto', 'Augusta',
-  'Columbus', 'Portsmouth', 'Reading', 'Trenton', 'Poughkeepsie', 'Norwich',
-  'Petersburg', 'Fredericksburg', 'Frederick', 'Fayetteville', 'New Bern',
-  'Indianapolis', 'Milwaukee', 'Springfield', 'Harrisburg', 'Lancaster',
-  'Wilmington', 'Raleigh', 'Columbia', 'Charlotte', 'Greensboro', 'Macon',
-  'Atlanta', 'Montgomery', 'Birmingham', 'Chattanooga', 'Knoxville',
-  'Huntsville', 'Vicksburg', 'Natchez', 'Jackson', 'Baton Rouge',
-  'Pensacola', 'Tallahassee', 'Jacksonville', 'Little Rock', 'Lynchburg',
-  'Roanoke', 'Charlottesville', 'Wheeling', 'Parkersburg', 'Cumberland',
-  'Altoona', 'Scranton', 'Binghamton', 'Elmira', 'Erie', 'Toledo', 'Dayton',
-  'Fort Wayne', 'Terre Haute', 'Evansville', 'Peoria', 'Davenport', 'Quincy',
-  'Dubuque', 'Des Moines', 'Kansas City', 'Jefferson City', 'Madison',
-  'Green Bay', 'Minneapolis', 'La Crosse', 'Grand Rapids', 'Lansing',
-  'Saginaw', 'Kingston', 'Burlington', 'Concord', 'Bangor',
-  'Cape Girardeau', 'Paducah', 'Bowling Green', 'Asheville', 'Watertown',
-]
-// The year each of the younger ones was founded, laid out or first made a town.
-// The rest were there by 1830.
-const founded = {
-  Chicago: 1833, Dubuque: 1833, Milwaukee: 1835, Davenport: 1836,
-  Madison: 1836, Atlanta: 1837, Toledo: 1837, 'Grand Rapids': 1838,
-  Chattanooga: 1839, Scranton: 1840, 'La Crosse': 1842, 'Des Moines': 1843,
-  Lansing: 1847, Altoona: 1849, 'Kansas City': 1850, Roanoke: 1852,
-  Minneapolis: 1856, Birmingham: 1871,
-}
 // Natural Earth has this one on the wrong side of the river.
 const census = { 'Cape Girardeau': 'Missouri' }
 // Canadian counts, which the census table lacks. Statistics Canada for 1861 and
@@ -269,24 +255,6 @@ const canada = {
   Montréal: { 1830: 27000, 1850: 57000, 1860: 90323, 1870: 129822, 1880: 176263, 1890: 254278, 1900: 325653 },
   Toronto: { 1830: 5000, 1860: 44821, 1870: 59000, 1880: 96196, 1890: 181215, 1900: 218504 },
   Kingston: { 1830: 3500, 1860: 13743, 1870: 12407, 1880: 14091, 1890: 19263, 1900: 17961 },
-}
-// Where several cities share a name, the state.
-const states = {
-  Portsmouth: 'New Hampshire', Reading: 'Pennsylvania', Trenton: 'New Jersey',
-  Poughkeepsie: 'New York', Norwich: 'Connecticut', Petersburg: 'Virginia',
-  Fredericksburg: 'Virginia', Frederick: 'Maryland',
-  Fayetteville: 'North Carolina', 'New Bern': 'North Carolina',
-  Macon: 'Georgia', Birmingham: 'Alabama', Greensboro: 'North Carolina',
-  Cumberland: 'Maryland', Quincy: 'Illinois', Jackson: 'Mississippi',
-  Portland: 'Maine', Columbus: 'Ohio', Springfield: 'Illinois',
-  Lancaster: 'Pennsylvania', Wilmington: 'North Carolina',
-  Jacksonville: 'Florida',
-  Kingston: 'Ontario', Burlington: 'Vermont', Charleston: 'South Carolina',
-  Augusta: 'Georgia', Albany: 'New York', Rochester: 'New York',
-  Columbia: 'South Carolina', Concord: 'New Hampshire', Madison: 'Wisconsin',
-  'Kansas City': 'Missouri', 'Bowling Green': 'Kentucky',
-  Watertown: 'New York', Lexington: 'Kentucky', Richmond: 'Virginia',
-  Huntsville: 'Alabama', Paducah: 'Kentucky',
 }
 const places = json('ne_10m_populated_places_simple').map((f) => f.properties)
 const split = (line) =>
@@ -298,7 +266,10 @@ const [head, ...counts] = readFileSync(
   .split(/\r\n|\n|\r/)
   .map(split)
 const column = (row, name) => row[head.indexOf(name)]
-const decades = Array.from({ length: 11 }, (_, i) => 1830 + 10 * i)
+const decades = Array.from({ length: 11 }, (_, i) => start + 10 * i)
+// The counts that bear on those years.
+const counted = Array.from({ length: 12 }, (_, i) => 10 * Math.floor(start / 10) + 10 * i)
+  .filter((year) => year < start + 110 - (start % 10 ? 0 : 9))
 const postal = {
   Maine: 'ME', 'New Hampshire': 'NH', Vermont: 'VT', Massachusetts: 'MA',
   'Rhode Island': 'RI', Connecticut: 'CT', 'New York': 'NY',
@@ -308,7 +279,11 @@ const postal = {
   Florida: 'FL', Alabama: 'AL', Mississippi: 'MS', Louisiana: 'LA',
   Arkansas: 'AR', Tennessee: 'TN', Kentucky: 'KY', Ohio: 'OH', Indiana: 'IN',
   Illinois: 'IL', Michigan: 'MI', Wisconsin: 'WI', Minnesota: 'MN',
-  Iowa: 'IA', Missouri: 'MO',
+  Iowa: 'IA', Missouri: 'MO', Texas: 'TX', Oklahoma: 'OK', Kansas: 'KS',
+  Nebraska: 'NE', 'South Dakota': 'SD', 'North Dakota': 'ND', Montana: 'MT',
+  Wyoming: 'WY', Colorado: 'CO', 'New Mexico': 'NM', Arizona: 'AZ',
+  Utah: 'UT', Nevada: 'NV', Idaho: 'ID', Washington: 'WA', Oregon: 'OR',
+  California: 'CA',
 }
 // The people counted in each decade. The census lists places of 2,500 or more,
 // so a city that is not in it yet counts as a village that grows at an even
@@ -325,14 +300,17 @@ function population(name, state) {
       )
       .sort((a, b) => column(b, '1900') - column(a, '1900'))
     if (!row) throw Error('No counts for ' + name + ', ' + state)
-    for (const year of decades)
+    for (const year of counted)
       if (+column(row, String(year))) known[year] = +column(row, String(year))
   }
-  const start = Math.max(1830, founded[name] ?? 0)
-  if (!known[start]) known[start] = village
-  const years = Object.keys(known).map(Number).filter((y) => y >= start)
+  const first = Math.max(start, founded[name] ?? 0)
+  // A city that was there before the start may have an earlier count.
+  if (founded[name])
+    for (const y of Object.keys(known)) if (y < first) delete known[y]
+  if (!Object.keys(known).some((y) => y <= first)) known[first] = village
+  const years = Object.keys(known).map(Number)
   return decades.map((year) => {
-    if (year < start) return 0
+    if (year < first) return 0
     const before = years.findLast((y) => y <= year)
     const after = years.find((y) => y >= year) ?? before
     const part = after === before ? 0 : (year - before) / (after - before)
@@ -398,7 +376,7 @@ const id = (name) =>
   name.normalize('NFD').replace(/[^A-Za-z ]/g, '').toLowerCase().replaceAll(' ', '-')
 console.log(settled.length + ' cities')
 
-const target = new URL('../src/regions/eastern-usa.ts', import.meta.url)
+const target = new URL(`../src/regions/${regionId}.ts`, import.meta.url)
 writeFileSync(
   target,
   `// Written by scripts/region.mjs from Natural Earth and NOAA ETOPO1, which are
@@ -410,7 +388,7 @@ export const terrain = [
 ${map.map((row) => "  '" + row.join('') + "',").join('\n')}
 ]
 // ID, name, column, row, the year it was founded if after the start, and its size
-// in 1830 and every tenth year after. A size is the riders it sends to every
+// in ${start} and every tenth year after. A size is the riders it sends to every
 // other city in six normal seconds.
 export const cities: [
   string,

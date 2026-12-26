@@ -20,6 +20,7 @@ import type { LandPart } from './land.ts'
 
 export function createSchedules({
   distance,
+  favor,
   year,
   isTown,
   areaOf,
@@ -174,7 +175,9 @@ export function createSchedules({
           seconds += legs[k]
           if (stops[(k + 1) % stops.length].town === to) break
         }
-        const multiplier = premium(s, to, departures[i] + seconds)
+        const multiplier =
+          premium(s, to, departures[i] + seconds) *
+          favor(spot(s, stop.town), spot(s, to))
         const pay =
           rate(
             cargo,

@@ -1,29 +1,34 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
-import { eastern } from '../src/scenarios.ts'
+import { eastern, western } from '../src/scenarios.ts'
 import { industryType } from '../src/growth.ts'
 import { fullTrain, routeIncome } from '../src/rivals.ts'
 
-const sim = createSimulation(eastern)
+const east = createSimulation(eastern)
+const sim = east
+const west = createSimulation(western)
 const town = (name) => sim.towns.findIndex((t) => t.name === name)
 
 test('the terrain fills the map and every city can be reached by land', () => {
-  assert.equal(eastern.terrain.length, sim.rows)
-  assert.ok(eastern.terrain.every((row) => /^[0-9=~]+$/.test(row)))
-  assert.ok(eastern.terrain.every((row) => row.length === sim.cols))
-  const seen = new Set([sim.towns[0].p])
-  for (const p of seen)
-    for (const dx of [-1, 0, 1])
-      for (const dy of [-1, 0, 1]) {
-        const [col, row] = [sim.x(p) + dx, sim.y(p) + dy]
-        if (col < 0 || row < 0 || col >= sim.cols || row >= sim.rows) continue
-        if (!sim.sea(sim.cell(col, row))) seen.add(sim.cell(col, row))
-      }
-  assert.deepEqual(
-    sim.towns.filter(({ p }) => !seen.has(p)).map(({ name }) => name),
-    [],
-  )
+  for (const sim of [east, west]) {
+    const { terrain } = sim.scenario
+    assert.equal(terrain.length, sim.rows)
+    assert.ok(terrain.every((row) => /^[0-9=~]+$/.test(row)))
+    assert.ok(terrain.every((row) => row.length === sim.cols))
+    const seen = new Set([sim.towns[0].p])
+    for (const p of seen)
+      for (const dx of [-1, 0, 1])
+        for (const dy of [-1, 0, 1]) {
+          const [col, row] = [sim.x(p) + dx, sim.y(p) + dy]
+          if (col < 0 || row < 0 || col >= sim.cols || row >= sim.rows) continue
+          if (!sim.sea(sim.cell(col, row))) seen.add(sim.cell(col, row))
+        }
+    assert.deepEqual(
+      sim.towns.filter(({ p }) => !seen.has(p)).map(({ name }) => name),
+      [],
+    )
+  }
 })
 
 test('rivers can be bridged and open water cannot be crossed', () => {
@@ -39,30 +44,29 @@ test('rivers can be bridged and open water cannot be crossed', () => {
 })
 
 test('industries are dealt out anew with room between works and suppliers', () => {
-  const gap = (a, b) =>
-    Math.max(Math.abs(sim.x(a) - sim.x(b)), Math.abs(sim.y(a) - sim.y(b)))
   const layouts = new Set()
-  for (const seed of [1, 2, 3, 4, 5]) {
-    const s = sim.fresh(undefined, seed)
-    sim.shuffleIndustries(s)
-    layouts.add(JSON.stringify(s.sites))
-    assert.ok(s.sites.length > 200)
-    assert.equal(new Set(s.sites.map((site) => site.p)).size, s.sites.length)
-    assert.ok(s.sites.every((site) => !sim.water(site.p)))
-    for (const works of s.sites.filter((site) => industryType(site.kind).input))
-      for (const other of s.sites)
-        if (industryType(other.kind).output === industryType(works.kind).input)
-          assert.ok(gap(works.p, other.p) > 3)
-    // The hint names a first run that the opening funds can pay for.
-    const first = sim.opening(s)
-    const quote = sim.survey(s, [
-      sim.towns[first.from].p,
-      sim.towns[first.to].p,
-    ])
-    assert.equal(quote.error, '')
-    assert.ok(quote.cost + 1000 < s.cash)
-  }
-  assert.equal(layouts.size, 5)
+  for (const sim of [east, west])
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const s = sim.fresh(undefined, seed)
+      sim.shuffleIndustries(s)
+      layouts.add(JSON.stringify(s.sites))
+      assert.ok(s.sites.length > 200)
+      assert.equal(new Set(s.sites.map((site) => site.p)).size, s.sites.length)
+      assert.ok(s.sites.every((site) => !sim.water(site.p)))
+      for (const works of s.sites.filter((site) => industryType(site.kind).input))
+        for (const other of s.sites)
+          if (industryType(other.kind).output === industryType(works.kind).input)
+            assert.ok(sim.gap(works.p, other.p) > 3)
+      // The hint names a first run that the opening funds can pay for.
+      const first = sim.opening(s)
+      const quote = sim.survey(s, [
+        sim.towns[first.from].p,
+        sim.towns[first.to].p,
+      ])
+      assert.equal(quote.error, '')
+      assert.ok(quote.cost + 1000 < s.cash)
+    }
+  assert.equal(layouts.size, 10)
 })
 
 test('a first line earns money and there is no last goal to reach', () => {
@@ -159,4 +163,20 @@ test('cities follow history and paid deliveries take one past it', () => {
   const [alone, helped] = [grown(false), grown(true)]
   assert.ok(alone <= 7 && alone >= 4)
   assert.ok(helped > 7)
+})
+
+test('a western railway earns money and meets rivals', () => {
+  const s = west.fresh(undefined, 3)
+  west.shuffleIndustries(s)
+  s.competition = 'friendly'
+  const { from, to } = west.opening(s)
+  const ends = [from, to].map((i) => west.towns[i].p)
+  assert.ok(west.build(s, ends))
+  assert.ok(west.dispatch(s, shuttle(from, to, 'Passengers'), 'american'))
+  west.tick(s, 480)
+  assert.ok(s.trains[0].revenue > 0)
+  s.shares.treasury = s.shares.total / 2
+  west.tick(s, 240 * 8)
+  assert.equal(s.rivals.length, 3)
+  assert.deepEqual(west.restore(JSON.stringify(s)), s)
 })

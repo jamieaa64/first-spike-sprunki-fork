@@ -24,7 +24,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 30 | Any other value is rejected |
+| `version` | Save format, 31 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
 | `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
@@ -38,6 +38,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `active` | The last town to receive a load this year, or null | Cleared each January |
 | `lively` | Whether each town had a paid delivery this year | One entry for each town |
 | `seed` | State of the random generator for priority requests | Saved so that a reload cannot change what happens next. A new game in the app starts with a random seed |
+| `joined` | Whether the bonus for joining the two sides of the map has been paid | Boolean, and false on a map without that bonus |
 | `priority` | The open request or null: pay class `kind`, `from`, `to`, `since` second and `stocked[i]` for each pickup station | The origin is stocked and the destination is not |
 | `lastFee` | What the last request paid, or 0 if it was withdrawn or none has ended | Drives the message when a request closes |
 | `nextTrain` | ID for the next train bought | Always above every train ID |

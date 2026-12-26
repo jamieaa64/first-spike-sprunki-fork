@@ -16,13 +16,16 @@ const worksShare = 0.75
 const edgeShare = 0.6
 // Raw producers near each city, and as many again in the country around it.
 const nearby = 1
-// The share of works, and of raw producers, that go to the kinds that arrived
-// after the start.
+// The share of works, and of raw producers, that go to the late kinds, those
+// that only some maps have.
 const lateShare = 0.4
 const countryside = 14
 // Works and what feeds them stand further apart than this, so that goods have
 // to travel. Works of one kind keep twice the distance.
 const feedGap = 3
+
+// From this height up a region has more mines and timber.
+export const highGround = 3
 
 export function dealResources(
   towns: { p: number }[],
@@ -31,7 +34,7 @@ export function dealResources(
   // What is there already, and squares where nothing can go.
   before: Site[] = [],
   blocked: number[] = [],
-  // Kinds that have arrived since the start.
+  // Kinds that only some maps have, and that have arrived.
   late: Industry[] = [],
 ): Site[] {
   const sites = [...before]
@@ -53,9 +56,12 @@ export function dealResources(
       return !linked || apart > feedGap
     })
   }
-  // One of the late kinds, or none.
-  const newcomer = (works: boolean) => {
-    const kinds = late.filter(({ input }) => !!input === works)
+  // One of the late kinds, or none. Raw producers also need the right ground.
+  const newcomer = (works: boolean, high = false) => {
+    const kinds = late.filter(
+      ({ input, land }) =>
+        !!input === works && land !== (high ? 'low' : 'high'),
+    )
     return kinds.length && random() < lateShare
       ? kinds[Math.floor(random() * kinds.length)].id
       : undefined
@@ -68,9 +74,9 @@ export function dealResources(
   }
   // High ground has mines and timber, low ground farms, the north more timber.
   const raw = (p: number) => {
-    const recent = newcomer(false)
+    const high = height(p) >= highGround
+    const recent = newcomer(false, high)
     if (recent) return recent
-    const high = height(p) >= 3
     const north = p < (cols * rows) / 4
     const mine = high ? 0.45 : 0.15
     const camp = high || north ? 0.45 : 0.3

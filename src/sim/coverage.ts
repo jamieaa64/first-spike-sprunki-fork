@@ -10,7 +10,7 @@ import {
   options as marketOptions,
 } from '../market.ts'
 import type { Traffic } from '../pay.ts'
-import type { Scenario } from '../scenarios.ts'
+import { industries, type Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 
 export function createCoverage(
@@ -34,6 +34,7 @@ export function createCoverage(
       },
       [],
       towns.filter(({ demand }) => !demand).map(({ p }) => p),
+      industries.filter(({ id }) => scenario.later[id] <= scenario.year),
     )
     return { sites, seed }
   }
