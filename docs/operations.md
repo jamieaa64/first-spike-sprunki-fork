@@ -783,7 +783,7 @@ As in the original (M 107–110, see the [inventory sources](inventory.md#source
 - Each month it earns `0.5 × distance × the two towns' demand`, up to $130, for each route in normal [times](#the-economy), halved if either end is in a rate war. It pays no upkeep.
 - In one month in three it looks to expand. It needs the price of the line, a depot and $1,600 for trains, and keeps $1,000 back.
 - Friendly rivals build only to towns without a station. Cutthroat ones also build into yours, preferring a fight one time in four or when no empty town will do.
-- A cutthroat rival picks its fights among the half of your towns where the fewest of your trains call. On the large maps it also looks for one about once in two years, beside its other building.
+- A cutthroat rival picks its fights among the half of your towns where the fewest of your trains call. On the large maps it also looks for one about once in four years, beside its other building.
 - Rivals do not fight each other. A company that has closed can open again.
 
 Railroads cannot share or cross track. They meet only in a station. To build into a town a rival serves, end your line on its station tile and place your station there. The Build tab warns that this starts a rate war, even against a friendly rival.
@@ -792,7 +792,7 @@ Railroads cannot share or cross track. They meet only in a station. To build int
 
 Deliveries to the town pay half, even to a new station, and no engine or maintenance shop can be built there. Shops already there keep working.
 
-The town council meets at the end of each two-year [fiscal period](#the-calendar-and-the-books). It counts carloads delivered to the town and taken from it. A coach of 20 riders is one carload. The rival is credited `0.35 × (1 + its routes to the town)` carloads a month. A cutthroat rival also runs extra trains in one war at a time, up to three. It adds one a month while you have more than a third of the vote and it can pay for a year of them. Each brings 2.5 carloads a month and costs it $60. The news and the Rivals tab say where they run. From the second meeting of the war, two thirds of the total wins. Otherwise the count starts again.
+The town council meets at the end of each two-year [fiscal period](#the-calendar-and-the-books). It counts carloads delivered to the town and taken from it. A coach of 20 riders is one carload. The rival is credited `0.35 × (1 + its routes to the town)` carloads a month. A cutthroat rival also runs extra trains in one war at a time, up to two. It adds one a month while you have more than a third of the vote and it can pay for a year of them. Each brings 1.5 carloads a month and costs it $60. The news and the Rivals tab say where they run. From the second meeting of the war, two thirds of the total wins. Otherwise the count starts again.
 
 - **If you win**, the war ends, deliveries to the town pay double for the next period and the rival loses every line that ends at or passes through its station there. It also loses stations left without a line.
 - **If you lose**, everything you have within three tiles of the station is removed without payment: stations, shops, track, towers and trains. A moving train whose current leg touches that area goes too. Other trains drop the lost stops, and are removed if no route is left to run. Towns you served still count toward the goal.
@@ -867,7 +867,7 @@ Money you take from a controlled railroad lowers its share price at once by what
 
 ### Takeovers
 
-Only cutthroat rivals buy your shares (M 107 and 111). A rival starts once its cash and two years of its receipts could pay for more than half of them, keeping $1,000 back. It buys only what it has the cash for. Then in about one month out of four it buys 100 at the new price. Only one rival does this at a time. Each purchase is announced, and **Books** shows the holding. More than half ends the game.
+Only cutthroat rivals buy your shares (M 107 and 111). A rival starts once its cash and a year of its receipts could pay for more than half of them, keeping $1,000 back. It buys only what it has the cash for. Then in about one month out of four it buys 100 at the new price. Only one rival does this at a time. Each purchase is announced, and **Books** shows the holding. More than half ends the game.
 
 A treasury with half of your shares stops it. The rival then sells 100 a month, as does one whose control you have taken. A rival that can no longer afford the rest keeps what it has. Its holding counts in its share price.
 

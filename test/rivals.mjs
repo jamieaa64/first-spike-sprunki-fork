@@ -361,7 +361,7 @@ test('a cutthroat rival adds paid trains to one fight, while it can', () => {
   const { s, it } = run('cutthroat', 100000)
   assert.equal(s.wars[kingsport].extra, warTrains)
   assert.equal(s.wars[fairfield].extra, 0)
-  assert.ok(s.wars[kingsport].service[1] > s.wars[fairfield].service[1] + 30)
+  assert.ok(s.wars[kingsport].service[1] > s.wars[fairfield].service[1] + 12)
   assert.ok(it.cash < 100000)
   assert.equal(run('friendly', 100000).s.wars[kingsport].extra, 0)
   // Without money for a year of trains it adds none.
