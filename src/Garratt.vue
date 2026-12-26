@@ -10,14 +10,20 @@ import type { Garratt } from './locomotives'
 const props = defineProps<{ spec: Garratt }>()
 const ink = '#0f1416'
 const round = computed(() => props.spec.tank === 'round')
+// The first Garratt carried its cylinders at the inner ends of its two engines.
+const cylinders = computed(() =>
+  props.spec.inner
+    ? 'M56 63H66V71H56ZM82 63H92V71H82Z'
+    : 'M7 63H17V71H7ZM131 63H141V71H131Z',
+)
 </script>
 
 <template>
   <g :stroke="ink" stroke-width="1.5">
     <!-- The frames of the two engines, with a gap between them -->
     <path d="M1 62H67V68H1ZM81 62H147V68H81Z" fill="#20272a" />
-    <!-- Cylinders at the outer ends -->
-    <path d="M7 63H17V71H7ZM131 63H141V71H131Z" fill="#3a4347" />
+    <!-- Cylinders, at the outer ends on all but one -->
+    <path :d="cylinders" fill="#3a4347" />
     <path d="M147 65H151.5L155.5 78H148Z" fill="#23292b" stroke-width="1.1" />
     <path
       d="M149 68H151.5M149 71.5H152.5M149 75H153.5"
@@ -102,5 +108,10 @@ const round = computed(() => props.spec.tank === 'round')
       fill="#fff0b8"
     />
     <path d="M145 57H151V67H145ZM-1 58H3V67H-1Z" fill="#b8342a" />
+    <!-- Red and yellow lining on tank and bunker -->
+    <g v-if="spec.lining" fill="none" stroke-width="1.6">
+      <path d="M4 37H30V59H4ZM118 38H144V59H118Z" stroke="#c2352a" />
+      <path d="M6.5 39.5H27.5V56.5H6.5ZM120.5 40.5H141.5V56.5H120.5Z" stroke="#e2b43e" />
+    </g>
   </g>
 </template>
