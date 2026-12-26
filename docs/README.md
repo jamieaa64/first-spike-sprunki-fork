@@ -24,6 +24,9 @@ First Spike is a single-player browser game about building a railroad company. T
 | What did the other versions of the series have? | [Series notes](series.md) | Direction, facts from a fan wiki, and what we plan to use |
 | What is behind the Japan map? | [Research for Japan](research-japan.md) | What was used, corrected or left for later |
 | What is behind the South Africa map? | [Research for South Africa](research-south-africa.md) | What was used, corrected or left for later |
+| What would an Australia map be like? | [Research for Australia](research-australia.md) | Proposal: size, towns, industries, gauges and news |
+| Which engines would Australia have? | [Research for Australian locomotives](research-australia-engines.md) | Proposal: 22 real types and six in reserve |
+| How accessible is the game, and does it work on a phone? | [Accessibility and mobile check](accessibility.md) | Findings of 2026-12-26 and a suggested order of work |
 | What should a century of play feel like? | [Design brief](design.md) | Proposed progression and acceptance cases |
 
 ## Proposed systems
