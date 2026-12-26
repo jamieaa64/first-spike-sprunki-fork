@@ -12,7 +12,7 @@ import { maxCars, type Stop, type Train } from './trains'
 import type { Simulation, State } from './sim'
 import { isSteam, profile } from './locomotives'
 import Locomotive from './Locomotive.vue'
-import { mph } from './units'
+import { mph, unbroken } from './units'
 
 const props = defineProps<{
   sim: Simulation
@@ -36,8 +36,6 @@ const cars = ref(
     : 2,
 )
 const grade = ref(0)
-// Keeps wheel numbers such as 4-4-0 on one line.
-const unbroken = (name: string) => name.replaceAll('-', '\u2011')
 const annual = computed(() => 
   priced(props.state, upkeep.train(model.value.price, cars.value, 0)),
 )
@@ -47,6 +45,7 @@ const rivals = [
   ['stirling', 'webb'],
   ['de-glehn', 'p8'],
   ['c51', 'd51'],
+  ['sar-16', 'sar-3'],
 ]
   .map((pair) => pair.flatMap((id) => stock.find((m) => m.id === id) ?? []))
   .find((pair) => pair.length === 2)!
@@ -54,7 +53,7 @@ const trial = computed(() =>
   stock
     // An express beside a freight engine, whichever the shops sell.
     .filter((m) => rivals.some(({ id }) => id === m.id))
-    .map((m) => m.name + ' ' + mph(m, cars.value, grade.value) + ' mph')
+    .map((m) => unbroken(m.name) + ' ' + mph(m, cars.value, grade.value) + ' mph')
     .join(' · '),
 )
 const availability = computed(() => {
@@ -114,8 +113,8 @@ const availability = computed(() => {
         <div class="trial">
           <b>Short train or long?</b>
           <p>
-            The {{ rivals[0].name }} is quicker with a few cars. The
-            {{ rivals[1].name }} catches up as the train grows.
+            The {{ unbroken(rivals[0].name) }} is quicker with a few cars. The
+            {{ unbroken(rivals[1].name) }} catches up as the train grows.
           </p>
           <button @click="cars = 2">2 cars</button>
           <button @click="cars = 6">6 cars</button>
@@ -137,7 +136,7 @@ const availability = computed(() => {
           </option>
         </select>
         <div class="title">
-          <h3>{{ model.name }}</h3>
+          <h3>{{ unbroken(model.name) }}</h3>
           <span>{{ availability }}</span>
         </div>
         <div class="plate">

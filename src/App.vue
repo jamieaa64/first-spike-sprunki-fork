@@ -46,7 +46,7 @@ import PeriodReport from './PeriodReport.vue'
 import CareerScore from './CareerScore.vue'
 import { career, levels, type Level } from './career.ts'
 import { catalog, engineModel } from './engines'
-import { averageMph, miles, speeds } from './units'
+import { averageMph, miles, speeds, unbroken } from './units'
 import {
   amenities,
   amenityKinds,
@@ -1710,8 +1710,8 @@ onUnmounted(() => {
       <template v-else-if="tab === 'inspect'">
         <template v-if="selected">
           <small>Train № {{ selected.id }}</small>
-          <h2>{{ selected.name || engineModel(selected.engine)!.name }}</h2>
-          <p v-if="selected.name">{{ engineModel(selected.engine)!.name }}</p>
+          <h2>{{ selected.name || unbroken(engineModel(selected.engine)!.name) }}</h2>
+          <p v-if="selected.name">{{ unbroken(engineModel(selected.engine)!.name) }}</p>
           <form
             v-if="selected.nameable"
             class="christen"

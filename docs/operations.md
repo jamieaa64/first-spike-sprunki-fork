@@ -416,6 +416,45 @@ These are sold on the [Japan](#japan) map. Prices are in yen of 1872 and follow 
 
 [Research](research-japan.md#4-locomotives-and-trainsets) has the real figures and how ours were made.
 
+#### Engines of South Africa
+
+These wait for the South Africa map. No map sells them yet. Prices are in pounds of 1872 and follow the [same index](#what-a-dollar-buys). Electric engines run on any track.
+
+| Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | 8 cars on a 4% climb |
+| --- | --- | ---: | ---: | ---: | ---: |
+| No. 9 0-4-0T | 1859–1882 | £1,300 | 32 mph | 24 mph | 9 mph |
+| Cape Town 0-4-2 | 1860–1881 | £2,000 | 48 mph | 23 mph | 5 mph |
+| Cape 1st Class 2-6-0 | 1876–1892 | £2,000 | 42 mph | 29 mph | 10 mph |
+| Cape 1st Class 4-4-0 | 1879–1894 | £2,300 | 54 mph | 25 mph | 6 mph |
+| Natal Class D 4-8-2T | 1888–1912 | £2,400 | 40 mph | 36 mph | 21 mph |
+| Cape 6th Class 4-6-0 | 1893–1916 | £2,900 | 62 mph | 37 mph | 10 mph |
+| 46 Tonner 0-6-4T | 1893–1912 | £2,700 | 52 mph | 41 mph | 17 mph |
+| Class 3 4-8-2 | 1909–1930 | £3,800 | 66 mph | 57 mph | 29 mph |
+| Class 16 4-6-2 | 1914–1936 | £3,800 | 74 mph | 50 mph | 16 mph |
+| Class 1E | 1925–1955 | £4,200 | 68 mph | 60 mph | 35 mph |
+| GL Garratt 4-8-2+2-8-4 | 1929–1955 | £4,400 | 64 mph | 60 mph | 42 mph |
+| Class 16E 4-6-2 | 1935–1960 | £5,200 | 100 mph | 69 mph | 23 mph |
+| Class 19D 4-8-2 | 1937–1965 | £3,700 | 72 mph | 56 mph | 23 mph |
+| Class 15F 4-8-2 | 1938–1958 | £4,900 | 84 mph | 70 mph | 34 mph |
+| Class 25NC 4-8-4 | 1953–1975 | £5,500 | 92 mph | 76 mph | 36 mph |
+| GMA Garratt 4-8-2+2-8-4 | 1954–1980 | £5,400 | 80 mph | 75 mph | 53 mph |
+| Class 6E1 | 1969–2012 | £6,300 | 108 mph | 84 mph | 35 mph |
+| Class 34 | 1971–2012 | £6,400 | 98 mph | 87 mph | 51 mph |
+| Class 9E | 1978–2012 | £6,900 | 94 mph | 88 mph | 64 mph |
+| Class 19E | 2009–2080 | £8,300 | 120 mph | 109 mph | 69 mph |
+| Gautrain | 2010–2080 | £10,800 | 152 mph | 93 mph | 27 mph |
+
+- **1870:** the Cape Town for riders and mail, and No. 9 for goods and hills. The Cape 2-6-0 takes over the freight in 1876.
+- **1886:** the Cape 4-4-0 with a short train, the 2-6-0 with a long one. From 1888 the Natal Class D is the one for the mountains.
+- **1900:** the 6th Class for coaches and mail, the 46 Tonner for everything else on easy lines.
+- **1925:** the Class 16 is the express, and the Class 1E the one for freight and hills.
+- **Garratts:** the GL and the GMA have two sets of wheels under one boiler. They are no quicker than others on the level, but from about 3% nothing of their day matches them with a full train.
+- **1935 to 1960:** the Class 16E is the fastest steam engine. The Class 15F pulls eight cars as fast and climbs better, and the Class 19D is the cheap one. The Class 25NC follows in 1953.
+- **1975:** the Class 6E1 for speed, the Class 34 for freight, and from 1978 the Class 9E for the heaviest trains and hills.
+- **From 2010:** the Gautrain for a few cars of riders or mail between cities, with coaches to match. The Class 19E costs less, and passes it with a long train or on a climb.
+
+[Research](research-south-africa.md#4-locomotives) has the real figures and how ours were made.
+
 An engine that leaves the shop keeps running. Fast engines suit mail and passengers. Strong ones suit long freight trains.
 
 Open a train from the list to see its age, its upkeep and what it earned this year and last. **Replace engine** takes effect at once, wherever the train is. A moving train stays on the same stretch between signals. Loads stay aboard and are paid at delivery as usual. **Retire train** removes it. Loads aboard earn nothing and their buyers' orders reopen. Goods and riders still at their pickup station go back. Towns it served still count toward the goal. There is no refund for the old engine in either case.

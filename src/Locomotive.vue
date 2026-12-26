@@ -2,6 +2,9 @@
 import { computed } from 'vue'
 import { profile } from './locomotives'
 import BritishSteam from './BritishSteam.vue'
+import AfricanModern from './AfricanModern.vue'
+import AfricanSteam from './AfricanSteam.vue'
+import Garratt from './Garratt.vue'
 import JapaneseSteam from './JapaneseSteam.vue'
 import JapaneseModern from './JapaneseModern.vue'
 
@@ -28,6 +31,9 @@ const drivers = computed(() => {
     rodY: 80 - radius + radius * 0.54 * Math.sin(angle),
   }
 })
+// The rods are thinner on the smallest wheels.
+const rod = computed(() => ((model.value.radius ?? 13) < 7 ? 2.4 : 4))
+const smallRadius = computed(() => model.value.smallRadius ?? 7)
 const small = computed(() => [
   ...(model.value.lead ?? []),
   ...(model.value.trail ?? []),
@@ -126,6 +132,8 @@ const smooth = computed(() =>
         <path d="M2 59H144" stroke="#ae4427" stroke-width="4" />
       </g>
       <JapaneseSteam v-else-if="model.japanese" :spec="model.japanese" />
+      <AfricanSteam v-else-if="model.african" :spec="model.african" />
+      <Garratt v-else-if="model.garratt" :spec="model.garratt" />
       <!-- A continental engine: buffer beam and buffers, a plain chimney, rounded
            domes, a running plate and a cab with deep side sheets. -->
       <g v-else-if="model.buffers" stroke="#111718" stroke-width="1.6">
@@ -317,13 +325,18 @@ const smooth = computed(() =>
       <g v-for="x in small" :key="'small' + x">
         <circle
           :cx="x"
-          cy="73"
-          r="7"
+          :cy="80 - smallRadius"
+          :r="smallRadius"
           fill="#15272a"
           stroke="#a89675"
           stroke-width="1.4"
         />
-        <circle :cx="x" cy="73" r="2.8" fill="#a87743" />
+        <circle
+          :cx="x"
+          :cy="80 - smallRadius"
+          :r="smallRadius * 0.4"
+          fill="#a87743"
+        />
       </g>
       <g
         v-for="x in drivers.wheels"
@@ -384,18 +397,23 @@ const smooth = computed(() =>
             'M0 0H' + (set.length > 1 ? set.at(-1)! - set[0] : 48)
           "
           stroke="#f3dcac"
-          stroke-width="4"
+          :stroke-width="rod"
           stroke-linecap="round"
         />
         <circle
           v-for="x in set"
           :key="x"
           :cx="x - set[0]"
-          r="1.8"
+          :r="rod * 0.45"
           fill="#4e3d33"
         />
       </g>
     </g>
+    <AfricanModern
+      v-else-if="model.modern === 'africa'"
+      :id="id"
+      :paint="model.paint"
+    />
     <JapaneseModern v-else-if="model.modern" :id="id" :paint="model.paint" />
     <g v-else-if="model.shape === 'crocodile'">
       <!-- Coupled wheels under each snout -->
