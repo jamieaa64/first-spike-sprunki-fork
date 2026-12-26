@@ -15,7 +15,7 @@ function line(...bends) {
 }
 // Seconds for each way of a coach between Easton and Larch.
 const legs = (s) =>
-  cedar.forecast(s, shuttle(easton, larch, 'Passengers'), 'sparrow').legs
+  cedar.forecast(s, shuttle(easton, larch, 'Passengers'), 'american').legs
 
 test('a climb takes longer the steeper it is, and a descent does not', () => {
   assert.equal(climb(-3), 1)
@@ -67,13 +67,13 @@ test('up is slower than down on the same track', () => {
   // Coal Bluff lies in the mountains and South Farm below them.
   const [bluff, farm] = [7, 9]
   assert.ok(cedar.build(s, [cedar.towns[bluff].p, cedar.towns[farm].p]))
-  const { legs } = cedar.forecast(s, shuttle(farm, bluff, 'Grain'), 'sparrow')
+  const { legs } = cedar.forecast(s, shuttle(farm, bluff, 'Grain'), 'american')
   assert.ok(legs[0] > legs[1])
 })
 
 test('a train moves along every segment and slows on the climb', () => {
   const s = line()
-  assert.ok(cedar.dispatch(s, shuttle(easton, larch, 'Passengers'), 'sparrow'))
+  assert.ok(cedar.dispatch(s, shuttle(easton, larch, 'Passengers'), 'american'))
   const [t] = s.trains
   while (!t.moving || t.held !== null) cedar.tick(s, 1)
   const steps = []

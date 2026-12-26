@@ -56,11 +56,11 @@ test('riders and pay follow the station, not the middle of the town', () => {
   assert.equal(sim.riders(s)[mill], 6)
   assert.ok(sim.placeStation(s, towns[pine].p, 1))
   const pay = (state) =>
-    sim.forecast(state, shuttle(pine, mill, 'Mail'), 'sparrow').loads[0][0].pay
+    sim.forecast(state, shuttle(pine, mill, 'Mail'), 'american').loads[0][0].pay
   const direct = sim.fresh(60000)
   assert.ok(sim.build(direct, line))
   assert.ok(pay(s) < pay(direct))
-  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Passengers'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Passengers'), 'american'))
   sim.tick(s, 60)
   assert.ok(s.passengers.riders)
   assert.ok(s.served[mill])
@@ -92,7 +92,7 @@ test('a works in open country takes the material it uses', () => {
   s.sites = [...s.sites, { p: cell(6, 4), kind: 'sawmill', paid: 0 }]
   assert.ok(sim.placeStation(s, p, 1))
   const i = towns.length
-  assert.ok(sim.dispatch(s, shuttle(pine, i, 'Timber'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(pine, i, 'Timber'), 'american'))
   sim.tick(s, 40)
   assert.ok(s.markets[i].delivered.Timber)
   assert.ok(s.markets[i].stock.Lumber)

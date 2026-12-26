@@ -6,9 +6,9 @@
 
 | Traffic | Best purchase | Rate at the start | Receipts | Upkeep | Ending cash |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Passengers | Red Swift, one coach | $13.35 | $15,106 | $1,664 | $16,202 |
-| Timber | Sparrow, one car | $260 | $8,794 | $1,421 | $11,433 |
-| Mail | Red Swift, two cars | $216 | $34,286 | $1,701 | $35,105 |
+| Passengers | Ten-Wheeler, one coach | $13.35 | $15,106 | $1,664 | $16,202 |
+| Timber | American, one car | $260 | $8,794 | $1,421 | $11,433 |
+| Mail | Ten-Wheeler, two cars | $216 | $34,286 | $1,701 | $35,105 |
 
 These runs use normal rates: the script treats both stations as long established, so the [new station](operations.md#new-stations) double rate is left out. A real opening earns more in its first two years. Priority shipments are dropped as they appear, since they are chance income. The script holds the [economy](operations.md#the-economy) at normal times. The first station's engine shop services the train, so its upkeep is a quarter after the first arrival. Timber is still held to 36 loads by the full sawmill. Coach and mail counts apply at both stops, so mail now loads in both directions. The rest of this page describes the baseline. Its amounts predate the tenfold price cut.
 
@@ -26,25 +26,25 @@ The first table uses centered depots at Pine Ridge and Mill Creek, the normal $8
 
 | Traffic | Model | Cars | Unit receipt | People or loads delivered | Receipts | Ending cash |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Passenger | Sparrow | 1 | $90 | 1,026 | $92,340 | $132,940 |
-| Passenger | Red Swift | 1 | $144 | 1,034 | $148,896 | $176,496 |
-| Passenger | Red Swift | 2 | $120 | 1,034 | $124,080 | $149,280 |
-| Timber | Sparrow | 1 | $3,500 | 36 | $126,000 | $166,600 |
-| Timber | Sparrow | 4 | $3,500 | 36 | $126,000 | $159,400 |
-| Timber | Red Swift | 4 | $3,500 | 36 | $126,000 | $146,400 |
-| Mail | Sparrow | 1 | $1,420 | 38 | $53,960 | $94,560 |
-| Mail | Sparrow | 4 | $1,420 | 75 | $106,500 | $139,900 |
-| Mail | Red Swift | 2 | $1,420 | 77 | $109,340 | $134,540 |
+| Passenger | American | 1 | $90 | 1,026 | $92,340 | $132,940 |
+| Passenger | Ten-Wheeler | 1 | $144 | 1,034 | $148,896 | $176,496 |
+| Passenger | Ten-Wheeler | 2 | $120 | 1,034 | $124,080 | $149,280 |
+| Timber | American | 1 | $3,500 | 36 | $126,000 | $166,600 |
+| Timber | American | 4 | $3,500 | 36 | $126,000 | $159,400 |
+| Timber | Ten-Wheeler | 4 | $3,500 | 36 | $126,000 | $146,400 |
+| Mail | American | 1 | $1,420 | 38 | $53,960 | $94,560 |
+| Mail | American | 4 | $1,420 | 75 | $106,500 | $139,900 |
+| Mail | Ten-Wheeler | 2 | $1,420 | 77 | $109,340 | $134,540 |
 
-**Passenger revenue is highly sensitive to speed.** The one-coach Red Swift earns $56,556 more than the one-coach Sparrow. Of that difference, $55,404 comes from charging the same 1,026 riders another $54 each. Only $1,152 comes from eight additional riders at $144. The second Red Swift coach carries no additional passengers over this interval and reduces revenue by $24,816.
+**Passenger revenue is highly sensitive to speed.** The one-coach Ten-Wheeler earns $56,556 more than the one-coach American. Of that difference, $55,404 comes from charging the same 1,026 riders another $54 each. Only $1,152 comes from eight additional riders at $144. The second Ten-Wheeler coach carries no additional passengers over this interval and reduces revenue by $24,816.
 
 **Timber hits a storage limit.** All six engine and car combinations deliver exactly 36 loads. The sawmill fills up. Local sales free space slowly. A player looking only at the waiting train could easily buy the wrong improvement.
 
-**Mail rewards capacity up to a point.** The two-car Red Swift collects $2,840 more than the four-car Sparrow, yet finishes with $5,360 less cash. Its higher purchase outlay still matters at the end of the run. An upkeep model could change their relative merits again.
+**Mail rewards capacity up to a point.** The two-car Ten-Wheeler collects $2,840 more than the four-car American, yet finishes with $5,360 less cash. Its higher purchase outlay still matters at the end of the run. An upkeep model could change their relative merits again.
 
 ## What happens if the mill gets a customer?
 
-For this experiment only, give the company $250,000 so it can start every service at second zero. Use two-car Sparrows. Extend from Mill Creek to Kingsport for lumber. Run furniture back to Pine Ridge on the existing two legs through Mill Creek. No direct shortcut is built.
+For this experiment only, give the company $250,000 so it can start every service at second zero. Use two-car Americans. Extend from Mill Creek to Kingsport for lumber. Run furniture back to Pine Ridge on the existing two legs through Mill Creek. No direct shortcut is built.
 
 | Active services | Initial outlay | Timber delivered | Lumber delivered | Furniture delivered | Lumber at mill | Furniture at workshop |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

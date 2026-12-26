@@ -62,7 +62,7 @@ test('the departure waits for movement and the delivery plays after it', () => {
   const reel = moments(sim, s)
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   s.markets[0].stock.Timber = 0
-  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'american'))
   assert.equal(reel.advance(1), null)
   sim.tick(s, 5)
   const first = reel.advance(0.1)
@@ -84,7 +84,7 @@ test('the crossing uses the bridge beneath the engine and plays once per design'
     const s = sim.fresh(100000)
     s.calendar.year = 1880
     assert.ok(sim.build(s, [sim.towns[1].p, sim.towns[3].p], kind))
-    assert.ok(sim.dispatch(s, shuttle(1, 3, 'Passengers'), 'sparrow'))
+    assert.ok(sim.dispatch(s, shuttle(1, 3, 'Passengers'), 'american'))
     const reel = moments(sim, s)
     const train = s.trains[0]
     const run = () => {
@@ -105,13 +105,13 @@ test('the crossing uses the bridge beneath the engine and plays once per design'
 })
 
 test('a model debut follows the calendar and only fires once', () => {
-  const sim = createSimulation({ ...valley, year: 1876 })
+  const sim = createSimulation({ ...valley, year: 1893 })
   const s = sim.fresh()
   const reel = moments(sim, s)
   sim.tick(s, 239)
   assert.equal(reel.advance(0.1), null)
   sim.tick(s, 1)
-  assert.equal(reel.advance(0.1).scene.engine, 'drover')
+  assert.equal(reel.advance(0.1).scene.engine, 'atlantic')
   reel.skip()
   assert.equal(reel.advance(0.1), null)
 })

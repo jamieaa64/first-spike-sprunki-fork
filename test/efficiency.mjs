@@ -15,7 +15,7 @@ function railway() {
 test('freight that comes home empty fills half of its car-miles', () => {
   const s = railway()
   s.markets[0].stock.Timber = 6
-  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'american'))
   const [t] = s.trains
   while (!t.trips) sim.tick(s, 1)
   const leg = sim.pathLength(t.path)
@@ -44,7 +44,7 @@ test('riders count as a share of a coach, and full queues lose them', () => {
   const s = railway()
   s.passengers.waiting[0][1] = 10
   s.passengers.waiting[1][0] = 0
-  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american'))
   const [t] = s.trains
   while (!t.trips) sim.tick(s, 1)
   assert.equal(s.work[0].carried, s.passengers.riders / 20)

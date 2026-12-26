@@ -21,7 +21,7 @@ function railway(cash = 100000) {
   const s = settle(sim.fresh(cash))
   assert.ok(sim.build(s, [sim.towns[pine].p, sim.towns[mill].p]))
   for (const cargo of ['Timber', 'Passengers', 'Mail'])
-    assert.ok(sim.dispatch(s, shuttle(pine, mill, cargo), 'sparrow'))
+    assert.ok(sim.dispatch(s, shuttle(pine, mill, cargo), 'american'))
   return s
 }
 
@@ -79,7 +79,7 @@ test('the parts add up to worth in a busy game', () => {
   s.shares.treasury = 600
   assert.ok(sim.build(s, [sim.towns[pine].p, sim.towns[mill].p]))
   for (const cargo of ['Timber', 'Passengers'])
-    assert.ok(sim.dispatch(s, shuttle(pine, mill, cargo, 3), 'sparrow'))
+    assert.ok(sim.dispatch(s, shuttle(pine, mill, cargo, 3), 'american'))
   assert.ok(sim.doubleTrack(s, s.track[0][0], s.track[0][1]))
   assert.ok(sim.buildShop(s, mill))
   assert.ok(sim.sellBond(s))

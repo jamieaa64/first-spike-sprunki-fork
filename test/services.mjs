@@ -31,7 +31,7 @@ function quiet() {
   for (const row of s.passengers.waiting) row.fill(0)
   return { world, s }
 }
-function start(s, stops, engine = 'sparrow', world = sim) {
+function start(s, stops, engine = 'american', world = sim) {
   assert.equal(world.service(s, stops, engine).error, '')
   assert.ok(world.dispatch(s, stops, engine))
   return s.trains.at(-1)
@@ -141,12 +141,12 @@ test('each stop sets the consist that leaves it', () => {
   assert.deepEqual(cargoes(t), ['Timber', 'Timber'])
   assert.equal(sim.longest(s, stops), 3)
   // The leg time follows the number of cars on it.
-  const [out, , home] = sim.forecast(s, stops, 'sparrow').legs
+  const [out, , home] = sim.forecast(s, stops, 'american').legs
   const path = sim.pathBetween(s, pine, mill)
   assert.equal(path.length - 1, 6)
-  assert.equal(t.duration, sim.forecast(s, stops, 'sparrow').legs[0])
+  assert.equal(t.duration, sim.forecast(s, stops, 'american').legs[0])
   assert.ok(
-    out > sim.forecast(s, shuttle(pine, mill, 'Mail'), 'sparrow').legs[0],
+    out > sim.forecast(s, shuttle(pine, mill, 'Mail'), 'american').legs[0],
   )
   assert.ok(home > 0)
 })
@@ -201,7 +201,7 @@ test('a full passenger car fills up over several seconds', () => {
   const t = start(
     s,
     [stop(pine, ['Passengers'], 'full'), stop(mill)],
-    'sparrow',
+    'american',
     world,
   )
   assert.ok(!t.moving)
@@ -267,7 +267,7 @@ test('a moving train keeps loads the new route serves and drops the rest', () =>
   const t = start(
     s,
     [stop(pine, ['Timber', 'Passengers']), stop(fairfield), stop(mill)],
-    'sparrow',
+    'american',
     world,
   )
   // Passengers leave at the next stop, the timber rides through.
@@ -312,7 +312,7 @@ test('a waiting train gives goods and riders back only at their origin', () => {
   const t = start(
     s,
     [stop(pine, ['Timber', 'Passengers', 'Passengers'], 'full'), stop(mill)],
-    'sparrow',
+    'american',
     world,
   )
   assert.ok(!t.moving)
@@ -385,7 +385,7 @@ test('rerouting charges for extra cars only, and never on credit', () => {
 
 test('route, car and train limits', () => {
   const s = network(1e6)
-  const error = (stops) => sim.service(s, stops, 'sparrow').error
+  const error = (stops) => sim.service(s, stops, 'american').error
   const mail = (town) => stop(town, ['Mail'])
   assert.match(error([mail(pine)]), /two to 4 stops/)
   assert.match(
@@ -409,7 +409,7 @@ test('route, car and train limits', () => {
   )
   const unbuilt = sim.fresh()
   assert.match(
-    sim.service(unbuilt, shuttle(pine, mill, 'Mail'), 'sparrow').error,
+    sim.service(unbuilt, shuttle(pine, mill, 'Mail'), 'american').error,
     /Connect two stations/,
   )
   assert.match(error(shuttle(pine, mill, 'Mail', 9)), /8 cars at most/)
@@ -426,7 +426,7 @@ test('route, car and train limits', () => {
   for (let i = 0; i < 32; i++) start(s, shuttle(pine, mill, 'Mail'))
   const before = structuredClone(s)
   assert.match(error(shuttle(pine, mill, 'Mail')), /32 trains at most/)
-  assert.equal(sim.dispatch(s, shuttle(pine, mill, 'Mail'), 'sparrow'), false)
+  assert.equal(sim.dispatch(s, shuttle(pine, mill, 'Mail'), 'american'), false)
   assert.deepEqual(s, before)
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
 })
@@ -436,7 +436,7 @@ test('a new engine takes over a moving or waiting train where it is', () => {
   const t = start(s, viaFairfield(2))
   sim.tick(s, 5)
   const { path, cars, elapsed, duration } = structuredClone(t)
-  assert.ok(sim.replaceEngine(s, t.id, 'red-swift'))
+  assert.ok(sim.replaceEngine(s, t.id, 'ten-wheeler'))
   assert.ok(t.moving && t.duration < duration)
   assert.deepEqual([t.path, t.cars], [path, cars])
   assert.ok(Math.abs(t.elapsed / t.duration - elapsed / duration) < 0.1)
@@ -444,7 +444,7 @@ test('a new engine takes over a moving or waiting train where it is', () => {
   s.markets[pine].stock.Timber = 0
   const w = start(s, shuttle(pine, mill, 'Timber'))
   const place = sim.position(s, w)
-  assert.ok(sim.replaceEngine(s, w.id, 'red-swift'))
+  assert.ok(sim.replaceEngine(s, w.id, 'ten-wheeler'))
   assert.ok(!w.moving)
   assert.deepEqual(sim.position(s, w), place)
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
@@ -456,7 +456,7 @@ test('a new engine takes over a moving or waiting train where it is', () => {
     stop(kingsport),
   ])
   until(s, () => !m.moving && m.elapsed > 0)
-  assert.ok(sim.replaceEngine(s, m.id, 'red-swift'))
+  assert.ok(sim.replaceEngine(s, m.id, 'ten-wheeler'))
   assert.equal(m.elapsed, m.duration)
   assert.equal(stationOf(s, m.path.at(-1)), mill)
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
@@ -484,7 +484,7 @@ function busy() {
     stop(kingsport, ['Furniture', 'Passengers'], 'none'),
     stop(fairfield, ['Grain', 'Mail'], 'full'),
   ])
-  start(s, shuttle(pine, mill, 'Passengers', 2), 'red-swift')
+  start(s, shuttle(pine, mill, 'Passengers', 2), 'ten-wheeler')
   start(s, shuttle(mill, kingsport, 'Lumber', 3))
   start(s, [stop(pine, ['Timber', 'Timber'], 'full'), stop(ironHill)])
   return s
@@ -493,7 +493,7 @@ function busy() {
 const actions = {
   97: (s) =>
     assert.ok(sim.reroute(s, 2, shuttle(kingsport, fairfield, 'Passengers'))),
-  180: (s) => assert.ok(sim.replaceEngine(s, 1, 'red-swift')),
+  180: (s) => assert.ok(sim.replaceEngine(s, 1, 'ten-wheeler')),
   260: (s) => assert.ok(sim.retire(s, 3)),
 }
 const end = 420
@@ -570,7 +570,7 @@ test('riders bound for a town leaving the route are still delivered there', () =
   const { towns } = sim
   sim.build(s, [towns[0].p, towns[1].p])
   sim.build(s, [towns[1].p, towns[2].p])
-  sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow')
+  sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american')
   sim.tick(s, 2)
   assert.ok(sim.reroute(s, 1, shuttle(0, 2, 'Passengers')))
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)

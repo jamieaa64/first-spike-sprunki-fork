@@ -24,7 +24,7 @@ test('30 out and 7 back with one coach, including reload on the return', () => {
   const idle = structuredClone(s)
   s.passengers.waiting[0][1] = 30
   s.passengers.waiting[1][0] = 7
-  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american'))
   const cash = s.cash,
     t = s.trains[0],
     d = t.duration
@@ -54,7 +54,7 @@ test('30 out and 7 back with one coach, including reload on the return', () => {
 test('empty departures earn nothing and still reach return passengers', () => {
   const { sim, s } = line(bend)
   s.passengers.waiting[0][1] = 0
-  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers', 2), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers', 2), 'american'))
   const t = s.trains[0]
   sim.tick(s, t.duration)
   assert.equal(t.revenue, 0)
@@ -72,7 +72,7 @@ test('faster engines raise fares far more than bulk rates', () => {
   const { sim, s } = line()
   const pay = (engine, c) =>
     sim.forecast(s, shuttle(0, 1, c), engine).loads[0][0].pay
-  const gain = (c) => pay('red-swift', c) / pay('sparrow', c)
+  const gain = (c) => pay('ten-wheeler', c) / pay('american', c)
   assert.ok(gain('Passengers') > 1.4)
   assert.ok(gain('Timber') > 1 && gain('Timber') < 1.1)
   sim.tick(s, 6)
@@ -87,8 +87,8 @@ test('an eastern depot serves the farm alongside the logging camp', () => {
   assert.ok(!sim.options(0, 1, center.stations).includes('Grain'))
   assert.ok(sim.build(s, [sim.cell(4, 3), sim.towns[1].p]))
   assert.ok(sim.options(0, 1, s.stations).includes('Grain'))
-  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Grain'), 'sparrow'))
-  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Grain'), 'american'))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'american'))
   sim.tick(s, s.trains[0].duration)
   assert.equal(s.markets[1].stock.Lumber, 1)
   assert.equal(s.markets[1].delivered.Grain, 1)

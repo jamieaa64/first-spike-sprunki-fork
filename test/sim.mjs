@@ -52,9 +52,9 @@ test('custom station and branch reuse existing track', () => {
   const sim = createSimulation(valley)
   const quote = (engine) => sim.forecast(s, shuttle(0, 2, 'Mail'), engine)
   assert.ok(
-    quote('red-swift').loads[0][0].pay > quote('sparrow').loads[0][0].pay,
+    quote('ten-wheeler').loads[0][0].pay > quote('american').loads[0][0].pay,
   )
-  assert.ok(quote('red-swift').legs[0] < quote('sparrow').legs[0])
+  assert.ok(quote('ten-wheeler').legs[0] < quote('american').legs[0])
 })
 test('bridge and mountain premiums, reserve for first engine', () => {
   const s = fresh()
@@ -69,16 +69,16 @@ test('disconnected stations cannot dispatch until linked', () => {
   build(s, [a, b])
   build(s, [d, e])
   const route = shuttle(0, 4, 'Timber')
-  assert.equal(dispatch(s, route, 'sparrow'), false)
+  assert.equal(dispatch(s, route, 'american'), false)
   build(s, [b, d])
-  assert.ok(dispatch(s, route, 'sparrow'))
-  assert.equal(service(s, route, 'red-swift').error, '')
+  assert.ok(dispatch(s, route, 'american'))
+  assert.equal(service(s, route, 'ten-wheeler').error, '')
 })
 test('deliver once, return empty, resume from save', () => {
   const s = fresh()
   build(s, [a, b])
   settle(s)
-  dispatch(s, shuttle(0, 1, 'Timber'), 'sparrow')
+  dispatch(s, shuttle(0, 1, 'Timber'), 'american')
   const train = s.trains[0],
     d = train.duration
   const cash = s.cash
@@ -104,7 +104,7 @@ test('all five towns reachable and payments independent of frame rate', () => {
     [3, 4, 'Furniture'],
   ]) {
     assert.ok(build(s, [towns[i].p, towns[j].p]))
-    assert.ok(dispatch(s, shuttle(i, j, cargo), 'sparrow'))
+    assert.ok(dispatch(s, shuttle(i, j, cargo), 'american'))
     tick(s, 300)
   }
   const copy = structuredClone(s)

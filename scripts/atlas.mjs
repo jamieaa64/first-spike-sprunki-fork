@@ -108,7 +108,7 @@ function chapter(map) {
               : cargo
                 ? shuttle(a, b, cargo)
                 : shuttle(b, a, sim.options(b, a)[0]),
-            'sparrow',
+            'american',
           )
         : null
       lines.push(
@@ -128,7 +128,7 @@ function chapter(map) {
 }
 
 export function atlas() {
-  const sparrow = engineModel('sparrow')
+  const first = engineModel('american')
   return (
     [
       '# Scenario atlas',
@@ -136,9 +136,9 @@ export function atlas() {
       'Generated with `node scripts/atlas.mjs` using [scenario data](../src/scenarios.ts) and the [simulation](../src/sim.ts). Edit the source or generator and regenerate this file.',
       'Coordinates are column, row from the top left, starting at zero. New riders are added per destination every six seconds, subject to the queue cap. Alternate depot rows show land tiles where coverage differs from the town center.',
       'Each route uses a fresh treasury, centered stations, no bends and one ' +
-        sparrow.name +
+        first.name +
         ' coach. Fares are normal 1872 rates, without the bonus for new stations. Build includes track and two depots. Add ' +
-        dollars(sparrow.price) +
+        dollars(first.price) +
         ' to start the train. Bridge and mountain counts are charged segments. A blank time and fare mean construction failed the opening survey.',
       'The last two columns show matching freight markets, including goods that need an upstream service first. Farms, camps and mines appear only with places that buy their goods, and have no riders. Every pair of towns also supports mail and passengers once connected. Figures use the survey in the listed direction.',
       // A region's industries differ in every game, so there is nothing to list.

@@ -56,7 +56,7 @@ In a fresh Iron Valley scenario, pause before the sixth simulation second. Lay t
 | --- | ---: | ---: |
 | New segments | 6 | 5 |
 | Two depots plus track | $2,840 | $2,690 |
-| Cash after buying a Sparrow with one coach | $4,060 | $4,210 |
+| Cash after buying an American with one coach | $4,060 | $4,210 |
 | Seconds each way | 8 | 7 |
 | Normal 1872 ticket per rider | $9.20 | $8.69 |
 | Ticket quoted at opening, with the [new station](#new-stations) double rate | $18.40 | $17.38 |
@@ -67,7 +67,7 @@ The eastern site reaches the outlying farm. It also costs less track. The trip i
 
 ## Follow the first coach
 
-Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's waiting passengers. The **Trains** tab opens with one coach at each stop. Keep the Sparrow. The following trace starts at simulation time zero. Each row shows the state after boarding the next leg.
+Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's waiting passengers. The **Trains** tab opens with one coach at each stop. Keep the American. The following trace starts at simulation time zero. Each row shows the state after boarding the next leg.
 
 | Second | Waiting at Pine Ridge for Mill Creek | Waiting at Mill Creek for Pine Ridge | Aboard and heading to | Riders delivered | Total fares | Cash |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
@@ -88,9 +88,9 @@ Let D be the straight-line distance in tiles between town centers. Let L be the 
 - Fare per rider comes from the [pay rules](#how-pay-is-set) for a full coach, divided by its 20 seats.
 - Arrival receipt = riders on that leg × fare per rider, doubled if the destination is a [new station](#new-stations), or halved if it is in a [rate war](#rivals-and-rate-wars).
 
-A Red Swift costs $2,900 against the Sparrow's $1,600. On the centered route its normal 1872 fare is $13.35 per rider, at five seconds each way. At 20 riders the fare advantage is $83 per paid leg, and $166 while the destination pays double. At normal rates, sixteen equally full legs would cover the $1,300 purchase premium from the fare difference alone. At double rates it takes eight. That comparison ignores time saved and higher upkeep, and assumes full coaches. Check the actual queues before buying.
+A Ten-Wheeler costs $2,900 against the American's $1,600. On the centered route its normal 1872 fare is $13.35 per rider, at five seconds each way. At 20 riders the fare advantage is $83 per paid leg, and $166 while the destination pays double. At normal rates, sixteen equally full legs would cover the $1,300 purchase premium from the fare difference alone. At double rates it takes eight. That comparison ignores time saved and higher upkeep, and assumes full coaches. Check the actual queues before buying.
 
-In the long run, Pine Ridge sends 60 people per minute toward Mill Creek and Mill Creek sends 40 back. A single Sparrow coach can offer 75 seats per minute each way on this route. Even the slower train can eventually drain both initial queues. Adding coaches can reduce income by stretching the timetable and lowering the fare.
+In the long run, Pine Ridge sends 60 people per minute toward Mill Creek and Mill Creek sends 40 back. A single American coach can offer 75 seats per minute each way on this route. Even the slower train can eventually drain both initial queues. Adding coaches can reduce income by stretching the timetable and lowering the fare.
 
 ## A new map each game
 
@@ -181,34 +181,44 @@ Upkeep is billed at the end of each month, one twelfth of the yearly amount.
 | Depot, station, terminal | $40, $80, $160 |
 | Track segment | $4, or $8 with two tracks |
 
-A one-car Sparrow costs $79 a year when new, $199 at ten years old and $319 at twenty. A train is charged for the most cars its route ever pulls. Upkeep is charged even if the train is idle. A maintenance or engine shop cuts the train's share to a quarter.
+A one-car American costs $79 a year when new, $199 at ten years old and $319 at twenty. A train is charged for the most cars its route ever pulls. Upkeep is charged even if the train is idle. A maintenance or engine shop cuts the train's share to a quarter.
 
 ### Maintenance shops
 
 The **Markets** tab builds a maintenance shop for $400 at any of your stations without an engine shop. An engine shop does the same job, so trains passing the first station are already serviced. A train that passes through either shop pays a quarter of its engine and car upkeep for the rest of that fiscal period (M 61–62). Stopping is not required. The discount is recorded when the train finishes a leg whose track touches the shop's station, including the station it left. It lapses when the period ends, until the train passes again. Months already billed are not refunded. Shops add no upkeep of their own, and station and track upkeep are unchanged.
 
-A new one-car Sparrow drops from $79 to $20 a year, or from $7 to $2 a month. At $5 saved a month, one such train takes 80 months to repay a shop. Older engines, dearer engines and more trains repay it sooner. The shop's cost appears under track and stations in the books, and the roster marks a train **serviced**.
+A new one-car American drops from $79 to $20 a year, or from $7 to $2 a month. At $5 saved a month, one such train takes 80 months to repay a shop. Older engines, dearer engines and more trains repay it sooner. The shop's cost appears under track and stations in the books, and the roster marks a train **serviced**.
 
 Upkeep can push cash below zero. Each December the company then pays 12% of the shortfall, as in the original game, on top of [bond interest](#bonds). Nothing can be bought without the cash to pay for it. To recover, retire trains that earn less than their upkeep.
 
 ### Engines
 
-Open **Locomotives** above the map to pause and browse all ten engines. Each illustration shows the model’s paint, body and running gear. Speed is shown in miles per hour on level track, with one car and with eight. Extra cars add time even when empty. With two cars the Meteor is faster than the Ox (76 mph against 66). With six cars the Ox wins (59 against 56).
+Open **Locomotives** above the map to pause and browse all eighteen engines. Each illustration shows the model’s paint, body and running gear. Speed is shown in miles per hour on level track, with one car and with eight. Extra cars add time even when empty. With two cars the Atlantic is faster than the Mikado (76 mph against 66). With six cars the Mikado wins (59 against 56).
 
 Use **Compare locomotives** from a route plan or train details to compare every model's speed at that train's length. A slider changes the number of cars. Only a model on sale can be selected for a purchase plan. Selection costs nothing.
 
-| Engine | For sale | Price | Speed | Squares per second | Extra time per car |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Cricket | 1828–1850 | $900 | 24 mph | 0.6 | 30% |
-| Heron | 1836–1865 | $1,250 | 32 mph | 0.8 | 18% |
-| Sparrow | 1848–1897 | $1,600 | 40 mph | 1.0 | 12% |
-| Red Swift | 1868–1917 | $2,900 | 64 mph | 1.6 | 12% |
-| Drover | 1877–1926 | $2,400 | 48 mph | 1.2 | 4% |
-| Meteor | 1892–1941 | $4,200 | 84 mph | 2.1 | 10% |
-| Ox | 1903–1952 | $3,800 | 68 mph | 1.7 | 3% |
-| Blue Arrow | 1937–1986 | $5,500 | 108 mph | 2.7 | 6% |
-| Titan | 1950–1999 | $5,600 | 96 mph | 2.4 | 2% |
-| White Comet | 1964–2013 | $8,000 | 140 mph | 3.5 | 6% |
+| Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | Squares per second | Extra time per car |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Best Friend | 1830–1840 | $900 | 24 mph | 8 mph | 0.6 | 30% |
+| Grasshopper | 1832–1850 | $1,000 | 20 mph | 11 mph | 0.5 | 12% |
+| Norris 4-2-0 | 1836–1860 | $1,250 | 32 mph | 14 mph | 0.8 | 18% |
+| American 4-4-0 | 1845–1897 | $1,600 | 40 mph | 22 mph | 1.0 | 12% |
+| Camel 0-8-0 | 1848–1873 | $1,900 | 32 mph | 25 mph | 0.8 | 4% |
+| Mogul 2-6-0 | 1860–1909 | $2,000 | 44 mph | 28 mph | 1.1 | 8% |
+| Consolidation 2-8-0 | 1866–1915 | $2,400 | 46 mph | 37 mph | 1.15 | 3.5% |
+| Ten-Wheeler 4-6-0 | 1868–1917 | $2,900 | 64 mph | 35 mph | 1.6 | 12% |
+| Atlantic 4-4-2 | 1894–1930 | $4,200 | 84 mph | 49 mph | 2.1 | 10% |
+| Pacific 4-6-2 | 1902–1945 | $4,700 | 88 mph | 56 mph | 2.2 | 8% |
+| Mikado 2-8-2 | 1904–1949 | $3,800 | 68 mph | 56 mph | 1.7 | 3% |
+| Berkshire 2-8-4 | 1925–1949 | $4,900 | 80 mph | 68 mph | 2.0 | 2.5% |
+| Hudson 4-6-4 | 1927–1949 | $5,200 | 100 mph | 67 mph | 2.5 | 7% |
+| E-unit | 1937–1966 | $5,500 | 108 mph | 76 mph | 2.7 | 6% |
+| F-unit | 1939–1960 | $5,300 | 88 mph | 77 mph | 2.2 | 2% |
+| GP7 | 1949–1975 | $5,600 | 96 mph | 84 mph | 2.4 | 2% |
+| SD40 | 1966–2015 | $6,800 | 104 mph | 96 mph | 2.6 | 1.2% |
+| FP45 | 1967–2016 | $8,000 | 128 mph | 95 mph | 3.2 | 5% |
+
+The types are real ones that ran in the United States. Their prices, speeds and last years are ours. [Research](research.md#locomotives) gives the dates and sources.
 
 An engine that leaves the shop keeps running. Fast engines suit mail and passengers. Strong ones suit long freight trains.
 
@@ -278,9 +288,9 @@ Every kind of traffic belongs to one of five classes, as in the original game. T
 | Slow freight | Lumber, grain | Sawmill receiving timber, farm |
 | Bulk freight | Timber, ore | Logging camp, mine |
 
-These are normal 1872 rates for one carload, or one rider for passengers, with no waiting. A [new station](#new-stations) doubles them, which at the start of a new game means every destination. The short line is Pine Ridge to Mill Creek, about seven tiles, at 8 seconds by Sparrow and 5 by Red Swift. The long one is twenty tiles, at 22 and 14 seconds.
+These are normal 1872 rates for one carload, or one rider for passengers, with no waiting. A [new station](#new-stations) doubles them, which at the start of a new game means every destination. The short line is Pine Ridge to Mill Creek, about seven tiles, at 8 seconds by American and 5 by Ten-Wheeler. The long one is twenty tiles, at 22 and 14 seconds.
 
-| Traffic | Short, Sparrow | Short, Red Swift | Long, Sparrow | Long, Red Swift |
+| Traffic | Short, American | Short, Ten-Wheeler | Long, American | Long, Ten-Wheeler |
 | --- | ---: | ---: | ---: | ---: |
 | Mail | $162 | $259 | $390 | $613 |
 | Passengers | $9.20 | $13.35 | $18.97 | $27.11 |
@@ -290,7 +300,7 @@ These are normal 1872 rates for one carload, or one rider for passengers, with n
 
 Bulk is the best use of a short line. Mail and passengers repay long lines and fast engines.
 
-**Rates fall every January.** All rates drift down, and customers also expect faster trains each year. An unchanged Sparrow on the short line earns $162 for mail in 1872, $89 in 1900 and $42 in 1950. Timber goes from $260 to $179 and $109. The Trains panel estimates the pickup year and checks the destination bonus at expected arrival, assuming no waiting or changes to rate wars. A delay can still cost the bonus.
+**Rates fall every January.** All rates drift down, and customers also expect faster trains each year. An unchanged American on the short line earns $162 for mail in 1872, $89 in 1900 and $42 in 1950. Timber goes from $260 to $179 and $109. The Trains panel estimates the pickup year and checks the destination bonus at expected arrival, assuming no waiting or changes to rate wars. A delay can still cost the bonus.
 
 Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the stations. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/pay.ts).
 
@@ -445,7 +455,7 @@ In earlier five-second-month simulations with nine trains on three single-track 
 
 ### What a tower or second track buys
 
-This earlier benchmark used five seconds per month. It ran single-car Sparrow mail trains between Pine Ridge and Kingsport, all bought at once, for 600 seconds. The bridge is stone. The line is $5,130 to build with its two depots. The tower stands at tile (10, 6), 8 of the line's 18 tiles from Pine Ridge. These runs use normal rates, drop priority offers and start with $30,000.
+This earlier benchmark used five seconds per month. It ran single-car American mail trains between Pine Ridge and Kingsport, all bought at once, for 600 seconds. The bridge is stone. The line is $5,130 to build with its two depots. The tower stands at tile (10, 6), 8 of the line's 18 tiles from Pine Ridge. These runs use normal rates, drop priority offers and start with $30,000.
 
 | Line | Extra cost | Loads, 2 trains | Receipts, 2 trains | Loads, 4 trains | Receipts, 4 trains |
 | --- | ---: | ---: | ---: | ---: | ---: |

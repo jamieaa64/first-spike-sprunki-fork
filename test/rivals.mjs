@@ -58,7 +58,7 @@ function build(s, a, b) {
   assert.ok(sim.build(s, points))
 }
 function start(s, stops) {
-  assert.ok(sim.dispatch(s, stops, 'sparrow'), 'dispatch')
+  assert.ok(sim.dispatch(s, stops, 'american'), 'dispatch')
   return s.trains.at(-1)
 }
 function game(cash = 100000) {
@@ -300,7 +300,7 @@ test('deliveries in a rate war pay half, and every car counts', () => {
       { town: mill, cars: ['Lumber', 'Lumber'], wait: 'none' },
       { town: kingsport, cars: [], wait: 'none' },
     ]
-    const quote = sim.forecast(s, stops, 'sparrow').loads[0][0].pay
+    const quote = sim.forecast(s, stops, 'american').loads[0][0].pay
     const t = start(s, stops)
     const cars = t.cars.filter((c) => c.load).length
     assert.ok(cars > 1)
@@ -721,7 +721,7 @@ test('random cutthroat games stay loadable, apart and on their track', () => {
           cars: [['Passengers', 'Mail'][draw(2)]],
           wait: 'none',
         }))
-        if (world.dispatch(s, stops, 'sparrow')) seen.trains++
+        if (world.dispatch(s, stops, 'american')) seen.trains++
       }
       for (let second = 0; second < 10; second++) {
         const wars = s.wars.filter(Boolean).length

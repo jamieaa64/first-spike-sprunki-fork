@@ -2,15 +2,15 @@
 import { computed } from 'vue'
 import type { Car } from './trains'
 import { goods } from './market'
-import { profile } from './locomotives'
+import { isSteam, profile } from './locomotives'
 import Locomotive from './Locomotive.vue'
 
 const props = defineProps<{ engine: string; cars: Car[]; road: number }>()
-const steam = computed(() => 'wheels' in profile(props.engine))
-// Smoke leaves the stack, which sits lower and further back on a small engine.
-const size = computed(() => {
-  const model = profile(props.engine)
-  return 'size' in model ? model.size : 1
+const steam = computed(() => isSteam(props.engine))
+// Smoke leaves the stack, wherever that is on this engine.
+const stack = computed(() => {
+  const { size = 1, stack: [along, top] = [117, 11] } = profile(props.engine)
+  return { x: 178 + along * size, y: 126 - (80 - top) * size }
 })
 const smoke = computed(() =>
   Array.from({ length: 7 }, (_, i) => (props.road / 185 + i / 7) % 1),
@@ -105,8 +105,8 @@ const smoke = computed(() =>
       <circle
         v-for="(age, i) in smoke"
         :key="i"
-        :cx="178 + 116 * size - age * 167"
-        :cy="126 - 69 * size - Math.sqrt(age) * 44"
+        :cx="stack.x - age * 167"
+        :cy="stack.y - Math.sqrt(age) * 44"
         :r="7 + age * 17"
         :opacity="(1 - age) * 0.86"
         fill="#fff3d5"

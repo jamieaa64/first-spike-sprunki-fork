@@ -18,7 +18,7 @@ const month = valley.secondsPerMonth
 
 test('the express wins with two cars and the freight engine wins with six', () => {
   const times = (cars) =>
-    ['meteor', 'ox'].map((id) => travelSeconds(20, engineModel(id), cars))
+    ['atlantic', 'mikado'].map((id) => travelSeconds(20, engineModel(id), cars))
   assert.deepEqual(times(2), [11, 13])
   assert.deepEqual(times(6), [15, 14])
 })
@@ -26,7 +26,7 @@ test('the express wins with two cars and the freight engine wins with six', () =
 test('a month bills trains, stations and track, with nothing before it ends', () => {
   // Close before the first arrival so the train still owes full upkeep.
   const { sim, s } = railway({ secondsPerMonth: 5 })
-  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers', 2), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers', 2), 'american'))
   sim.tick(s, s.calendar.secondsPerMonth - 1)
   assert.equal(s.books[0].trainUpkeep, 0)
   sim.tick(s, 1)
@@ -39,7 +39,7 @@ test('a month bills trains, stations and track, with nothing before it ends', ()
 
 test('upkeep climbs with age and a new engine resets it', () => {
   const { sim, s } = railway({}, 50000)
-  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'sparrow')
+  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
   const t = s.trains[0]
   const costs = [0, 1, 10, 20].map((years) => {
     sim.tick(s, years * 12 * month - s.time)
@@ -53,7 +53,7 @@ test('upkeep climbs with age and a new engine resets it', () => {
   })
   assert.deepEqual(costs, [79, 91, 199, 319])
   const cash = s.cash
-  assert.ok(sim.replaceEngine(s, t.id, 'drover'))
+  assert.ok(sim.replaceEngine(s, t.id, 'consolidation'))
   assert.equal(s.cash, cash - 2400)
   assert.equal(sim.age(s, t), 0)
   assert.equal(sim.yearlyUpkeep(s, { ...t, serviced: -1 }), 111)
@@ -75,17 +75,16 @@ test('cash can fall below zero, costs 12 percent a year, and still reloads', () 
   assert.ok(last.interest < 0)
   assert.ok(s.books.slice(0, 11).every((b) => b.interest === 0))
   // Nothing can be bought on credit, but a debt never blocks a reload.
-  assert.equal(sim.dispatch(s, shuttle(0, 1, 'Mail'), 'sparrow'), false)
+  assert.equal(sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american'), false)
   assert.ok(sim.restore(JSON.stringify(s)))
 })
 
 test('engines enter and leave the shop by year, and there is always a choice', () => {
   for (const [year, ids] of [
-    [1830, ['cricket']],
-    [1840, ['cricket', 'heron']],
-    [1851, ['heron', 'sparrow']],
-    [1866, ['sparrow']],
-    [1872, ['sparrow', 'red-swift']],
+    [1830, ['best-friend']],
+    [1840, ['best-friend', 'grasshopper', 'norris']],
+    [1851, ['norris', 'american', 'camel']],
+    [1872, ['american', 'camel', 'mogul', 'consolidation', 'ten-wheeler']],
   ])
     assert.deepEqual(
       catalog(year).map((e) => e.id),
@@ -95,14 +94,14 @@ test('engines enter and leave the shop by year, and there is always a choice', (
   for (let year = 1872; year <= 1972; year++)
     assert.ok(catalog(year).length > 1)
   const { sim, s } = railway({ year: 1897 }, 50000)
-  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'sparrow')
+  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
   sim.tick(s, 12 * month)
   assert.equal(
-    sim.service(s, shuttle(1, 0, 'Mail'), 'sparrow').error,
+    sim.service(s, shuttle(1, 0, 'Mail'), 'american').error,
     'Choose an engine that is for sale.',
   )
-  assert.equal(sim.replaceEngine(s, 1, 'sparrow'), false)
-  assert.equal(sim.replaceEngine(s, 1, 'ox'), false)
+  assert.equal(sim.replaceEngine(s, 1, 'american'), false)
+  assert.equal(sim.replaceEngine(s, 1, 'mikado'), false)
   const trips = s.trains[0].trips
   sim.tick(s, 12 * month)
   assert.ok(s.trains[0].trips > trips)
@@ -113,13 +112,13 @@ test('replacing an engine anywhere on the line delivers each load once', () => {
   for (const cargo of ['Passengers', 'Timber'])
     for (let at = 0; at < 16; at++) {
       const { sim, s } = railway({}, 50000)
-      sim.dispatch(s, shuttle(0, 1, cargo), 'sparrow')
+      sim.dispatch(s, shuttle(0, 1, cargo), 'american')
       sim.tick(s, at)
       const t = s.trains[0]
       const cars = structuredClone(t.cars)
       const { moving, trips, revenue } = t
       const stop = t.at
-      assert.ok(sim.replaceEngine(s, t.id, 'red-swift'))
+      assert.ok(sim.replaceEngine(s, t.id, 'ten-wheeler'))
       assert.equal(t.duration, 5)
       assert.deepEqual([t.moving, t.at, t.cars], [moving, stop, cars])
       assert.deepEqual(sim.restore(JSON.stringify(s)), s)
@@ -134,8 +133,8 @@ test('replacing an engine anywhere on the line delivers each load once', () => {
 
 test('retiring a train loses its load, frees its order and keeps the town served', () => {
   const { sim, s } = railway({}, 50000)
-  sim.dispatch(s, shuttle(0, 1, 'Timber', 3), 'sparrow')
-  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'sparrow')
+  sim.dispatch(s, shuttle(0, 1, 'Timber', 3), 'american')
+  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
   sim.tick(s, 8)
   assert.equal(sim.objective(s).served, 2)
   sim.tick(s, 13)
@@ -153,14 +152,14 @@ test('retiring a train loses its load, frees its order and keeps the town served
   )
   sim.retire(s, 2)
   assert.equal(sim.objective(s).served, 2)
-  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'american'))
   assert.equal(s.trains[0].id, 3)
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
 })
 
 test('last year’s receipts roll over in January', () => {
   const { sim, s } = railway()
-  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'sparrow')
+  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
   sim.tick(s, 12 * month - 1)
   const [earned] = s.trains[0].receipts
   assert.ok(earned > 0)
@@ -171,7 +170,7 @@ test('last year’s receipts roll over in January', () => {
 
 test('a new century of clock time matches however it is stepped', () => {
   const { sim, s } = railway()
-  sim.dispatch(s, shuttle(0, 1, 'Mail', 2), 'red-swift')
+  sim.dispatch(s, shuttle(0, 1, 'Mail', 2), 'ten-wheeler')
   const steps = structuredClone(s)
   sim.tick(s, 1200)
   for (let i = 0; i < 4800; i++) sim.tick(steps, 0.25)
@@ -181,8 +180,8 @@ test('a new century of clock time matches however it is stepped', () => {
 
 test('individual train upkeep reconciles with the books across January and reload', () => {
   const { sim, s } = railway()
-  sim.dispatch(s, shuttle(0, 1, 'Timber'), 'sparrow')
-  sim.dispatch(s, shuttle(0, 1, 'Mail', 2), 'red-swift')
+  sim.dispatch(s, shuttle(0, 1, 'Timber'), 'american')
+  sim.dispatch(s, shuttle(0, 1, 'Mail', 2), 'ten-wheeler')
   sim.tick(s, 13 * month)
   const fresh = sim.restore(JSON.stringify(s))
   for (const [slot, books] of [

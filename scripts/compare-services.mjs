@@ -89,7 +89,7 @@ for (let count = 1; count <= chain.length; count++) {
     )
       throw Error('Cannot construct branch for ' + cargo)
     settle(s)
-    if (!sim.dispatch(s, shuttle(a, b, cargo, 2), 'sparrow'))
+    if (!sim.dispatch(s, shuttle(a, b, cargo, 2), 'american'))
       throw Error('Cannot dispatch ' + cargo)
   }
   const outlay = 25000 - s.cash

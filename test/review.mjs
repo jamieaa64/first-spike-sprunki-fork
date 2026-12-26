@@ -24,8 +24,8 @@ test('restore rejects trains that would break the railway', () => {
   const [from, to] = [sim.towns[1].p, sim.towns[2].p]
   assert.ok(sim.build(current, [from, to]))
   sim.tick(current, 6)
-  assert.ok(sim.dispatch(current, shuttle(1, 2, 'Passengers'), 'sparrow'))
-  assert.ok(sim.dispatch(current, shuttle(1, 2, 'Timber'), 'sparrow'))
+  assert.ok(sim.dispatch(current, shuttle(1, 2, 'Passengers'), 'american'))
+  assert.ok(sim.dispatch(current, shuttle(1, 2, 'Timber'), 'american'))
   sim.tick(current, 1)
   assert.ok(current.trains[0].cars[0].load)
   assert.ok(sim.restore(JSON.stringify(current)))
@@ -90,7 +90,7 @@ test('a game saved in the middle of everything resumes exactly', () => {
   s.competition = 'cutthroat'
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   for (const cargo of ['Timber', 'Passengers', 'Mail'])
-    assert.ok(sim.dispatch(s, shuttle(0, 1, cargo), 'sparrow'))
+    assert.ok(sim.dispatch(s, shuttle(0, 1, cargo), 'american'))
   const raided = () => s.climate === 4 && s.rivals.some((r) => r.stake >= 200)
   while (!raided() && !s.ending && s.time < 2000) sim.tick(s, 1)
   sim.tick(s, 0.5)
@@ -104,7 +104,7 @@ test('a game saved in the middle of everything resumes exactly', () => {
   const next = structuredClone(copy)
   next.cash += 100000
   next.books.at(-1).construction += 100000
-  assert.ok(sim.dispatch(next, shuttle(0, 1, 'Mail'), 'sparrow'))
+  assert.ok(sim.dispatch(next, shuttle(0, 1, 'Mail'), 'american'))
   assert.equal(next.trains.at(-1).id, s.trains.at(-1).id + 1)
   sim.tick(s, 30)
   for (let i = 0; i < 120; i++) sim.tick(copy, 0.25)

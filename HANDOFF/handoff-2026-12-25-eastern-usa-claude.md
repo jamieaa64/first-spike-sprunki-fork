@@ -13,7 +13,7 @@ Follows [track, stations and shuffled industries](handoff-2026-12-25-track-stati
 - **Settlement.** 91 cities exist in 1830 and 18 are founded in their historical year. Each follows its census size, and paid deliveries can take it further. See [Eastern USA](../docs/operations.md#eastern-usa).
 - **Rivals.** Up to three on this map. They build more slowly there, and a route's income has a limit on every map.
 - **Speed.** The map draws in pieces, rival searches are bounded, and track routes share one graph.
-- **Engines.** The Cricket (1828) and Heron (1836).
+- **Engines.** Eighteen real American types from 1830 to 1967 replace the invented ones, in our own drawings. The owner asked for this. See [the dates and sources](../docs/research.md#locomotives).
 - **Smaller files.** `src/sim.ts` is now the clock and seventeen parts in `src/sim/`, each using only earlier parts. No rule changed. See [how the simulation is divided](../docs/walkthrough.md#how-the-simulation-is-divided).
 - **Docs.** A [code walkthrough](../docs/walkthrough.md).
 
@@ -29,5 +29,6 @@ All 311 tests and the build pass, and `vue-tsc` finds no errors. In headless Chr
 ## Open
 
 - Western USA, England and Europe come next, in the same way. Great Divide goes once the owner is happy with Eastern USA.
+- England and Europe need their own engines.
 - Regions still use the same five goods as the small maps.
 - Founding years for Milwaukee, Scranton, Lansing and Roanoke, and early Canadian sizes, need a source.

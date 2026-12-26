@@ -6,7 +6,7 @@ Generated with `node scripts/atlas.mjs` using [scenario data](../src/scenarios.t
 
 Coordinates are column, row from the top left, starting at zero. New riders are added per destination every six seconds, subject to the queue cap. Alternate depot rows show land tiles where coverage differs from the town center.
 
-Each route uses a fresh treasury, centered stations, no bends and one Sparrow coach. Fares are normal 1872 rates, without the bonus for new stations. Build includes track and two depots. Add $1,600 to start the train. Bridge and mountain counts are charged segments. A blank time and fare mean construction failed the opening survey.
+Each route uses a fresh treasury, centered stations, no bends and one American 4-4-0 coach. Fares are normal 1872 rates, without the bonus for new stations. Build includes track and two depots. Add $1,600 to start the train. Bridge and mountain counts are charged segments. A blank time and fare mean construction failed the opening survey.
 
 The last two columns show matching freight markets, including goods that need an upstream service first. Farms, camps and mines appear only with places that buy their goods, and have no riders. Every pair of towns also supports mail and passengers once connected. Figures use the survey in the listed direction.
 

@@ -31,26 +31,26 @@ test('invalid commodities and invalid train lengths do not charge', () => {
   const s = network(),
     before = structuredClone(s)
   for (const args of [
-    [0, 3, 'sparrow', 'Timber'],
-    [0, 1, 'sparrow', 'Mail', 0],
-    [0, 1, 'sparrow', 'Timber', 9],
+    [0, 3, 'american', 'Timber'],
+    [0, 1, 'american', 'Mail', 0],
+    [0, 1, 'american', 'Timber', 9],
   ])
     assert.equal(run(s, ...args), false)
   assert.deepEqual(s, before)
-  assert.ok(run(s, 1, 3, 'sparrow', 'Mail'))
+  assert.ok(run(s, 1, 3, 'american', 'Mail'))
 })
 test('partial loads reserve stock and orders at purchase and pay on delivery only', () => {
   const s = network()
   s.markets[0].stock.Timber = 3
   s.markets[1].orders.Timber = 2
   const cash = s.cash
-  assert.ok(run(s, 0, 1, 'sparrow', 'Timber', 4))
+  assert.ok(run(s, 0, 1, 'american', 'Timber', 4))
   const t = s.trains[0]
   assert.equal(s.cash, cash - 2320)
   assert.equal(loads(t), 2)
   assert.equal(s.markets[1].orders.Timber, 0)
   assert.equal(s.markets[0].stock.Timber, 1)
-  assert.ok(run(s, 0, 4, 'sparrow', 'Timber', 4))
+  assert.ok(run(s, 0, 4, 'american', 'Timber', 4))
   assert.equal(loads(s.trains[1]), 1)
   const d = t.duration
   tick(s, d - 1)
@@ -67,7 +67,7 @@ test('one load moves through sawmill, furniture workshop and retail market', () 
     [1, 3, 'Lumber'],
     [3, 2, 'Furniture'],
   ])
-    assert.ok(run(s, a, b, 'sparrow', c))
+    assert.ok(run(s, a, b, 'american', c))
   const [t, m, w] = s.trains
   assert.equal(loads(m) + loads(w), 0)
   tick(s, t.duration)
@@ -86,7 +86,7 @@ test('orders recover and warehouse capacity throttles an upstream train', () => 
   const s = network()
   s.markets[1].stock.Lumber = 12
   s.markets[1].orders.Timber = 0
-  run(s, 0, 1, 'sparrow', 'Timber', 4)
+  run(s, 0, 1, 'american', 'Timber', 4)
   tick(s, 23)
   assert.equal(loads(s.trains[0]), 0)
   assert.equal(s.markets[1].orders.Timber, 2)
@@ -97,9 +97,9 @@ test('orders recover and warehouse capacity throttles an upstream train', () => 
 })
 test('irregular frames and mid-trip save preserve inventory and payments', () => {
   let s = network()
-  run(s, 0, 1, 'red-swift', 'Timber', 3)
-  run(s, 1, 3, 'sparrow', 'Lumber', 4)
-  run(s, 3, 2, 'red-swift', 'Furniture', 3)
+  run(s, 0, 1, 'ten-wheeler', 'Timber', 3)
+  run(s, 1, 3, 'american', 'Lumber', 4)
+  run(s, 3, 2, 'ten-wheeler', 'Furniture', 3)
   const other = structuredClone(s)
   for (let j = 0; j < 100; j++) {
     tick(s, 0.03)

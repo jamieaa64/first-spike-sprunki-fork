@@ -36,7 +36,7 @@ test('a load is paid at its pickup year even when it arrives in the next', () =>
   const s = sim.fresh()
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   settle(s)
-  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american'))
   const t = s.trains[0]
   const jump = structuredClone(s)
   // The second load boards on second 8 (1872) and arrives on 16 (1873).

@@ -69,7 +69,7 @@ test('a first line earns money and there is no last goal to reach', () => {
   const s = sim.fresh(undefined, 7)
   const [a, b] = [town('Baltimore'), town('Washington')]
   assert.ok(sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
-  assert.ok(sim.dispatch(s, shuttle(a, b, 'Passengers'), 'cricket'))
+  assert.ok(sim.dispatch(s, shuttle(a, b, 'Passengers'), 'best-friend'))
   sim.tick(s, 480)
   assert.ok(s.trains[0].revenue > 0)
   const goal = sim.objective(s)

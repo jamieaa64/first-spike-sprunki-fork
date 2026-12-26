@@ -30,7 +30,7 @@ function offer(s, kind, from, to) {
   }
 }
 function start(s, stops, world = sim) {
-  assert.ok(world.dispatch(s, stops, 'sparrow'))
+  assert.ok(world.dispatch(s, stops, 'american'))
   return s.trains.at(-1)
 }
 const distance = (a, b) =>

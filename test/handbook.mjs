@@ -19,15 +19,15 @@ test('handbook opening quotes and live passenger queues', () => {
     }
     // Both stations are new, so every delivery pays double at first.
     assert.ok(sim.doubled(s, 0) && sim.doubled(s, 1))
-    assert.deepEqual(quote('red-swift', 'Passengers'), [5, east ? 22.62 : 26.7])
+    assert.deepEqual(quote('ten-wheeler', 'Passengers'), [5, east ? 22.62 : 26.7])
     assert.deepEqual(
-      ['Timber', 'Mail'].map((c) => quote('sparrow', c)[1]),
+      ['Timber', 'Mail'].map((c) => quote('american', c)[1]),
       east ? [514, 300] : [520, 324],
     )
-    assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow'))
+    assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american'))
     const t = s.trains[0]
     assert.deepEqual(
-      [s.cash, t.duration, quote('sparrow', 'Passengers')[1]],
+      [s.cash, t.duration, quote('american', 'Passengers')[1]],
       east ? [4210, 7, 17.38] : [4060, 8, 18.4],
     )
     if (east) continue
@@ -59,7 +59,7 @@ test('the slower calendar fits more paid trips without changing running times', 
     const s = sim.fresh()
     s.competition = 'off'
     assert.ok(sim.build(s, [sim.towns[from].p, sim.towns[to].p]))
-    assert.ok(sim.dispatch(s, shuttle(from, to, cargo), 'sparrow'))
+    assert.ok(sim.dispatch(s, shuttle(from, to, cargo), 'american'))
     assert.equal(s.trains[0].duration, seconds)
     sim.tick(s, 239)
     assert.equal(s.books.length, 12)

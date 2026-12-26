@@ -158,8 +158,8 @@ test('harder levels pay less for the same delivery', () => {
   const run = (level) => {
     const s = game(level, sim)
     assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
-    assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow'))
-    const quoted = sim.forecast(s, s.trains[0].stops, 'sparrow').loads[0][0].pay
+    assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american'))
+    const quoted = sim.forecast(s, s.trains[0].stops, 'american').loads[0][0].pay
     while (!s.passengers.fares) sim.tick(s, 1)
     return [quoted, s.passengers.fares]
   }
@@ -195,7 +195,7 @@ test('a new company earns retirement credit only as it carries traffic', () => {
   const s = game('continental', sim)
   assert.equal(sim.retirement(s).score, 0)
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
-  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american'))
   assert.equal(sim.retirement(s).score, 0)
   sim.tick(s, 8)
   assert.ok(s.passengers.fares > 0)

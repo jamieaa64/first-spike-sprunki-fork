@@ -55,7 +55,7 @@ test('a train is quicker through the tunnel than over the top', () => {
     return sim.forecast(
       s,
       shuttle(a, b, 'Mail'),
-      'sparrow',
+      'american',
     ).legs
   })
   assert.ok(under[0] < over[0], `${under} against ${over}`)

@@ -271,7 +271,7 @@ test('each period the shares are priced on worth and receipts', () => {
   const s = game(20000)
   s.shares.treasury = 0
   build(s, pine, mill)
-  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Timber'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Timber'), 'american'))
   sim.tick(s, 23)
   assert.equal(s.shares.price, 16)
   sim.tick(s, 1)
@@ -297,7 +297,7 @@ test('worth counts what was built and owed', () => {
   assert.equal(sim.worth(s), built)
   assert.ok(sim.buildShop(s, mill))
   assert.ok(sim.buildEngineShop(s, mill))
-  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Mail', 3), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Mail', 3), 'american'))
   assert.equal(sim.worth(s), built)
   assert.ok(sim.sellBond(s))
   assert.equal(sim.worth(s), built)
@@ -599,10 +599,10 @@ test('cargo taken back at the departure signal leaves the war count', () => {
       { town: mill, cars: [], wait: 'none' },
       { town: pine, cars: [], wait: 'none' },
     ]
-    assert.ok(sim.dispatch(s, stops, 'sparrow'))
+    assert.ok(sim.dispatch(s, stops, 'american'))
     const first = s.wars[kingsport].service[0]
     assert.ok(first > 0)
-    assert.ok(sim.dispatch(s, stops, 'sparrow'))
+    assert.ok(sim.dispatch(s, stops, 'american'))
     const t = s.trains[1]
     assert.ok(t.moving && t.held !== null)
     assert.ok(s.wars[kingsport].service[0] > first)
@@ -702,7 +702,7 @@ test('the economy leaves stations, engines, towers and worth alone', () => {
     assert.ok(sim.buildShop(s, mill))
     assert.ok(sim.buildEngineShop(s, mill))
     assert.ok(sim.buildTower(s, s.track[2][0]))
-    assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Mail'), 'sparrow'))
+    assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Mail'), 'american'))
     assert.equal(cash - s.cash > towerPrice, true)
     return [cash - s.cash, sim.worth(s)]
   }
@@ -983,7 +983,7 @@ test('random cutthroat raids reload, and never oversell the shares', () => {
     s.competition = 'cutthroat'
     s.years = 1000
     build(s, 0, 1, world)
-    world.dispatch(s, shuttle(0, 1, 'Mail'), 'sparrow')
+    world.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
     for (let turn = 0; turn < 400 && !s.ending; turn++) {
       if (!draw(10)) world.tradeStock(s, 'player', draw(2) === 0)
       if (!draw(30)) world.acceptOffer(s)
@@ -1040,7 +1040,7 @@ test('random games with every financial action keep the books', () => {
           did('build', world.build(s, [world.towns[from].p, world.towns[to].p]))
       } else if (action === 1 && built.length > 1) {
         const [a, b] = [built[draw(built.length)], built[draw(built.length)]]
-        did('train', world.dispatch(s, shuttle(a, b, 'Mail'), 'sparrow'))
+        did('train', world.dispatch(s, shuttle(a, b, 'Mail'), 'american'))
       } else if (action === 2) did('sell bond', world.sellBond(s))
       else if (action === 3) did('repay', world.repayBond(s))
       else if (action === 4 && !draw(12))

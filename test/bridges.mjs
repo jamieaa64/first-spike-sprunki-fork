@@ -23,7 +23,7 @@ const run = (s) => {
         { town: 1, cars: ['Passengers'], wait: 'none' },
         { town: 3, cars: ['Passengers'], wait: 'none' },
       ],
-      'sparrow',
+      'american',
     ),
   )
   return s.trains.at(-1)

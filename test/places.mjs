@@ -54,7 +54,7 @@ test('a rural station sends raw goods and nothing else', () => {
 
 test('timber from a camp feeds the sawmill and pays', () => {
   const s = line(camp, mill)
-  assert.ok(sim.dispatch(s, shuttle(camp, mill, 'Timber'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(camp, mill, 'Timber'), 'american'))
   sim.tick(s, 60)
   assert.ok(s.earned > 0)
   assert.ok(s.markets[mill].delivered.Timber > 0)
@@ -117,8 +117,8 @@ test('rivals stay in the towns', () => {
 test('ore travels the whole map to the workshop', () => {
   const s = line(pit, mill)
   assert.ok(sim.build(s, [s.stations[mill], sim.towns[kingsport].p], 'masonry'))
-  const far = sim.forecast(s, shuttle(pit, kingsport, 'Ore'), 'sparrow')
-  const near = sim.forecast(s, shuttle(mill, kingsport, 'Lumber'), 'sparrow')
+  const far = sim.forecast(s, shuttle(pit, kingsport, 'Ore'), 'american')
+  const near = sim.forecast(s, shuttle(mill, kingsport, 'Lumber'), 'american')
   assert.ok(far.loads[0][0].pay > near.loads[0][0].pay)
   assert.ok(sim.planError(s, shuttle(pit, mill, 'Ore')))
 })

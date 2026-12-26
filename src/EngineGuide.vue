@@ -10,7 +10,7 @@ import {
 import { shopRate } from './stations'
 import { maxCars, type Stop, type Train } from './trains'
 import type { Simulation, State } from './sim'
-import { profile } from './locomotives'
+import { isSteam, profile } from './locomotives'
 import Locomotive from './Locomotive.vue'
 import { mph } from './units'
 
@@ -35,10 +35,12 @@ const cars = ref(
     ? props.sim.longest(props.state, props.stops)
     : 2,
 )
+// Keeps wheel numbers such as 4-4-0 on one line.
+const unbroken = (name: string) => name.replaceAll('-', '\u2011')
 const annual = computed(() => upkeep.train(model.value.price, cars.value, 0))
 const trial = computed(() =>
   engines
-    .filter((m) => m.id === 'meteor' || m.id === 'ox')
+    .filter((m) => m.id === 'atlantic' || m.id === 'mikado')
     .map((m) => m.name + ' ' + mph(m, cars.value) + ' mph')
     .join(' · '),
 )
@@ -85,7 +87,7 @@ const availability = computed(() => {
         >
           <Locomotive :id="m.id" />
           <span
-            ><b>{{ m.name }}</b
+            ><b>{{ unbroken(m.name) }}</b
             ><br />{{ m.year }}–{{ lastSaleYear(m) }}
             <i v-if="forSale(m, year)">On sale</i></span
           >
@@ -94,7 +96,7 @@ const availability = computed(() => {
         <div class="trial">
           <b>Short train or long?</b>
           <p>
-            The Meteor is quicker with a few cars. The Ox catches up
+            The Atlantic is quicker with a few cars. The Mikado catches up
             as the train grows.
           </p>
           <button @click="cars = 2">2 cars</button>
@@ -122,7 +124,7 @@ const availability = computed(() => {
         </div>
         <div class="plate">
           <small
-            >{{ 'wheels' in info ? 'Steam' : 'Diesel' }} ·
+            >{{ isSteam(id) ? 'Steam' : 'Diesel' }} ·
             {{ info.role }}</small
           >
           <Locomotive :id="id" />

@@ -2,7 +2,7 @@ import { waiting, type Board } from './board'
 import { industryType } from './growth.ts'
 import { goods, type Cargo } from './market'
 import type { Block } from './signals'
-import { profile } from './locomotives'
+import { isSteam, profile } from './locomotives'
 import Phaser from 'phaser'
 import type { State, Edge, Simulation } from './sim'
 
@@ -1112,7 +1112,7 @@ export function launch(
       if (
         train.moving &&
         train.held === null &&
-        'wheels' in profile(train.engine)
+        isSteam(train.engine)
       ) {
         for (let i = 0; i < 4; i++) {
           const age = (state.time * 1.35 + i / 4) % 1

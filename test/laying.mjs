@@ -55,7 +55,7 @@ test('track and stations built apart match a line built at once', () => {
     { ...apart, offer: null },
     { ...once, offer: null },
   )
-  assert.ok(sim.dispatch(apart, shuttle(pine, mill, 'Timber'), 'sparrow'))
+  assert.ok(sim.dispatch(apart, shuttle(pine, mill, 'Timber'), 'american'))
 })
 
 test('a large station may not overlap its neighbor', () => {

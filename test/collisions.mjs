@@ -15,7 +15,7 @@ function line(b = kingsport) {
   s.engineShops = s.stations.map((p) => p >= 0)
   return s
 }
-const start = (s, a, b, engine = 'sparrow', cargo = 'Mail') => {
+const start = (s, a, b, engine = 'american', cargo = 'Mail') => {
   const stops = shuttle(a, b, cargo).map((stop) => ({ ...stop, wait: 'none' }))
   assert.ok(sim.dispatch(s, stops, engine))
   return s.trains.at(-1)
@@ -48,7 +48,7 @@ test('Hold guards one direction only', () => {
 
 test('Proceed lets one train into a full block, then is normal', () => {
   const s = line()
-  start(s, pine, kingsport, 'red-swift')
+  start(s, pine, kingsport, 'ten-wheeler')
   sim.tick(s, 3)
   const second = start(s, pine, kingsport)
   const third = start(s, pine, kingsport)
@@ -88,7 +88,7 @@ test('a fast train runs into a slow one ahead', () => {
   const s = line()
   start(s, pine, kingsport)
   sim.tick(s, 4)
-  start(s, pine, kingsport, 'red-swift')
+  start(s, pine, kingsport, 'ten-wheeler')
   order(s, pine, kingsport, 'proceed')
   sim.tick(s, 12)
   assert.equal(s.trains.length, 0)

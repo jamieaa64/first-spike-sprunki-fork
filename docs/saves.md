@@ -24,7 +24,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 26 | Any other value is rejected |
+| `version` | Save format, 27 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
 | `outposts[]` | Names of the stations away from every town, farm, camp and mine | They follow the towns in every list that has one entry for each town, except `people` and a rival's `stations`. A lost station keeps its entry with −1 in `stations`, and the next one reuses it |

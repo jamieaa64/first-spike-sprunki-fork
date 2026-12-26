@@ -71,7 +71,7 @@ test('a tower goes with the last of its track, and its orders too', () => {
 
 test('track that a train needs stays', () => {
   const s = line(pine, mill)
-  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Passengers'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Passengers'), 'american'))
   const edge = first(s, pine, mill)
   assert.match(sim.removalQuote(s, ...edge).error, /on its way/)
   s.trains[0].paused = true
@@ -87,7 +87,7 @@ test('track that a train needs stays', () => {
 test('with another way round, a standing train carries on', () => {
   const s = line(pine, mill)
   assert.ok(sim.build(s, [s.stations[pine], sim.cell(6, 7), s.stations[mill]]))
-  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Passengers'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Passengers'), 'american'))
   const [t] = s.trains
   t.paused = true
   while (t.moving) sim.tick(s, 1)

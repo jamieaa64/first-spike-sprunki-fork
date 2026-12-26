@@ -94,7 +94,7 @@ test('mail is the same in one tick or many, and after a reload', () => {
     s.people[pine] = 17
     s.people[mill] = 3
     s.climate = 3
-    assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Mail', 3), 'sparrow'))
+    assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Mail', 3), 'american'))
     return s
   }
   const once = start()

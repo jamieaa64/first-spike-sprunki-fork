@@ -69,7 +69,7 @@ test('a town that is served grows faster than one that is not', () => {
     const run = (trains) => {
       const s = line(seed)
       for (let i = 0; i < trains; i++)
-        assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Passengers'), 'sparrow'))
+        assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Passengers'), 'american'))
       sim.tick(s, 20 * year)
       return s.people[pine] + s.people[mill]
     }
@@ -90,7 +90,7 @@ test('a larger town sends more passengers', () => {
 
 test('a train keeps running when its supplier closes, and does not wait', () => {
   const s = line()
-  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Timber'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Timber'), 'american'))
   close(s, 'camp')
   s.markets[pine].stock.Timber = 2
   assert.match(sim.planError(s, s.trains[0].stops), /does not supply Timber/)
@@ -112,7 +112,7 @@ test('a train keeps running when its supplier closes, and does not wait', () => 
 
 test('a load under way is paid for after its buyer closes', () => {
   const s = line()
-  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Timber'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Timber'), 'american'))
   const [t] = s.trains
   while (!t.moving) sim.tick(s, 1)
   close(s, 'sawmill')
@@ -123,7 +123,7 @@ test('a load under way is paid for after its buyer closes', () => {
   sim.tick(s, 60)
   // No more timber is loaded.
   assert.ok(t.cars.every(({ load }) => !load))
-  assert.ok(sim.forecast(s, t.stops, 'sparrow').loads.every((l) => !l.length))
+  assert.ok(sim.forecast(s, t.stops, 'american').loads.every((l) => !l.length))
   reloads(s)
 })
 
@@ -144,7 +144,7 @@ test('an industry can be paid for near a station', () => {
   assert.ok(Math.max(dx, dy) <= siteRadius)
   assert.ok(sim.supplies(s, pine).includes('Furniture'))
   assert.equal(s.markets[pine].orders.Lumber, 6)
-  assert.ok(sim.dispatch(s, shuttle(mill, pine, 'Lumber'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(mill, pine, 'Lumber'), 'american'))
   // One workshop is enough for a station.
   assert.match(sim.investQuote(s, pine, 'workshop').error, /too close/)
   reloads(s)

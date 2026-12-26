@@ -1,17 +1,26 @@
-// Names and figures are ours. The spread follows the original game: fast engines
-// for mail and passengers, strong ones for long freight trains, better every
-// few decades. Speed is tiles per second. Drag is the time each extra car adds.
+// Types that ran in the United States, from the year each one appeared unless
+// docs/research.md says otherwise. Prices, speeds and last years are ours. Fast
+// engines suit mail and passengers, strong ones long freight trains. Speed is
+// tiles per second. Drag is the time each extra car adds.
 export const engines = [
-  engine('cricket', 'Cricket', 1828, 900, 0.6, 0.3, 1850),
-  engine('heron', 'Heron', 1836, 1250, 0.8, 0.18, 1865),
-  engine('sparrow', 'Sparrow', 1848, 1600, 1, 0.12),
-  engine('red-swift', 'Red Swift', 1868, 2900, 1.6, 0.12),
-  engine('drover', 'Drover', 1877, 2400, 1.2, 0.04),
-  engine('meteor', 'Meteor', 1892, 4200, 2.1, 0.1),
-  engine('ox', 'Ox', 1903, 3800, 1.7, 0.03),
-  engine('blue-arrow', 'Blue Arrow', 1937, 5500, 2.7, 0.06),
-  engine('titan', 'Titan', 1950, 5600, 2.4, 0.02),
-  engine('white-comet', 'White Comet', 1964, 8000, 3.5, 0.06),
+  engine('best-friend', 'Best Friend', 1830, 900, 0.6, 0.3, 1840),
+  engine('grasshopper', 'Grasshopper', 1832, 1000, 0.5, 0.12, 1850),
+  engine('norris', 'Norris 4-2-0', 1836, 1250, 0.8, 0.18, 1860),
+  engine('american', 'American 4-4-0', 1845, 1600, 1, 0.12, 1897),
+  engine('camel', 'Camel 0-8-0', 1848, 1900, 0.8, 0.04, 1873),
+  engine('mogul', 'Mogul 2-6-0', 1860, 2000, 1.1, 0.08, 1909),
+  engine('consolidation', 'Consolidation 2-8-0', 1866, 2400, 1.15, 0.035, 1915),
+  engine('ten-wheeler', 'Ten-Wheeler 4-6-0', 1868, 2900, 1.6, 0.12, 1917),
+  engine('atlantic', 'Atlantic 4-4-2', 1894, 4200, 2.1, 0.1, 1930),
+  engine('pacific', 'Pacific 4-6-2', 1902, 4700, 2.2, 0.08, 1945),
+  engine('mikado', 'Mikado 2-8-2', 1904, 3800, 1.7, 0.03, 1949),
+  engine('berkshire', 'Berkshire 2-8-4', 1925, 4900, 2, 0.025, 1949),
+  engine('hudson', 'Hudson 4-6-4', 1927, 5200, 2.5, 0.07, 1949),
+  engine('e-unit', 'E-unit', 1937, 5500, 2.7, 0.06, 1966),
+  engine('f-unit', 'F-unit', 1939, 5300, 2.2, 0.02, 1960),
+  engine('gp7', 'GP7', 1949, 5600, 2.4, 0.02, 1975),
+  engine('sd40', 'SD40', 1966, 6800, 2.6, 0.012),
+  engine('fp45', 'FP45', 1967, 8000, 3.2, 0.05),
 ]
 function engine<Id extends string>(
   id: Id,

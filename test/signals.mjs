@@ -25,7 +25,7 @@ function line(b = mill, world = sim) {
   s.engineShops = s.stations.map((p) => p >= 0)
   return s
 }
-function start(s, stops, world = sim, engine = 'sparrow') {
+function start(s, stops, world = sim, engine = 'american') {
   assert.ok(world.dispatch(s, stops, engine), 'dispatch')
   return s.trains.at(-1)
 }
@@ -390,13 +390,13 @@ test('a new engine leaves a held train held and a running one in place', () => {
   const a = start(s, mail(pine, kingsport)),
     b = start(s, mail(pine, kingsport))
   const { last, held } = b
-  assert.ok(sim.replaceEngine(s, b.id, 'red-swift'))
+  assert.ok(sim.replaceEngine(s, b.id, 'ten-wheeler'))
   assert.deepEqual([b.last, b.held, b.elapsed], [last, held, 0])
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
   // Held at the tower, then running beyond it.
   sim.pause(s, a.id, true)
   until(s, () => a.held !== null)
-  assert.ok(sim.replaceEngine(s, a.id, 'red-swift'))
+  assert.ok(sim.replaceEngine(s, a.id, 'ten-wheeler'))
   assert.equal(a.last, nearPine)
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
   sim.pause(s, a.id, false)
@@ -405,7 +405,7 @@ test('a new engine leaves a held train held and a running one in place', () => {
   until(s, () => running(c) && c.last === nearPine)
   for (let i = 0; i < 3; i++) {
     const before = c.elapsed / c.duration
-    assert.ok(sim.replaceEngine(s, c.id, i % 2 ? 'sparrow' : 'red-swift'))
+    assert.ok(sim.replaceEngine(s, c.id, i % 2 ? 'american' : 'ten-wheeler'))
     assert.equal(c.last, nearPine)
     assert.ok(running(c))
     assert.ok(Math.abs(c.elapsed / c.duration - before) < 0.2)
@@ -456,7 +456,7 @@ function random(seed) {
     const stops = Array.from({ length: 2 + next(3) }, () =>
       stop(built[next(built.length)], [next(2) ? 'Mail' : 'Passengers']),
     )
-    wide.dispatch(s, stops, next(2) ? 'sparrow' : 'red-swift')
+    wide.dispatch(s, stops, next(2) ? 'american' : 'ten-wheeler')
   }
   return s
 }
@@ -566,7 +566,7 @@ test('waiting for other trains is counted, and a second track ends the jam', () 
   s.competition = 'off'
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   for (let i = 0; i < 4; i++)
-    assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow'))
+    assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american'))
   assert.equal(sim.jam(s), null)
   sim.tick(s, 12 * s.calendar.secondsPerMonth)
   const worst = sim.jam(s)

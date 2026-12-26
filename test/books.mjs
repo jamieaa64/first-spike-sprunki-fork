@@ -12,7 +12,7 @@ function railway(secondsPerMonth = 30) {
   const s = sim.fresh()
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   settle(s, { engineShops: false })
-  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'sparrow'))
+  assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'american'))
   return { sim, s }
 }
 
@@ -50,8 +50,8 @@ test('a delivery on the first second of a month belongs to that month', () => {
 
 test('the books explain every dollar, by year and by kind of traffic', () => {
   const { sim, s } = railway(5)
-  sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'sparrow')
-  sim.dispatch(s, shuttle(1, 0, 'Mail'), 'sparrow')
+  sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american')
+  sim.dispatch(s, shuttle(1, 0, 'Mail'), 'american')
   sim.tick(s, 200)
   const years = annual(s.calendar, s.books)
   assert.deepEqual(
@@ -77,7 +77,7 @@ test('the books explain every dollar, by year and by kind of traffic', () => {
 
 test('restore rejects books and identities that do not add up', () => {
   const { sim, s } = railway(5)
-  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'sparrow')
+  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
   sim.tick(s, 30)
   assert.ok(sim.restore(JSON.stringify(s)))
   for (const change of [

@@ -41,7 +41,7 @@ test('Cedar Bend can be won from starting cash through freight operations alone'
   const route = (a, b, cargo) => {
     // Stone, so that floods seldom stop the trains.
     assert.ok(sim.build(s, [sim.towns[a].p, sim.towns[b].p], 'masonry'))
-    assert.ok(sim.dispatch(s, shuttle(a, b, cargo), 'sparrow'))
+    assert.ok(sim.dispatch(s, shuttle(a, b, cargo), 'american'))
   }
   route(1, 2, 'Timber')
   sim.tick(s, 600)

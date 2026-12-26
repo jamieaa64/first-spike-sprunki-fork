@@ -25,7 +25,7 @@ function line(cash = 100000) {
   return s
 }
 function start(s, stops, world = sim) {
-  assert.ok(world.dispatch(s, stops, 'sparrow'))
+  assert.ok(world.dispatch(s, stops, 'american'))
   return s.trains.at(-1)
 }
 const timberPay = (seconds, year) =>
@@ -78,7 +78,7 @@ test('only the destination decides the double rate', () => {
 test('riders pay double too, and the forecast says so', () => {
   const s = line()
   const stops = shuttle(pine, mill, 'Passengers')
-  const quote = () => sim.forecast(s, stops, 'sparrow').loads[0][0].pay
+  const quote = () => sim.forecast(s, stops, 'american').loads[0][0].pay
   const fare = rate('Passengers', Math.hypot(6, 4), 8, 1872)
   assert.equal(quote(), 2 * fare)
   const t = start(s, stops)
@@ -445,12 +445,12 @@ test('a route with no connected engine shop gets no train', () => {
   const stops = shuttle(kingsport, ironHill, 'Mail')
   assert.equal(calm.startingShop(s, stops), -1)
   assert.equal(
-    calm.service(s, stops, 'sparrow').error,
+    calm.service(s, stops, 'american').error,
     'No engine shop is connected to this route.',
   )
-  unchanged(s, () => calm.dispatch(s, stops, 'sparrow'))
+  unchanged(s, () => calm.dispatch(s, stops, 'american'))
   assert.ok(calm.buildEngineShop(s, ironHill))
-  assert.ok(calm.dispatch(s, stops, 'sparrow'))
+  assert.ok(calm.dispatch(s, stops, 'american'))
 })
 
 test('restore rejects bad station sizes and engine shops', () => {
@@ -569,7 +569,7 @@ test('a quote uses pickup year and the bonus left at each arrival', () => {
   const s = line()
   sim.tick(s, 9)
   const stops = shuttle(pine, mill, 'Mail')
-  const { loads } = sim.forecast(s, stops, 'sparrow')
+  const { loads } = sim.forecast(s, stops, 'american')
   assert.equal(loads[0][0].multiplier, 2)
   assert.equal(loads[1][0].multiplier, 1)
   const train = start(s, stops)
