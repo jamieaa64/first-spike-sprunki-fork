@@ -371,7 +371,14 @@ Before the later industries were added, of 60 games of Cedar Bend run without an
 
 **Heights and grades** (M 51, 53). As in R (`backend_low.ml`), only climbs cost time, the loss grows with the square of the grade, and bridges are level. These points are our own:
 
-- The size of the loss. R works with heights that our maps do not have.
+- The size of the loss. An ordinary train takes half as long again up a grade of 2% and twice as long up 3%. Until 2026-12-26 it took three and five and a half times as long. The DOS game, version 455.00, played that day in a browser, rates the Grasshopper on its engine page as below, and the formulas in R's `engine_info.ml` give the same figures. R's column marked 3% is worked out for 4%. In R a moving train loses about as much, by a rule of squares (`backend_low.ml`).
+
+  | Cars | Level | 2% | 3% |
+  | --- | ---: | ---: | ---: |
+  | 1 | 20 mph | 13 mph | 10 mph |
+  | 2 | 15 mph | 10 mph | 8 mph |
+  | 3 | 12 mph | 8 mph | 7 mph |
+
 - The warning. The original stops and asks whether to go ahead with each section of 1.5% or more (M 51). We use the same limit but only mark the pieces and warn, because a line is planned as a whole here and nothing is paid until it is built.
 - How power counts. In R, speed is horsepower divided by weight and grade together, up to the engine's top speed (`train.ml`), so a strong engine with a light train loses nothing on a small climb. We have no horsepower. The time each extra car adds on the level (`drag`) also sets the loss on a climb, by `strain` in `engines.ts`. An American with three cars loses what every train did before. Empty cars count like full ones, as on the level.
 - Every train takes the same way, the quickest for that ordinary train, even where a strong engine would be quicker over the hill.

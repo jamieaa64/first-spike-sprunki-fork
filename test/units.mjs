@@ -28,10 +28,10 @@ test('a long train favors the Mikado over the Atlantic', () => {
   assert.ok(mph(atlantic, 6) < mph(mikado, 6))
 })
 
-test('a Shay beats its rivals on steep track, and the Big Boy any steam engine', () => {
+test('a Shay beats its rivals on the steepest track, and the Big Boy any steam engine', () => {
   const at = (id, grade) => mph(engineModel(id), 8, grade)
   assert.ok(at('shay', 0) < at('consolidation', 0))
-  assert.ok(at('shay', 3) > at('consolidation', 3))
+  assert.ok(at('shay', 4) > at('consolidation', 4))
   for (const id of ['mikado', 'berkshire', 'hudson', 'mallet'])
     assert.ok(at('big-boy', 2) > at(id, 2))
 })

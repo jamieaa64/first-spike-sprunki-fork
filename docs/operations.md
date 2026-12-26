@@ -297,7 +297,7 @@ Use **Compare locomotives** from a route plan or train details to compare every 
 | Mogul 2-6-0 | 1860–1909 | $2,000 | 44 mph | 28 mph | 1.1 | 8% |
 | Consolidation 2-8-0 | 1866–1915 | $2,400 | 46 mph | 37 mph | 1.15 | 3.5% |
 | Ten-Wheeler 4-6-0 | 1868–1917 | $2,900 | 64 mph | 35 mph | 1.6 | 12% |
-| Shay | 1880–1945 | $1,800 | 20 mph | 20 mph | 0.5 | 0.2% |
+| Shay | 1880–1945 | $1,500 | 20 mph | 20 mph | 0.5 | 0.2% |
 | Atlantic 4-4-2 | 1894–1930 | $4,200 | 84 mph | 49 mph | 2.1 | 10% |
 | Pacific 4-6-2 | 1902–1945 | $4,700 | 88 mph | 56 mph | 2.2 | 8% |
 | Mikado 2-8-2 | 1904–1949 | $3,800 | 68 mph | 56 mph | 1.7 | 3% |
@@ -314,7 +314,7 @@ Use **Compare locomotives** from a route plan or train details to compare every 
 
 The types are real ones that ran in the United States. Their prices, speeds and last years are ours. [Research](research.md#locomotives) gives the dates and sources.
 
-The GG1 is electric, and runs on any track without wires. The Shay is the slowest engine on level track. From a grade of 2 percent it outpulls the Consolidation with a full train. The Mallet and the Big Boy were articulated: their driving wheels came in two sets, so that a long engine could take a curve.
+The GG1 is electric, and runs on any track without wires. The Shay is the slowest engine on level track. On the steepest grades it outpulls the Consolidation with a full train, and it costs much less. The Mallet and the Big Boy were articulated: their driving wheels came in two sets, so that a long engine could take a curve.
 
 #### Engines of England
 
@@ -634,20 +634,20 @@ You lay every square of a line on the **Build** tab. Drag from the end of the li
 
 Trains slow down on every climb and lose nothing on the level or going down (M 51). While you survey, the numbers on the map are heights. One step up over one tile is a grade of 1%, and a diagonal is a little gentler. Bridges are level.
 
-How much depends on the engine and the number of cars. A strong freight engine keeps most of its speed, and a weak one with a long train nearly stops. Speeds in mph with six cars:
+How much depends on the engine and the number of cars. A strong freight engine keeps most of its speed, and a weak one with a long train loses most of it. Speeds in mph with six cars:
 
-| Engine | Level | 1% | 2% | 3% |
-| --- | ---: | ---: | ---: | ---: |
-| American 4-4-0 | 25 | 15 | 7 | 4 |
-| Consolidation 2-8-0 | 39 | 31 | 19 | 12 |
-| Ten-Wheeler 4-6-0 | 40 | 24 | 11 | 6 |
-| Mikado 2-8-2 | 59 | 48 | 31 | 19 |
-| Hudson 4-6-4 | 74 | 51 | 26 | 15 |
-| SD40 | 98 | 89 | 70 | 52 |
+| Engine | Level | 1% | 2% | 3% | 4% |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| American 4-4-0 | 25 | 21 | 15 | 10 | 7 |
+| Consolidation 2-8-0 | 39 | 37 | 31 | 25 | 19 |
+| Ten-Wheeler 4-6-0 | 40 | 34 | 24 | 16 | 11 |
+| Mikado 2-8-2 | 59 | 56 | 48 | 39 | 31 |
+| Hudson 4-6-4 | 74 | 67 | 51 | 37 | 26 |
+| SD40 | 98 | 96 | 89 | 80 | 70 |
 
-Anything steeper than about 3% counts the same. The locomotive guide shows every engine with one to eight cars on level track or a climb.
+Anything steeper than 4% counts the same. The locomotive guide shows every engine with one to eight cars on level track or a climb.
 
-The Build tab shows the steepest grade of the line you are planning. From 1.5% up it warns you, the bar under the map says so as you lay the line, and the map marks each steep piece in red with its grade. You can build it all the same. Track in a tunnel is level and never marked. A bend around a hill often costs one more segment and saves seconds on every trip. With a strong engine the straight way over can be the quicker one. Trains take the quickest way between two stations for an ordinary train, not the shortest. All engines take the same way. The way up can take longer than the way back.
+The Build tab shows the steepest grade of the line you are planning. From 1.5% up it warns you, the bar under the map says so as you lay the line, and the map marks each steep piece in red with its grade. You can build it all the same. Track in a tunnel is level and never marked. A bend around a steep hill can save time for a weak engine with a long train. A strong engine is often quicker going straight over. Trains take the quickest way between two stations for an ordinary train, not the shortest. All engines take the same way. The way up can take longer than the way back.
 
 Mountains are the steepest ground and also cost $240 more for each segment. A [tunnel](#tunnels) avoids both. The first line, from Pine Ridge to Mill Creek, is level.
 

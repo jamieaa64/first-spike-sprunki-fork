@@ -34,7 +34,8 @@ export function relief(
 // From this grade on, the player is warned while planning a line.
 export const steepGrade = 1.5
 // How many times longer a climb takes than level track, for a train of ordinary
-// strength. Going down costs nothing, as in the original.
-export const slowest = 6
+// strength: half as long again at 2 percent, as in the original. Going down costs
+// nothing.
+export const slowest = 3
 export const climb = (grade: number) =>
-  Math.min(slowest, 1 + (Math.max(0, grade) * Math.max(0, grade)) / 2)
+  Math.min(slowest, 1 + (Math.max(0, grade) * Math.max(0, grade)) / 8)

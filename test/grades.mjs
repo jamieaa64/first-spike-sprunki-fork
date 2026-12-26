@@ -22,7 +22,7 @@ const legs = (s, engine = 'american', cars = 4) =>
 test('a climb takes longer the steeper it is, and a descent does not', () => {
   assert.equal(climb(-3), 1)
   assert.equal(climb(0), 1)
-  assert.deepEqual([1, 2, 3].map(climb), [1.5, 3, 5.5])
+  assert.deepEqual([1, 2, 3].map(climb), [1.125, 1.5, 2.125])
   assert.equal(climb(6), slowest)
 })
 
@@ -41,16 +41,17 @@ test('towns, rivers and the opening line lie level', () => {
   assert.equal(steepest, 0)
 })
 
-test('a line around a hill is quicker than one over it', () => {
+test('a long train is quicker around a hill than over it', () => {
   const over = line()
-  const around = line(cedar.cell(16, 6))
+  const around = line(cedar.cell(20, 8))
   const q = cedar.survey(cedar.fresh(), [
     cedar.towns[easton].p,
     cedar.towns[larch].p,
   ])
   assert.ok(q.steepest >= 1.5)
   assert.ok(around.track.length > over.track.length)
-  for (const i of [0, 1]) assert.ok(legs(around)[i] < legs(over)[i])
+  const slowest = (s) => Math.max(...legs(s, 'norris', 8))
+  assert.ok(slowest(around) < slowest(over))
 })
 
 test('a survey lists the steep pieces from the low end to the high end', () => {
@@ -78,7 +79,7 @@ test('a survey lists the steep pieces from the low end to the high end', () => {
 
 test('a strong engine goes over the hill quicker than around it', () => {
   const over = line()
-  const around = line(cedar.cell(16, 6))
+  const around = line(cedar.cell(20, 8))
   assert.ok(legs(over, 'consolidation')[0] < legs(around, 'consolidation')[0])
 })
 
@@ -103,11 +104,11 @@ test('trains take the quickest way, not the shortest', () => {
   const s = line()
   const over = cedar.pathBetween(s, easton, larch)
   assert.ok(
-    cedar.build(s, [s.stations[easton], cedar.cell(16, 6), s.stations[larch]]),
+    cedar.build(s, [s.stations[easton], cedar.cell(20, 8), s.stations[larch]]),
   )
   const chosen = cedar.pathBetween(s, easton, larch)
   assert.ok(chosen.length > over.length)
-  assert.ok(chosen.includes(cedar.cell(16, 6)))
+  assert.ok(chosen.includes(cedar.cell(20, 8)))
 })
 
 test('up is slower than down on the same track', () => {
@@ -138,5 +139,5 @@ test('a train moves along every segment and slows on the climb', () => {
     )
   }
   assert.ok(steps.every((step) => step > 0 && step <= 1.5))
-  assert.ok(Math.max(...steps) > 2 * Math.min(...steps))
+  assert.ok(Math.max(...steps) > 1.3 * Math.min(...steps))
 })

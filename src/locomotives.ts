@@ -236,7 +236,7 @@ const profiles: Record<Engine['id'], Profile> = {
     radius: 9,
     stack: [110, 6],
     look: 'Upright cylinders on one side turn a long shaft, which is geared to every wheel.',
-    use: 'Very slow, but steep track and heavy cars hardly trouble it. Use it for timber and coal in the mountains, and never for mail.',
+    use: 'Cheap and very slow, but steep track and heavy cars hardly trouble it. Use it for timber and coal on the steepest mountain lines, and never for mail.',
   },
   gg1: {
     paint: '#1f4035',

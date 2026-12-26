@@ -89,7 +89,7 @@ const availability = computed(() => {
           <label for="grade">Track</label>
           <select id="grade" v-model.number="grade">
             <option :value="0">Level</option>
-            <option v-for="n in 3" :key="n" :value="n">{{ n }}% climb</option>
+            <option v-for="n in 4" :key="n" :value="n">{{ n }}% climb</option>
           </select>
         </div>
         <div class="column">

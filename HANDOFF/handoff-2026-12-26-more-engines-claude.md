@@ -9,6 +9,7 @@
 - Each has its own drawing. `Locomotive.vue` has new shapes `gg1` and `bonnet`, a `geared` body, and `sets` for engines with two groups of driving wheels. The Rocket is drawn by `BritishSteam.vue`.
 - [operations.md](../docs/operations.md#engines) now has a table for England too.
 - Added harbors, river landings and power plants to both USA maps. An industry can now have no `output`, and `exports` became `takes`: what it buys even with no town in reach. `isWorks` in `src/resources.ts` says which kinds stand in towns.
+- Hills cost much less time, close to the original's own figures. See heights and grades in [research.md](../docs/research.md).
 
 ## Unsure
 

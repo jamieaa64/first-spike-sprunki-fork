@@ -52,7 +52,7 @@ test('handbook opening quotes and live passenger queues', () => {
 test('the slower calendar fits more paid trips without changing running times', () => {
   for (const [map, from, to, cargo, seconds, trips] of [
     [valley, 0, 1, 'Timber', 8, 15],
-    [valley, 0, 3, 'Passengers', 20, 11],
+    [valley, 0, 3, 'Passengers', 19, 12],
     [bend, 1, 2, 'Timber', 8, 15],
   ]) {
     const sim = createSimulation(map)
