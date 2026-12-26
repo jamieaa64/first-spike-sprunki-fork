@@ -26,7 +26,7 @@ These runs use normal rates: the script treats both stations as long established
 | Western USA | 218,561 | 750,385 to 854,595 | 801,732 | 1,069,000 |
 | Central Europe | 147,862 | 1,255,150 to 1,579,519 | 1,462,922 | 1,251,000 |
 
-Central Europe pays most, but it ends in 1940, when money bought less. In money of 1872 it is about a sixth above Western USA. Both begin with better engines than Eastern USA and England, which start around 1830. No prices were changed after this test. Three games on each map vary too much to settle a small difference.
+Central Europe pays most, but it ends in 1940, when money bought less. In money of 1872 it is about a sixth above Western USA. Both begin with better engines than Eastern USA and England, which start around 1830. The maps are not meant to pay alike. The owner remembers the original's England and Eastern USA as hard, and its Western USA and Europe as rich. No prices were changed after this test. Three games on each map vary too much to settle a small difference.
 
 Letting mail and passengers go first was also tested against the older rule, on the five American maps with second track. It averaged more on every one. On Western USA only one pair of games was finished.
 
@@ -43,7 +43,7 @@ Letting mail and passengers go first was also tested against the older rule, on 
 
 The same test gave 29,657 to 30,381 on England from London to Brighton in 1870, 30,086 on Eastern USA from Baltimore to Washington in 1870, and 23,237 to 26,897 on Central Europe from Cologne to Düsseldorf in 1900. So the opening pays clearly less in Japan than there. With the British engines that the map first borrowed, the four lines ended at about 21,000, 21,700, 48,000 and 113,900. All but the first line used two cars of mail, not one.
 
-A line that is nothing but a ferry is poor business. In five years from 1872, one train from Okayama to Takamatsu took in 1,717 to 2,411 above its running costs, Shimonoseki to Kokura 327 to 729, and Aomori to Hakodate 316. The first freight run that the map suggests covered its running costs and added to the cash in all twelve games tried. An automatic player also ran Japan for forty years with friendly rivals. After thirty of them, from 1872, it was worth 78,412, 333,494 and 204,693 in three games. That is low beside the other large maps, and the cause is being looked at.
+A line that is nothing but a ferry is poor business. In five years from 1872, one train from Okayama to Takamatsu took in 1,717 to 2,411 above its running costs, Shimonoseki to Kokura 327 to 729, and Aomori to Hakodate 316. The first freight run that the map suggests covered its running costs and added to the cash in all twelve games tried. An automatic player also ran Japan for forty years with friendly rivals. After thirty of them, from 1872, it was worth 78,412, 333,494 and 204,693 in three games. That is low beside the other large maps, and it stays so. Both the land and the small early engines hold it back.
 
 ### Before the later additions
 
