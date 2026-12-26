@@ -1,3 +1,4 @@
+import { dollar } from '../src/prices.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
@@ -277,7 +278,9 @@ test('each period the shares are priced on worth and receipts', () => {
   sim.tick(s, 1)
   const received = s.books.slice(0, 24).reduce((n, b) => n + receipts(b), 0)
   assert.ok(received > 0)
-  const worth = sim.worth(s) - receipts(s.books[24])
+  // The meeting came before the new year's prices.
+  const worth =
+    sim.worth({ ...s, dollar: dollar(1873) }) - receipts(s.books[24])
   assert.equal(s.shares.price, sharePrice(worth, received, 1000))
   assert.equal(
     s.holders.average,

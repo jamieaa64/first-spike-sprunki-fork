@@ -2,15 +2,31 @@
 
 [Handbook](README.md) · Measurements from [cb287c4](https://github.com/keiserjb/first-spike/tree/cb287c467234a313c75694ee64ee9f84bfba9578)
 
-**These figures predate the current pay rules and running costs.** They are kept as a baseline. Under the current rules, the same ten minutes on the same line end as follows. Rates fall during the run, which covers ten years.
+**These figures predate the current pay rules and running costs.** They are kept as a baseline. Under the current rules, the same ten minutes on the same line end as follows. The run covers ten years, and [prices](operations.md#what-a-dollar-buys) fall during it.
 
 | Traffic | Best purchase | Rate at the start | Receipts | Upkeep | Ending cash |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Passengers | Ten-Wheeler, one coach | $13.35 | $15,106 | $1,664 | $16,202 |
-| Timber | American, one car | $260 | $8,794 | $1,421 | $11,433 |
-| Mail | Ten-Wheeler, two cars | $216 | $34,286 | $1,701 | $35,105 |
+| Passengers | Ten-Wheeler, one coach | $4.45 | $4,515 | $354 | $6,921 |
+| Timber | American, one car | $87 | $3,081 | $324 | $6,817 |
+| Mail | Ten-Wheeler, two cars | $72 | $10,848 | $372 | $12,996 |
 
 These runs use normal rates: the script treats both stations as long established, so the [new station](operations.md#new-stations) double rate is left out. A real opening earns more in its first two years. Priority shipments are dropped as they appear, since they are chance income. The script holds the [economy](operations.md#the-economy) at normal times. The first station's engine shop services the train, so its upkeep is a quarter after the first arrival. Timber is still held to 36 loads by the full sawmill. Coach and mail counts apply at both stops, so mail now loads in both directions. The rest of this page describes the baseline. Its amounts predate the tenfold price cut.
+
+## Forty years on each map
+
+**Measured 2026-12-26**, when pay and costs began to follow what a dollar bought. An automatic player ran each map twice, with friendly rivals and up to 30 trains. Twice a year it tried its likeliest lines and services on a copy of the game and bought the best, if it promised at least 12% a year. It replaced engines at twenty years. It was never dismissed and never went broke. Net worth is in dollars of the day.
+
+| Map | After 10 years | After 40 years | After 40 years, old prices |
+| --- | ---: | ---: | ---: |
+| Eastern USA | $23,210 and $32,464 | $111,045 and $151,953 | $487,246 and $897,658 |
+| Western USA | $62,797 and $363,081 | $606,390 and $2,134,604 | $2,257,114 and $8,110,848 |
+| Great Divide | $134,714 and $114,230 | $428,753 and $402,170 | $1,510,426 and $1,788,635 |
+| Iron Valley | $44,637 and $29,076 | $124,809 and $61,931 | $523,769 and $757,505 |
+| Cedar Bend | $78,499 and $72,353 | $202,851 and $217,835 | $1,115,269 and $653,953 |
+
+Western USA varies most, because a good east–west line there pays double. The player is cautious, runs only simple two-stop trains and is no measure of what a person would do. Nobody has played the game under these prices.
+
+## The baseline
 
 Which purchase makes the biggest difference on the same line? Run the following command from the project root with Node 24.
 

@@ -1,3 +1,4 @@
+import { priced } from './prices.ts'
 import { mph } from './units.ts'
 import { bridgeType, type BridgeKind } from './bridges.ts'
 import { engines, engineModel } from './engines.ts'
@@ -73,7 +74,7 @@ export function moments(sim: Simulation, s: State) {
               ' · ' +
               mph(m) +
               ' mph · $' +
-              m.price.toLocaleString('en-US'),
+              priced(s, m.price).toLocaleString('en-US'),
             engine: m.id,
             cars: [],
           })

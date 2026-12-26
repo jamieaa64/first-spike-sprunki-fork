@@ -1,4 +1,5 @@
 // Planning a train: its stops, its cars and what a lap would pay.
+import { priced } from '../prices.ts'
 import {
   type Stop,
   type Car,
@@ -197,7 +198,8 @@ export function createSchedules({
     const model = engineModel(engine)
     const plan = planError(s, stops)
     const price =
-      (model?.price ?? 0) + (plan ? 0 : extraCar * (longest(s, stops) - 1))
+      priced(s, model?.price ?? 0) +
+      (plan ? 0 : priced(s, extraCar) * (longest(s, stops) - 1))
     const error =
       !model || !forSale(model, year(s))
         ? 'Choose an engine that is for sale.'

@@ -1,4 +1,5 @@
 // Trains at work: buying, loading, arriving and being paid.
+import { priced } from '../prices.ts'
 import {
   type Stop,
   type Train,
@@ -216,7 +217,7 @@ export function createTrains({
   // A new route takes effect at the next station. Loads the new route can
   // still deliver stay aboard. Longer trains pay for their extra cars.
   function rerouteCost(s: State, t: Train, stops: Stop[]) {
-    return extraCar * Math.max(0, longest(s, stops) - longest(s, t.stops))
+    return priced(s, extraCar) * Math.max(0, longest(s, stops) - longest(s, t.stops))
   }
 
   function rerouteError(s: State, t: Train, stops: Stop[]) {
@@ -263,7 +264,10 @@ export function createTrains({
     t.serviced >= 0 && period(t.serviced) === period(month)
 
   const yearlyUpkeep = (s: State, t: Train, month?: number) =>
-    Math.round(fullUpkeep(s, t, month) * (serviced(s, t, month) ? shopRate : 1))
+    priced(
+      s,
+      fullUpkeep(s, t, month) * (serviced(s, t, month) ? shopRate : 1),
+    )
 
   const fullUpkeep = (s: State, t: Train, month?: number) =>
     upkeep.train(
@@ -277,11 +281,11 @@ export function createTrains({
   function replaceEngine(s: State, id: number, engine: string) {
     const t = s.trains.find((t) => t.id === id),
       model = engineModel(engine)
-    if (!t || !model || !forSale(model, year(s)) || model.price > s.cash)
+    if (!t || !model || !forSale(model, year(s)) || priced(s, model.price) > s.cash)
       return false
     const duration = tripTime(s, t.path, model, t.cars.length)
     const before = t.moving ? segment(s, t) : null
-    post(s, 'equipment', -model.price)
+    post(s, 'equipment', -priced(s, model.price))
     t.engine = engine
     if (!before) t.elapsed = t.elapsed && duration
     t.duration = duration

@@ -21,8 +21,8 @@ See the [scenario atlas](docs/atlas.md) for town demand, depot locations, freigh
 
 | Scenario | Map | Starting cash | Goal |
 | --- | --- | --- | --- |
-| Eastern USA | 256 × 192 | $10,000 | Build the best railway you can before you retire |
-| Western USA | 256 × 192 | $10,000 | Build the best railway you can before you retire |
+| Eastern USA | 256 × 192 | $8,900 | Build the best railway you can before you retire |
+| Western USA | 256 × 192 | $12,200 | Build the best railway you can before you retire |
 | Great Divide | 64 × 40 | $9,500 | Serve twenty towns |
 | Iron Valley | 22 × 14 | $8,500 | Serve five towns |
 | Cedar Bend | 28 × 17 | $9,500 | Serve eight towns and deliver ten carloads of furniture |
@@ -71,7 +71,7 @@ Stock and orders are counted in carloads. Raw materials and open orders replenis
 
 ## Construction and saves
 
-Each depot costs $850, and enlarging it to a station or terminal costs $1,700 or $3,400. Your first station comes with an engine shop, where new trains are built. More cost $1,700. A signal tower costs $425. Lines over the river need a [bridge](docs/operations.md#bridges-and-floods), and cheap ones can wash out. [Rival railroads](docs/operations.md#rivals-and-rate-wars) can be friendly, cutthroat or absent. Building into their station starts a rate war that halves pay there until the town council picks a side. The company can [sell bonds and trade shares](docs/operations.md#bonds-stock-and-takeovers), take over a rival, or be taken from you by unhappy stockholders or a cutthroat rival. Booms and panics change [track prices and traffic](docs/operations.md#the-economy). Orthogonal and diagonal segments cost $150 and $210 respectively. Bridging adds $380 per affected segment and mountain construction adds $240. A [maintenance shop](docs/operations.md#maintenance-shops) costs $400. Shared edges are free. Tracks join at common tile centers. Crossing between tiles does not create a junction.
+Prices follow what a dollar bought in each year. In 1872 a depot costs $850, and enlarging it to a station or terminal costs $1,700 or $3,400. Your first station comes with an engine shop, where new trains are built. More cost $1,700. A signal tower costs $425. Lines over the river need a [bridge](docs/operations.md#bridges-and-floods), and cheap ones can wash out. [Rival railroads](docs/operations.md#rivals-and-rate-wars) can be friendly, cutthroat or absent. Building into their station starts a rate war that halves pay there until the town council picks a side. The company can [sell bonds and trade shares](docs/operations.md#bonds-stock-and-takeovers), take over a rival, or be taken from you by unhappy stockholders or a cutthroat rival. Booms and panics change [track prices and traffic](docs/operations.md#the-economy). Orthogonal and diagonal segments cost $150 and $210 respectively. Bridging adds $380 per affected segment and mountain construction adds $240. A [maintenance shop](docs/operations.md#maintenance-shops) costs $400. Shared edges are free. Tracks join at common tile centers. Crossing between tiles does not create a junction.
 
 The game autosaves per browser and origin. A save from another format version cannot be read. See [saves](docs/saves.md).
 

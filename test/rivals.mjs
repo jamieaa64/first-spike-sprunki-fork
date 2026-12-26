@@ -310,7 +310,8 @@ test('deliveries in a rate war pay half, and every car counts', () => {
   const peace = run(false),
     war = run(true)
   assert.equal(war.quote, peace.quote / 2)
-  assert.ok(Math.abs(war.s.earned - peace.s.earned / 2) <= 0.5)
+  // Each carload is rounded.
+  assert.ok(Math.abs(war.s.earned - peace.s.earned / 2) <= war.cars / 2)
   // Carloads brought to the town.
   assert.equal(war.s.wars[kingsport].service[0], war.cars)
   // Carloads taken from it, riders counted by the car.

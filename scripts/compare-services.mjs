@@ -36,7 +36,9 @@ const seconds = 600
 const sim = createSimulation(valley)
 const results = []
 for (const cargo of ['Passengers', 'Timber', 'Mail']) {
-  for (const model of engines.slice(0, 2)) {
+  for (const model of engines.filter(({ id }) =>
+    ['american', 'ten-wheeler'].includes(id),
+  )) {
     for (const cars of [1, 2, 4]) {
       const s = sim.fresh()
       if (!sim.build(s, [sim.towns[0].p, sim.towns[1].p]))

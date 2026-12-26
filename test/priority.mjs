@@ -1,3 +1,4 @@
+import { priced } from '../src/prices.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
@@ -97,10 +98,10 @@ test('the shipment rides beside a normal load and is paid on arrival', () => {
 
 test('the fee falls fast, then slowly', () => {
   const fee = (months) => priorityFee(10, months, 1872)
-  assert.equal(fee(0), 1500)
-  assert.equal(fee(6), 750)
-  assert.equal(fee(18), 375)
-  assert.ok(priorityFee(10, 0, 1950) < fee(0))
+  assert.equal(fee(0), 500)
+  assert.equal(fee(6), 250)
+  assert.equal(fee(18), 125)
+  assert.ok(priorityFee(10, 0, 1900) < fee(0))
   const s = network()
   assert.equal(sim.fee(s), 0)
   offer(s, 'Mail', pine, mill)
@@ -170,18 +171,19 @@ test('two carriers arriving together are paid once', () => {
   assert.ok(!a.priority && !b.priority)
 })
 
-test('a request is withdrawn below $150 and trains drop it', () => {
+test('a request is withdrawn below the smallest fee and trains drop it', () => {
   const world = createSimulation({ ...valley, secondsPerMonth: 1 })
   const s = network(world)
   offer(s, 'Mail', pine, kingsport)
   const t = start(s, shuttle(pine, mill, 'Mail'), world)
-  let last
+  let last, least
   while (s.priority) {
     last = world.fee(s)
+    least = priced(s, smallestFee)
     assert.ok(s.time < 500)
     world.tick(s, 1)
   }
-  assert.ok(last >= smallestFee)
+  assert.ok(last >= least)
   assert.equal(s.lastFee, 0)
   assert.equal(world.fee(s), 0)
   assert.ok(!t.priority)

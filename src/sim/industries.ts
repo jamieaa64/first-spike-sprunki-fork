@@ -1,4 +1,5 @@
 // Industries that open and close, and cities that are founded and grow.
+import { priced } from '../prices.ts'
 import {
   type Site,
   industryType,
@@ -29,6 +30,7 @@ export function createIndustries(
   {
     near,
     distance,
+    favor,
     terrain,
     towns,
     gap,
@@ -69,11 +71,17 @@ export function createIndustries(
           const { input: needs, output } = type(from)
           return !needs && output === input && at(from) >= 0
         })
-        .map((from) => ({ from, mill, length: distance(from.p, mill.p) }))
+        .map((from) => ({
+          from,
+          mill,
+          length: distance(from.p, mill.p),
+          pays: favor(towns[at(from)].p, towns[at(mill)].p),
+        }))
     })
     if (!runs.length) return null
-    const { from, mill, length } = runs.reduce((a, b) =>
-      b.length < a.length ? b : a,
+    // Where direction matters, a longer run that pays more can be better.
+    const { from, mill, length, pays } = runs.reduce((a, b) =>
+      b.length / b.pays < a.length / a.pays ? b : a,
     )
     const product = type(mill).output
     const buyers = s.sites
@@ -84,6 +92,7 @@ export function createIndustries(
       to: at(mill),
       cargo: type(from).output,
       length,
+      pays,
       product,
       next: buyers.length
         ? { town: at(buyers[0]), makes: type(buyers[0]).output }
@@ -134,6 +143,7 @@ export function createIndustries(
     return (
       !!first?.next &&
       first.length <= firstRun &&
+      first.pays >= 1 &&
       !survey(s, [towns[first.from].p, towns[first.to].p]).error &&
       s.sites.every(({ p, kind }) => {
         const { input } = industryType(kind)
@@ -197,7 +207,8 @@ export function createIndustries(
   }
 
   function investQuote(s: State, town: number, kind: string) {
-    const { price = 0, input } = industryType(kind)
+    const { price: base = 0, input } = industryType(kind)
+    const price = priced(s, base)
     const p = openLand(s, s.stations[town], kind)[0] ?? -1
     const error =
       !price ||

@@ -83,9 +83,9 @@ test('deliver once, return empty, resume from save', () => {
     d = train.duration
   const cash = s.cash
   tick(s, d)
-  // One Timber load after 8 seconds in 1872, a tenth of the old $2,596.
-  assert.equal(rate('Timber', Math.hypot(6, 4), d, 1872), 260)
-  assert.equal(s.cash, cash + 260 + bills(s))
+  // One Timber load after 8 seconds in 1872.
+  assert.equal(rate('Timber', Math.hypot(6, 4), d, 1872), 87)
+  assert.equal(s.cash, cash + 87 + bills(s))
   assert.equal(position(s, train).x, x(b))
   assert.equal(position(s, train).y, y(b))
   tick(s, d)

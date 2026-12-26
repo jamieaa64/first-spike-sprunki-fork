@@ -62,9 +62,9 @@ export const regionExpansion = 1 / 18
 export const attackChance = 1 / 4
 // Dollars a month from one route. Halved by a rate war at either end. However
 // long the line or large the towns, it is no more than a good train brings in.
-export const fullTrain = 400
+export const fullTrain = 130
 export const routeIncome = (distance: number, demand: number) =>
-  Math.min(fullTrain, Math.round(1.5 * distance * demand))
+  Math.min(fullTrain, Math.round(0.5 * distance * demand))
 // Carloads a month that a rival moves through a contested town.
 export const rivalService = (routes: number) => 0.35 * (1 + routes)
 // The council needs two thirds, from the second fiscal period of the war.

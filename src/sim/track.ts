@@ -1,4 +1,5 @@
 // Laying track, bridges, tunnels and second track, and what they cost.
+import { priced } from '../prices.ts'
 import {
   type Edge,
   type Track,
@@ -61,9 +62,9 @@ export function createTrack({
       : (isBridge(u, v) ? bridgeType(works!).price : 0) +
         (hills(u) || hills(v) ? 240 : 0))
 
-  // What it costs today. The books of worth keep the price of normal times.
+  // What it costs today. The books of worth leave the economy out.
   const priceOfTrack = (s: State, u: number, v: number, works?: Track[4]) =>
-    Math.round(edgeCost(u, v, works) * pace(s.climate))
+    priced(s, edgeCost(u, v, works) * pace(s.climate))
 
   const bridgesForSale = (s: State) =>
     bridgeTypes.filter((type) => type.year <= year(s))
@@ -110,7 +111,8 @@ export function createTrack({
     const price = lines.reduce(
       (n, [, , , double]) =>
         n +
-        Math.round(
+        priced(
+          s,
           type.price * pace(s.climate) * (double ? 1 + doublingRate : 1),
         ),
       0,
@@ -264,7 +266,8 @@ export function createTrack({
   function budgetError(s: State, cost: number, depots = 0) {
     if (cost > s.cash) return 'Insufficient funds.'
     const first =
-      Math.min(...catalog(year(s)).map((e) => e.price)) + depots * depot
+      priced(s, Math.min(...catalog(year(s)).map((e) => e.price))) +
+      depots * priced(s, depot)
     if (s.trains.length || cost + first <= s.cash) return ''
     return (
       'Reserve $' +

@@ -14,7 +14,7 @@ The plan covers the right systems. The largest gaps are below.
 | --- | --- | --- | --- |
 | Trains | Two to four scheduled stops, up to eight mixed cars, car changes at each stop, optional wait until full (M 64–79) | Built, with the same limits | Add the other station buildings later |
 | Pay | Sensitivity to time and distance falls from mail, through passengers, to bulk. The manual calls bulk a flat fee by the ton (M 82) | Built. Five classes, with mail the most sensitive and bulk the least | See [pay as built](#pay-as-built) |
-| Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Built. Rates fall every January | Built with dated engines, so that players can keep up |
+| Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Rates follow consumer prices, and only the demand for speed lowers them. See [money over time](#money-over-time) | Built with dated engines, so that players can keep up |
 | Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an First Spike choice, not a historical rule |
 | Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, interest on an overdraft, and maintenance shops that save 75 percent (M 61–62) | Add bonds later |
 | Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, on any square of the player's track, up to the original's 32. Enlarging a station costs the full price of the new size | Built with a choice of size at placement. Count each city square in reach instead of the whole town |
@@ -61,7 +61,7 @@ Major Thriftwood’s DOS longplay shows the [square cursor and clustered terrain
 
 Western USA is as large, with 110 cities, of which 68 exist at its start in 1866, and a square is 8 miles across. The original's western world also begins in 1866 and runs from the Mississippi to the Pacific (M 12, 149–150).
 
-**The original's rules for the West** (M 82, 97, 150). East–west cargo pays double and north–south half, bond rates are lower, and a line from east of the Mississippi to the Pacific earns $1,000,000. Ours has all three on Western USA. The bonus is $10,000, because both it and the original's equal one opening treasury. As in R (`player.ml`), the bond rate counts bonds in pairs. These points differ or are our own:
+**The original's rules for the West** (M 82, 97, 150). East–west cargo pays double and north–south half, bond rates are lower, and a line from east of the Mississippi to the Pacific earns $1,000,000. Ours has all three on Western USA. The bonus is $10,000 in 1872 dollars, because both it and the original's equal one opening treasury. As in R (`player.ml`), the bond rate counts bonds in pairs. These points differ or are our own:
 
 - Pay by direction follows the manual's figures. R (`train.ml`) counts one and a half times the distance across and half the distance up or down, and stops once the line is joined. Ours stays, since the manual names no end.
 - R pays the bonus when stations stand far enough east and west, joined or not (`backend.ml`). We ask for connected track, as the manual's words do, and list the cities that count.
@@ -195,6 +195,16 @@ The owner accepted the split of milestone 1 above and the change of pay. The fir
 
 The owner also found the opening prices too high for 1872, so all money was divided by ten. The balance between prices, pay and upkeep is unchanged.
 
+### Money over time
+
+On 2026-12-26 the owner found that the opening still paid too well, and asked for a dollar to be worth in the game what it bought in each year. Costs had been the same in every year while pay fell by the calendar, so a first line repaid itself in three to nine months in the 19th century and far more slowly in the 20th.
+
+**This departs from the original on purpose.** There, rates tend to fall over time (M 82), and in R both the calendar year and the start year reduce pay. Ours follow the Federal Reserve Bank of Minneapolis's [consumer price index](https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator/consumer-price-index-1800-), and so do costs. Customers still expect faster trains each year, which lowers the real pay of slow ones, most of all for mail and passengers. Pay at the start is a third of what it was in 1872, so that a first line repays its cost in about two years.
+
+The index is of consumer prices, not of railway costs or freight rates, and is an estimate before 1913.
+
+An automatic player ran each map twice for 40 years, against friendly rivals. It was never dismissed. See [balance](balance.md#forty-years-on-each-map).
+
 **Stations and shops.** Stations pay double when new, and maintenance shops cut upkeep. The manual gives a new station double rates until the current fiscal period ends (M 59), and a period is two years (M 150). There are three station sizes (M 56–58) and engine shops, where new trains start (M 61). The first station comes with one (M 57).
 
 **Signals** (M 53–54, 88–93). Ours differ from the original in four ways:
@@ -210,7 +220,7 @@ Signals make busy lines a real limit. In ten minutes on Pine Ridge to Kingsport,
 **Rivals and rate wars** (M 107–110). As in the original, rivals have money, stations and track, but no real trains. The council's vote, half and double rates, the ban on new facilities during a war and the three-tile loss follow the manual. These points differ or are our own:
 
 - Votes compare total carloads. The manual says the council looks at every cargo the town supplies or demands, but gives no formula.
-- A rival's route never brings in more than $400 a month, about what a good train of the player's earns. Without this limit, trial games on Eastern USA gave rivals six times the player's cash.
+- A rival's route never brings in more than $130 a month in 1872 dollars, about what a good train of the player's earns. Without this limit, trial games on Eastern USA gave rivals six times the player's cash.
 - On Eastern USA a rival builds about once in 18 months. At the pace of the smaller maps, trial rivals had taken 100 of 106 cities by 1850.
 - A rival's income, its service to a contested town and its timing are our own values. On Pine Ridge to Mill Creek, over 20 games, a neglected town was always lost, one train held about 60% of the vote without settling the war, and two trains on double track held about 70% and always won.
 - The original keeps stations of different railroads at least five squares apart (M 108). We have one station for each town, so a railroad enters a rival's town through the rival's station.

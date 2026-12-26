@@ -1,3 +1,4 @@
+import { dollar } from './prices.ts'
 import type { Cargo } from './market.ts'
 import { seats } from './passengers.ts'
 
@@ -34,8 +35,9 @@ const classOf: Record<Traffic, number> = {
   Ore: 4,
 }
 export const payClass = (traffic: Traffic) => classes[classOf[traffic]]
-// Dollars per point of value in a full car. Sets the size of the economy.
-const scale = 1.2
+// Dollars of 1872 per point of value in a full car. Sets the size of the economy:
+// a first line repays its cost in about two years on every map.
+const scale = 0.4
 // One of our tiles stands for about four on the original's larger maps.
 const tileLength = 4
 // Turns tiles per second into the speed units the standard below uses.
@@ -64,9 +66,7 @@ export function rate(
   const standard = (year - 1790) / 10
   const pace =
     ((speedUnits * distance) / seconds + patience) / (standard + patience)
-  // All rates drift down as well. 1872 is the reference year.
-  const era = 78 / (year - 1794)
-  const car = scale * reach * pace * era
+  const car = scale * reach * pace * dollar(year)
   // Whole dollars for a carload, dollars and cents for a ticket.
   return traffic === 'Passengers'
     ? Math.round((100 * car) / seats) / 100

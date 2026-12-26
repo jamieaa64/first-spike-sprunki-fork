@@ -1,3 +1,4 @@
+import { priced } from '../src/prices.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
@@ -51,12 +52,12 @@ test('upkeep climbs with age and a new engine resets it', () => {
     assert.equal(due, years > 0 ? Math.round(full / 4) : full)
     return full
   })
-  assert.deepEqual(costs, [79, 91, 199, 319])
+  assert.deepEqual(costs, [79, 91, 160, 239])
   const cash = s.cash
   assert.ok(sim.replaceEngine(s, t.id, 'consolidation'))
-  assert.equal(s.cash, cash - 2400)
+  assert.equal(s.cash, cash - priced(s, 2400))
   assert.equal(sim.age(s, t), 0)
-  assert.equal(sim.yearlyUpkeep(s, { ...t, serviced: -1 }), 111)
+  assert.equal(sim.yearlyUpkeep(s, { ...t, serviced: -1 }), priced(s, 111))
   assert.ok(sim.restore(JSON.stringify(s)))
 })
 

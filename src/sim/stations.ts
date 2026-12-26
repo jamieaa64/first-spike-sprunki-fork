@@ -1,4 +1,5 @@
 // Placing and enlarging stations, and the shops in them.
+import { priced } from '../prices.ts'
 import {
   stationSize,
   maxStations,
@@ -112,7 +113,7 @@ export function createStations({
       .find(({ town, rival }) => rival && rival.stations[town] !== p)
 
   function stationQuote(s: State, p: number, reach: number) {
-    const cost = stationSize(reach)?.price ?? 0
+    const cost = priced(s, stationSize(reach)?.price ?? 0)
     const onMap = valid(p) && !!cost
     const town = onMap ? slotFor(s, p, reach) : -1
     const foreign = onMap ? rivalIn(s, p, reach) : undefined
@@ -258,7 +259,7 @@ export function createStations({
     if (points.length < 2 || near(points[0]) === near(points.at(-1)!))
       error = 'Choose two different places.'
     const line = measure(s, points, bridge)
-    const cost = line.cost + stops.length * depot
+    const cost = line.cost + stops.length * priced(s, depot)
     if (!error) error = trackError(s, points, line, bridge)
     const planned = [...s.stations]
     for (const [i, p] of stops) planned[i] = p
@@ -299,11 +300,11 @@ export function createStations({
       s.shops[town] ||
       s.engineShops[town] ||
       s.wars[town] !== null ||
-      s.cash < shopPrice
+      s.cash < priced(s, shopPrice)
     )
       return false
     s.shops[town] = true
-    post(s, 'construction', -shopPrice)
+    post(s, 'construction', -priced(s, shopPrice))
     return true
   }
 
@@ -314,7 +315,7 @@ export function createStations({
       return 'Its area would overlap another station.'
     if (rivalIn(s, s.stations[town], s.reach[town] + 1))
       return 'Its area would take in a rival’s station.'
-    return size.price > s.cash ? 'Insufficient funds.' : ''
+    return priced(s, size.price) > s.cash ? 'Insufficient funds.' : ''
   }
 
   // The larger station replaces the old one at its full price.
@@ -322,7 +323,7 @@ export function createStations({
     if (enlargeError(s, town)) return false
     const before = areaOf(s, town)
     s.reach[town]++
-    post(s, 'construction', -stationSize(s.reach[town]).price)
+    post(s, 'construction', -priced(s, stationSize(s.reach[town]).price))
     openMarkets(s, town, before)
     clearQueues(s)
     return true
@@ -333,11 +334,11 @@ export function createStations({
       !(s.stations[town] >= 0) ||
       s.engineShops[town] ||
       s.wars[town] !== null ||
-      s.cash < engineShopPrice
+      s.cash < priced(s, engineShopPrice)
     )
       return false
     s.engineShops[town] = true
-    post(s, 'construction', -engineShopPrice)
+    post(s, 'construction', -priced(s, engineShopPrice))
     return true
   }
 

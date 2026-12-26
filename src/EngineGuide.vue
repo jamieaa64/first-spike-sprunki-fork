@@ -7,6 +7,7 @@ import {
   lastSaleYear,
   upkeep,
 } from './engines'
+import { priced } from './prices'
 import { shopRate } from './stations'
 import { maxCars, type Stop, type Train } from './trains'
 import type { Simulation, State } from './sim'
@@ -37,7 +38,9 @@ const cars = ref(
 )
 // Keeps wheel numbers such as 4-4-0 on one line.
 const unbroken = (name: string) => name.replaceAll('-', '\u2011')
-const annual = computed(() => upkeep.train(model.value.price, cars.value, 0))
+const annual = computed(() => 
+  priced(props.state, upkeep.train(model.value.price, cars.value, 0)),
+)
 const trial = computed(() =>
   engines
     .filter((m) => m.id === 'atlantic' || m.id === 'mikado')
@@ -135,7 +138,7 @@ const availability = computed(() => {
         <dl>
           <div>
             <dt>Engine price</dt>
-            <dd>{{ dollars(model.price) }}</dd>
+            <dd>{{ dollars(priced(state, model.price)) }}</dd>
           </div>
           <div>
             <dt>Speed · 1 car</dt>

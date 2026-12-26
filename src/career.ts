@@ -79,11 +79,16 @@ export function retirementScore(
   railroads: number,
   ousted: boolean,
   factor: number,
+  // In dollars of 1872.
   lifetimeReceipts: number,
+  // This year's prices against those of 1872.
+  dollar = 1,
 ) {
   const age = Math.max(1, years)
+  // In dollars of 1872, so that a score means the same in any year.
+  const real = Math.round(netWorth / dollar)
   const service = Math.floor(
-    (Math.floor(Math.max(0, netWorth) / 10) * 100) / (age + 20),
+    (Math.floor(Math.max(0, real) / 10) * 100) / (age + 20),
   )
   // A quarter more for one other railroad, half for two, double for three.
   const bonus = railroads ? 2 ** (railroads - 1) * 25 : 0
@@ -94,6 +99,7 @@ export function retirementScore(
   const score = Math.min(calculated, lifetimeReceipts)
   return {
     netWorth,
+    real,
     years,
     servicePercent: Math.floor(1000 / (age + 20)),
     service,

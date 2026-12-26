@@ -1,7 +1,8 @@
 // Joins the parts of the simulation in ./sim and runs the clock. Each part may use
 // only those created before it, so there are no circles.
 import { carSize, shuttle } from './trains.ts'
-import { months, periodMonths, noWork } from './books.ts'
+import { date, months, periodMonths, noWork } from './books.ts'
+import { dollar, priced } from './prices.ts'
 import { smallestFee } from './priority.ts'
 import { production } from './market.ts'
 import { pace } from './finance.ts'
@@ -168,6 +169,8 @@ export function createSimulation(scenario: Scenario) {
           s.work = [noWork(), s.work[0]]
           if (!s.ending) meet(s, i, month)
         }
+        // The old year's books are closed, so prices can change.
+        s.dollar = dollar(date(s.calendar, i).year)
         if (month % 12 === 0) serveYear(s)
         if (!s.ending && month >= 12 * s.years) {
           s.ending = 'retired'
@@ -179,7 +182,7 @@ export function createSimulation(scenario: Scenario) {
         }
       }
       joinSides(s, i)
-      if (s.priority && fee(s, i) < smallestFee) closePriority(s, 0)
+      if (s.priority && fee(s, i) < priced(s, smallestFee)) closePriority(s, 0)
       countLost(
         s,
         production(areasOf(s), s.markets, i, pace(s.climate), mail(s)),

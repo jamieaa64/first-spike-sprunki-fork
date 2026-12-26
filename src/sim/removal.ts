@@ -1,4 +1,5 @@
 // Taking up track.
+import { priced } from '../prices.ts'
 import type { Track, State, StatePart } from './state.ts'
 import { pace } from '../finance.ts'
 import { engineModel } from '../engines.ts'
@@ -67,7 +68,7 @@ export function createRemoval({
     const gone = new Set(lines.map(([a, b]) => key(a, b)))
     const price = lines.reduce(
       (sum, [a, b]) =>
-        sum + Math.round(plainCost(a, b) * landShare * pace(s.climate)),
+        sum + priced(s, plainCost(a, b) * landShare * pace(s.climate)),
       0,
     )
     const rest = {

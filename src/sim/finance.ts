@@ -1,4 +1,5 @@
 // Bonds, shares, stockholders, the monthly bills and the career.
+import { dollar, priced } from '../prices.ts'
 import {
   bondValue,
   bondRate,
@@ -86,10 +87,11 @@ export function createFinance(
       for (const b of west)
         if (network[a.i] === network[b.i]) {
           s.joined = true
-          post(s, 'bonus', frontier.bonus)
+          const bonus = priced(s, frontier.bonus)
+          post(s, 'bonus', bonus)
           report(
             s,
-            `Coast to coast! Your line joins ${a.name} and ${b.name}, and earns a bonus of $${frontier.bonus.toLocaleString('en-US')}.`,
+            `Coast to coast! Your line joins ${a.name} and ${b.name}, and earns a bonus of $${bonus.toLocaleString('en-US')}.`,
             second,
           )
           return
@@ -139,15 +141,19 @@ export function createFinance(
     return true
   }
 
-  const trackValue = (edges: Edge[]) =>
-    edges.reduce((sum, [a, b]) => sum + edgeCost(a, b), 0)
+  const trackValue = (s: State, edges: Edge[]) =>
+    priced(
+      s,
+      edges.reduce((sum, [a, b]) => sum + edgeCost(a, b), 0),
+    )
 
   // Everything on the balance sheet but cash. Every part is whole dollars.
   function holdings(s: State): Holdings {
     const { price, total, treasury } = s.shares
     return {
       sharePrice: price,
-      track: Math.round(
+      track: priced(
+        s,
         s.track.reduce(
           (n, [a, b, , two, bridge]) =>
             n + edgeCost(a, b, bridge) * (two ? 1 + doublingRate : 1),
@@ -155,15 +161,15 @@ export function createFinance(
         ),
       ),
       facilities:
-        s.reach.reduce((n, reach) => n + (stationSize(reach)?.price ?? 0), 0) +
-        s.engineShops.filter(Boolean).length * engineShopPrice +
-        s.shops.filter(Boolean).length * shopPrice +
-        s.towers.length * towerPrice,
+        s.reach.reduce((n, reach) => n + priced(s, stationSize(reach)?.price ?? 0), 0) +
+        s.engineShops.filter(Boolean).length * priced(s, engineShopPrice) +
+        s.shops.filter(Boolean).length * priced(s, shopPrice) +
+        s.towers.length * priced(s, towerPrice),
       trains: s.trains.reduce(
         (n, t) =>
           n +
-          engineModel(t.engine)!.price +
-          Math.max(0, t.cars.length - 1) * extraCar,
+          priced(s, engineModel(t.engine)!.price) +
+          Math.max(0, t.cars.length - 1) * priced(s, extraCar),
         0,
       ),
       industries: s.sites.reduce((n, { paid }) => n + paid, 0),
@@ -186,13 +192,13 @@ export function createFinance(
   // A treasury with half of the shares keeps the president safe.
   const secure = (s: State) => s.shares.treasury >= s.shares.total / 2
 
-  function rivalWorth(rival: Rival) {
+  function rivalWorth(s: State, rival: Rival) {
     const { shares } = rival
     return Math.round(
       rival.cash +
-        trackValue(rival.routes.flatMap(({ edges }) => edges)) +
-        rival.stations.filter((p) => p >= 0).length * depot +
-        rival.routes.length * rivalTrains +
+        trackValue(s, rival.routes.flatMap(({ edges }) => edges)) +
+        rival.stations.filter((p) => p >= 0).length * priced(s, depot) +
+        rival.routes.length * priced(s, rivalTrains) +
         saleValue(shares.price, publicShares(rival), shares.treasury) -
         rival.bonds * bondValue,
     )
@@ -329,7 +335,7 @@ export function createFinance(
   function meet(s: State, second: number, month: number) {
     for (const rival of s.rivals) {
       rival.shares.price = sharePrice(
-        rivalWorth(rival) +
+        rivalWorth(s, rival) +
           saleValue(
             s.shares.price,
             publicShares({ shares: s.shares, held: raided(s) }),
@@ -398,7 +404,7 @@ export function createFinance(
       (sum, reach) => sum + (stationSize(reach)?.upkeep ?? 0),
       0,
     )
-    post(s, 'lineUpkeep', bill(stations + segments * upkeep.segment))
+    post(s, 'lineUpkeep', bill((stations + segments * upkeep.segment) * s.dollar))
     const december = month % 12 === 11
     if (december && s.bonds.length) post(s, 'interest', -yearlyInterest(s))
     if (december && s.cash < 0)
@@ -444,7 +450,15 @@ export function createFinance(
       s.rivals.filter(controls).length,
       s.ending === 'dismissed' || s.ending === 'takeover',
       difficultyFactor(s.points, years, pointsThisYear(s)),
-      s.books.reduce((total, book) => total + receipts(book), 0),
+      Math.round(
+        s.books.reduce(
+          (total, book, i) =>
+            total +
+            receipts(book) / dollar(s.calendar.year + Math.floor(i / 12)),
+          0,
+        ),
+      ),
+      s.dollar,
     )
   }
 

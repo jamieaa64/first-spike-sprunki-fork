@@ -1,3 +1,4 @@
+import { priced } from '../src/prices.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
@@ -88,8 +89,8 @@ test('one line from coast to river earns the bonus once', () => {
   sim.joinSides(s, 1)
   sim.joinSides(s, 2)
   assert.equal(s.joined, true)
-  assert.equal(s.cash - cash, frontier.bonus)
-  assert.equal(s.books.at(-1).bonus, frontier.bonus)
+  assert.equal(s.cash - cash, priced(s, frontier.bonus))
+  assert.equal(s.books.at(-1).bonus, priced(s, frontier.bonus))
   assert.match(s.news.text, /joins Chicago and San Francisco/)
 })
 test('a line that stops on the near bank earns nothing', () => {

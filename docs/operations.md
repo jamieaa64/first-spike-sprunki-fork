@@ -43,7 +43,7 @@ This map runs from Chicago, St. Louis and New Orleans to the Pacific, and from S
 - Cattle ranches, packing plants, ore mines and smelters are there from the start. Ore mines are always on high ground, and ranches, cotton farms and orchards on low ground.
 - Trips due east or west pay double, and trips due north or south pay half. Other directions fall between.
 - The rate on a new bond goes up with every second bond, not every one.
-- One line that joins a city east of the Mississippi to one on the Pacific earns $10,000, once. In the east that is Chicago, Milwaukee, Green Bay, La Crosse, Peoria, Quincy, Memphis, Vicksburg, Baton Rouge or New Orleans. St. Louis is on the near bank and does not count. In the west it is Seattle, Tacoma, San Francisco, Santa Barbara, Los Angeles or San Diego. Both need a station, joined by your own track.
+- One line that joins a city east of the Mississippi to one on the Pacific earns $10,000 in 1872 dollars, or $12,222 in 1866, once. In the east that is Chicago, Milwaukee, Green Bay, La Crosse, Peoria, Quincy, Memphis, Vicksburg, Baton Rouge or New Orleans. St. Louis is on the near bank and does not count. In the west it is Seattle, Tacoma, San Francisco, Santa Barbara, Los Angeles or San Diego. Both need a station, joined by your own track.
 - Mountains fill most of the land between Denver and California. Heights are measured from the low ground nearby, so the high plains are flat to build on.
 
 ### Railway scenes
@@ -74,8 +74,8 @@ In a fresh Iron Valley scenario, pause before the sixth simulation second. Lay t
 | Two depots plus track | $2,840 | $2,690 |
 | Cash after buying an American with one coach | $4,060 | $4,210 |
 | Seconds each way | 8 | 7 |
-| Normal 1872 ticket per rider | $9.20 | $8.69 |
-| Ticket quoted at opening, with the [new station](#new-stations) double rate | $18.40 | $17.38 |
+| Normal 1872 ticket per rider | $3.07 | $2.90 |
+| Ticket quoted at opening, with the [new station](#new-stations) double rate | $6.14 | $5.80 |
 | Timber, mail and passengers available | Yes | Yes |
 | Grain available from Pine Ridge | No | Yes |
 
@@ -88,12 +88,12 @@ Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's wai
 | Second | Waiting at Pine Ridge for Mill Creek | Waiting at Mill Creek for Pine Ridge | Aboard and heading to | Riders delivered | Total fares | Cash |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 0 | 10 | 20 | 20 to Mill Creek | 0 | $0 | $4,060 |
-| 8 | 16 | 4 | 20 to Pine Ridge | 20 | $368 | $4,428 |
-| 16 | 2 | 8 | 20 to Mill Creek | 40 | $736 | $4,796 |
+| 8 | 16 | 4 | 20 to Pine Ridge | 20 | $123 | $4,183 |
+| 16 | 2 | 8 | 20 to Mill Creek | 40 | $246 | $4,306 |
 
 Both stations are new, so these receipts are double the normal fare. Pine Ridge initially has 30 people bound for Mill Creek. Mill Creek has 20 headed back. Every six seconds those queues gain six and four people respectively. At second eight the coach finds 24 people, boards 20 and leaves four behind. At second sixteen the original ten left behind have been joined by twelve more. The next departure leaves two behind.
 
-The first upkeep bill arrives at second 20. It takes $9 for track and depots and $2 for the train, leaving $4,785. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 8 marks it serviced and cuts its bill from $7 a month to $2. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
+The first upkeep bill arrives at second 20. It takes $9 for track and depots and $2 for the train, leaving $4,295. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 8 marks it serviced and cuts its bill from $7 a month to $2. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
 
 ### What a ticket pays
 
@@ -104,7 +104,7 @@ Let D be the straight-line distance in tiles between town centers. Let L be the 
 - Fare per rider comes from the [pay rules](#how-pay-is-set) for a full coach, divided by its 20 seats.
 - Arrival receipt = riders on that leg × fare per rider, doubled if the destination is a [new station](#new-stations), or halved if it is in a [rate war](#rivals-and-rate-wars).
 
-A Ten-Wheeler costs $2,900 against the American's $1,600. On the centered route its normal 1872 fare is $13.35 per rider, at five seconds each way. At 20 riders the fare advantage is $83 per paid leg, and $166 while the destination pays double. At normal rates, sixteen equally full legs would cover the $1,300 purchase premium from the fare difference alone. At double rates it takes eight. That comparison ignores time saved and higher upkeep, and assumes full coaches. Check the actual queues before buying.
+A Ten-Wheeler costs $2,900 against the American's $1,600. On the centered route its normal 1872 fare is $4.45 per rider, at five seconds each way. At 20 riders the fare advantage is about $28 per paid leg, and $55 while the destination pays double. At normal rates, 47 equally full legs would cover the $1,300 purchase premium from the fare difference alone. At double rates it takes 24. That comparison ignores time saved and higher upkeep, and assumes full coaches. Check the actual queues before buying.
 
 In the long run, Pine Ridge sends 60 people per minute toward Mill Creek and Mill Creek sends 40 back. A single American coach can offer 75 seats per minute each way on this route. Even the slower train can eventually drain both initial queues. Adding coaches can reduce income by stretching the timetable and lowering the fare.
 
@@ -186,6 +186,20 @@ The economy is in one of five states, shown on **Books**, **Markets** and **Buil
 
 Track price covers new segments, bridges, tunnels, mountains and second track, so it is cheaper to build in bad times. Stations, towers, engines, cars, shops, upkeep and fares do not change. Raw materials and mail appear at the changed pace, and so do new passengers, rounded for each town. Buyers' orders and factory work keep their pace. Mail orders always fill up. Net worth counts track at its normal price. Figures in this handbook for track, supply, riders and rival income are for normal times.
 
+### What a dollar buys
+
+The prices, upkeep and rates in this handbook are in dollars of 1872. In the game they follow what a dollar really bought, and change each January. The figures are the Federal Reserve Bank of Minneapolis's [consumer price index](https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator/consumer-price-index-1800-), which are estimates before 1913. The table is in [prices.ts](../src/prices.ts).
+
+| Year | 1830 | 1840 | 1866 | 1872 | 1900 | 1920 | 1933 | 1950 | 1970 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cost of what $1 bought in 1872 | $0.89 | $0.83 | $1.22 | $1.00 | $0.69 | $1.67 | $1.08 | $2.01 | $3.24 |
+
+- What you pay to build, buy and run things follows the index, and so do pay, priority fees and the prices and earnings of rivals.
+- Cash and bonds do not. A bond is $4,000 in any year, so falling prices make a debt heavier and rising prices make it lighter.
+- Net worth counts everything you own at this year's prices.
+
+A first timber line repays its cost in about two years on most maps. The first years pay best, because new stations pay double. The same line opened in 1930 takes five to eight years.
+
 ### Running costs
 
 Upkeep is billed at the end of each month, one twelfth of the yearly amount.
@@ -197,7 +211,7 @@ Upkeep is billed at the end of each month, one twelfth of the yearly amount.
 | Depot, station, terminal | $40, $80, $160 |
 | Track segment | $4, or $8 with two tracks |
 
-A one-car American costs $79 a year when new, $199 at ten years old and $319 at twenty. A train is charged for the most cars its route ever pulls. Upkeep is charged even if the train is idle. A maintenance or engine shop cuts the train's share to a quarter.
+A one-car American costs $79 a year when new, $199 at ten years old and $319 at twenty, before any change in [prices](#what-a-dollar-buys). A train is charged for the most cars its route ever pulls. Upkeep is charged even if the train is idle. A maintenance or engine shop cuts the train's share to a quarter.
 
 ### Maintenance shops
 
@@ -321,15 +335,15 @@ These are normal 1872 rates for one carload, or one rider for passengers, with n
 
 | Traffic | Short, American | Short, Ten-Wheeler | Long, American | Long, Ten-Wheeler |
 | --- | ---: | ---: | ---: | ---: |
-| Mail | $162 | $259 | $390 | $613 |
-| Passengers | $9.20 | $13.35 | $18.97 | $27.11 |
-| Furniture | $214 | $269 | $375 | $467 |
-| Lumber and grain | $239 | $275 | $353 | $403 |
-| Timber and ore | $260 | $284 | $318 | $347 |
+| Mail | $54 | $86 | $130 | $204 |
+| Passengers | $3.07 | $4.45 | $6.32 | $9.04 |
+| Furniture | $71 | $90 | $125 | $156 |
+| Lumber and grain | $80 | $92 | $118 | $134 |
+| Timber and ore | $87 | $95 | $106 | $116 |
 
 Bulk is the best use of a short line. Mail and passengers repay long lines and fast engines.
 
-**Rates fall every January.** All rates drift down, and customers also expect faster trains each year. An unchanged American on the short line earns $162 for mail in 1872, $89 in 1900 and $42 in 1950. Timber goes from $260 to $179 and $109. The Trains panel estimates the pickup year and checks the destination bonus at expected arrival, assuming no waiting or changes to rate wars. A delay can still cost the bonus.
+**Rates change every January.** They follow [prices](#what-a-dollar-buys), and customers also expect faster trains each year. An unchanged American on the short line earns $54 for mail in 1872, $28 in 1900 and $56 in 1950. Prices doubled between 1872 and 1950, so that last $56 buys what $28 did. Timber hardly depends on speed. It earns $87, $56 and $146. The Trains panel estimates the pickup year and checks the destination bonus at expected arrival, assuming no waiting or changes to rate wars. A delay can still cost the bonus.
 
 Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the stations. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/pay.ts).
 
@@ -360,19 +374,19 @@ The request asks for a [pay class](#how-pay-is-set) that the origin supplies and
 
 The map marks pickup stations **P** and the destination **D**. A note above the roster gives the fee now, the cars that can carry it and where to pick it up. A carrying train is marked **Priority aboard**.
 
-The fee depends on the straight-line distance, the months since the request appeared and the year. It is `150 × distance × 78 / (year − 1794) / (1 + months / 6)`, rounded. These values and the odds are ours.
+The fee depends on the straight-line distance, the months since the request appeared and the year. It is `50 × distance × prices / (1 + months / 6)`, rounded, where prices are this year's against [those of 1872](#what-a-dollar-buys). These values and the odds are ours.
 
 | Months open | 5 tiles | About 7 tiles (Pine Ridge to Mill Creek) | 10 tiles | 20 tiles |
 | --- | ---: | ---: | ---: | ---: |
-| 0 | $750 | $1,082 | $1,500 | $3,000 |
-| 3 | $500 | $721 | $1,000 | $2,000 |
-| 6 | $375 | $541 | $750 | $1,500 |
-| 12 | $250 | $361 | $500 | $1,000 |
-| 24 | $150 | $216 | $300 | $600 |
+| 0 | $250 | $361 | $500 | $1,000 |
+| 3 | $167 | $240 | $333 | $667 |
+| 6 | $125 | $180 | $250 | $500 |
+| 12 | $83 | $120 | $167 | $333 |
+| 24 | $50 | $72 | $100 | $200 |
 
-The table uses 1872 rates. The same request on the seven-tile line opens at $796 in 1900 and $541 in 1950.
+The table uses 1872 rates. The same request on the seven-tile line opens at $250 in 1900 and $724 in 1950.
 
-When the fee drops below $150 the request is withdrawn. For a request made in January 1872 on the seven-tile line, that is after 36 months. The fee is paid on arrival, on its own **Priority shipments** line in the books, and counts in that train's earnings. A new station does not double it. It does not count as a delivery for a town, the freight contract or the train's delivery count.
+When the fee drops below $50 in 1872 dollars, the request is withdrawn. For a request made in January 1872 on the seven-tile line, that is after 38 months. The fee is paid on arrival, on its own **Priority shipments** line in the books, and counts in that train's earnings. A new station does not double it. It does not count as a delivery for a town, the freight contract or the train's delivery count.
 
 ## Signals
 
@@ -514,7 +528,7 @@ In earlier five-second-month simulations with nine trains on three single-track 
 
 ### What a tower or second track buys
 
-This earlier benchmark used five seconds per month. It ran single-car American mail trains between Pine Ridge and Kingsport, all bought at once, for 600 seconds. The bridge is stone. The line is $5,130 to build with its two depots. The tower stands at tile (10, 6), 8 of the line's 18 tiles from Pine Ridge. These runs use normal rates, drop priority offers and start with $30,000.
+This earlier benchmark used five seconds per month and pay three times today's. It ran single-car American mail trains between Pine Ridge and Kingsport, all bought at once, for 600 seconds. The bridge is stone. The line is $5,130 to build with its two depots. The tower stands at tile (10, 6), 8 of the line's 18 tiles from Pine Ridge. These runs use normal rates, drop priority offers and start with $30,000.
 
 | Line | Extra cost | Loads, 2 trains | Receipts, 2 trains | Loads, 4 trains | Receipts, 4 trains |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -552,13 +566,13 @@ The two-year report graphs net worth, revenue, operating result and share price 
 
 The retirement score takes these steps. Each rounds down to a whole dollar.
 
-1. A tenth of net worth, times 100, divided by the years served plus 20. Less than one year counts as one.
+1. A tenth of net worth in [1872 dollars](#what-a-dollar-buys), times 100, divided by the years served plus 20. Less than one year counts as one.
 2. A quarter more for one other railroad you control, half for two, double for three.
 3. Three quarters of that if you were dismissed or taken over.
 4. The difficulty factor.
-5. Cap the result at lifetime passenger, mail, freight and priority receipts. Starting capital alone earns zero.
+5. Cap the result at lifetime passenger, mail, freight and priority receipts, each year's in 1872 dollars. Starting capital alone earns zero.
 
-A railway worth $123,456 after 30 years, with two other railroads, a takeover and a factor of 70%, scores $19,443. The steps are $24,690, $37,035, $27,776 and $19,443.
+A railway worth $123,456 in 1872 dollars after 30 years, with two other railroads, a takeover and a factor of 70%, scores $19,443. The steps are $24,690, $37,035, $27,776 and $19,443.
 
 | Score at least | Post |
 | ---: | --- |
@@ -582,7 +596,7 @@ The list beside **New game** sets the next game to **No rivals**, **Friendly riv
 As in the original (M 107–110, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)), a rival has money, stations and track, but its trains are only figures. It takes no cargo or riders from you. The numbers below are ours.
 
 - None appears in the first year. After that, once you have a station, one opens with $8,500 in one month in six, if it can find and afford a line between two towns nobody serves.
-- Each month it earns `1.5 × distance × the two towns' demand` for each route in normal [times](#the-economy), halved if either end is in a rate war. It pays no upkeep.
+- Each month it earns `0.5 × distance × the two towns' demand`, up to $130, for each route in normal [times](#the-economy), halved if either end is in a rate war. It pays no upkeep.
 - In one month in three it looks to expand. It needs the price of the line, a depot and $1,600 for trains, and keeps $1,000 back.
 - Friendly rivals build only to towns without a station. Cutthroat ones also build into yours, preferring a fight one time in four or when no empty town will do.
 - Rivals do not fight each other. A company that has closed can open again.

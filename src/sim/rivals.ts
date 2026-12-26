@@ -1,4 +1,5 @@
 // The other railroads: where they build, rate wars and raids on shares.
+import { priced } from '../prices.ts'
 import {
   type Rival,
   routeIncome,
@@ -273,8 +274,8 @@ export function createRivals(
           const [a, b] = [towns[home].p, towns[town].p]
           const far = distance(a, b)
           return (
-            routeIncome(far * favor(a, b), s.people[home] + s.people[town]) /
-            (far * plainCost(0, 1) + depot + rivalTrains)
+            priced(s, routeIncome(far * favor(a, b), s.people[home] + s.people[town])) /
+            priced(s, far * plainCost(0, 1) + depot + rivalTrains)
           )
         }),
       )
@@ -307,10 +308,10 @@ export function createRivals(
           ? shared[open.indexOf(tile)]
           : rivalLine(s, rival, start, tile)
         if (!line) return []
-        const price = line.cost + depot + rivalTrains
-        const income = routeIncome(
-          worth(from, town),
-          s.people[from] + s.people[town],
+        const price = line.cost + priced(s, depot + rivalTrains)
+        const income = priced(
+          s,
+          routeIncome(worth(from, town), s.people[from] + s.people[town]),
         )
         return [{ from, town, tile, edges: line.edges, price, income }]
       })
@@ -328,6 +329,7 @@ export function createRivals(
             worth(a, b),
             s.people[a] + s.people[b],
           ) *
+            s.dollar *
             pace(s.climate) *
             (controls(rival) ? 1 : rivalShare(s.level))) /
             (s.wars[a] || s.wars[b] ? 2 : 1),
@@ -350,7 +352,7 @@ export function createRivals(
       if (controls(rival)) continue
       if (random(s) < (terrain ? regionExpansion : expansionChance))
         expand(s, rival, second)
-      manage(rival)
+      manage(s, rival)
       if (s.competition === 'cutthroat') raid(s, rival, second)
       if (s.ending) return
     }
@@ -400,7 +402,7 @@ export function createRivals(
           home,
           free.filter((town) => town !== home),
         )
-          .filter(({ price }) => price + depot + rivalReserve <= rivalCash)
+          .filter(({ price }) => price + priced(s, depot + rivalReserve) <= priced(s, rivalCash))
           .slice(0, 1),
       )
       .sort((a, b) => b.income / b.price - a.income / a.price)
@@ -408,7 +410,7 @@ export function createRivals(
     const { from, town, tile, edges, price } = best
     s.rivals.push({
       ...company,
-      cash: rivalCash - price - depot,
+      cash: priced(s, rivalCash) - price - priced(s, depot),
       stations: towns.map((t, i) =>
         i === from ? t.p : i === town ? tile : -1,
       ),
@@ -420,7 +422,7 @@ export function createRivals(
       shares: {
         total: sharesIssued,
         treasury: 0,
-        price: sharePrice(rivalCash - bondValue, 0, sharesIssued),
+        price: sharePrice(priced(s, rivalCash) - bondValue, 0, sharesIssued),
       },
     })
     report(
@@ -451,7 +453,7 @@ export function createRivals(
       price = buyingPrice(price, left)
       cost += Math.round(price * lot)
     }
-    if (cost + rivalReserve > rival.cash || random(s) >= raidChance) return
+    if (cost + priced(s, rivalReserve) > rival.cash || random(s) >= raidChance) return
     shares.price = buyingPrice(shares.price, open)
     rival.cash -= Math.round(shares.price * lot)
     rival.stake += lot
@@ -483,21 +485,21 @@ export function createRivals(
 
   // Repays its bond when it can, then buys its own shares with a large surplus
   // or to keep ahead of the player's holding.
-  function manage(rival: Rival) {
+  function manage(s: State, rival: Rival) {
     const { shares } = rival
-    if (rival.bonds && rival.cash >= rivalSurplus[0]) {
+    if (rival.bonds && rival.cash >= priced(s, rivalSurplus[0])) {
       rival.bonds--
       rival.cash -= bondValue
     }
     const open = publicShares(rival)
     if (
       !open ||
-      (rival.held <= shares.treasury && rival.cash < rivalSurplus[1])
+      (rival.held <= shares.treasury && rival.cash < priced(s, rivalSurplus[1]))
     )
       return
     const price = buyingPrice(shares.price, open)
     const cost = Math.round(price * lot)
-    if (cost + rivalReserve > rival.cash) return
+    if (cost + priced(s, rivalReserve) > rival.cash) return
     rival.cash -= cost
     shares.price = price
     shares.treasury += lot
@@ -517,7 +519,7 @@ export function createRivals(
       (attack && search(targets)) ||
       search(unserved(s)) ||
       (s.competition === 'cutthroat' && search(targets))
-    if (!plan || plan.price + rivalReserve > rival.cash) return
+    if (!plan || plan.price + priced(s, rivalReserve) > rival.cash) return
     extend(s, rival, plan, second)
   }
 

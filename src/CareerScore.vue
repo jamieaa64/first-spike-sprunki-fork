@@ -9,6 +9,10 @@ defineProps<{ result: Retirement; money: (n: number) => string }>()
         <th scope="row">Net worth</th>
         <td>{{ money(result.netWorth) }}</td>
       </tr>
+      <tr v-if="result.real !== result.netWorth">
+        <th scope="row">In dollars of 1872</th>
+        <td>{{ money(result.real) }}</td>
+      </tr>
       <tr>
         <th scope="row">
           {{ result.years }} {{ result.years === 1 ? 'year' : 'years' }} of

@@ -1,3 +1,4 @@
+import { dollar } from './prices.ts'
 import { payClass } from './pay.ts'
 import type { Car } from './trains.ts'
 
@@ -14,12 +15,12 @@ export type Priority = {
 }
 // The shape follows the original: the fee falls fast, then slowly, until the
 // request is withdrawn. The values are ours.
-const perTile = 150
+const perTile = 50
 const halfLife = 6
-export const smallestFee = 150
+// In dollars of 1872, as is the figure above.
+export const smallestFee = 50
 export function priorityFee(distance: number, months: number, year: number) {
-  const era = 78 / (year - 1794)
-  return Math.round((perTile * distance * era) / (1 + months / halfLife))
+  return Math.round((perTile * distance * dollar(year)) / (1 + months / halfLife))
 }
 // Larger networks hear of more requests. With every town on the line there is
 // one about every eight months.

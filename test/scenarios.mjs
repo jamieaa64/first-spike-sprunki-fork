@@ -38,9 +38,13 @@ test('Cedar Bend can be won from starting cash through freight operations alone'
     s = sim.fresh(bend.cash, 2)
   // Rivals take towns, and track, that this plan needs.
   s.competition = 'off'
+  // The next line waits until it can be paid for.
   const route = (a, b, cargo) => {
+    const ends = [sim.towns[a].p, sim.towns[b].p]
+    const price = () => sim.survey(s, ends, 'masonry').cost + 1700
+    while (s.cash < price() && s.time < 20 * 240) sim.tick(s, 5)
     // Stone, so that floods seldom stop the trains.
-    assert.ok(sim.build(s, [sim.towns[a].p, sim.towns[b].p], 'masonry'))
+    assert.ok(sim.build(s, ends, 'masonry'))
     assert.ok(sim.dispatch(s, shuttle(a, b, cargo), 'american'))
   }
   route(1, 2, 'Timber')
