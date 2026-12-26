@@ -140,7 +140,7 @@ The years were checked in search results and not in the full articles. The Malle
 
 ### Choosing an engine
 
-The manual compares a Ten-Wheeler hauling a short passenger train with a Consolidation hauling six coal cars (M 63). It illustrates the purchase decision and regional engines (M 64, 151–160). Our guide lets the player try both lengths on level track or compare an actual route. The Atlantic and Mikado demonstrate the reversal with our own timings. The comparisons are by service role. Each model in First Spike uses the same grade calculation, and steam and diesel upkeep both depend on price, age and the longest consist. The game never mentions the original on screen, at the owner's request. The closest manual pages by role are American M 152, Ten-Wheeler M 153, Consolidation M 152, Atlantic M 154, Mikado M 153, Blue Arrow M 155, Titan M 156, White Comet M 160.
+The manual compares a Ten-Wheeler hauling a short passenger train with a Consolidation hauling six coal cars (M 63). It illustrates the purchase decision and regional engines (M 64, 151–160). Our guide lets the player try both lengths on level track or compare an actual route. The Atlantic and Mikado demonstrate the reversal with our own timings. The comparisons are by service role. Each model in First Spike uses the same grade calculation with its own strength, and steam and diesel upkeep both depend on price, age and the longest consist. The game never mentions the original on screen, at the owner's request. The closest manual pages by role are American M 152, Ten-Wheeler M 153, Consolidation M 152, Atlantic M 154, Mikado M 153, Blue Arrow M 155, Titan M 156, White Comet M 160.
 
 ### Pay as built
 
@@ -290,6 +290,8 @@ Before the later industries were added, of 60 games of Cedar Bend run without an
 **Heights and grades** (M 51, 53). As in R (`backend_low.ml`), only climbs cost time, the loss grows with the square of the grade, and bridges are level. These points are our own:
 
 - The size of the loss. R works with heights that our maps do not have.
+- How power counts. In R, speed is horsepower divided by weight and grade together, up to the engine's top speed (`train.ml`), so a strong engine with a light train loses nothing on a small climb. We have no horsepower. The time each extra car adds on the level (`drag`) also sets the loss on a climb, by `strain` in `engines.ts`. An American with three cars loses what every train did before. Empty cars count like full ones, as on the level.
+- Every train takes the same way, the quickest for that ordinary train, even where a strong engine would be quicker over the hill.
 - Trains choose the quickest way. R looks for the shortest.
 - Curves cost nothing. In the original they slow trains too.
 - The slope under the engine counts, not the steepest under the whole train.

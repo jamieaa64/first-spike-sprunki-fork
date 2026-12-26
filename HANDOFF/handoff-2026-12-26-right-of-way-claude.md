@@ -13,4 +13,4 @@
 
 ## Proposal, not built
 
-Climbs slow every engine and every train length by the same factor. In the original, power, weight and grade work together (R, `train.ml`), and laying a grade of 1.5% or more brings up a warning with the choice to go ahead or not (M 51). Both are open for the owner to decide.
+A clear warning for steep grades while laying track, with the steep squares marked on the map. The original asks whether to go ahead from 1.5% up (M 51). The Build tab already gives the steepest grade.

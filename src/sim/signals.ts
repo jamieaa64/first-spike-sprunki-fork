@@ -22,6 +22,7 @@ export function createSignals({
   isBridge,
   post,
   pathEffort,
+  strainOf,
   covered,
   distance,
   effort,
@@ -50,11 +51,13 @@ export function createSignals({
   }
 
   // The signals along a leg and the second at which the train reaches each.
-  function marks(s: State, { path, duration }: Train) {
-    const total = pathEffort(s, path)
+  function marks(s: State, t: Train) {
+    const { path, duration } = t
+    const pull = strainOf(t)
+    const total = pathEffort(s, path, pull)
     let along = 0
     return path.flatMap((p, i) => {
-      if (i) along += effort(path[i - 1], p, isTunnel(s, path[i - 1], p))
+      if (i) along += effort(path[i - 1], p, isTunnel(s, path[i - 1], p), pull)
       if (i === path.length - 1) return [{ p, time: duration }]
       if (i && !signal(s, p)) return []
       return [
@@ -144,9 +147,10 @@ export function createSignals({
   }
 
   // The pieces of track a train is on during the next second.
-  function sweep(s: State, { path, elapsed, duration }: Train) {
-    const from = covered(s, path, elapsed / duration)
-    const to = covered(s, path, Math.min(1, (elapsed + 1) / duration))
+  function sweep(s: State, t: Train) {
+    const { path, elapsed, duration } = t
+    const from = covered(s, t, elapsed / duration)
+    const to = covered(s, t, Math.min(1, (elapsed + 1) / duration))
     let along = 0
     return path.slice(1).flatMap((p, i) => {
       const start = along

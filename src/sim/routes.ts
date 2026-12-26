@@ -2,7 +2,7 @@
 // that a flood has taken.
 import type { Track, Edge, State } from './state.ts'
 import { climb } from '../grades.ts'
-import { type Engine, travelSeconds } from '../engines.ts'
+import { type Engine, engineModel, strain, travelSeconds } from '../engines.ts'
 import type { Train } from '../trains.ts'
 import type { LandPart } from './land.ts'
 
@@ -93,9 +93,9 @@ export function createRoutes({
     isBridge(u, v) ? 0 : (heights[v] - heights[u]) / distance(u, v)
 
   // The time a segment takes, measured in tiles of level track. A tunnel is
-  // level.
-  const effort = (u: number, v: number, tunnel: boolean) =>
-    distance(u, v) * (tunnel ? 1 : climb(grade(u, v)))
+  // level. Without a train's own strain it is that of an ordinary one.
+  const effort = (u: number, v: number, tunnel: boolean, strain = 1) =>
+    distance(u, v) * (tunnel ? 1 : 1 + strain * (climb(grade(u, v)) - 1))
 
   // Where track leads from each square, and the time that takes.
   type Graph = Map<number, [to: number, time: number][]>
@@ -113,7 +113,8 @@ export function createRoutes({
     return links
   }
 
-  // The quickest way, which can go around a hill.
+  // The quickest way for an ordinary train, which can go around a hill. Every
+  // train takes it, whatever its engine.
   function search(links: Graph, start: number, end: number): number[] {
     if (!valid(start) || !valid(end) || start === end) return []
     const dist = new Map([[start, 0]]),
@@ -144,24 +145,30 @@ export function createRoutes({
   const pathLength = (path: number[]) =>
     path.slice(1).reduce((sum, p, i) => sum + distance(path[i], p), 0)
 
-  const pathEffort = (s: State, path: number[]) =>
+  const pathEffort = (s: State, path: number[], strain: number) =>
     path
       .slice(1)
       .reduce(
-        (sum, p, i) => sum + effort(path[i], p, isTunnel(s, path[i], p)),
+        (sum, p, i) =>
+          sum + effort(path[i], p, isTunnel(s, path[i], p), strain),
         0,
       )
 
-  // How far along the path a train is when this part of its time is gone.
-  function covered(s: State, path: number[], part: number) {
+  const strainOf = (t: Train) => strain(engineModel(t.engine)!, t.cars.length)
+
+  // How far along its path a train is when this part of its time is gone.
+  function covered(s: State, t: Train, part: number) {
+    const { path } = t
+    const pull = strainOf(t)
     if (part >= 1) return pathLength(path)
-    let left = part * pathEffort(s, path)
+    let left = part * pathEffort(s, path, pull)
     let along = 0
     for (let i = 1; i < path.length; i++) {
       const cost = effort(
         path[i - 1],
         path[i],
         isTunnel(s, path[i - 1], path[i]),
+        pull,
       )
       const far = distance(path[i - 1], path[i])
       if (left < cost) return along + (far * left) / cost
@@ -172,14 +179,14 @@ export function createRoutes({
   }
 
   const tripTime = (s: State, path: number[], model: Engine, cars: number) =>
-    travelSeconds(pathEffort(s, path), model, cars)
+    travelSeconds(pathEffort(s, path, strain(model, cars)), model, cars)
 
   // Where a waiting train is. A new one has not used its first leg yet.
   const here = (t: Train) => (t.elapsed ? t.path.at(-1)! : t.path[0])
 
   // The last tile a moving train has reached.
   function tileOf(s: State, t: Train) {
-    const along = covered(s, t.path, t.elapsed / t.duration)
+    const along = covered(s, t, t.elapsed / t.duration)
     return t.path
       .filter((_, i) => pathLength(t.path.slice(0, i + 1)) <= along + 1e-9)
       .at(-1)!
@@ -195,6 +202,7 @@ export function createRoutes({
     effort,
     pathLength,
     pathEffort,
+    strainOf,
     covered,
     tripTime,
     here,

@@ -1,4 +1,5 @@
-import type { Engine } from './engines.ts'
+import { strain, type Engine } from './engines.ts'
+import { climb } from './grades.ts'
 import { maxCars } from './trains.ts'
 
 // How the game's own units read to a player. Speeds and distances give a feel for
@@ -13,10 +14,12 @@ const count = (n: number, one: string, many: string) =>
   n.toLocaleString('en-US') + ' ' + (n === 1 ? one : many)
 export const miles = (squares: number, each = milesPerSquare) =>
   count(Math.round(squares * each), 'mile', 'miles')
-// Speed on level track. Extra cars slow a train even when empty.
-export const mph = (model: Engine, cars = 1) =>
+// Extra cars slow a train even when empty, and more so on a climb.
+export const mph = (model: Engine, cars = 1, grade = 0) =>
   Math.round(
-    (model.speed * mphPerSpeed) / (1 + model.drag * Math.max(0, cars - 1)),
+    (model.speed * mphPerSpeed) /
+      (1 + model.drag * Math.max(0, cars - 1)) /
+      (1 + strain(model, cars) * (climb(grade) - 1)),
   )
 // Over a whole leg, so climbs and extra cars count.
 export const averageMph = (squares: number, seconds: number) =>

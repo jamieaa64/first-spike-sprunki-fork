@@ -2671,7 +2671,7 @@ onUnmounted(() => {
           {{ quote.grades === 1 ? 'section' : 'sections' }}
         </p>
         <p v-if="quote.steepest" class="tip">
-          <b>Steepest grade {{ quote.steepest.toFixed(1) }}%.</b> Trains slow down going up it. The numbers on the map are heights, so bend
+          <b>Steepest grade {{ quote.steepest.toFixed(1) }}%.</b> Trains slow down going up it, most of all long ones with a weak engine. The numbers on the map are heights, so bend
           the line around the high ones.
         </p>
         <label v-if="bored.tunnels.length"

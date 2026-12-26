@@ -442,7 +442,7 @@ export function createTrains({
     const lengths = path.slice(1).map((p, i) => distance(path[i], p))
     const phase =
       (t.elapsed + (t.moving && t.held === null && !t.broken && !t.aside ? fraction : 0)) / t.duration
-    let left = covered(s, path, phase) - offset
+    let left = covered(s, t, phase) - offset
     const visible = left >= 0
     left = Math.max(0, left)
     let i = 0

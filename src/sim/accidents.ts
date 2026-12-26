@@ -97,7 +97,7 @@ export function createAccidents({
   // Whether a train past its last signal reaches the gap within a second.
   function plunges(s: State, t: Train) {
     if (!s.washout || !t.moving || t.held !== null || t.broken) return false
-    const at = (second: number) => covered(s, t.path, second / t.duration)
+    const at = (second: number) => covered(s, t, second / t.duration)
     const start = at(t.elapsed),
       end = at(Math.min(t.elapsed + 1, segment(s, t).to.time))
     let along = 0
@@ -128,7 +128,7 @@ export function createAccidents({
       // Where it is after this part of the second.
       const at = (part: number) => {
         const elapsed = Math.min(t.elapsed + (t.broken ? 0 : part), to.time)
-        let left = covered(s, t.path, elapsed / t.duration)
+        let left = covered(s, t, elapsed / t.duration)
         const line =
           lines.find(({ far }) =>
             left < far ? true : ((left -= far), false),

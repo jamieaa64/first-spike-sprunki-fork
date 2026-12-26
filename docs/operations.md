@@ -507,14 +507,20 @@ You lay every square of a line on the **Build** tab. Drag from the end of the li
 
 Trains slow down on every climb and lose nothing on the level or going down (M 51). While you survey, the numbers on the map are heights. One step up over one tile is a grade of 1%, and a diagonal is a little gentler. Bridges are level.
 
-| Grade | Time against level track |
-| ---: | ---: |
-| 1% | 1.5 times |
-| 2% | 3 times |
-| 3% | 5.5 times |
-| Steeper | 6 times at most |
+How much depends on the engine and the number of cars. A strong freight engine keeps most of its speed, and a weak one with a long train nearly stops. Speeds in mph with six cars:
 
-The Build tab shows the steepest grade of the line you are planning. A bend around a hill often costs one more segment and saves seconds on every trip. Trains take the quickest way between two stations, not the shortest. The way up can take longer than the way back.
+| Engine | Level | 1% | 2% | 3% |
+| --- | ---: | ---: | ---: | ---: |
+| American 4-4-0 | 25 | 15 | 7 | 4 |
+| Consolidation 2-8-0 | 39 | 31 | 19 | 12 |
+| Ten-Wheeler 4-6-0 | 40 | 24 | 11 | 6 |
+| Mikado 2-8-2 | 59 | 48 | 31 | 19 |
+| Hudson 4-6-4 | 74 | 51 | 26 | 15 |
+| SD40 | 98 | 89 | 70 | 52 |
+
+Anything steeper than about 3% counts the same. The locomotive guide shows every engine with one to eight cars on level track or a climb.
+
+The Build tab shows the steepest grade of the line you are planning. A bend around a hill often costs one more segment and saves seconds on every trip. With a strong engine the straight way over can be the quicker one. Trains take the quickest way between two stations for an ordinary train, not the shortest. All engines take the same way. The way up can take longer than the way back.
 
 Mountains are the steepest ground and also cost $240 more for each segment. A [tunnel](#tunnels) avoids both. The first line, from Pine Ridge to Mill Creek, is level.
 

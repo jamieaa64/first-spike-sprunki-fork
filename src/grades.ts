@@ -31,8 +31,8 @@ export function relief(
     return Math.round(hill + 2 * depth(col, row))
   })
 }
-// How many times longer a climb takes than level track. Going down costs
-// nothing, as in the original.
+// How many times longer a climb takes than level track, for a train of ordinary
+// strength. Going down costs nothing, as in the original.
 export const slowest = 6
 export const climb = (grade: number) =>
   Math.min(slowest, 1 + (Math.max(0, grade) * Math.max(0, grade)) / 2)

@@ -36,6 +36,7 @@ const cars = ref(
     ? props.sim.longest(props.state, props.stops)
     : 2,
 )
+const grade = ref(0)
 // Keeps wheel numbers such as 4-4-0 on one line.
 const unbroken = (name: string) => name.replaceAll('-', '\u2011')
 const annual = computed(() => 
@@ -44,7 +45,7 @@ const annual = computed(() =>
 const trial = computed(() =>
   engines
     .filter((m) => m.id === 'atlantic' || m.id === 'mikado')
-    .map((m) => m.name + ' ' + mph(m, cars.value) + ' mph')
+    .map((m) => m.name + ' ' + mph(m, cars.value, grade.value) + ' mph')
     .join(' · '),
 )
 const availability = computed(() => {
@@ -77,6 +78,11 @@ const availability = computed(() => {
             :max="maxCars"
             v-model.number="cars"
           />
+          <label for="grade">Track</label>
+          <select id="grade" v-model.number="grade">
+            <option :value="0">Level</option>
+            <option v-for="n in 3" :key="n" :value="n">{{ n }}% climb</option>
+          </select>
         </div>
         <div class="column">
           <span>Model · shop years</span><span>Speed</span>
@@ -94,7 +100,7 @@ const availability = computed(() => {
             ><br />{{ m.year }}–{{ lastSaleYear(m) }}
             <i v-if="forSale(m, year)">On sale</i></span
           >
-          <b>{{ mph(m, cars) }} mph</b>
+          <b>{{ mph(m, cars, grade) }} mph</b>
         </button>
         <div class="trial">
           <b>Short train or long?</b>
@@ -118,7 +124,7 @@ const availability = computed(() => {
           v-model="id"
         >
           <option v-for="m in engines" :value="m.id">
-            {{ m.name }} · {{ mph(m, cars) }} mph · {{ m.year }}–{{ lastSaleYear(m) }}
+            {{ m.name }} · {{ mph(m, cars, grade) }} mph · {{ m.year }}–{{ lastSaleYear(m) }}
           </option>
         </select>
         <div class="title">
@@ -148,10 +154,15 @@ const availability = computed(() => {
             <dt>Speed · {{ maxCars }} cars</dt>
             <dd>{{ mph(model, maxCars) }} mph</dd>
           </div>
+          <div>
+            <dt>2% climb · {{ maxCars }} cars</dt>
+            <dd>{{ mph(model, maxCars, 2) }} mph</dd>
+          </div>
         </dl>
         <p>
           All engines pull up to {{ maxCars }} cars. Extra cars slow the
-          train, even when empty. Speeds are for level track.
+          train, even when empty, and more so on a climb. Strong freight engines
+          lose the least there.
         </p>
         <p>
           <b>New engine upkeep · {{ cars }} {{ cars === 1 ? 'car' : 'cars' }}</b

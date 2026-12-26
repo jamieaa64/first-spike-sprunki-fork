@@ -42,6 +42,10 @@ export const forSale = (model: Engine, year: number) =>
   model.year <= year && year < lastSaleYear(model) + 1
 export const catalog = (year: number) => engines.filter((e) => forSale(e, year))
 
+// How hard a climb is for this train, next to an American with three cars. An
+// engine that feels each extra car little on the level climbs well too.
+export const strain = (model: Engine, cars: number) =>
+  (2.5 * model.drag * (cars + 1)) / (1 + model.drag * Math.max(0, cars - 1))
 // Effort is the level distance in tiles plus the cost of climbing.
 export const travelSeconds = (effort: number, model: Engine, cars: number) =>
   Math.ceil((effort * (1 + model.drag * Math.max(0, cars - 1))) / model.speed)

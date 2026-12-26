@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { climb, slowest } from '../src/grades.ts'
+import { engineModel, engines, strain } from '../src/engines.ts'
+import { mph } from '../src/units.ts'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { bend, valley } from '../src/scenarios.ts'
 
@@ -13,9 +15,9 @@ function line(...bends) {
   assert.ok(cedar.build(s, [from, ...bends, to]))
   return s
 }
-// Seconds for each way of a coach between Easton and Larch.
-const legs = (s) =>
-  cedar.forecast(s, shuttle(easton, larch, 'Passengers'), 'american').legs
+// Seconds for each way between Easton and Larch.
+const legs = (s, engine = 'american', cars = 4) =>
+  cedar.forecast(s, shuttle(easton, larch, 'Passengers', cars), engine).legs
 
 test('a climb takes longer the steeper it is, and a descent does not', () => {
   assert.equal(climb(-3), 1)
@@ -49,6 +51,29 @@ test('a line around a hill is quicker than one over it', () => {
   assert.ok(q.steepest >= 1.5)
   assert.ok(around.track.length > over.track.length)
   for (const i of [0, 1]) assert.ok(legs(around)[i] < legs(over)[i])
+})
+
+test('a strong engine goes over the hill quicker than around it', () => {
+  const over = line()
+  const around = line(cedar.cell(16, 6))
+  assert.ok(legs(over, 'consolidation')[0] < legs(around, 'consolidation')[0])
+})
+
+test('power and length decide how much a climb costs', () => {
+  const [american, camel, consolidation] = [
+    'american',
+    'camel',
+    'consolidation',
+  ].map(engineModel)
+  // The standard that the other trains are measured by.
+  assert.ok(Math.abs(strain(american, 3) - 1) < 0.05)
+  assert.ok(strain(consolidation, 6) < strain(american, 1))
+  for (const model of engines)
+    for (let cars = 0; cars < 8; cars++)
+      assert.ok(strain(model, cars) < strain(model, cars + 1))
+  // Quicker on the level, slower uphill.
+  assert.ok(mph(american, 2) > mph(camel, 2))
+  assert.ok(mph(american, 2, 2) < mph(camel, 2, 2))
 })
 
 test('trains take the quickest way, not the shortest', () => {
