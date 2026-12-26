@@ -36,8 +36,11 @@ import {
 } from './rivals'
 import { priced } from './prices'
 import EngineGuide from './EngineGuide.vue'
+import Intro from './Intro.vue'
+import { sounds } from './sound'
+import { solemn } from './surprises'
 import Locomotive from './Locomotive.vue'
-import { profile } from './locomotives'
+import { isSteam, profile } from './locomotives'
 import TrainScene from './TrainScene.vue'
 import RouteEditor from './RouteEditor.vue'
 import ShipList from './ShipList.vue'
@@ -392,6 +395,125 @@ const hint = computed(() => {
 const inspecting = computed(() =>
   ['inspect', 'markets', 'books', 'rivals'].includes(tab.value),
 )
+// The opening plays once a visit. After that, Menu opens straight to its menu.
+const seen = 'first-spike:seen'
+const intro = ref<'opening' | 'menu' | null>(null)
+try {
+  if (!sessionStorage.getItem(seen)) intro.value = 'opening'
+} catch {
+  intro.value = 'opening'
+}
+const sound = sounds()
+const quiet = ref(sound.settings.quiet)
+function mute() {
+  quiet.value = !quiet.value
+  sound.wake()
+  sound.hush(quiet.value)
+  if (intro.value && !quiet.value) sound.start()
+}
+function muteKey(event: KeyboardEvent) {
+  if (event.key.toLowerCase() !== 'm' || event.repeat) return
+  if (event.ctrlKey || event.metaKey || event.altKey) return
+  if ((event.target as Element).closest?.('input, select, textarea')) return
+  mute()
+}
+function openMenu() {
+  sound.wake()
+  save()
+  speed.value = 0
+  intro.value = 'menu'
+}
+function closeMenu() {
+  intro.value = null
+  try {
+    sessionStorage.setItem(seen, '1')
+  } catch {
+    // Without storage it plays again next time.
+  }
+}
+// The railways under way, this map's first.
+function underWay() {
+  return scenarios
+    .flatMap(({ id, title }) => {
+      try {
+        const s = JSON.parse(localStorage.getItem(id + ':save')!)
+        if (!s || !(s.time || s.track.length)) return []
+        const { year } = date(s.calendar, s.time)
+        return [{ id, title, year }]
+      } catch {
+        return []
+      }
+    })
+    .sort((a, b) => +(b.id === scenario.id) - +(a.id === scenario.id))
+}
+function openRailway(id: string) {
+  closeMenu()
+  if (id === scenario.id) return
+  save()
+  visit(id)
+}
+function visit(id: string, start?: number) {
+  const url = new URL(location.href)
+  url.searchParams.set('scenario', id)
+  if (start) url.searchParams.set('start', String(start))
+  else url.searchParams.delete('start')
+  location.assign(url)
+}
+// A new game from the menu, on this map or another.
+function begin(id: string, first: number, level: Level, rivals: Competition) {
+  difficulty.value = level
+  rivalry.value = rivals
+  if (id === scenario.id) {
+    begins.value = first
+    // An untouched railway needs no question.
+    if (reset(!state.time && !state.track.length)) closeMenu()
+    return
+  }
+  const other = scenarios.find((s) => s.id === id)!
+  let raw: string | null = null
+  try {
+    raw = localStorage.getItem(id + ':save')
+  } catch {
+    // Without storage there is nothing to replace.
+  }
+  if (
+    raw &&
+    underWay().some((s) => s.id === id) &&
+    !confirm(`Start over and replace your railway in ${other.title}?`)
+  )
+    return
+  save()
+  try {
+    localStorage.setItem(
+      id + ':save',
+      JSON.stringify(newGame(createSimulation(startingIn(other, first)))),
+    )
+  } catch {
+    message.value = 'This browser has no room to save another railway.'
+    closeMenu()
+    return
+  }
+  closeMenu()
+  visit(id, first)
+}
+// What the railway sounds like. Each sound waits its turn, so that a large
+// railway is no noisier than a small one.
+const running = new WeakMap<Train, boolean>()
+const whistle = (id: string) =>
+  isSteam(id) ? 'steam' : profile(id).electric ? 'electric' : 'diesel'
+let takings0 = railway.earned + railway.passengers.fares
+function listen() {
+  let leaving: Train | undefined
+  for (const t of railway.trains) {
+    const now = t.moving && t.held === null
+    if (now && running.get(t) === false && t.last === t.path[0]) leaving = t
+    running.set(t, now)
+  }
+  const takings = railway.earned + railway.passengers.fares
+  if (takings > takings0) sound.effect('cash', 3)
+  takings0 = takings
+  if (leaving) sound.effect(whistle(leaving.engine), 9, 'whistle')
+}
 const guide = ref<{ initial: string; stops?: Stop[]; train?: Train } | null>(
   null,
 )
@@ -1036,6 +1158,7 @@ function extend(p: number, drag = false) {
 function construct() {
   const path = points.value
   if (!sim.layTrack(state, path, bridge.value, tunnel.value)) return
+  sound.effect('hammer')
   points.value = []
   const [a, b] = [stationAt(path[0]), stationAt(path.at(-1)!)]
   const spot = nextSpot(path)
@@ -1062,6 +1185,7 @@ function placeStation() {
   const { town } = stationPlan.value
   const before = state.stations.findIndex((p) => p >= 0)
   if (!sim.placeStation(state, stationSpot.value, stationReach.value)) return
+  sound.effect('hammer')
   stationSpot.value = -1
   const other = towns.value.findIndex((_, i) => i !== town && connected(town, i))
   if (other >= 0) startService(other, town)
@@ -1149,8 +1273,10 @@ const takings = computed(() => embezzled(state.books))
 function secretKey(event: KeyboardEvent) {
   if (!event.shiftKey || event.code !== 'Digit4' || event.repeat) return
   if (event.ctrlKey || event.metaKey || event.altKey || guide.value) return
+  if (intro.value) return
   if ((event.target as Element).closest?.('input, select, textarea')) return
   if (!sim.embezzle(state)) return
+  sound.effect('cash')
   message.value = 'Nobody saw that.'
   save()
 }
@@ -1159,8 +1285,9 @@ function leave() {
   sim.endCareer(state)
   save()
 }
-function reset() {
-  if (confirm('Start over and replace your current railway?')) {
+// Returns whether a new game began.
+function reset(sure = false) {
+  if (sure || confirm('Start over and replace your current railway?')) {
     let backup = ''
     if (blocked.value)
       try {
@@ -1175,7 +1302,7 @@ function reset() {
         if (unreadable) {
           message.value =
             'Could not back up the unreadable save, so nothing was replaced.'
-          return
+          return false
         }
       }
     if (begins.value !== scenario.year) {
@@ -1191,7 +1318,7 @@ function reset() {
       request.set('scenario', wholeMap.id)
       request.set('start', String(begins.value))
       location.search = request.toString()
-      return
+      return true
     }
     Object.assign(state, newGame(engineRoom))
     square.value = -1
@@ -1213,7 +1340,9 @@ function reset() {
     if (backup)
       message.value = 'The unreadable save was kept as ' + backup + '.'
     save()
+    return true
   }
+  return false
 }
 const newEngine = ref('')
 watch(selectedId, () => (newEngine.value = ''))
@@ -1270,6 +1399,10 @@ watch(
   (now) => {
     if (!now) return
     message.value = now.text
+    // Wars get no jingle.
+    if (/flood has washed out|are lost|is lost/.test(now.text))
+      sound.effect('rumble')
+    else if (!solemn(scenario.id, year.value)) sound.effect('bell', 4)
     // A lost town takes its trains and stops with it.
     if (editing.value !== null && !edited.value) proposeFirst()
     else if (plan.value.some(({ town }) => state.stations[town] < 0))
@@ -1360,12 +1493,13 @@ onMounted(() => {
     const now = performance.now(),
       dt = Math.min(1, (now - last) / 1000)
     last = now
-    if (speed.value && !guide.value && !document.hidden && !state.ending) {
+    if (speed.value && !guide.value && !intro.value && !document.hidden && !state.ending) {
       engineRoom.tick(railway, dt * speed.value)
       clockTime.value = railway.time
       if (now - drawn >= 250 || railway.ending) {
         drawn = now
         refresh()
+        listen()
       }
       frame.value = state.ending ? null : reel.advance(dt)
     }
@@ -1373,6 +1507,10 @@ onMounted(() => {
   timer = window.setInterval(save, 2000)
   window.addEventListener('pagehide', save)
   window.addEventListener('keydown', secretKey)
+  // Browsers allow sound only after a key or click.
+  window.addEventListener('pointerdown', sound.wake)
+  window.addEventListener('keydown', sound.wake)
+  window.addEventListener('keydown', muteKey)
 })
 onUnmounted(() => {
   mapLayout.disconnect()
@@ -1381,6 +1519,9 @@ onUnmounted(() => {
   clearInterval(clock)
   window.removeEventListener('pagehide', save)
   window.removeEventListener('keydown', secretKey)
+  window.removeEventListener('pointerdown', sound.wake)
+  window.removeEventListener('keydown', sound.wake)
+  window.removeEventListener('keydown', muteKey)
 })
 </script>
 
@@ -1452,6 +1593,10 @@ onUnmounted(() => {
         </div>
       </div>
       <div class="tools">
+        <button aria-haspopup="dialog" @click="openMenu">Menu</button>
+        <button title="Sound on or off (M)" @click="mute">
+          {{ quiet ? 'Sound off' : 'Sound on' }}
+        </button>
         <button @click="guide = { initial: engine }" aria-haspopup="dialog">
           Locomotives
         </button>
@@ -1697,7 +1842,7 @@ onUnmounted(() => {
           shares at {{ perShare(state.shares.price) }}.
         </p>
         <CareerScore :result="result" :money="money" :takings="takings" />
-        <button class="buy" @click="reset">New game</button>
+        <button class="buy" @click="reset()">New game</button>
       </template>
       <template v-else-if="tab === 'inspect'">
         <template v-if="selected">
@@ -2996,6 +3141,26 @@ onUnmounted(() => {
       ×
     </button>
   </div>
+  <Intro
+    v-if="intro"
+    :menu-only="intro === 'menu'"
+    :sound="sound"
+    :quiet="quiet"
+    @mute="mute"
+    :current="scenario.id"
+    :saved="underWay()"
+    :maps="scenarios"
+    :names="competitionNames"
+    :level="difficulty"
+    :rivals="rivalry"
+    @close="closeMenu"
+    @open="openRailway"
+    @begin="begin"
+    @engines="
+      closeMenu(),
+      (guide = { initial: engine })
+    "
+  />
   <EngineGuide
     v-if="guide"
     :sim="sim"
@@ -3024,7 +3189,7 @@ onUnmounted(() => {
         <option v-for="c in competitions" :value="c">
           {{ competitionNames[c] }}
         </option></select
-      ><button @click="reset">New game</button></span
+      ><button @click="reset()">New game</button></span
     >
   </footer>
 </template>

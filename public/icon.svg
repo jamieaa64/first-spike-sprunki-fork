@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>First Spike</title>
+  <path fill="#163b32" d="M2 0h28v1h1v1h1v28h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z"/>
+  <path fill="#f29650" d="M3 14h26v2H3z"/>
+  <path fill="#c1525f" d="M3 12h26v2H3z"/>
+  <path fill="#6d3570" d="M3 10h26v2H3z"/>
+  <path fill="#fbc062" d="M3 16h26v3H3z"/>
+  <path fill="#4a2b1b" d="M7 23h18v5H7z"/>
+  <path fill="#7a4a2c" d="M7 23h18v1H7z"/>
+  <path fill="#2c313a" d="M3 19h26v4H3z"/>
+  <path fill="#99a2ae" d="M3 19h26v2H3z"/>
+  <path fill="#f3c9a0" d="M3 19h26v1H3z"/>
+  <path fill="#c98f22" d="M14 8h4v16h-1v2h-2v-2h-1z"/>
+  <path fill="#ffe08a" d="M14 8h1v16h-1z"/>
+  <path fill="#e8b23a" d="M11 4h10v4H11z"/>
+  <path fill="#fff3b0" d="M11 4h10v1H11z"/>
+  <path fill="#8c3418" d="M11 7h10v1H11z"/>
+</svg>
