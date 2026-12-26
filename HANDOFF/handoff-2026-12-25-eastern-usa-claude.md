@@ -1,6 +1,6 @@
 # Eastern USA, settlement and early engines
 
-Follows [track, stations and shuffled industries](handoff-2026-12-25-track-stations-and-shuffle-claude.md). Start here for the current state.
+Follows [track, stations and shuffled industries](handoff-2026-12-25-track-stations-and-shuffle-claude.md). Continued in [First Spike](handoff-2026-12-25-first-spike-claude.md), which has the current state.
 
 ## Current state
 
