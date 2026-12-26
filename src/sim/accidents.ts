@@ -1,9 +1,9 @@
-// Floods, washed out bridges and collisions.
+// Floods, washed out bridges, breakdowns and collisions.
 import type { Edge, State, StatePart } from './state.ts'
 import { floodsStrike } from '../career.ts'
 import { months } from '../books.ts'
 import { floodGrace, bridgeType, type BridgeKind } from '../bridges.ts'
-import { engineModel } from '../engines.ts'
+import { breakdownChance, engineModel, repairTime } from '../engines.ts'
 import type { Train } from '../trains.ts'
 import { crashGap, crashSteps } from '../signals.ts'
 import type { PlacesPart } from './places.ts'
@@ -30,6 +30,8 @@ export function createAccidents({
   bridges,
   retire,
   unload,
+  age,
+  serviced,
 }: LandPart &
   StatePart &
   PlacesPart &
@@ -75,9 +77,26 @@ export function createAccidents({
       }
   }
 
+  // An old engine out on the line may break down as a month begins. Its age and
+  // service are those of the month just billed.
+  function breakDown(s: State, second: number) {
+    const month = months(s.calendar, second) - 1
+    for (const t of s.trains) {
+      if (!t.moving || t.held !== null || t.broken) continue
+      const chance = breakdownChance(age(s, t, month), serviced(s, t, month))
+      if (!chance || random(s) >= chance / 12) continue
+      t.broken = repairTime
+      report(
+        s,
+        `Train ${t.id} has broken down on the way to ${nearest(s, t.path.at(-1)!)}. Its engine is old.`,
+        second,
+      )
+    }
+  }
+
   // Whether a train past its last signal reaches the gap within a second.
   function plunges(s: State, t: Train) {
-    if (!s.washout || !t.moving || t.held !== null) return false
+    if (!s.washout || !t.moving || t.held !== null || t.broken) return false
     const at = (second: number) => covered(s, t.path, second / t.duration)
     const start = at(t.elapsed),
       end = at(Math.min(t.elapsed + 1, segment(s, t).to.time))
@@ -108,7 +127,7 @@ export function createAccidents({
       }))
       // Where it is after this part of the second.
       const at = (part: number) => {
-        const elapsed = Math.min(t.elapsed + part, to.time)
+        const elapsed = Math.min(t.elapsed + (t.broken ? 0 : part), to.time)
         let left = covered(s, t.path, elapsed / t.duration)
         const line =
           lines.find(({ far }) =>
@@ -178,6 +197,6 @@ export function createAccidents({
     )
   }
 
-  return { flood, plunges, collision, wreck }
+  return { flood, breakDown, plunges, collision, wreck }
 }
 export type AccidentsPart = ReturnType<typeof createAccidents>

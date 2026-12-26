@@ -155,7 +155,8 @@ const availability = computed(() => {
           ><br />
           {{ dollars(annual) }} a year, or
           {{ dollars(Math.round(annual * shopRate)) }} while serviced. Upkeep
-          rises with age.
+          rises with age. Old engines also break down on the line, less often
+          while serviced.
           <template v-if="train"
             >Train № {{ train.id }} currently costs
             {{ dollars(sim.yearlyUpkeep(state, train)) }} a year{{

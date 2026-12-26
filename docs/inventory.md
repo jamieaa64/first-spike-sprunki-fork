@@ -15,7 +15,7 @@ Audit date 2026-12-24. Baseline [59402ea](https://github.com/keiserjb/first-spik
 | T05 | Engine performance | Partial | The guide compares timings on level track or the planned route. Model speed and strength, route length, grades and car count affect journey time. Curves, traction and load state do not. | SIM, M 51, 63–71, 82 |
 | T06 | Aging and upkeep | Working | Upkeep rises with age. A maintenance or engine shop cuts it to a quarter for trains that pass in the same fiscal period. It does not depend on use. The manual connects age to maintenance expense. | M 71, 101 |
 | T07 | Replacement and retirement | Working | Replace an engine at once or retire a train, with no refund, as M 71 describes. | UI, M 71 |
-| T08 | Reliability | Open | No random equipment failure system. Age alone does not establish a historical breakdown probability. | M 71, 80 |
+| T08 | Reliability | Working | Engines over ten years old can break down and stand for a while, less often when serviced. This is our own addition: the manual gives aging engines only higher upkeep. | SIM, M 71, 80 |
 | T09 | Long-run rate changes | Working | Rates fall each January, fastest for mail. Each load is paid at its pickup year's rates. Historical evidence establishes a general downward trend, not an annual schedule. | SIM, M 82 |
 | T10 | Timeliness by freight class | Working | Five classes differ in sensitivity to distance and speed. The manual distinguishes time-sensitive mail from bulk freight. | SIM, M 81–82 |
 | T11 | Local rate changes | Partial | Deliveries to a new station pay double until the fiscal period ends. A rate war halves it, and winning one doubles it for a period. No other temporary premiums. | SIM, M 58–60, 109–110 |
@@ -71,7 +71,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | R09 | Loading policy | Partial | Each stop leaves at once, with any load or with every car full. No timetable, maximum wait or configurable priority. | SIM, M 75–78, 82 |
 | R10 | Train management | Partial | Numbered roster, cargo, wait status, trips, age, upkeep, yearly receipts and net after train upkeep. The animated train view opens from the map or roster. Replace, retire, pause at the next signal or change route and cars. No naming or temporary diversion. | UI, M 65–78, 92 |
 | R11 | Capacity and signals | Partial | Blocks between stations and towers, one train or two on double track, and right of way by wait then class. Hold and Proceed orders for each signal. Can be switched off. No train length or sidings. | SIM, UI, MAP, M 53–54, 88–93 |
-| R12 | Accidents and repair | Working | Floods close a bridge for a year. Trains are lost at a gap or by collision, with all cargo of their kind. | M 52, 80, 88–93 |
+| R12 | Accidents and repair | Working | Floods close a bridge for a year. Old engines break down and hold up the line. Trains are lost at a gap or by collision, with all cargo of their kind. | M 52, 80, 88–93 |
 
 ## Company, competitors and career
 

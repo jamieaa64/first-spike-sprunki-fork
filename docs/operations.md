@@ -195,6 +195,19 @@ A new one-car American drops from $79 to $20 a year, or from $7 to $2 a month. A
 
 Upkeep can push cash below zero. Each December the company then pays 12% of the shortfall, as in the original game, on top of [bond interest](#bonds). Nothing can be bought without the cash to pay for it. To recover, retire trains that earn less than their upkeep.
 
+### Breakdowns
+
+An engine more than ten years old can break down while it runs between signals. Its train stands for 10 seconds, half a month, and then goes on. Nothing is lost, but loads aboard keep aging, and on single track the trains behind it wait. The news and the train's status report it.
+
+| Engine's age | Chance a year | While serviced |
+| ---: | ---: | ---: |
+| 10 years or less | None | None |
+| 15 years | 15% | 3.75% |
+| 20 years | 30% | 7.5% |
+| 30 years or more | 60% | 15% |
+
+These are the chances for a train that is always running. The game checks once a month, and only trains then out on the line are at risk. Service from either kind of [shop](#maintenance-shops) cuts the chance to a quarter for the rest of the fiscal period, as it does upkeep. Replacing the engine ends a breakdown at once and starts its age again. The level does not matter. Rivals' trains are only figures and never break down.
+
 ### Engines
 
 Open **Locomotives** above the map to pause and browse all eighteen engines. Each illustration shows the model’s paint, body and running gear. Speed is shown in miles per hour on level track, with one car and with eight. Extra cars add time even when empty. With two cars the Atlantic is faster than the Mikado (76 mph against 66). With six cars the Mikado wins (59 against 56).

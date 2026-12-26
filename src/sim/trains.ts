@@ -89,6 +89,7 @@ export function createTrains({
       last: s.stations[shop],
       held: null,
       forced: false,
+      broken: 0,
       paused: false,
       path,
       elapsed: 0,
@@ -293,6 +294,7 @@ export function createTrains({
       t.elapsed = Math.max(from.time, Math.min(to.time - 1, from.time + along))
     }
     t.bought = months(s.calendar, s.time)
+    t.broken = 0
     return true
   }
 
@@ -306,6 +308,10 @@ export function createTrains({
   }
 
   function advance(s: State, t: Train, second: number) {
+    if (t.broken) {
+      t.broken--
+      return
+    }
     t.elapsed++
     const { to } = segment(s, t)
     if (t.elapsed < to.time) return
@@ -424,7 +430,7 @@ export function createTrains({
     const { path } = t
     const lengths = path.slice(1).map((p, i) => distance(path[i], p))
     const phase =
-      (t.elapsed + (t.moving && t.held === null ? fraction : 0)) / t.duration
+      (t.elapsed + (t.moving && t.held === null && !t.broken ? fraction : 0)) / t.duration
     let left = covered(s, path, phase) - offset
     const visible = left >= 0
     left = Math.max(0, left)

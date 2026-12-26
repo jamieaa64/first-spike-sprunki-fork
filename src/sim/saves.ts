@@ -13,7 +13,7 @@ import { stationSize, stationSizes } from '../stations.ts'
 import { orders } from '../signals.ts'
 import { validMarket, cargoNames } from '../market.ts'
 import { bridgeTypes, bridgeType, type BridgeKind } from '../bridges.ts'
-import { engineModel } from '../engines.ts'
+import { engineModel, repairTime } from '../engines.ts'
 import { largestTown, industryType } from '../growth.ts'
 import { levels, mostPoints, career } from '../career.ts'
 import { classes } from '../pay.ts'
@@ -378,6 +378,10 @@ export function createSaves(
       typeof t.paused === 'boolean' &&
       typeof t.forced === 'boolean' &&
       (!t.forced || (t.moving && t.held === null)) &&
+      Number.isSafeInteger(t.broken) &&
+      t.broken >= 0 &&
+      t.broken <= repairTime &&
+      (!t.broken || (t.moving && t.held === null)) &&
       (t.held === null ||
         (t.moving &&
           Number.isSafeInteger(t.held) &&

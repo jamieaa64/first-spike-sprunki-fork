@@ -117,7 +117,7 @@ export function createSimulation(scenario: Scenario) {
   const { closeMonth, moveClimate, holdings, meet, serveYear } = finance
   const { seekPriority, fee, closePriority } = priority
   const { runRivals } = rivals
-  const { flood, plunges, wreck, collision } = accidents
+  const { flood, breakDown, plunges, wreck, collision } = accidents
   const { develop } = industries
   const { report } = state
   const { advance, stand } = trains
@@ -155,6 +155,7 @@ export function createSimulation(scenario: Scenario) {
         if (month % 12 === 0) moveClimate(s, i)
         if (month % 12 === 0 && !s.ending) flood(s, i)
         if (month % 12 === 0 && !s.ending) develop(s, i)
+        if (!s.ending) breakDown(s, i)
         if (month % periodMonths === 0) {
           // As the stockholders see it, before they set the new price.
           s.sheets.push(holdings(s))

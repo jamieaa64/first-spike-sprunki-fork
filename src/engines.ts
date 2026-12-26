@@ -53,5 +53,12 @@ export const upkeep = {
   train: (price: number, cars: number, age: number) =>
     Math.round(price * (0.04 + 0.0075 * age)) + upkeep.car * cars,
 }
+// Old engines break down on the line. The chance each year grows from the
+// tenth year on, up to a limit. A serviced engine runs a quarter of it.
+export const soundYears = 10
+export const breakdownChance = (age: number, serviced: boolean) =>
+  Math.min(0.6, 0.03 * Math.max(0, age - soundYears)) * (serviced ? 0.25 : 1)
+// Seconds a broken engine stands before it runs again.
+export const repairTime = 10
 // Charged each December on cash below zero, as in the original.
 export const overdraftRate = 0.12

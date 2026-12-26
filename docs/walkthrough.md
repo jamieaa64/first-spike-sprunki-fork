@@ -39,7 +39,7 @@ Most player actions come in pairs. A quote or error function (`trackQuote`, `sta
 | [sim/removal.ts](../src/sim/removal.ts) | Taking up track |
 | [sim/finance.ts](../src/sim/finance.ts) | Bonds, shares, stockholders, monthly bills and the career |
 | [sim/rivals.ts](../src/sim/rivals.ts) | Rival railroads, town councils and raids |
-| [sim/accidents.ts](../src/sim/accidents.ts) | Floods, washouts and collisions |
+| [sim/accidents.ts](../src/sim/accidents.ts) | Floods, washouts, breakdowns and collisions |
 | [sim/saves.ts](../src/sim/saves.ts) | `restore` and its checks |
 
 Each file exports one function, such as `createTrack`. It takes the helpers it needs from earlier parts by name, and returns the ones that others may use. The list at the top of the function shows what a part depends on, and the `return` at the bottom shows what it offers. A part can use only those above it in the table, so nothing goes in circles.
@@ -179,6 +179,7 @@ The rest is in [sim/trains.ts](../src/sim/trains.ts). `dispatch` charges the pri
    - `seekPriority` (priority) may create a priority shipment.
    - `runRivals` (rivals) lets the other railroads act.
    - In January, `moveClimate` (finance), `flood` (accidents) and `develop` (industries) run.
+   - `breakDown` (accidents) may stop old engines that are out on the line.
    - Every 24 months a balance sheet is kept, the efficiency figures start afresh and the stockholders `meet` (finance).
    - In January, `serveYear` (finance) adds difficulty points.
    - The president retires when the career is over. If the game has ended for any reason, everything stops here.
@@ -271,7 +272,7 @@ A company the player controls waits for orders instead, through `orderQuote` and
 
 ## Accidents and priority shipments
 
-[sim/accidents.ts](../src/sim/accidents.ts) has `flood`, which may take a bridge in January and rebuilds it a year later. After a wreck, `wreck` also takes the lost kinds of cargo off every other train and out of every station.
+[sim/accidents.ts](../src/sim/accidents.ts) has `flood`, which may take a bridge in January and rebuilds it a year later. `breakDown` sets `broken` on a train, and `advance` counts it down before the train moves again. After a wreck, `wreck` also takes the lost kinds of cargo off every other train and out of every station.
 
 [sim/priority.ts](../src/sim/priority.ts) offers at most one priority shipment at a time, between two towns joined by track. The fee falls with time ([priority.ts](../src/priority.ts)). Any suitable train that leaves a place holding it takes it along, so it can change trains on the way.
 
@@ -342,7 +343,7 @@ A new function that the interface or another part calls must be in the `return` 
 | Rival behavior | [rivals.ts](../src/rivals.ts), `runRivals` in [sim/rivals.ts](../src/sim/rivals.ts) |
 | Stockholders, bonds, economy | [finance.ts](../src/finance.ts), `meet` in [sim/finance.ts](../src/sim/finance.ts) |
 | Difficulty and the final score | [career.ts](../src/career.ts), `retirement` in [sim/finance.ts](../src/sim/finance.ts) |
-| Floods and wrecks | [sim/accidents.ts](../src/sim/accidents.ts), risks in [bridges.ts](../src/bridges.ts) |
+| Floods, breakdowns and wrecks | [sim/accidents.ts](../src/sim/accidents.ts), risks in [bridges.ts](../src/bridges.ts) and [engines.ts](../src/engines.ts) |
 | The order of events | `tick` in [sim.ts](../src/sim.ts) |
 | Panels and buttons | [App.vue](../src/App.vue) and the other `.vue` files |
 | How the map looks | [map.ts](../src/map.ts), ground types in [board.ts](../src/board.ts) |

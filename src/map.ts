@@ -1112,6 +1112,7 @@ export function launch(
       if (
         train.moving &&
         train.held === null &&
+        !train.broken &&
         isSteam(train.engine)
       ) {
         for (let i = 0; i < 4; i++) {

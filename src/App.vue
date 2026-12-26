@@ -562,6 +562,7 @@ function status(t: Train) {
   }
   if (t.moving) {
     const next = towns.value[state.stations.indexOf(t.path.at(-1)!)].name
+    if (t.broken) return `${aboard(t)} · Broken down on the way to ${next}`
     const speed = averageMph(sim.pathLength(t.path), t.duration)
     return `${aboard(t)} · ${speed} mph, bound for ${next}`
   }

@@ -24,7 +24,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 28 | Any other value is rejected |
+| `version` | Save format, 29 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
 | `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
@@ -87,6 +87,7 @@ Each train stores the following.
 | `cars[]` | Cargo and `load`, which is null or `from`, `to`, `amount` and `since`, the second of pickup. |
 | `last`, `held` | The station or tower tile a moving train last passed or stopped at, and the second it began waiting there. `held` is null while it runs | A running train must be between `last` and the next signal |
 | `forced` | Whether a running train entered its block on a Proceed signal | Always false for one that waits |
+| `broken` | Seconds until a broken engine runs again, or 0 | At most 10, and only for a running train |
 | `paused` | The player's order to stop at the next signal | |
 | `serviced` | Month the train last passed a shop, counted like the books, or −1 | Cuts upkeep within the same fiscal period |
 | `priority` | Whether the train is carrying the priority shipment | Only true while a request is open |

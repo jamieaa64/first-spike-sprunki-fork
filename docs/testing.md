@@ -30,6 +30,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [finance.mjs](../test/finance.mjs) | Bonds, bankruptcy, share trades, stockholder meetings and control of a rival |
 | [rivals.mjs](../test/rivals.mjs) | Founding, expansion, trespass, rate wars and council results |
 | [bridges.mjs](../test/bridges.mjs) | Bridge prices, years, upgrades, floods and wrecks |
+| [breakdowns.mjs](../test/breakdowns.mjs) | Breakdown chances by age and service, the wait, the block behind and saves |
 | [places.mjs](../test/places.mjs) | Stations at farms, camps and mines away from towns |
 | [collisions.mjs](../test/collisions.mjs) | Hold and Proceed signals and train collisions |
 | [grades.mjs](../test/grades.mjs) | Heights, climbs and the quickest way |

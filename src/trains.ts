@@ -40,6 +40,9 @@ export type Train = {
   held: number | null
   // Whether it entered this block on a Proceed signal. Only then can it collide.
   forced: boolean
+  // Seconds until a broken engine runs again, or 0. It stands between signals
+  // and keeps its block.
+  broken: number
   // The player's order to stop at the next signal.
   paused: boolean
   // The current leg. A waiting train keeps the leg that brought it here.
