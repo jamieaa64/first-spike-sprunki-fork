@@ -63,7 +63,18 @@ A line that is nothing but a ferry is poor business. In five years from 1872, on
 
 With the British engines the map first borrowed, 1870 and 1886 ended the same or higher, except on the Grahamstown line, and 1925 and 1975 mostly ended lower. On the last line the cash fell to 39 rand after one year, when the second train was bought.
 
-The first freight run that the map suggests also added to the cash in all twelve games tried, three for each first year. Port Elizabeth to Grahamstown shows that a hilly line between small towns barely covers its costs. Nothing was tuned to match another map. The opening cash of 12,000 was chosen so that a sensible first line leaves room for a second train: with 10,000, some first lines in 1925 and 1975 could not buy the engine they were built for. No automatic player has run this map for forty years.
+The first freight run that the map suggests also added to the cash in all twelve games tried, three for each first year. Port Elizabeth to Grahamstown shows that a hilly line between small towns barely covers its costs. Nothing was tuned to match another map. The opening cash of 12,000 was chosen so that a sensible first line leaves room for a second train: with 10,000, some first lines in 1925 and 1975 could not buy the engine they were built for.
+
+An automatic player ran the map for forty years with friendly rivals, before silk was made to fade in Japan. The last column can be compared with [the other maps](#forty-years-on-each-map). There Japan from 1872 comes to 384,000, from 111,861, 482,897 and 334,195 yen.
+
+| First year | Games | Worth after 40 years | In money of 1872, average |
+| --- | ---: | ---: | ---: |
+| 1870 | 3 | 178,464 to 437,634 | 434,000 |
+| 1886 | 3 | 241,350 to 467,574 | 221,000 |
+| 1925 | 1 | 1,665,188 | 633,000 |
+| 1975 | 1 | 4,129,673 | 869,000 |
+
+The start of 1886 is the hardest of any map tried. It opens with less cash than 1870, and the player often stayed at four to six trains for decades. It never went under.
 
 ### Before the later additions
 
