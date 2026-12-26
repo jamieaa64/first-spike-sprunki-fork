@@ -52,6 +52,8 @@ test('industries open, close and change, and one of each kind always stays', () 
           assert.ok(s.sites.some(({ p }) => p === world.cell(col, row)))
         assert.ok(s.people.every((n, i) => n <= largestTown && n >= 0))
         if (s.sites === sites) continue
+        // New kinds arrive beside whatever else the year brings.
+        if (/New industry has arrived/.test(s.news.text)) continue
         const step = s.sites.length - sites.length
         seen.add(step)
         const word = { 1: /New /, 0: /has become a /, '-1': /has closed/ }

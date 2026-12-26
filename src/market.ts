@@ -4,11 +4,30 @@ export const goods = {
   Lumber: { car: 'Stake car', color: '#efbe65' },
   Grain: { car: 'Hopper', color: '#e59a1c' },
   Furniture: { car: 'Boxcar', color: '#ad4435' },
-  Ore: { car: 'Gondola', color: '#788488' },
+  Coal: { car: 'Gondola', color: '#5b6468' },
+  Steel: { car: 'Mill gondola', color: '#8fa9bd' },
+  Merchandise: { car: 'Merchandise car', color: '#8d62a3' },
+  Livestock: { car: 'Stock car', color: '#c4886a' },
+  Food: { car: 'Refrigerator car', color: '#83a84f' },
+  Cotton: { car: 'Cotton car', color: '#d9d3c0' },
+  Textiles: { car: 'Dry goods car', color: '#3f8f86' },
+  Paper: { car: 'Paper car', color: '#b9a58a' },
+  Automobiles: { car: 'Automobile car', color: '#c23b3b' },
+  Oil: { car: 'Oil tank car', color: '#4a3f5c' },
+  Fuel: { car: 'Fuel tank car', color: '#d0608f' },
   Mail: { car: 'Postal van', color: '#4c8299' },
 }
 export type Cargo = keyof typeof goods
 export const cargoNames = Object.keys(goods) as Cargo[]
+// Every town buys these, once somebody makes them.
+export const townGoods: Cargo[] = [
+  'Food',
+  'Merchandise',
+  'Fuel',
+  'Textiles',
+  'Paper',
+  'Automobiles',
+]
 export type Industry = {
   id: string
   name: string
@@ -17,6 +36,8 @@ export type Industry = {
   buys: Cargo[]
   // What a railroad pays to have one built, if it can.
   price?: number
+  // The year it first appears. Without one it is there from the start.
+  since?: number
 }
 export const capacity = 12
 export const maxOrders = 6
@@ -28,14 +49,18 @@ export type Catchment = ReturnType<typeof catchment>
 // Without a town in reach nobody travels, writes or keeps a shop. A works still
 // takes the material it uses.
 export function catchment(sites: Industry[], rural = false) {
+  const outputs = Array.from(new Set(sites.map((site) => site.output)))
   const buys = Array.from(
     new Set<Cargo>(
       rural
         ? sites.flatMap(({ input }) => (input ? [input] : []))
-        : ['Mail', ...sites.flatMap((site) => site.buys)],
+        : [
+            'Mail',
+            ...sites.flatMap((site) => site.buys),
+            ...townGoods.filter((c) => !outputs.includes(c)),
+          ],
     ),
   )
-  const outputs = Array.from(new Set(sites.map((site) => site.output)))
   return { sites, buys, outputs }
 }
 export function options(source: Catchment, buyer: Catchment): Cargo[] {

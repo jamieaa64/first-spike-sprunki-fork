@@ -15,10 +15,20 @@ const classOf: Record<Traffic, number> = {
   Mail: 0,
   Passengers: 1,
   Furniture: 2,
+  Merchandise: 2,
+  Food: 2,
+  Textiles: 2,
+  Automobiles: 2,
+  Livestock: 2,
   Lumber: 3,
   Grain: 3,
+  Steel: 3,
+  Cotton: 3,
+  Paper: 3,
+  Fuel: 3,
   Timber: 4,
-  Ore: 4,
+  Coal: 4,
+  Oil: 4,
 }
 export const payClass = (traffic: Traffic) => classes[classOf[traffic]]
 // Dollars per point of value in a full car. Sets the size of the economy.

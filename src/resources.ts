@@ -1,4 +1,5 @@
-import type { Site } from './growth.ts'
+import { type Site, industryType } from './growth.ts'
+import type { Industry } from './market.ts'
 
 // Deals industries out over a region. A drawn map lists its own, but a region
 // has hundreds, and every new game places them afresh around its cities. A city
@@ -15,6 +16,9 @@ const worksShare = 0.75
 const edgeShare = 0.6
 // Raw producers near each city, and as many again in the country around it.
 const nearby = 1
+// The share of works, and of raw producers, that go to the kinds that arrived
+// after the start.
+const lateShare = 0.4
 const countryside = 14
 // Works and what feeds them stand further apart than this, so that goods have
 // to travel. Works of one kind keep twice the distance.
@@ -27,6 +31,8 @@ export function dealResources(
   // What is there already, and squares where nothing can go.
   before: Site[] = [],
   blocked: number[] = [],
+  // Kinds that have arrived since the start.
+  late: Industry[] = [],
 ): Site[] {
   const sites = [...before]
   const used = new Set([...blocked, ...before.map(({ p }) => p)])
@@ -35,18 +41,25 @@ export function dealResources(
       Math.abs((p % cols) - (q % cols)),
       Math.abs(Math.floor(p / cols) - Math.floor(q / cols)),
     )
-  const clear = (p: number, kinds: string[], room: number) =>
-    sites.every((site) => !kinds.includes(site.kind) || gap(site.p, p) > room)
-  // A sawmill keeps clear of camps, and a workshop of sawmills.
-  const fits = (p: number, kind: string) =>
-    kind === 'sawmill'
-      ? clear(p, ['sawmill'], 2 * feedGap) &&
-        clear(p, ['camp', 'workshop'], feedGap)
-      : kind === 'workshop'
-        ? clear(p, ['workshop'], 2 * feedGap) && clear(p, ['sawmill'], feedGap)
-        : kind === 'camp'
-          ? clear(p, ['sawmill'], feedGap)
-          : true
+  // Works keep clear of others that use the same material, of what feeds them and of what they
+  // feed.
+  const fits = (p: number, kind: string) => {
+    const { input, output } = industryType(kind)
+    return sites.every((site) => {
+      const other = industryType(site.kind)
+      const apart = gap(site.p, p)
+      if (input && other.input === input && apart <= 2 * feedGap) return false
+      const linked = other.output === input || other.input === output
+      return !linked || apart > feedGap
+    })
+  }
+  // One of the late kinds, or none.
+  const newcomer = (works: boolean) => {
+    const kinds = late.filter(({ input }) => !!input === works)
+    return kinds.length && random() < lateShare
+      ? kinds[Math.floor(random() * kinds.length)].id
+      : undefined
+  }
   const add = (p: number, kind: string) => {
     if (!fits(p, kind)) return false
     sites.push({ p, kind, paid: 0 })
@@ -55,6 +68,8 @@ export function dealResources(
   }
   // High ground has mines and timber, low ground farms, the north more timber.
   const raw = (p: number) => {
+    const recent = newcomer(false)
+    if (recent) return recent
     const high = height(p) >= 3
     const north = p < (cols * rows) / 4
     const mine = high ? 0.45 : 0.15
@@ -78,6 +93,8 @@ export function dealResources(
     .sort((a, b) => a.order - b.order)
   for (const { p } of shuffled) {
     if (random() >= worksShare || used.has(p)) continue
+    const recent = newcomer(true)
+    if (recent && add(p, recent)) continue
     const kind = random() < 0.55 ? 'sawmill' : 'workshop'
     if (!add(p, kind)) add(p, kind === 'sawmill' ? 'workshop' : 'sawmill')
   }

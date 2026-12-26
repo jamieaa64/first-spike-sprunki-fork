@@ -60,12 +60,19 @@ import {
   patience,
   warning,
 } from './finance'
-import { industries, scenarios } from './scenarios'
+import { scenarios } from './scenarios'
 import { launch, viewSize, type MapTarget } from './map'
 import { board, lay, squareInfo, waiting } from './board'
 import { moments } from './moments'
 import RailwayMoment from './RailwayMoment.vue'
-import { type Cargo, cargoNames, goods, extraCar, capacity } from './market'
+import {
+  type Cargo,
+  cargoNames,
+  goods,
+  townGoods,
+  extraCar,
+  capacity,
+} from './market'
 const request = new URLSearchParams(location.search)
 const scenario =
   scenarios.find((s) => s.id === request.get('scenario')) ?? scenarios[0]
@@ -132,7 +139,8 @@ const dated = (second: number) => monthName(date(state.calendar, second))
 const periodEnd = computed(() => monthName(sim.periodEnd(state)))
 // Improves a station from the Markets tab.
 const ventures = (town: number) =>
-  industries
+  sim
+    .kinds(state)
     .filter(({ price, input }) => price && !(input && towns.value[town].rural))
     .map((type) => ({
       ...type,
@@ -275,6 +283,18 @@ const selected = computed(() =>
   state.trains.find((t) => t.id === selectedId.value),
 )
 const market = ref<number | null>(null)
+// The kinds of industry on the map, and what they make. Towns would also buy
+// goods that nobody makes yet, so those stay out of sight.
+const present = computed(() => {
+  const ids = new Set(state.sites.map(({ kind }) => kind))
+  return [...ids].map(industryType)
+})
+const traded = computed(() =>
+  cargoNames.filter(
+    (c) => c !== 'Mail' && present.value.some(({ output }) => output === c),
+  ),
+)
+const orderly = (c: Cargo) => c === 'Mail' || traded.value.includes(c)
 const cargo = ref<Cargo | null>(null)
 const siteTile = ref<number | null>(null)
 const selectedSite = computed(() => {
@@ -999,7 +1019,7 @@ function scrap(id: number) {
 }
 // A priority shipment asks for a class of cargo. These cars can carry it.
 const priorityCars = computed(() =>
-  (['Passengers', ...cargoNames] as Traffic[])
+  (['Passengers', ...cargoNames.filter(orderly)] as Traffic[])
     .filter((cargo) => payClass(cargo) === state.priority?.kind)
     .map(carName)
     .join(' or '),
@@ -1233,7 +1253,7 @@ onUnmounted(() => {
         >
           <option value="">All freight</option>
           <option
-            v-for="c in cargoNames.filter((c) => c !== 'Mail')"
+            v-for="c in traded"
             :value="c"
           >
             {{ c }}
@@ -1774,19 +1794,28 @@ onUnmounted(() => {
           </p>
           <details open>
             <summary>Who makes what</summary>
-            <p v-for="{ name, input, output, buys } in industries">
+            <p v-for="{ name, input, output, buys } in present">
               <b>{{ name }}</b> ·
               {{
                 input
                   ? 'turns ' + input + ' into ' + output
                   : 'makes ' + output
               }}. Its town buys
-              {{ buys.filter((c) => c !== 'Mail').join(', ') }}.
+              {{ buys.filter((c) => traded.includes(c)).join(', ') }}.
             </p>
             <p>
-              Every town also sends and takes passengers and mail. Carry goods
-              to any place that buys them. A sawmill or workshop makes nothing
-              until you bring what it needs.
+              Every town also sends and takes passengers and mail<template
+                v-if="townGoods.some((c) => traded.includes(c))"
+                >, and buys
+                {{
+                  townGoods
+                    .filter((c) => traded.includes(c))
+                    .join(', ')
+                    .toLowerCase()
+                }}</template
+              >. Carry goods to any place that buys them. An industry that
+              turns one thing into another makes nothing until you bring what
+              it needs.
             </p>
           </details>
         </template>
@@ -1926,6 +1955,7 @@ onUnmounted(() => {
               Orders ·
               {{
                 area.buys
+                  .filter(orderly)
                   .map((c) => c + ' ' + state.markets[i].orders[c])
                   .join(' · ')
               }}

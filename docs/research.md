@@ -252,13 +252,20 @@ Rivals can fill a small map within a few years. After that a player can only gro
 
 Track can be taken up for the value of its land (M 54). The original removes one section at a time and sets the land's value by the terrain. We remove a stretch up to the next signal or switch, and pay a third of plain track's price. Unlike the original, we refuse to remove track that a train needs.
 
+**Cargo and later industries** (M 82–85, A). The original has 11 kinds of cargo in each world. Coal alone becomes steel, steel becomes manufactured goods, livestock becomes food, and one carload makes one carload. Ours follow those chains, and the pay classes follow the order of the list on M 73. Petroleum makes goods in the original. These points differ or are our own:
+
+- We found no cargo or industry tied to a date in the manual. Ours arrive by year at the owner's request, so that the economy changes during a game. The original's 1832 tutorial already has a steel mill (M 42).
+- The years are ours, near events known from general knowledge and not checked: Drake's oil well in 1859, Chicago's Union Stock Yards in 1865, Carnegie's Edgar Thomson steel works in 1875 and the Ford Model T in 1908. The cotton and paper years are rough.
+- Lumber, furniture, fuel and automobiles are our own cargo. Cotton and textiles belong to England in the original, and we have them in the United States.
+- Only Eastern USA gets every kind. The owner wants small maps kept simple and continents diverse.
+
 **A changing map** (M 58, 86–87). Industries open, close and change type, also those the player paid for, and engineers look for a site within three tiles. As in R (`tile_develop.ml`), development favors the place a train last served, larger towns resist growth more, and mines cannot be bought. Prices keep R's ratio to the opening treasury, so a sawmill costs 40% of it. These points are our own:
 
-- Changes come once a year, at rates we chose. In six simulated centuries a map saw 12 to 18 changes to its industries. The original's far larger map can lose one more often without closing a railroad's only line.
+- Changes come once a year, at rates we chose. Before the later industries were added, in six simulated centuries a map saw 12 to 18 changes to its industries. The original's far larger map can lose one more often without closing a railroad's only line.
 - The last industry of each kind never closes, so that the Cedar Bend contract always stays possible.
 - Loads under way are still paid for after their buyer closes.
 
-Of 60 games of Cedar Bend run without any reaction to these changes, 48 still delivered the ten loads of furniture within 25 years.
+Before the later industries were added, of 60 games of Cedar Bend run without any reaction to these changes, 48 still delivered the ten loads of furniture within 25 years.
 
 **Heights and grades** (M 51, 53). As in R (`backend_low.ml`), only climbs cost time, the loss grows with the square of the grade, and bridges are level. These points are our own:
 

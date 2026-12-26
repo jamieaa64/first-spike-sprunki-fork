@@ -29,15 +29,119 @@ const workshop: Industry = {
   name: 'Workshop',
   output: 'Furniture',
   input: 'Lumber',
-  buys: ['Lumber', 'Ore', 'Grain', 'Mail'],
+  buys: ['Lumber', 'Coal', 'Grain', 'Mail'],
 }
 const mine: Industry = {
   id: 'mine',
-  name: 'Mine',
-  output: 'Ore',
+  name: 'Coal mine',
+  output: 'Coal',
   buys: ['Timber', 'Grain', 'Furniture', 'Mail'],
 }
-export const industries = [camp, sawmill, farm, workshop, mine]
+// These arrive in later years, on the maps that list them. The years are ours,
+// close to real events. See docs/research.md.
+const plantation: Industry = {
+  id: 'plantation',
+  since: 1840,
+  price: 3400,
+  name: 'Cotton farm',
+  output: 'Cotton',
+  buys: ['Grain', 'Lumber', 'Furniture', 'Mail'],
+}
+const textiles: Industry = {
+  id: 'textiles',
+  since: 1840,
+  price: 5100,
+  name: 'Textile mill',
+  output: 'Textiles',
+  input: 'Cotton',
+  buys: ['Cotton', 'Coal', 'Grain', 'Mail'],
+}
+const papermill: Industry = {
+  id: 'papermill',
+  since: 1870,
+  price: 5100,
+  name: 'Paper mill',
+  output: 'Paper',
+  input: 'Timber',
+  buys: ['Timber', 'Coal', 'Grain', 'Mail'],
+}
+const autos: Industry = {
+  id: 'autos',
+  since: 1908,
+  price: 8500,
+  name: 'Automobile plant',
+  output: 'Automobiles',
+  input: 'Steel',
+  buys: ['Steel', 'Coal', 'Lumber', 'Mail'],
+}
+const well: Industry = {
+  id: 'well',
+  since: 1860,
+  name: 'Oil well',
+  output: 'Oil',
+  buys: ['Timber', 'Grain', 'Furniture', 'Mail'],
+}
+const refinery: Industry = {
+  id: 'refinery',
+  since: 1860,
+  price: 6800,
+  name: 'Refinery',
+  output: 'Fuel',
+  input: 'Oil',
+  buys: ['Oil', 'Coal', 'Grain', 'Mail'],
+}
+const ranch: Industry = {
+  id: 'ranch',
+  since: 1865,
+  price: 3400,
+  name: 'Cattle ranch',
+  output: 'Livestock',
+  buys: ['Grain', 'Lumber', 'Furniture', 'Mail'],
+}
+const packer: Industry = {
+  id: 'packer',
+  since: 1865,
+  price: 5100,
+  name: 'Packing plant',
+  output: 'Food',
+  input: 'Livestock',
+  buys: ['Livestock', 'Grain', 'Coal', 'Mail'],
+}
+const steelworks: Industry = {
+  id: 'steelworks',
+  since: 1875,
+  price: 6800,
+  name: 'Steel mill',
+  output: 'Steel',
+  input: 'Coal',
+  buys: ['Coal', 'Grain', 'Furniture', 'Mail'],
+}
+const factory: Industry = {
+  id: 'factory',
+  since: 1875,
+  price: 6800,
+  name: 'Factory',
+  output: 'Merchandise',
+  input: 'Steel',
+  buys: ['Steel', 'Coal', 'Grain', 'Mail'],
+}
+export const industries = [
+  camp,
+  sawmill,
+  farm,
+  workshop,
+  mine,
+  plantation,
+  textiles,
+  well,
+  refinery,
+  ranch,
+  packer,
+  papermill,
+  steelworks,
+  factory,
+  autos,
+]
 const town = (
   id: string,
   name: string,
@@ -91,6 +195,8 @@ export type Scenario = {
   places: ReturnType<typeof place>[]
   // Industries in and beside the towns.
   sites: ReturnType<typeof site>[]
+  // Industries that arrive here in later years, by ID.
+  later: string[]
   contract?: { cargo: Cargo; loads: number }
   // A real region, square by square, in place of the river, hills and knolls.
   // Its industries are dealt out by resources.ts. See regions/.
@@ -102,6 +208,7 @@ export type Scenario = {
 export const valley: Scenario = {
   id: 'iron-valley',
   title: 'Iron Valley',
+  later: ['steelworks', 'factory'],
   cols: 22,
   rows: 14,
   seed: 723,
@@ -143,6 +250,7 @@ export const valley: Scenario = {
 export const bend: Scenario = {
   id: 'cedar-bend',
   title: 'Cedar Bend',
+  later: ['ranch', 'packer'],
   cols: 28,
   rows: 17,
   seed: 3841,
@@ -193,6 +301,7 @@ export const bend: Scenario = {
 export const territory: Scenario = {
   id: 'great-divide',
   title: 'Great Divide',
+  later: ['ranch', 'packer', 'steelworks', 'factory'],
   cols: 64,
   rows: 40,
   seed: 5077,
@@ -281,6 +390,18 @@ export const territory: Scenario = {
 export const eastern: Scenario = {
   id: 'eastern-usa',
   title: 'Eastern USA',
+  later: [
+    'plantation',
+    'textiles',
+    'well',
+    'refinery',
+    'ranch',
+    'packer',
+    'papermill',
+    'steelworks',
+    'factory',
+    'autos',
+  ],
   cols: 256,
   rows: 192,
   seed: 1830,

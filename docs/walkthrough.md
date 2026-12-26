@@ -256,6 +256,7 @@ Each January `develop` in [sim/industries.ts](../src/sim/industries.ts) changes 
 
 - **On a region**, `growCities` compares each city with its size in history. One that is behind is likely to grow, more so after a delivery that year. A served city can also get ahead of history. In its founding year `foundCity` gives a city its first people and its own industries. A station already standing there serves it, and an outpost takes its name.
 - **On a small map**, `growTowns` picks a town at random, and the one that received the last load.
+- **On both**, `introduce` brings the kinds whose year has come and that the scenario lists in `later`.
 - **On both**, `changeIndustry` may open, close or convert an industry, once the first two years are over. A region gets several tries a year, since it has far more industries.
 
 `setSites` replaces the list of industries, and `openMarkets` then stocks whatever a station reaches for the first time.

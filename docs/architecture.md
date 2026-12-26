@@ -15,7 +15,7 @@
 | Owner | Owns | Important constraint |
 | --- | --- | --- |
 | [scenarios.ts](../src/scenarios.ts) | Map dimensions, start funds, terrain, town demand, sites, optional contract | Town array order and width are part of the save format |
-| [market.ts](../src/market.ts) | Commodity catalog, industry inputs, eligible orders and production | Stocks are carloads. Several sites can contribute to a single depot market |
+| [market.ts](../src/market.ts) | Commodity catalog, industry inputs, eligible orders and production | Stocks are carloads. Several sites can contribute to a single depot market. No two works in one area may take the same material |
 | [grades.ts](../src/grades.ts) | Heights from a scenario's hills, and how much a climb slows a train | A train's place on its leg follows from the time of each segment, so use `covered` and not distance |
 | [tunnels.ts](../src/tunnels.ts) | The price and limits of a tunnel | Whether a segment is level depends on the track, so `effort` needs the state |
 | [growth.ts](../src/growth.ts) | Rates and limits for growing towns and changing industries | The simulation replaces the list of industries through `setSites`, so that station areas are worked out again |

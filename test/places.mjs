@@ -117,8 +117,8 @@ test('rivals stay in the towns', () => {
 test('ore travels the whole map to the workshop', () => {
   const s = line(pit, mill)
   assert.ok(sim.build(s, [s.stations[mill], sim.towns[kingsport].p], 'masonry'))
-  const far = sim.forecast(s, shuttle(pit, kingsport, 'Ore'), 'american')
+  const far = sim.forecast(s, shuttle(pit, kingsport, 'Coal'), 'american')
   const near = sim.forecast(s, shuttle(mill, kingsport, 'Lumber'), 'american')
   assert.ok(far.loads[0][0].pay > near.loads[0][0].pay)
-  assert.ok(sim.planError(s, shuttle(pit, mill, 'Ore')))
+  assert.ok(sim.planError(s, shuttle(pit, mill, 'Coal')))
 })

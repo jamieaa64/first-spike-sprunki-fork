@@ -13,6 +13,9 @@ export const settledYears = 2
 // The original's map holds hundreds of industries and loses one now and then.
 // Ours holds about ten, so they have to change less often.
 export const industryChance = 1 / 6
+// A region has this many tries at a change each year for its size: one for so
+// many towns. The small maps have a single one.
+export const townsPerChange = 6
 // A town stops growing at this many passengers per destination. The larger it
 // is, the less likely it grows.
 export const largestTown = 20

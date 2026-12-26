@@ -20,31 +20,31 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 
 | Center | Tile | New riders | Sites | Makes | Accepts besides mail |
 | --- | --- | ---: | --- | --- | --- |
-| Harrow | 6, 5 | 5 | Logging camp | Timber | Grain, Furniture |
-| Stillwater | 10, 11 | 4 | Sawmill | Timber → Lumber | Timber, Grain |
-| Colby | 4, 16 | 3 | Farm | Grain | Lumber, Furniture |
-| Marlow | 13, 18 | 8 | Workshop | Lumber → Furniture | Lumber, Ore, Grain |
-| Redfield | 6, 24 | 3 | Logging camp | Timber | Grain, Furniture |
-| Ashford | 14, 27 | 4 | Sawmill | Timber → Lumber | Timber, Grain |
-| Port Lomas | 23, 33 | 9 | Workshop | Lumber → Furniture | Lumber, Ore, Grain |
-| Cutler | 8, 34 | 3 | Farm | Grain | Lumber, Furniture |
-| Norwood | 24, 5 | 4 | Logging camp | Timber | Grain, Furniture |
-| Brandt | 23, 14 | 5 | Sawmill | Timber → Lumber | Timber, Grain |
-| Linden | 22, 23 | 3 | Mine | Ore | Timber, Grain, Furniture |
-| Eastmoor | 37, 8 | 5 | Farm | Grain | Lumber, Furniture |
-| Halloway | 38, 17 | 10 | Workshop | Lumber → Furniture | Lumber, Ore, Grain |
-| Dunmore | 36, 26 | 4 | Logging camp | Timber | Grain, Furniture |
-| Vesper | 40, 34 | 3 | Mine | Ore | Timber, Grain, Furniture |
-| Quarry Bend | 47, 5 | 3 | Mine | Ore | Timber, Grain, Furniture |
-| Sable Creek | 47, 13 | 4 | Sawmill | Timber → Lumber | Timber, Grain |
-| Union Fork | 57, 10 | 6 | Farm | Grain | Lumber, Furniture |
-| Garrison | 58, 21 | 4 | Logging camp | Timber | Grain, Furniture |
-| Cape Orchard | 56, 32 | 7 | Workshop | Lumber → Furniture | Lumber, Ore, Grain |
+| Harrow | 6, 5 | 5 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Stillwater | 10, 11 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Colby | 4, 16 | 3 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Marlow | 13, 18 | 8 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Redfield | 6, 24 | 3 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Ashford | 14, 27 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Port Lomas | 23, 33 | 9 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Cutler | 8, 34 | 3 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Norwood | 24, 5 | 4 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Brandt | 23, 14 | 5 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Linden | 22, 23 | 3 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Eastmoor | 37, 8 | 5 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Halloway | 38, 17 | 10 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Dunmore | 36, 26 | 4 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Vesper | 40, 34 | 3 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Quarry Bend | 47, 5 | 3 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Sable Creek | 47, 13 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Union Fork | 57, 10 | 6 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Garrison | 58, 21 | 4 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Cape Orchard | 56, 32 | 7 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
 | Pike Camp | 11, 3 | — | Logging camp | Timber | — |
-| Upper Pit | 20, 9 | — | Mine | Ore | — |
+| Upper Pit | 20, 9 | — | Coal mine | Coal | — |
 | Long Acre | 17, 22 | — | Farm | Grain | — |
 | Fen Camp | 33, 21 | — | Logging camp | Timber | — |
-| Gray Pit | 43, 23 | — | Mine | Ore | — |
+| Gray Pit | 43, 23 | — | Coal mine | Coal | — |
 | Prairie Farm | 52, 16 | — | Farm | Grain | — |
 | Tall Pines | 61, 27 | — | Logging camp | Timber | — |
 | Low Meadow | 33, 35 | — | Farm | Grain | — |
@@ -56,9 +56,9 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Port Lomas | 24, 32 | Farm (Grain) | — |
 | Port Lomas | 24, 33 | Farm (Grain) | — |
 | Port Lomas | 24, 34 | Farm (Grain) | — |
-| Halloway | 39, 16 | Mine (Ore) | — |
-| Halloway | 39, 17 | Mine (Ore) | — |
-| Halloway | 39, 18 | Mine (Ore) | — |
+| Halloway | 39, 16 | Coal mine (Coal) | — |
+| Halloway | 39, 17 | Coal mine (Coal) | — |
+| Halloway | 39, 18 | Coal mine (Coal) | — |
 
 ### Great Divide route quotes
 
@@ -133,19 +133,19 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Marlow ↔ Cutler | $4,400 | 0 / 0 | 19s | $16.14 | Furniture | Grain |
 | Marlow ↔ Norwood | $4,310 | 0 / 0 | 18s | $17.22 | Furniture | — |
 | Marlow ↔ Brandt | $3,440 | 0 / 0 | 12s | $11.85 | — | Lumber |
-| Marlow ↔ Linden | $3,350 | 0 / 0 | 12s | $11.11 | Furniture | Ore |
+| Marlow ↔ Linden | $3,350 | 0 / 0 | 12s | $11.11 | Furniture | Coal |
 | Marlow ↔ Eastmoor | $6,320 | 2 / 0 | 29s | $23.27 | Furniture | Grain |
 | Marlow ↔ Halloway | $5,930 | 2 / 0 | 27s | $23.11 | — | — |
 | Marlow ↔ Dunmore | $6,050 | 2 / 0 | 27s | $22.14 | Furniture | — |
-| Marlow ↔ Vesper | $7,130 | 2 / 0 | 34s | $27.92 | Furniture | Ore |
-| Marlow ↔ Quarry Bend | $8,000 | 2 / 0 | — | — | Furniture | Ore |
+| Marlow ↔ Vesper | $7,130 | 2 / 0 | 34s | $27.92 | Furniture | Coal |
+| Marlow ↔ Quarry Bend | $8,000 | 2 / 0 | — | — | Furniture | Coal |
 | Marlow ↔ Sable Creek | $7,520 | 2 / 0 | 37s | $30.35 | — | Lumber |
 | Marlow ↔ Union Fork | $9,200 | 2 / 0 | — | — | Furniture | Grain |
 | Marlow ↔ Garrison | $10,250 | 2 / 5 | — | — | Furniture | — |
 | Marlow ↔ Cape Orchard | $10,400 | 1 / 5 | — | — | — | — |
-| Marlow ↔ Upper Pit | $3,470 | 0 / 0 | 12s | — | — | Ore |
+| Marlow ↔ Upper Pit | $3,470 | 0 / 0 | 12s | — | — | Coal |
 | Marlow ↔ Long Acre | $2,540 | 0 / 0 | 6s | — | — | Grain |
-| Marlow ↔ Gray Pit | $6,920 | 2 / 0 | 34s | — | — | Ore |
+| Marlow ↔ Gray Pit | $6,920 | 2 / 0 | 34s | — | — | Coal |
 | Marlow ↔ Prairie Farm | $8,090 | 2 / 0 | — | — | — | Grain |
 | Marlow ↔ Low Meadow | $6,140 | 2 / 0 | 28s | — | — | Grain |
 | Redfield ↔ Ashford | $3,080 | 0 / 0 | 10s | $9.81 | Timber | — |
@@ -189,19 +189,19 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Port Lomas ↔ Cutler | $4,010 | 0 / 0 | 16s | $15.58 | Furniture | Grain |
 | Port Lomas ↔ Norwood | $5,960 | 0 / 0 | 29s | $26.23 | Furniture | — |
 | Port Lomas ↔ Brandt | $4,550 | 0 / 0 | 19s | $19.58 | — | Lumber |
-| Port Lomas ↔ Linden | $3,260 | 0 / 0 | 11s | $11.46 | Furniture | Ore |
+| Port Lomas ↔ Linden | $3,260 | 0 / 0 | 11s | $11.46 | Furniture | Coal |
 | Port Lomas ↔ Eastmoor | $6,710 | 2 / 0 | 31s | $25.85 | Furniture | Grain |
 | Port Lomas ↔ Halloway | $5,420 | 2 / 0 | 23s | $21.18 | — | — |
 | Port Lomas ↔ Dunmore | $4,490 | 2 / 0 | 16s | $15.16 | Furniture | — |
-| Port Lomas ↔ Vesper | $4,730 | 2 / 0 | 18s | $17.22 | Furniture | Ore |
-| Port Lomas ↔ Quarry Bend | $7,760 | 2 / 0 | 40s | $32.11 | Furniture | Ore |
+| Port Lomas ↔ Vesper | $4,730 | 2 / 0 | 18s | $17.22 | Furniture | Coal |
+| Port Lomas ↔ Quarry Bend | $7,760 | 2 / 0 | 40s | $32.11 | Furniture | Coal |
 | Port Lomas ↔ Sable Creek | $6,710 | 1 / 0 | 33s | $28.35 | — | Lumber |
 | Port Lomas ↔ Union Fork | $8,390 | 1 / 0 | — | — | Furniture | Grain |
 | Port Lomas ↔ Garrison | $8,840 | 1 / 4 | — | — | Furniture | — |
 | Port Lomas ↔ Cape Orchard | $8,090 | 2 / 4 | — | — | — | — |
-| Port Lomas ↔ Upper Pit | $5,480 | 0 / 0 | 26s | — | — | Ore |
+| Port Lomas ↔ Upper Pit | $5,480 | 0 / 0 | 26s | — | — | Coal |
 | Port Lomas ↔ Long Acre | $3,710 | 0 / 0 | 14s | — | — | Grain |
-| Port Lomas ↔ Gray Pit | $5,720 | 2 / 0 | 25s | — | — | Ore |
+| Port Lomas ↔ Gray Pit | $5,720 | 2 / 0 | 25s | — | — | Coal |
 | Port Lomas ↔ Prairie Farm | $8,450 | 2 / 4 | — | — | — | Grain |
 | Port Lomas ↔ Low Meadow | $3,740 | 2 / 0 | 11s | — | — | Grain |
 | Cutler ↔ Norwood | $7,010 | 0 / 0 | 36s | $29.18 | Grain | — |
@@ -247,14 +247,14 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Brandt ↔ Tall Pines | $9,800 | 2 / 5 | — | — | — | Timber |
 | Brandt ↔ Low Meadow | $5,870 | 2 / 0 | 26s | — | — | Grain |
 | Linden ↔ Eastmoor | $6,110 | 6 / 0 | 22s | $20.79 | — | Grain |
-| Linden ↔ Halloway | $4,880 | 2 / 0 | 19s | $16.62 | Ore | Furniture |
+| Linden ↔ Halloway | $4,880 | 2 / 0 | 19s | $16.62 | Coal | Furniture |
 | Linden ↔ Dunmore | $4,400 | 2 / 0 | 16s | $14.48 | — | Timber |
 | Linden ↔ Vesper | $5,480 | 2 / 0 | 23s | $19.93 | — | — |
 | Linden ↔ Quarry Bend | $6,950 | 2 / 0 | 33s | $27.71 | — | — |
 | Linden ↔ Sable Creek | $6,470 | 2 / 0 | 30s | $23.99 | — | — |
 | Linden ↔ Union Fork | $8,150 | 2 / 0 | — | — | — | Grain |
 | Linden ↔ Garrison | $8,840 | 2 / 5 | — | — | — | Timber |
-| Linden ↔ Cape Orchard | $8,960 | 2 / 5 | — | — | Ore | Furniture |
+| Linden ↔ Cape Orchard | $8,960 | 2 / 5 | — | — | Coal | Furniture |
 | Linden ↔ Pike Camp | $6,800 | 0 / 6 | 28s | — | — | Timber |
 | Linden ↔ Long Acre | $2,510 | 0 / 0 | 6s | — | — | Grain |
 | Linden ↔ Fen Camp | $3,890 | 2 / 0 | 12s | — | — | Timber |
@@ -270,15 +270,15 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Eastmoor ↔ Garrison | $5,630 | 0 / 0 | 29s | $21.46 | Grain | — |
 | Eastmoor ↔ Cape Orchard | $8,360 | 0 / 8 | — | — | Grain | Furniture |
 | Halloway ↔ Dunmore | $3,170 | 0 / 0 | 10s | $10.90 | Furniture | — |
-| Halloway ↔ Vesper | $4,370 | 0 / 0 | 19s | $16.67 | Furniture | Ore |
-| Halloway ↔ Quarry Bend | $4,040 | 0 / 0 | 19s | $13.67 | Furniture | Ore |
+| Halloway ↔ Vesper | $4,370 | 0 / 0 | 19s | $16.67 | Furniture | Coal |
+| Halloway ↔ Quarry Bend | $4,040 | 0 / 0 | 19s | $13.67 | Furniture | Coal |
 | Halloway ↔ Sable Creek | $3,290 | 0 / 0 | 11s | $11.14 | — | Lumber |
 | Halloway ↔ Union Fork | $4,970 | 0 / 0 | 22s | $19.33 | Furniture | Grain |
 | Halloway ↔ Garrison | $5,900 | 0 / 4 | 26s | $17.28 | Furniture | — |
 | Halloway ↔ Cape Orchard | $6,260 | 0 / 4 | 28s | $20.28 | — | — |
-| Halloway ↔ Upper Pit | $5,300 | 2 / 0 | 22s | — | — | Ore |
+| Halloway ↔ Upper Pit | $5,300 | 2 / 0 | 22s | — | — | Coal |
 | Halloway ↔ Long Acre | $5,570 | 2 / 0 | 24s | — | — | Grain |
-| Halloway ↔ Gray Pit | $2,900 | 0 / 0 | 9s | — | — | Ore |
+| Halloway ↔ Gray Pit | $2,900 | 0 / 0 | 9s | — | — | Coal |
 | Halloway ↔ Prairie Farm | $3,860 | 0 / 0 | 15s | — | — | Grain |
 | Halloway ↔ Low Meadow | $4,700 | 0 / 0 | 21s | — | — | Grain |
 | Dunmore ↔ Vesper | $3,140 | 0 / 0 | 10s | $10.45 | Timber | — |
@@ -294,7 +294,7 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Vesper ↔ Sable Creek | $5,270 | 0 / 0 | 25s | $20.18 | — | — |
 | Vesper ↔ Union Fork | $7,520 | 0 / 5 | 35s | $24.62 | — | Grain |
 | Vesper ↔ Garrison | $5,180 | 0 / 0 | 26s | $19.70 | — | Timber |
-| Vesper ↔ Cape Orchard | $5,180 | 0 / 4 | 21s | $14.15 | Ore | Furniture |
+| Vesper ↔ Cape Orchard | $5,180 | 0 / 4 | 21s | $14.15 | Coal | Furniture |
 | Vesper ↔ Pike Camp | $9,470 | 2 / 4 | — | — | — | Timber |
 | Vesper ↔ Long Acre | $6,290 | 2 / 0 | 28s | — | — | Grain |
 | Vesper ↔ Fen Camp | $4,070 | 0 / 0 | 16s | — | — | Timber |
@@ -304,7 +304,7 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Quarry Bend ↔ Sable Creek | $2,900 | 0 / 0 | 8s | $10.60 | — | — |
 | Quarry Bend ↔ Union Fork | $3,500 | 0 / 0 | 13s | $11.78 | — | Grain |
 | Quarry Bend ↔ Garrison | $4,760 | 0 / 0 | 21s | $18.76 | — | Timber |
-| Quarry Bend ↔ Cape Orchard | $6,290 | 0 / 0 | 32s | $24.97 | Ore | Furniture |
+| Quarry Bend ↔ Cape Orchard | $6,290 | 0 / 0 | 32s | $24.97 | Coal | Furniture |
 | Quarry Bend ↔ Pike Camp | $8,600 | 2 / 4 | — | — | — | Timber |
 | Quarry Bend ↔ Long Acre | $7,850 | 3 / 0 | 38s | — | — | Grain |
 | Quarry Bend ↔ Fen Camp | $4,940 | 0 / 0 | 24s | — | — | Timber |
@@ -326,9 +326,9 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Garrison ↔ Long Acre | $9,530 | 2 / 5 | — | — | — | Grain |
 | Garrison ↔ Prairie Farm | $2,900 | 0 / 0 | 9s | — | — | Grain |
 | Garrison ↔ Low Meadow | $7,010 | 0 / 3 | 34s | — | — | Grain |
-| Cape Orchard ↔ Upper Pit | $9,380 | 2 / 2 | — | — | — | Ore |
+| Cape Orchard ↔ Upper Pit | $9,380 | 2 / 2 | — | — | — | Coal |
 | Cape Orchard ↔ Long Acre | $9,770 | 2 / 5 | — | — | — | Grain |
-| Cape Orchard ↔ Gray Pit | $4,910 | 0 / 3 | 19s | — | — | Ore |
+| Cape Orchard ↔ Gray Pit | $4,910 | 0 / 3 | 19s | — | — | Coal |
 | Cape Orchard ↔ Prairie Farm | $4,340 | 0 / 0 | 19s | — | — | Grain |
 | Cape Orchard ↔ Low Meadow | $6,290 | 0 / 4 | 29s | — | — | Grain |
 
@@ -342,14 +342,14 @@ Start with timber from Pine Ridge to Mill Creek. Take lumber to Kingsport to mak
 
 | Center | Tile | New riders | Sites | Makes | Accepts besides mail |
 | --- | --- | ---: | --- | --- | --- |
-| Pine Ridge | 3, 3 | 6 | Logging camp | Timber | Grain, Furniture |
-| Mill Creek | 9, 7 | 4 | Sawmill | Timber → Lumber | Timber, Grain |
-| Fairfield | 5, 11 | 3 | Farm | Grain | Lumber, Furniture |
-| Kingsport | 18, 10 | 9 | Workshop | Lumber → Furniture | Lumber, Ore, Grain |
-| Iron Hill | 16, 3 | 2 | Mine | Ore | Timber, Grain, Furniture |
+| Pine Ridge | 3, 3 | 6 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Mill Creek | 9, 7 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Fairfield | 5, 11 | 3 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Kingsport | 18, 10 | 9 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Iron Hill | 16, 3 | 2 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
 | Birch Camp | 8, 2 | — | Logging camp | Timber | — |
 | Meadow Farm | 20, 6 | — | Farm | Grain | — |
-| West Pit | 1, 7 | — | Mine | Ore | — |
+| West Pit | 1, 7 | — | Coal mine | Coal | — |
 
 ### Iron Valley alternate depots
 
@@ -375,9 +375,9 @@ Start with timber from Pine Ridge to Mill Creek. Take lumber to Kingsport to mak
 | Mill Creek ↔ Meadow Farm | $3,830 | 2 / 0 | 13s | — | — | Grain |
 | Fairfield ↔ Kingsport | $4,130 | 2 / 0 | 15s | $13.23 | Grain | Furniture |
 | Fairfield ↔ Iron Hill | $4,040 | 1 / 0 | 15s | $14.08 | Grain | — |
-| Kingsport ↔ Iron Hill | $2,870 | 0 / 0 | 10s | $7.92 | Furniture | Ore |
+| Kingsport ↔ Iron Hill | $2,870 | 0 / 0 | 10s | $7.92 | Furniture | Coal |
 | Kingsport ↔ Meadow Farm | $2,420 | 0 / 0 | 5s | — | — | Grain |
-| Kingsport ↔ West Pit | $4,850 | 2 / 0 | 23s | — | — | Ore |
+| Kingsport ↔ West Pit | $4,850 | 2 / 0 | 23s | — | — | Coal |
 | Iron Hill ↔ Birch Camp | $3,380 | 2 / 0 | 9s | — | — | Timber |
 | Iron Hill ↔ Meadow Farm | $2,480 | 0 / 0 | 6s | — | — | Grain |
 
@@ -391,25 +391,25 @@ Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with
 
 | Center | Tile | New riders | Sites | Makes | Accepts besides mail |
 | --- | --- | ---: | --- | --- | --- |
-| Westfield | 3, 3 | 3 | Mine | Ore | Timber, Grain, Furniture |
-| Greenbank | 4, 9 | 5 | Logging camp | Timber | Grain, Furniture |
-| Alder Mill | 10, 6 | 4 | Sawmill | Timber → Lumber | Timber, Grain |
-| Dale | 9, 14 | 2 | Farm | Grain | Lumber, Furniture |
-| Easton | 18, 9 | 10 | Workshop | Lumber → Furniture | Lumber, Ore, Grain |
-| Larch | 20, 3 | 3 | Logging camp | Timber | Grain, Furniture |
-| Granary | 25, 6 | 5 | Farm | Grain | Lumber, Furniture |
-| Coal Bluff | 23, 14 | 2 | Mine | Ore | Timber, Grain, Furniture |
+| Westfield | 3, 3 | 3 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Greenbank | 4, 9 | 5 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Alder Mill | 10, 6 | 4 | Sawmill | Timber → Lumber | Timber, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Dale | 9, 14 | 2 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Easton | 18, 9 | 10 | Workshop | Lumber → Furniture | Lumber, Coal, Grain, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Larch | 20, 3 | 3 | Logging camp | Timber | Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Granary | 25, 6 | 5 | Farm | Grain | Lumber, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
+| Coal Bluff | 23, 14 | 2 | Coal mine | Coal | Timber, Grain, Furniture, Food, Merchandise, Fuel, Textiles, Paper, Automobiles |
 | Spruce Camp | 8, 2 | — | Logging camp | Timber | — |
 | South Farm | 17, 14 | — | Farm | Grain | — |
-| Hollow Mine | 3, 14 | — | Mine | Ore | — |
+| Hollow Mine | 3, 14 | — | Coal mine | Coal | — |
 
 ### Cedar Bend alternate depots
 
 | Town | Depot tile | Added coverage | Lost coverage |
 | --- | --- | --- | --- |
-| Easton | 19, 8 | Mine (Ore) | — |
-| Easton | 19, 9 | Mine (Ore) | — |
-| Easton | 19, 10 | Mine (Ore) | — |
+| Easton | 19, 8 | Coal mine (Coal) | — |
+| Easton | 19, 9 | Coal mine (Coal) | — |
+| Easton | 19, 10 | Coal mine (Coal) | — |
 
 ### Cedar Bend route quotes
 
@@ -418,7 +418,7 @@ Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with
 | Westfield ↔ Greenbank | $2,900 | 0 / 1 | 7s | $8.13 | — | Timber |
 | Westfield ↔ Alder Mill | $3,410 | 0 / 2 | 9s | $9.07 | — | — |
 | Westfield ↔ Dale | $3,950 | 0 / 1 | 15s | $12.49 | — | Grain |
-| Westfield ↔ Easton | $5,210 | 2 / 2 | 18s | $15.90 | Ore | Furniture |
+| Westfield ↔ Easton | $5,210 | 2 / 2 | 18s | $15.90 | Coal | Furniture |
 | Westfield ↔ Larch | $5,630 | 2 / 4 | 17s | $17.95 | — | Timber |
 | Westfield ↔ Granary | $6,560 | 2 / 4 | 25s | $20.28 | — | Grain |
 | Westfield ↔ Coal Bluff | $6,290 | 1 / 3 | 30s | $18.52 | — | — |
@@ -444,9 +444,9 @@ Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with
 | Dale ↔ Coal Bluff | $4,700 | 2 / 2 | 18s | $12.85 | Grain | — |
 | Easton ↔ Larch | $2,720 | 0 / 0 | 11s | $6.22 | Furniture | — |
 | Easton ↔ Granary | $2,930 | 0 / 0 | 10s | $8.40 | Furniture | Grain |
-| Easton ↔ Coal Bluff | $3,230 | 0 / 2 | 10s | $7.63 | Furniture | Ore |
+| Easton ↔ Coal Bluff | $3,230 | 0 / 2 | 10s | $7.63 | Furniture | Coal |
 | Easton ↔ South Farm | $2,510 | 0 / 0 | 6s | — | — | Grain |
-| Easton ↔ Hollow Mine | $4,670 | 2 / 0 | 18s | — | — | Ore |
+| Easton ↔ Hollow Mine | $4,670 | 2 / 0 | 18s | — | — | Coal |
 | Larch ↔ Granary | $2,630 | 0 / 0 | 7s | $7.70 | — | Grain |
 | Larch ↔ Coal Bluff | $4,010 | 0 / 2 | 17s | $9.99 | Timber | — |
 | Larch ↔ South Farm | $3,530 | 0 / 0 | 16s | — | — | Grain |

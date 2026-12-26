@@ -24,7 +24,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 29 | Any other value is rejected |
+| `version` | Save format, 30 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
 | `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |

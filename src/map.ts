@@ -1,6 +1,6 @@
 import { waiting, type Board } from './board'
 import { industryType } from './growth.ts'
-import { goods, type Cargo } from './market'
+import { goods, type Cargo, townGoods } from './market'
 import type { Block } from './signals'
 import { isSteam, profile } from './locomotives'
 import Phaser from 'phaser'
@@ -858,7 +858,10 @@ export function launch(
       const right = width / letters - w / 2 - (letter ? 32 : 4)
       const mid = Math.max(left, Math.min(right, x / letters))
       const { outputs, buys } = areas[i]
-      const wanted: Cargo[] = buys.filter((c) => c !== 'Mail')
+      // Every town buys the town goods, so they show only when asked for.
+      const wanted: Cargo[] = buys.filter(
+        (c) => c !== 'Mail' && (c === cargo || !townGoods.includes(c)),
+      )
       // At the player's stations, what is ready to load replaces what is made.
       const ready = built ? waiting(state, i, areas[i], network) : null
       const lines = [

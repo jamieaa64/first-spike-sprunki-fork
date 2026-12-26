@@ -30,6 +30,7 @@ This map covers the country from the Atlantic to Kansas City and from Montréal 
 - Cities follow their size in history. One with paid deliveries every year grows faster and can pass it. One without a railway tends to lag.
 - You can lay track and place a station where a city will be. When it is founded, your station serves it and takes its name.
 - Farms, camps, mines, sawmills and workshops are in new places in every game. A new city brings some of its own.
+- The economy starts with those five and has fifteen kinds by 1910. See [new industries](#new-industries).
 - Up to three rivals open lines. Each starts from one of the better pairs of cities and builds to others close by.
 - From far away, names give way to each other. Cities with a railway come first, then the largest. While building, the first click from far away moves closer.
 - Under **Start at**, choose a city by name. Markets lists your own stations. Choose any city on the map to see what it makes and buys.
@@ -301,9 +302,9 @@ Every kind of traffic belongs to one of five classes, as in the original game. T
 | --- | --- | --- |
 | Mail | Mail | Every town |
 | Passengers | Passengers | Every town |
-| Fast freight | Furniture | Workshop receiving lumber |
+| Fast freight | Furniture, livestock, food, merchandise, textiles, automobiles | Workshop receiving lumber, and [later industries](#new-industries) |
 | Slow freight | Lumber, grain | Sawmill receiving timber, farm |
-| Bulk freight | Timber, ore | Logging camp, mine |
+| Bulk freight | Timber, coal, oil | Logging camp, coal mine, oil well |
 
 These are normal 1872 rates for one carload, or one rider for passengers, with no waiting. A [new station](#new-stations) doubles them, which at the start of a new game means every destination. The short line is Pine Ridge to Mill Creek, about seven tiles, at 8 seconds by American and 5 by Ten-Wheeler. The long one is twenty tiles, at 22 and 14 seconds.
 
@@ -400,9 +401,32 @@ A collision has the same price as a lost bridge: the engines, cars and cargo are
 From the third year on, towns grow and industries come and go. All of it happens in January.
 
 - **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds one passenger for each destination every six seconds, and a fifth of a load of [mail](#mail) every eight. The larger the town, the less often it grows, and 20 is the most. The map adds a house for every two steps.
-- **Industries.** In at most one January out of six an industry opens near a town, closes, or becomes another kind. The last of each kind stays, and so do the farms, camps and mines with a name of their own. The news under the map says what happened. Open it to read the last twelve reports.
+- **Industries.** On the small maps, in at most one January out of six an industry opens near a town, closes, or becomes another kind. The last of each kind stays, and so do the farms, camps and mines with a name of their own. The news under the map says what happened. Open it to read the last twelve reports.
 
 A route stays as it is when a supplier or buyer on it closes. Loads already under way are still paid for, and what is left in stock can be hauled away. After that the cars run empty, without waiting, until you change the route. The train list says which trains need it.
+
+### New industries
+
+New kinds of industry arrive over the years. Each map has its own.
+
+| From | Industry | Takes | Makes | Maps |
+| ---: | --- | --- | --- | --- |
+| 1840 | Cotton farm | | Cotton | Eastern USA |
+| 1840 | Textile mill | Cotton | Textiles | Eastern USA |
+| 1860 | Oil well | | Oil | Eastern USA |
+| 1860 | Refinery | Oil | Fuel | Eastern USA |
+| 1865 | Cattle ranch | | Livestock | Eastern USA, Great Divide, Cedar Bend |
+| 1865 | Packing plant | Livestock | Food | Eastern USA, Great Divide, Cedar Bend |
+| 1870 | Paper mill | Timber | Paper | Eastern USA |
+| 1875 | Steel mill | Coal | Steel | Eastern USA, Great Divide, Iron Valley |
+| 1875 | Factory | Steel | Merchandise | Eastern USA, Great Divide, Iron Valley |
+| 1908 | Automobile plant | Steel | Automobiles | Eastern USA |
+
+Kinds of the same year arrive together in January, never before the third year of a game, and the news names a place for each. A small map gets one of each and Eastern USA gets several. Mills stand more than three tiles from their suppliers and buyers. If there is no room, they try again the next January. After that they open, close and change like the others.
+
+Every town buys food, merchandise, fuel, textiles, paper and automobiles, unless it makes them. The map label leaves these out unless you choose the cargo in **All freight**. Coal has buyers from the start: any town with a workshop.
+
+On Eastern USA about three industries open, close or change each year. Half of the time the new one is a kind that arrived later, and a later kind does not turn back into an early one. So the old economy slowly gives way to the new.
 
 You can pay for an industry yourself. Open **Pay for a new industry** at a station on the **Markets** tab. Your engineers use the nearest open land within three tiles, so the site can be outside a depot's area. The panel warns you first.
 
@@ -412,8 +436,12 @@ You can pay for an industry yourself. Open **Pay for a new industry** at a stati
 | Farm | $3,400 |
 | Sawmill | $3,400 |
 | Workshop | $6,800 |
+| Cotton farm, cattle ranch | $3,400 |
+| Textile mill, packing plant, paper mill | $5,100 |
+| Refinery, steel mill, factory | $6,800 |
+| Automobile plant | $8,500 |
 
-Mines cannot be built. A second sawmill or workshop has to stand more than six tiles from the first. What you paid counts in the company's net worth until the industry closes. You earn from hauling its goods, not from the industry itself.
+Mines and oil wells cannot be built, nor can a kind that has not arrived yet or does not belong to the map. Two industries that use the same material have to stand more than six tiles apart. What you paid counts in the company's net worth until the industry closes. You earn from hauling its goods, not from the industry itself.
 
 ### Hills and grades
 

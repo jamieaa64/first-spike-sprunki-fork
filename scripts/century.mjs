@@ -32,7 +32,7 @@ const services = [
   [3, 0, 'Furniture', 2],
   [0, 3, 'Mail', 2],
   [3, 0, 'Mail', 2],
-  [4, 3, 'Ore', 2],
+  [4, 3, 'Coal', 2],
   [2, 3, 'Grain', 2],
 ]
 // The fastest engine for mail and passengers, the strongest for freight.

@@ -175,7 +175,7 @@ test('no rival appears in the first year or before the player has a station', ()
 test('Cedar Bend has room for two rivals and the valley for one', () => {
   const most = (scenario) => {
     const world = createSimulation({ ...scenario, secondsPerMonth: 1 })
-    const s = world.fresh(100000)
+    const s = world.fresh(100000, 2)
     const [a, b] = world.towns
     assert.ok(world.build(s, [a.p, b.p]))
     world.tick(s, 600)

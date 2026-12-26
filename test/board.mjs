@@ -50,8 +50,8 @@ test('a station lists what is waiting to be picked up', () => {
     { cargo: 'Timber', loads: 0 },
   )
   // Leftovers of a closed industry can still be hauled away.
-  s.markets[0].stock.Ore = 2
-  assert.ok(list(0).goods.some(({ cargo }) => cargo === 'Ore'))
+  s.markets[0].stock.Coal = 2
+  assert.ok(list(0).goods.some(({ cargo }) => cargo === 'Coal'))
   const camp = sim.towns.findIndex((t) => t.rural)
   if (camp >= 0) assert.equal(list(camp).riders, null)
 })
