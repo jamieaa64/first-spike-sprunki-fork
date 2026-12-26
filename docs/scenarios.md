@@ -26,7 +26,7 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 
 ## A region
 
-**Current behavior.** Eastern USA, Western USA, England, Central Europe and Japan are regions: large maps of real places. They set these fields, and leave `river`, `hills`, `knolls`, `places` and `sites` empty.
+**Current behavior.** Eastern USA, Western USA, England, Central Europe, Japan and South Africa are regions: large maps of real places. They set these fields, and leave `river`, `hills`, `knolls`, `places` and `sites` empty.
 
 | Field | What it holds |
 | --- | --- |
@@ -39,6 +39,8 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 | later | The year each other industry arrives |
 | townBuys | Optional. What towns buy beside the town goods |
 | mainland | Optional. Keeps industries to land with a town on it, be it one island or several |
+| homes | Optional. For each kind of industry that keeps to one part of the map, the IDs of the towns it stands around. Kinds left out can go anywhere |
+| newCurrency | Optional. A year and a sign, for games that begin in that year or later. The sign never changes during a game |
 
 [region.mjs](../scripts/region.mjs) writes [eastern-usa.ts](../src/regions/eastern-usa.ts) and [western-usa.ts](../src/regions/western-usa.ts). What differs between them, such as the center, scale, rivers and cities, is in [regions.mjs](../scripts/regions.mjs). The first lines of the script name the downloads it needs. Coasts, lakes, rivers and city positions come from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), and heights from [NOAA's ETOPO1](https://www.ncei.noaa.gov/products/etopo-global-relief-model). City sizes come from [United States Historical City Populations, 1790–2010](https://github.com/cestastanford/historical-us-city-populations), compiled at Stanford from the census. All three are in the public domain. The choice of cities is our own. The script keeps rivers one square wide, so one bridge crosses them, and moves nothing by hand.
 
@@ -66,6 +68,16 @@ Japan's cities, rivers and coast choices are in [japan.mjs](../scripts/japan.mjs
 | `decades` | How many decades of city sizes to write | 14, so that a game from 1955 follows its cities to 2002. The others have 11 |
 
 Its heights are NOAA's ETOPO1 at every minute, from the ERDDAP server `coastwatch.pfeg.noaa.gov`, dataset `etopo180.csv0`, latitude 30 to 46.5 and longitude 128 to 147, saved as `etopo-japan.csv`. [Research](research.md#japan) describes its city figures.
+
+South Africa's cities, rivers and founding years are in [south-africa.mjs](../scripts/south-africa.mjs), which writes [south-africa.ts](../src/regions/south-africa.ts). These points are its own:
+
+- **South of the equator.** The map uses the same equal-area projection as the others, with parallels at 24 and 32 degrees south and its center at 28.6 south and 24.7 east. A square is 4.75 miles. The sums are in [projection.mjs](../scripts/projection.mjs), and a test takes squares of every region to degrees and back.
+- **Rivers.** Natural Earth gives the Orange, Vaal, Limpopo, Caledon, Tugela, Great Kei, Gourits, Pongola, Maputo and the western Olifants. The Great Fish, Breede, Mzimvubu, Lepelle and Komati were laid by hand from town to town. Rivers that are dry for much of the year, among them the Molopo, Auob, Marico, Notwani and Mogalakwena, are left out along with the salt pans, because the game would make each of them a wall of water.
+- **Decades.** It writes 16 decades of sizes, so a game from 1975 follows its cities to 2020.
+- **Heights.** NOAA's ETOPO1 at every minute, from the ERDDAP server `coastwatch.pfeg.noaa.gov`, dataset `etopo180.csv0`, latitude −37 to −20 and longitude 12 to 38, saved as `etopo-africa.csv`.
+- **Homes.** Gold, diamonds, coal, ore, sugar, wine, fruit, fish, timber, farms, steel, cars and coal fuel stand only within 14 squares of the towns listed for them. At the start of a game, and when a town is founded, those kinds are placed first: raw producers at up to four of their towns, and one works of each kind. So Johannesburg brings gold when it is founded in 1886.
+
+[Research](research.md#south-africa) describes its city figures.
 
 A new layout of industries is dealt again until every kind due by the first year is on the map. An industry with `city` stands in a city even though it needs a certain kind of land, such as a shipyard by the sea.
 

@@ -58,11 +58,27 @@ export function createCoverage(
 
   const centers = towns.map(({ p }) => p)
 
+  // The land, with the towns that some kinds keep to, those that are there yet.
+  const settledLand = (people: number[]) =>
+    scenario.homes
+      ? {
+          ...land,
+          homes: Object.fromEntries(
+            Object.entries(scenario.homes).map(([kind, ids]) => [
+              kind,
+              towns.flatMap(({ id, p }, i) =>
+                ids.includes(id) && people[i] ? [p] : [],
+              ),
+            ]),
+          ),
+        }
+      : land
+
   // The industries of a region, and the seed that follows.
   function deal(seed: number) {
     const sites = dealResources(
       towns.filter(({ demand }) => demand),
-      land,
+      settledLand(towns.map(({ demand }) => demand)),
       () => {
         const next = nextRandom(seed)
         seed = next.seed
@@ -184,6 +200,7 @@ export function createCoverage(
 
   return {
     land,
+    settledLand,
     centers,
     deal,
     startingSites,

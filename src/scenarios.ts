@@ -6,12 +6,14 @@ import {
   britishCompanies,
   europeanCompanies,
   japaneseCompanies,
+  southAfricanCompanies,
 } from './rivals.ts'
 import * as east from './regions/eastern-usa.ts'
 import * as west from './regions/western-usa.ts'
 import * as albion from './regions/england.ts'
 import * as centre from './regions/europe.ts'
 import * as nippon from './regions/japan.ts'
+import * as cape from './regions/south-africa.ts'
 
 const camp: Industry = {
   id: 'camp',
@@ -432,6 +434,127 @@ const electronics: Industry = {
   input: 'Metal',
   buys: ['Metal', 'Mail'],
 }
+// South Africa's own industries. Timber, coal, steel, wool, wine, fish and the rest
+// are shared with the other maps. A gold mine crushes its own ore, so it sends out
+// bullion, and it needs coal, timber and machinery from the first day.
+const goldmine: Industry = {
+  id: 'goldmine',
+  late: true,
+  name: 'Gold mine',
+  output: 'Metal',
+  buys: ['Coal', 'Timber', 'Merchandise', 'Grain', 'Mail'],
+  takes: ['Coal', 'Timber', 'Merchandise'],
+}
+const diamondmine: Industry = {
+  id: 'diamondmine',
+  late: true,
+  name: 'Diamond mine',
+  output: 'Diamonds',
+  buys: ['Coal', 'Timber', 'Merchandise', 'Grain', 'Mail'],
+  takes: ['Coal', 'Timber', 'Merchandise'],
+}
+const cutter: Industry = {
+  id: 'cutter',
+  late: true,
+  price: 6800,
+  name: 'Diamond works',
+  output: 'Merchandise',
+  input: 'Diamonds',
+  buys: ['Diamonds', 'Mail'],
+}
+const canefield: Industry = {
+  id: 'canefield',
+  late: true,
+  land: 'low',
+  price: 3400,
+  name: 'Sugar farm',
+  output: 'Cane',
+  buys: ['Grain', 'Mail'],
+}
+const sugarmill: Industry = {
+  id: 'sugarmill',
+  late: true,
+  price: 5100,
+  name: 'Sugar mill',
+  output: 'Sugar',
+  input: 'Cane',
+  buys: ['Cane', 'Coal', 'Mail'],
+}
+const jamworks: Industry = {
+  id: 'jamworks',
+  late: true,
+  price: 5100,
+  name: 'Jam factory',
+  output: 'Food',
+  input: 'Sugar',
+  buys: ['Sugar', 'Fruit', 'Coal', 'Mail'],
+}
+const flourmill: Industry = {
+  id: 'flourmill',
+  late: true,
+  price: 3400,
+  name: 'Flour mill',
+  output: 'Food',
+  input: 'Grain',
+  buys: ['Grain', 'Coal', 'Mail'],
+}
+const wagonworks: Industry = {
+  id: 'wagonworks',
+  late: true,
+  price: 5100,
+  name: 'Wagon works',
+  output: 'Merchandise',
+  input: 'Lumber',
+  buys: ['Lumber', 'Coal', 'Mail'],
+}
+// It stands on any ground, unlike the ore mine of the other maps.
+const orepit: Industry = {
+  id: 'orepit',
+  late: true,
+  name: 'Ore mine',
+  output: 'Ore',
+  buys: ['Coal', 'Timber', 'Grain', 'Mail'],
+}
+const coalfuel: Industry = {
+  id: 'coalfuel',
+  late: true,
+  price: 8500,
+  name: 'Coal fuel plant',
+  output: 'Fuel',
+  input: 'Coal',
+  buys: ['Coal', 'Mail'],
+}
+// It brings goods in and sends the country's wool, sugar and minerals abroad.
+const exportharbor: Industry = {
+  id: 'exportharbor',
+  late: true,
+  land: 'coast',
+  name: 'Harbor',
+  output: 'Merchandise',
+  buys: [
+    'Wool',
+    'Wine',
+    'Sugar',
+    'Diamonds',
+    'Metal',
+    'Ore',
+    'Coal',
+    'Grain',
+    'Fruit',
+    'Mail',
+  ],
+  takes: [
+    'Wool',
+    'Wine',
+    'Sugar',
+    'Diamonds',
+    'Metal',
+    'Ore',
+    'Coal',
+    'Grain',
+    'Fruit',
+  ],
+}
 export const industries = [
   camp,
   sawmill,
@@ -480,6 +603,17 @@ export const industries = [
   shipyard,
   oilport,
   electronics,
+  goldmine,
+  diamondmine,
+  cutter,
+  canefield,
+  sugarmill,
+  jamworks,
+  flourmill,
+  wagonworks,
+  orepit,
+  coalfuel,
+  exportharbor,
 ]
 // The everyday industries of a map.
 export const commonKinds = ({ common }: { common?: string[] }) =>
@@ -554,6 +688,9 @@ export type Scenario = {
   townBuys?: Cargo[]
   // Industries keep to land that has a town on it, be it one island or several.
   mainland?: true
+  // Industries that keep to one part of the map: the kind, and the IDs of the
+  // towns it stands around, once they are founded.
+  homes?: Record<string, string[]>
   contract?: { cargo: Cargo; loads: number }
   // A real region, square by square, in place of the river, hills and knolls.
   // Its industries are dealt out by resources.ts. See regions/.
@@ -563,6 +700,9 @@ export type Scenario = {
   // dollars if not given.
   stock?: Stock
   currency?: string
+  // Another sign for a game that begins in this year or later. It never changes
+  // during a game.
+  newCurrency?: [year: number, sign: string]
   // The railroads that can compete here. The American ones if not given.
   companies?: { id: string; name: string; president: string }[]
   // How long a square reads on screen. Two miles if not given.
@@ -991,6 +1131,137 @@ export const japan: Scenario = {
   places: [],
   sites: [],
 }
+// From the Cape to the Limpopo, with Lesotho, Eswatini and the towns of the
+// neighbors that lie within the frame. The wars are not modeled.
+export const southAfrica: Scenario = {
+  id: 'south-africa',
+  title: 'South Africa',
+  starts: [1870, 1886, 1925, 1975],
+  common: [
+    'camp',
+    'sawmill',
+    'wagonworks',
+    'sheepfarm',
+    'farm',
+    'flourmill',
+    'canefield',
+    'sugarmill',
+    'jamworks',
+    'vineyard',
+    'winery',
+    'exportharbor',
+  ],
+  later: {
+    diamondmine: 1870,
+    orepit: 1870,
+    mine: 1880,
+    goldmine: 1886,
+    woolmill: 1891,
+    orchard: 1892,
+    ranch: 1899,
+    packer: 1899,
+    fishery: 1902,
+    powerplant: 1909,
+    smelter: 1920,
+    cutter: 1928,
+    steelworks: 1934,
+    factory: 1936,
+    papermill: 1938,
+    autos: 1939,
+    oilport: 1954,
+    refinery: 1954,
+    coalfuel: 1955,
+  },
+  homes: {
+    camp: [
+      'george', 'knysna', 'pietermaritzburg', 'estcourt', 'port-shepstone',
+      'kokstad', 'umtata', 'king-williams-town', 'butterworth', 'grahamstown',
+      'lydenburg', 'barberton', 'nelspruit', 'piet-retief', 'mbabane', 'manzini',
+      'vryheid', 'pretoria', 'rustenburg', 'potgietersrus', 'pietersburg',
+      'tzaneen', 'louis-trichardt', 'thohoyandou', 'lourenco-marques', 'xaixai',
+      'paarl', 'swellendam',
+    ],
+    farm: [
+      'malmesbury', 'swellendam', 'ceres', 'mossel-bay', 'queenstown',
+      'king-williams-town', 'butterworth', 'umtata', 'aliwal-north', 'maseru',
+      'mafeteng', 'hlotse', 'bloemfontein', 'thaba-nchu', 'bethlehem',
+      'harrismith', 'kroonstad', 'welkom', 'klerksdorp', 'potchefstroom',
+      'lichtenburg', 'mafeking', 'zeerust', 'rustenburg', 'johannesburg',
+      'bethal', 'standerton', 'middelburg', 'ladysmith', 'pietermaritzburg',
+      'manzini', 'xaixai', 'serowe', 'molepolole', 'kanye', 'mochudi',
+      'thohoyandou', 'jagersfontein', 'barkly-west',
+    ],
+    canefield: [
+      'durban', 'stanger', 'port-shepstone', 'empangeni', 'komatipoort',
+    ],
+    sugarmill: [
+      'durban', 'stanger', 'port-shepstone', 'empangeni', 'komatipoort',
+      'pietermaritzburg',
+    ],
+    jamworks: [
+      'durban', 'pietermaritzburg', 'stanger', 'port-shepstone', 'empangeni',
+      'cape-town', 'paarl', 'stellenbosch', 'worcester', 'port-elizabeth',
+      'grahamstown', 'johannesburg', 'nelspruit',
+    ],
+    vineyard: [
+      'cape-town', 'stellenbosch', 'paarl', 'worcester', 'malmesbury',
+      'swellendam', 'oudtshoorn', 'upington',
+    ],
+    winery: [
+      'cape-town', 'stellenbosch', 'paarl', 'worcester', 'malmesbury',
+      'swellendam', 'oudtshoorn', 'upington',
+    ],
+    diamondmine: ['kimberley', 'barkly-west', 'jagersfontein', 'cullinan'],
+    orepit: [
+      'springbok', 'messina', 'postmasburg', 'sishen', 'rustenburg',
+      'thabazimbi', 'phalaborwa',
+    ],
+    mine: [
+      'newcastle', 'dundee', 'vryheid', 'queenstown', 'vereeniging', 'springs',
+      'witbank', 'middelburg', 'ermelo', 'bethal', 'secunda', 'sasolburg',
+      'ellisras',
+    ],
+    goldmine: [
+      'johannesburg', 'krugersdorp', 'springs', 'klerksdorp', 'barberton',
+      'welkom',
+    ],
+    cutter: ['johannesburg', 'kimberley', 'cape-town'],
+    orchard: [
+      'paarl', 'ceres', 'worcester', 'stellenbosch', 'george', 'uitenhage',
+      'grahamstown', 'nelspruit', 'tzaneen', 'rustenburg',
+    ],
+    fishery: [
+      'saldanha', 'cape-town', 'mossel-bay', 'port-nolloth', 'luderitz',
+      'port-elizabeth',
+    ],
+    steelworks: ['pretoria', 'vereeniging', 'newcastle', 'witbank', 'saldanha'],
+    autos: ['port-elizabeth', 'uitenhage', 'east-london', 'durban', 'pretoria'],
+    coalfuel: ['sasolburg', 'secunda'],
+  },
+  townBuys: ['Wine', 'Sugar', 'Fish'],
+  mainland: true,
+  // MERGE: change this line to `stock: 'africa'` once engines.ts has that list.
+  stock: 'britain',
+  companies: southAfricanCompanies,
+  currency: '£',
+  newCurrency: [1961, 'R'],
+  cols: 256,
+  rows: 192,
+  seed: 1870,
+  cash: 12000,
+  year: 1870,
+  secondsPerMonth: 20,
+  rivals: 3,
+  hint: 'Join two towns a short way apart, or take timber to a sawmill nearby.',
+  terrain: cape.terrain,
+  milesPerSquare: 4.75,
+  river: () => -1,
+  hills: () => false,
+  knolls: [],
+  towns: settlements(cape.cities, 1870),
+  places: [],
+  sites: [],
+}
 // The same map in a later year. Its cities have the size they had by then, and
 // the opening cash buys as much as in the first year.
 export function startingIn(scenario: Scenario, year: number): Scenario {
@@ -998,6 +1269,10 @@ export function startingIn(scenario: Scenario, year: number): Scenario {
   return {
     ...scenario,
     year,
+    currency:
+      scenario.newCurrency && year >= scenario.newCurrency[0]
+        ? scenario.newCurrency[1]
+        : scenario.currency,
     cash:
       Math.round((scenario.cash * dollar(year)) / dollar(scenario.year) / 100) *
       100,
@@ -1020,6 +1295,7 @@ export const scenarios = [
   england,
   europe,
   japan,
+  southAfrica,
   territory,
   valley,
   bend,

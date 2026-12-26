@@ -65,6 +65,16 @@ export const japaneseCompanies = [
   },
   { id: 'snow-country', name: 'Snow Country', president: 'Sachiko Aono' },
 ]
+// The railroads of South Africa.
+export const southAfricanCompanies = [
+  { id: 'aloe-coast', name: 'Aloe Coast', president: 'Nomvula Sithebe' },
+  { id: 'karoo-star', name: 'Karoo Star', president: 'Alida Vosburg' },
+  {
+    id: 'thornveld-junction',
+    name: 'Thornveld Junction',
+    president: 'Hassan Davids',
+  },
+]
 export const rivalCash = 8500
 // What a rival pays for the trains on a new route, and keeps in hand.
 export const rivalTrains = 1600

@@ -50,6 +50,10 @@ const classOf: Record<Traffic, number> = {
   Sake: 2,
   Cocoons: 3,
   Rice: 3,
+  // South Africa's own.
+  Diamonds: 2,
+  Sugar: 3,
+  Cane: 4,
 }
 export const payClass = (traffic: Traffic) => classes[classOf[traffic]]
 // Dollars of 1872 per point of value in a full car. Sets the size of the economy:

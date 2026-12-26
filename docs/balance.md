@@ -45,6 +45,24 @@ The same test gave 29,657 to 30,381 on England from London to Brighton in 1870, 
 
 A line that is nothing but a ferry is poor business. In five years from 1872, one train from Okayama to Takamatsu took in 1,717 to 2,411 above its running costs, Shimonoseki to Kokura 327 to 729, and Aomori to Hakodate 316. The first freight run that the map suggests covered its running costs and added to the cash in all twelve games tried. An automatic player also ran Japan for forty years with friendly rivals. After thirty of them, from 1872, it was worth 78,412, 333,494 and 204,693 in three games. That is low beside the other large maps, and it stays so. Both the land and the small early engines hold it back.
 
+### First lines in South Africa
+
+**Measured 2026-12-26**, with the British engines that the map borrows for now, so measure again once it sells its own. The test is the one used for Japan: two trains of the fastest engine that the money could buy, no rivals, the starting money of the year, and three layouts of industries. The mail train had two cars. Money is in pounds, and in rand from 1975.
+
+| Line | First year | Track and stations | Cash after the first train, or both | Cash after 5 years |
+| --- | ---: | ---: | ---: | ---: |
+| Cape Town to Paarl | 1870 | 2,934 | 2,732 | 10,388 to 11,498 |
+| Durban to Pietermaritzburg | 1870 | 3,821 | 1,845 | 18,455 to 19,750 |
+| Port Elizabeth to Grahamstown | 1870 | 4,330 | 1,336 | 2,413 to 2,934 |
+| Johannesburg to Pretoria | 1886 | 2,044 | 1,956 | 10,861 to 12,979 |
+| Kimberley to Bloemfontein | 1886 | 3,648 | 352 | 21,934 to 23,478 |
+| Johannesburg to Pretoria | 1925 | 3,982 | 5,299 | 34,372 to 34,731 |
+| Durban to Pietermaritzburg | 1925 | 5,299 | 3,982 | 35,385 to 42,967 |
+| Johannesburg to Pretoria | 1975 | 12,218 | 3,847 | 95,408 to 121,588 |
+| Durban to Pietermaritzburg | 1975 | 16,260 | 5,195 | 110,848 to 133,860 |
+
+The first freight run that the map suggests also added to the cash in all twelve games tried, three for each first year. Port Elizabeth to Grahamstown shows that a hilly line between small towns barely covers its costs. Nothing was tuned to match another map. The opening cash of 12,000 was chosen so that a sensible first line leaves room for a second train: with 10,000, some first lines in 1925 and 1975 could not buy the engine they were built for. No automatic player has run this map for forty years.
+
 ### Before the later additions
 
 **Measured 2026-12-26**, when pay and costs began to follow what a dollar bought. An automatic player ran each map twice, with friendly rivals and up to 30 trains. Twice a year it tried its likeliest lines and services on a copy of the game and bought the best, if it promised at least 12% a year. It replaced engines at twenty years. It was never dismissed and never went broke. Net worth is in dollars of the day.

@@ -59,6 +59,10 @@ The large maps can also begin later. Choose the first year beside **New game** a
 | | 1910 | ¥7,800 | 109 |
 | | 1930 | ¥13,900 | 109 |
 | | 1955 | ¥22,400 | 109 |
+| South Africa | 1870 | £12,000 | 65 |
+| | 1886 | £8,500 | 85 |
+| | 1925 | £16,600 | 106 |
+| | 1975 | R51,100 | 115 |
 
 A later game opens with the cities at their size for that year, the industries that have arrived by then, and the engines and prices of the day. The opening cash differs because prices do. It buys about as much in every year of the same map. The career is as long as the difficulty says, counted from the first year.
 
@@ -110,6 +114,21 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Ore mines and smelters arrive in 1877, paper mills in 1889, power plants in 1895, steel mills and shipyards in 1901, factories in 1915, oil terminals and refineries in 1950, automobile plants in 1952 and electronics works in 1958.
 - It has three rivals of its own. Its shops sell [its own engines](#engines-of-japan).
 - The wars change nothing on the railway beyond the [quiet years](#surprises), and no game begins between 1937 and 1950. Smaller islands show on the map without towns. Okinawa is not on it.
+
+### South Africa
+
+**Current behavior.** This map covers South Africa, Lesotho, Eswatini and the parts of Namibia, Botswana and Mozambique that lie around them. It begins in 1870. A square is four and three quarter miles across. It works like Eastern USA, with these differences:
+
+- Of its 117 cities, 65 are there at the start. Kimberley appears in 1871, Johannesburg in 1886, and Welkom, Sasolburg and Secunda in the twentieth century. Maseru, Molepolole, Kanye, Lourenço Marques and Windhoek are there from the start and can be served like any other.
+- Money is in pounds in games that begin before 1961, and in rand in a game from 1975. It stays the same for the whole game.
+- **The coast and the high plains are far apart.** Mountains stand behind Durban and Cape Town, and a line over them costs much more than one inland. The Karoo and the high plains are flat and cheap to cross, but towns there are far apart.
+- **Industries keep to their own country.** Vineyards stand in the south-west, sugar around Durban and to the north of it, diamonds around Kimberley and coal in the north-east. Sheep farms and cattle ranches can be anywhere.
+- **Gold** arrives with Johannesburg in 1886. A gold mine sends out metal, and buys coal, timber, grain and merchandise from the first day. The nearest harbors are hundreds of miles away, so the race is to reach it.
+- **Diamonds** go to a harbor, and from 1928 also to a diamond works. A mine digs few loads at a time, like any other, and a diamond pays as fast freight.
+- Harbors buy wool, wine, sugar, diamonds, metal, ore, coal, grain and fruit, even with no town in reach, and bring in merchandise. Besides the usual town goods, every town buys wine, sugar and fish.
+- There are no oil wells. Oil comes in by sea from 1954, and from 1955 fuel is also made from coal.
+- It has three rivals of its own. For now its shops sell the British engines.
+- The wars change nothing on the railway beyond the [quiet years](#surprises).
 
 ### Railway scenes
 
@@ -686,6 +705,30 @@ Japan starts with logging camps, coal mines, rice farms, sake breweries, silk fa
 
 A shipyard buys steel, timber and coal, and sends nothing by rail.
 
+South Africa starts with logging camps, sawmills, wagon works, sheep farms, farms, flour mills, sugar farms, sugar mills, jam factories, vineyards, wineries, harbors, diamond mines and ore mines. These come later:
+
+| Industry | Takes | Makes | Arrives |
+| --- | --- | --- | ---: |
+| Coal mine | | Coal | 1880 |
+| Gold mine | | Metal | 1886 |
+| Woolen mill | Wool | Textiles | 1891 |
+| Orchard | | Fruit | 1892 |
+| Cattle ranch | | Livestock | 1899 |
+| Packing plant | Livestock | Food | 1899 |
+| Fishing port | | Fish | 1902 |
+| Power plant | | | 1909 |
+| Smelter | Ore | Metal | 1920 |
+| Diamond works | Diamonds | Merchandise | 1928 |
+| Steel mill | Coal | Steel | 1934 |
+| Factory | Steel | Merchandise | 1936 |
+| Paper mill | Timber | Paper | 1938 |
+| Automobile plant | Steel | Automobiles | 1939 |
+| Oil terminal | | Oil | 1954 |
+| Refinery | Oil | Fuel | 1954 |
+| Coal fuel plant | Coal | Fuel | 1955 |
+
+A sugar farm sends cane to a sugar mill, and that sends sugar to a jam factory, a town or a harbor. A wagon works makes merchandise from lumber.
+
 You can pay for an industry yourself. Open **Pay for a new industry** at a station on the **Markets** tab. Your engineers use the nearest open land within three tiles, so the site can be outside a depot's area. The panel warns you first.
 
 | Industry | Price |
@@ -702,6 +745,8 @@ You can pay for an industry yourself. Open **Pay for a new industry** at a stati
 On England the prices are in pounds. A hop garden or sheep farm costs £3,400, a brewery or glass works £5,100 and a chemical works £6,800.
 
 On Japan they are in yen. A rice farm, silk farm, tea garden, fishing port or sake brewery costs ¥3,400, a silk mill or weaver ¥5,100, a shipyard ¥6,800 and an electronics works ¥8,500. Harbors and oil terminals cannot be built.
+
+On South Africa they are in the money of the game. A sugar farm or flour mill costs 3,400, a sugar mill, jam factory or wagon works 5,100, a diamond works 6,800 and a coal fuel plant 8,500. An industry that keeps to one part of the country can only be built there.
 
 Mines and oil wells cannot be built, nor can a kind that has not arrived yet or does not belong to the map. Two industries that use the same material have to stand more than six tiles apart. What you paid counts in the company's net worth until the industry closes. You earn from hauling its goods, not from the industry itself.
 
@@ -845,7 +890,7 @@ The game never mentions these. They are in [surprises.ts](../src/surprises.ts), 
 - **Names.** Some names of trains and railroads get an answer, among them Casey Jones, Old 97, Little Engine and Rainbow. Rainbow also paints its coaches.
 - **The auditor.** The story changes each time the key is used.
 - **The serpent.** On about one trip in thirteen, something swims beside a train on a ferry, where the water is wide enough.
-- **Quiet years.** There are no tales, circus, visitors or serpent in a map's own years of war. Those are 1861 to 1865, 1917 to 1918 and 1941 to 1945 in the United States, 1914 to 1918 and 1939 to 1945 in England and Central Europe, and 1937 to 1945 in Japan. Japan is also quiet in 1954, when the railway ferry Toya Maru was lost. The news has one plain line when a war begins and one when it ends, and one for the end of slavery in the United States. Trains, prices and cargo do not change. Disasters are left out.
+- **Quiet years.** There are no tales, circus, visitors or serpent in a map's own years of war. Those are 1861 to 1865, 1917 to 1918 and 1941 to 1945 in the United States, 1914 to 1918 and 1939 to 1945 in England and Central Europe, and 1937 to 1945 in Japan. In South Africa they are 1899 to 1902, 1914 to 1918 and 1939 to 1945. South Africa is also quiet in 1960 and 1976, the years of the killings at Sharpeville and Soweto, and Japan in 1954, when the railway ferry Toya Maru was lost. The news has one plain line when a war begins and one when it ends, and one for the end of slavery in the United States. Trains, prices and cargo do not change. Disasters are left out.
 
 ## Rivals and rate wars
 

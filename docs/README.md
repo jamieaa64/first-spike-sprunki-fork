@@ -23,7 +23,7 @@ First Spike is a single-player browser game about building a railroad company. T
 | How does our plan compare with the original game? | [Original game research](research.md) | Evidence, agreed pay direction and recommended build order |
 | What did the other versions of the series have? | [Series notes](series.md) | Direction, facts from a fan wiki, and what we plan to use |
 | What is behind the Japan map? | [Research for Japan](research-japan.md) | What was used, corrected or left for later |
-| What would a South Africa map need? | [South Africa](research-south-africa.md) | Unchecked research for a map that is not built |
+| What is behind the South Africa map? | [Research for South Africa](research-south-africa.md) | What was used, corrected or left for later |
 | What should a century of play feel like? | [Design brief](design.md) | Proposed progression and acceptance cases |
 
 ## Proposed systems

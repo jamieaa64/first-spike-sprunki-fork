@@ -11,6 +11,9 @@ type Land = {
   water: (p: number) => boolean
   sea: (p: number) => boolean
   river: (p: number) => boolean
+  // Kinds that keep to one part of the map, with the squares of the towns there
+  // that have been founded. Other kinds can go anywhere.
+  homes?: Record<string, number[]>
 }
 // The share of cities that begin with a works, and with a farm, camp or mine
 // on their edge.
@@ -22,6 +25,8 @@ const nearby = 1
 // that only some maps have.
 const lateShare = 0.4
 const countryside = 14
+// Raw producers sure to be there of each kind that keeps to one part of the map.
+const homeProducers = 4
 // Works and what feeds them stand further apart than this, so that goods have
 // to travel. Works of one kind keep twice the distance.
 const feedGap = 3
@@ -42,12 +47,27 @@ function pickRaw(kinds: Industry[], random: () => number) {
   return from[Math.floor(random() * from.length)]?.id
 }
 
+// Whether a square is in the part of the map where this kind belongs: as near to
+// one of its towns as the country around a city reaches.
+export const atHome = (
+  { id }: Pick<Industry, 'id'>,
+  p: number,
+  { cols, homes }: Pick<Land, 'cols' | 'homes'>,
+) =>
+  !homes?.[id] ||
+  homes[id].some(
+    (q) =>
+      Math.abs((p % cols) - (q % cols)) <= countryside &&
+      Math.abs(Math.floor(p / cols) - Math.floor(q / cols)) <= countryside,
+  )
+
 // Whether an industry without an input belongs on this square.
 export function suited(
-  { land }: Pick<Industry, 'land'>,
+  { id, land }: Pick<Industry, 'id' | 'land'>,
   p: number,
-  { cols, rows, height, sea, river }: Omit<Land, 'water'>,
+  { cols, rows, height, sea, river, homes }: Omit<Land, 'water'>,
 ) {
+  if (!atHome({ id }, p, { cols, homes })) return false
   if (!land) return true
   if (land === 'high' || land === 'low')
     return height(p) >= highGround === (land === 'high')
@@ -97,7 +117,7 @@ export function dealResources(
     const kinds = late.filter(
       (kind) =>
         isWorks(kind) === works &&
-        ((works && !kind.city) || suited(kind, p, land)),
+        (works && !kind.city ? atHome(kind, p, land) : suited(kind, p, land)),
     )
     return kinds.length && random() < lateShare
       ? pickRaw(kinds, random)
@@ -137,16 +157,43 @@ export function dealResources(
       ? p
       : -1
   }
+  // Puts a raw producer near a town, of a given kind or of any that belongs there.
+  const scatter = (p: number, from: number, to: number, only?: Industry) => {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const step = () =>
+        Math.floor(random() * (2 * to + 1)) - to
+      const [i, j] = [step(), step()]
+      if (Math.max(Math.abs(i), Math.abs(j)) < from) continue
+      const q = open((p % cols) + i, Math.floor(p / cols) + j)
+      if (q < 0) continue
+      const kind = only ? suited(only, q, land) && only.id : raw(q)
+      if (kind && add(q, kind)) return true
+    }
+    return false
+  }
   const shuffled = towns
     .map(({ p }) => ({ p, order: random() }))
     .sort((a, b) => a.order - b.order)
+  // Kinds that keep to one part of the map would seldom turn up by chance, so they
+  // come first: one works of each, and raw producers at a few of their own towns.
+  for (const kind of [...(common ?? []), ...late]) {
+    const own = land.homes?.[kind.id]
+    if (!own) continue
+    let left = isWorks(kind) ? 1 : homeProducers
+    for (const { p } of shuffled.filter(({ p }) => own.includes(p))) {
+      const placed = isWorks(kind)
+        ? !used.has(p) && add(p, kind.id)
+        : scatter(p, 2, 7, kind)
+      if (placed && !--left) break
+    }
+  }
   for (const { p } of shuffled) {
     if (random() >= worksShare || used.has(p)) continue
     const recent = newcomer(true, p)
     if (recent && add(p, recent)) continue
     if (common) {
       const works = common
-        .filter(({ input }) => input)
+        .filter((kind) => kind.input && atHome(kind, p, land))
         .map(({ id }) => ({ id, order: random() }))
         .sort((a, b) => a.order - b.order)
       works.some(({ id }) => add(p, id))
@@ -156,17 +203,6 @@ export function dealResources(
     if (!add(p, kind)) add(p, kind === 'sawmill' ? 'workshop' : 'sawmill')
   }
   for (const { p } of towns) used.add(p)
-  const scatter = (p: number, from: number, to: number) => {
-    for (let attempt = 0; attempt < 12; attempt++) {
-      const step = () =>
-        Math.floor(random() * (2 * to + 1)) - to
-      const [i, j] = [step(), step()]
-      if (Math.max(Math.abs(i), Math.abs(j)) < from) continue
-      const q = open((p % cols) + i, Math.floor(p / cols) + j)
-      const kind = q >= 0 && raw(q)
-      if (kind && add(q, kind)) return
-    }
-  }
   for (const { p } of shuffled) {
     if (random() < edgeShare) scatter(p, 1, 1)
     for (let i = 0; i < nearby; i++) {

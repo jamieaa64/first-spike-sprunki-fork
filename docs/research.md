@@ -246,6 +246,44 @@ The figures are in [japan.mjs](../scripts/japan.mjs), in three sets that are kep
 
 Sizes between those years are drawn evenly. The counts of 1945 are not used. Kokura stands for the five towns that became Kitakyushu in 1963, and Takada for Joetsu. The founding years of the seven Hokkaido towns are from their articles in the Japanese Wikipedia, and mark the first settlers or the first village office. The choice of 109 cities is our own.
 
+## South Africa
+
+**Current behavior.** The original has no map of southern Africa. [Later games of the series](series.md) go there. What we read beforehand, with corrections, is in [the research for South Africa](research-south-africa.md).
+
+**What the game leaves out.** Much of this railway was built and run by people working under coercion and discrimination: convicts, indentured workers, and Black workers who did most of the heavy labor and were pushed out for white ones after 1924. Its trains and stations were segregated, and it carried migrant workers to the mines. This light game does not model any of that, and it does not claim that the story was otherwise. So people are never a cargo, there is no migrant, convict or removals mechanic, and passengers have no classes by race. The game makes no jokes about these things. No colonial figure is a hero, a president or a portrait. The sources are in [telling it honestly](research-south-africa.md#9-telling-it-honestly).
+
+**Industries.** The places are close to where each trade stood, by the lists of towns in [scenarios.ts](../src/scenarios.ts). These points are ours:
+
+- The [research](research-south-africa.md#5-industries-and-cargo) cites sources for gold, diamonds, steel and coal fuel. Most other arrival years are from general knowledge and not checked. Coal starts in 1880, steel in 1934 with the Pretoria works, and coal fuel in 1955 with Sasolburg.
+- A gold mine crushes its own ore on the spot, so it sends metal and needs no smelter. Copper, iron and platinum are all "ore".
+- Sugar goes to a jam factory, so that a first game has a chain with a finished product.
+- Diamonds travelled in tiny amounts. Here they come in carloads like everything else.
+- Sugar and diamonds are paid as fast freight and cane as slow freight, with diamonds a class higher than sugar.
+
+**Money.** Pounds on screen, on the American price index, as in England. The rand replaced the pound in February 1961 at two to the pound. A game that begins before then keeps pounds to its end, and one from 1975 has rand from its start. The figures are never doubled. This is a deliberate liberty.
+
+**Rivals.** Aloe Coast, Karoo Star and Thornveld Junction, and their presidents, are invented. One web search for each set of names found no railway and no known person, which is not proof. After 1910 the railways were a state concern, so private rivals are a liberty.
+
+**Names.** Each city has one name, the one it had for most of the years the map covers. So the map says Lourenço Marques, Pietersburg and Port Elizabeth in every year. The [list of later names](research-south-africa.md#9-telling-it-honestly) is not used.
+
+**News.** The months come from the year pages listed in [the research](research-south-africa.md#8-easter-eggs-and-newspaper). Jack the baboon did work the signals at Uitenhage in the 1880s with James Wide, by [most accounts](https://en.wikipedia.org/wiki/Jack_(baboon)), but the month and year shown are ours. The figure of 69 dead at Sharpeville is the official one of the time, and later work puts it higher.
+
+### South African city figures
+
+The figures are in [south-africa.mjs](../scripts/south-africa.mjs), and with a source for each in [south-africa-cities.csv](data/south-africa-cities.csv). They are kept in three sets:
+
+| Set | Figures | Where they come from |
+| --- | ---: | --- |
+| Counted | 596 | The [Cape census of 1891](https://archive.org/details/cu31924030434561), Table XVIII, for 1875 or 1877 and 1891. The 1911 Encyclopædia Britannica for the census of 1904. Union and South African censuses as compiled at populstat.info. United Nations yearbooks. For 2001 and 2011, urban areas from the census by way of [citypopulation.de](https://www.citypopulation.de/en/southafrica/). Some from Wikipedia |
+| Other bounds | 18 | Counts for a larger or smaller area than the years before. Johannesburg's of 2001 and 2011 take in the whole Witwatersrand |
+| Estimated | 279 | Ours, rounded, from general knowledge |
+
+- **Everyone is counted.** Several old tables give white residents apart, and some give only them. Those figures are never used as a town's total. Where only such a figure was found, as for early Swaziland, the town has an estimate instead.
+- **Townships belong to their city.** Soweto is in Johannesburg, Mdantsane in East London, Soshanguve in Pretoria, and Evaton and Sebokeng in Vereeniging. Some figures of 1970 still leave out townships that the law had placed in a homeland, as at Newcastle and King William's Town, so those sizes are too low.
+- 43 of the 117 towns have no count at all up to 1970. Their early sizes rest on estimates.
+- populstat.info states no licence. Only figures were taken from it, and they were not checked against the printed census.
+- Sizes between those years are drawn evenly, and stay level after the last count. The choice of 117 cities is our own. Founding years mark the town or its municipality, not the first people there, who in most places came long before.
+
 ### Choosing an engine
 
 The manual compares a Ten-Wheeler hauling a short passenger train with a Consolidation hauling six coal cars (M 63). It illustrates the purchase decision and regional engines (M 64, 151–160). Our guide lets the player try both lengths on level track or compare an actual route. The Atlantic and Mikado demonstrate the reversal with our own timings. The comparisons are by service role. Each model in First Spike uses the same grade calculation with its own strength, and steam and diesel upkeep both depend on price, age and the longest consist. The game never mentions the original on screen, at the owner's request. The closest manual pages by role are American M 152, Ten-Wheeler M 153, Consolidation M 152, Atlantic M 154, Mikado M 153, Blue Arrow M 155, Titan M 156, White Comet M 160.

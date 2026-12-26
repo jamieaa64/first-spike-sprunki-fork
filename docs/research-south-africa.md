@@ -1,8 +1,28 @@
 # South Africa map research
 
-**Proposal.** Nothing here is built. A research helper gathered this on 2026-12-26, and much of it is unchecked: read the marks on each claim, and check a fact again before using it. The game values are guesses.
+**Background and proposals.** This was gathered on 2026-12-26, before the map was built. What the game now does is in the [operating guide](operations.md#south-africa), and the choices behind it are in [research](research.md#south-africa). Much here is still unchecked: read the marks on each claim. Suggestions that differ from the guide were not followed.
 
-Companion file: [south-africa-cities.csv](data/south-africa-cities.csv) (110 places).
+Companion file: [south-africa-cities.csv](data/south-africa-cities.csv), rewritten since, with 893 figures for 117 places.
+
+## Corrected while building
+
+- Cape Town's 344,000 is the census of 1936, not 1921.
+- Section 2 describes the first city table. It is replaced: 74 of 117 places now have a count up to 1970, where about 35 had one. [Research](research.md#south-african-city-figures) describes the new one.
+- Founding years: Bethal 1880, not 1898. Dundee 1882, not 1835. Umtata 1883.
+- The two faults in `region.mjs` named in section 1 were real, and are fixed. The other regions come out byte for byte the same.
+- Africapolis could not be read: its server did not answer or refused. Nor could the scans of the Union census, whose links had moved.
+- The invented companies in section 7 were not used.
+- The figures on screen are not doubled in 1961. Section 6 suggested that. The simpler option was taken.
+
+## Not built
+
+**Proposals.** These were left out on purpose:
+
+- A second map from the Cape to Victoria Falls and the Copperbelt, at about 8.5 miles a square.
+- Track gauges. Cape gauge, standard gauge and the narrow lines are all one track here.
+- Electric wires. Electric engines run on any track.
+- Changing place names with the year.
+- Ostrich feathers as a short-lived cargo.
 
 **How to read this.** **[F]** = fact with a source. **[S]** = my suggestion. **[E]** = my estimate. **[U]** = from my general knowledge or a search summary only, not checked. Many [F] items come from search-result summaries or from Wikipedia, not from the full primary source.
 

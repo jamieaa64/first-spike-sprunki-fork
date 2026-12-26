@@ -43,6 +43,7 @@ export function createIndustries(
     hills,
     deal,
     land,
+    settledLand,
     centers,
     random,
     post,
@@ -187,8 +188,9 @@ export function createIndustries(
   }
 
   // Some raw producers of a region keep to high or to low ground.
-  const suits = (p: number, kind: string) =>
-    !terrain || suited(industryType(kind), p, land)
+  // Others keep to one part of the map.
+  const suits = (s: State, p: number, kind: string) =>
+    !terrain || suited(industryType(kind), p, settledLand(s.people))
   // Open land for an industry close to a place, nearest first.
   function openLand(s: State, center: number, kind: string) {
     const taken = new Set([
@@ -216,7 +218,7 @@ export function createIndustries(
           !land.water(p) &&
           !hills(p) &&
           !taken.has(p) &&
-          suits(p, kind) &&
+          suits(s, p, kind) &&
           works.every((site) => gap(p, site.p) > worksGap),
       )
       .sort((a, b) => distance(a, center) - distance(b, center) || a - b)
@@ -352,7 +354,7 @@ export function createIndustries(
     }
     if (
       kind.id === old.kind ||
-      !suits(old.p, kind.id) ||
+      !suits(s, old.p, kind.id) ||
       (kind.input &&
         rest.some(
           (site) =>
@@ -397,7 +399,7 @@ export function createIndustries(
     const before = areasOf(s)
     const { p, name } = towns[i]
     s.people[i] = 1
-    s.sites = dealResources([towns[i]], land, () => random(s), s.sites, [
+    s.sites = dealResources([towns[i]], settledLand(s.people), () => random(s), s.sites, [
       ...centers.filter((center) => center !== p),
       ...s.stations.filter((at) => at >= 0),
       ...s.rivals.flatMap(({ routes }) =>

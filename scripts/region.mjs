@@ -22,49 +22,19 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { regions } from './regions.mjs'
+import { projection } from './projection.mjs'
 
 const [, , folder, regionId] = process.argv
 const region = regions[regionId]
 if (!region) throw Error('Choose one of ' + Object.keys(regions).join(', '))
-const { milesPerSquare, center, start, major, names, founded, states } = region
+const { center, start, major, names, founded, states } = region
 const json = (name) =>
   JSON.parse(readFileSync(join(folder, name + '.json'), 'utf8')).features
 
 const cols = 256
 const rows = 192
 
-// Albers equal-area conic, with the usual parallels for the United States unless
-// the region gives its own.
-const rad = Math.PI / 180
-const [p1, p2] = (region.parallels ?? [29.5, 45.5]).map((at) => at * rad)
-const n = (Math.sin(p1) + Math.sin(p2)) / 2
-const c = Math.cos(p1) ** 2 + 2 * n * Math.sin(p1)
-const rho = (lat) => Math.sqrt(c - 2 * n * Math.sin(lat * rad)) / n
-const rho0 = rho(center[1])
-const scale = 3959 / milesPerSquare
-// The whole map can be turned clockwise by some degrees, so that a country that
-// runs slantwise fills it. North is then no longer straight up.
-const turn = (region.rotate ?? 0) * rad
-const [cosine, sine] = [Math.cos(turn), Math.sin(turn)]
-export function toSquare([lon, lat]) {
-  const angle = n * (lon - center[0]) * rad
-  const across = scale * rho(lat) * Math.sin(angle)
-  const down = -scale * (rho0 - rho(lat) * Math.cos(angle))
-  return [
-    cols / 2 + (across * cosine - down * sine),
-    rows / 2 + (across * sine + down * cosine),
-  ]
-}
-function toDegrees(x, y) {
-  const [i, j] = [x - cols / 2, y - rows / 2]
-  const a = (i * cosine + j * sine) / scale
-  const b = rho0 + (j * cosine - i * sine) / scale
-  const r = Math.hypot(a, b)
-  return [
-    center[0] + Math.atan2(a, b) / n / rad,
-    Math.asin((c - (r * n) ** 2) / (2 * n)) / rad,
-  ]
-}
+const { side, toSquare, toDegrees } = projection(region, cols, rows)
 
 // Fills polygons on a finer grid, three samples across each square.
 const fine = 3
@@ -85,7 +55,8 @@ function fill(features) {
           // Far away points only need to stay far away.
           toSquare([
             Math.min(center[0] + 61.5, Math.max(center[0] - 58.5, lon)),
-            Math.min(80, Math.max(5, lat)),
+            // Kept to the half of the world the map is in.
+            side * Math.min(80, Math.max(5, side * lat)),
           ]),
         ),
       )
@@ -472,7 +443,7 @@ export const cities: [
   number,
   number[],
 ][] = [
-${settled.map((t) => `  ['${id(t.name)}', '${t.name}', ${t.x}, ${t.y}, ${t.since}, [${t.sizes}]],`).join('\n')}
+${settled.map((t) => `  ['${id(t.name)}', '${t.name.replace("'", "\\'")}', ${t.x}, ${t.y}, ${t.since}, [${t.sizes}]],`).join('\n')}
 ]
 `,
 )

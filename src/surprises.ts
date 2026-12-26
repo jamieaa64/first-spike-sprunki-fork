@@ -76,7 +76,59 @@ const japan: Headline[] = [
   [1975, 12, 'The last regular steam trains have run, in Hokkaido.'],
   [1988, 3, 'Trains now run under the Tsugaru Strait.'],
 ]
-const wires: Record<string, Headline[]> = { england, europe, japan }
+// Railways, a few plain facts, and the laws and votes that changed the country.
+const southAfrica: Headline[] = [
+  [1899, 10, 'War has begun between Britain and the Boer republics.'],
+  [1902, 5, 'The war is over.'],
+  [1914, 8, 'War has begun in Europe, and South Africa is part of it.'],
+  [1918, 11, 'The war is over.'],
+  [1939, 9, 'South Africa is at war.'],
+  [1945, 5, 'The war in Europe is over.'],
+  [1885, 11, 'The railway from Cape Town has reached Kimberley.'],
+  [1886, 9, 'A great reef of gold has been found on the Witwatersrand.'],
+  [
+    1888,
+    3,
+    'Jack, a baboon, works the signals at Uitenhage beside signalman James Wide.',
+  ],
+  [1892, 9, 'The first train from the Cape has reached Johannesburg.'],
+  [1894, 11, 'A railway now runs from Pretoria to the sea at Delagoa Bay.'],
+  [1905, 1, 'The largest diamond ever found has come from a mine near Pretoria.'],
+  [1910, 5, 'Four colonies have become the Union of South Africa.'],
+  [
+    1913,
+    6,
+    'A new law stops Black South Africans from buying land in most of the country.',
+  ],
+  [
+    1938,
+    12,
+    'A trawler from East London has caught a coelacanth, a fish thought long extinct.',
+  ],
+  [
+    1948,
+    5,
+    'The National Party has won the election. It will make racial separation, called apartheid, the law.',
+  ],
+  [1960, 3, 'Police have killed 69 people at a protest in Sharpeville.'],
+  [1961, 5, 'South Africa has become a republic.'],
+  [1967, 12, 'Surgeons in Cape Town have transplanted a human heart.'],
+  [1976, 6, 'Police have shot and killed schoolchildren at a march in Soweto.'],
+  [1990, 2, 'Nelson Mandela is free after 27 years in prison.'],
+  [
+    1994,
+    4,
+    'South Africans of every race have voted together for the first time.',
+  ],
+  [1995, 6, 'South Africa has won the Rugby World Cup in Johannesburg.'],
+  [2010, 6, 'A fast train now links Johannesburg with its airport.'],
+]
+const wires: Record<string, Headline[]> = {
+  england,
+  europe,
+  japan,
+  'south-africa': southAfrica,
+}
 
 // Years without any fun on a map: those of its great wars, and in Japan 1954,
 // when a railway ferry was lost with most of those aboard.
@@ -96,6 +148,14 @@ const quiet: Record<string, [from: number, to: number][]> = {
     [1937, 1945],
     [1954, 1954],
   ],
+  // Also the years of the Sharpeville and Soweto killings.
+  'south-africa': [
+    [1899, 1902],
+    [1914, 1918],
+    [1939, 1945],
+    [1960, 1960],
+    [1976, 1976],
+  ],
 }
 export const solemn = (map: string, year: number) =>
   (quiet[map] ?? american).some(([from, to]) => year >= from && year <= to)
@@ -107,6 +167,13 @@ const tales = [
   'The clock at @ has struck thirteen. The noon train was on time.',
   'A goat at @ has eaten the timetable. Service has improved.',
 ]
+
+const localTales: Record<string, string[]> = {
+  'south-africa': [
+    'An ostrich raced the train into @ and won by a neck.',
+    'Springbok held up the train to @. The driver says he enjoyed the view.',
+  ],
+}
 
 // The news from elsewhere, printed at the start of the next month, or a tale
 // about one of the towns with a station, every third April. Months here count
@@ -124,7 +191,8 @@ export function oddNews(
   if (solemn(map, year)) return ''
   if (month !== 3 || year % 3 || !served.length) return ''
   const turn = Math.floor(year / 3)
-  return tales[turn % tales.length].replace('@', served[turn % served.length])
+  const told = [...tales, ...(localTales[map] ?? [])]
+  return told[turn % told.length].replace('@', served[turn % served.length])
 }
 
 // What crosses the map this month, if anything. Months count from 0.
