@@ -115,7 +115,7 @@ export function squareInfo(
   const parts = [ground, 'Height ' + level]
   if (town) parts.push(town.name)
   if (houses) parts.push('Houses')
-  if (site) parts.push(site.name + ' → ' + site.output)
+  if (site) parts.push(site.output ? site.name + ' → ' + site.output : site.name)
   if (state.towers.includes(p)) parts.push('Signal tower')
   const lines = state.track.filter(([a, b]) => a === p || b === p)
   if (lines.length)

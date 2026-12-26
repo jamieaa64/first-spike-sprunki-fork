@@ -1,6 +1,6 @@
 import { waiting, type Board } from './board'
 import { industryType } from './growth.ts'
-import { goods, type Cargo, townGoods } from './market'
+import { goods, type Cargo, type Industry, townGoods } from './market'
 import type { Block } from './signals'
 import { isSteam, profile } from './locomotives'
 import Phaser from 'phaser'
@@ -36,6 +36,9 @@ export type MapTarget = {
   cargo?: Cargo
 }
 
+// An industry has the color of what it makes. One that only buys is gray.
+const industryColor = ({ output }: Industry) =>
+  output ? goods[output].color : '#8d9695'
 export function launch(
   sim: Simulation,
   state: State,
@@ -331,7 +334,7 @@ export function launch(
       if (site) {
         // A workshop, grain barn, mine or timber yard behind the town marker.
         rect(4, 12, 32, 18, '#72533c')
-        rect(5, 13, 30, 14, goods[site.output].color)
+        rect(5, 13, 30, 14, industryColor(site))
         rect(2, 8, 36, 5, '#573b30')
         if (site.input) rect(28, 2, 5, 11, '#433d34')
         else rect(7, 5, 26, 4, '#9d472c')
@@ -821,7 +824,7 @@ export function launch(
       const a = px(p),
         b = py(p)
       rect(a - 12, b - 12, 24, 24, '#28382d')
-      rect(a - 9, b - 9, 18, 18, goods[industry.output].color)
+      rect(a - 9, b - 9, 18, 18, industryColor(industry))
       ctx.font = 'bold 15px Georgia'
       ctx.textAlign = 'center'
       const labelWidth = ctx.measureText(industry.name).width + 10

@@ -1838,9 +1838,11 @@ onUnmounted(() => {
           <p v-if="selectedSite">
             {{
               selectedSite.input
-                ? 'Turns ' + selectedSite.input + ' into '
-                : 'Makes '
-            }}{{ selectedSite.output }}.
+                ? 'Turns ' + selectedSite.input + ' into ' + selectedSite.output
+                : selectedSite.output
+                  ? 'Makes ' + selectedSite.output
+                  : 'Buys ' + selectedSite.takes?.join(', ')
+            }}.
             <button
               v-if="selectedSite.input"
               @click="inspectCargo(selectedSite.input)"
@@ -2041,7 +2043,9 @@ onUnmounted(() => {
               {{
                 input
                   ? 'turns ' + input + ' into ' + output
-                  : 'makes ' + output
+                  : output
+                    ? 'makes ' + output
+                    : 'sends nothing by rail'
               }}.<template v-if="buys.some((c) => traded.includes(c))">
                 Its town buys
                 {{ buys.filter((c) => traded.includes(c)).join(', ') }}.</template
@@ -2200,9 +2204,9 @@ onUnmounted(() => {
                 }}
                 ·
                 <span v-if="site.input">{{ site.input }} → </span
-                >{{ site.output }}
+                >{{ site.output ?? 'Buys ' + site.takes?.join(', ') }}
               </p>
-              <div class="buyers">
+              <div v-if="site.output" class="buyers">
                 <button @click="inspectCargo(site.output)">Find buyers</button>
                 <button v-if="site.input" @click="inspectCargo(site.input)">
                   Find {{ site.input }}
@@ -2211,7 +2215,7 @@ onUnmounted(() => {
                   v-for="{ name, j } in shownOf(destinations(i, site.output))"
                   :key="j"
                   :disabled="!connected(i, j)"
-                  @click="trade(i, j, site.output)"
+                  @click="trade(i, j, site.output!)"
                 >
                   → {{ name }}
                 </button>
@@ -2241,13 +2245,13 @@ onUnmounted(() => {
                 any other, it can close or change later.
               </p>
               <template
-                v-for="{ id, name, input, output, quote } in ventures(i)"
+                v-for="{ id, name, input, output, takes, quote } in ventures(i)"
               >
                 <button :disabled="!!quote.error" @click="invest(i, id)">
                   {{ name }} · {{ money(quote.price) }}
                 </button>
                 <p>
-                  {{ input ? input + ' → ' : '' }}{{ output }}.
+                  {{ input ? input + ' → ' : '' }}{{ output ?? 'Buys ' + takes?.join(', ') }}.
                   {{
                     quote.error ||
                     (inReach(i, quote.p)
@@ -2648,7 +2652,7 @@ onUnmounted(() => {
                 traffic · Mail</template
               >
               <span v-for="site in stationArea.sites">
-                · {{ site.name }} ({{ site.output }})</span
+                · {{ site.name }} {{ site.output ? '(' + site.output + ')' : '' }}</span
               >
             </p>
             <p

@@ -18,7 +18,7 @@ import {
 import { markets as makeMarkets } from '../market.ts'
 import { commonKinds, industries, type Scenario } from '../scenarios.ts'
 import { date, months } from '../books.ts'
-import { dealResources, suited } from '../resources.ts'
+import { dealResources, isWorks, suited } from '../resources.ts'
 import type { State, StatePart } from './state.ts'
 import type { PlacesPart } from './places.ts'
 import type { LandPart } from './land.ts'
@@ -65,8 +65,8 @@ export function createIndustries(
     const at = (site: Site) => (settled(s, near(site.p)) ? near(site.p) : -1)
     const type = (site: Site) => industryType(site.kind)
     const runs = s.sites.flatMap((mill) => {
-      const { input } = type(mill)
-      if (!input || at(mill) < 0) return []
+      const { input, output: product } = type(mill)
+      if (!input || !product || at(mill) < 0) return []
       return s.sites
         .filter((from) => {
           const { input: needs, output } = type(from)
@@ -75,28 +75,34 @@ export function createIndustries(
         .map((from) => ({
           from,
           mill,
+          cargo: input,
+          product,
           length: distance(from.p, mill.p),
           pays: favor(towns[at(from)].p, towns[at(mill)].p),
         }))
     })
     if (!runs.length) return null
     // Where direction matters, a longer run that pays more can be better.
-    const { from, mill, length, pays } = runs.reduce((a, b) =>
+    const { from, mill, cargo, product, length, pays } = runs.reduce((a, b) =>
       b.length / b.pays < a.length / a.pays ? b : a,
     )
-    const product = type(mill).output
     const buyers = s.sites
-      .filter((site) => type(site).input === product && at(site) >= 0)
+      .flatMap((site) => {
+        const { input, output: makes } = type(site)
+        return makes && input === product && at(site) >= 0
+          ? [{ p: site.p, town: at(site), makes }]
+          : []
+      })
       .sort((a, b) => distance(a.p, mill.p) - distance(b.p, mill.p))
     return {
       from: at(from),
       to: at(mill),
-      cargo: type(from).output,
+      cargo,
       length,
       pays,
       product,
       next: buyers.length
-        ? { town: at(buyers[0]), makes: type(buyers[0]).output }
+        ? { town: buyers[0].town, makes: buyers[0].makes }
         : null,
     }
   }
@@ -254,7 +260,7 @@ export function createIndustries(
       const words: string[] = []
       for (const kind of missing.filter((k) => dueIn(k) === due)) {
         const works = Math.max(1, Math.round(scenario.towns.length / 15))
-        const wanted = works > 1 && !kind.input ? 2 * works : works
+        const wanted = works > 1 && !isWorks(kind) ? 2 * works : works
         const order = towns
           .flatMap(({ p, rural }, i) =>
             !rural && settled(s, i) ? [{ p, order: random(s) }] : [],
@@ -268,7 +274,10 @@ export function createIndustries(
             s.sites.every((site) => {
               const other = industryType(site.kind)
               return (
-                (other.output !== kind.input && other.input !== kind.output) ||
+                !(
+                  (kind.input && other.output === kind.input) ||
+                  (kind.output && other.input === kind.output)
+                ) ||
                 gap(p, site.p) > siteRadius
               )
             }),

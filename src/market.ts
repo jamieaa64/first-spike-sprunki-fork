@@ -47,19 +47,20 @@ export const townGoods: Cargo[] = [
 export type Industry = {
   id: string
   name: string
-  output: Cargo
-  input?: Cargo
   buys: Cargo[]
   // What a railroad pays to have one built, if it can.
   price?: number
   // Only on the maps that list it, from the year they give.
   late?: true
-  // A raw producer that a region puts on high ground, only on low ground, or by
-  // the sea.
-  land?: 'high' | 'low' | 'coast'
-  // What it buys for shipment abroad, even with no town in reach.
-  exports?: Cargo[]
-}
+  // One without an input that a region puts on high ground, only on low ground,
+  // by the sea or by a river.
+  land?: 'high' | 'low' | 'coast' | 'river'
+  // What it buys for itself, even with no town in reach.
+  takes?: Cargo[]
+} & ( // A works turns its input into its output. Others make something from
+  // nothing, or only buy.
+  { input: Cargo; output: Cargo } | { input?: undefined; output?: Cargo }
+)
 export const capacity = 12
 export const maxOrders = 6
 export const extraCar = 240
@@ -75,12 +76,12 @@ export function catchment(
   // What the towns of one map buy, beside the town goods.
   local: Cargo[] = [],
 ) {
-  const outputs = Array.from(new Set(sites.map((site) => site.output)))
+  const outputs = Array.from(new Set(sites.flatMap(({ output }) => output ?? [])))
   const buys = Array.from(
     new Set<Cargo>(
       rural
-        ? sites.flatMap(({ input, exports = [] }) =>
-          input ? [input, ...exports] : exports,
+        ? sites.flatMap(({ input, takes = [] }) =>
+          input ? [input, ...takes] : takes,
         )
         : [
             'Mail',
@@ -163,7 +164,7 @@ export function production(
           c === 'Mail' ? maxOrders : Math.min(maxOrders, m.orders[c] + 1)
     }
     for (const factory of site.sites) {
-      if (!factory.input && second % 5 === 0)
+      if (!factory.input && factory.output && second % 5 === 0)
         add(factory.output, due(5))
       // Local customers keep mills operating even before the next line opens.
       if (factory.input && second % 24 === 0 && m.stock[factory.output]) {

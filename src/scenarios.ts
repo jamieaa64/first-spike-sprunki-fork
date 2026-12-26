@@ -160,6 +160,34 @@ const factory: Industry = {
   input: 'Steel',
   buys: ['Steel', 'Coal', 'Grain', 'Mail'],
 }
+// Harbors and river landings ship grain and coal away, and harbors bring goods
+// in. A power plant burns what it can get.
+const seaport: Industry = {
+  id: 'seaport',
+  late: true,
+  land: 'coast',
+  price: 5100,
+  name: 'Harbor',
+  output: 'Merchandise',
+  buys: ['Grain', 'Coal', 'Mail'],
+  takes: ['Grain', 'Coal'],
+}
+const landing: Industry = {
+  id: 'landing',
+  late: true,
+  land: 'river',
+  name: 'River landing',
+  buys: ['Grain', 'Coal', 'Mail'],
+  takes: ['Grain', 'Coal'],
+}
+const powerplant: Industry = {
+  id: 'powerplant',
+  late: true,
+  price: 8500,
+  name: 'Power plant',
+  buys: ['Coal', 'Oil', 'Timber', 'Mail'],
+  takes: ['Coal', 'Oil', 'Timber'],
+}
 // The economy of Europe. Coal and steel are shared with the other maps, but
 // Europe's steel goes to arms, and its cloth is woven from wool.
 const sheepfarm: Industry = {
@@ -231,7 +259,7 @@ const harbor: Industry = {
   name: 'Harbor',
   output: 'Wool',
   buys: ['Wine', 'Armaments', 'Mail'],
-  exports: ['Wine', 'Armaments'],
+  takes: ['Wine', 'Armaments'],
 }
 // England's own industries. The original also brings hops in by sea, but ours grow
 // at home. The harbor brings cotton and takes goods for export.
@@ -242,7 +270,7 @@ const dock: Industry = {
   name: 'Harbor',
   output: 'Cotton',
   buys: ['Merchandise', 'Textiles', 'Coal', 'Mail'],
-  exports: ['Merchandise', 'Textiles', 'Coal'],
+  takes: ['Merchandise', 'Textiles', 'Coal'],
 }
 const hopgarden: Industry = {
   id: 'hopgarden',
@@ -314,6 +342,9 @@ export const industries = [
   oremine,
   smelter,
   orchard,
+  seaport,
+  landing,
+  powerplant,
   sheepfarm,
   woolmill,
   vineyard,
@@ -609,6 +640,8 @@ export const eastern: Scenario = {
   title: 'Eastern USA',
   starts: [1830, 1870, 1900, 1930],
   later: {
+    seaport: 1830,
+    landing: 1830,
     plantation: 1840,
     textiles: 1840,
     well: 1860,
@@ -618,6 +651,7 @@ export const eastern: Scenario = {
     papermill: 1870,
     steelworks: 1875,
     factory: 1875,
+    powerplant: 1882,
     autos: 1908,
   },
   cols: 256,
@@ -649,12 +683,15 @@ export const western: Scenario = {
     packer: 1866,
     oremine: 1866,
     smelter: 1866,
+    seaport: 1866,
+    landing: 1866,
     plantation: 1875,
     textiles: 1875,
     steelworks: 1881,
     factory: 1881,
     orchard: 1888,
     papermill: 1890,
+    powerplant: 1892,
     well: 1895,
     refinery: 1895,
     autos: 1915,

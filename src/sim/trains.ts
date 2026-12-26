@@ -133,12 +133,12 @@ export function createTrains({
   function available(s: State, from: number, to: number, cargo: Traffic) {
     if (cargo === 'Passengers') return s.passengers.waiting[from][to]
     const buyer = s.markets[to],
-      site = areaOf(s, to).sites.find((f) => f.input === cargo)
+      made = areaOf(s, to).sites.find((f) => f.input === cargo)?.output
     const inTransit = s.trains
       .flatMap((t) => t.cars)
       .filter((car) => car.cargo === cargo && car.load?.to === to).length
-    const room = site
-      ? capacity - buyer.stock[site.output] - inTransit
+    const room = made
+      ? capacity - buyer.stock[made] - inTransit
       : capacity
     return Math.max(
       0,
@@ -458,13 +458,13 @@ export function createTrains({
       if (spend) post(s, 'lodging', priced(s, amount * spend))
     } else {
       const buyer = s.markets[to]
-      const site = areaOf(s, to).sites.find((f) => f.input === cargo)
+      const made = areaOf(s, to).sites.find((f) => f.input === cargo)?.output
       buyer.delivered[cargo] += amount
       // Goods returned by a changed train can have filled the warehouse since.
-      if (site)
-        buyer.stock[site.output] = Math.min(
+      if (made)
+        buyer.stock[made] = Math.min(
           capacity,
-          buyer.stock[site.output] + amount,
+          buyer.stock[made] + amount,
         )
       s.loads += amount
       s.earned += receipt

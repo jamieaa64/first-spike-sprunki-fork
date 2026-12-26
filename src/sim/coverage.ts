@@ -37,6 +37,7 @@ export function createCoverage(
     height,
     water: (p: number) => water(p) || stranded(p),
     sea,
+    river: (p: number) => water(p) && !sea(p),
   }
 
   // On a map with its own industries, towns buy only what it can ever make.

@@ -10,6 +10,7 @@ import {
   england,
   industries,
   commonKinds,
+  startingIn,
 } from '../src/scenarios.ts'
 import { industryType } from '../src/growth.ts'
 import { cargoNames, catchment, townGoods } from '../src/market.ts'
@@ -38,7 +39,8 @@ test('every cargo has a maker and a buyer, and each works its own supplier', () 
         assert.ok(buys.includes(input), input)
       }
       assert.ok(
-        townGoods.includes(output) ||
+        !output ||
+          townGoods.includes(output) ||
           townBuys.includes(output) ||
           all.some((other) => other.buys.includes(output)),
         output,
@@ -80,14 +82,14 @@ test('a region starts simple and grows more diverse over a century', () => {
   const { sim, s } = world(eastern, 5)
   const kinds = () => new Set(s.sites.map(({ kind }) => kind))
   const until = (y) => sim.tick(s, (y - sim.year(s)) * year)
-  assert.equal(kinds().size, 5)
-  const sizes = [5]
-  for (const y of [1842, 1862, 1880, 1912]) {
+  assert.equal(kinds().size, 7)
+  const sizes = [7]
+  for (const y of [1842, 1862, 1880, 1890, 1912]) {
     until(y)
     for (const id of kinds()) assert.ok((eastern.later[id] ?? 0) <= y, id)
     sizes.push(kinds().size)
   }
-  assert.deepEqual(sizes, [5, 7, 9, 14, 15])
+  assert.deepEqual(sizes, [7, 9, 11, 16, 17, 18])
   const share = () =>
     s.sites.filter(({ kind }) => industryType(kind).late).length /
     s.sites.length
@@ -108,13 +110,14 @@ test('the West opens with its own industries and gains the rest in time', () => 
     const ground = () => {
       for (const { p, kind } of s.sites) {
         const { land } = industryType(kind)
-        if (land) assert.equal(sim.height(p) >= 3, land === 'high', kind)
+        if (land === 'high' || land === 'low')
+          assert.equal(sim.height(p) >= 3, land === 'high', kind)
       }
     }
     assert.equal(sim.year(s), 1866)
     for (const id of ['ranch', 'packer', 'oremine', 'smelter'])
       assert.ok(kinds().has(id), id)
-    assert.equal(kinds().size, 9)
+    assert.equal(kinds().size, 11)
     ground()
     sim.tick(s, 52 * year)
     assert.equal(kinds().size, 5 + Object.keys(western.later).length)
@@ -172,4 +175,30 @@ test('only England makes beer, hops and salt', () => {
       assert.ok(!['Hops', 'Beer', 'Chemicals'].includes(output), map.id)
     assert.equal(map.townBuys, undefined)
   }
+})
+
+test('harbors, river landings and power plants serve the big American maps', () => {
+  for (const [map, power] of [
+    [eastern, 1882],
+    [western, 1892],
+  ]) {
+    const { sim, s } = world(map, 5)
+    const some = (kind) => s.sites.filter((site) => site.kind === kind)
+    for (const kind of ['seaport', 'landing'])
+      assert.ok(some(kind).length > 3, map.id + kind + some(kind).length)
+    assert.equal(some('powerplant').length, 0)
+    assert.equal(map.later.powerplant, power)
+    assert.deepEqual(plain(sim.restore(JSON.stringify(s))), plain(s))
+    const { sim: later, s: modern } = world(startingIn(map, map.starts.at(-1)), 5)
+    assert.ok(modern.sites.some(({ kind }) => kind === 'powerplant'))
+    assert.ok(later.opening(modern))
+  }
+  for (const map of [valley, bend, territory]) assert.ok(!map.later.landing)
+  // Each buys for itself, far from any town, and only the harbor sells.
+  const alone = (kind) => catchment([industryType(kind)], true)
+  assert.deepEqual(alone('seaport').buys, ['Grain', 'Coal'])
+  assert.deepEqual(alone('seaport').outputs, ['Merchandise'])
+  assert.deepEqual(alone('landing').buys, ['Grain', 'Coal'])
+  assert.deepEqual(alone('landing').outputs, [])
+  assert.deepEqual(alone('powerplant').buys, ['Coal', 'Oil', 'Timber'])
 })

@@ -10,6 +10,7 @@ type Land = {
   height: (p: number) => number
   water: (p: number) => boolean
   sea: (p: number) => boolean
+  river: (p: number) => boolean
 }
 // The share of cities that begin with a works, and with a farm, camp or mine
 // on their edge.
@@ -27,21 +28,34 @@ const feedGap = 3
 
 // From this height up a region has more mines and timber.
 export const highGround = 3
-// Harbors stand this close to the sea.
-const shore = 2
+// Harbors stand this close to the sea, and landings to a river.
+const shore = { coast: 2, river: 1 }
 
-// Whether a raw producer of a region belongs on this square.
+// Works stand in the towns: those with an input, and power plants, which only
+// buy. The others lie around them.
+export const isWorks = ({ input, output, land }: Industry) =>
+  !!input || (!output && !land)
+// By the sea every second industry is a harbor, where a map has them.
+function pickRaw(kinds: Industry[], random: () => number) {
+  const ports = kinds.filter(({ land }) => land === 'coast')
+  const from = ports.length && random() < 0.5 ? ports : kinds
+  return from[Math.floor(random() * from.length)]?.id
+}
+
+// Whether an industry without an input belongs on this square.
 export function suited(
   { land }: Pick<Industry, 'land'>,
   p: number,
-  { cols, rows, height, sea }: Omit<Land, 'water'>,
+  { cols, rows, height, sea, river }: Omit<Land, 'water'>,
 ) {
   if (!land) return true
-  if (land !== 'coast') return height(p) >= highGround === (land === 'high')
+  if (land === 'high' || land === 'low')
+    return height(p) >= highGround === (land === 'high')
+  const [reach, wet] = [shore[land], land === 'coast' ? sea : river]
   const [col, row] = [p % cols, Math.floor(p / cols)]
-  for (let j = Math.max(0, row - shore); j <= Math.min(rows - 1, row + shore); j++)
-    for (let i = Math.max(0, col - shore); i <= Math.min(cols - 1, col + shore); i++)
-      if (sea(j * cols + i)) return true
+  for (let j = Math.max(0, row - reach); j <= Math.min(rows - 1, row + reach); j++)
+    for (let i = Math.max(0, col - reach); i <= Math.min(cols - 1, col + reach); i++)
+      if (wet(j * cols + i)) return true
   return false
 }
 
@@ -73,17 +87,18 @@ export function dealResources(
       const other = industryType(site.kind)
       const apart = gap(site.p, p)
       if (input && other.input === input && apart <= 2 * feedGap) return false
-      const linked = other.output === input || other.input === output
+      const linked =
+        (input && other.output === input) || (output && other.input === output)
       return !linked || apart > feedGap
     })
   }
   // One of the late kinds, or none. Raw producers also need the right ground.
   const newcomer = (works: boolean, p: number) => {
     const kinds = late.filter(
-      (kind) => !!kind.input === works && (works || suited(kind, p, land)),
+      (kind) => isWorks(kind) === works && (works || suited(kind, p, land)),
     )
     return kinds.length && random() < lateShare
-      ? kinds[Math.floor(random() * kinds.length)].id
+      ? pickRaw(kinds, random)
       : undefined
   }
   const add = (p: number, kind: string) => {
@@ -97,11 +112,10 @@ export function dealResources(
     const recent = newcomer(false, p)
     if (recent) return recent
     if (common) {
-      const kinds = common.filter((kind) => !kind.input && suited(kind, p, land))
-      // By the sea every second one is a harbor, where a map has them.
-      const ports = kinds.filter(({ land }) => land === 'coast')
-      const from = ports.length && random() < 0.5 ? ports : kinds
-      return from[Math.floor(random() * from.length)]?.id
+      return pickRaw(
+        common.filter((kind) => !isWorks(kind) && suited(kind, p, land)),
+        random,
+      )
     }
     const high = height(p) >= highGround
     const north = p < (cols * rows) / 4

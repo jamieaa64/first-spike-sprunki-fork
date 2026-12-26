@@ -98,7 +98,7 @@ Missing from this list although the original had them: Grasshopper, Norris, Chal
 | --- | --- | --- |
 | Original | Named trains | Built, see the [operating guide](operations.md#named-trains) |
 | Original | Restaurants and hotels | Built, see the [operating guide](operations.md#restaurants-and-hotels) |
-| Original | Harbors, river landings and power plants on the USA maps | Next |
+| Original | Harbors, river landings and power plants on the USA maps | Built, see [new industries](operations.md#new-industries) |
 | Original | Mallet | Built, for the USA maps |
 | II | Rocket, Deltic, Shay, Big Boy, GG1 and Eurostar | Built, with [their real years](research.md#locomotives) |
 | Deluxe, II | Africa, Australia, South America, Japan and others | Idea. A Japan map would have the Shinkansen |

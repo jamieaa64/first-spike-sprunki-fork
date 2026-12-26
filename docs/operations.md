@@ -572,10 +572,12 @@ A route stays as it is when a supplier or buyer on it closes. Loads already unde
 
 ### New industries
 
-New kinds of industry arrive over the years. Each map has its own, in the years below. Western USA begins with the four of 1866.
+New kinds of industry arrive over the years. Each map has its own, in the years below. Western USA begins with those of 1866, and Eastern USA with those of 1830.
 
 | Industry | Takes | Makes | Eastern USA | Western USA | Small maps |
 | --- | --- | --- | ---: | ---: | --- |
+| Harbor | | Merchandise | 1830 | 1866 | |
+| River landing | | | 1830 | 1866 | |
 | Cattle ranch | | Livestock | 1865 | 1866 | 1874: Great Divide, Cedar Bend |
 | Packing plant | Livestock | Food | 1865 | 1866 | 1874: Great Divide, Cedar Bend |
 | Ore mine | | Ore | | 1866 | |
@@ -588,7 +590,10 @@ New kinds of industry arrive over the years. Each map has its own, in the years 
 | Paper mill | Timber | Paper | 1870 | 1890 | |
 | Oil well | | Oil | 1860 | 1895 | |
 | Refinery | Oil | Fuel | 1860 | 1895 | |
+| Power plant | | | 1882 | 1892 | |
 | Automobile plant | Steel | Automobiles | 1908 | 1915 | |
+
+Harbors and river landings buy grain and coal, even with no town in reach. Harbors stand within two squares of the sea, and also bring in merchandise. Landings stand beside a river and send nothing by rail. A power plant stands in or near a city, buys coal, oil and timber, and sends nothing by rail.
 
 Kinds of the same year arrive together in January, never before the third year of a game, and the news names a place for each. A small map gets one of each and a region gets several. Mills stand more than three tiles from their suppliers and buyers. If there is no room, they try again the next January. After that they open, close and change like the others.
 
