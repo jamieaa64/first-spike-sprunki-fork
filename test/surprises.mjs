@@ -7,6 +7,7 @@ import {
   circus,
   excuse,
   oddNews,
+  solemn,
   quip,
   serpent,
   visitor,
@@ -99,4 +100,29 @@ test('some names have an answer', () => {
   assert.equal(quip('Night Mail'), '')
   assert.notEqual(excuse(1), excuse(2))
   assert.equal(excuse(50), excuse(5))
+})
+
+test('each map is quiet in its own wars, with a line at each end', () => {
+  const wars = [
+    ['eastern-usa', [1861, 4], [1865, 4]],
+    ['western-usa', [1917, 4], [1918, 11]],
+    ['western-usa', [1941, 12], [1945, 8]],
+    ['england', [1914, 8], [1918, 11]],
+    ['england', [1939, 9], [1945, 5]],
+    ['europe', [1914, 8], [1918, 11]],
+    ['europe', [1939, 9], [1945, 5]],
+    ['japan', [1937, 7], [1945, 8]],
+  ]
+  for (const [map, from, to] of wars) {
+    assert.match(oddNews(map, ...from, []), /war/i)
+    assert.match(oddNews(map, ...to, []), /war/i)
+    for (let year = from[0]; year <= to[0]; year++)
+      for (let month = 0; month < 12; month++) {
+        assert.equal(visitor(map, year, month), null)
+        assert.ok(!/Anytown/.test(oddNews(map, year, month, ['Anytown'])))
+      }
+  }
+  // Another country's war is not this one's.
+  assert.ok(!solemn('england', 1863) && !solemn('western-usa', 1915))
+  assert.match(oddNews('eastern-usa', 1865, 12, []), /Slavery/)
 })

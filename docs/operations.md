@@ -95,7 +95,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Oil wells and refineries arrive in 1910, automobile plants in 1920 and factories in 1950.
 - It has its own [engines](#engines-of-central-europe) and three rivals of its own.
 - There are no western rules: trips pay the same in every direction.
-- The two world wars are not modeled.
+- The two world wars change nothing on the railway. The game only goes [quiet](#surprises).
 
 ### Japan
 
@@ -109,7 +109,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Tea and silk farms stand on high ground and rice farms on low ground. Fishing ports, harbors, shipyards and oil terminals stand by the sea.
 - Ore mines and smelters arrive in 1877, paper mills in 1889, power plants in 1895, steel mills and shipyards in 1901, factories in 1915, oil terminals and refineries in 1950, automobile plants in 1952 and electronics works in 1958.
 - It has three rivals of its own. Its shops sell [its own engines](#engines-of-japan).
-- The wars are not modeled, and no game begins between 1937 and 1950. Smaller islands show on the map without towns. Okinawa is not on it.
+- The wars change nothing on the railway beyond the [quiet years](#surprises), and no game begins between 1937 and 1950. Smaller islands show on the map without towns. Okinawa is not on it.
 
 ### Railway scenes
 
@@ -845,7 +845,7 @@ The game never mentions these. They are in [surprises.ts](../src/surprises.ts), 
 - **Names.** Some names of trains and railroads get an answer, among them Casey Jones, Old 97, Little Engine and Rainbow. Rainbow also paints its coaches.
 - **The auditor.** The story changes each time the key is used.
 - **The serpent.** On about one trip in thirteen, something swims beside a train on a ferry, where the water is wide enough.
-- **Quiet years.** On Japan there are no tales, circus, visitors or serpent from 1937 to 1945, the years of war, nor in 1954, when the railway ferry Toya Maru was lost. The news from elsewhere leaves out wars and disasters.
+- **Quiet years.** There are no tales, circus, visitors or serpent in a map's own years of war. Those are 1861 to 1865, 1917 to 1918 and 1941 to 1945 in the United States, 1914 to 1918 and 1939 to 1945 in England and Central Europe, and 1937 to 1945 in Japan. Japan is also quiet in 1954, when the railway ferry Toya Maru was lost. The news has one plain line when a war begins and one when it ends, and one for the end of slavery in the United States. Trains, prices and cargo do not change. Disasters are left out.
 
 ## Rivals and rate wars
 

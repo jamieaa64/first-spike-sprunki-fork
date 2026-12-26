@@ -32,18 +32,18 @@ Letting mail and passengers go first was also tested against the older rule, on 
 
 ### First lines in Japan
 
-**Measured 2026-12-26**, on the Japan map with the British engines it borrowed at the time. Each line had two trains of the fastest engine on sale, one with two coaches and one with mail, no rivals, and the starting money of its year. The second train was bought as soon as there was money. The ranges are three layouts of industries. Money is in yen of the day.
+**Measured 2026-12-26**, on the Japan map with its own engines. Each line had two trains of the fastest engine on sale, one with two coaches and one with mail, no rivals, and the starting money of its year. The second train was bought as soon as there was money. The ranges are three layouts of industries. Money is in yen of the day.
 
 | Line | First year | Track and stations | Cash after the first train, or both | Cash after 5 years |
 | --- | ---: | ---: | ---: | ---: |
-| Tokyo to Yokohama | 1872 | 2,270 | 1,730 | 20,098 to 22,229 |
-| Osaka to Nagoya | 1910 | 4,498 | 658 | 21,737 |
-| Tokyo to Utsunomiya | 1930 | 6,093 | 835 | 47,067 to 49,365 |
-| Tokyo to Utsunomiya | 1955 | 9,771 | 107 | 113,870 to 113,879 |
+| Tokyo to Yokohama | 1872 | 2,270 | 4,530 | 15,773 to 16,243 |
+| Osaka to Nagoya | 1910 | 4,498 | 1,046 | 13,158 |
+| Tokyo to Utsunomiya | 1930 | 6,093 | 1,811 | 38,888 to 39,123 |
+| Tokyo to Utsunomiya | 1955 | 9,771 | 330 | 79,822 to 79,826 |
 
-The same test gave 29,657 to 30,381 on England from London to Brighton in 1870, 30,086 on Eastern USA from Baltimore to Washington in 1870, and 23,237 to 26,897 on Central Europe from Cologne to Düsseldorf in 1900. So the opening pays a little less in Japan than there. The two later lines used two cars of mail, not one.
+The same test gave 29,657 to 30,381 on England from London to Brighton in 1870, 30,086 on Eastern USA from Baltimore to Washington in 1870, and 23,237 to 26,897 on Central Europe from Cologne to Düsseldorf in 1900. So the opening pays clearly less in Japan than there. With the British engines that the map first borrowed, the four lines ended at about 21,000, 21,700, 48,000 and 113,900. All but the first line used two cars of mail, not one.
 
-A line that is nothing but a ferry is poor business. In five years from 1872, one train from Okayama to Takamatsu took in 1,743 to 2,471 above its running costs, Shimonoseki to Kokura 243 to 645, and Aomori to Hakodate 200. From 1910 the last one lost 464. The first freight run that the map suggests covered its running costs and added to the cash in all twelve games tried. No automatic player has run Japan for forty years yet, and Japanese engines will change these figures.
+A line that is nothing but a ferry is poor business. In five years from 1872, one train from Okayama to Takamatsu took in 1,717 to 2,411 above its running costs, Shimonoseki to Kokura 327 to 729, and Aomori to Hakodate 316. The first freight run that the map suggests covered its running costs and added to the cash in all twelve games tried. An automatic player also ran Japan for forty years with friendly rivals. After thirty of them, from 1872, it was worth 78,412, 333,494 and 204,693 in three games. That is low beside the other large maps, and the cause is being looked at.
 
 ### Before the later additions
 

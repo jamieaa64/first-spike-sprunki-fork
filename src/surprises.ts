@@ -2,7 +2,15 @@
 // elsewhere when it happened, tall tales in April, and the serpent.
 
 type Headline = [year: number, month: number, text: string]
+// The start and end of a war get one plain line each, with no jokes between.
 const america: Headline[] = [
+  [1861, 4, 'War has begun between North and South.'],
+  [1865, 4, 'The war between North and South is ending.'],
+  [1865, 12, 'Slavery has been abolished throughout the United States.'],
+  [1917, 4, 'The United States has entered the war in Europe.'],
+  [1918, 11, 'The war is over.'],
+  [1941, 12, 'The United States is at war.'],
+  [1945, 8, 'The war is over.'],
   [
     1872,
     11,
@@ -24,6 +32,10 @@ const america: Headline[] = [
   [1934, 5, 'A silver Zephyr has run from Denver to Chicago without a stop.'],
 ]
 const england: Headline[] = [
+  [1914, 8, 'Britain is at war.'],
+  [1918, 11, 'The war is over.'],
+  [1939, 9, 'Britain is at war.'],
+  [1945, 5, 'The war in Europe is over.'],
   [1829, 10, 'Rocket has won the trials at Rainhill.'],
   [1830, 9, 'A railway has opened between Liverpool and Manchester.'],
   [1863, 1, 'London has put a railway under its streets.'],
@@ -36,14 +48,19 @@ const england: Headline[] = [
   [1963, 8, 'Robbers have stopped the night mail and emptied it.'],
 ]
 const europe: Headline[] = [
+  [1914, 8, 'War has begun in Europe.'],
+  [1918, 11, 'The war is over.'],
+  [1939, 9, 'War has begun in Europe.'],
+  [1945, 5, 'The war in Europe is over.'],
   [1955, 3, 'Two French electrics have run at about 200 mph.'],
   [1964, 10, 'Japan has opened a railway for trains at 130 mph.'],
   [1977, 5, 'The last through train has left Paris for Istanbul.'],
   [1981, 9, 'The TGV now runs between Paris and Lyon.'],
 ]
-// Only railways, and a few plain facts. Wars and disasters are left out: they
-// are not for this column.
+// Disasters are left out: they are not for this column.
 const japan: Headline[] = [
+  [1937, 7, 'War has begun with China.'],
+  [1945, 8, 'The war is over.'],
   [1872, 10, 'Trains now run between Shimbashi and Yokohama.'],
   [1889, 7, 'The Tokaido line now runs all the way from Tokyo to Kobe.'],
   [1914, 12, 'Tokyo Station has opened its doors.'],
@@ -61,10 +78,27 @@ const japan: Headline[] = [
 ]
 const wires: Record<string, Headline[]> = { england, europe, japan }
 
-// Years without any fun on a map. In Japan those are the years of war, and 1954,
+// Years without any fun on a map: those of its great wars, and in Japan 1954,
 // when a railway ferry was lost with most of those aboard.
+const american: [from: number, to: number][] = [
+  [1861, 1865],
+  [1917, 1918],
+  [1941, 1945],
+]
+const european: [from: number, to: number][] = [
+  [1914, 1918],
+  [1939, 1945],
+]
+const quiet: Record<string, [from: number, to: number][]> = {
+  england: european,
+  europe: european,
+  japan: [
+    [1937, 1945],
+    [1954, 1954],
+  ],
+}
 export const solemn = (map: string, year: number) =>
-  map === 'japan' && ((year >= 1937 && year <= 1945) || year === 1954)
+  (quiet[map] ?? american).some(([from, to]) => year >= from && year <= to)
 
 const tales = [
   'A cow boarded the mail train at @. It had no ticket.',

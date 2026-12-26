@@ -107,7 +107,7 @@ const availability = computed(() => {
           <span
             ><b>{{ unbroken(m.name) }}</b
             ><br />{{ m.year }}–{{ lastSaleYear(m) }}
-            <i v-if="forSale(m, year)">On sale</i></span
+            <i v-if="forSale(m, year)">Available</i></span
           >
           <b>{{ mph(m, cars, grade) }} mph</b>
         </button>

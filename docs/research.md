@@ -232,6 +232,8 @@ The populations are for each city proper, from census and official figures as gi
 
 **War and disaster.** The wars are not modeled, there is no arms cargo, and no game begins between 1937 and 1950. The game makes no jokes in those war years or in 1954. That is a choice of ours.
 
+**Wars on the other maps.** The original's manual speaks of the world wars only in the histories of its engines (M), and we found nothing in R that makes a war happen. In Europe arms are an ordinary cargo in both. Ours stays the same: a war changes no trains, prices or cargo. As an addition of our own, each map has quiet years and plain news lines for its wars, the American Civil War included, see [surprises](operations.md#surprises).
+
 ### Japanese city figures
 
 The figures are in [japan.mjs](../scripts/japan.mjs), in three sets that are kept apart:
