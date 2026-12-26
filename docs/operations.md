@@ -35,6 +35,22 @@ This map covers the country from the Atlantic to Kansas City and from Montréal 
 - From far away, names give way to each other. Cities with a railway come first, then the largest. While building, the first click from far away moves closer.
 - Under **Start at**, choose a city by name. Markets lists your own stations. Choose any city on the map to see what it makes and buys.
 
+#### Starting years
+
+The two USA maps can also begin later. Choose the first year beside **New game** at the bottom of the screen. It applies when you press **New game**. The small maps always begin in 1872.
+
+| Map | First year | Opening cash | Cities there |
+| --- | ---: | ---: | ---: |
+| Eastern USA | 1830 | $8,900 | 91 |
+| | 1870 | $10,600 | 108 |
+| | 1900 | $7,000 | 109 |
+| | 1930 | $14,000 | 109 |
+| Western USA | 1866 | $12,200 | 68 |
+| | 1890 | $7,500 | 108 |
+| | 1920 | $16,700 | 110 |
+
+A later game opens with the cities at their size for that year, the industries that have arrived by then, and the engines and prices of the day. The opening cash differs because prices do. It buys about as much in every year of the same map. The career is as long as the difficulty says, counted from the first year.
+
 ### Western USA
 
 This map runs from Chicago, St. Louis and New Orleans to the Pacific, and from Seattle and Duluth to northern Mexico. It begins in 1866. A square is eight miles across. It works like Eastern USA, with these differences:

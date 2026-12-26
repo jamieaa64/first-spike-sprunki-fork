@@ -360,7 +360,7 @@ export function createIndustries(
         if (now >= history.founded) foundCity(s, i, second)
         return
       }
-      const goal = historicSize(history.sizes, now - scenario.year)
+      const goal = historicSize(history.sizes, now - history.since)
       const lively = s.lively[i] ? 1 : 0
       const chance =
         n + 1 <= goal ? catchUp[lively] : lively && n < goal + lead ? boom : 0

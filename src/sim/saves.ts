@@ -58,6 +58,8 @@ export function createSaves(
     if (s.version !== version) throw Error('Save is from a different version')
     if (s.scenarioId !== scenario.id)
       throw Error('Save is from a different scenario')
+    if (s.start !== scenario.year)
+      throw Error('Save began in a different year')
     const count = towns.length + (s.outposts?.length ?? NaN)
     const built = new Set(s.track.map(([a, b]) => key(a, b)))
     if (

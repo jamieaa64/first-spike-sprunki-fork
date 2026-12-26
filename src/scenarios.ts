@@ -1,5 +1,7 @@
 import type { Cargo, Industry } from './market.ts'
 import type { Stock } from './engines.ts'
+import { dollar } from './prices.ts'
+import { historicSize } from './growth.ts'
 import * as east from './regions/eastern-usa.ts'
 import * as west from './regions/western-usa.ts'
 
@@ -185,8 +187,8 @@ const town = (
   row: number,
   demand: number,
   // On a region: the year it was founded if after the start, and its size in
-  // history at the start and every tenth year after.
-  history?: { founded: number; sizes: number[] },
+  // history from the year `since` and every tenth year after.
+  history?: { founded: number; since: number; sizes: number[] },
 ) => ({
   id,
   name,
@@ -224,6 +226,8 @@ export type Scenario = {
   seed: number
   cash: number
   year: number
+  // The years a new game can begin in, on a region. The first is `year`.
+  starts?: number[]
   secondsPerMonth: number
   // The most rivals that can appear.
   rivals: number
@@ -436,14 +440,15 @@ export const territory: Scenario = {
     site(40, 17, mine),
   ],
 }
-const settlements = (cities: typeof east.cities) =>
+const settlements = (cities: typeof east.cities, since: number) =>
   cities.map(([id, name, col, row, founded, sizes]) =>
-    town(id, name, col, row, sizes[0], { founded, sizes }),
+    town(id, name, col, row, sizes[0], { founded, since, sizes }),
   )
 // The eastern half of North America, from real terrain and real cities.
 export const eastern: Scenario = {
   id: 'eastern-usa',
   title: 'Eastern USA',
+  starts: [1830, 1870, 1900, 1930],
   later: {
     plantation: 1840,
     textiles: 1840,
@@ -470,7 +475,7 @@ export const eastern: Scenario = {
   hills: () => false,
   knolls: [],
   // One that is not founded yet has nobody.
-  towns: settlements(east.cities),
+  towns: settlements(east.cities, 1830),
   places: [],
   sites: [],
 }
@@ -479,6 +484,7 @@ export const eastern: Scenario = {
 export const western: Scenario = {
   id: 'western-usa',
   title: 'Western USA',
+  starts: [1866, 1890, 1920],
   later: {
     ranch: 1866,
     packer: 1866,
@@ -531,9 +537,31 @@ export const western: Scenario = {
   river: () => -1,
   hills: () => false,
   knolls: [],
-  towns: settlements(west.cities),
+  towns: settlements(west.cities, 1866),
   places: [],
   sites: [],
+}
+// The same map in a later year. Its cities have the size they had by then, and
+// the opening cash buys as much as in the first year.
+export function startingIn(scenario: Scenario, year: number): Scenario {
+  if (year === scenario.year || !scenario.starts?.includes(year)) return scenario
+  return {
+    ...scenario,
+    year,
+    cash:
+      Math.round((scenario.cash * dollar(year)) / dollar(scenario.year) / 100) *
+      100,
+    towns: scenario.towns.map((t) => ({
+      ...t,
+      demand:
+        !t.history || t.history.founded > year
+          ? 0
+          : Math.max(
+              1,
+              Math.round(historicSize(t.history.sizes, year - t.history.since)),
+            ),
+    })),
+  }
 }
 // The first one opens when the address names none.
 export const scenarios = [eastern, western, territory, valley, bend]

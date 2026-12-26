@@ -61,6 +61,8 @@ Major Thriftwood’s DOS longplay shows the [square cursor and clustered terrain
 
 Western USA is as large, with 110 cities, of which 68 exist at its start in 1866, and a square is 8 miles across. The original's western world also begins in 1866 and runs from the Mississippi to the Pacific (M 12, 149–150).
 
+**Starting years and opening money.** The original gives each world one first year (M 149–150). Later starts are our own, at the owner's request, so that a short career can also reach late engines. The manual names one opening sum, $1,000,000, half from bonds and half from stockholders, and no exception for any world (M 95). R (`player.ml`) also opens with the same sum everywhere. The owner recalls that it differed by region, and we have found no source for that. Ours does differ, by map and by first year, because our prices follow the value of the dollar and the original's do not.
+
 **The original's rules for the West** (M 82, 97, 150). East–west cargo pays double and north–south half, bond rates are lower, and a line from east of the Mississippi to the Pacific earns $1,000,000. Ours has all three on Western USA. The bonus is $10,000 in 1872 dollars, because both it and the original's equal one opening treasury. As in R (`player.ml`), the bond rate counts bonds in pairs. These points differ or are our own:
 
 - Pay by direction follows the manual's figures. R (`train.ml`) counts one and a half times the distance across and half the distance up or down, and stops once the line is joined. Ours stays, since the manual names no end.

@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
-import { eastern, western } from '../src/scenarios.ts'
+import { eastern, startingIn, western } from '../src/scenarios.ts'
+import { catalog } from '../src/engines.ts'
 import { industryType } from '../src/growth.ts'
 import { fullTrain, routeIncome } from '../src/rivals.ts'
 
@@ -29,6 +30,41 @@ test('the terrain fills the map and every city can be reached by land', () => {
       [],
     )
   }
+})
+
+test('a region can begin in a later year with the cities, trades and prices of it', () => {
+  for (const base of [eastern, western])
+    for (const year of base.starts) {
+      const scenario = startingIn(base, year)
+      const sim = createSimulation(scenario)
+      for (const seed of [1, 2, 3]) {
+        const s = sim.fresh(undefined, seed)
+        sim.shuffleIndustries(s)
+        assert.equal(sim.year(s), year)
+        // Everything due by then is there, and nothing that is still to come.
+        for (const [kind, due] of Object.entries(scenario.later)) {
+          const there = s.sites.some((site) => site.kind === kind)
+          assert.equal(there, due <= year, base.id + ' ' + year + ' ' + kind)
+        }
+        scenario.towns.forEach(({ history }, i) =>
+          assert.equal(s.people[i] > 0, history.founded <= year),
+        )
+        // The opening cash pays for the first line, its stations and a train.
+        const { from, to, cargo } = sim.opening(s)
+        assert.ok(sim.build(s, [sim.towns[from].p, sim.towns[to].p]))
+        assert.ok(
+          catalog(year, sim.stock).some(({ id }) =>
+            sim.dispatch(s, shuttle(from, to, cargo), id),
+          ),
+        )
+        sim.tick(s, 60)
+        assert.deepEqual(sim.restore(JSON.stringify(s)), s)
+      }
+    }
+  const s = createSimulation(startingIn(eastern, 1900)).fresh()
+  assert.throws(() => east.restore(JSON.stringify(s)), /different year/)
+  // Years that are not on offer change nothing.
+  assert.equal(startingIn(eastern, 1901), eastern)
 })
 
 test('rivers can be bridged and open water cannot be crossed', () => {

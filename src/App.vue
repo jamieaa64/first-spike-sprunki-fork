@@ -12,7 +12,7 @@ import {
   ref,
   shallowRef,
 } from 'vue'
-import { createSimulation, shuttle } from './sim'
+import { createSimulation, shuttle, type Simulation } from './sim'
 import { live, through } from './live'
 import TrainList from './TrainList.vue'
 import StationList from './StationList.vue'
@@ -64,7 +64,7 @@ import {
   patience,
   warning,
 } from './finance'
-import { scenarios } from './scenarios'
+import { scenarios, startingIn } from './scenarios'
 import { launch, viewSize, type MapTarget } from './map'
 import { board, lay, squareInfo, waiting } from './board'
 import { moments } from './moments'
@@ -78,8 +78,19 @@ import {
   capacity,
 } from './market'
 const request = new URLSearchParams(location.search)
-const scenario =
+const wholeMap =
   scenarios.find((s) => s.id === request.get('scenario')) ?? scenarios[0]
+// The year a saved railway began in, or the one asked for in the address.
+function firstYear() {
+  try {
+    const { start } = JSON.parse(localStorage.getItem(wholeMap.id + ':save')!)
+    if (start) return Number(start)
+  } catch {
+    // The save is missing or damaged. Restoring it reports the damage.
+  }
+  return Number(request.get('start'))
+}
+const scenario = startingIn(wholeMap, firstYear())
 const engineRoom = createSimulation(scenario)
 // Chosen before a new game, as in the original.
 const rivalry = ref<Competition>('friendly')
@@ -89,7 +100,9 @@ const competitionNames: Record<Competition, string> = {
   cutthroat: 'Cutthroat rivals',
 }
 const difficulty = ref<Level>('branch')
-const newGame = () => {
+// The year the next new game begins in.
+const begins = ref(scenario.year)
+const newGame = (engineRoom: Simulation) => {
   const s = engineRoom.fresh(undefined, Math.floor(Math.random() * 2 ** 32))
   // The worked examples and browser checks use the maps as they were drawn.
   if (request.get('layout') !== 'standard') engineRoom.shuffleIndustries(s)
@@ -100,7 +113,7 @@ const newGame = () => {
 const key = scenario.id + ':save'
 // The clock and the map use the railway itself. The rest of the screen reads it
 // through `state`, which is refreshed a few times a second and after each order.
-const railway = newGame()
+const railway = newGame(engineRoom)
 const link = live(railway)
 const { view: state, refresh } = link
 const sim = through(
@@ -627,6 +640,7 @@ function switchMap(event: Event) {
   const id = (event.target as HTMLSelectElement).value
   const url = new URL(location.href)
   url.searchParams.set('scenario', id)
+  url.searchParams.delete('start')
   save()
   if (
     !saved.value &&
@@ -1126,7 +1140,22 @@ function reset() {
           return
         }
       }
-    Object.assign(state, newGame())
+    if (begins.value !== scenario.year) {
+      // Cities, industries and prices all differ, so the page starts over.
+      const later = newGame(createSimulation(startingIn(wholeMap, begins.value)))
+      // Nothing may save the old railway over it on the way out.
+      blocked.value = true
+      try {
+        localStorage.setItem(key, JSON.stringify(later))
+      } catch {
+        // Without storage the address alone carries the year.
+      }
+      request.set('scenario', wholeMap.id)
+      request.set('start', String(begins.value))
+      location.search = request.toString()
+      return
+    }
+    Object.assign(state, newGame(engineRoom))
     square.value = -1
     reel = moments(engineRoom, railway)
     frame.value = null
@@ -2811,7 +2840,13 @@ onUnmounted(() => {
         ? 'Autosaves in this browser'
         : 'Autosave off · existing save unavailable'
     }}<span
-      ><select v-model="difficulty" aria-label="Difficulty in a new game">
+      ><select
+        v-if="wholeMap.starts"
+        v-model.number="begins"
+        aria-label="First year of a new game"
+      >
+        <option v-for="y in wholeMap.starts" :value="y">From {{ y }}</option>
+      </select><select v-model="difficulty" aria-label="Difficulty in a new game">
         <option v-for="l in levels" :value="l.id">
           {{ l.name }}, {{ l.years }} years
         </option></select
