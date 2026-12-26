@@ -24,7 +24,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 34 | Any other value is rejected |
+| `version` | Save format, 35 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
@@ -43,6 +43,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `priority` | The open request or null: pay class `kind`, `from`, `to`, `since` second and `stocked[i]` for each pickup station | The origin is stocked and the destination is not |
 | `lastFee` | What the last request paid, or 0 if it was withdrawn or none has ended | Drives the message when a request closes |
 | `nextTrain` | ID for the next train bought | Always above every train ID |
+| `record` | The fastest trip so far, in squares a second between two stops, or 0 | Finite and nonnegative |
 | `opened[i]` | Month the station opened, counted like the books. −1 counts as long established, null without a station | Decides the double rate |
 | `reach[i]` | Tiles the station reaches: 1, 2 or 3, and 0 without a station | Sets catchment, upkeep and passenger numbers |
 | `engineShops[i]` | Whether the station has an engine shop | Only true where a station exists |
@@ -78,6 +79,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `passengers.waiting[a][b]` | People at a bound for b | Square matrix in town order, zero diagonal, range 0–120 |
 | `passengers.riders`, `passengers.fares` | Completed journeys and passenger receipts | Excludes people still aboard |
 | `trains[]` | Array of services in departure priority order | Sorting the saved array can change who gets scarce stock |
+| `trains[].name`, `nameable`, `left` | The name or an empty text, whether a record has earned a name not yet given, and the second it last left a stop | At most 24 characters. `left` is never after `time` |
 
 Each train stores the following.
 

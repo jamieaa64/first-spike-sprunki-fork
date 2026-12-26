@@ -17,7 +17,15 @@ import { live, through } from './live'
 import TrainList from './TrainList.vue'
 import StationList from './StationList.vue'
 import { nameLimit } from './sim/state.ts'
-import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
+import {
+  carSize,
+  copyStops,
+  maxStops,
+  titleOf,
+  trainNameLimit,
+  type Stop,
+  type Train,
+} from './trains'
 import { towerPrice } from './signals'
 import {
   competitions,
@@ -123,6 +131,7 @@ const sim = through(
     'dispatch',
     'reroute',
     'replaceEngine',
+    'nameTrain',
     'retire',
     'pause',
     'layTrack',
@@ -1179,6 +1188,15 @@ function reset() {
 }
 const newEngine = ref('')
 watch(selectedId, () => (newEngine.value = ''))
+// The latest train that has earned a name and has none yet.
+const famous = computed(() => state.trains.filter((t) => t.nameable).at(-1))
+const trainName = ref('')
+watch(selectedId, () => (trainName.value = ''))
+function christen(id: number, name: string) {
+  sim.nameTrain(state, id, name)
+  trainName.value = ''
+  save()
+}
 function swap(id: number) {
   const model = newEngine.value
   message.value =
@@ -1552,6 +1570,14 @@ onUnmounted(() => {
         <p v-if="!state.papers.length">No earlier news.</p>
       </details>
 
+      <p v-if="famous && !state.ending" class="tip">
+        <b>{{ titleOf(famous) }} has set a speed record.</b> It has earned a
+        {{ famous.name ? 'new name' : 'name' }}.
+        <button @click="inspectTrain(famous.id)">Name this train</button>
+        <button @click="christen(famous.id, '')">
+          {{ famous.name ? 'Keep its name' : 'Not now' }}
+        </button>
+      </p>
       <p v-if="state.priority" class="tip">
         <b
           >Priority · {{ towns[state.priority.from].name }} →
@@ -1674,7 +1700,24 @@ onUnmounted(() => {
       <template v-else-if="tab === 'inspect'">
         <template v-if="selected">
           <small>Train № {{ selected.id }}</small>
-          <h2>{{ engineModel(selected.engine)!.name }}</h2>
+          <h2>{{ selected.name || engineModel(selected.engine)!.name }}</h2>
+          <p v-if="selected.name">{{ engineModel(selected.engine)!.name }}</p>
+          <form
+            v-if="selected.nameable"
+            class="christen"
+            @submit.prevent="christen(selected.id, trainName)"
+          >
+            <label
+              >This train set a speed record. Name it, and passengers pay more
+              to ride.
+              <input
+                v-model="trainName"
+                :maxlength="trainNameLimit"
+                :placeholder="selected.name || 'Name of the train'"
+              />
+            </label>
+            <button :disabled="!trainName.trim()">Name train</button>
+          </form>
           <TrainScene :key="selected.id" :train="selected" :time="clockTime" />
           <button class="guide-link" @click="compareEngines(selected)">
             {{ profile(selected.engine).role }} · Compare locomotives
@@ -1971,7 +2014,7 @@ onUnmounted(() => {
             class="row"
             @click="inspectTrain(t.id)"
           >
-            № {{ t.id }} · {{ status(t) }}
+            {{ t.name || '№ ' + t.id }} · {{ status(t) }}
           </button>
           <p v-if="cargo">
             Gold marks suppliers of {{ cargo }} and blue marks buyers.
@@ -3031,6 +3074,21 @@ small {
   text-transform: uppercase;
   letter-spacing: 1.6px;
   color: #996121;
+}
+.christen {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.christen input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px;
+  border: 1px solid #b4ad94;
+  background: #fffdf3;
+  color: inherit;
+  font: 15px Arial;
 }
 header h1 button,
 header form input {

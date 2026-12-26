@@ -87,7 +87,7 @@ const most = ref(20)
       <tbody>
         <tr v-for="t in trains.slice(0, most)" :key="t.id">
           <th scope="row">
-            <button @click="emit('train', t.id)">№ {{ t.id }}</button>
+            <button @click="emit('train', t.id)">{{ t.name || '№ ' + t.id }}</button>
             {{ t.stops.map(({ town }) => sim.nameOf(state, town)).join(' → ') }}
           </th>
           <td>{{ percent(sum(t.loaded), sum(t.run)) }}</td>

@@ -31,7 +31,7 @@ import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
-export const version = 34
+export const version = 35
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export type News = { second: number; text: string }
@@ -120,6 +120,8 @@ function newGames(
     // Whether signals hold trains. Off, they pass through each other.
     dispatcher: true,
     competition: 'friendly' as Competition,
+    // The fastest trip so far, in squares a second between two stops.
+    record: 0,
     // Both are fixed for the game. The level sets what pays and, through
     // `setLevel`, how many years the career lasts.
     level: 'branch' as Level,

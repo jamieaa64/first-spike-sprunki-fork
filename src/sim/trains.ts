@@ -8,6 +8,10 @@ import {
   maxCars,
   readyToLeave,
   carSize,
+  nameBonus,
+  recordMargin,
+  titleOf,
+  trainNameLimit,
   type Car,
   type Load,
 } from '../trains.ts'
@@ -19,6 +23,7 @@ import { capacity, maxOrders, extraCar } from '../market.ts'
 import { carries } from '../priority.ts'
 import { queueLimit } from '../passengers.ts'
 import { shopRate } from '../stations.ts'
+import { averageMph } from '../units.ts'
 import { revenueShare } from '../career.ts'
 import type { SchedulesPart } from './schedules.ts'
 import type { RoutesPart } from './routes.ts'
@@ -34,6 +39,8 @@ export function createTrains({
   x,
   y,
   post,
+  report,
+  nameOf,
   year,
   areaOf,
   spot,
@@ -81,6 +88,9 @@ export function createTrains({
     const path = pathBetween(s, shop, next)
     const train: Train = {
       id: s.nextTrain++,
+      name: '',
+      nameable: false,
+      left: Math.floor(s.time),
       owner: player,
       engine,
       bought: months(s.calendar, s.time),
@@ -166,6 +176,7 @@ export function createTrains({
     t.duration = tripTime(s, t.path, engineModel(t.engine)!, t.cars.length)
     t.elapsed = 0
     t.moving = true
+    t.left = second
     // Every departure waits for the signal, often for no time at all.
     t.last = t.path[0]
     t.held = second
@@ -370,6 +381,7 @@ export function createTrains({
         closePriority(s, paid)
       }
     }
+    timeTrip(s, t, town, second)
     let paid = false
     for (const car of t.cars)
       if (car.load?.to === town) {
@@ -378,6 +390,37 @@ export function createTrains({
         paid = true
       }
     if (paid) t.trips++
+  }
+
+  // The fastest trip so far earns the train a name. Waits count, and so does a
+  // roundabout line, because the distance is straight. Empty trains do not.
+  function timeTrip(s: State, t: Train, town: number, second: number) {
+    if (!t.cars.some((car) => car.load?.to === town)) return
+    const squares = distance(t.path[0], here(t))
+    const speed = squares / Math.max(1, second - t.left)
+    if (speed <= s.record * recordMargin) return
+    s.record = speed
+    t.nameable = true
+    const from = s.stations.indexOf(t.path[0])
+    report(
+      s,
+      `Speed record! ${titleOf(t)} averaged ${averageMph(squares, second - t.left)} mph` +
+        (from < 0
+          ? ` on its way to ${nameOf(s, town)}.`
+          : ` from ${nameOf(s, from)} to ${nameOf(s, town)}.`),
+      second,
+    )
+  }
+
+  // Only a train that has set a record can be named, once for each record. An
+  // empty name declines and keeps the one it has.
+  function nameTrain(s: State, id: number, name: string) {
+    const t = s.trains.find((t) => t.id === id)
+    if (!t?.nameable) return false
+    t.name =
+      name.trim().replace(/\s+/g, ' ').slice(0, trainNameLimit).trim() || t.name
+    t.nameable = false
+    return true
   }
 
   // The rate is the one in force at pickup, for the time the load has waited
@@ -401,6 +444,7 @@ export function createTrains({
         pay *
         favor(spot(s, from), spot(s, to)) *
         premium(s, to, second) *
+        (cargo === 'Passengers' && t.name ? nameBonus : 1) *
         revenueShare(s.level),
     )
     if (cargo === 'Passengers') {
@@ -475,6 +519,7 @@ export function createTrains({
     serviced,
     yearlyUpkeep,
     replaceEngine,
+    nameTrain,
     retire,
     advance,
     position,

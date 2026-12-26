@@ -27,4 +27,5 @@ Start with `docs/README.md`, then `docs/design.md` for the build order and `docs
 - Nobody has played the game yet, so old saves do not need to work. Raise the version number when stored state changes, and write no converters. See `docs/saves.md`.
 - Label documentation as current behavior or proposal. Cite a source for any claim about the original game.
 - The game should play authentically. Prefer the original game's rule over an invented one, and record why when it differs. See `docs/research.md`.
+- Features, engines and maps may come from any version of the series, in the spirit of the original. Keep the look the game has now. See `docs/series.md`.
 - Use our own names, art and balance values, except that locomotives are real historical types under their real names. Do not copy assets or text from Railroad Tycoon.

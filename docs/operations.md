@@ -331,6 +331,12 @@ A stop with a list swaps empty cars for the listed ones. Loaded cars for later s
 
 One car carries one load, or 20 riders in a coach. A load goes to the next stop on the route that takes it. Riders and mail therefore always go to the next town on the route. The first car comes with the engine. Each further car in the route's longest train costs $240.
 
+### Named trains
+
+The first loaded trip sets a speed record. After that a trip must be a tenth faster than the record to beat it. Speed here is the straight distance between the two stops over the whole time under way, so waiting at signals, climbs and a roundabout line all lower it. Trips without a load for the stop do not count.
+
+A train that sets a record can be given a name of up to 24 letters. A notice beside the map and the train's own page offer it. Riders then pay a quarter more on that train, for as long as you keep it. Mail and freight pay the same as before. The name stays through a change of route or engine and goes when the train is retired. It can change only after that train sets another record.
+
 ### The train list
 
 The list under the map puts trains with the same stops, cars and rules for leaving into one row, with their number and what they earned together this year and last, less their own upkeep. Choose the row to see the trains, and a train to open its page.

@@ -19,8 +19,19 @@ export type Load = {
   since: number
 }
 export type Car = { cargo: Traffic; load: Load | null }
+// A named train earns a quarter more from passengers, as in the original.
+export const nameBonus = 1.25
+export const trainNameLimit = 24
+// How far a trip must beat the fastest one so far to count as a record.
+export const recordMargin = 1.1
 export type Train = {
   id: number
+  // Empty until it sets a record and the player names it.
+  name: string
+  // It has set a record, and the player has yet to name it or decline.
+  nameable: boolean
+  // The second it last left a stop.
+  left: number
   owner: string
   engine: string
   // Month of purchase, counted like the books. Replacing the engine resets it.
@@ -66,6 +77,8 @@ export type Train = {
   run: [number, number]
   loaded: [number, number]
 }
+export const titleOf = ({ id, name }: Pick<Train, 'id' | 'name'>) =>
+  name || 'Train № ' + id
 export const carSize = (cargo: Traffic) => (cargo === 'Passengers' ? seats : 1)
 
 // The cars that leave a stop. With nothing listed the train keeps the cars it

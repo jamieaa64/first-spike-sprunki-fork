@@ -20,7 +20,7 @@ import { levels, mostPoints, career } from '../career.ts'
 import { classes } from '../pay.ts'
 import { type Shares, lot, climates } from '../finance.ts'
 import { competitions, companies } from '../rivals.ts'
-import { type Train, type Car, carSize } from '../trains.ts'
+import { type Train, type Car, carSize, trainNameLimit } from '../trains.ts'
 import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { SignalsPart } from './signals.ts'
@@ -67,7 +67,7 @@ export function createSaves(
       s.name.length > nameLimit ||
       !validOffice(s.passengers, count) ||
       !Number.isFinite(s.cash) ||
-      ![s.earned, s.loads, s.time].every((v) => Number.isFinite(v) && v >= 0) ||
+      ![s.earned, s.loads, s.time, s.record].every((v) => Number.isFinite(v) && v >= 0) ||
       !validBooks(s.calendar, s.books, s.time, s.cash) ||
       !validSheets(s.sheets, s.books) ||
       !validWork(s.work) ||
@@ -176,6 +176,12 @@ export function createSaves(
           Number.isSafeInteger(t.id) &&
           t.id > 0 &&
           t.id < s.nextTrain &&
+          typeof t.name === 'string' &&
+          t.name.length <= trainNameLimit &&
+          typeof t.nameable === 'boolean' &&
+          Number.isSafeInteger(t.left) &&
+          t.left >= 0 &&
+          t.left <= s.time &&
           t.owner === player &&
           Number.isSafeInteger(t.bought) &&
           t.bought >= 0 &&

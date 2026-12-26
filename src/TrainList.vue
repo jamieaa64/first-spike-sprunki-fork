@@ -90,7 +90,7 @@ const bill = (trains: Train[]) =>
         v-model="search"
         type="search"
         aria-label="Find trains"
-        placeholder="Town, cargo, engine or number"
+        placeholder="Town, cargo, engine, name or number"
       />
       <select v-model="sorting" aria-label="Order of trains">
         <option v-for="(text, id) in orders" :value="id">{{ text }}</option>
@@ -120,7 +120,7 @@ const bill = (trains: Train[]) =>
         @click="emit('view', g.trains[0].id)"
       >
         <span
-          ><b>№ {{ g.trains[0].id }} · {{ route(g.trains[0]) }}</b
+          ><b>{{ g.trains[0].name || '№ ' + g.trains[0].id }} · {{ route(g.trains[0]) }}</b
           ><br />{{ consist(g.trains[0]) }} · {{ status(g.trains[0])
           }}<b v-if="g.trains[0].priority"> · Priority aboard</b
           ><em v-if="g.troubles.has(g.trains[0].id)"
@@ -175,7 +175,7 @@ const bill = (trains: Train[]) =>
             @click="emit('view', t.id)"
           >
             <span
-              ><b>№ {{ t.id }}</b> · {{ engineModel(t.engine)!.name }} ·
+              ><b>{{ t.name || '№ ' + t.id }}</b> · {{ engineModel(t.engine)!.name }} ·
               {{ status(t) }}<b v-if="t.priority"> · Priority aboard</b
               ><em v-if="g.troubles.has(t.id)"
                 ><br />{{ g.troubles.get(t.id)!.join(' · ') }}</em

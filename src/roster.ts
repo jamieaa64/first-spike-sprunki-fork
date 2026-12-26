@@ -80,7 +80,7 @@ export function roster(
     const trains = group.trains.filter((t) => {
       if (attention && !group.troubles.has(t.id)) return false
       if (number) return t.id === +number
-      const text = (route + ' ' + engineModel(t.engine)!.name).toLowerCase()
+      const text = (route + ' ' + t.name + ' ' + engineModel(t.engine)!.name).toLowerCase()
       return words.every((word) => text.includes(word))
     })
     return trains.length ? [{ ...group, trains }] : []
