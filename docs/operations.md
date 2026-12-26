@@ -16,7 +16,9 @@ A railroad takes its name from the first two places it serves, such as Baltimore
 
 Scroll over the map or pinch it to zoom in on the point under the pointer. The **−** and **+** buttons do the same around the middle, and **Whole map** zooms all the way out. With the map focused, the keys are −, + and 0. Once it is all in view, scrolling moves the page again.
 
-Drag to move the map. While you lay track, a drag from the end of your line, from a town or from your own track lays more of it instead. With the whole map in view a line can start anywhere.
+Drag to move the map. While you lay track, a drag from the end of your line, from a town or from your own track lays more of it instead. With the whole map of a small scenario in view, a line can start anywhere with a mouse. A finger scrolls the page there instead, so that a swipe never lays track by accident.
+
+On a phone the first tap comes closer, until squares are wide enough to tap. Names stay readable, and those that would cover a larger one are left out. Messages appear at the foot of the window, wherever you have scrolled.
 
 From far away the map shows only names, track, trains and terrain. Goods, heights and what is waiting appear closer in. When only part of the map shows, a small overview in the corner frames it. Choose a place in the overview to go there. Opening a town, train or signal from a list moves the map to it.
 
@@ -33,7 +35,7 @@ This map covers the country from the Atlantic to Kansas City and from Montréal 
 - The economy starts with those five and has fifteen kinds by 1910. See [new industries](#new-industries).
 - Up to three rivals open lines. Each starts from one of the better pairs of cities and builds to others close by.
 - From far away, names give way to each other. Cities with a railway come first, then the largest. While building, the first click from far away moves closer.
-- Under **Start at**, choose a city by name. Markets lists your own stations. Choose any city on the map to see what it makes and buys.
+- Under **Start at**, choose a city by name and press **Start here**. Markets lists your own stations. Choose any city on the map to see what it makes and buys.
 
 #### Starting years
 
@@ -670,7 +672,7 @@ Lamps on the map are green where another train may enter and red where it may no
 Choose a station or tower on the **Signals** tab to set its signals by hand (M 91–92). Each direction out of it has its own.
 
 - **Normal** lets a train in when the block has room.
-- **Hold** stops every train until you change it. The lamp is red with a white ring.
+- **Hold** stops every train until you change it. The lamp is red, with a white bar across it and a white ring. A red lamp always has the bar.
 - **Proceed** lets the next train in at once, whatever is in the block, then goes back to Normal. The lamp is yellow with a white ring.
 
 Proceed helps when a slow train waits behind a faster one, or when two routes through the same block do not touch. It also carries the only risk of a collision. A train let in that way is lost, with every train it runs into, when they come within half a tile of each other on single track. Double track has room for two trains in one place, in either direction, but not for three. Any number may stand at a signal. A Proceed signal before a washed out bridge sends the train into the gap.

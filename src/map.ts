@@ -869,7 +869,7 @@ export function launch(
   }
   // What the colors mean, in the lower left corner of the view.
   function key() {
-    const scale = Math.max(1, 0.8 * narrow)
+    const scale = Math.max(1, 0.65 * narrow)
     ctx.setTransform(scale, 0, 0, scale, 10, view.height - 10 - 88 * scale)
     rect(0, 0, 122, 88, '#203f36e6')
     ctx.font = 'bold 13px Arial'

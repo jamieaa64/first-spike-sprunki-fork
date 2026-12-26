@@ -1,6 +1,19 @@
 # First Spike: accessibility and mobile check
 
-Commit 82f9b0a, checked 2026-12-26. Production build, headless Chrome with touch, pixel ratio and phone size emulated. This is a record of that commit. Later fixes are not marked here.
+Commit 82f9b0a, checked 2026-12-26. Production build, headless Chrome with touch, pixel ratio and phone size emulated. This is a record of that commit. The next section says what has changed since.
+
+## Fixed since
+
+On 2026-12-26, checked in headless Chrome at 375x667, 390x844, 844x390 and 1280x800:
+
+- **1, 2 and 3.** On a phone on its side the map takes at most 70% of the height, and a swipe on the whole map scrolls the page. The panel comes before the train and station lists: on the railway of 100 trains it starts 1,381 px down at 375 wide, where it was 4,105. Building brings squares to 28 px, and taps 8 and 12 px off the middle all chose the right one.
+- **4.** Lists of maps and cities act through **Open map** and **Start here**.
+- **5 and 18.** One message line, always on the page, stays at the foot of the window.
+- **6, 7 and 8.** Focus goes to the panel's heading or the map when a button vanishes, tabs say which is open, and the map has the `application` role.
+- **9.** A bar on red lamps, dashes for stuck track, and each rival's color beside its name.
+- **10, 11, 12, 13, 14, 16 and 19**, as suggested. The currency in the list of shipments is right on every map.
+
+**Still open:** 15, a darker border, which is the owner's choice of look. Also 17, 20, 21, a "Go to" list for the map, and everything under Not tested.
 
 "Measured" means reproduced at least twice. "From the code" means not reproduced. "Opinion" is marked.
 

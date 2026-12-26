@@ -3413,6 +3413,7 @@ aside p button + button {
   cursor: pointer;
 }
 #map canvas {
+  display: block;
   max-width: 100%;
 }
 aside nav {
