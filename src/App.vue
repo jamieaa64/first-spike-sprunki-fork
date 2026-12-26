@@ -59,15 +59,15 @@ import {
   patience,
   warning,
 } from './finance'
-import { industries, scenarios, valley } from './scenarios'
-import { launch, type MapTarget } from './map'
+import { industries, scenarios } from './scenarios'
+import { launch, viewSize, type MapTarget } from './map'
 import { board, lay, squareInfo, waiting } from './board'
 import { moments } from './moments'
 import RailwayMoment from './RailwayMoment.vue'
 import { type Cargo, cargoNames, goods, extraCar, capacity } from './market'
 const request = new URLSearchParams(location.search)
 const scenario =
-  scenarios.find((s) => s.id === request.get('scenario')) ?? valley
+  scenarios.find((s) => s.id === request.get('scenario')) ?? scenarios[0]
 const sim = createSimulation(scenario)
 const {
   fresh,
@@ -464,6 +464,13 @@ function moveSquare(event: KeyboardEvent) {
     mapClick({ p: square.value })
     return
   }
+  if (['+', '=', '-', '0'].includes(event.key)) {
+    event.preventDefault()
+    if (event.key === '0') map?.showAll()
+    else if (event.key === '-') map?.zoomOut()
+    else map?.zoomIn()
+    return
+  }
   const step = directions[event.key.toLowerCase()]
   if (!step) return
   event.preventDefault()
@@ -475,6 +482,7 @@ function moveSquare(event: KeyboardEvent) {
     row = sim.y(p) + step[1]
   if (col < 0 || col >= sim.cols || row < 0 || row >= sim.rows) return
   square.value = sim.cell(col, row)
+  map?.look(square.value)
   if (extending) extend(square.value)
 }
 const goal = computed(() => sim.objective(state))
@@ -674,6 +682,7 @@ const jam = computed(() => {
   }
 })
 function showSignal(p: number) {
+  map?.look(p)
   show('signals')
   spot.value = p
 }
@@ -712,11 +721,17 @@ function planAnother() {
 function inspectTrain(id: number) {
   show('inspect')
   selectedId.value = id
+  const train = selected.value
+  if (train) {
+    const { from } = sim.position(train)
+    map?.look(from)
+  }
   reveal()
 }
 function inspectTown(i: number) {
   show('markets')
   market.value = i
+  map?.look(state.stations[i] >= 0 ? state.stations[i] : towns[i].p)
   reveal()
 }
 function inspectCargo(c: Cargo | null) {
@@ -728,10 +743,15 @@ function inspectCargo(c: Cargo | null) {
     reveal()
   }
 }
+function startAt(i: number) {
+  const [p] = stakes(state, [towns[i].p])
+  choose(p)
+  map?.look(p, true)
+}
 function surveyFrom(i: number) {
   show('build')
   tool.value = 'track'
-  choose(stakes(state, [towns[i].p])[0])
+  startAt(i)
   reveal()
 }
 function mapClick({ p, train, town, cargo: product }: MapTarget) {
@@ -977,10 +997,11 @@ watch(shop, (now, before) => {
       'New in the shop: ' + added.map((m) => m.name).join(' and ') + '.'
 })
 proposeFirst()
-let game: ReturnType<typeof launch>, timer: number, clock: number
+const display = viewSize(sim)
+let map: ReturnType<typeof launch> | undefined, timer: number, clock: number
 let mapLayout: ResizeObserver
 onMounted(() => {
-  game = launch(
+  map = launch(
     sim,
     state,
     () => ({
@@ -1002,6 +1023,7 @@ onMounted(() => {
             )
           : [],
       building: laying.value || siting.value,
+      laying: laying.value,
       siting: siting.value,
       site: siting.value ? stationSpot.value : -1,
       reach: outlineReach.value,
@@ -1021,7 +1043,7 @@ onMounted(() => {
   // Wrapping controls move the canvas without resizing it. Refresh Phaser's
   // pointer coordinates before the next tap, even on a paused railway.
   mapLayout = new ResizeObserver(() => {
-    if (game.isBooted) game.scale.updateBounds()
+    if (map?.game.isBooted) map.game.scale.updateBounds()
   })
   document.querySelectorAll('header, .bar, .tools').forEach((element) => {
     mapLayout.observe(element)
@@ -1041,7 +1063,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   mapLayout.disconnect()
-  game.destroy(true)
+  map?.game.destroy(true)
   clearInterval(timer)
   clearInterval(clock)
   window.removeEventListener('pagehide', save)
@@ -1116,6 +1138,15 @@ onUnmounted(() => {
         >
           Grid
         </button>
+        <span class="zoom" role="group" aria-label="Map zoom">
+          <button aria-label="Zoom out" title="Zoom out" @click="map?.zoomOut()">
+            −
+          </button>
+          <button aria-label="Zoom in" title="Zoom in" @click="map?.zoomIn()">
+            +
+          </button>
+          <button @click="map?.showAll()">Whole map</button>
+        </span>
         <select
           aria-label="Highlight freight"
           :value="inspecting ? (cargo ?? '') : ''"
@@ -1161,7 +1192,7 @@ onUnmounted(() => {
         @keydown="moveSquare"
         @focus="square < 0 && (square = 0)"
         :class="{ inspect: inspecting }"
-        :style="{ aspectRatio: scenario.cols + '/' + scenario.rows }"
+        :style="{ aspectRatio: display.width + '/' + display.height }"
       ></div>
       <div id="square-key" aria-live="polite">
         <template v-if="square >= 0"
@@ -1170,7 +1201,8 @@ onUnmounted(() => {
         >
         <template v-else
           >{{ sim.cols }} × {{ sim.rows }} squares · Point to a square or use
-          the arrow keys to explore.</template
+          the arrow keys to explore. Scroll or pinch to zoom, and drag to move
+          around.</template
         >
         <span v-if="laying && points.length > 1">
           · <b>Line so far {{ money(quote.cost) }}</b></span
@@ -2295,7 +2327,7 @@ onUnmounted(() => {
         </p>
         <p v-else>
           Drag from the end of the line, or tap the next square. Go back over
-          the line to take it up.
+          the line to take it up. Drag anywhere else to move the map.
         </p>
         <p>
           On a keyboard, move with the arrow keys and Q, E, Z, C. Hold Shift to
@@ -2305,7 +2337,7 @@ onUnmounted(() => {
         <div v-if="!points.length" class="towns">
           <button
             v-for="(t, i) in towns"
-            @click="choose(stakes(state, [t.p])[0])"
+            @click="startAt(i)"
           >
             {{ state.stations[i] >= 0 ? '◆ ' : '' }}{{ t.name }}
           </button>
@@ -2697,6 +2729,10 @@ button:hover,
   flex-wrap: wrap;
   font-size: 13px;
   margin-bottom: 12px;
+}
+.zoom {
+  display: inline-flex;
+  gap: 2px;
 }
 .tools select,
 .tools button {

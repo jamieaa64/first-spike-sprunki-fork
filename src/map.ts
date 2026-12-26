@@ -10,6 +10,17 @@ import type { State, Edge, Simulation } from './sim'
 export const rivalColors = ['#31559c', '#7a3a86']
 
 const decks = { trestle: '#805236', girder: '#56666f', masonry: '#a89d87' }
+// The part of the map on screen, in the map's own pixels, is never larger than
+// this. A small map fits at full size.
+const largest = { width: 1120, height: 700 }
+export const viewSize = ({ cols, rows, size }: Simulation) => ({
+  width: Math.min(largest.width, cols * size),
+  height: Math.min(largest.height, rows * size),
+})
+const closest = 2.5
+const zoomStep = 1.5
+// Below this only names, track and trains are drawn, as from a distance.
+const farAway = 0.65
 export type MapTarget = {
   p: number
   train?: number
@@ -27,6 +38,7 @@ export function launch(
     points: number[]
     edges: Edge[]
     building: boolean
+    laying: boolean
     // A station being placed: whether one is, where, and how far it reaches.
     siting: boolean
     site: number
@@ -68,6 +80,53 @@ export function launch(
   } = sim
   const width = cols * size,
     height = rows * size
+  const view = viewSize(sim)
+  const farthest = Math.min(view.width / width, view.height / height)
+  // The upper left corner of the view and the scale. Neither is saved.
+  const camera = { x: 0, y: 0, zoom: farthest }
+  function clampCamera() {
+    camera.zoom = Math.min(closest, Math.max(farthest, camera.zoom))
+    // A map smaller than the view stays in the middle.
+    const clamp = (at: number, shown: number, all: number) =>
+      shown >= all
+        ? (all - shown) / 2
+        : Math.min(all - shown, Math.max(0, at))
+    camera.x = clamp(camera.x, view.width / camera.zoom, width)
+    camera.y = clamp(camera.y, view.height / camera.zoom, height)
+  }
+  clampCamera()
+  // Keeps the point of the map under a point of the view where it is.
+  function zoomTo(zoom: number, a = view.width / 2, b = view.height / 2) {
+    const before = camera.zoom
+    const at = { x: camera.x + a / before, y: camera.y + b / before }
+    camera.zoom = Math.min(closest, Math.max(farthest, zoom))
+    camera.x = at.x - a / camera.zoom
+    camera.y = at.y - b / camera.zoom
+    clampCamera()
+    return camera.zoom !== before
+  }
+  const wholeMap = () => camera.zoom < farthest * 1.01
+  const inMap = (a: number, b: number) => ({
+    x: camera.x + a / camera.zoom,
+    y: camera.y + b / camera.zoom,
+  })
+  // Whether any of a square, and a margin for what is drawn around it, shows.
+  const seen = (a: number, b: number, margin = 60) =>
+    a > camera.x - margin &&
+    b > camera.y - margin &&
+    a < camera.x + view.width / camera.zoom + margin &&
+    b < camera.y + view.height / camera.zoom + margin
+  // The small overview, away from the edge of the map so it never hides one.
+  function overview() {
+    const w = view.width * 0.2,
+      h = (w * height) / width
+    const right = camera.x + view.width / camera.zoom < width - 1
+    return { x: right ? view.width - w - 10 : 10, y: 10, w, h }
+  }
+  const inOverview = (a: number, b: number) => {
+    const { x, y, w, h } = overview()
+    return !wholeMap() && a >= x && b >= y && a < x + w && b < y + h
+  }
   let ctx: CanvasRenderingContext2D
   function rect(x: number, y: number, w: number, h: number, color: string) {
     ctx.fillStyle = color
@@ -209,46 +268,148 @@ export function launch(
   >()
   // Where the pointer was last while it lays track.
   let dragged: { x: number; y: number } | null = null
+  // A press that may turn into moving the map, and where it last was.
+  let press: {
+    x: number
+    y: number
+    moved: boolean
+    // On the overview.
+    small: boolean
+    // The square where a drag would lay track.
+    lay: number | null
+  } | null = null
+  // The distance between two fingers.
+  let pinch = 0
+  const lookFrom = (a: number, b: number) => {
+    const { x, y, w, h } = overview()
+    camera.x = ((a - x) / w) * width - view.width / camera.zoom / 2
+    camera.y = ((b - y) / h) * height - view.height / camera.zoom / 2
+    clampCamera()
+  }
+  function select({ x: a, y: b }: { x: number; y: number }) {
+    const tile = { p: cell(Math.floor(a / size), Math.floor(b / size)) }
+    if (plan().inspecting) {
+      for (let i = hits.length - 1; i >= 0; i--) {
+        const h = hits[i]
+        if (a >= h.x && b >= h.y && a < h.x + h.w && b < h.y + h.h)
+          return choose(h.target)
+      }
+    }
+    choose(tile)
+  }
+  // Whether a drag from this square lays track. It goes on from the end of the
+  // line, or starts one at a town or on the player's track. With the whole map
+  // in view there is nowhere to move to, so a line can start anywhere.
+  function lays(p: number) {
+    const { laying, points } = plan()
+    if (!laying) return false
+    if (points.length) return points.at(-1) === p
+    return (
+      wholeMap() ||
+      near(p) >= 0 ||
+      state.track.some(([a, b]) => a === p || b === p)
+    )
+  }
   function create(this: Phaser.Scene) {
-    texture = this.textures.createCanvas('valley', width, height)!
+    texture = this.textures.createCanvas('valley', view.width, view.height)!
+    this.input.addPointer(1)
+    this.game.canvas.addEventListener(
+      'wheel',
+      (event) => {
+        const box = this.game.canvas.getBoundingClientRect()
+        const lines = event.deltaMode === 1 ? 20 : 1
+        // At either end the page scrolls instead.
+        const zoomed = zoomTo(
+          camera.zoom * Math.exp(-event.deltaY * lines * 0.002),
+          ((event.clientX - box.left) / box.width) * view.width,
+          ((event.clientY - box.top) / box.height) * view.height,
+        )
+        if (zoomed || event.ctrlKey) event.preventDefault()
+      },
+      { passive: false },
+    )
     ctx = texture.getContext()
     this.add.image(0, 0, 'valley').setOrigin(0)
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (p.x < 0 || p.x >= width || p.y < 0 || p.y >= height) return
-      point(cell(Math.floor(p.x / size), Math.floor(p.y / size)))
-      if (!p.isDown) dragged = null
+      const { pointer1, pointer2 } = this.input
+      if (pointer1.isDown && pointer2.isDown) {
+        const apart = Math.hypot(
+          pointer1.x - pointer2.x,
+          pointer1.y - pointer2.y,
+        )
+        if (pinch)
+          zoomTo(
+            (camera.zoom * apart) / pinch,
+            (pointer1.x + pointer2.x) / 2,
+            (pointer1.y + pointer2.y) / 2,
+          )
+        pinch = apart
+        press = dragged = null
+        return
+      }
+      pinch = 0
+      if (!p.isDown) press = dragged = null
+      if (press) {
+        const [a, b] = [p.x - press.x, p.y - press.y]
+        if (press.small) return lookFrom(p.x, p.y)
+        // A shaky click is still a click.
+        if (!press.moved && Math.hypot(a, b) < 8) return
+        if (press.lay !== null) {
+          // Only now, since a second finger would have meant zooming.
+          const start = inMap(press.x, press.y)
+          const tile = press.lay
+          press = null
+          choose({ p: tile })
+          if (plan().points.at(-1) !== tile) return
+          dragged = start
+        }
+      }
+      if (press) {
+        const [a, b] = [p.x - press.x, p.y - press.y]
+        press = { ...press, x: p.x, y: p.y, moved: true }
+        camera.x -= a / camera.zoom
+        camera.y -= b / camera.zoom
+        clampCamera()
+        return
+      }
+      if (p.x < 0 || p.x >= view.width || p.y < 0 || p.y >= view.height) return
+      if (inOverview(p.x, p.y) && !dragged) return
+      const at = inMap(p.x, p.y)
+      point(cell(Math.floor(at.x / size), Math.floor(at.y / size)))
       if (!dragged) return
       // Visit every square on the way, since a quick drag can skip some.
       const steps = Math.ceil(
-        Math.hypot(p.x - dragged.x, p.y - dragged.y) / (size / 4),
+        Math.hypot(at.x - dragged.x, at.y - dragged.y) / (size / 4),
       )
       for (let i = 1; i <= steps; i++)
         drag(
           cell(
-            Math.floor((dragged.x + ((p.x - dragged.x) * i) / steps) / size),
-            Math.floor((dragged.y + ((p.y - dragged.y) * i) / steps) / size),
+            Math.floor((dragged.x + ((at.x - dragged.x) * i) / steps) / size),
+            Math.floor((dragged.y + ((at.y - dragged.y) * i) / steps) / size),
           ),
         )
-      dragged = { x: p.x, y: p.y }
+      dragged = at
     })
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (p.x < 0 || p.x >= width || p.y < 0 || p.y >= height) return
-      const tile = { p: cell(Math.floor(p.x / size), Math.floor(p.y / size)) }
-      point(tile.p)
-      if (plan().inspecting) {
-        for (let i = hits.length - 1; i >= 0; i--) {
-          const h = hits[i]
-          if (p.x >= h.x && p.y >= h.y && p.x < h.x + h.w && p.y < h.y + h.h)
-            return choose(h.target)
-        }
+      if (p.x < 0 || p.x >= view.width || p.y < 0 || p.y >= view.height) return
+      if (this.input.pointer1.isDown && this.input.pointer2.isDown) return
+      dragged = null
+      const small = inOverview(p.x, p.y)
+      let lay = null
+      if (small) lookFrom(p.x, p.y)
+      else {
+        const at = inMap(p.x, p.y)
+        const tile = cell(Math.floor(at.x / size), Math.floor(at.y / size))
+        point(tile)
+        if (lays(tile)) lay = tile
       }
-      choose(tile)
-      // Drag on from the end of the line, or from a line just begun.
-      const { building, points } = plan()
-      dragged =
-        building && points.at(-1) === tile.p
-          ? { x: p.x, y: p.y }
-          : null
+      press = { x: p.x, y: p.y, moved: small, small, lay }
+    })
+    // Choosing waits for the release, since a drag moves the map.
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      const clicked = press && !press.moved
+      press = dragged = null
+      if (clicked) select(inMap(p.x, p.y))
     })
   }
   function rail(
@@ -258,13 +419,19 @@ export function launch(
     ties = '#593b28',
     deck = '#805236',
   ) {
+    if (!seen(px(a), py(a))) return
     const dx = px(b) - px(a),
       dy = py(b) - py(a),
       len = Math.hypot(dx, dy)
     ctx.save()
     ctx.translate(px(a), py(a))
     ctx.rotate(Math.atan2(dy, dx))
-    if (preview) {
+    if (!preview && camera.zoom < farAway) {
+      const wide = double ? 9 : 5
+      rect(0, -wide - 2, len, 2 * wide + 4, isBridge(a, b) ? deck : ties)
+      rect(0, -wide + 2, len, 2 * wide - 4, '#fdf4ce')
+      if (double) rect(0, -2, len, 4, ties)
+    } else if (preview) {
       rect(0, -6, len, 12, '#ffe182')
       for (let i = 0; i < len; i += 12) rect(i, -2, 8, 4, '#ac3917')
     } else {
@@ -301,10 +468,20 @@ export function launch(
       ctx = texture.getContext()
       painted = tiles
     }
+    const { zoom } = camera
+    const far = zoom < farAway
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.fillStyle = '#203f36'
+    ctx.fillRect(0, 0, view.width, view.height)
+    ctx.setTransform(zoom, 0, 0, zoom, -camera.x * zoom, -camera.y * zoom)
+    ctx.imageSmoothingEnabled = zoom < 1
     ctx.drawImage(land, 0, 0)
+    // Names and amounts keep their size on screen when the map shrinks.
+    const letters = Math.max(1, 1 / zoom)
     hits.length = 0
     if (building) {
       for (let p = 0; p < cols * rows; p++) {
+        if (!seen(px(p), py(p))) continue
         if (near(p) >= 0 && !water(p) && state.stations[near(p)] < 0)
           rect(
             px(p) - 20,
@@ -316,7 +493,7 @@ export function launch(
               : '#fff09c66',
           )
         // As in the original's survey, each number is the height of its tile.
-        if (level(p)) {
+        if (level(p) && !far) {
           ctx.font = 'bold 13px Georgia'
           ctx.textAlign = 'center'
           rect(px(p) - 7, py(p) - 8, 14, 16, '#fff4cfdb')
@@ -342,12 +519,13 @@ export function launch(
       ctx.font = 'bold 15px Georgia'
       ctx.textAlign = 'center'
       const labelWidth = ctx.measureText(industry.name).width + 10
+      hit(a - 14, b - 14, 28, 28, { p, cargo: industry.output })
+      if (far) continue
       rect(a - labelWidth / 2, b - 36, labelWidth, 20, '#28382d')
       hit(a - labelWidth / 2, b - 36, labelWidth, 20, {
         p,
         cargo: industry.output,
       })
-      hit(a - 14, b - 14, 28, 28, { p, cargo: industry.output })
       ctx.fillStyle = '#fff4cf'
       ctx.fillText(industry.name, a, b - 21)
     }
@@ -425,6 +603,10 @@ export function launch(
         rect(a - 12, b - 12, 24, 6, built ? '#ad391d' : rivalColors[rival])
         rect(a - 3, b, 6, 7, '#623d25')
       }
+      ctx.save()
+      ctx.scale(letters, letters)
+      const tag: typeof hit = (x, y, w, h, target) =>
+        hit(x * letters, y * letters, w * letters, h * letters, target)
       ctx.font = rural ? 'bold 14px Georgia' : 'bold 18px Georgia'
       ctx.textAlign = 'center'
       const w = ctx.measureText(name).width + 22
@@ -433,10 +615,10 @@ export function launch(
       const letter = priority?.stocked[i] ? 'P' : priority?.to === i ? 'D' : ''
       // Keep the label and its badges on the map.
       const left = w / 2 + (state.wars[i] ? 32 : 4)
-      const right = width - w / 2 - (letter ? 32 : 4)
-      const mid = Math.max(left, Math.min(right, x))
+      const right = width / letters - w / 2 - (letter ? 32 : 4)
+      const mid = Math.max(left, Math.min(right, x / letters))
       const { outputs, buys } = areas[i]
-      const wanted = buys.filter((c) => c !== 'Mail')
+      const wanted: Cargo[] = buys.filter((c) => c !== 'Mail')
       // At the player's stations, what is ready to load replaces what is made.
       const ready = built ? waiting(state, i, areas[i], network) : null
       const lines = [
@@ -450,7 +632,7 @@ export function launch(
           label,
           products: cargo ? products.filter((c) => c === cargo) : products,
         }))
-        .filter(({ products }) => products.length)
+        .filter(({ products }) => products.length && !far)
         .map(({ label, products }) => ({
           label,
           products: products as (Cargo | null)[],
@@ -461,21 +643,24 @@ export function launch(
           ) as string[],
         }))
       // Mail and riders open the town's page, like its name.
-      if (ready && !cargo && ready.mail !== null)
+      if (ready && !cargo && !far && ready.mail !== null)
         lines.unshift({
           label: 'Waiting',
           products: [null],
           words: [ready.mail + ' Mail, ' + (ready.riders ?? 0) + ' riders'],
         })
-      if (cargo && lines.length) {
+      if (cargo && (outputs.includes(cargo) || wanted.includes(cargo))) {
         ctx.strokeStyle = outputs.includes(cargo) ? '#ffdc65' : '#b8f5ff'
         ctx.lineWidth = 5
         ctx.beginPath()
-        ctx.arc(a, b, 17, 0, 2 * Math.PI)
+        ctx.arc(a / letters, b / letters, 17, 0, 2 * Math.PI)
         ctx.stroke()
       }
-      const top = Math.min(y + 62, height - 28 - 16 * lines.length)
-      hit(mid - w / 2, top, w, 26, target)
+      const top = Math.min(
+        (y + (far ? 30 : 62)) / letters,
+        height / letters - 28 - 16 * lines.length,
+      )
+      tag(mid - w / 2, top, w, 26, target)
       rect(
         mid - w / 2,
         top,
@@ -490,7 +675,10 @@ export function launch(
       lines.forEach(({ label, products, words }, k) => {
         const line = label + ' ' + words.join(', ')
         const wide = ctx.measureText(line).width + 12
-        const at = Math.max(wide / 2, Math.min(width - wide / 2, mid))
+        const at = Math.max(
+          wide / 2,
+          Math.min(width / letters - wide / 2, mid),
+        )
         const makes = label !== 'Buys'
         let left = at - wide / 2
         for (const [j, product] of products.entries()) {
@@ -503,7 +691,7 @@ export function launch(
                 ctx.measureText(
                   (label + ' ' + words.slice(0, j + 1).join(', ')) + ', ',
                 ).width
-          hit(left, top + 26 + 16 * k, end - left, 16, {
+          tag(left, top + 26 + 16 * k, end - left, 16, {
             ...target,
             cargo: product ?? undefined,
           })
@@ -531,6 +719,7 @@ export function launch(
         ctx.fillStyle = '#28382d'
         ctx.fillText(letter, mid + w / 2 + 15, top + 19)
       }
+      ctx.restore()
     })
     // A lamp on each side of a signal: green if another train may enter.
     if (state.dispatcher)
@@ -648,7 +837,7 @@ export function launch(
         ctx.restore()
       }
       if (!place(0)) continue
-      const { e: a, f: b } = ctx.getTransform()
+      const { x: a, y: b } = inMap(ctx.getTransform().e, ctx.getTransform().f)
       if (selected === train.id) {
         ctx.beginPath()
         ctx.arc(0, 0, 17, 0, 2 * Math.PI)
@@ -664,7 +853,8 @@ export function launch(
       rect(-6, -5, 5, 10, '#ffcb64')
       rect(7, -4, 5, 8, '#101717')
       rect(11, -2, 3, 4, '#fffdda')
-      const stack = ctx.getTransform().transformPoint({ x: 8, y: 0 })
+      const chimney = ctx.getTransform().transformPoint({ x: 8, y: 0 })
+      const stack = inMap(chimney.x, chimney.y)
       ctx.restore()
       if (reduced.matches) continue
       if (
@@ -705,8 +895,12 @@ export function launch(
         ctx.textAlign = 'center'
         const label = '+$' + last.amount.toLocaleString('en-US')
         const w = ctx.measureText(label).width + 14
-        const left = Math.min(width - w, Math.max(0, last.x - w / 2))
-        const top = Math.max(0, last.y - 42 - age * 30)
+        ctx.scale(letters, letters)
+        const left = Math.min(
+          width / letters - w,
+          Math.max(0, last.x / letters - w / 2),
+        )
+        const top = Math.max(0, last.y / letters - 42 - age * 30)
         rect(left, top, w, 23, '#173b32')
         ctx.fillStyle = '#ffe49b'
         ctx.fillText(label, left + w / 2, top + 17)
@@ -721,16 +915,72 @@ export function launch(
       ctx.lineWidth = 2
       ctx.strokeRect(px(square) - 16, py(square) - 16, 32, 32)
     }
+    if (!wholeMap()) {
+      const { x, y, w, h } = overview()
+      const scale = w / width
+      ctx.setTransform(1, 0, 0, 1, x, y)
+      ctx.imageSmoothingEnabled = true
+      rect(-3, -3, w + 6, h + 6, '#203f36')
+      ctx.drawImage(land, 0, 0, w, h)
+      for (const [lines, color] of [
+        ...state.rivals.map(({ routes }, i): [Edge[], string] => [
+          routes.flatMap(({ edges }) => edges),
+          rivalColors[i],
+        ]),
+        [state.track.map(([a, b]): Edge => [a, b]), '#1b1b1b'] as const,
+      ]) {
+        ctx.beginPath()
+        for (const [a, b] of lines) {
+          ctx.moveTo(px(a) * scale, py(a) * scale)
+          ctx.lineTo(px(b) * scale, py(b) * scale)
+        }
+        ctx.strokeStyle = color
+        ctx.lineWidth = 2
+        ctx.stroke()
+      }
+      for (const [i, { p, rural }] of towns.entries())
+        if (!rural)
+          rect(
+            px(p) * scale - 3,
+            py(p) * scale - 3,
+            6,
+            6,
+            state.stations[i] >= 0 ? '#ad391d' : '#fff4cf',
+          )
+      ctx.strokeStyle = '#fff6cf'
+      ctx.lineWidth = 2
+      ctx.strokeRect(
+        camera.x * scale,
+        camera.y * scale,
+        (view.width / zoom) * scale,
+        (view.height / zoom) * scale,
+      )
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
     texture.refresh()
   }
-  return new Phaser.Game({
+  const game = new Phaser.Game({
     type: Phaser.CANVAS,
     parent: 'map',
-    width,
-    height,
+    ...view,
     pixelArt: true,
     banner: false,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: { create, update },
   })
+  return {
+    game,
+    zoomIn: () => zoomTo(camera.zoom * zoomStep),
+    zoomOut: () => zoomTo(camera.zoom / zoomStep),
+    showAll: () => zoomTo(farthest),
+    // Moves the map to a square that is out of sight or near the edge. Closer
+    // work also brings the map up to full size.
+    look(p: number, close = false) {
+      if (close && camera.zoom < 1) zoomTo(1)
+      if (seen(px(p), py(p), -80) || wholeMap()) return
+      camera.x = px(p) - view.width / camera.zoom / 2
+      camera.y = py(p) - view.height / camera.zoom / 2
+      clampCamera()
+    },
+  }
 }

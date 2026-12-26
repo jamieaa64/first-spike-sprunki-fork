@@ -8,6 +8,14 @@
 
 The strip shows ground, height, houses, active industries, nearby stations and track. A forest or field is scenery. Look for a logging camp or farm to get timber or grain. A town’s passenger and mail supply depends on its size. Houses illustrate that size. They do not add separate queues. A station can collect goods from sites within its reach.
 
+### Zooming and moving around
+
+Scroll over the map or pinch it to zoom in on the point under the pointer. The **−** and **+** buttons do the same around the middle, and **Whole map** zooms all the way out. With the map focused, the keys are −, + and 0. Once it is all in view, scrolling moves the page again.
+
+Drag to move the map. While you lay track, a drag from the end of your line, from a town or from your own track lays more of it instead. With the whole map in view a line can start anywhere.
+
+From far away the map shows only names, track, trains and terrain. Goods, heights and what is waiting appear closer in. When only part of the map shows, a small overview in the corner frames it. Choose a place in the overview to go there. Opening a town, train or signal from a list moves the map to it.
+
 ### Railway scenes
 
 When the first train moves, watch it pull away from the station. The first crossing of each bridge design in a session shows a timber trestle, masonry arches or steel girders. New engines roll into the light when they enter the shop. Fireworks mark the first paid delivery, 100 freight and mail loads, 1,000 passengers, service to every town and completion of the scenario. A simultaneous win takes priority.

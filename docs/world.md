@@ -4,7 +4,7 @@
 
 A simpler form of this proposal is built. [Operations](operations.md#a-changing-map) describes what the game does now. Stock is still pooled at the station, and closures come without notice.
 
-The current maps already separate town positions from site positions. In Iron Valley, a depot on the eastern edge of Pine Ridge reaches both a logging camp and a farm. In Cedar Bend an eastern depot at Easton adds a mine to the workshop's territory. This page plans how those businesses can change without losing the town or its travelers.
+The two smaller maps already separate town positions from site positions. In Iron Valley, a depot on the eastern edge of Pine Ridge reaches both a logging camp and a farm. In Cedar Bend an eastern depot at Easton adds a mine to the workshop's territory. This page plans how those businesses can change without losing the town or its travelers.
 
 ## Who owns the goods?
 
@@ -66,4 +66,4 @@ Keep the teaching scenarios deterministic. Use a larger experimental map to test
 - The current passenger matrix has one cell per ordered town pair, including the diagonal. Eight towns need 64 cells, 100 need 10,000 and 500 need 250,000. Measure replenishment and save size before choosing sparse demand or a limited set of destinations.
 - Run the same saved company with the camera stationary, panning and viewing a different region. Cash, traffic, closures and rival decisions must agree at the same simulation second.
 
-Regional dimensions and calendar scale remain open. The two current maps are useful teaching and regression scenarios. They do not establish a target size for a full campaign.
+Great Divide, at 64 × 40, is the first larger map. It has zoom, an overview and rival searches that suit its size. A target size for a full campaign remains open. The two smaller maps stay as teaching and regression scenarios.

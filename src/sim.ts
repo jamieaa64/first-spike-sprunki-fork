@@ -207,9 +207,12 @@ export function createSimulation(scenario: Scenario) {
     x: town.col * size + 20,
     y: town.row * size + 20,
   }))
-  const water = (p: number) =>
-    Math.floor(river(y(p) * size + 20) / size) === x(p)
-  const bank = (p: number) => x(p) * size + 20 - river(y(p) * size + 20)
+  // Where the river crosses the middle of each row.
+  const stream = Array.from({ length: rows }, (_, row) =>
+    river(row * size + 20),
+  )
+  const water = (p: number) => Math.floor(stream[y(p)] / size) === x(p)
+  const bank = (p: number) => x(p) * size + 20 - stream[y(p)]
   const isBridge = (u: number, v: number) =>
     water(u) || water(v) || bank(u) * bank(v) < 0
 
@@ -2568,8 +2571,14 @@ export function createSimulation(scenario: Scenario) {
     s.seed = seed
     return value
   }
-  // The cheapest line between two tiles that no other railroad blocks.
-  function rivalLine(s: State, rival: Rival | null, from: number, to: number) {
+  // The cheapest line from a tile to each of the others that no other railroad
+  // blocks. One search finds them all, which matters on a large map.
+  function rivalLinesTo(
+    s: State,
+    rival: Rival | null,
+    from: number,
+    to: number[],
+  ) {
     const own = rival?.routes.flatMap(({ edges }) => edges) ?? []
     const laid = new Set(own.map(([a, b]) => key(a, b)))
     const others = [
@@ -2581,15 +2590,16 @@ export function createSimulation(scenario: Scenario) {
     const blocked = trespass(others)
     // It may enter or leave a station shared with the player, but not touch
     // other track in a town.
-    const ends = [from, to].filter((p) => s.stations.includes(p))
+    const ends = [from, ...to].filter((p) => s.stations.includes(p))
+    const wanted = new Set(to)
     const cost = new Map([[from, 0]]),
       previous = new Map<number, number>(),
       open = new Set([from])
-    while (open.size) {
+    while (open.size && wanted.size) {
       let u = -1
       for (const p of open) if (u < 0 || cost.get(p)! < cost.get(u)!) u = p
       open.delete(u)
-      if (u === to) break
+      if (wanted.delete(u) && !wanted.size) break
       for (let dy = -1; dy <= 1; dy++)
         for (let dx = -1; dx <= 1; dx++) {
           const col = x(u) + dx,
@@ -2606,12 +2616,16 @@ export function createSimulation(scenario: Scenario) {
           }
         }
     }
-    if (!previous.has(to)) return null
-    const edges: Edge[] = []
-    for (let p = to; p !== from; p = previous.get(p)!)
-      edges.unshift([previous.get(p)!, p])
-    return { edges, cost: cost.get(to)! }
+    return to.map((end) => {
+      if (!previous.has(end)) return null
+      const edges: Edge[] = []
+      for (let p = end; p !== from; p = previous.get(p)!)
+        edges.unshift([previous.get(p)!, p])
+      return { edges, cost: cost.get(end)! }
+    })
   }
+  const rivalLine = (s: State, rival: Rival | null, from: number, to: number) =>
+    rivalLinesTo(s, rival, from, [to])[0]
   // Candidate routes for a rival, best value first.
   function prospects(
     s: State,
@@ -2620,10 +2634,19 @@ export function createSimulation(scenario: Scenario) {
     to: number[],
   ) {
     const start = rival?.stations[from] ?? towns[from].p
+    const tiles = to.map((town) =>
+      s.stations[town] >= 0 ? s.stations[town] : towns[town].p,
+    )
+    // A line may enter only the player's station that it is bound for, so those
+    // need a search each.
+    const open = tiles.filter((p) => !s.stations.includes(p))
+    const shared = rivalLinesTo(s, rival, start, open)
     return to
-      .flatMap((town) => {
-        const tile = s.stations[town] >= 0 ? s.stations[town] : towns[town].p
-        const line = rivalLine(s, rival, start, tile)
+      .flatMap((town, i) => {
+        const tile = tiles[i]
+        const line = open.includes(tile)
+          ? shared[open.indexOf(tile)]
+          : rivalLine(s, rival, start, tile)
         if (!line) return []
         const price = line.cost + depot + rivalTrains
         const income = routeIncome(

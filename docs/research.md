@@ -55,7 +55,11 @@ This answers the first part of [open question 1](inventory.md#questions-that-rem
 
 Major Thriftwood’s DOS longplay shows the [square cursor and clustered terrain around Baton Rouge at 4:41](https://www.youtube.com/watch?v=bekpo1o6rh4&t=281s), [annual car supply and demand at 5:25](https://www.youtube.com/watch?v=bekpo1o6rh4&t=325s), [waiting and accepted goods at 5:51](https://www.youtube.com/watch?v=bekpo1o6rh4&t=351s), [a train alongside the terminal at 6:31](https://www.youtube.com/watch?v=bekpo1o6rh4&t=391s) and [river bends at 8:31](https://www.youtube.com/watch?v=bekpo1o6rh4&t=511s).
 
-**Iron Valley today.** The map keeps one scale. A switchable grid makes placement explicit, and the cursor still identifies individual squares with the lines off. See [operating rules](operations.md#inspect-the-railway). Original station, bridge, workshop and fireworks scenes keep the railway visible while play continues. Their triggers and timing are our choices. The footage does not establish DOS equivalents for all four.
+**Zooming.** The manual has four displays: regional, area, local and detail. Each new one centers on the pointer. A small window shows the world with a box around the part on screen (M 23–24, 28–30). The area display leaves out the terrain, and building needs the detail display. **Current behavior** follows the pointer and the boxed overview. Our zoom is continuous, keeps the terrain at every scale and allows building at any of them.
+
+**Map size.** Great Divide is 64 × 40 squares with twenty towns and eight outlying places. It stays within the original's 32 stations. The original's maps are larger still. One of our squares stands for about four of its squares, so this one covers a comparable region.
+
+**Iron Valley today.** A switchable grid makes placement explicit, and the cursor still identifies individual squares with the lines off. See [operating rules](operations.md#inspect-the-railway). Original station, bridge, workshop and fireworks scenes keep the railway visible while play continues. Their triggers and timing are our choices. The footage does not establish DOS equivalents for all four.
 
 ### Laying track
 

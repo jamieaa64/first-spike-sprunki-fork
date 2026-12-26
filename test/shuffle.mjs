@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation } from '../src/sim.ts'
-import { bend, valley } from '../src/scenarios.ts'
+import { bend, territory, valley } from '../src/scenarios.ts'
 
-for (const map of [valley, bend])
+for (const map of [valley, bend, territory])
   test('every new ' + map.title + ' deals its industries fairly', () => {
     const sim = createSimulation(map)
     const standard = sim.fresh()

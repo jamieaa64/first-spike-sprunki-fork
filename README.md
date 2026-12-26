@@ -21,8 +21,11 @@ See the [scenario atlas](docs/atlas.md) for town demand, depot locations, freigh
 
 | Scenario | Map | Starting cash | Goal |
 | --- | --- | --- | --- |
+| Great Divide | 64 × 40 | $9,500 | Serve twenty towns |
 | Iron Valley | 22 × 14 | $8,500 | Serve five towns |
 | Cedar Bend | 28 × 17 | $9,500 | Serve eight towns and deliver ten carloads of furniture |
+
+The game opens on Great Divide. Scroll or pinch to [zoom, and drag to move around](docs/operations.md#zooming-and-moving-around). The two smaller maps suit a short game.
 
 A town counts after a paid passenger trip or freight delivery with that town as either endpoint. In Cedar Bend, start with Greenbank timber bound for Alder Mill. Extend across the river to Easton, then deliver furniture to Granary. Use mail to connect towns without matching industrial demand.
 
@@ -32,7 +35,7 @@ Use **Grid** above the map to show or hide the squares. Point at a square to see
 
 Speeds are shown in miles per hour, [distances in miles](docs/operations.md#miles-and-speed). **Locomotives** pauses the clock and shows all eight engines. Use **Compare locomotives** when planning a service to see how each one handles your route.
 
-Each new game deals the towns' industries out afresh, so towns make and buy different things each time. The towns, the river, the hills and the outlying farms, camps and mines stay where they are. The Build tab suggests a first run for the map you have. The steps below use the standard layout, which you can open with `?layout=standard` in the address before starting a new game.
+Each new game deals the towns' industries out afresh, so towns make and buy different things each time. The towns, the river, the hills and the outlying farms, camps and mines stay where they are. The Build tab suggests a first run for the map you have. The steps below use the standard layout, which you can open with `?scenario=iron-valley&layout=standard` in the address before starting a new game.
 
 1. In Build, press on Pine Ridge and drag a line to Mill Creek, or tap one square after another. You choose every square, so go around hills or take the short way over them. Press Build track to pay for it.
 2. Place a station on your track at each town. Choose a depot, station or terminal. The blue outline shows what it would reach. Undo takes up the last piece of a line you have not paid for, and Clear discards it. Track can start on any land or branch off your own line.

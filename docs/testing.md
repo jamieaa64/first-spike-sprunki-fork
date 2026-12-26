@@ -52,7 +52,7 @@ An atlas failure can indicate a real change to a route cost. Read the diff after
 
 These are repeatable procedures. The table does not imply that every case has already run on every browser.
 
-Unless a check says otherwise, add `?layout=standard` to the address before starting a new game. New games shuffle industries without it.
+Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to the address, or `cedar-bend` for that map, before starting a new game. New games shuffle industries without it.
 
 | ID | Action | Expected observation |
 | --- | --- | --- |
@@ -99,6 +99,8 @@ Unless a check says otherwise, add `?layout=standard` to the address before star
 | B41 | On the Build tab, choose a depot with the Station tool and upgrade it twice. Then use Second track and Signal tower on the line, and try each on a square without track | The outline shows the next size, $1,700 and then $3,400 are charged, and a terminal is the largest size. The map marks the track to be doubled. A tower divides the block. Squares without track are refused with a reason |
 | B42 | Open a station in Markets and compare it with the lines under its name on the map while a train loads there | Both list the same goods, mail and riders, and fall as the train loads. A mill with nothing ready shows 0 Lumber on the map and None in Markets |
 | B43 | Run a timber shuttle and a coach for a year, then open Books and each train | Efficiency shows the freight train at about half of its cars filled. The trains are listed by net, and choosing one opens its page with the same measure |
+| B44 | Open the game without a scenario in the address. Zoom with the wheel over Halloway, drag empty land in Build, choose a spot in the overview, then press Whole map | Great Divide opens in full. The square under the pointer stays under it. The drag moves the map and starts no line. The overview moves the view and changes corner at the right edge |
+| B45 | Zoomed in, drag from Harrow in Build. Pinch and drag by touch. Click a town, a train and a signal in Inspect map | Track follows the drag from the town. Two fingers zoom and one moves the map. Each click opens what is under it. A drag opens nothing |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 

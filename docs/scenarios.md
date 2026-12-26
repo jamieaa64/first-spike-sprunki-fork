@@ -10,7 +10,7 @@ Start with one decision that the existing maps handle poorly. A new region could
 | --- | --- | --- |
 | id | Unique, stable URL and storage identifier | Opening another map leaves the original save alone |
 | title, hint | Short selector label and a credible opening suggestion | A player can follow it from a fresh account |
-| cols, rows | Number of tiles | Pixel dimensions are 40 times each value. Check the phone layout |
+| cols, rows | Number of tiles | Pixel dimensions are 40 times each value. Up to 28 × 17 fits at full size. A larger map opens zoomed out, best at 8 to 5 |
 | seed | Reproducible scenery seed | Reloading preserves visual landmarks |
 | cash | Starting dollars | Include two depots, track premiums and the cheapest locomotive |
 | river | Function from vertical pixel coordinate to horizontal pixel coordinate | Preview water tiles and bridge segments, especially along bends |
