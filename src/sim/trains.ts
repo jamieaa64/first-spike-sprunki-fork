@@ -28,6 +28,7 @@ import type { PriorityPart } from './priority.ts'
 import type { LandPart } from './land.ts'
 
 export function createTrains({
+  stock,
   distance,
   favor,
   x,
@@ -282,7 +283,7 @@ export function createTrains({
   function replaceEngine(s: State, id: number, engine: string) {
     const t = s.trains.find((t) => t.id === id),
       model = engineModel(engine)
-    if (!t || !model || !forSale(model, year(s)) || priced(s, model.price) > s.cash)
+    if (!t || !model || !stock.includes(model) || !forSale(model, year(s)) || priced(s, model.price) > s.cash)
       return false
     const duration = tripTime(s, t.path, model, t.cars.length)
     const before = t.moving ? segment(s, t) : null

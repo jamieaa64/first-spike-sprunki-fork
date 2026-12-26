@@ -19,6 +19,8 @@ import type { RoutesPart } from './routes.ts'
 import type { SignalsPart } from './signals.ts'
 
 export function createTrack({
+  stock,
+  money,
   key,
   distance,
   cell,
@@ -275,12 +277,12 @@ export function createTrack({
   function budgetError(s: State, cost: number, depots = 0) {
     if (cost > s.cash) return 'Insufficient funds.'
     const first =
-      priced(s, Math.min(...catalog(year(s)).map((e) => e.price))) +
+      priced(s, Math.min(...catalog(year(s), stock).map((e) => e.price))) +
       depots * priced(s, depot)
     if (s.trains.length || cost + first <= s.cash) return ''
     return (
-      'Reserve $' +
-      first.toLocaleString('en-US') +
+      'Reserve ' +
+      money(first) +
       (depots
         ? ' for stations and your first engine.'
         : ' for your first engine.')

@@ -10,15 +10,15 @@ import {
   options as marketOptions,
 } from '../market.ts'
 import type { Traffic } from '../pay.ts'
-import { industries, type Scenario } from '../scenarios.ts'
+import { commonKinds, industries, type Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 
 export function createCoverage(
   scenario: Scenario,
-  { cols, rows, height, water, towns, terrain, cell, gap, distance }: LandPart,
+  { cols, rows, height, water, sea, towns, terrain, cell, gap, distance }: LandPart,
 ) {
   // A works stands in the middle of its city. Nothing else goes there.
-  const land = { cols, rows, height, water }
+  const land = { cols, rows, height, water, sea }
 
   const centers = towns.map(({ p }) => p)
 
@@ -35,6 +35,7 @@ export function createCoverage(
       [],
       towns.filter(({ demand }) => !demand).map(({ p }) => p),
       industries.filter(({ id }) => scenario.later[id] <= scenario.year),
+      scenario.common && commonKinds(scenario),
     )
     return { sites, seed }
   }

@@ -2,7 +2,7 @@
 // docs/research.md says otherwise. Prices, speeds and last years are ours. Fast
 // engines suit mail and passengers, strong ones long freight trains. Speed is
 // tiles per second. Drag is the time each extra car adds.
-export const engines = [
+const america = [
   engine('best-friend', 'Best Friend', 1830, 900, 0.6, 0.3, 1840),
   engine('grasshopper', 'Grasshopper', 1832, 1000, 0.5, 0.12, 1850),
   engine('norris', 'Norris 4-2-0', 1836, 1250, 0.8, 0.18, 1860),
@@ -22,6 +22,11 @@ export const engines = [
   engine('sd40', 'SD40', 1966, 6800, 2.6, 0.012),
   engine('fp45', 'FP45', 1967, 8000, 3.2, 0.05),
 ]
+// What the shops of each part of the world sell.
+export const stocks = { america }
+export type Stock = keyof typeof stocks
+// Every type once, though two parts of the world can share one.
+export const engines = [...new Set(Object.values(stocks).flat())]
 function engine<Id extends string>(
   id: Id,
   name: string,
@@ -33,14 +38,15 @@ function engine<Id extends string>(
 ) {
   return { id, name, year, price, speed, drag, last }
 }
-export type Engine = (typeof engines)[number]
+export type Engine = (typeof stocks)[Stock][number]
 export const engineModel = (id: string) => engines.find((e) => e.id === id)
 // Models stay in the shop for fifty years unless given a last year. Trains can
 // run them for longer.
 export const lastSaleYear = (model: Engine) => model.last
 export const forSale = (model: Engine, year: number) =>
   model.year <= year && year < lastSaleYear(model) + 1
-export const catalog = (year: number) => engines.filter((e) => forSale(e, year))
+export const catalog = (year: number, stock: readonly Engine[] = america) =>
+  stock.filter((e) => forSale(e, year))
 
 // How hard a climb is for this train, next to an American with three cars. An
 // engine that feels each extra car little on the level climbs well too.

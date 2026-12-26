@@ -165,10 +165,9 @@ try {
 }
 rivalry.value = state.competition
 difficulty.value = state.level
-const money = (x: number) =>
-  (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US')
+const { money } = sim
 const year = computed(() => sim.year(state))
-const shop = computed(() => catalog(year.value))
+const shop = computed(() => catalog(year.value, sim.stock))
 const monthName = ({ year, month }: { year: number; month: number }) =>
   new Date(2000, month).toLocaleString('en-US', { month: 'long' }) + ' ' + year
 const today = computed(() => {
@@ -201,7 +200,7 @@ function improve(
   message.value = towns.value[town].name + ' now has ' + what + '.'
   save()
 }
-const perShare = (price: number) => '$' + price.toFixed(2)
+const perShare = (price: number) => (scenario.currency ?? '$') + price.toFixed(2)
 const player = 'player'
 // Runs a deal with a bank, the public or another railroad.
 function deal(done: boolean, text: string) {
@@ -319,7 +318,7 @@ const plan = ref<Stop[]>([]),
   editing = ref<number | null>(null),
   // The other trains that will change with it.
   others = ref<number[]>([]),
-  engine = ref<string>(catalog(sim.year(state))[0].id)
+  engine = ref<string>(catalog(sim.year(state), sim.stock)[0].id)
 const selectedId = ref<number | undefined>(state.trains[0]?.id)
 const selected = computed(() =>
   state.trains.find((t) => t.id === selectedId.value),

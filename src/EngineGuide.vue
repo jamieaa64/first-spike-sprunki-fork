@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import {
-  engines,
   engineModel,
   forSale,
   lastSaleYear,
@@ -29,7 +28,7 @@ const year = props.sim.year(props.state)
 const id = ref(props.initial)
 const model = computed(() => engineModel(id.value)!)
 const info = computed(() => profile(id.value))
-const dollars = (amount: number) => '$' + amount.toLocaleString('en-US')
+const { money, stock } = props.sim
 // Starts at the planned train's length. The slider changes it.
 const cars = ref(
   props.stops && !props.sim.planError(props.state, props.stops)
@@ -43,7 +42,7 @@ const annual = computed(() =>
   priced(props.state, upkeep.train(model.value.price, cars.value, 0)),
 )
 const trial = computed(() =>
-  engines
+  stock
     .filter((m) => m.id === 'atlantic' || m.id === 'mikado')
     .map((m) => m.name + ' ' + mph(m, cars.value, grade.value) + ' mph')
     .join(' · '),
@@ -88,7 +87,7 @@ const availability = computed(() => {
           <span>Model · shop years</span><span>Speed</span>
         </div>
         <button
-          v-for="m in engines"
+          v-for="m in stock"
           :key="m.id"
           class="entry"
           :aria-pressed="m.id === id"
@@ -123,7 +122,7 @@ const availability = computed(() => {
           aria-label="Locomotive model"
           v-model="id"
         >
-          <option v-for="m in engines" :value="m.id">
+          <option v-for="m in stock" :value="m.id">
             {{ m.name }} · {{ mph(m, cars, grade) }} mph · {{ m.year }}–{{ lastSaleYear(m) }}
           </option>
         </select>
@@ -144,7 +143,7 @@ const availability = computed(() => {
         <dl>
           <div>
             <dt>Engine price</dt>
-            <dd>{{ dollars(priced(state, model.price)) }}</dd>
+            <dd>{{ money(priced(state, model.price)) }}</dd>
           </div>
           <div>
             <dt>Speed · 1 car</dt>
@@ -167,13 +166,13 @@ const availability = computed(() => {
         <p>
           <b>New engine upkeep · {{ cars }} {{ cars === 1 ? 'car' : 'cars' }}</b
           ><br />
-          {{ dollars(annual) }} a year, or
-          {{ dollars(Math.round(annual * shopRate)) }} while serviced. Upkeep
+          {{ money(annual) }} a year, or
+          {{ money(Math.round(annual * shopRate)) }} while serviced. Upkeep
           rises with age. Old engines also break down on the line, less often
           while serviced.
           <template v-if="train"
             >Train № {{ train.id }} currently costs
-            {{ dollars(sim.yearlyUpkeep(state, train)) }} a year{{
+            {{ money(sim.yearlyUpkeep(state, train)) }} a year{{
               sim.serviced(state, train) ? ' with service' : ''
             }}.</template
           >

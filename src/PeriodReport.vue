@@ -34,8 +34,7 @@ function pick(event: Event) {
   picked.value = i === Math.max(0, closed.value - 1) ? null : i
 }
 
-const money = (x: number) =>
-  (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US')
+const { money } = props.sim
 const signed = (x: number) => (x > 0 ? '+' : '') + money(x)
 
 // The period shown and the one before it, if there is one.
@@ -126,7 +125,7 @@ const history = computed(() => {
     label:
       name(i) +
       ' · ' +
-      (metric.value === 'Share price' ? '$' + v.toFixed(2) : money(v)),
+      (metric.value === 'Share price' ? (props.sim.scenario.currency ?? '$') + v.toFixed(2) : money(v)),
   }))
   return {
     points,

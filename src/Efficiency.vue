@@ -30,7 +30,8 @@ const columns = computed(() =>
           'Miles run with a load': count(miles),
           'Share of cars filled': percent(loaded, run),
           'Revenue for each loaded car-mile': miles
-            ? '$' + (receipts(period) / miles).toFixed(2)
+            ? (props.sim.scenario.currency ?? '$') +
+              (receipts(period) / miles).toFixed(2)
             : '–',
         },
       }
@@ -40,8 +41,7 @@ const highlights = ['Share delivered', 'Share of cars filled']
 function percent(part: number, whole: number) {
   return whole ? Math.round((100 * part) / whole) + '%' : '–'
 }
-const money = (x: number) =>
-  (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US')
+const { money } = props.sim
 const sum = ([now, before]: [number, number]) => now + before
 const net = (t: Train) => sum(t.receipts) - sum(t.upkeep)
 const trains = computed(() =>

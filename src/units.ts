@@ -10,6 +10,10 @@ export const milesPerSquare = 2 // Unless the map says otherwise.
 // Miles per hour for an engine that crosses one square a second.
 const mphPerSpeed = 40
 
+// Money as the player reads it, in the currency of the map.
+export const cash = (amount: number, currency = '$') =>
+  (amount < 0 ? '−' : '') + currency + Math.abs(amount).toLocaleString('en-US')
+
 const count = (n: number, one: string, many: string) =>
   n.toLocaleString('en-US') + ' ' + (n === 1 ? one : many)
 export const miles = (squares: number, each = milesPerSquare) =>

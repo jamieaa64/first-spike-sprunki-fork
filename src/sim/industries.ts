@@ -16,9 +16,9 @@ import {
   townsPerChange,
 } from '../growth.ts'
 import { markets as makeMarkets } from '../market.ts'
-import { industries, type Scenario } from '../scenarios.ts'
+import { commonKinds, industries, type Scenario } from '../scenarios.ts'
 import { date, months } from '../books.ts'
-import { dealResources, highGround } from '../resources.ts'
+import { dealResources, suited } from '../resources.ts'
 import type { State, StatePart } from './state.ts'
 import type { PlacesPart } from './places.ts'
 import type { LandPart } from './land.ts'
@@ -41,7 +41,6 @@ export function createIndustries(
     cell,
     water,
     hills,
-    height,
     deal,
     land,
     centers,
@@ -58,7 +57,9 @@ export function createIndustries(
     survey,
   }: LandPart & CoveragePart & StatePart & PlacesPart & StationsPart,
 ) {
-  // The shortest timber run on the map, which suits a first railway, and where
+  const common = new Set(commonKinds(scenario).map(({ id }) => id))
+
+  // The shortest first freight run on the map, which suits a first railway, and where
   // the goods can go after that. Null once no mill can be fed.
   function opening(s: State) {
     const at = (site: Site) => (settled(s, near(site.p)) ? near(site.p) : -1)
@@ -169,10 +170,8 @@ export function createIndustries(
   }
 
   // Some raw producers of a region keep to high or to low ground.
-  const suits = (p: number, kind: string) => {
-    const { land } = industryType(kind)
-    return !terrain || !land || height(p) >= highGround === (land === 'high')
-  }
+  const suits = (p: number, kind: string) =>
+    !terrain || suited(industryType(kind), p, land)
   // Open land for an industry close to a place, nearest first.
   function openLand(s: State, center: number, kind: string) {
     const taken = new Set([
@@ -239,7 +238,7 @@ export function createIndustries(
   // The kinds this map can have in a given year.
   const kindsIn = (year: number) =>
     industries.filter(
-      ({ id, late }) => !late || scenario.later[id] <= year,
+      ({ id }) => common.has(id) || scenario.later[id] <= year,
     )
   const kinds = (s: State) => kindsIn(date(s.calendar, s.time).year)
 
@@ -248,7 +247,7 @@ export function createIndustries(
   // another January.
   function introduce(s: State, second: number) {
     const missing = kindsIn(date(s.calendar, second).year).filter(
-      ({ id, late }) => late && !s.sites.some(({ kind }) => kind === id),
+      ({ id }) => !common.has(id) && !s.sites.some(({ kind }) => kind === id),
     )
     const dueIn = ({ id }: { id: string }) => scenario.later[id]
     for (const due of [...new Set(missing.map(dueIn))].sort()) {
@@ -298,7 +297,7 @@ export function createIndustries(
     // On a region half of the changes bring kinds that came after the start, so
     // the old economy gives way to the new.
     const open = kindsIn(date(s.calendar, second).year)
-    const late = terrain ? open.filter(({ late }) => late) : []
+    const late = terrain ? open.filter(({ id }) => !common.has(id)) : []
     const kind = pick(late.length && random(s) < 0.5 ? late : open)!
     const label = kind.name.toLowerCase()
     if (event === 'open') {
@@ -315,8 +314,8 @@ export function createIndustries(
           // On a region the newer kinds do not turn back into the old ones.
           (event === 'close' ||
             !terrain ||
-            !!kind.late ||
-            !industryType(site.kind).late) &&
+            !common.has(kind.id) ||
+            common.has(site.kind)) &&
           s.sites.filter((other) => other.kind === site.kind).length > 1,
       ),
     )
@@ -385,7 +384,9 @@ export function createIndustries(
         routes.flatMap(({ edges }) => edges.flat()),
       ),
       ...s.track.flatMap(([a, b]) => [a, b]),
-    ], kindsIn(date(s.calendar, second).year).filter(({ late }) => late))
+    ], kindsIn(date(s.calendar, second).year).filter(({ id }) => !common.has(id)),
+      scenario.common && commonKinds(scenario),
+    )
     s.stations.forEach((_, j) => openMarkets(s, j, before[j]))
     const station = s.stations.findIndex((_, j) => inReach(s, j, p))
     if (station >= towns.length) s.outposts[station - towns.length] = name

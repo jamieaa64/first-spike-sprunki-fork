@@ -1,7 +1,7 @@
 import { priced } from './prices.ts'
 import { mph } from './units.ts'
 import { bridgeType, type BridgeKind } from './bridges.ts'
-import { engines, engineModel } from './engines.ts'
+import { engineModel } from './engines.ts'
 import { profile } from './locomotives.ts'
 import type { Simulation, State } from './sim.ts'
 import type { Car, Train } from './trains.ts'
@@ -62,7 +62,7 @@ export function moments(sim: Simulation, s: State) {
     }
     const now = sim.year(s)
     if (now !== year) {
-      for (const m of engines)
+      for (const m of sim.stock)
         if (m.year > year && m.year <= now)
           pending.push({
             kind: 'debut',
@@ -73,8 +73,8 @@ export function moments(sim: Simulation, s: State) {
               profile(m.id).role +
               ' · ' +
               mph(m) +
-              ' mph · $' +
-              priced(s, m.price).toLocaleString('en-US'),
+              ' mph · ' +
+              sim.money(priced(s, m.price)),
             engine: m.id,
             cars: [],
           })

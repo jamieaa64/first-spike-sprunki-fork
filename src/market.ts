@@ -43,8 +43,9 @@ export type Industry = {
   price?: number
   // Only on the maps that list it, from the year they give.
   late?: true
-  // A raw producer that a region puts on high ground, or only on low ground.
-  land?: 'high' | 'low'
+  // A raw producer that a region puts on high ground, only on low ground, or by
+  // the sea.
+  land?: 'high' | 'low' | 'coast'
 }
 export const capacity = 12
 export const maxOrders = 6

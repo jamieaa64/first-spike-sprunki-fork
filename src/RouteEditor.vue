@@ -32,7 +32,7 @@ const forecast = computed(() =>
 const carName = (cargo: Traffic) =>
   cargo === 'Passengers' ? 'Coach' : goods[cargo].car + ' · ' + cargo
 const money = (n: number) =>
-  '$' +
+  (props.sim.scenario.currency ?? '$') +
   n.toLocaleString('en-US', {
     minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
   })

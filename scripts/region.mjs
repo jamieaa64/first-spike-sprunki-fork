@@ -8,7 +8,8 @@
 // Natural Earth (public domain), as GeoJSON:
 //   ne_50m_land, ne_50m_lakes, ne_10m_rivers_lake_centerlines,
 //   ne_10m_rivers_north_america, ne_10m_populated_places_simple
-// NOAA ETOPO1 heights, as "latitude,longitude,meters" lines: elev.csv
+// NOAA ETOPO1 heights, as "latitude,longitude,meters" lines: elev.csv, or the
+// file that the region names
 // United States Historical City Populations, 1790-2010 (public domain), from
 // the Census Bureau and Erik Steiner, Spatial History Project, Stanford:
 //   https://github.com/cestastanford/historical-us-city-populations
@@ -27,9 +28,10 @@ const json = (name) =>
 const cols = 256
 const rows = 192
 
-// Albers equal-area conic with the usual parallels for the United States.
+// Albers equal-area conic, with the usual parallels for the United States unless
+// the region gives its own.
 const rad = Math.PI / 180
-const [p1, p2] = [29.5 * rad, 45.5 * rad]
+const [p1, p2] = (region.parallels ?? [29.5, 45.5]).map((at) => at * rad)
 const n = (Math.sin(p1) + Math.sin(p2)) / 2
 const c = Math.cos(p1) ** 2 + 2 * n * Math.sin(p1)
 const rho = (lat) => Math.sqrt(c - 2 * n * Math.sin(lat * rad)) / n
@@ -63,7 +65,7 @@ function fill(features) {
       geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
     for (const shape of shapes) {
       const near = shape[0].some(
-        ([lon, lat]) => Math.abs(lon - center[0]) < 32 && lat > 20 && lat < 56,
+        ([lon, lat]) => Math.abs(lon - center[0]) < 32 && Math.abs(lat - center[1]) < 18,
       )
       if (!near) continue
       const rings = shape.map((ring) =>
@@ -107,7 +109,7 @@ const samples = (grid, x, y) => {
 
 // Heights by latitude and longitude, two minutes apart.
 const heights = new Map()
-for (const line of readFileSync(join(folder, 'elev.csv'), 'utf8').split('\n')) {
+for (const line of readFileSync(join(folder, region.heights ?? 'elev.csv'), 'utf8').split('\n')) {
   if (!line) continue
   const [lat, lon, meters] = line.split(',').map(Number)
   if (!Number.isFinite(meters)) continue
@@ -290,8 +292,11 @@ const postal = {
 // rate up to its first count.
 const village = 400
 function population(name, state) {
-  const known = canada[name] ?? {}
-  if (!canada[name]) {
+  // A region outside the census lists its own counts.
+  const listed = region.counts?.[name] ?? canada[name]
+  const known = { ...listed }
+  if (!listed) {
+    if (region.counts) throw Error('No counts for ' + name)
     const [row] = counts
       .filter(
         (r) =>
@@ -327,13 +332,16 @@ const cities = names
       .filter(
         (q) =>
           q.name === name &&
-          ['United States of America', 'Canada'].includes(q.adm0name) &&
+          (region.countries ?? ['United States of America', 'Canada']).includes(
+            q.adm0name,
+          ) &&
           (!states[name] || q.adm1name === states[name]),
       )
       .sort((a, b) => b.pop_max - a.pop_max)
     const short = name.replace(/, .*/, '')
     const row =
       !found &&
+      !region.counts &&
       counts.find(
         (r) =>
           column(r, 'City') === name && column(r, 'ST') === postal[states[name]],

@@ -48,8 +48,9 @@ import type { TrackPart } from './track.ts'
 import type { TrainsPart } from './trains.ts'
 
 export function createFinance(
-  { frontier }: Scenario,
+  { frontier, currency = '$' }: Scenario,
   {
+    money,
     towns,
     networks,
     settledWithin,
@@ -91,7 +92,7 @@ export function createFinance(
           post(s, 'bonus', bonus)
           report(
             s,
-            `Coast to coast! Your line joins ${a.name} and ${b.name}, and earns a bonus of $${bonus.toLocaleString('en-US')}.`,
+            `Coast to coast! Your line joins ${a.name} and ${b.name}, and earns a bonus of ${money(bonus)}.`,
             second,
           )
           return
@@ -364,9 +365,11 @@ export function createFinance(
     const safe = secure(s)
     if (anger >= patience && !safe) s.ending = 'dismissed'
     const text =
-      'Shares went from $' +
+      'Shares went from ' +
+      currency +
       before.toFixed(2) +
-      ' to $' +
+      ' to ' +
+      currency +
       price.toFixed(2) +
       '. Stockholders are ' +
       mood +

@@ -2,6 +2,8 @@
 // changes during a game.
 import { heading } from '../pay.ts'
 import { relief } from '../grades.ts'
+import { stocks } from '../engines.ts'
+import { cash } from '../units.ts'
 import type { Scenario } from '../scenarios.ts'
 
 // On a region, the height at which hills become mountains.
@@ -9,6 +11,10 @@ const mountainHeight = 5
 
 export function createLand(scenario: Scenario) {
   const { cols, rows, river } = scenario
+
+  // The engines this map's shops sell in one year or another.
+  const stock = stocks[scenario.stock ?? 'america']
+  const money = (amount: number) => cash(amount, scenario.currency)
 
   const size = 40
 
@@ -114,6 +120,8 @@ export function createLand(scenario: Scenario) {
   const valid = (p: number) => Number.isInteger(p) && p >= 0 && p < cols * rows
 
   return {
+    stock,
+    money,
     // A region has no limit on trains and stations.
     limited: !scenario.terrain,
     cols,

@@ -20,6 +20,7 @@ import type { RoutesPart } from './routes.ts'
 import type { LandPart } from './land.ts'
 
 export function createSchedules({
+  stock,
   limited,
   distance,
   favor,
@@ -202,7 +203,7 @@ export function createSchedules({
       priced(s, model?.price ?? 0) +
       (plan ? 0 : priced(s, extraCar) * (longest(s, stops) - 1))
     const error =
-      !model || !forSale(model, year(s))
+      !model || !stock.includes(model) || !forSale(model, year(s))
         ? 'Choose an engine that is for sale.'
         : plan ||
           (limited && s.trains.length >= maxTrains

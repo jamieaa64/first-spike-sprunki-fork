@@ -185,7 +185,7 @@ const name = (i: number) => props.sim.nameOf(props.state, i)
       {{ twoWay(s.cargo) ? '↔' : '→' }}
       {{ name(s.to) }}<br />
       <strong
-        >${{ s.trip.toLocaleString('en-US') }} a round trip</strong
+        >{{ sim.money(s.trip) }} a round trip</strong
       >
       <span v-for="d in s.directions" :key="d.origin">
         {{ name(d.origin) }} · {{ d.waiting }}

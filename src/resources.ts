@@ -9,6 +9,7 @@ type Land = {
   rows: number
   height: (p: number) => number
   water: (p: number) => boolean
+  sea: (p: number) => boolean
 }
 // The share of cities that begin with a works, and with a farm, camp or mine
 // on their edge.
@@ -26,17 +27,37 @@ const feedGap = 3
 
 // From this height up a region has more mines and timber.
 export const highGround = 3
+// Harbors stand this close to the sea.
+const shore = 2
+
+// Whether a raw producer of a region belongs on this square.
+export function suited(
+  { land }: Pick<Industry, 'land'>,
+  p: number,
+  { cols, rows, height, sea }: Omit<Land, 'water'>,
+) {
+  if (!land) return true
+  if (land !== 'coast') return height(p) >= highGround === (land === 'high')
+  const [col, row] = [p % cols, Math.floor(p / cols)]
+  for (let j = Math.max(0, row - shore); j <= Math.min(rows - 1, row + shore); j++)
+    for (let i = Math.max(0, col - shore); i <= Math.min(cols - 1, col + shore); i++)
+      if (sea(j * cols + i)) return true
+  return false
+}
 
 export function dealResources(
   towns: { p: number }[],
-  { cols, rows, height, water }: Land,
+  land: Land,
   random: () => number,
   // What is there already, and squares where nothing can go.
   before: Site[] = [],
   blocked: number[] = [],
   // Kinds that only some maps have, and that have arrived.
   late: Industry[] = [],
+  // The everyday kinds, on a map that has its own.
+  common?: Industry[],
 ): Site[] {
+  const { cols, rows, height, water } = land
   const sites = [...before]
   const used = new Set([...blocked, ...before.map(({ p }) => p)])
   const gap = (p: number, q: number) =>
@@ -57,10 +78,9 @@ export function dealResources(
     })
   }
   // One of the late kinds, or none. Raw producers also need the right ground.
-  const newcomer = (works: boolean, high = false) => {
+  const newcomer = (works: boolean, p: number) => {
     const kinds = late.filter(
-      ({ input, land }) =>
-        !!input === works && land !== (high ? 'low' : 'high'),
+      (kind) => !!kind.input === works && (works || suited(kind, p, land)),
     )
     return kinds.length && random() < lateShare
       ? kinds[Math.floor(random() * kinds.length)].id
@@ -74,9 +94,16 @@ export function dealResources(
   }
   // High ground has mines and timber, low ground farms, the north more timber.
   const raw = (p: number) => {
-    const high = height(p) >= highGround
-    const recent = newcomer(false, high)
+    const recent = newcomer(false, p)
     if (recent) return recent
+    if (common) {
+      const kinds = common.filter((kind) => !kind.input && suited(kind, p, land))
+      // By the sea every second one is a harbor, where a map has them.
+      const ports = kinds.filter(({ land }) => land === 'coast')
+      const from = ports.length && random() < 0.5 ? ports : kinds
+      return from[Math.floor(random() * from.length)]?.id
+    }
+    const high = height(p) >= highGround
     const north = p < (cols * rows) / 4
     const mine = high ? 0.45 : 0.15
     const camp = high || north ? 0.45 : 0.3
@@ -99,8 +126,16 @@ export function dealResources(
     .sort((a, b) => a.order - b.order)
   for (const { p } of shuffled) {
     if (random() >= worksShare || used.has(p)) continue
-    const recent = newcomer(true)
+    const recent = newcomer(true, p)
     if (recent && add(p, recent)) continue
+    if (common) {
+      const works = common
+        .filter(({ input }) => input)
+        .map(({ id }) => ({ id, order: random() }))
+        .sort((a, b) => a.order - b.order)
+      works.some(({ id }) => add(p, id))
+      continue
+    }
     const kind = random() < 0.55 ? 'sawmill' : 'workshop'
     if (!add(p, kind)) add(p, kind === 'sawmill' ? 'workshop' : 'sawmill')
   }
@@ -112,7 +147,8 @@ export function dealResources(
       const [i, j] = [step(), step()]
       if (Math.max(Math.abs(i), Math.abs(j)) < from) continue
       const q = open((p % cols) + i, Math.floor(p / cols) + j)
-      if (q >= 0 && add(q, raw(q))) return
+      const kind = q >= 0 && raw(q)
+      if (kind && add(q, kind)) return
     }
   }
   for (const { p } of shuffled) {

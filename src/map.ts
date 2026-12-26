@@ -1292,7 +1292,7 @@ export function launch(
         ctx.globalAlpha = Math.min(1, 3 * (1 - age))
         ctx.font = 'bold 16px Georgia'
         ctx.textAlign = 'center'
-        const label = '+$' + last.amount.toLocaleString('en-US')
+        const label = '+' + sim.money(last.amount)
         const w = ctx.measureText(label).width + 14
         ctx.scale(letters, letters)
         const left = Math.min(

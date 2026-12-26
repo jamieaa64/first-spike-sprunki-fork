@@ -1,4 +1,5 @@
 import type { Cargo, Industry } from './market.ts'
+import type { Stock } from './engines.ts'
 import * as east from './regions/eastern-usa.ts'
 import * as west from './regions/western-usa.ts'
 
@@ -174,6 +175,9 @@ export const industries = [
   smelter,
   orchard,
 ]
+// The everyday industries of a map.
+export const commonKinds = ({ common }: { common?: string[] }) =>
+  industries.filter(({ id, late }) => (common ? common.includes(id) : !late))
 const town = (
   id: string,
   name: string,
@@ -235,11 +239,18 @@ export type Scenario = {
   // The other industries of this map, by ID, and the year each arrives. Those of
   // the first year or before are there from the start.
   later: Record<string, number>
+  // The industries that are there from the start and make up most of the map, by
+  // ID. Those without `late` if not given.
+  common?: string[]
   contract?: { cargo: Cargo; loads: number }
   // A real region, square by square, in place of the river, hills and knolls.
   // Its industries are dealt out by resources.ts. See regions/.
   terrain?: string[]
   frontier?: Frontier
+  // Whose engines the shops sell, and the sign for money. American ones and
+  // dollars if not given.
+  stock?: Stock
+  currency?: string
   // How long a square reads on screen. Two miles if not given.
   milesPerSquare?: number
 }
