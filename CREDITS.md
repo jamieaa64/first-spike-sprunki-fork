@@ -39,4 +39,4 @@ Some figures are our own estimates. The [research notes](docs/research.md) say w
 ## Notes and working files
 
 - The [series notes](docs/series.md) restate facts from the [Railroad Tycoon Series Wiki](https://railroad-tycoon.fandom.com) in our own words.
-- [AGENT.md](AGENT.md) is the [Agent Handoff Protocol](https://github.com/cellear/agent-handoff). Its author has given it no license, so ours does not cover it.
+- [AGENT.md](AGENT.md) is the [Agent Handoff Protocol](https://github.com/cellear/agent-handoff), by cellear, under the MIT license.
