@@ -46,7 +46,7 @@ test('partial loads reserve stock and orders at purchase and pay on delivery onl
   const cash = s.cash
   assert.ok(run(s, 0, 1, 'american', 'Timber', 4))
   const t = s.trains[0]
-  assert.equal(s.cash, cash - 2320)
+  assert.equal(s.cash, cash - 1600)
   assert.equal(loads(t), 2)
   assert.equal(s.markets[1].orders.Timber, 0)
   assert.equal(s.markets[0].stock.Timber, 1)

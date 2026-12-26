@@ -64,7 +64,7 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B01 | Open a fresh Iron Valley game, which starts paused. Start at Pine Ridge and lay the shortest line to Mill Creek | Track costs $1,140. A depot at each end brings the total to $2,840 |
 | B02 | Clear. Start on the tile immediately east of Pine Ridge center and lay the shortest line to Mill Creek | Track falls to $990. A depot on that tile reaches both the farm and the logging camp |
 | B03 | Build the eastern line. Open Trains and remove the listed car. Add a coach at both stops | Stop 1 offers timber, grain, mail and coach. An American coach quotes $5.80 per rider, marked double rate |
-| B04 | Buy the train. Open the train from the list and choose Edit route and cars, add a second coach at both stops and confirm | $240 is charged once. The second coach appears from the next station |
+| B04 | Buy the train. Open the train from the list and choose Edit route and cars, add a second coach at both stops and confirm | Nothing is charged. The second coach appears from the next station, after a second's stop |
 | B05 | Resume. Reload on a return trip | Coach still runs, paid journeys persist and the next arrival adds one receipt |
 | B06 | Open Markets and schedule timber on the same line | Timber deliveries add lumber at Mill Creek. The passenger ledger stays separate |
 | B07 | Pause and compare the account and roster after a wait | No new trips or receipts. A reload opens paused |

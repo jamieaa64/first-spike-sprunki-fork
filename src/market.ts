@@ -63,7 +63,6 @@ export type Industry = {
 )
 export const capacity = 12
 export const maxOrders = 6
-export const extraCar = 240
 // A town of this many passengers per destination, with a depot, sends one load
 // of mail in each normal interval.
 export const mailTown = 5

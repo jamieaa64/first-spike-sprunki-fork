@@ -5,6 +5,7 @@ import {
   type Train,
   copyStops,
   couple,
+  changeTime,
   maxCars,
   readyToLeave,
   carSize,
@@ -19,7 +20,7 @@ import { player, type State, type StatePart } from './state.ts'
 import { months, period, date } from '../books.ts'
 import { engineModel, upkeep, forSale } from '../engines.ts'
 import { type Traffic, rate } from '../pay.ts'
-import { capacity, maxOrders, extraCar } from '../market.ts'
+import { capacity, maxOrders } from '../market.ts'
 import { carries } from '../priority.ts'
 import { queueLimit } from '../passengers.ts'
 import { amenities, amenityKinds, shopRate } from '../stations.ts'
@@ -104,6 +105,7 @@ export function createTrains({
       held: null,
       forced: false,
       broken: 0,
+      changing: 0,
       aside: false,
       paused: false,
       path,
@@ -114,7 +116,8 @@ export function createTrains({
         engineModel(engine)!,
         stops[at]?.cars.length ?? 0,
       ),
-      cars: [],
+      // A new train is built with its cars.
+      cars: at < 0 ? [] : couple([], stops[at].cars),
       revenue: 0,
       trips: 0,
       receipts: [0, 0],
@@ -148,11 +151,18 @@ export function createTrains({
   }
 
   // One second at a station: change cars, load what there is, leave if ready.
+  // Loading waits until the cars are changed.
   function stand(s: State, t: Train, second: number) {
     if (t.at >= 0) {
       const stop = t.stops[t.at]
       // A closed buyer can leave loads aboard for longer than was planned.
-      t.cars = couple(t.cars, stop.cars).slice(0, maxCars)
+      const cars = couple(t.cars, stop.cars).slice(0, maxCars)
+      t.changing = Math.min(
+        maxCars,
+        Math.max(0, t.changing - 1) + changeTime(t.cars, cars),
+      )
+      t.cars = cars
+      if (t.changing) return
       for (const car of t.cars) board(s, t, car, second)
       // Nor does a train wait for goods that nobody makes or buys any more.
       const hopeful = t.cars.filter(
@@ -162,7 +172,10 @@ export function createTrains({
             destination(s, t.stops, t.at, cargo) >= 0),
       )
       if (t.paused || !readyToLeave(t, hopeful)) return
-    } else t.cars = t.cars.filter((car) => car.load)
+    } else {
+      t.changing = 0
+      t.cars = t.cars.filter((car) => car.load)
+    }
     t.priority =
       !!s.priority &&
       s.priority.stocked[s.stations.indexOf(here(t))] &&
@@ -229,10 +242,7 @@ export function createTrains({
   }
 
   // A new route takes effect at the next station. Loads the new route can
-  // still deliver stay aboard. Longer trains pay for their extra cars.
-  function rerouteCost(s: State, t: Train, stops: Stop[]) {
-    return priced(s, extraCar) * Math.max(0, longest(s, stops) - longest(s, t.stops))
-  }
+  // still deliver stay aboard. Cars are free.
 
   function rerouteError(s: State, t: Train, stops: Stop[]) {
     const error = planError(s, stops)
@@ -254,14 +264,12 @@ export function createTrains({
         maxCars +
         ' cars.'
       )
-    return rerouteCost(s, t, stops) > s.cash ? 'Insufficient funds.' : ''
+    return ''
   }
 
   function reroute(s: State, id: number, stops: Stop[]) {
     const t = s.trains.find((t) => t.id === id)
     if (!t || rerouteError(s, t, stops)) return false
-    const cost = rerouteCost(s, t, stops)
-    if (cost) post(s, 'equipment', -cost)
     const { found, keeps } = transfer(s, t, stops)
     for (const car of t.cars) if (!keeps(car)) unload(s, t, car)
     const n = stops.length
@@ -521,7 +529,6 @@ export function createTrains({
     available,
     stand,
     unload,
-    rerouteCost,
     rerouteError,
     reroute,
     age,

@@ -85,7 +85,6 @@ import {
   cargoNames,
   goods,
   townGoods,
-  extraCar,
   capacity,
 } from './market'
 const request = new URLSearchParams(location.search)
@@ -549,25 +548,9 @@ const offer = computed(() => {
     const errors = changing.value.map((t) =>
       sim.rerouteError(state, t, plan.value),
     )
-    const able = changing.value.filter((_, i) => !errors[i])
-    const price = able.reduce(
-      (sum, t) => sum + sim.rerouteCost(state, t, plan.value),
-      0,
-    )
-    return {
-      price,
-      error: !able.length
-        ? errors[0]
-        : price > state.cash
-          ? 'Insufficient funds.'
-          : '',
-    }
+    return { price: 0, error: errors.every(Boolean) ? errors[0] : '' }
   }
-  const planned = sim.planError(state, plan.value)
-  return {
-    price: planned ? 0 : sim.rerouteCost(state, train, plan.value),
-    error: sim.rerouteError(state, train, plan.value),
-  }
+  return { price: 0, error: sim.rerouteError(state, train, plan.value) }
 })
 function propose(a: number, b: number, cargo?: Traffic) {
   editing.value = null
@@ -710,6 +693,7 @@ function status(t: Train) {
   const short = t.cars.find(
     ({ cargo, load }) => (load?.amount ?? 0) < carSize(cargo),
   )
+  if (t.changing) return towns.value[town].name + ' · Changing cars'
   if (!short) return 'Leaving ' + towns.value[town].name
   const { cargo } = short
   const to = short.load?.to ?? sim.destination(state, t.stops, t.at, cargo)
@@ -2923,9 +2907,9 @@ onUnmounted(() => {
             :train="edited"
           />
           <p>
-            One car is included. Each one after that costs
-            {{ money(priced(state, extraCar)) }} and slows the train. You can also add a stop
-            by choosing a station on the map.
+            Cars are free, but each one slows the train. Changing cars at a stop
+            takes time. You can also add a stop by choosing a station on the
+            map.
           </p>
           <p v-if="!edited && !offer.error">
             Built at the {{ towns[sim.startingShop(state, plan)].name }} engine
@@ -2933,8 +2917,11 @@ onUnmounted(() => {
           </p>
           <p v-if="offer.error" role="alert">{{ offer.error }}</p>
           <button class="buy" :disabled="!!offer.error" @click="buy">
-            {{ edited ? 'Change route' : 'Buy & dispatch' }} ·
-            {{ money(offer.price) }}
+            {{
+              edited
+                ? 'Change route'
+                : 'Buy & dispatch · ' + money(offer.price)
+            }}
           </button>
           <p v-if="edited">
             Loads the new route cannot deliver are lost.

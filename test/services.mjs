@@ -4,7 +4,7 @@ import { settle } from './support/settle.mjs'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
 import { rate } from '../src/pay.ts'
-import { extraCar } from '../src/market.ts'
+import { changeTime } from '../src/trains.ts'
 
 const sim = createSimulation(valley)
 const [pine, mill, fairfield, kingsport, ironHill] = sim.towns.map((_, i) => i)
@@ -55,7 +55,7 @@ function arrive(s, t, town, world = sim) {
     if (
       t.moving
         ? t.elapsed === 0 && stationOf(s, t.path[0]) === town
-        : t.elapsed && stationOf(s, t.path.at(-1)) === town
+        : t.elapsed && !t.changing && stationOf(s, t.path.at(-1)) === town
     )
       return
   }
@@ -289,6 +289,9 @@ test('a moving train keeps loads the new route serves and drops the rest', () =>
   assert.deepEqual(world.restore(JSON.stringify(s)), s)
   world.tick(s, duration - elapsed)
   assert.equal(s.passengers.riders, 20)
+  // Two cars come off and a mail car goes on.
+  assert.equal(t.changing, 2)
+  world.tick(s, 2)
   assert.ok(t.moving)
   assert.equal(stationOf(s, t.path.at(-1)), pine)
 })
@@ -346,6 +349,7 @@ test('a train waiting away from the origin cannot give goods back', () => {
   assert.equal(s.markets[mill].orders.Timber, orders + 1)
   assert.equal(s.markets[pine].stock.Timber, stock)
   sim.tick(s, 1)
+  sim.tick(s, t.changing)
   assert.ok(t.moving)
 })
 
@@ -361,26 +365,41 @@ test('a waiting train off its new route heads for the first stop', () => {
   assert.equal(stationOf(s, t.path.at(-1)), kingsport)
 })
 
-test('rerouting charges for extra cars only, and never on credit', () => {
+test('cars are free, and changing them takes a second each', () => {
   const s = network()
   const t = start(s, shuttle(pine, mill, 'Mail', 2))
-  const longer = shuttle(pine, mill, 'Mail', 5),
-    shorter = shuttle(pine, mill, 'Mail', 1)
-  assert.equal(sim.rerouteCost(s, t, shorter), 0)
-  assert.equal(sim.rerouteCost(s, t, longer), 3 * extraCar)
-  s.cash = s.books[0].opening = 3 * extraCar - 1
-  s.books[0].construction = s.books[0].equipment = 0
-  const before = structuredClone(s)
-  assert.equal(sim.reroute(s, t.id, longer), false)
-  assert.deepEqual(s, before)
-  s.cash++
-  s.books[0].opening++
-  assert.ok(sim.reroute(s, t.id, longer))
-  assert.equal(s.cash, 0)
-  assert.equal(s.books[0].equipment, -3 * extraCar)
-  assert.ok(sim.reroute(s, t.id, shorter))
-  assert.equal(s.cash, 0)
-  assert.equal(sim.reroute(s, 99, shorter), false)
+  const cash = s.cash
+  for (const n of [5, 1, 8])
+    assert.ok(sim.reroute(s, t.id, shuttle(pine, mill, 'Mail', n)))
+  assert.equal(s.cash, cash)
+  assert.equal(sim.reroute(s, 99, shuttle(pine, mill, 'Mail')), false)
+  assert.equal(
+    sim.service(s, shuttle(pine, mill, 'Mail', 8), 'american').price,
+    sim.service(s, shuttle(pine, mill, 'Mail'), 'american').price,
+  )
+  const cars = (...list) => list.map((cargo) => ({ cargo }))
+  assert.equal(changeTime(cars('Mail'), cars('Mail')), 0)
+  assert.equal(changeTime(cars('Mail'), cars('Coal')), 1)
+  assert.equal(changeTime(cars('Mail', 'Coal'), cars('Coal')), 1)
+  assert.equal(changeTime([], cars('Coal', 'Coal', 'Mail')), 3)
+})
+
+test('a train stands while its cars are changed, as the plan says', () => {
+  const s = network()
+  const stops = [
+    stop(pine, ['Timber']),
+    stop(mill, ['Mail', 'Mail', 'Mail']),
+  ]
+  const { legs, changes } = sim.forecast(s, stops, 'american')
+  assert.deepEqual(changes, [3, 3])
+  const t = start(s, stops)
+  sim.tick(s, legs[0])
+  assert.deepEqual([t.at, t.moving, t.changing], [1, false, 3])
+  assert.deepEqual(sim.restore(JSON.stringify(s)), s)
+  sim.tick(s, 2)
+  assert.ok(!t.moving && t.changing === 1)
+  sim.tick(s, 1)
+  assert.ok(t.moving && !t.changing)
 })
 
 test('route, car and train limits', () => {

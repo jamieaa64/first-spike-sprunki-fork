@@ -231,7 +231,7 @@ The economy is in one of five states, shown on **Books**, **Markets** and **Buil
 | Prosperity | A sixth more | −1 |
 | Boom | A third more | −2 |
 
-Track price covers new segments, bridges, tunnels, mountains and second track, so it is cheaper to build in bad times. Stations, towers, engines, cars, shops, upkeep and fares do not change. Raw materials and mail appear at the changed pace, and so do new passengers, rounded for each town. Buyers' orders and factory work keep their pace. Mail orders always fill up. Net worth counts track at its normal price. Figures in this handbook for track, supply, riders and rival income are for normal times.
+Track price covers new segments, bridges, tunnels, mountains and second track, so it is cheaper to build in bad times. Stations, towers, engines, shops, upkeep and fares do not change. Raw materials and mail appear at the changed pace, and so do new passengers, rounded for each town. Buyers' orders and factory work keep their pace. Mail orders always fill up. Net worth counts track at its normal price. Figures in this handbook for track, supply, riders and rival income are for normal times.
 
 ### What a dollar buys
 
@@ -417,7 +417,9 @@ A route has two to four stops. Each stop has a list of cars and a rule for leavi
 
 A stop with a list swaps empty cars for the listed ones. Loaded cars for later stops stay coupled, listed or not. A train can pull eight cars. A railroad can run 32 trains, or any number on Eastern and Western USA. Passengers and mail start out listed at both ends. Freight cars come back empty unless you list others at the far stop, and empty cars slow a train as much as full ones. A new route can offer only goods the station supplies and a later stop buys. Each train is bought separately, so two trains may run the same service.
 
-One car carries one load, or 20 riders in a coach. A load goes to the next stop on the route that takes it. Riders and mail therefore always go to the next town on the route. The first car comes with the engine. Each further car in the route's longest train costs $240.
+One car carries one load, or 20 riders in a coach. A load goes to the next stop on the route that takes it. Riders and mail therefore always go to the next town on the route. Cars are free.
+
+Changing cars takes time: a day and a half, one second of play, for each car swapped, added or left behind. A train that brings two mail cars and leaves with three coal cars stands for three seconds before it loads. Loaded cars that stay aboard take none, and neither do cars that go back empty for the same cargo. The route quote counts this time.
 
 ### Named trains
 
@@ -457,7 +459,7 @@ A train you have chosen is still ringed. Names of stations in open country appea
 
 ### Changing a route
 
-Choose **Edit route and cars** on a train's page. The change applies from the next station. Extra cars cost $240 each. Loads the new route still carries stay aboard and keep their pickup time. A moving train also delivers at the station ahead, even if the new route drops it. Loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train keeps what it loaded at this station only if the new route keeps a car for it here and takes it to the same town. The rest goes back to the station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
+Choose **Edit route and cars** on a train's page. The change applies from the next station. It costs nothing, but new cars take [time](#trains-and-routes) to couple. Loads the new route still carries stay aboard and keep their pickup time. A moving train also delivers at the station ahead, even if the new route drops it. Loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train keeps what it loaded at this station only if the new route keeps a car for it here and takes it to the same town. The rest goes back to the station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
 
 ### How pay is set
 
@@ -843,7 +845,7 @@ That leaves $4,314. Five purchases, $3,196, already make the job safe from stock
 
 ### The stockholders
 
-At the end of each [fiscal period](#the-calendar-and-the-books) the price is set again: net worth plus 2.5 times the period's receipts, divided by the shares, and never below $1. Net worth is cash, stations, shops, towers, track, engines and extra cars at what they cost, plus what your shares would sell for, less $4,000 a bond.
+At the end of each [fiscal period](#the-calendar-and-the-books) the price is set again: net worth plus 2.5 times the period's receipts, divided by the shares, and never below $1. Net worth is cash, stations, shops, towers, track and engines at what they cost, plus what your shares would sell for, less $4,000 a bond.
 
 The stockholders keep a running average, seven parts old and one part the new price. They take how far the price is above that average, divided by the number of meetings so far up to four. At 10% or more their patience recovers by one step. Above 2% nothing changes. Otherwise they lose one. After three net bad meetings they warn you. After five they replace you and the game ends, unless your treasury holds half of the shares.
 

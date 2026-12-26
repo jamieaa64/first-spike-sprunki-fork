@@ -4,13 +4,14 @@ import {
   type Stop,
   type Car,
   couple,
+  changeTime,
   maxStops,
   maxCars,
   type Train,
   maxTrains,
 } from '../trains.ts'
 import { type Traffic, rate } from '../pay.ts'
-import { cargoNames, extraCar } from '../market.ts'
+import { cargoNames } from '../market.ts'
 import { engineModel, forSale } from '../engines.ts'
 import { date } from '../books.ts'
 import { revenueShare } from '../career.ts'
@@ -148,6 +149,10 @@ export function createSchedules({
         cars[i].length,
       ),
     )
+    // Time to change cars at each stop, coming from the one before.
+    const changes = cars.map((now, i) =>
+      stops[i].cars.length ? changeTime(cars.at(i - 1)!, now) : 0,
+    )
     const change = train && transfer(s, train, stops)
     const start = change?.town ?? startingShop(s, stops)
     const first = change?.found ?? stops.findIndex(({ town }) => town === start)
@@ -158,6 +163,7 @@ export function createSchedules({
     const departures: number[] = []
     for (let n = 0; n < stops.length; n++) {
       const i = (Math.max(0, first) + n) % stops.length
+      if (n) departure += changes[i]
       departures[i] = departure
       departure += legs[i]
     }
@@ -177,6 +183,7 @@ export function createSchedules({
         for (let k = i; ; k = (k + 1) % stops.length) {
           seconds += legs[k]
           if (stops[(k + 1) % stops.length].town === to) break
+          seconds += changes[(k + 1) % stops.length]
         }
         const multiplier =
           premium(s, to, departures[i] + seconds) *
@@ -193,15 +200,13 @@ export function createSchedules({
         return [{ cargo, to, seconds, pay, multiplier }]
       }),
     )
-    return { legs, loads }
+    return { legs, changes, loads }
   }
 
   function service(s: State, stops: Stop[], engine: string) {
     const model = engineModel(engine)
     const plan = planError(s, stops)
-    const price =
-      priced(s, model?.price ?? 0) +
-      (plan ? 0 : priced(s, extraCar) * (longest(s, stops) - 1))
+    const price = priced(s, model?.price ?? 0)
     const error =
       !model || !stock.includes(model) || !forSale(model, year(s))
         ? 'Choose an engine that is for sale.'

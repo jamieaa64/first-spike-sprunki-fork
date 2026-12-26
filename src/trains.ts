@@ -55,6 +55,8 @@ export type Train = {
   // Seconds until a broken engine runs again, or 0. It stands between signals
   // and keeps its block.
   broken: number
+  // Seconds until its cars have been changed at a station, or 0.
+  changing: number
   // Pulled over for a train of a higher class. Only while signals are off.
   aside: boolean
   // The player's order to stop at the next signal.
@@ -93,6 +95,18 @@ export function couple(aboard: Car[], listed: Traffic[]): Car[] {
     else cars.push({ cargo, load: null })
   }
   return cars
+}
+// Seconds to change the cars: one for each car swapped, added or left behind.
+// Cars are free, as in the original, but changing them takes time.
+export function changeTime(before: Pick<Car, 'cargo'>[], after: Pick<Car, 'cargo'>[]) {
+  const spare = before.map(({ cargo }) => cargo)
+  let added = 0
+  for (const { cargo } of after) {
+    const i = spare.indexOf(cargo)
+    if (i >= 0) spare.splice(i, 1)
+    else added++
+  }
+  return Math.max(added, spare.length)
 }
 export function readyToLeave(train: Train, hopeful = train.cars) {
   const { wait } = train.stops[train.at]

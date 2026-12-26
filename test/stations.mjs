@@ -430,7 +430,10 @@ test('otherwise it runs out from the nearest shop to its first stop', () => {
   assert.equal(t.path[0], s.stations[mill])
   assert.equal(t.path.at(-1), s.stations[kingsport])
   assert.deepEqual(calm.restore(JSON.stringify(s)), s)
+  // It takes a second to couple the car.
   calm.tick(s, t.duration)
+  assert.deepEqual([t.at, t.moving, t.changing], [0, false, 1])
+  calm.tick(s, 1)
   assert.equal(t.at, 0)
   assert.deepEqual(
     t.cars.map((car) => car.load?.to),

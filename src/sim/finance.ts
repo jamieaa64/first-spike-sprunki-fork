@@ -39,7 +39,6 @@ import {
   depot,
 } from '../stations.ts'
 import { engineModel, upkeep, overdraftRate } from '../engines.ts'
-import { extraCar } from '../market.ts'
 import { excuse } from '../surprises.ts'
 import { type Rival, rivalTrains, transfer as transferSize } from '../rivals.ts'
 import {
@@ -182,10 +181,7 @@ export function createFinance(
         ) +
         s.towers.length * priced(s, towerPrice),
       trains: s.trains.reduce(
-        (n, t) =>
-          n +
-          priced(s, engineModel(t.engine)!.price) +
-          Math.max(0, t.cars.length - 1) * priced(s, extraCar),
+        (n, t) => n + priced(s, engineModel(t.engine)!.price),
         0,
       ),
       industries: s.sites.reduce((n, { paid }) => n + paid, 0),

@@ -20,7 +20,7 @@ import { levels, mostPoints, career } from '../career.ts'
 import { classes } from '../pay.ts'
 import { type Shares, lot, climates } from '../finance.ts'
 import { warTrains, competitions, companies } from '../rivals.ts'
-import { type Train, type Car, carSize, trainNameLimit } from '../trains.ts'
+import { type Train, type Car, carSize, maxCars, trainNameLimit } from '../trains.ts'
 import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { SignalsPart } from './signals.ts'
@@ -405,6 +405,10 @@ export function createSaves(
       typeof t.paused === 'boolean' &&
       typeof t.forced === 'boolean' &&
       (!t.forced || (t.moving && t.held === null)) &&
+      Number.isInteger(t.changing) &&
+      t.changing >= 0 &&
+      t.changing <= maxCars &&
+      (!t.changing || !t.moving) &&
       Number.isSafeInteger(t.broken) &&
       t.broken >= 0 &&
       t.broken <= repairTime &&
