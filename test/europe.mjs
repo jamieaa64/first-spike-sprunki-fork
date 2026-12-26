@@ -108,9 +108,11 @@ test('Europe sells its own engines, with a choice in every year', () => {
     assert.ok(catalog(y, stocks.europe).length >= 2, String(y))
   assert.ok(!catalog(1977, stocks.europe).some(({ id }) => id === 'tgv'))
   assert.ok(catalog(1978, stocks.europe).some(({ id }) => id === 'tgv'))
-  // The high-speed set is the fastest by a wide margin, and dear.
+  // The high-speed sets are the fastest by a wide margin, and dear.
   const tgv = engineModel('tgv')
-  for (const other of engines.filter((m) => m !== tgv)) {
+  const sets = [tgv, engineModel('eurostar')]
+  assert.ok(sets[1].speed > tgv.speed && sets[1].price > tgv.price)
+  for (const other of engines.filter((m) => !sets.includes(m))) {
     assert.ok(tgv.speed >= 1.3 * other.speed, other.id)
     assert.ok(tgv.price > other.price, other.id)
   }

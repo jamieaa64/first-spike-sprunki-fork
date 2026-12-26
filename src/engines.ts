@@ -11,13 +11,17 @@ const america = [
   engine('mogul', 'Mogul 2-6-0', 1860, 2000, 1.1, 0.08, 1909),
   engine('consolidation', 'Consolidation 2-8-0', 1866, 2400, 1.15, 0.035, 1915),
   engine('ten-wheeler', 'Ten-Wheeler 4-6-0', 1868, 2900, 1.6, 0.12, 1917),
+  engine('shay', 'Shay', 1880, 1800, 0.5, 0.002, 1945),
   engine('atlantic', 'Atlantic 4-4-2', 1894, 4200, 2.1, 0.1, 1930),
   engine('pacific', 'Pacific 4-6-2', 1902, 4700, 2.2, 0.08, 1945),
   engine('mikado', 'Mikado 2-8-2', 1904, 3800, 1.7, 0.03, 1949),
   engine('berkshire', 'Berkshire 2-8-4', 1925, 4900, 2, 0.025, 1949),
   engine('hudson', 'Hudson 4-6-4', 1927, 5200, 2.5, 0.07, 1949),
+  engine('gg1', 'GG1', 1934, 6400, 2.6, 0.035, 1960),
+  engine('mallet', 'Mallet 4-6-6-4', 1936, 5500, 2, 0.018, 1955),
   engine('e-unit', 'E-unit', 1937, 5500, 2.7, 0.06, 1966),
   engine('f-unit', 'F-unit', 1939, 5300, 2.2, 0.02, 1960),
+  engine('big-boy', 'Big Boy 4-8-8-4', 1941, 6600, 1.9, 0.01, 1955),
   engine('gp7', 'GP7', 1949, 5600, 2.4, 0.02, 1975),
   engine('sd40', 'SD40', 1966, 6800, 2.6, 0.012),
   engine('fp45', 'FP45', 1967, 8000, 3.2, 0.05),
@@ -38,10 +42,12 @@ const europe = [
   engine('e40', 'DB E 40', 1957, 6200, 2.6, 0.014, 1979),
   engine('re66', 'Swiss Re 6/6', 1972, 7600, 3.2, 0.012),
   engine('tgv', 'TGV Sud-Est', 1978, 12000, 4.5, 0.08),
+  engine('eurostar', 'Eurostar', 1994, 14000, 4.65, 0.055),
 ]
 // Types that ran in Britain, sold from the year docs/research.md gives.
 const britain = [
   engine('royal-george', 'Royal George 0-6-0', 1828, 850, 0.45, 0.12, 1857),
+  engine('rocket', 'Rocket 0-2-2', 1829, 950, 0.65, 0.26, 1836),
   engine('planet', 'Planet 2-2-0', 1830, 1150, 0.7, 0.22, 1845),
   engine('patentee', 'Patentee 2-2-2', 1834, 1400, 0.85, 0.16, 1860),
   engine('iron-duke', 'Iron Duke 4-2-2', 1847, 2200, 1.4, 0.15, 1880),
@@ -53,6 +59,7 @@ const britain = [
   engine('gresley-a1', 'Gresley A1 4-6-2', 1922, 5000, 2.4, 0.065, 1952),
   engine('stanier-8f', 'Stanier 8F 2-8-0', 1935, 4400, 1.8, 0.025, 1966),
   engine('a4', 'A4 4-6-2', 1935, 5600, 2.75, 0.06, 1966),
+  engine('deltic', 'Deltic', 1961, 7800, 3, 0.04, 1981),
   engine('class-47', 'Class 47', 1962, 6600, 2.6, 0.015),
 ]
 // What the shops of each part of the world sell.

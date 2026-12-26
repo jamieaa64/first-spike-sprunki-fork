@@ -7,16 +7,17 @@ test('speeds read in miles per hour', () => {
   assert.deepEqual(
     stocks.america.map((m) => mph(m)),
     [
-      24, 20, 32, 40, 32, 44, 46, 64, 84, 88, 68, 80, 100, 108, 88, 96, 104, 128,
+      24, 20, 32, 40, 32, 44, 46, 64, 20, 84, 88, 68, 80, 100, 104, 80, 108, 88,
+      76, 96, 104, 128,
     ],
   )
   assert.deepEqual(
     stocks.britain.map((m) => mph(m)),
-    [18, 28, 34, 56, 40, 70, 82, 48, 80, 96, 72, 110, 104],
+    [18, 26, 28, 34, 56, 40, 70, 82, 48, 80, 96, 72, 110, 120, 104],
   )
   assert.deepEqual(
     stocks.europe.map((m) => mph(m)),
-    [44, 84, 72, 92, 60, 100, 112, 76, 104, 120, 104, 128, 180],
+    [44, 84, 72, 92, 60, 100, 112, 76, 104, 120, 104, 128, 180, 186],
   )
   assert.equal(speeds(engineModel('american')), '40 mph · 22 mph with 8 cars')
 })
@@ -25,6 +26,14 @@ test('a long train favors the Mikado over the Atlantic', () => {
   const [atlantic, mikado] = ['atlantic', 'mikado'].map(engineModel)
   assert.ok(mph(atlantic, 2) > mph(mikado, 2))
   assert.ok(mph(atlantic, 6) < mph(mikado, 6))
+})
+
+test('a Shay beats its rivals on steep track, and the Big Boy any steam engine', () => {
+  const at = (id, grade) => mph(engineModel(id), 8, grade)
+  assert.ok(at('shay', 0) < at('consolidation', 0))
+  assert.ok(at('shay', 3) > at('consolidation', 3))
+  for (const id of ['mikado', 'berkshire', 'hudson', 'mallet'])
+    assert.ok(at('big-boy', 2) > at(id, 2))
 })
 
 test('distances read in miles', () => {

@@ -16,9 +16,13 @@ const drivers = computed(() => {
   const angle = (props.road ?? 0) / (radius * size.value)
   return {
     wheels,
+    // The wheels that each side rod joins.
+    sets: model.value.sets
+      ? [wheels.slice(0, wheels.length / 2), wheels.slice(wheels.length / 2)]
+      : [wheels],
     radius,
     angle,
-    rodX: wheels[0] + radius * 0.54 * Math.cos(angle),
+    rodX: radius * 0.54 * Math.cos(angle),
     rodY: 80 - radius + radius * 0.54 * Math.sin(angle),
   }
 })
@@ -43,8 +47,9 @@ const axles = computed(() => (model.value.axles === 3 ? [7, 23, 39] : [9, 37]))
 const trucks = computed(() =>
   props.id === 're66' ? [4, 54, 104] : [10, 93],
 )
-const european = computed(() =>
-  ['crocodile', 'rounded', 'box', 'highspeed'].includes(model.value.shape ?? ''),
+// These have no row of grilles along the side.
+const smooth = computed(() =>
+  ['crocodile', 'rounded', 'box', 'highspeed', 'gg1', 'bonnet'].includes(model.value.shape ?? ''),
 )
 </script>
 
@@ -96,6 +101,27 @@ const european = computed(() =>
           </g>
           <path d="M100 32H116V55H100Z" fill="#a87743" />
         </g>
+      </g>
+      <!-- A Shay: a small boiler, a fuel bunk behind the cab, and three upright
+           cylinders beside the firebox -->
+      <g v-else-if="model.body === 'geared'" stroke="#132529" stroke-width="2">
+        <path d="M107 30V18L101 11V6H121V11L115 18V30Z" fill="#283439" />
+        <path d="M84 32V24Q90 17 96 24V32" fill="#bf843c" />
+        <rect x="60" y="30" width="72" height="24" rx="6" fill="#29383a" />
+        <path d="M84 30V54M108 30V54" stroke="#d39a56" />
+        <path d="M4 38H28V60H4Z" :fill="model.paint" />
+        <path d="M6 37Q10 29 16 34Q22 28 27 37Z" fill="#8a5a34" />
+        <path d="M28 20H58V60H28Z" :fill="model.paint" />
+        <path d="M24 20L29 13H57L62 20Z" fill="#17282b" />
+        <path d="M34 26H52V40H34Z" fill="#ffdb8b" />
+        <path
+          v-for="n in 3"
+          :key="n"
+          :d="`M${53 + n * 9} 36H${60 + n * 9}V54H${53 + n * 9}ZM${56.5 + n * 9} 54V${69 + 2 * Math.sin(drivers.angle + n * 2)}`"
+          fill="#8d9695"
+        />
+        <path d="M132 34H140V44H132Z" fill="#ffe49b" />
+        <path d="M2 59H144" stroke="#ae4427" stroke-width="4" />
       </g>
       <!-- A continental engine: buffer beam and buffers, a plain chimney, rounded
            domes, a running plate and a cab with deep side sheets. -->
@@ -305,22 +331,41 @@ const european = computed(() =>
         />
         <circle r="4" fill="#d69c43" />
       </g>
-      <g :transform="`translate(${drivers.rodX} ${drivers.rodY})`">
+      <!-- A Shay has a turning shaft and gears where others have rods -->
+      <g v-if="model.body === 'geared'">
+        <path d="M8 71H130" stroke="#20282b" stroke-width="5" />
+        <path
+          d="M8 71H130"
+          stroke="#f3dcac"
+          stroke-width="2"
+          stroke-dasharray="6 4"
+          :stroke-dashoffset="-(road ?? 0)"
+        />
+        <path
+          v-for="x in drivers.wheels"
+          :key="x"
+          :d="`M${x - 4} 66H${x + 4}V76H${x - 4}Z`"
+          fill="#d69c43"
+          stroke="#4e3d33"
+        />
+      </g>
+      <g
+        v-for="set in model.body === 'geared' ? [] : drivers.sets"
+        :key="set[0]"
+        :transform="`translate(${set[0] + drivers.rodX} ${drivers.rodY})`"
+      >
         <path
           :d="
-            'M0 0H' +
-            (drivers.wheels.length > 1
-              ? drivers.wheels.at(-1)! - drivers.wheels[0]
-              : 48)
+            'M0 0H' + (set.length > 1 ? set.at(-1)! - set[0] : 48)
           "
           stroke="#f3dcac"
           stroke-width="4"
           stroke-linecap="round"
         />
         <circle
-          v-for="x in drivers.wheels"
+          v-for="x in set"
           :key="x"
-          :cx="x - drivers.wheels[0]"
+          :cx="x - set[0]"
           r="1.8"
           fill="#4e3d33"
         />
@@ -370,6 +415,45 @@ const european = computed(() =>
         stroke-width="1.8"
       />
       <path d="M2 63H146" stroke="#241a12" stroke-width="3" />
+    </g>
+    <g v-else-if="model.shape === 'gg1'">
+      <!-- Six large wheels between two small pairs -->
+      <g v-for="x in [37, 53, 69, 85, 101, 117]" :key="x">
+        <circle
+          :cx="x"
+          cy="71"
+          r="7.6"
+          fill="#1b292f"
+          stroke="#998d7b"
+          stroke-width="1.5"
+        />
+        <circle :cx="x" cy="71" r="3" fill="#d69c43" />
+      </g>
+      <g v-for="x in [9, 23, 131, 145]" :key="x">
+        <circle :cx="x" cy="74" r="6" fill="#1b292f" stroke="#998d7b" />
+        <circle :cx="x" cy="74" r="2" fill="#b9ad92" />
+      </g>
+      <!-- One collector is raised, and the other folded -->
+      <path
+        d="M30 33L20 20L30 6M22 5H38M112 32L124 30L136 32M116 28H132"
+        fill="none"
+        stroke="#222c30"
+        stroke-width="2"
+      />
+      <path
+        d="M3 65V48Q4 37 16 35L50 31L57 18H97L104 31L138 35Q150 37 151 48V65Z"
+        :fill="model.paint"
+        stroke="#14201c"
+        stroke-width="2"
+      />
+      <path d="M60 22H70V32H57ZM84 22H94L97 32H84Z" fill="#ffdb8b" stroke="#14201c" />
+      <path
+        d="M5 47Q24 42 48 48H106Q130 42 149 47M5 50Q24 45 48 51H106Q130 45 149 50M5 53Q24 48 48 54H106Q130 48 149 53"
+        fill="none"
+        stroke="#e0b857"
+        stroke-width="1.1"
+      />
+      <circle cx="146" cy="41" r="2.4" fill="#fff3ac" />
     </g>
     <g v-else-if="!model.british">
       <!-- An E 18 rides on four large wheels, with a small one at each end. -->
@@ -432,12 +516,40 @@ const european = computed(() =>
           stroke="#2a2f31"
           stroke-width="1.6"
         />
-        <path d="M2 34H92L126 50H146L150 56H2Z" fill="#c9cdcb" />
+        <path
+          v-if="id === 'eurostar'"
+          d="M104 31L142 52Q154 58 150 66H112Z"
+          fill="#f0c52e"
+        />
+        <path
+          :d="id === 'eurostar' ? 'M2 22H76L84 33H2Z' : 'M2 34H92L126 50H146L150 56H2Z'"
+          :fill="id === 'eurostar' ? '#24365e' : '#c9cdcb'"
+        />
         <path d="M2 57H149" stroke="#f7f4ea" stroke-width="3" />
         <path d="M80 23Q92 25 102 34L88 34Q84 28 80 23Z" fill="#1d3038" />
         <path d="M12 24H34V31H12ZM40 24H62V31H40Z" fill="#243842" />
         <path d="M28 18L38 10L28 2M21 1H36" fill="none" stroke="#222c30" stroke-width="2" />
         <circle cx="143" cy="60" r="2.4" fill="#fff3ac" />
+      </g>
+      <g v-else-if="model.shape === 'bonnet'">
+        <path
+          d="M3 61V42Q4 35 13 34L21 19H129L137 34Q146 35 147 42V61Z"
+          :fill="model.paint"
+          stroke="#152a32"
+          stroke-width="2"
+        />
+        <path d="M4 52H146V60H4Z" fill="#8fb04a" />
+        <path
+          d="M17 32L22 22H30V32ZM133 32L128 22H120V32Z"
+          fill="#213a47"
+          stroke="#e6e3d5"
+        />
+        <path d="M50 19V15H100V19Z" fill="#36464c" />
+        <path d="M44 27H62V39H44ZM88 27H106V39H88Z" fill="#1f3035" />
+        <path d="M47 30H59M47 33H59M47 36H59M91 30H103M91 33H103M91 36H103" stroke="#5d6f72" />
+        <circle cx="143" cy="46" r="2.2" fill="#fff3ac" />
+        <path d="M3 56H-1M147 56H151" stroke="#565f62" stroke-width="3" />
+        <path d="M-1.5 51V61M151.5 51V61" stroke="#b9c0c2" stroke-width="2.6" />
       </g>
       <g v-else-if="model.shape === 'rounded'">
         <path
@@ -508,7 +620,7 @@ const european = computed(() =>
           stroke-width="1.6"
         />
       </g>
-      <g v-else-if="european"></g>
+      <g v-else-if="smooth"></g>
       <g v-else-if="model.shape === 'twin'">
         <path
           d="M4 61V32L14 20H136L146 32V61Z"
@@ -574,7 +686,7 @@ const european = computed(() =>
         <circle cx="141" cy="42" r="2.4" fill="#ffe49b" stroke="#152a32" />
       </g>
       <path
-        v-for="x in european
+        v-for="x in smooth
           ? []
           : model.shape === 'twin'
             ? [52, 58, 64, 86, 92, 98]

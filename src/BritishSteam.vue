@@ -228,6 +228,12 @@ const arc = (x: number, r: number) =>
       <path :d="`M37 44L${spec.wheels[0] + throwX} ${hub + throwY}M24 18H50`" fill="none" stroke-width="3" />
     </g>
 
+    <!-- Slanting cylinders at the back, which turn the wheels in front -->
+    <g v-if="spec.cylinders === 'slanted'" :stroke="ink" stroke-width="1.6">
+      <path :d="`M52 40L${spec.wheels[0] + throwX} ${hub + throwY}`" fill="none" stroke="#dfe3e4" stroke-width="3" />
+      <path d="M30 27L56 36L53 45L27 36Z" fill="#6d5a4a" />
+    </g>
+
     <!-- Running plate, buffer beams and buffers -->
     <path :d="`M6 ${deck}H142`" stroke="#b8342a" stroke-width="3.5" />
     <path :d="`M6 ${deck - 1.5}H142`" :stroke="spec.lining" />

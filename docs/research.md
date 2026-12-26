@@ -119,7 +119,7 @@ In [first-year runs](../test/handbook.mjs) starting at second zero with one Amer
 
 ### Locomotives
 
-**Current behavior.** The original sold historical engines (M 64, 151–160). Ours were invented until the owner asked for real ones. The guide now lists eighteen types that ran in the United States, in our own drawings and paint. Prices, speeds, the penalty for extra cars and last years on sale are ours, chosen so that each type has a use in its time.
+**Current behavior.** The original sold historical engines (M 64, 151–160). Ours were invented until the owner asked for real ones. The guide now lists twenty-two types that ran in the United States, in our own drawings and paint. Prices, speeds, the penalty for extra cars and last years on sale are ours, chosen so that each type has a use in its time.
 
 | Engine | First sold here | Why that year |
 | --- | --- | --- |
@@ -131,26 +131,31 @@ In [first-year runs](../test/handbook.mjs) starting at second zero with one Amer
 | Mogul 2-6-0 | 1860 | First with a swiveling front truck. Earlier rigid ones date from 1852 ([American-Rails](https://www.american-rails.com/moguls.html)) |
 | Consolidation 2-8-0 | 1866 | Lehigh Valley Railroad ([American-Rails](https://www.american-rails.com/consolidation.html)) |
 | Ten-Wheeler 4-6-0 | 1868 | First built in 1847 ([Wikipedia](https://en.wikipedia.org/wiki/Septimus_Norris)). **The later year is ours**, because the figures describe a fast passenger engine |
+| Shay | 1880 | Lima built the first that year, and the last in 1945. About 18 mph at most ([Wikipedia](https://en.wikipedia.org/wiki/Shay_locomotive), [American-Rails](https://american-rails.com/shay.html)) |
 | Atlantic 4-4-2 | 1894 | Atlantic Coast Line ([Wikipedia](https://en.wikipedia.org/wiki/4-4-2_(locomotive))) |
 | Pacific 4-6-2 | 1902 | Missouri Pacific ([Wikipedia](https://wikipedia.com/wiki/4-6-2)) |
 | Mikado 2-8-2 | 1904 | Northern Pacific, the first to order many. Single ones came a little earlier ([American-Rails](https://www.american-rails.com/npsteam.html)) |
 | Berkshire 2-8-4 | 1925 | Lima's A-1 demonstrator ([American-Rails](https://american-rails.com/articulated.html), [Encyclopedia.com](https://www.encyclopedia.com/history/dictionaries-thesauruses-pictures-and-press-releases/locomotives)) |
 | Hudson 4-6-4 | 1927 | New York Central ([Encyclopedia.com](https://www.encyclopedia.com/history/dictionaries-thesauruses-pictures-and-press-releases/locomotives)) |
+| GG1 | 1934 | Pennsylvania Railroad, 100 mph in passenger service, retired in 1983 ([Wikipedia](https://en.wikipedia.org/wiki/Pennsylvania_Railroad_class_GG1)) |
+| Mallet 4-6-6-4 | 1936 | Union Pacific Challenger, built until 1944 ([Wikipedia](https://en.wikipedia.org/wiki/Union_Pacific_Challenger)). The original calls the same type a Mallet. A true Mallet uses its steam twice, and this one does not |
 | E-unit | 1937 | [Wikipedia](https://en.wikipedia.com/wiki/EMD_E-unit) |
 | F-unit | 1939 | The FT demonstrator ([Wikipedia](https://www.wikipedia.com/wiki/F_unit)) |
+| Big Boy 4-8-8-4 | 1941 | Union Pacific, 25 built until 1944, in service until 1962 ([Wikipedia](https://en.wikipedia.org/wiki/Union_Pacific_Big_Boy)) |
 | GP7 | 1949 | [American-Rails](https://american-rails.com/gp7.html) |
 | SD40 | 1966 | [Production figures](https://www.hazegray.org/rail/product.htm) |
 | FP45 | 1967 | Santa Fe ([Wikipedia](https://en.wikipedia.org/wiki/EMD_FP45)) |
 
-The years were checked in search results and not in the full articles. The Mallet of 1904 was left out: it pulled the heaviest trains slowly, and with at most eight cars it would never be the best choice. Electric engines were left out because they need wires. England has [its own list](#british-locomotives).
+The years were checked in search results and not in the full articles. The Shay, GG1, Mallet, Big Boy, Rocket, Deltic and Eurostar were added on 2026-12-26 at the owner's request. Electric engines need no wires here, as on the map of Central Europe. England has [its own list](#british-locomotives).
 
 ### British locomotives
 
-**Current behavior.** England's shops sell these thirteen types, in our own drawings and paint. Prices, speeds, the penalty for extra cars and last years on sale are ours. Each is priced and set beside the American engine of the same years, and each period has a quick engine and a strong one. The original starts England with the Planet alone (M 151–160). Ours starts with the Royal George, since the Planet did not run until 1830.
+**Current behavior.** England's shops sell these fifteen types, in our own drawings and paint. Prices, speeds, the penalty for extra cars and last years on sale are ours. Each is priced and set beside the American engine of the same years, and each period has a quick engine and a strong one. The original starts England with the Planet alone (M 151–160). Ours starts with the Royal George, since the Planet did not run until 1830.
 
 | Engine | First sold | Why that year |
 | --- | --- | --- |
 | Royal George 0-6-0 | 1828 | Timothy Hackworth built it in 1827 for the Stockton and Darlington ([Wikipedia](https://en.wikipedia.org/wiki/Timothy_Hackworth)) |
+| Rocket 0-2-2 | 1829 | Won the Rainhill trials that October. Its top speed there is given as 29 or 30 mph ([Science Museum](https://collection.sciencemuseumgroup.org.uk/objects/co26704)). Sold from January |
 | Planet 2-2-0 | 1830 | Robert Stephenson, for the Liverpool and Manchester ([Wikipedia](https://en.wikipedia.org/wiki/Planet_(locomotive))) |
 | Patentee 2-2-2 | 1834 | The type that followed the Planet. Stephenson supplied early ones by 1835 ([Wikipedia](https://en.wikipedia.org/wiki/2-2-2)). **The exact year is from general knowledge** |
 | Iron Duke 4-2-2 | 1847 | Great Western, built from 1846 ([Wikipedia](https://en.wikipedia.org/wiki/GWR_Iron_Duke_class)) |
@@ -162,8 +167,9 @@ The years were checked in search results and not in the full articles. The Malle
 | Gresley A1 4-6-2 | 1922 | Great Northern ([Wikipedia](https://en.wikipedia.org/wiki/LNER_Gresley_Classes_A1_and_A3)) |
 | Stanier 8F 2-8-0 | 1935 | London, Midland and Scottish ([Wikipedia](https://en.wikipedia.org/wiki/LMS_Stanier_Class_8F)) |
 | A4 4-6-2 | 1935 | London and North Eastern ([Wikipedia](https://en.wikipedia.org/wiki/LNER_Class_A4)) |
+| Deltic | 1961 | British Rail Class 55, 100 mph, withdrawn by the end of 1981 ([Wikipedia](https://en.wikipedia.org/wiki/British_Rail_Class_55)) |
 | Class 47 | 1962 | British Rail's most numerous main line diesel ([Wikipedia](https://en.wikipedia.org/wiki/British_Rail_Class_47)) |
-The years were checked in search results and not in the full articles. The Mallet of 1904 was left out: it pulled the heaviest trains slowly, and with at most eight cars it would never be the best choice. Electric engines were left out of this list because they need wires. Central Europe has its own list, below.
+The years were checked in search results and not in the full articles. Central Europe has its own list, below.
 
 ## Central Europe
 
@@ -184,13 +190,14 @@ The years were checked in search results and not in the full articles. The Malle
 | DB E 40 | 1957 | Sources differ between 1955 and 1957 ([Wikipedia](https://en.wikipedia.org/wiki/DB_Class_E_40)) |
 | Swiss Re 6/6 | 1972 | Prototypes ([Wikipedia](https://en.wikipedia.org/wiki/SBB_Re_620)) |
 | TGV Sud-Est | 1978 | **A liberty.** The two pre-production sets left the works in July 1978 ([Wikipedia](https://en.wikipedia.org/wiki/Development_of_the_TGV)). The first production set was delivered in April 1980 ([Wikipedia](https://en.wikipedia.org/wiki/TGV)) and service began in 1981 ([Wikipedia](https://en.wikipedia.org/wiki/SNCF_TGV_Sud-Est)). Selling it from 1978 lets an eighty-year career from 1900 reach it |
+| Eurostar | 1994 | Passenger service began that November, at 186 mph ([Wikipedia](https://en.wikipedia.org/wiki/British_Rail_Class_373)). It joined London to Paris and Brussels. Ours is sold in Central Europe, since England's engines stop with British types |
 
 The years were checked in search results and not in the full articles. The paint in our drawings follows general knowledge of each railway and was not checked against sources.
 
 - **Only one 242 A 1 was built.** Selling as many as the player likes is a liberty.
 - **British engines.** The original also sold the Webb Compound, Claud Hamilton, A1 and A4 on its European map. We leave British types to the England map. That is our own choice, agreed with the owner.
 - **Electric engines** need no wires here. This is a simplification.
-- **The TGV is the high point**, at the owner's request: much the fastest engine in the game and the dearest. On test runs of five years it earned 30 to 80 percent more than the Re 6/6 with two cars of passengers or mail, and 8 to 30 percent more with four, over lines of 45 to 75 squares.
+- **The TGV is the high point**, at the owner's request: much faster and dearer than any engine before it. The Eurostar of 1994 goes a little beyond it. On test runs of five years it earned 30 to 80 percent more than the Re 6/6 with two cars of passengers or mail, and 8 to 30 percent more with four, over lines of 45 to 75 squares.
 
 ### Money, rivals and economy
 

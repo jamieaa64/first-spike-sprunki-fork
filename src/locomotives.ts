@@ -26,7 +26,7 @@ export type British = {
   firebox?: 'haycock' | 'square'
   cab: 'rail' | 'board' | 'side' | 'full'
   splashers?: 'each' | 'long'
-  cylinders?: 'outside' | 'upright'
+  cylinders?: 'outside' | 'upright' | 'slanted'
   casing?: true
   // The height of the running plate.
   deck?: number
@@ -48,8 +48,17 @@ type Profile = {
   stack?: [along: number, top: number]
   // The earliest are smaller.
   size?: number
-  body?: 'upright' | 'camel' | 'slim' | 'plain' | 'heavy'
-  shape?: 'streamlined' | 'hood' | 'cowl' | 'twin' | EuropeanShape
+  body?: 'upright' | 'camel' | 'slim' | 'plain' | 'heavy' | 'geared'
+  // An articulated engine has its driving wheels in two sets.
+  sets?: 2
+  shape?:
+    | 'streamlined'
+    | 'hood'
+    | 'cowl'
+    | 'twin'
+    | 'bonnet'
+    | 'gg1'
+    | EuropeanShape
   // European fittings: buffers for the pilot, plates beside the smokebox, a
   // pointed smokebox door, painted wheels and a collector on the roof.
   buffers?: true
@@ -209,7 +218,59 @@ const profiles: Record<Engine['id'], Profile> = {
     shape: 'highspeed',
     electric: true,
     look: 'A long low nose and a smooth skirted body in orange, gray and white.',
-    use: 'By far the fastest train of all. Run short trains of passengers and mail far between great cities. It costs a fortune and is a poor choice for heavy freight.',
+    use: 'Far faster than any engine before it. Run short trains of passengers and mail far between great cities. It costs a fortune and is a poor choice for heavy freight.',
+  },
+  eurostar: {
+    paint: '#f1f0ea',
+    role: 'High-speed',
+    shape: 'highspeed',
+    electric: true,
+    look: 'A long white body with a dark blue band and a yellow nose.',
+    use: 'A little faster than the TGV, and it keeps its speed better with a longer train. Put it between the greatest cities, far apart.',
+  },
+  shay: {
+    paint: '#2d5240',
+    role: 'Mountain freight',
+    body: 'geared',
+    wheels: [14, 34, 104, 124],
+    radius: 9,
+    stack: [110, 6],
+    look: 'Upright cylinders on one side turn a long shaft, which is geared to every wheel.',
+    use: 'Very slow, but steep track and heavy cars hardly trouble it. Use it for timber and coal in the mountains, and never for mail.',
+  },
+  gg1: {
+    paint: '#1f4035',
+    role: 'Electric express',
+    shape: 'gg1',
+    electric: true,
+    look: 'A smooth dark green body with a cab in the middle, a long nose at each end and thin gold stripes.',
+    use: 'As fast as the Hudson, and far better with a long train. It costs more to buy and keep.',
+  },
+  mallet: {
+    paint: '#59646a',
+    role: 'Fast heavy freight',
+    body: 'heavy',
+    sets: 2,
+    wheels: [27, 46, 65, 85, 104, 123],
+    radius: 9,
+    lead: [140],
+    trail: [9],
+    stack: [117, 12],
+    look: 'A great gray boiler over two sets of six driving wheels, hinged to follow the curves.',
+    use: 'As quick as the Berkshire with one car, and quicker with a long train or on a climb.',
+  },
+  'big-boy': {
+    paint: '#272d30',
+    role: 'Heaviest freight',
+    body: 'heavy',
+    sets: 2,
+    wheels: [23, 38, 53, 68, 84, 99, 114, 129],
+    radius: 7.2,
+    lead: [144],
+    trail: [8],
+    stack: [117, 12],
+    look: 'The largest engine here, with a black boiler over two sets of eight driving wheels.',
+    use: 'The strongest steam engine. Give it eight cars and a mountain. It is dear to buy and wasted on a short train.',
   },
   'best-friend': {
     paint: '#7a3550',
@@ -415,6 +476,24 @@ const profiles: Record<Engine['id'], Profile> = {
       chimney: [124, 2, 9],
       cab: 'rail',
       cylinders: 'upright',
+    },
+  },
+  rocket: {
+    paint: '#e2b62f',
+    role: 'Pioneer',
+    size: 0.82,
+    stack: [118, 0],
+    look: 'A yellow boiler with a tall chimney, slanting cylinders, a large pair of wheels in front and a small pair behind.',
+    use: 'The first quick engine, for one coach or a mail car. The Planet is quicker still, and follows a year later.',
+    british: {
+      paint: '#e2b62f',
+      barrel: '#e2b62f',
+      frame: '#3b3026', lining: '#8a5a24', spokes: '#e2b62f',
+      wheels: [104], radius: 17, trail: [40],
+      boiler: [34, 124, 28, 24], bands: [56, 78, 100],
+      chimney: [118, 0, 9, '#d9a93f'],
+      cab: 'rail',
+      cylinders: 'slanted',
     },
   },
   planet: {
@@ -625,6 +704,14 @@ const profiles: Record<Engine['id'], Profile> = {
       casing: true,
       cylinders: 'outside',
     },
+  },
+  deltic: {
+    paint: '#2c5440',
+    role: 'High-speed express',
+    shape: 'bonnet',
+    axles: 3,
+    look: 'A long two-tone green body with a high rounded nose at each end, on two six-wheel trucks.',
+    use: 'The fastest engine in Britain. Give it the expresses between far cities. The Class 47 is cheaper and better with heavy freight.',
   },
   'class-47': {
     paint: '#1f4f78',

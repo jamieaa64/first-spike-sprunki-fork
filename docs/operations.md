@@ -283,7 +283,7 @@ These are the chances for a train that is always running. The game checks once a
 
 ### Engines
 
-Open **Locomotives** above the map to pause and browse all eighteen engines. Each illustration shows the model’s paint, body and running gear. Speed is shown in miles per hour on level track, with one car and with eight. Extra cars add time even when empty. With two cars the Atlantic is faster than the Mikado (76 mph against 66). With six cars the Mikado wins (59 against 56).
+Open **Locomotives** above the map to pause and browse every engine the map sells. Each illustration shows the model’s paint, body and running gear. Speed is shown in miles per hour on level track, with one car and with eight. Extra cars add time even when empty. With two cars the Atlantic is faster than the Mikado (76 mph against 66). With six cars the Mikado wins (59 against 56).
 
 Use **Compare locomotives** from a route plan or train details to compare every model's speed at that train's length. A slider changes the number of cars. Only a model on sale can be selected for a purchase plan. Selection costs nothing.
 
@@ -297,18 +297,46 @@ Use **Compare locomotives** from a route plan or train details to compare every 
 | Mogul 2-6-0 | 1860–1909 | $2,000 | 44 mph | 28 mph | 1.1 | 8% |
 | Consolidation 2-8-0 | 1866–1915 | $2,400 | 46 mph | 37 mph | 1.15 | 3.5% |
 | Ten-Wheeler 4-6-0 | 1868–1917 | $2,900 | 64 mph | 35 mph | 1.6 | 12% |
+| Shay | 1880–1945 | $1,800 | 20 mph | 20 mph | 0.5 | 0.2% |
 | Atlantic 4-4-2 | 1894–1930 | $4,200 | 84 mph | 49 mph | 2.1 | 10% |
 | Pacific 4-6-2 | 1902–1945 | $4,700 | 88 mph | 56 mph | 2.2 | 8% |
 | Mikado 2-8-2 | 1904–1949 | $3,800 | 68 mph | 56 mph | 1.7 | 3% |
 | Berkshire 2-8-4 | 1925–1949 | $4,900 | 80 mph | 68 mph | 2.0 | 2.5% |
 | Hudson 4-6-4 | 1927–1949 | $5,200 | 100 mph | 67 mph | 2.5 | 7% |
+| GG1 | 1934–1960 | $6,400 | 104 mph | 84 mph | 2.6 | 3.5% |
+| Mallet 4-6-6-4 | 1936–1955 | $5,500 | 80 mph | 71 mph | 2.0 | 1.8% |
 | E-unit | 1937–1966 | $5,500 | 108 mph | 76 mph | 2.7 | 6% |
 | F-unit | 1939–1960 | $5,300 | 88 mph | 77 mph | 2.2 | 2% |
+| Big Boy 4-8-8-4 | 1941–1955 | $6,600 | 76 mph | 71 mph | 1.9 | 1% |
 | GP7 | 1949–1975 | $5,600 | 96 mph | 84 mph | 2.4 | 2% |
 | SD40 | 1966–2015 | $6,800 | 104 mph | 96 mph | 2.6 | 1.2% |
 | FP45 | 1967–2016 | $8,000 | 128 mph | 95 mph | 3.2 | 5% |
 
 The types are real ones that ran in the United States. Their prices, speeds and last years are ours. [Research](research.md#locomotives) gives the dates and sources.
+
+The GG1 is electric, and runs on any track without wires. The Shay is the slowest engine on level track. From a grade of 2 percent it outpulls the Consolidation with a full train. The Mallet and the Big Boy were articulated: their driving wheels came in two sets, so that a long engine could take a curve.
+
+#### Engines of England
+
+England sells these. Prices are in pounds of 1872 and follow the [same index](#what-a-dollar-buys).
+
+| Engine | For sale | Price | Speed, 1 car | Speed, 8 cars |
+| --- | --- | ---: | ---: | ---: |
+| Royal George 0-6-0 | 1828–1857 | £850 | 18 mph | 10 mph |
+| Rocket 0-2-2 | 1829–1836 | £950 | 26 mph | 9 mph |
+| Planet 2-2-0 | 1830–1845 | £1,150 | 28 mph | 11 mph |
+| Patentee 2-2-2 | 1834–1860 | £1,400 | 34 mph | 16 mph |
+| Iron Duke 4-2-2 | 1847–1880 | £2,200 | 56 mph | 27 mph |
+| DX Goods 0-6-0 | 1858–1905 | £2,100 | 40 mph | 30 mph |
+| Stirling Single 4-2-2 | 1870–1915 | £3,000 | 70 mph | 35 mph |
+| Midland Spinner 4-2-2 | 1887–1920 | £3,400 | 82 mph | 37 mph |
+| Webb Compound 0-8-0 | 1893–1945 | £2,700 | 48 mph | 42 mph |
+| Claud Hamilton 4-4-0 | 1900–1940 | £3,800 | 80 mph | 47 mph |
+| Gresley A1 4-6-2 | 1922–1952 | £5,000 | 96 mph | 66 mph |
+| Stanier 8F 2-8-0 | 1935–1966 | £4,400 | 72 mph | 61 mph |
+| A4 4-6-2 | 1935–1966 | £5,600 | 110 mph | 77 mph |
+| Deltic | 1961–1981 | £7,800 | 120 mph | 94 mph |
+| Class 47 | 1962–2011 | £6,600 | 104 mph | 94 mph |
 
 #### Engines of Central Europe
 
@@ -329,8 +357,9 @@ Central Europe sells these in place of the American ones. Prices are in pounds o
 | DB E 40 | 1957–1979 | £6,200 | 104 mph | 95 mph |
 | Swiss Re 6/6 | 1972–2021 | £7,600 | 128 mph | 118 mph |
 | TGV Sud-Est | 1978–2027 | £12,000 | 180 mph | 115 mph |
+| Eurostar | 1994–2043 | £14,000 | 186 mph | 134 mph |
 
-The TGV Sud-Est is by far the fastest engine in the game. It suits short trains of passengers and mail between distant cities. With eight cars the Re 6/6 is as fast, and climbs better, for much less money.
+The TGV Sud-Est and the Eurostar are by far the fastest engines in the game. They suit short trains of passengers and mail between distant cities. With eight cars the Re 6/6 is as fast as the TGV, and climbs better, for much less money. The Eurostar keeps its speed better with a long train.
 
 An engine that leaves the shop keeps running. Fast engines suit mail and passengers. Strong ones suit long freight trains.
 

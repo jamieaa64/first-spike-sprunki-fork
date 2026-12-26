@@ -203,7 +203,7 @@ test('individual train upkeep reconciles with the books across January and reloa
 test('the British shops always have an engine, from 1828 past 1970', () => {
   const british = (year) => catalog(year, stocks.britain).map((e) => e.id)
   assert.deepEqual(british(1828), ['royal-george'])
-  assert.deepEqual(british(1830), ['royal-george', 'planet'])
+  assert.deepEqual(british(1830), ['royal-george', 'rocket', 'planet'])
   assert.deepEqual(british(1872), ['iron-duke', 'dx-goods', 'stirling'])
   for (let year = 1828; year <= 1975; year++) assert.ok(british(year).length)
   for (let year = 1830; year <= 1965; year++)
