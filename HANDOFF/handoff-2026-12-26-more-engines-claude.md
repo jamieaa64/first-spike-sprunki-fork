@@ -14,9 +14,10 @@
 
 ## Unsure
 
-- Prices, drag and last years are ours and have not been tested in long games.
+- Prices, drag and last years are ours. The long test ends too early to try the latest ones.
 - The paint follows general knowledge and was not checked.
 
 ## Next
 
-- The long money test on every map.
+- The long money test is done, see [balance.md](../docs/balance.md#forty-years-on-each-map). No prices changed.
+- Ideas for what comes next are in [series.md](../docs/series.md). The owner has not chosen yet.

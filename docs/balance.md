@@ -14,6 +14,24 @@ These runs use normal rates: the script treats both stations as long established
 
 ## Forty years on each map
 
+**Measured last on 2026-12-26**, with harbors, landings and power plants, the new engines, gentler hills and ferries, and mail and passenger trains going first. An automatic player ran each map three times from its first year for 40 years, as described below. It now also lays second track and signal towers. Figures are net worth in dollars or pounds of the day. The last column divides by the [price index](operations.md#what-a-dollar-buys), so that careers in different years can be compared.
+
+| Map | After 10 years, average | After 40 years, range | Average | In money of 1872 |
+| --- | ---: | ---: | ---: | ---: |
+| Iron Valley | 90,875 | 107,093 to 245,566 | 189,279 | 235,000 |
+| Cedar Bend | 108,382 | 144,798 to 513,557 | 344,962 | 428,000 |
+| Great Divide | 128,481 | 226,820 to 619,503 | 426,082 | 529,000 |
+| Eastern USA | 42,878 | 266,860 to 338,673 | 310,062 | 294,000 |
+| England | 51,615 | 600,033 to 1,081,599 | 772,468 | 695,000 |
+| Western USA | 218,561 | 750,385 to 854,595 | 801,732 | 1,069,000 |
+| Central Europe | 147,862 | 1,255,150 to 1,579,519 | 1,462,922 | 1,251,000 |
+
+Central Europe pays most, but it ends in 1940, when money bought less. In money of 1872 it is about a sixth above Western USA. Both begin with better engines than Eastern USA and England, which start around 1830. No prices were changed after this test. Three games on each map vary too much to settle a small difference.
+
+Letting mail and passengers go first was also tested against the older rule, on the five American maps with second track. It averaged more on every one. On Western USA only one pair of games was finished.
+
+### Before the later additions
+
 **Measured 2026-12-26**, when pay and costs began to follow what a dollar bought. An automatic player ran each map twice, with friendly rivals and up to 30 trains. Twice a year it tried its likeliest lines and services on a copy of the game and bought the best, if it promised at least 12% a year. It replaced engines at twenty years. It was never dismissed and never went broke. Net worth is in dollars of the day.
 
 | Map | After 10 years | After 40 years | After 40 years, old prices |
