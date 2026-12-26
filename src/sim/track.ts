@@ -1,4 +1,4 @@
-// Laying track, bridges, tunnels and second track, and what they cost.
+// Laying track, bridges, tunnels, ferries and second track, and what they cost.
 import { steepGrade } from '../grades.ts'
 import { priced } from '../prices.ts'
 import {
@@ -27,6 +27,7 @@ export function createTrack({
   x,
   y,
   isBridge,
+  isFerry,
   hills,
   water,
   heights,
@@ -62,9 +63,10 @@ export function createTrack({
     plainCost(u, v) +
     (works === 'tunnel'
       ? Math.round(tunnelPrice * distance(u, v))
-      : (isBridge(u, v) ? bridgeType(works!).price : 0) +
+      : (isBridge(u, v) ? bridgeType(works as BridgeKind).price : 0) +
         (hills(u) || hills(v) ? 240 : 0))
 
+  // A ferry costs the same as plain track, as in the original.
   // What it costs today. The books of worth leave the economy out.
   const priceOfTrack = (s: State, u: number, v: number, works?: Track[4]) =>
     priced(s, edgeCost(u, v, works) * pace(s.climate))
@@ -75,7 +77,8 @@ export function createTrack({
   // The segments of one bridge: those that share a river tile.
   function crossing(s: State, a: number, b: number) {
     const found = new Set<Track>()
-    const open = [a, b].filter(water)
+    const river = (p: number) => water(p) && !sea(p)
+    const open = [a, b].filter(river)
     const seen = new Set(open)
     for (const line of s.track)
       if (key(line[0], line[1]) === key(a, b)) found.add(line)
@@ -83,9 +86,10 @@ export function createTrack({
       const p = open.pop()!
       for (const line of s.track) {
         if (line[0] !== p && line[1] !== p) continue
+        if (!isBridge(line[0], line[1])) continue
         found.add(line)
         for (const q of [line[0], line[1]])
-          if (water(q) && !seen.has(q)) {
+          if (river(q) && !seen.has(q)) {
             seen.add(q)
             open.push(q)
           }
@@ -172,7 +176,8 @@ export function createTrack({
       let top = Infinity
       for (let n = 1; n <= longestTunnel && i + n < squares.length; n++) {
         const p = squares[i + n]
-        if (p - squares[i + n - 1] !== step || isBridge(squares[i + n - 1], p))
+        const before = squares[i + n - 1]
+        if (p - before !== step || isBridge(before, p) || isFerry(before, p))
           break
         // `top` is the lowest square passed under so far.
         const mouth = Math.max(heights[start], heights[p])
@@ -225,6 +230,7 @@ export function createTrack({
     const steep: { from: number; to: number; percent: number }[] = []
     let cost = 0,
       bridges = 0,
+      ferries = 0,
       grades = 0,
       steepest = 0
     for (let i = 1; i < squares.length; i++) {
@@ -243,9 +249,10 @@ export function createTrack({
           rise > 0 ? { from: u, to: v, percent } : { from: v, to: u, percent },
         )
       if (isBridge(u, v)) bridges++
+      if (isFerry(u, v)) ferries++
       if (hills(u) || hills(v)) grades++
     }
-    return { edges, cost, bridges, grades, steepest, steep, tunnels }
+    return { edges, cost, bridges, ferries, grades, steepest, steep, tunnels }
   }
 
   // Rules for the track itself, wherever it runs.
@@ -261,8 +268,6 @@ export function createTrack({
     const ends = [points[0], points.at(-1)!].filter((p) =>
       s.rivals.some(({ stations }) => stations.includes(p)),
     )
-    if (edges.some((edge) => edge.some(sea)))
-      return 'Track cannot cross open water.'
     if (edges.some(([u, v]) => foreign(u, v, ends)))
       return "You cannot cross a rival's track."
     if (edges.some((edge) => edge.some((p) => inTunnel(s, p))))
@@ -291,7 +296,7 @@ export function createTrack({
 
   const stationCount = (s: State) => s.stations.filter((p) => p >= 0).length
 
-  // Track can run anywhere on land, with or without stations.
+  // Track can run anywhere on land, and over open water by ferry, with or without stations.
   function trackQuote(
     s: State,
     points: number[],
@@ -328,7 +333,13 @@ export function createTrack({
         b,
         player,
         false,
-        under.has(key(a, b)) ? 'tunnel' : isBridge(a, b) ? bridge : null,
+        under.has(key(a, b))
+          ? 'tunnel'
+          : isFerry(a, b)
+            ? 'ferry'
+            : isBridge(a, b)
+              ? bridge
+              : null,
       ]),
     )
     for (const t of s.trains) settle(s, t)
@@ -362,10 +373,15 @@ export function createTrack({
       return 'Wait until the bridge is rebuilt.'
     if (block.edges.some(([, , , , works]) => works === 'tunnel'))
       return 'A tunnel carries one track. A signal tower outside it divides the line.'
+    if (block.edges.some(([, , , , works]) => works === 'ferry'))
+      return 'A ferry carries one track. Signal towers on both shores divide the line.'
     if (
       block.edges.some(
         ([, , , , works]) =>
-          works && works !== 'tunnel' && !bridgeType(works).double,
+          works &&
+          works !== 'tunnel' &&
+          works !== 'ferry' &&
+          !bridgeType(works).double,
       )
     )
       return 'A wooden trestle carries one track. Replace the bridge first.'

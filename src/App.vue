@@ -867,7 +867,10 @@ function showSignal(p: number) {
 function showBridge(block: (typeof spotBlocks.value)[number]) {
   const weak = block.edges.find(
     ([, , , , works]) =>
-      works && works !== 'tunnel' && !bridgeType(works).double,
+      works &&
+      works !== 'tunnel' &&
+      works !== 'ferry' &&
+      !bridgeType(works).double,
   )
   if (weak) showSignal(weak[0])
 }
@@ -2831,6 +2834,14 @@ onUnmounted(() => {
             </option>
           </select></label
         >
+        <p v-if="quote.ferries" class="tip">
+          <b
+            >{{ quote.ferries }} ferry
+            {{ quote.ferries === 1 ? 'section' : 'sections' }}.</b
+          >
+          Trains cross open water by ferry. It is very slow, whatever the
+          engine, and carries one track.
+        </p>
         <p v-if="quote.bridges">
           Floods wash out wooden trestles most often and stone arches hardly
           ever.

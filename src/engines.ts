@@ -96,6 +96,12 @@ export const strain = (model: Engine, cars: number) =>
 export const travelSeconds = (effort: number, model: Engine, cars: number) =>
   Math.ceil((effort * (1 + model.drag * Math.max(0, cars - 1))) / model.speed)
 
+// How fast a train runs on level track, in tiles per second.
+export const levelSpeed = (model: Engine, cars: number) =>
+  model.speed / (1 + model.drag * Math.max(0, cars - 1))
+// A ferry goes at its own pace, whatever engine is aboard.
+export const ferrySpeed = 0.25
+
 // Dollars per year. An engine costs more to keep as it ages.
 export const upkeep = {
   segment: 4,

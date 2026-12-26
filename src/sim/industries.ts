@@ -143,6 +143,10 @@ export function createIndustries(
     s.sites = settled
   }
 
+  // A first line should not need a ferry.
+  const isDry = ({ error, ferries }: ReturnType<typeof survey>) =>
+    !error && !ferries
+
   // Works stand in a town and apart from what feeds them, so goods have to
   // travel. The first timber run is short and leaves money for an engine.
   function fairStart(s: State) {
@@ -151,7 +155,7 @@ export function createIndustries(
       !!first?.next &&
       first.length <= firstRun &&
       first.pays >= 1 &&
-      !survey(s, [towns[first.from].p, towns[first.to].p]).error &&
+      isDry(survey(s, [towns[first.from].p, towns[first.to].p])) &&
       s.sites.every(({ p, kind }) => {
         const { input } = industryType(kind)
         return (

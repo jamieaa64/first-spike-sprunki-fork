@@ -330,6 +330,12 @@ Rivals can fill a small map within a few years. After that a player can only gro
 - Any line over the river gets a bridge. The original allows only straight bridges over one river square.
 - Rivals build trestles, as in R, but floods spare them.
 
+**Ferries** (M 52–53). From the manual: a ferry is built like track over an ocean or large lake, may curve, carries one track, is very slow and cannot be damaged. In R it costs what track costs (`backend.ml`) and moves at 5 mph with any engine (`backend_low.ml`). These points are our own:
+
+- Ours go 10 mph, since at 5 a crossing of a few squares would take most of a year.
+- A line through a river mouth joins a ferry and a bridge. In R such a line cannot be built.
+- Rivals never use ferries.
+
 **Breakdowns.** These are our own addition, made at the owner's request. In the manual an aging engine only costs more to maintain (M 71, 175), and a train that misses its service only runs up larger bills (M 62). Mechanical failure appears as a cause of real wrecks, not as a rule (M 80). A search of machine-read text of the manual, technical supplement and player aid cards on 2026-12-26 found no breakdowns or boiler explosions. That does not rule out an undocumented event in the program. Ours delay a train and never destroy it. The ages, chances and repair time are ours.
 
 **Country stations.** A railway can build stations at farms, camps and mines away from towns, as the original does (M 56–58). Where those places are is ours. The original lets a station go on any suitable track whose area does not overlap another station's, and adds up whatever that area holds. Ours do the same since December 25, 2026. One with no town in reach has no passengers or mail, but a works there takes its material.

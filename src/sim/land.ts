@@ -56,7 +56,7 @@ export function createLand(scenario: Scenario) {
 
   const ground = (p: number) => terrain?.[y(p)]?.[x(p)]
 
-  // Nothing can be built on open water.
+  // Only ferries cross open water.
   const sea = (p: number) => ground(p) === '~'
 
   // On a map of one mainland, the squares the towns can reach over land.
@@ -83,8 +83,11 @@ export function createLand(scenario: Scenario) {
 
   const bank = (p: number) => x(p) * size + 20 - stream[y(p)]
 
+  // Open water is crossed by ferry, and rivers on bridges.
+  const isFerry = (u: number, v: number) => sea(u) || sea(v)
   const isBridge = (u: number, v: number) =>
-    water(u) || water(v) || (!terrain && bank(u) * bank(v) < 0)
+    !isFerry(u, v) &&
+    (water(u) || water(v) || (!terrain && bank(u) * bank(v) < 0))
 
   const heights = terrain
     ? terrain.flatMap((row, j) =>
@@ -155,6 +158,7 @@ export function createLand(scenario: Scenario) {
     stranded,
     water,
     isBridge,
+    isFerry,
     heights,
     hills,
     height,

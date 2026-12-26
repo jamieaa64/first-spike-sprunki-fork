@@ -104,7 +104,7 @@ Missing from this list although the original had them: Grasshopper, Norris, Chal
 | Deluxe, II | Africa, Australia, South America, Japan and others | Idea. A Japan map would have the Shinkansen |
 | Deluxe | Europe from the 1830s or 1870s | Idea. Needs earlier continental engines |
 | Original | Local, through, express and limited trains | Idea |
-| Original | Ferries over wide water, slow and on single track | The owner would like these. Most use on the England and Europe maps |
+| Original | Ferries over wide water, slow and on single track | Built, see the [operating guide](operations.md#ferries) |
 | Original | The switching yard and stores that keep cargo from spoiling | Idea |
 | II | Single missions with a goal, such as a line from the Cape to Cairo | Idea |
 

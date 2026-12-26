@@ -122,7 +122,13 @@ export function squareInfo(
     parts.push(lines.some((line) => line[3]) ? 'Double track' : 'Track')
   const span = lines.find((line) => line[4])
   if (span?.[4])
-    parts.push(span[4] === 'tunnel' ? 'Tunnel' : bridgeType(span[4]).name)
+    parts.push(
+      span[4] === 'tunnel'
+        ? 'Tunnel'
+        : span[4] === 'ferry'
+          ? 'Ferry'
+          : bridgeType(span[4]).name,
+   )
   for (const rival of state.rivals)
     if (
       rival.stations.includes(p) ||

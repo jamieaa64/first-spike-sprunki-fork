@@ -10,6 +10,7 @@
 - [operations.md](../docs/operations.md#engines) now has a table for England too.
 - Added harbors, river landings and power plants to both USA maps. An industry can now have no `output`, and `exports` became `takes`: what it buys even with no town in reach. `isWorks` in `src/resources.ts` says which kinds stand in towns.
 - Hills cost much less time, close to the original's own figures. See heights and grades in [research.md](../docs/research.md).
+- Added ferries. Lay track over open water and it becomes a ferry: `isFerry` in `src/sim/land.ts`, the speed in `src/engines.ts`. The save version is 39.
 
 ## Unsure
 
@@ -18,4 +19,4 @@
 
 ## Next
 
-- Ferries, then the long money test on every map.
+- The long money test on every map.

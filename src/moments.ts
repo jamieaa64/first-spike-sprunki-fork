@@ -119,7 +119,8 @@ export function moments(sim: Simulation, s: State) {
     const span = s.track.find(
       ([u, v]) => (u === a && v === b) || (v === a && u === b),
     )?.[4]
-    if (!span || span === 'tunnel' || crossed.has(span) || sim.washed(s, a, b)) return
+    if (!span || span === 'tunnel' || span === 'ferry') return
+    if (crossed.has(span) || sim.washed(s, a, b)) return
     crossed.add(span)
     film(
       t,

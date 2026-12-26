@@ -628,6 +628,12 @@ On England the prices are in pounds. A hop garden or sheep farm costs £3,400, a
 
 Mines and oil wells cannot be built, nor can a kind that has not arrived yet or does not belong to the map. Two industries that use the same material have to stand more than six tiles apart. What you paid counts in the company's net worth until the industry closes. You earn from hauling its goods, not from the industry itself.
 
+### Ferries
+
+Lay a line over open water and those pieces become a ferry (M 52–53). A line has to start and end on land. A ferry costs the same as plain track, and floods never harm it.
+
+It is very slow: about 10 mph, whatever engine is aboard. Use it where the way around is much longer. It carries one track and no signal towers, so a tower a square or more inland on each side keeps other trains moving. Trains choose the ferry only where it is quicker than the way around for an ordinary train.
+
 ### Hills and grades
 
 You lay every square of a line on the **Build** tab. Drag from the end of the line, tap the next square, or hold Shift with a direction key. Going back over the line takes it up. Nothing is paid until you press Build track. A line can start and end on any land, and can branch off your own track. Until your first train runs, the game keeps back the price of an engine and of any depots you still need.

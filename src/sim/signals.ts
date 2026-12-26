@@ -20,9 +20,10 @@ export function createSignals({
   x,
   y,
   isBridge,
+  isFerry,
   post,
   pathEffort,
-  strainOf,
+  pullOfTrain,
   covered,
   distance,
   effort,
@@ -53,7 +54,7 @@ export function createSignals({
   // The signals along a leg and the second at which the train reaches each.
   function marks(s: State, t: Train) {
     const { path, duration } = t
-    const pull = strainOf(t)
+    const pull = pullOfTrain(t)
     const total = pathEffort(s, path, pull)
     let along = 0
     return path.flatMap((p, i) => {
@@ -251,6 +252,7 @@ export function createSignals({
     if (ends.length !== 2 || u[0] * v[0] + u[1] * v[1] >= 0)
       return 'No towers on switches or sharp turns.'
     if (ends.some((q) => isBridge(p, q))) return 'No towers on bridges.'
+    if (ends.some((q) => isFerry(p, q))) return 'No towers on ferries.'
     if (inTunnel(s, p)) return 'No towers in tunnels.'
     return priced(s, towerPrice) > s.cash ? 'Insufficient funds.' : ''
   }

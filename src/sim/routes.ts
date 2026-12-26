@@ -2,7 +2,14 @@
 // that a flood has taken.
 import type { Track, Edge, State } from './state.ts'
 import { climb } from '../grades.ts'
-import { type Engine, engineModel, strain, travelSeconds } from '../engines.ts'
+import {
+  type Engine,
+  engineModel,
+  ferrySpeed,
+  levelSpeed,
+  strain,
+  travelSeconds,
+} from '../engines.ts'
 import type { Train } from '../trains.ts'
 import type { LandPart } from './land.ts'
 
@@ -11,6 +18,7 @@ export function createRoutes({
   cols,
   rows,
   isBridge,
+  isFerry,
   heights,
   distance,
   valid,
@@ -88,14 +96,30 @@ export function createRoutes({
   }
 
   // The percentage climb from one tile to the next, or below zero going down.
-  // Bridges are level.
+  // Bridges and ferries are level.
   const grade = (u: number, v: number) =>
-    isBridge(u, v) ? 0 : (heights[v] - heights[u]) / distance(u, v)
+    isBridge(u, v) || isFerry(u, v) ? 0 : (heights[v] - heights[u]) / distance(u, v)
+
+  // What hills and ferries cost a train, next to level track.
+  const pullOf = (model: Engine, cars: number) => ({
+    strain: strain(model, cars),
+    ferry: Math.max(1, levelSpeed(model, cars) / ferrySpeed),
+  })
+  type Pull = ReturnType<typeof pullOf>
+  const ordinary: Pull = {
+    ...pullOf(engineModel('american')!, 3),
+    strain: 1,
+  }
 
   // The time a segment takes, measured in tiles of level track. A tunnel is
-  // level. Without a train's own strain it is that of an ordinary one.
-  const effort = (u: number, v: number, tunnel: boolean, strain = 1) =>
-    distance(u, v) * (tunnel ? 1 : 1 + strain * (climb(grade(u, v)) - 1))
+  // level. Without a train's own pull it is that of an ordinary one.
+  const effort = (u: number, v: number, tunnel: boolean, pull = ordinary) =>
+    distance(u, v) *
+    (isFerry(u, v)
+      ? pull.ferry
+      : tunnel
+        ? 1
+        : 1 + pull.strain * (climb(grade(u, v)) - 1))
 
   // Where track leads from each square, and the time that takes.
   type Graph = Map<number, [to: number, time: number][]>
@@ -145,21 +169,22 @@ export function createRoutes({
   const pathLength = (path: number[]) =>
     path.slice(1).reduce((sum, p, i) => sum + distance(path[i], p), 0)
 
-  const pathEffort = (s: State, path: number[], strain: number) =>
+  const pathEffort = (s: State, path: number[], pull: Pull) =>
     path
       .slice(1)
       .reduce(
         (sum, p, i) =>
-          sum + effort(path[i], p, isTunnel(s, path[i], p), strain),
+          sum + effort(path[i], p, isTunnel(s, path[i], p), pull),
         0,
       )
 
-  const strainOf = (t: Train) => strain(engineModel(t.engine)!, t.cars.length)
+  const pullOfTrain = (t: Train) =>
+    pullOf(engineModel(t.engine)!, t.cars.length)
 
   // How far along its path a train is when this part of its time is gone.
   function covered(s: State, t: Train, part: number) {
     const { path } = t
-    const pull = strainOf(t)
+    const pull = pullOfTrain(t)
     if (part >= 1) return pathLength(path)
     let left = part * pathEffort(s, path, pull)
     let along = 0
@@ -179,7 +204,7 @@ export function createRoutes({
   }
 
   const tripTime = (s: State, path: number[], model: Engine, cars: number) =>
-    travelSeconds(pathEffort(s, path, strain(model, cars)), model, cars)
+    travelSeconds(pathEffort(s, path, pullOf(model, cars)), model, cars)
 
   // Where a waiting train is. A new one has not used its first leg yet.
   const here = (t: Train) => (t.elapsed ? t.path.at(-1)! : t.path[0])
@@ -202,7 +227,7 @@ export function createRoutes({
     effort,
     pathLength,
     pathEffort,
-    strainOf,
+    pullOfTrain,
     covered,
     tripTime,
     here,

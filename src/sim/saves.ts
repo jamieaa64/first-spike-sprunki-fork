@@ -37,6 +37,7 @@ export function createSaves(
     water,
     gap,
     isBridge,
+    isFerry,
     distance,
     townIds,
     year,
@@ -164,7 +165,9 @@ export function createSaves(
           (isBridge(a, b)
             ? bridgeTypes.some(({ id }) => id === bridge) &&
               (!double || bridgeType(bridge as BridgeKind).double)
-            : bridge === null || (bridge === 'tunnel' && !double)) &&
+            : isFerry(a, b)
+              ? bridge === 'ferry' && !double
+              : bridge === null || (bridge === 'tunnel' && !double)) &&
           distance(a, b) > 0 &&
           distance(a, b) < 1.5,
       ) ||

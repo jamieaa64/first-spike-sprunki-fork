@@ -646,6 +646,28 @@ export function launch(
     }
     ctx.restore()
   }
+  // A ferry leaves a dashed white wake. Rails run down to the shore, which lies
+  // halfway between a square of land and one of water.
+  function ferry([a, b]: Edge) {
+    if (!seen(px(a), py(a))) return
+    const shore = [sim.sea(a), sim.sea(b)]
+    if (!shore[0]) rail([a, b], false, false, undefined, undefined, 0.5)
+    if (!shore[1]) rail([b, a], false, false, undefined, undefined, 0.5)
+    const at = (part: number): [number, number] => [
+      px(a) + (px(b) - px(a)) * part,
+      py(a) + (py(b) - py(a)) * part,
+    ]
+    const wide = camera.zoom < farAway ? 3 / camera.zoom : 4
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(...at(shore[0] ? 0 : 0.5))
+    ctx.lineTo(...at(shore[1] ? 1 : 0.5))
+    ctx.setLineDash([size / 4, size / 5])
+    ctx.lineWidth = wide
+    ctx.strokeStyle = '#eaf6f7'
+    ctx.stroke()
+    ctx.restore()
+  }
   // How many trains run over each piece of track, and where they are stuck. A
   // large railway takes a while to look through, so it is done twice a second.
   let flowing = { at: -Infinity, lines: [] as [Edge, string, number][] }
@@ -848,6 +870,10 @@ export function launch(
     for (const [a, b, , double, bridge] of distant ? [] : state.track) {
       if (bridge === 'tunnel') {
         bore([a, b])
+        continue
+      }
+      if (bridge === 'ferry') {
+        ferry([a, b])
         continue
       }
       if (!washed(state, a, b)) {
@@ -1223,6 +1249,11 @@ export function launch(
         ctx.save()
         ctx.translate(a, b)
         ctx.rotate(pos.angle)
+        if (sim.sea(cell(Math.round(pos.x), Math.round(pos.y)))) {
+          // The deck of the ferry it rides on.
+          rect(-12, -13, 24, 26, '#5b3a26')
+          rect(-12, -10, 24, 20, '#b98a56')
+        }
         return true
       }
       for (let i = train.cars.length - 1; i >= 0; i--) {

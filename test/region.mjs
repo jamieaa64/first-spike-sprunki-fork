@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { eastern, england, europe, startingIn, western } from '../src/scenarios.ts'
-import { catalog } from '../src/engines.ts'
+import { catalog, engineModel } from '../src/engines.ts'
 import { industryType } from '../src/growth.ts'
 import { catchment } from '../src/market.ts'
 import { fullTrain, routeIncome } from '../src/rivals.ts'
@@ -69,16 +69,43 @@ test('a region can begin in a later year with the cities, trades and prices of i
   assert.equal(startingIn(eastern, 1901), eastern)
 })
 
-test('rivers can be bridged and open water cannot be crossed', () => {
+test('rivers can be bridged, and ferries cross open water slowly', () => {
   const s = sim.fresh(1e6)
+  s.competition = 'off'
   const river = sim.trackQuote(s, [
     sim.towns[town('Philadelphia')].p,
     sim.towns[town('Philadelphia')].p + 2,
   ])
   assert.equal(river.error, '')
   assert.ok(river.bridges > 0)
-  const ends = ['New York', 'Philadelphia'].map((name) => sim.towns[town(name)].p)
-  assert.match(sim.trackQuote(s, ends).error, /open water/)
+  assert.equal(river.ferries, 0)
+  // Straight from New York to Philadelphia lies some open water.
+  const [from, to] = ['New York', 'Philadelphia'].map(town)
+  const ends = [from, to].map((i) => sim.towns[i].p)
+  const line = sim.trackQuote(s, ends)
+  assert.equal(line.error, '')
+  assert.ok(line.ferries > 0)
+  assert.ok(sim.build(s, ends))
+  const boats = s.track.filter(([, , , , works]) => works === 'ferry')
+  assert.equal(boats.length, line.ferries)
+  assert.ok(boats.every(([a, b]) => sim.sea(a) || sim.sea(b)))
+  // It costs what plain track does, carries one track and takes no tower.
+  const [a, b] = boats[0]
+  const wet = [a, b].find(sim.sea)
+  assert.equal(sim.edgeCost(a, b, 'ferry'), sim.plainCost(a, b))
+  assert.ok(sim.blocksAt(s, wet).every(({ error }) => /ferry/.test(error)))
+  assert.match(sim.towerError(s, wet), /ferries|switches/)
+  // Much slower than the land around it, and a fast engine gains little there.
+  const crossing = [a, b]
+  const time = (id) => sim.tripTime(s, crossing, engineModel(id), 1)
+  assert.equal(time('hudson'), time('american'))
+  assert.ok(time('american') >= 3 * sim.distance(a, b))
+  assert.ok(sim.dispatch(s, shuttle(from, to, 'Passengers'), 'best-friend'))
+  sim.tick(s, 480)
+  assert.ok(s.trains[0].trips > 0)
+  assert.deepEqual(sim.restore(JSON.stringify(s)), JSON.parse(JSON.stringify(s)))
+  // No line may end on the water.
+  assert.match(sim.trackQuote(s, [ends[0], wet]).error, /on land/)
 })
 
 test('industries are dealt out anew with room between works and suppliers', () => {

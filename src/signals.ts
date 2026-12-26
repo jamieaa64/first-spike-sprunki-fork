@@ -11,7 +11,7 @@ type Line = readonly [
   number,
   string,
   boolean,
-  BridgeKind | 'tunnel' | null,
+  BridgeKind | 'tunnel' | 'ferry' | null,
 ]
 // Track between signals. A switch does not divide a block, so every branch
 // belongs to it until the next signal.
