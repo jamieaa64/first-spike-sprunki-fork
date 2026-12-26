@@ -6,14 +6,9 @@ import { isSteam, profile } from './locomotives'
 import Locomotive from './Locomotive.vue'
 
 const props = defineProps<{ engine: string; cars: Car[]; road: number }>()
-// A high-speed set's coaches wear the paint of its engine: sides, windows, line.
-const livery = computed(
-  () =>
-    ({
-      tgv: ['#d9661f', '#c9cdcb', '#f7f4ea'],
-      eurostar: ['#f1f0ea', '#24365e', '#f0c52e'],
-    })[props.engine],
-)
+// A high-speed set's coaches wear the paint of its engine: sides, windows,
+// line and roof.
+const livery = computed(() => profile(props.engine).coaches)
 const steam = computed(() => isSteam(props.engine))
 // Smoke leaves the stack, wherever that is on this engine.
 const stack = computed(() => {
@@ -53,7 +48,12 @@ const smoke = computed(() =>
         <path d="M0 80Q2 74 12 74H136Q141 74 141 80V114H0Z" :fill="livery[0]" />
         <path d="M0 84H141V100H0Z" :fill="livery[1]" />
         <path d="M0 102H141V106H0Z" :fill="livery[2]" />
-        <path d="M8 76H134" stroke="#f7f4ea" stroke-width="3" />
+        <path
+          v-if="livery[3]"
+          d="M0 84V80Q2 74 12 74H136Q141 74 141 80V84Z"
+          :fill="livery[3]"
+        />
+        <path v-else d="M8 76H134" stroke="#f7f4ea" stroke-width="3" />
         <rect
           v-for="w in 7"
           :key="w"

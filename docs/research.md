@@ -199,6 +199,10 @@ The years were checked in search results and not in the full articles. The paint
 - **Electric engines** need no wires here. This is a simplification.
 - **The TGV is the high point**, at the owner's request: much faster and dearer than any engine before it. The Eurostar of 1994 goes a little beyond it. On test runs of five years it earned 30 to 80 percent more than the Re 6/6 with two cars of passengers or mail, and 8 to 30 percent more with four, over lines of 45 to 75 squares.
 
+### Japanese locomotives
+
+**Current behavior.** Twenty-one real types stand ready for a Japan map, which is not built. The original has none, so there was nothing to follow. Their prices, speeds and drag come from the real figures, by the relation that the engines of the other maps show. [Research for Japan](research-japan.md#4-locomotives-and-trainsets) has the table, the sources, the method and what is unverified.
+
 ### Money, rivals and economy
 
 The remake's `region.ml` (R) gives Britain and Europe the same money sign, stored as `\`, and the United States `$`. We read this as the place where the original's font holds the pound sign, and use £ on Central Europe. Amounts still follow the American price index, so a pound here buys what a dollar does. No exchange rates or European inflation are modeled. R's European map starts in 1900, as ours does. R also doubles distances there; we do not.
