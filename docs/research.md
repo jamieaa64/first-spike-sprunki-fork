@@ -19,7 +19,7 @@ The plan covers the right systems. The largest gaps are below.
 | Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, interest on an overdraft, and maintenance shops that save 75 percent (M 61–62) | Add bonds later |
 | Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, on any square of the player's track, up to the original's 32. Enlarging a station costs the full price of the new size | Built with a choice of size at placement. Count each city square in reach instead of the whole town |
 | Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Built, with signal towers and double track by the block and orders to hold or proceed | |
-| Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | Up to two, with rate wars, stock and takeovers | Playtest the pace of a takeover |
+| Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | Up to three, depending on the map, with rate wars, stock and takeovers | Playtest the pace of a takeover |
 
 The designer notes say that without competition the game was "just a puzzle, or a race to accumulate cash" (M 172–173). First Spike's current goals, serving towns and delivering a quota, are close to that description.
 

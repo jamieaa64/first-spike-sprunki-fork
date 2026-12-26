@@ -83,7 +83,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | F04 | Bonds and refinancing | Partial | Fixed-rate $4,000 bonds, rates by debt, economy and bankruptcies, early repayment. No fees or loan calls. | M 96–98, 103 |
 | F05 | Financial distress | Partial | Overdraft at 12%, voluntary bankruptcy that halves unpaid bonds and stops track laying, and dismissal. | SIM, M 98, S 5 |
 | F06 | Stock and control | Partial | Share prices, trades of 100, splits, offers of new shares and a treasury holding. No shareholder ledger or votes. | M 95–97, 102, 111–112 |
-| F07 | Rival companies | Partial | Up to two computer railroads with their own names, cash, stations and track. Trains are figures. No personalities or share of traffic. | SIM, M 107–108, 103 |
+| F07 | Rival companies | Partial | Up to three computer railroads, depending on the map, with their own names, cash, stations and track. Trains are figures. No personalities or share of traffic. | SIM, M 107–108, 103 |
 | F08 | Geographic rivalry | Partial | Contested stations, half rates and council votes on carloads served. A loss removes property within three tiles. No access rights. | M 107–110 |
 | F09 | Takeovers and subsidiaries | Partial | Control above half of a rival's shares, a tender at twice the price, cash transfers, bond repayment and building orders. No mergers. Cutthroat rivals can buy the player out. | M 111–112, S 5 |
 | F10 | Shareholder confidence | Partial | Stockholders judge the price every two years, warn and replace the president. No return history. | M 32, 96 |
