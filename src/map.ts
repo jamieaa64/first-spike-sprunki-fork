@@ -675,31 +675,31 @@ export function launch(
     const open = (c: number, d: number) =>
       [c - 1, c, c + 1].every(
         (n) => n >= 0 && n < cols && d >= 0 && d < rows && sim.sea(cell(n, d)),
-      );
-    const [c, d] = [Math.round(x), Math.round(y)];
+      )
+    const [c, d] = [Math.round(x), Math.round(y)]
     const spot = [
       [c + 2, d],
       [c - 2, d],
       [c, d + 2],
       [c, d - 2],
-    ].find(([a, b]) => open(a, b));
-    if (!spot) return;
-    ctx.save();
-    ctx.translate(spot[0] * size + 20, spot[1] * size + 32);
+    ].find(([a, b]) => open(a, b))
+    if (!spot) return
+    ctx.save()
+    ctx.translate(spot[0] * size + 20, spot[1] * size + 32)
     for (const [x, w, h] of [
       [-44, 14, 9],
       [-22, 18, 16],
       [2, 14, 11],
     ]) {
-      rect(x, -h, w, h, "#1f5a45");
-      rect(x + 3, -h, w - 6, 3, "#79b58a");
-      rect(x - 3, 0, w + 6, 2, "#d8eef0");
+      rect(x, -h, w, h, '#1f5a45')
+      rect(x + 3, -h, w - 6, 3, '#79b58a')
+      rect(x - 3, 0, w + 6, 2, '#d8eef0')
     }
-    rect(24, -28, 8, 28, "#1f5a45");
-    rect(24, -34, 20, 10, "#1f5a45");
-    rect(36, -32, 3, 3, "#ffe087");
-    rect(21, 0, 14, 2, "#d8eef0");
-    ctx.restore();
+    rect(24, -28, 8, 28, '#1f5a45')
+    rect(24, -34, 20, 10, '#1f5a45')
+    rect(36, -32, 3, 3, '#ffe087')
+    rect(21, 0, 14, 2, '#d8eef0')
+    ctx.restore()
   }
   // How many trains run over each piece of track, and where they are stuck. A
   // large railway takes a while to look through, so it is done twice a second.
