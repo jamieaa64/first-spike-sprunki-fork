@@ -105,9 +105,9 @@ function newGames(
     washout: null as Edge[] | null,
     // Tiles with a signal tower. Every station has signals of its own.
     towers: [] as number[],
-    // Signals the player has set by hand.
     // Where trains waited for each other. New track or signals start it afresh.
     queues: [] as Queue[],
+    // Signals the player has set by hand.
     overrides: [] as Override[],
     // Whether signals hold trains. Off, they pass through each other.
     dispatcher: true,

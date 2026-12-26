@@ -45,7 +45,7 @@ export function createRoutes({
 
   const inTunnel = (s: State, p: number) => tunnels(s).inside.has(p)
 
-  // Shortest physical distance through shared track and junctions.
+  // The quickest way between two stations over the player's track.
   function pathBetween(s: State, a: number, b: number) {
     return route(s, s.stations[a], s.stations[b])
   }

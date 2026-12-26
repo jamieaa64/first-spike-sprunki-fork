@@ -2,62 +2,81 @@
 
 [Handbook](README.md) · Current implementation
 
-This page follows the code in the order things happen in a game. For a file-by-file list of responsibilities, see [Architecture](architecture.md).
+This page follows the code in the order things happen in a game. Each section names the file it describes. For a list of files and what each one owns, see [Architecture](architecture.md). For the rules as a player meets them, see [Operations](operations.md).
 
 ## The big picture
 
-The game has three parts.
+The game has three layers.
 
-The **simulation** is [sim.ts](../src/sim.ts), its parts in `src/sim/` and the helper files beside it. It holds the rules. It has no Vue, Phaser or browser code. A railway is one plain object, called `s` throughout, that survives `JSON.stringify` and `JSON.parse`.
+- The **simulation** holds the rules: [sim.ts](../src/sim.ts), its seventeen parts in `src/sim/`, and helper files beside it such as [pay.ts](../src/pay.ts). It has no Vue, Phaser or browser code.
+- **The interface**, [App.vue](../src/App.vue), creates a railway, drives the clock, saves the game, and holds the panels and buttons. Larger panels have their own `.vue` files.
+- **The map**, [map.ts](../src/map.ts), draws the railway on a Phaser canvas and reports clicks and drags back to `App.vue`.
 
-[App.vue](../src/App.vue) creates that object, drives the clock, saves it, and holds the panels and buttons.
+A railway is one plain object, the **state**, called `s` in the simulation and `state` in the interface. It survives `JSON.stringify` and `JSON.parse`. Because of this, tests can play years of the game in Node, and saving is just writing the object out.
 
-[map.ts](../src/map.ts) draws the object on a Phaser canvas and reports clicks and drags back to `App.vue`.
+Only `tick` moves time forward. Only the simulation's own functions change the railway. The map never does.
 
-Because of this split, tests can play years of the game in Node, saving is just serializing the state, and drawing cannot change money. Only `tick` advances the game.
-
-Functions that need the game state take it as their first argument.
+Most player actions come in pairs. A quote or error function (`trackQuote`, `stationQuote`, `service`, `rerouteError`) changes nothing and says what the action would cost or why it is refused. The action (`layTrack`, `placeStation`, `dispatch`, `reroute`) runs the same check again, returns `false` if it fails, and otherwise changes the state. The panels show the first and call the second.
 
 ## How the simulation is divided
 
-`createSimulation(scenario)` in `sim.ts` joins seventeen parts and runs the clock. Each part is one file with one `create` function. That function takes the helpers it needs from earlier parts, and returns its own. A part can only use parts above it in this list, so nothing goes in circles.
+`createSimulation(scenario)` in `sim.ts` creates the parts in order, joins them into one object, and adds `tick` and `objective`. The rest of the program calls it once for each map and uses the result, named `sim`.
 
 | Part | What it holds |
 | --- | --- |
-| [land.ts](../src/sim/land.ts) | The fixed map: squares, water, heights, distances and where places are |
-| [coverage.ts](../src/sim/coverage.ts) | What a station at a square would reach, and the industries a new game starts with |
-| [state.ts](../src/sim/state.ts) | `fresh`, the `State` type, `version`, and the helpers `post`, `year`, `random` and `report` |
-| [places.ts](../src/sim/places.ts) | Towns, farms and stations as they are now: names, people and markets |
-| [routes.ts](../src/sim/routes.ts) | Path search, tunnels, climbs and travel time |
-| [signals.ts](../src/sim/signals.ts) | Blocks, towers and which train goes next |
-| [track.ts](../src/sim/track.ts) | Laying track, bridges, tunnels and second track, with their prices |
-| [stations.ts](../src/sim/stations.ts) | Placing and enlarging stations, shops, and the start of a rate war |
-| [industries.ts](../src/sim/industries.ts) | Industries opening and closing, cities being founded and growing |
-| [schedules.ts](../src/sim/schedules.ts) | Checking a route, planning its cars and forecasting a lap |
-| [priority.ts](../src/sim/priority.ts) | Priority shipments |
-| [trains.ts](../src/sim/trains.ts) | Buying, loading, moving, delivering and pay |
-| [removal.ts](../src/sim/removal.ts) | Taking up track |
-| [finance.ts](../src/sim/finance.ts) | Bonds, shares, stockholders, monthly bills and the career |
-| [rivals.ts](../src/sim/rivals.ts) | Rival railroads, town councils and raids |
-| [accidents.ts](../src/sim/accidents.ts) | Floods, washouts and collisions |
-| [saves.ts](../src/sim/saves.ts) | `restore` and its checks |
+| [sim/land.ts](../src/sim/land.ts) | The fixed map: squares, water, heights, distances and where places are |
+| [sim/coverage.ts](../src/sim/coverage.ts) | What a station at a square would reach, and the industries a new game starts with |
+| [sim/state.ts](../src/sim/state.ts) | `fresh`, the `State` type, `version`, and the helpers `post`, `year`, `random` and `report` |
+| [sim/places.ts](../src/sim/places.ts) | Towns, farms and stations as they are now: names, people and markets |
+| [sim/routes.ts](../src/sim/routes.ts) | Path search, tunnels, climbs and travel time |
+| [sim/signals.ts](../src/sim/signals.ts) | Blocks, towers and which train goes next |
+| [sim/track.ts](../src/sim/track.ts) | Laying track, bridges, tunnels and second track, with their prices |
+| [sim/stations.ts](../src/sim/stations.ts) | Placing and enlarging stations, shops, and the start of a rate war |
+| [sim/industries.ts](../src/sim/industries.ts) | Industries opening and closing, cities being founded and growing |
+| [sim/schedules.ts](../src/sim/schedules.ts) | Checking a route, planning its cars and forecasting a lap |
+| [sim/priority.ts](../src/sim/priority.ts) | Priority shipments |
+| [sim/trains.ts](../src/sim/trains.ts) | Buying, loading, moving, delivering and pay |
+| [sim/removal.ts](../src/sim/removal.ts) | Taking up track |
+| [sim/finance.ts](../src/sim/finance.ts) | Bonds, shares, stockholders, monthly bills and the career |
+| [sim/rivals.ts](../src/sim/rivals.ts) | Rival railroads, town councils and raids |
+| [sim/accidents.ts](../src/sim/accidents.ts) | Floods, washouts and collisions |
+| [sim/saves.ts](../src/sim/saves.ts) | `restore` and its checks |
 
-Two names can look alike. `src/rivals.ts` holds plain figures and formulas about rivals, which need neither the map nor the state. `src/sim/rivals.ts` holds the rules that act on a game. The same goes for `finance.ts`, `priority.ts`, `signals.ts`, `stations.ts` and `trains.ts`.
+Each file exports one function, such as `createTrack`. It takes the helpers it needs from earlier parts by name, and returns the ones that others may use. The list at the top of the function shows what a part depends on, and the `return` at the bottom shows what it offers. A part can use only those above it in the table, so nothing goes in circles.
 
-If a new rule needs something from a later part, move the shared helper to an earlier part, or put the rule in the later one. When both fail, call it from `tick`.
+Functions that need the railway take the state as their first argument. Fixed facts about the map, such as `towns` and `water`, need no state.
 
-Most player actions come in pairs. A quote or error function (`trackQuote`, `stationQuote`, `service`, `rerouteError`) changes nothing and returns a price and a message. The action function (`layTrack`, `placeStation`, `dispatch`, `reroute`) runs the same check again, returns `false` if it fails, and otherwise changes the state. The panels show the first and call the second.
+Six names appear twice: `finance`, `priority`, `rivals`, `signals`, `stations` and `trains`. The file in `src/` holds types, prices and plain formulas that know nothing about a map or a game. The file in `src/sim/` holds the rules that act on a railway. Tune a number in the first, and change behavior in the second.
+
+If a new rule needs something from a later part, move the shared helper to an earlier part or the rule to a later one. If neither fits, call it from `tick`, which can use every part.
+
+## The map
+
+A **scenario** in [scenarios.ts](../src/scenarios.ts) describes a map: its size, starting year and cash, towns, industries, number of rivals and pace. [sim/land.ts](../src/sim/land.ts) turns it into the fixed facts that everything else asks for.
+
+A square is a single number, `column + row × cols`. `x`, `y` and `cell` convert. `distance` is a straight line and `gap` counts squares, with a diagonal as one. `near(p)` is the town or place on or beside a square, or −1.
+
+There are two kinds of map.
+
+- **Small maps** give a formula for the river and the hills. Their towns and industries are listed by hand.
+- **Regions**, so far Eastern USA, have a `terrain` list with one string for each row: a digit is a height, `=` a river and `~` the sea or a lake. The file [regions/eastern-usa.ts](../src/regions/eastern-usa.ts) is written by [region.mjs](../scripts/region.mjs) from public map and census data, so change the script and not the file.
+
+Code that treats them differently checks `terrain`, which a small map does not have.
+
+Each city of a region has a `history`: the year it was founded, and its size in each tenth year. A city not founded yet has 0 people. `settled(s, i)` in [sim/places.ts](../src/sim/places.ts) tells whether it exists, and anything that lists, draws or serves towns must ask it.
 
 ## Starting up
 
-[main.ts](../src/main.ts) mounts `App.vue`. The setup script in `App.vue` then does the following.
+[main.ts](../src/main.ts) mounts `App.vue`, whose setup script then does the following.
 
-1. It picks a scenario from the `?scenario=` part of the URL, using the list in [scenarios.ts](../src/scenarios.ts), and falls back to the first one. Changing maps (`switchMap`) saves and reloads the page with a new URL.
+1. It picks a scenario from the `?scenario=` part of the URL, or else the first in the list, Eastern USA. Changing maps (`switchMap`) saves and reloads the page with a new URL.
 2. It calls `createSimulation(scenario)`.
-3. `newGame` calls `fresh` with a random seed, deals the town industries out again with `shuffleIndustries` (unless the URL has `layout=standard`), and applies the chosen rivalry and difficulty.
-4. It wraps the result in Vue's `reactive`, so panels update when the simulation changes a field.
-5. It reads the scenario's save from local storage. If there is one, `restore` parses and checks it, and `Object.assign` copies it over the new game.
-6. In `onMounted` it calls `launch` in `map.ts` and starts two timers: a clock every 40 milliseconds and a save every two seconds.
+3. `newGame` calls `fresh` with a random seed, deals out the industries with `shuffleIndustries`, and applies the chosen rivalry and difficulty. Adding `layout=standard` to the URL skips the deal, so that checks see the same map every time.
+4. It wraps the state in Vue's `reactive`, so that panels update when the simulation changes a field.
+5. It reads this map's save from local storage. If there is one, `restore` checks it and `Object.assign` copies it over the new game.
+6. Once mounted, it calls `launch` in `map.ts` and starts two timers: a clock every 40 milliseconds and a save every two seconds.
+
+`shuffleIndustries` is in [sim/industries.ts](../src/sim/industries.ts). On a small map it swaps the listed industries among their sites. On a region it calls `dealResources` in [resources.ts](../src/resources.ts), which places new ones around the cities. Either way it tries again until `fairStart` finds a short first run of timber that leaves money for an engine.
 
 The game starts paused. The clock is short:
 
@@ -75,41 +94,55 @@ if (speed.value && !guide.value && !document.hidden && !state.ending) {
 
 ## What is in the state
 
-Read `fresh` in [state.ts](../src/sim/state.ts). It is the definition of the state, and the `State` type is derived from it. The main groups are:
+`fresh` in [sim/state.ts](../src/sim/state.ts) is the definition of the state, and the `State` type is derived from it. The main groups are:
 
-- **Time and money:** `time` in simulation seconds, `calendar`, `cash`, `books` (one per month), `sheets` (one per finished fiscal period), `bonds`, `shares` and `holders`.
-- **Geography:** `track` (tuples of two tiles, owner, double flag, and the bridge or tunnel), `towers`, `overrides` (hand-set signals), `washout`, and `sites` (the industries).
-- **Places:** `stations`, `reach`, `opened`, `engineShops`, `shops`, `served`, `wars`, `markets` and `passengers.waiting`. Each has one entry per place.
+- **Time and money:** `time` in simulation seconds, `calendar`, `cash`, `books` (one for each month), `sheets` (one for each finished fiscal period), `work` (figures for efficiency), `bonds`, `shares` and `holders`.
+- **Track:** `track` (each piece holds two squares, its owner, whether it is double, and its bridge or tunnel), `towers`, `overrides` (signals set by hand), `queues` (where trains waited) and `washout` (the bridge a flood took).
+- **Places:** `stations`, `reach`, `opened`, `engineShops`, `shops`, `served`, `wars`, `markets` and `passengers.waiting`. Each has one entry for every place.
+- **Growth:** `people` (the size of each town), `sites` (the industries), `active` and `lively` (who had deliveries lately).
 - **Trains:** `trains`, each with its stops, cars, current path and progress.
-- **The outside world:** `rivals`, `climate`, `priority`, `seed`, `news` and `ending`.
+- **The world:** `rivals`, `climate`, `priority`, `seed`, `news` and older `papers`.
+- **The career:** `level`, `years`, `points` and `ending`.
 
-A tile is a single number, `column + row × cols`. A **place** is an index. The towns come first, then the scenario's farms, camps and mines, and then any stations built in open country, whose names are kept in `outposts`. A train stop's `town` field is such a place index, even when the place is not a town.
+A **place** is an index into those lists. The towns come first, then the scenario's farms, camps and mines, then any stations in open country, whose names are in `outposts`. A train stop's `town` field is such an index, even when the place is not a town.
 
-Terrain is not in the state. `land.ts` derives water, mountains and heights from the scenario, so a save only holds what the player and the world have changed. On a region such as Eastern USA they come from its `terrain` strings, and `sea` marks water that nothing can be built on.
+The land is not in the state, since it never changes. A save holds only what the player and the world have changed.
+
+The same file has four helpers that every part uses. `post` changes the cash and records the amount in the open month's book. `report` publishes a line of news. `random` draws from the saved seed. `year` gives the current year.
 
 ## Laying track
 
-The rules are in [track.ts](../src/sim/track.ts).
+On the Build tab, clicking and dragging collect a list of squares in `points`, which belongs to the interface and not to the state. `lay` in [board.ts](../src/board.ts) accepts only a square next to the end of the line, and going back over the line takes it up.
 
-On the Build tab, clicking and dragging collect a list of squares in `points`, which belongs to the interface, not the state. `lay` in [board.ts](../src/board.ts) accepts only a square next to the end of the line, and going back over the line takes it up.
+The rules are in [sim/track.ts](../src/sim/track.ts). `App.vue` asks for `trackQuote` as the line changes. It calls `measure`, which finds the pieces not yet built and adds up `priceOfTrack` for each. The price depends on diagonals, water, mountains, tunnels and the state of the economy. `trackError` rejects open water, a rival's track, the inside of a tunnel, a bridge not yet for sale, and any new track after a bankruptcy. `budgetError` keeps enough money back for a first engine and the stations it needs.
 
-`App.vue` computes `sim.trackQuote` for that list as it changes. `trackQuote` calls `measure`, which lists the new edges and adds up `priceOfTrack` for each. Existing track is free. The price depends on diagonals, water, mountains, tunnels and the state of the economy. `trackError` then rejects crossing a rival, touching the inside of a tunnel, or a bridge not yet for sale, and `budgetError` keeps enough money back for a first engine.
+`construct` in `App.vue` calls `layTrack`, which adds the pieces with `addTrack` and charges the cost. The interface then suggests a station, or a train if both ends have one.
 
-`construct` in `App.vue` calls `layTrack`, which calls `addTrack` to push the new tuples and charges the cost with `post`. All changes to cash go through `post`, which also records the amount in the open month's book.
+**Bridges** come with the line. Any piece that touches or crosses a river gets the kind chosen at the time, from [bridges.ts](../src/bridges.ts). `upgradeBridge` later replaces a whole crossing.
 
-**Bridges** are not placed separately. Any segment that touches or crosses the river gets the bridge kind chosen when the line is laid, from [bridges.ts](../src/bridges.ts). `upgradeBridge` later replaces a whole crossing. **Tunnels** are an option on the same quote. `bores` looks along the line for straight runs where the ground between two mouths is high enough, and prices those segments from [tunnels.ts](../src/tunnels.ts). A tunnel carries one track, and nothing may join it between its mouths.
+**Tunnels** are an option on the same quote. `bores` looks along the line for straight runs where the ground between two mouths is high enough. [tunnels.ts](../src/tunnels.ts) has the limits and the price. A tunnel carries one track, and nothing may join it between its mouths.
+
+**Second track** covers a whole block at a time, with `doubleTrack`. `doublingError` refuses a block with a trestle or a tunnel in it.
+
+**Taking up track** is in [sim/removal.ts](../src/sim/removal.ts). `stretches` finds the pieces that run from a square to the next signal, switch or end of the line. `removalQuote` prices the land and refuses if a train needs the track. `removeTrack` does it.
 
 ## Placing a station
 
-The rules are in [src/sim/stations.ts](../src/sim/stations.ts). `stationQuote(s, square, size)` decides which place the station will be, using `slotFor`: the town beside it, else a town or place inside its area, else an outpost with a generated name. It rejects water, squares without your track, tunnels, overlapping areas and a rival's town. Sizes and prices are in [stations.ts](../src/stations.ts).
+The rules are in [sim/stations.ts](../src/sim/stations.ts). Sizes, shops and their prices are in [stations.ts](../src/stations.ts).
 
-`placeStation` calls `openStation`, which adds an entry to every per-place array if this is a new outpost (`addSlot`), gives the first station a free engine shop, records the opening month, starts a rate war if a rival is in the town (`startWar`), and fills the newly reached markets (`openMarkets`).
+`stationQuote(s, square, size)` first decides which place the station will be, using `slotFor`: the town beside it, else a town or place inside its area, else an outpost with a name made from the nearest town. It rejects squares without your track, tunnels, overlapping areas and a rival's town.
 
-What a station can ship and receive comes from the industries within its reach. `coverage`, in the file of that name, turns those into a catchment using [market.ts](../src/market.ts), and `areasOf(s)` does this for every place.
+`placeStation` calls `openStation`, which adds an entry to every list of places for a new outpost (`addSlot`), gives the first station a free engine shop, records the opening month, starts a rate war if a rival is in the town (`startWar`), and fills the markets it reaches for the first time (`openMarkets`).
+
+`enlarge`, `buildEngineShop` and `buildShop` improve a station later. `invest`, in [sim/industries.ts](../src/sim/industries.ts), pays for a new industry near one.
+
+What a station can ship and receive comes from the industries within its reach. `coverage` in [sim/coverage.ts](../src/sim/coverage.ts) works this out for any square, using [market.ts](../src/market.ts), and remembers the answer. `areaOf(s, i)` in `places.ts` gives it for one place and `areasOf(s)` for all of them.
+
+`survey` and `build` lay a line with a depot at each end in one step. Only tests and scripts use them to build. The interface lays track and places stations separately.
 
 ## Buying a train
 
-Route checks are in [schedules.ts](../src/sim/schedules.ts), and buying is in [src/sim/trains.ts](../src/sim/trains.ts). A stop is small ([trains.ts](../src/trains.ts)):
+A stop is small. It is defined in [trains.ts](../src/trains.ts), with the limits on stops, cars and trains:
 
 ```ts
 export type Wait = 'none' | 'any' | 'full'
@@ -118,34 +151,39 @@ export type Wait = 'none' | 'any' | 'full'
 export type Stop = { town: number; cars: Traffic[]; wait: Wait }
 ```
 
-A route is two to four stops and a train pulls at most eight cars. [RouteEditor.vue](../src/RouteEditor.vue) edits the list and `App.vue` holds it in `plan`.
+[RouteEditor.vue](../src/RouteEditor.vue) edits the list of stops and `App.vue` holds it in `plan`. The checks are in [sim/schedules.ts](../src/sim/schedules.ts).
 
-- `planError` checks that stops in a row are joined by track, that each listed car has a supplier at its stop, and that a later stop will take the cargo.
-- `consists` plays the route around assuming every car loads, to find the cars leaving each stop and the longest train needed.
+- `routeError` checks the shape of the route, and that track joins each stop to the next.
+- `planError` also checks that each listed car has a supplier at its stop, and that a later stop will take the cargo.
+- `consists` plays the route through as if every car loads, to find the cars leaving each stop and the longest train needed.
 - `forecast` estimates one lap with no delays: travel time for each leg and pay for each load. It is for display only.
 - `service` returns the price (the engine, plus each car after the first) and any error.
 
-`dispatch` charges the price, picks an engine shop with `startingShop`, pushes the train with no cars, and immediately runs `stand` and `signalTrains` so it can load and leave in the same second.
+The rest is in [sim/trains.ts](../src/sim/trains.ts). `dispatch` charges the price, finds an engine shop with `startingShop`, adds the train with no cars, and at once runs `stand` and `signalTrains`, so that it can load and leave in the same second.
 
-The path for a leg comes from `route` in [routes.ts](../src/sim/routes.ts), a shortest-path search by travel time, not distance. Climbing costs time ([grades.ts](../src/grades.ts)), so a train may go around a hill. `tripTime` turns that effort, the engine's speed and the number of cars into whole seconds ([engines.ts](../src/engines.ts)).
+`reroute` changes a running train's stops. `transfer` decides which loads it keeps, and `unload` returns the rest. `replaceEngine`, `pause` and `retire` are here too.
 
-`reroute` changes a running train's stops. `transfer` decides which loads it keeps, and `unload` returns the rest.
+## Finding the way
+
+[sim/routes.ts](../src/sim/routes.ts) finds the path for each leg with `route`. It looks for the quickest way and not the shortest. A climb costs time ([grades.ts](../src/grades.ts)), so a train may go around a hill, while bridges and tunnels are level. If a flood has taken a bridge, it looks for a way around, and otherwise the train waits.
+
+`tripTime` turns the path, the engine and the number of cars into whole seconds, using `travelSeconds` in [engines.ts](../src/engines.ts). `covered` does the reverse: how far along the path a train is after part of that time.
 
 ## One second of simulation
 
-`tick(s, seconds)` adds to `s.time`, then runs the loop body once for every whole second crossed. Its order is:
+`tick(s, seconds)` in [sim.ts](../src/sim.ts) adds to `s.time`, then runs the steps below once for every whole second crossed. It calls into most of the parts, so it is the best place to see how they fit together.
 
 1. **If this second starts a month:**
-   - `closeMonth` bills upkeep, adds December interest and opens a new book.
-   - `seekPriority` may create a priority shipment.
-   - `runRivals` lets the computer railroads act.
-   - In January, `moveClimate`, `flood` and `develop` run.
-   - Every 24 months, a balance sheet is pushed, the efficiency figures roll over and the stockholders `meet`.
-   - In January, `serveYear` adds difficulty points.
-   - The game may retire the president. If it has ended for any reason, the loop stops here.
-2. A priority request whose fee has fallen too low is withdrawn.
-3. `production` fills station stocks and reopens orders. Every sixth second `replenish` adds waiting riders. `countLost` records what overflowed.
-4. Trains that would run into a washed-out bridge, or into each other, are wrecked.
+   - `closeMonth` (finance) bills upkeep, adds interest in December and opens a new book.
+   - `seekPriority` (priority) may create a priority shipment.
+   - `runRivals` (rivals) lets the other railroads act.
+   - In January, `moveClimate` (finance), `flood` (accidents) and `develop` (industries) run.
+   - Every 24 months a balance sheet is kept, the efficiency figures start afresh and the stockholders `meet` (finance).
+   - In January, `serveYear` (finance) adds difficulty points.
+   - The president retires when the career is over. If the game has ended for any reason, everything stops here.
+2. A priority shipment whose fee has fallen too low is withdrawn.
+3. `production` fills station stocks and reopens orders. Every sixth second `replenish` adds waiting riders. `countLost` records what went to waste.
+4. Trains that would run off a washed out bridge (`plunges`) or into each other (`collision`) are lost, through `wreck`.
 5. Moving trains advance, then standing trains load, then signals let waiting trains go:
 
 ```ts
@@ -156,13 +194,13 @@ signalTrains(s, i)
 countWaits(s)
 ```
 
-So a train that arrives in `advance` can load in the same second. A mill can receive timber and send lumber at once. Trains earlier in `s.trains` get first claim on scarce stock.
+So a train that arrives in `advance` can load in the same second, and a mill can receive timber and send lumber at once. Trains earlier in `s.trains` get first claim on scarce stock.
 
 `stand` couples the stop's cars, loads each with `board` (limited by `available`), and checks `readyToLeave`. If the train may go, it takes the route to the next stop and sets `moving`, with `held` set to this second.
 
 ## Signals and blocks
 
-Stations and towers are signals. A **block** is all the track connected without passing through a signal. `blocksOf` in [src/signals.ts](../src/signals.ts) computes them. A switch does not divide a block. The functions below are in [src/sim/signals.ts](../src/sim/signals.ts).
+Stations and towers are signals. A **block** is all the track connected without passing through a signal. A switch does not divide a block. `blocksOf` in [signals.ts](../src/signals.ts) works them out, and the functions below are in [sim/signals.ts](../src/sim/signals.ts).
 
 A train is in one of three conditions:
 
@@ -174,13 +212,15 @@ A train is in one of three conditions:
 
 `last` is the signal the train most recently reached. `marks` works out at which second of the leg it reaches each signal, and `segment` gives the current stretch. When `advance` reaches the next signal, the train waits there.
 
-`signalTrains` considers waiting trains in `rightOfWay` order: longest wait, then best cargo class, then ID. `clear` allows one train in a single-track block and two in a double-track one. A hand-set Hold stops a train. Proceed lets it in regardless, marks it `forced`, and only then can `collision` involve it. With the dispatcher off, blocks do not hold trains and nothing collides.
+`signalTrains` considers waiting trains in `rightOfWay` order: longest wait, then best cargo class, then ID. `clear` allows one train in a single-track block and two in a double-track one, and none toward a washed out bridge. `setSignal` sets a signal by hand. Hold stops trains. Proceed lets one in regardless and marks it `forced`, and only then can `collision` involve it. With the dispatcher off (`setDispatcher`), blocks do not hold trains and nothing collides.
+
+`countWaits` adds up the time trains spend waiting for each other, and `jam` names the worst signal for the interface to point out.
 
 ## A delivery and its pay
 
 Cargo is committed when loaded. `board` takes riders from the queue for that destination, or takes goods from the origin's stock and reduces the buyer's order. The load records `from`, `to`, `amount` and `since`.
 
-When `advance` reaches the end of the path it calls `arrive`, which records the run, marks the train serviced if the leg passed a shop, moves or pays a priority shipment, and calls `deliver` for each car bound here.
+When `advance` reaches the end of the path it calls `arrive`, which records the run, marks the train serviced if the leg passed a shop, moves or pays a priority shipment, and calls `deliver` for each car bound here. All of this is in [sim/trains.ts](../src/sim/trains.ts).
 
 `deliver` computes the pay:
 
@@ -196,74 +236,112 @@ const receipt = Math.round(
 )
 ```
 
-`rate` in [pay.ts](../src/pay.ts) pays for the straight-line distance between the stations, so detours add time without adding distance. Slow trips pay less, more so for mail and passengers. `premium` halves pay in a rate war and doubles it at a newly opened station. `deliver` then updates the totals, posts to the fares, mail or freight account, adds finished goods at a processor, and counts service toward any rate war.
+`rate` in [pay.ts](../src/pay.ts) pays for the straight line between the stations, so detours add time without adding distance. Slow trips pay less, more so for mail and passengers. `premium` halves pay in a rate war and doubles it at a newly opened station.
+
+`deliver` then updates the totals, posts to the fares, mail or freight account, adds finished goods at a works, marks the towns as served and `lively`, and counts service toward any rate war.
 
 ## Months, years and fiscal periods
 
 A month is `calendar.secondsPerMonth` simulation seconds. A fiscal period is 24 months.
 
-[books.ts](../src/books.ts) keeps one book per month. Each holds an opening balance and a net amount per account, so closing cash is their sum. Yearly and period reports are added up from these.
+[books.ts](../src/books.ts) keeps one book for each month. Each holds an opening balance and a net amount for each account, so closing cash is their sum. Yearly and period reports are added up from these.
 
-[finance.ts](../src/finance.ts) holds the formulas for bond rates, the economy and share prices. `meet` in [src/sim/finance.ts](../src/sim/finance.ts) uses them to reprice every company, judge the president and possibly end the game. `holdings` values the balance sheet.
+[sim/finance.ts](../src/sim/finance.ts) holds bonds, shares, takeovers, bankruptcy and the career. The formulas are in [finance.ts](../src/finance.ts) and [career.ts](../src/career.ts). `holdings` values everything but cash, and `worth` adds the cash. `meet` uses them to set new share prices, judge the president and possibly end the game.
 
-Rivals (`runRivals` in [src/sim/rivals.ts](../src/sim/rivals.ts)) have stations, track and money but no trains on the map. Each month they earn from their routes, may expand or open, and may trade shares. Town councils vote on contested towns at the start of each fiscal period.
+## Towns and industries
 
-Growth is in [industries.ts](../src/sim/industries.ts). On Eastern USA `growCities` runs each January. It founds cities in their year and moves each toward its size in history, faster if `s.lively` says it had a delivery. Until then `settled(s, i)` is false and the city is left out everywhere. On the other maps growth happens in `develop`, each January after the first two years. A town may gain passengers, and `changeIndustry` may open, close or convert an industry. Rates are in [growth.ts](../src/growth.ts).
+Each January `develop` in [sim/industries.ts](../src/sim/industries.ts) changes the map. The rates are in [growth.ts](../src/growth.ts).
+
+- **On a region**, `growCities` compares each city with its size in history. One that is behind is likely to grow, more so after a delivery that year. A served city can also get ahead of history. In its founding year `foundCity` gives a city its first people and its own industries. A station already standing there serves it, and an outpost takes its name.
+- **On a small map**, `growTowns` picks a town at random, and the one that received the last load.
+- **On both**, `changeIndustry` may open, close or convert an industry, once the first two years are over. A region gets several tries a year, since it has far more industries.
+
+`setSites` replaces the list of industries, and `openMarkets` then stocks whatever a station reaches for the first time.
+
+## Rivals
+
+Rivals have stations, track and money, but no trains on the map. Their rules are in [sim/rivals.ts](../src/sim/rivals.ts), and their names, odds and income formula are in [rivals.ts](../src/rivals.ts).
+
+Each month `runRivals` pays every company for its routes. It may then build another line (`expand`), manage its shares, or buy the player's if rivals are cutthroat (`raid`). A new company may open (`found`) once the player has a station. At the start of a fiscal period `councils` lets contested towns vote. The loser's lines there go, through `withdraw` for a rival or `evict` for the player.
+
+`prospects` finds the best lines from a town. `rivalLinesTo` searches for the cheapest way over land, and `prospects` weighs its price against the income. That search is slow, so on a region `promising` first ranks towns by a quick estimate, and only a few of them are searched. A new company there starts from one of the better places, by chance.
+
+A company the player controls waits for orders instead, through `orderQuote` and `orderTrack`.
+
+## Accidents and priority shipments
+
+[sim/accidents.ts](../src/sim/accidents.ts) has `flood`, which may take a bridge in January and rebuilds it a year later. After a wreck, `wreck` also takes the lost kinds of cargo off every other train and out of every station.
+
+[sim/priority.ts](../src/sim/priority.ts) offers at most one priority shipment at a time, between two towns joined by track. The fee falls with time ([priority.ts](../src/priority.ts)). Any suitable train that leaves a place holding it takes it along, so it can change trains on the way.
 
 ## Drawing and input
 
-`launch` in `map.ts` creates a Phaser game with one canvas texture. Phaser calls `update` every frame. `update` asks `App.vue` for the current view through the `plan` callback (selected tool, pending line, highlights), then draws.
+`launch` in `map.ts` creates a Phaser game with one canvas. Phaser calls `update` every frame. It asks `App.vue` for the current view through the `plan` callback (the chosen tool, the pending line, highlights), then draws everything again.
 
-Terrain is painted onto a separate off-screen canvas, and only repainted when the `tiles` value from `board` is a new object. A region is too large for one canvas. `layLand` shows a small sheet from far away. Closer in it paints pieces of 16 × 16 squares when they come into view and keeps the last 48. Everything else is drawn on top each frame: track, buildings, labels, signals, the pending line, trains, the cursor and, when zoomed in, a small overview. Train and car positions come from `sim.position`, which interpolates within the current second.
+The ground comes from `board`, in [board.ts](../src/board.ts), which describes each square: its land, height, houses and industry. It is painted on a separate sheet, and painted again only when `board` gives a new result. A region is too large for one sheet. From far away `layLand` shows a small one, drawn by `sketch`. Closer in, it paints pieces of 16 × 16 squares as they come into view, and keeps the last 48.
+
+Everything else is drawn on top each frame: track, buildings, labels, signals, the pending line, trains, the cursor and, when zoomed in, a small overview. Train positions come from `sim.position`, which fills in the movement within the current second.
 
 While drawing, `update` also records clickable rectangles in `hits`. Input works like this:
 
 - A press that moves more than a few pixels pans the map, unless it starts where a drag should lay track. Then each square crossed is sent to `drag`.
 - The wheel and two fingers zoom. The camera is not saved.
-- A release without movement is a click. In inspection modes, `select` searches `hits` from the top down. In building modes it sends the plain tile.
+- A release without movement is a click. While inspecting, `select` searches `hits` from the top down. While building, it sends the plain square. On a region seen from far away, the first click only comes closer.
 
-The click arrives at `mapClick` in `App.vue`, which opens a train, town or signal panel, or passes the tile to `choose`. `choose` acts on the current tool: a signal square, a route stop, a station site or the next piece of track.
+A click arrives at `mapClick` in `App.vue`, which opens a train, town or signal panel, or passes the square to `choose`. `choose` acts on the current tool: a signal, a route stop, a station site or the next piece of track. On the keyboard, `moveSquare` does the same with the arrow keys and Shift.
+
+[units.ts](../src/units.ts) turns squares and seconds into miles and miles per hour for display. The simulation never uses them.
 
 ## Saving and restoring
 
 `save` in `App.vue` writes `JSON.stringify(state)` to local storage under `<scenario id>:save`. It runs after actions, every two seconds and when the page is hidden.
 
-`restore` in [saves.ts](../src/sim/saves.ts) parses the text and rejects it unless the version and scenario match and a long list of checks pass, helped by `validGrowth`, `validRivals`, `validFinance`, `validPlace` and others. There are no converters. If restore throws, the app shows a new game, leaves the stored text alone, stops autosaving, and backs the old save up before **New game** replaces it. [Saves](saves.md) lists the fields.
+`restore` in [sim/saves.ts](../src/sim/saves.ts) parses the text and rejects it unless the version and scenario match and a long list of checks pass. The larger checks have their own functions, such as `validRivals`, `validFinance` and `validPlace`. There are no converters. If `restore` throws, the app shows a new game, leaves the stored text alone, stops autosaving, and backs the old save up before **New game** replaces it. [Saves](saves.md) lists the fields.
 
 ## Tests
 
 `npm test` runs `test/*.mjs` with Node's test runner. Node 24 runs the TypeScript directly, so files reachable from tests must import each other with the `.ts` extension.
 
-Tests are grouped by feature. Many call `settle` from [support/settle.mjs](../test/support/settle.mjs), which switches off signals, rivals, bonds and new-station bonuses so one rule can be measured alone. `documentation.mjs` checks that links resolve and every page in `docs/` is listed in the handbook. No test draws the map or mounts Vue, so check interface changes in a browser.
+Tests are grouped by feature. They call `createSimulation` and use the joined object, so they do not depend on which part holds a function. Many call `settle` from [support/settle.mjs](../test/support/settle.mjs), which switches off signals, rivals, bonds and new-station bonuses so that one rule can be measured alone. [region.mjs](../test/region.mjs) covers Eastern USA. [documentation.mjs](../test/documentation.mjs) checks that links resolve and that every page in `docs/` is listed in the handbook.
+
+No test draws the map or mounts Vue, so check interface changes in a browser.
 
 ## Adding a small feature safely
 
 Suppose you want to show how many priority shipments have been delivered.
 
-1. In `src/sim/state.ts`, add `priorityDelivered: 0` to `fresh`.
-2. Increment it in `arrive` in `src/sim/trains.ts`, where the fee is paid. Do not use `closePriority`, which also handles withdrawals.
-3. Check it in `restore` in `src/sim/saves.ts` (a nonnegative safe integer).
-4. Raise `version` in `src/sim/state.ts`. Write no converter.
-5. Display it in `App.vue`. No drawing change is needed.
-6. Add a test to [priority.mjs](../test/priority.mjs): the count rises on delivery, stays put on withdrawal, survives `restore`, and another version is rejected.
-7. Update the version number and field table in [saves.md](saves.md), and the rule in [operations.md](operations.md).
-8. Run `npm test` and `npm run build`, then try it in the browser.
+1. In `src/sim/state.ts`, add `priorityDelivered: 0` to `fresh` and raise `version`. Write no converter.
+2. In `src/sim/trains.ts`, increment it in `arrive`, where the fee is paid. Do not use `closePriority`, which also handles withdrawals.
+3. In `src/sim/saves.ts`, check it in `restore` (a nonnegative safe integer).
+4. Display it in `App.vue`. No drawing change is needed.
+5. Add a test to [priority.mjs](../test/priority.mjs): the count rises on delivery, stays put on withdrawal and survives `restore`.
+6. Update the version number and field table in [saves.md](saves.md), and the rule in [operations.md](operations.md).
+7. Run `npm test` and `npm run build`, then try it in the browser.
 
-If your new field had one entry per place, you would also add it to `addSlot` (new outposts) and `evict` (lost stations), and check its length against `count` in `restore`.
+If the new field had one entry for every place, you would also add it to `addSlot` in `src/sim/stations.ts` (new outposts) and `evict` in `src/sim/rivals.ts` (lost stations), and check its length against `count` in `restore`.
+
+A new function that the interface or another part calls must be in the `return` of its own part. The part that uses it must name it in its list of helpers.
 
 ## Where do I look to change...?
 
 | Change | Start here |
 | --- | --- |
-| Pay for a delivery | `rate` in [pay.ts](../src/pay.ts), `deliver` in [sim/trains.ts](../src/sim/trains.ts), `premium` in [sim/places.ts](../src/sim/places.ts) |
+| Pay for a delivery | [pay.ts](../src/pay.ts), `deliver` in [sim/trains.ts](../src/sim/trains.ts), `premium` in [sim/places.ts](../src/sim/places.ts) |
 | Engines, speeds, upkeep | [engines.ts](../src/engines.ts), advice text in [locomotives.ts](../src/locomotives.ts) |
-| Industries and maps | [scenarios.ts](../src/scenarios.ts), and [resources.ts](../src/resources.ts) for a region |
+| A small map | [scenarios.ts](../src/scenarios.ts) |
+| A region's land and cities | [region.mjs](../scripts/region.mjs), then [scenarios.ts](../src/scenarios.ts) |
+| Where a region's industries go | [resources.ts](../src/resources.ts) |
 | How cities and industries change | [growth.ts](../src/growth.ts), `develop` in [sim/industries.ts](../src/sim/industries.ts) |
-| What stations produce and buy | [market.ts](../src/market.ts), [sim/coverage.ts](../src/sim/coverage.ts) |
-| Track, bridge and tunnel costs | `edgeCost` and `bores` in [sim/track.ts](../src/sim/track.ts), [bridges.ts](../src/bridges.ts), [tunnels.ts](../src/tunnels.ts) |
-| Who goes first at a signal | [signals.ts](../src/signals.ts), `signalTrains` in [sim/signals.ts](../src/sim/signals.ts) |
+| What stations produce and buy | [market.ts](../src/market.ts), `coverage` in [sim/coverage.ts](../src/sim/coverage.ts) |
+| Passengers and mail | [passengers.ts](../src/passengers.ts), `riders` and `mail` in [sim/places.ts](../src/sim/places.ts) |
+| Track, bridge and tunnel costs | `edgeCost` in [sim/track.ts](../src/sim/track.ts), [bridges.ts](../src/bridges.ts), [tunnels.ts](../src/tunnels.ts) |
+| Station sizes and shops | [stations.ts](../src/stations.ts), [sim/stations.ts](../src/sim/stations.ts) |
+| Which way trains go | `route` in [sim/routes.ts](../src/sim/routes.ts), [grades.ts](../src/grades.ts) |
+| Who goes first at a signal | `rightOfWay` in [signals.ts](../src/signals.ts), `signalTrains` in [sim/signals.ts](../src/sim/signals.ts) |
 | Rival behavior | [rivals.ts](../src/rivals.ts), `runRivals` in [sim/rivals.ts](../src/sim/rivals.ts) |
 | Stockholders, bonds, economy | [finance.ts](../src/finance.ts), `meet` in [sim/finance.ts](../src/sim/finance.ts) |
+| Difficulty and the final score | [career.ts](../src/career.ts), `retirement` in [sim/finance.ts](../src/sim/finance.ts) |
+| Floods and wrecks | [sim/accidents.ts](../src/sim/accidents.ts), risks in [bridges.ts](../src/bridges.ts) |
 | The order of events | `tick` in [sim.ts](../src/sim.ts) |
 | Panels and buttons | [App.vue](../src/App.vue) and the other `.vue` files |
 | How the map looks | [map.ts](../src/map.ts), ground types in [board.ts](../src/board.ts) |
@@ -272,7 +350,8 @@ If your new field had one entry per place, you would also add it to `addSlot` (n
 
 - **Reading state from Vue.** The state in `App.vue` is reactive, and each read of it costs far more than a plain read. On a region, a loop over every pair of places or all track can stop the page for seconds. Copy what you need first, use `toRaw` as `ShipList.vue` does, or cache it as `route` does.
 - **Place indexes.** Per-place arrays can be longer than the list of towns, because outposts are appended. `towns[i]` is undefined for an outpost. `people` and a rival's `stations` cover only the fixed places. In `App.vue`, `towns` means `sim.places(state)`, which includes outposts, while `sim.towns` does not.
-- **Caches keyed on arrays.** `coverage` uses a `WeakMap` keyed on the `sites` array and never checks its contents, so always assign a new array, as `setSites` does. The tunnel cache is keyed on `s.track` and rechecks only its length. The route cache also checks which `washout` array is current. The block cache checks track length, stations and towers, but not the double flag or bridge kind. So never edit a track tuple in place. Pushing new track is fine. Any other change should assign a new `s.track`, as `doubleTrack`, `upgradeBridge` and `removeTrack` do.
+- **Cities that do not exist yet.** They are in `towns` from the start. Ask `settled(s, i)` before you list, name or serve one.
+- **Caches keyed on arrays.** `coverage` uses a `WeakMap` keyed on the `sites` array and never checks its contents, so always assign a new array, as `setSites` does. The tunnel cache, in `routes.ts`, is keyed on `s.track` and rechecks only its length. The route cache also checks which `washout` array is current. The block cache checks track length, stations and towers, but not the double flag or bridge kind. So never edit a track tuple in place. Pushing new track is fine. Any other change should assign a new `s.track`, as `doubleTrack`, `upgradeBridge` and `removeTrack` do.
 - **Seeded randomness.** Simulation chance must go through `random(s)`, which advances `s.seed`. `Math.random` there would make a reload play differently. Adding or reordering a draw changes later events and can change test results.
 - **Money.** Use `post`, never `s.cash +=`, or the books stop balancing and the save fails to restore.
 - **Signals added under trains.** New track, towers or stations call `settle` (in `src/sim/signals.ts`, not the test helper of the same name) so running trains are not placed behind a new signal.
