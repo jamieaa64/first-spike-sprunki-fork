@@ -7,7 +7,9 @@ import {
   territory,
   eastern,
   western,
+  england,
   industries,
+  commonKinds,
 } from '../src/scenarios.ts'
 import { industryType } from '../src/growth.ts'
 import { cargoNames, catchment, townGoods } from '../src/market.ts'
@@ -26,8 +28,10 @@ function world(scenario, seed) {
 }
 
 test('every cargo has a maker and a buyer, and each works its own supplier', () => {
-  for (const { later } of [valley, bend, territory, eastern, western]) {
-    const all = industries.filter(({ id, late }) => !late || later[id])
+  for (const map of [valley, bend, territory, eastern, western, england]) {
+    const { later, townBuys = [] } = map
+    const common = commonKinds(map)
+    const all = industries.filter((kind) => common.includes(kind) || later[kind.id])
     for (const { output, input, buys } of all) {
       if (input) {
         assert.ok(all.some((other) => other.output === input), input)
@@ -35,6 +39,7 @@ test('every cargo has a maker and a buyer, and each works its own supplier', () 
       }
       assert.ok(
         townGoods.includes(output) ||
+          townBuys.includes(output) ||
           all.some((other) => other.buys.includes(output)),
         output,
       )
@@ -158,5 +163,13 @@ test('a drawn map of any size changes at most one industry a year', () => {
       changes += change
     }
     assert.ok(changes < 16, String(changes))
+  }
+})
+test('only England makes beer, hops and salt', () => {
+  for (const map of [valley, bend, territory, eastern, western]) {
+    const all = [...commonKinds(map), ...Object.keys(map.later).map(industryType)]
+    for (const { output } of all)
+      assert.ok(!['Hops', 'Beer', 'Chemicals'].includes(output), map.id)
+    assert.equal(map.townBuys, undefined)
   }
 })

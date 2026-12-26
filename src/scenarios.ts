@@ -2,9 +2,10 @@ import type { Cargo, Industry } from './market.ts'
 import type { Stock } from './engines.ts'
 import { dollar } from './prices.ts'
 import { historicSize } from './growth.ts'
-import { europeanCompanies } from './rivals.ts'
+import { britishCompanies, europeanCompanies } from './rivals.ts'
 import * as east from './regions/eastern-usa.ts'
 import * as west from './regions/western-usa.ts'
+import * as albion from './regions/england.ts'
 import * as centre from './regions/europe.ts'
 
 const camp: Industry = {
@@ -173,7 +174,7 @@ const woolmill: Industry = {
   id: 'woolmill',
   late: true,
   price: 5100,
-  name: 'Woollen mill',
+  name: 'Woolen mill',
   output: 'Textiles',
   input: 'Wool',
   buys: ['Wool', 'Coal', 'Mail'],
@@ -230,6 +231,69 @@ const harbor: Industry = {
   name: 'Harbor',
   output: 'Wool',
   buys: ['Wine', 'Armaments', 'Mail'],
+  exports: ['Wine', 'Armaments'],
+}
+// England's own industries. The original also brings hops in by sea, but ours grow
+// at home. The harbor brings cotton and takes goods for export.
+const dock: Industry = {
+  id: 'dock',
+  late: true,
+  land: 'coast',
+  name: 'Harbor',
+  output: 'Cotton',
+  buys: ['Merchandise', 'Textiles', 'Coal', 'Mail'],
+  exports: ['Merchandise', 'Textiles', 'Coal'],
+}
+const hopgarden: Industry = {
+  id: 'hopgarden',
+  late: true,
+  land: 'low',
+  price: 3400,
+  name: 'Hop garden',
+  output: 'Hops',
+  buys: ['Mail'],
+}
+const brewery: Industry = {
+  id: 'brewery',
+  late: true,
+  price: 5100,
+  name: 'Brewery',
+  output: 'Beer',
+  input: 'Hops',
+  buys: ['Hops', 'Coal', 'Mail'],
+}
+const flock: Industry = {
+  id: 'flock',
+  late: true,
+  price: 3400,
+  name: 'Sheep farm',
+  output: 'Livestock',
+  buys: ['Mail'],
+}
+const saltworks: Industry = {
+  id: 'saltworks',
+  late: true,
+  name: 'Salt mine',
+  output: 'Chemicals',
+  buys: ['Mail'],
+}
+const chemplant: Industry = {
+  id: 'chemplant',
+  late: true,
+  price: 6800,
+  name: 'Chemical works',
+  output: 'Merchandise',
+  input: 'Chemicals',
+  buys: ['Chemicals', 'Coal', 'Mail'],
+}
+// Glass and pottery need nothing brought in.
+const glassworks: Industry = {
+  id: 'glassworks',
+  late: true,
+  price: 5100,
+  name: 'Glass works',
+  output: 'Merchandise',
+  buys: ['Mail'],
 }
 export const industries = [
   camp,
@@ -258,6 +322,13 @@ export const industries = [
   chemworks,
   armsworks,
   harbor,
+  dock,
+  hopgarden,
+  brewery,
+  flock,
+  saltworks,
+  chemplant,
+  glassworks,
 ]
 // The everyday industries of a map.
 export const commonKinds = ({ common }: { common?: string[] }) =>
@@ -328,6 +399,10 @@ export type Scenario = {
   // The industries that are there from the start and make up most of the map, by
   // ID. Those without `late` if not given.
   common?: string[]
+  // What the towns here buy beside the town goods.
+  townBuys?: Cargo[]
+  // Industries keep to land that the towns can reach.
+  mainland?: true
   contract?: { cargo: Cargo; loads: number }
   // A real region, square by square, in place of the river, hills and knolls.
   // Its industries are dealt out by resources.ts. See regions/.
@@ -625,11 +700,52 @@ export const western: Scenario = {
   places: [],
   sites: [],
 }
+// England, Wales and the south of Scotland.
+export const england: Scenario = {
+  id: 'england',
+  title: 'England',
+  starts: [1828, 1870, 1900, 1930],
+  common: [
+    'mine',
+    'steelworks',
+    'factory',
+    'dock',
+    'textiles',
+    'hopgarden',
+    'brewery',
+    'flock',
+    'glassworks',
+  ],
+  later: { saltworks: 1840, chemplant: 1840, autos: 1905 },
+  townBuys: ['Beer', 'Livestock'],
+  stock: 'britain',
+  companies: britishCompanies,
+  currency: '£',
+  cols: 256,
+  rows: 192,
+  seed: 1828,
+  cash: 8900,
+  year: 1828,
+  secondsPerMonth: 20,
+  rivals: 3,
+  hint: 'Join two towns a short way apart, or take coal to a steel mill nearby.',
+  terrain: albion.terrain,
+  mainland: true,
+  milesPerSquare: 2.35,
+  river: () => -1,
+  hills: () => false,
+  knolls: [],
+  towns: settlements(albion.cities, 1828),
+  places: [],
+  sites: [],
+}
 // From Brittany to Hungary and from Jutland to central Italy. The world wars
 // are not modeled.
 export const europe: Scenario = {
   id: 'europe',
   title: 'Central Europe',
+  townBuys: ['Wine', 'Armaments'],
+  mainland: true,
   starts: [1900, 1925, 1950],
   common: [
     'mine',
@@ -687,4 +803,4 @@ export function startingIn(scenario: Scenario, year: number): Scenario {
   }
 }
 // The first one opens when the address names none.
-export const scenarios = [eastern, western, europe, territory, valley, bend]
+export const scenarios = [eastern, western, england, europe, territory, valley, bend]

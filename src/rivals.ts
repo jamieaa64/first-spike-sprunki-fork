@@ -41,6 +41,12 @@ export const companies = [
   { id: 'northern-cross', name: 'Northern Cross', president: 'Silas Crane' },
   { id: 'gulf-lakes', name: 'Gulf & Lakes', president: 'Josiah Pell' },
 ]
+// The railroads of England.
+export const britishCompanies = [
+  { id: 'thames-severn', name: 'Thames & Severn', president: 'Edwin Marlowe' },
+  { id: 'pennine-link', name: 'Pennine Link', president: 'Harriet Askew' },
+  { id: 'northern-vale', name: 'Northern Vale', president: 'Rhys Pritchard' },
+]
 // The railroads of Central Europe.
 export const europeanCompanies = [
   { id: 'amber-coast', name: 'Amber Coast', president: 'Klara Vogt' },

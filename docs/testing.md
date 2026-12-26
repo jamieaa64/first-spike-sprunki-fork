@@ -113,6 +113,7 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B51 | On a new game, build stations at two towns. Click the name at the top, type another, press Enter and reload | The name starts as New railroad, then joins the two towns. The new name stays after the reload. Escape leaves it alone, and clearing it brings back the suggested one |
 | B52 | Choose Western USA in the map list. Zoom in on the Rockies and on the plains, then look for an ore mine, a smelter and a ranch | It opens in January 1866 with the Pacific on the left. The Rockies are mountains and the plains are flat. All three industries are on the map |
 | B53 | On Eastern USA choose From 1930 at the bottom and press New game. Look at the date, the treasury and Locomotives, then open the map again without a year in the address | It opens in January 1930 with $14,000, and Hudson and Berkshire are on sale. The same railway returns. Iron Valley offers no first year |
+| B54 | Choose England in the map list. Look at the coast and the Pennines, open the locomotive guide, and find a harbor, a brewery and a textile mill | It opens in January 1828 with money in pounds and only the Royal George on sale. Ireland and France have no towns. All three industries are on the map |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 

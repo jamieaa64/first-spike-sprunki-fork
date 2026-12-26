@@ -1,18 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
-import { eastern, europe, startingIn, western } from '../src/scenarios.ts'
+import { eastern, england, europe, startingIn, western } from '../src/scenarios.ts'
 import { catalog } from '../src/engines.ts'
 import { industryType } from '../src/growth.ts'
+import { catchment } from '../src/market.ts'
 import { fullTrain, routeIncome } from '../src/rivals.ts'
 
 const east = createSimulation(eastern)
 const sim = east
 const west = createSimulation(western)
+const albion = createSimulation(england)
 const town = (name) => sim.towns.findIndex((t) => t.name === name)
 
 test('the terrain fills the map and every city can be reached by land', () => {
-  for (const sim of [east, west]) {
+  for (const sim of [east, west, albion]) {
     const { terrain } = sim.scenario
     assert.equal(terrain.length, sim.rows)
     assert.ok(terrain.every((row) => /^[0-9=~]+$/.test(row)))
@@ -33,7 +35,7 @@ test('the terrain fills the map and every city can be reached by land', () => {
 })
 
 test('a region can begin in a later year with the cities, trades and prices of it', () => {
-  for (const base of [eastern, western, europe])
+  for (const base of [eastern, western, england, europe])
     for (const year of base.starts) {
       const scenario = startingIn(base, year)
       const sim = createSimulation(scenario)
@@ -81,7 +83,7 @@ test('rivers can be bridged and open water cannot be crossed', () => {
 
 test('industries are dealt out anew with room between works and suppliers', () => {
   const layouts = new Set()
-  for (const sim of [east, west])
+  for (const sim of [east, west, albion])
     for (const seed of [1, 2, 3, 4, 5]) {
       const s = sim.fresh(undefined, seed)
       sim.shuffleIndustries(s)
@@ -102,7 +104,7 @@ test('industries are dealt out anew with room between works and suppliers', () =
       assert.equal(quote.error, '')
       assert.ok(quote.cost + 1000 < s.cash)
     }
-  assert.equal(layouts.size, 10)
+  assert.equal(layouts.size, 15)
 })
 
 test('a first line earns money and there is no last goal to reach', () => {
@@ -215,4 +217,42 @@ test('a western railway earns money and meets rivals', () => {
   west.tick(s, 240 * 8)
   assert.equal(s.rivals.length, 3)
   assert.deepEqual(west.restore(JSON.stringify(s)), s)
+})
+
+test('an English railway earns money, and industries keep to the mainland', () => {
+  for (const seed of [1, 2, 3]) {
+    const s = albion.fresh(undefined, seed)
+    albion.shuffleIndustries(s)
+    assert.ok(s.sites.every(({ p }) => !albion.stranded(p)))
+    assert.ok(s.sites.some(({ kind }) => kind === 'dock'))
+  }
+  const s = albion.fresh(undefined, 3)
+  albion.shuffleIndustries(s)
+  s.competition = 'friendly'
+  const { from, to, cargo } = albion.opening(s)
+  assert.equal(cargo, 'Coal')
+  assert.ok(albion.build(s, [from, to].map((i) => albion.towns[i].p)))
+  assert.ok(albion.dispatch(s, shuttle(from, to, 'Passengers'), 'royal-george'))
+  albion.tick(s, 480)
+  assert.ok(s.trains[0].revenue > 0)
+  s.shares.treasury = s.shares.total / 2
+  albion.tick(s, 240 * 14)
+  assert.equal(s.rivals.length, 3)
+  assert.ok(s.sites.some(({ kind }) => kind === 'chemplant'))
+  assert.deepEqual(albion.restore(JSON.stringify(s)), s)
+})
+
+test('a harbor buys for export with no town in reach, and the towns buy beer', () => {
+  const kind = (id) => industryType(id)
+  assert.deepEqual(catchment([kind('dock')], true).buys, [
+    'Merchandise',
+    'Textiles',
+    'Coal',
+  ])
+  const town = (scenario) =>
+    catchment([], false, scenario.townBuys).buys.filter((c) =>
+      ['Beer', 'Livestock'].includes(c),
+    )
+  assert.deepEqual(town(england), ['Beer', 'Livestock'])
+  assert.deepEqual(town(eastern), [])
 })

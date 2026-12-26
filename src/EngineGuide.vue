@@ -41,9 +41,18 @@ const unbroken = (name: string) => name.replaceAll('-', '\u2011')
 const annual = computed(() => 
   priced(props.state, upkeep.train(model.value.price, cars.value, 0)),
 )
+// An express and a stronger engine that this map's shops sell.
+const rivals = [
+  ['atlantic', 'mikado'],
+  ['stirling', 'webb'],
+  ['de-glehn', 'p8'],
+]
+  .map((pair) => pair.flatMap((id) => stock.find((m) => m.id === id) ?? []))
+  .find((pair) => pair.length === 2)!
 const trial = computed(() =>
   stock
-    .filter((m) => ['atlantic', 'mikado', 'de-glehn', 'p8'].includes(m.id))
+    // An express beside a freight engine, whichever the shops sell.
+    .filter((m) => rivals.some(({ id }) => id === m.id))
     .map((m) => m.name + ' ' + mph(m, cars.value, grade.value) + ' mph')
     .join(' · '),
 )
@@ -103,13 +112,9 @@ const availability = computed(() => {
         </button>
         <div class="trial">
           <b>Short train or long?</b>
-          <p v-if="stock.some((m) => m.id === 'atlantic')">
-            The Atlantic is quicker with a few cars. The Mikado catches up
-            as the train grows.
-          </p>
-          <p v-else>
-            The de Glehn Atlantic is quicker with a few cars. The P 8 catches up
-            as the train grows.
+          <p>
+            The {{ rivals[0].name }} is quicker with a few cars. The
+            {{ rivals[1].name }} catches up as the train grows.
           </p>
           <button @click="cars = 2">2 cars</button>
           <button @click="cars = 6">6 cars</button>

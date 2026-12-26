@@ -16,13 +16,30 @@ import type { LandPart } from './land.ts'
 
 export function createCoverage(
   scenario: Scenario,
-  { cols, rows, height, water, sea, towns, terrain, cell, gap, distance }: LandPart,
+  {
+    cols,
+    rows,
+    height,
+    water,
+    sea,
+    stranded,
+    towns,
+    terrain,
+    cell,
+    gap,
+    distance,
+  }: LandPart,
 ) {
   // A works stands in the middle of its city. Nothing else goes there.
-  const land = { cols, rows, height, water, sea }
+  const land = {
+    cols,
+    rows,
+    height,
+    water: (p: number) => water(p) || stranded(p),
+    sea,
+  }
 
-  // A town buys only what its map can ever make, so Europe's wine and arms stay
-  // there. A map with its own industries hides everything else it lacks too.
+  // On a map with its own industries, towns buy only what it can ever make.
   const made = new Set(
     [
       ...commonKinds(scenario),
@@ -32,24 +49,10 @@ export function createCoverage(
   const wanted = (cargo: Cargo) =>
     cargo === 'Mail' ||
     made.has(cargo) ||
-    (!scenario.common && cargo !== 'Wine' && cargo !== 'Armaments')
+    !scenario.common
   const offered = (sites: Parameters<typeof catchment>[0], rural: boolean) => {
-    const area = catchment(sites, rural)
+    const area = catchment(sites, rural, scenario.townBuys)
     return { ...area, buys: area.buys.filter(wanted) }
-  }
-
-  // On such a map, industries dealt onto an island could never be reached, so
-  // only land joined to the first town takes them.
-  if (scenario.common && terrain) {
-    const joined = new Set([towns[0].p])
-    for (const p of joined)
-      for (let j = -1; j <= 1; j++)
-        for (let i = -1; i <= 1; i++) {
-          const [a, b] = [(p % cols) + i, Math.floor(p / cols) + j]
-          if (a >= 0 && b >= 0 && a < cols && b < rows && !sea(cell(a, b)))
-            joined.add(cell(a, b))
-        }
-    land.water = (p: number) => water(p) || !joined.has(p)
   }
 
   const centers = towns.map(({ p }) => p)

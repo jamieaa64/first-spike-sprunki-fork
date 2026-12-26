@@ -1,5 +1,6 @@
 // What scripts/region.mjs needs to know about each region.
 import { europe } from './europe.mjs'
+import { britain } from './britain.mjs'
 
 const eastern = {
   milesPerSquare: 6.25,
@@ -137,8 +138,34 @@ const western = {
     'Fort Worth': 'Texas', Vicksburg: 'Mississippi', Pueblo: 'Colorado',
   },
 }
+// England, Wales and the south of Scotland. britain.mjs has the towns.
+const england = {
+  milesPerSquare: 2.35,
+  center: [-2, 53],
+  parallels: [50.5, 55.5],
+  start: 1828,
+  coast: 'ne_10m_land',
+  moreRivers: ['ne_10m_rivers_europe'],
+  heights: 'elev-britain.csv',
+  minutes: 1,
+  // The hills are low, so a step is smaller than in America.
+  step: 100,
+  major: ['Thames', 'Severn', 'Trent', 'Great Ouse', 'Wye', 'Tweed', 'Swale'],
+  names: britain.map(([name]) => name),
+  at: Object.fromEntries(britain.map(([name, at]) => [name, at])),
+  // Both sets of figures. britain.mjs says which are estimates.
+  counts: Object.fromEntries(
+    britain.map(([name, , counted, estimated]) => [
+      name,
+      { ...estimated, ...counted },
+    ]),
+  ),
+  founded: { Middlesbrough: 1830, Crewe: 1843, Barrow: 1846 },
+  states: {},
+}
 export const regions = {
   'eastern-usa': eastern,
   'western-usa': western,
+  england,
   europe,
 }

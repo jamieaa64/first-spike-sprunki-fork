@@ -26,7 +26,7 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 
 ## A region
 
-**Current behavior.** Eastern USA, Western USA and Central Europe are regions: large maps of real places. They set these fields, and leaves `river`, `hills`, `knolls`, `places` and `sites` empty.
+**Current behavior.** Eastern USA, Western USA, England and Central Europe are regions: large maps of real places. They set these fields, and leave `river`, `hills`, `knolls`, `places` and `sites` empty.
 
 | Field | What it holds |
 | --- | --- |
@@ -36,6 +36,9 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 | common | Optional. The kinds of industry there from the start, in place of the usual ones |
 | companies | Optional. Rivals with names of their own |
 | milesPerSquare | How long a square reads on screen. The small maps use two |
+| later | The year each other industry arrives |
+| townBuys | Optional. What towns buy beside the town goods |
+| mainland | Optional. Keeps industries off land that the towns cannot reach |
 
 [region.mjs](../scripts/region.mjs) writes [eastern-usa.ts](../src/regions/eastern-usa.ts) and [western-usa.ts](../src/regions/western-usa.ts). What differs between them, such as the center, scale, rivers and cities, is in [regions.mjs](../scripts/regions.mjs). The first lines of the script name the downloads it needs. Coasts, lakes, rivers and city positions come from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), and heights from [NOAA's ETOPO1](https://www.ncei.noaa.gov/products/etopo-global-relief-model). City sizes come from [United States Historical City Populations, 1790–2010](https://github.com/cestastanford/historical-us-city-populations), compiled at Stanford from the census. All three are in the public domain. The choice of cities is our own. The script keeps rivers one square wide, so one bridge crosses them, and moves nothing by hand.
 
@@ -44,6 +47,8 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 A region lists the years a new game can begin in as `starts`. `startingIn` in [scenarios.ts](../src/scenarios.ts) makes the map for a later one: each city takes its size from its history, and the opening cash follows the price index. A city's `since` is the year its list of sizes begins.
 
 Western USA differs in three ways. A height is measured from the low ground around the square, because the plains climb a mile without a hill. Sizes are for 1866, 1876 and so on, drawn between the census counts. Its founding years are from general knowledge and have not been checked.
+
+England takes its coast from the finer 10 m Natural Earth land, adds the European river file, and reads heights every minute in place of every two. A height step is 100 meters there and 140 in America, so that the low English hills still count. Its towns, their places and their people are in [britain.mjs](../scripts/britain.mjs), which writes [england.ts](../src/regions/england.ts). Sizes are for 1828, 1838 and so on, drawn between census years. **Many of those figures are estimates.** The file keeps two sets apart: 279 figures taken from Wikipedia, and 508 of our own from general knowledge, which have not been checked. 38 of the 109 towns have no checked figure at all. The places come from each town's Wikipedia article, but Oldham, Worcester and Chesterfield were placed by hand. Scottish and Welsh towns are sized the same way. The founding years of Middlesbrough, Crewe and Barrow are from general knowledge.
 
 Three cities in four begin with a works, unless it would stand too close to another or to its supplier. High ground has more mines and timber, and low ground more farms. An industry can also keep to one or the other with `land` in [scenarios.ts](../src/scenarios.ts).
 
@@ -75,7 +80,7 @@ Westfield can ship ore to Easton. Easton lists furniture as a potential return p
 ## Limits to keep in mind
 
 - The atlas lists each centered pair once. It does not optimize bends, compare every station combination or guarantee profitability.
-- Scenario rules currently share the same locomotive and commodity catalogs. Regional tariffs and dated technology need additional data structures.
+- Maps can have their own engines and industries but share one list of commodities. Regional tariffs and dated technology need additional data structures.
 - Width and town order are part of the [save format](saves.md). Use a new scenario ID for incompatible experiments or raise the save version.
 - Provide different stable site identities before adding ownership, closures or investment. For those proposals see [the changing world](world.md).
 

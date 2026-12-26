@@ -10,6 +10,8 @@
 //   ne_10m_rivers_north_america, ne_10m_populated_places_simple
 // NOAA ETOPO1 heights, as "latitude,longitude,meters" lines: elev.csv, or the
 // file that the region names
+// A region may also name its own coast (ne_10m_land) and more rivers
+// (ne_10m_rivers_europe), from Natural Earth.
 // United States Historical City Populations, 1790-2010 (public domain), from
 // the Census Bureau and Erik Steiner, Spatial History Project, Stanford:
 //   https://github.com/cestastanford/historical-us-city-populations
@@ -97,7 +99,8 @@ function fill(features) {
   }
   return grid
 }
-const land = fill(json('ne_50m_land'))
+// A small country needs a finer coast.
+const land = fill(json(region.coast ?? 'ne_50m_land'))
 const lakes = fill(json('ne_50m_lakes'))
 const samples = (grid, x, y) => {
   let sum = 0
@@ -107,16 +110,17 @@ const samples = (grid, x, y) => {
   return sum
 }
 
-// Heights by latitude and longitude, two minutes apart.
+// Heights by latitude and longitude, two minutes apart unless the region says.
+const per = 60 / (region.minutes ?? 2)
 const heights = new Map()
 for (const line of readFileSync(join(folder, region.heights ?? 'elev.csv'), 'utf8').split('\n')) {
   if (!line) continue
   const [lat, lon, meters] = line.split(',').map(Number)
   if (!Number.isFinite(meters)) continue
-  heights.set(Math.round(lat * 30) * 100000 + Math.round(lon * 30), meters)
+  heights.set(Math.round(lat * per) * 100000 + Math.round(lon * per), meters)
 }
 const meters = (lon, lat) =>
-  heights.get(Math.round(lat * 30) * 100000 + Math.round(lon * 30)) ?? 0
+  heights.get(Math.round(lat * per) * 100000 + Math.round(lon * per)) ?? 0
 
 const map = Array.from({ length: rows }, () => Array(cols).fill('~'))
 const raised = map.map((row) => row.map(() => null))
@@ -152,7 +156,10 @@ raised.forEach((row, y) =>
     const near = region.relief ? window(x, y, 5, lows) : [0]
     const base = near.reduce((a, b) => a + b, 0) / near.length
     map[y][x] = String(
-      Math.min(9, Math.max(0, Math.round((square.height - base) / 140))),
+      Math.min(
+        9,
+        Math.max(0, Math.round((square.height - base) / (region.step ?? 140))),
+      ),
     )
   }),
 )
@@ -190,6 +197,7 @@ const rivers = [
   ...json('ne_10m_rivers_north_america').filter(({ properties }) =>
     ['James', 'Penobscot'].includes(properties.name),
   ),
+  ...(region.moreRivers ?? []).flatMap((name) => json(name)),
 ]
 for (const { properties, geometry } of rivers) {
   if (!geometry || !major.includes(properties.name)) continue
@@ -336,7 +344,9 @@ const size = (people) =>
   )
 const cities = names
   .map((name) => {
-    const [found] = places
+    // A region may give the longitude and latitude of its cities itself.
+    const given = region.at?.[name]
+    const [found] = (given ? [] : places)
       .filter(
         (q) =>
           q.name === (region.aka?.[name] ?? name) &&
@@ -348,20 +358,22 @@ const cities = names
       .sort((a, b) => b.pop_max - a.pop_max)
     const short = name.replace(/, .*/, '')
     const row =
+      !given &&
       !found &&
       !region.counts &&
       counts.find(
         (r) =>
           column(r, 'City') === name && column(r, 'ST') === postal[states[name]],
       )
-    if (!found && !row) throw Error('No city called ' + name)
+    if (!given && !found && !row) throw Error('No city called ' + name)
     const at = toSquare(
-      found
+      given ??
+      (found
         ? [found.longitude, found.latitude]
         : [
             +column(row, 'LON') || +column(row, 'LON_BING'),
             +column(row, 'LAT') || +column(row, 'LAT_BING'),
-          ],
+          ]),
     )
     const people = population(short, census[name] ?? found?.adm1name ?? states[name])
     return { name: short, since: founded[short] ?? 0, sizes: people.map(size), at }

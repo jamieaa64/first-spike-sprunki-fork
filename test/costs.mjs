@@ -5,7 +5,7 @@ import { settle } from './support/settle.mjs'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { rate } from '../src/pay.ts'
 import { valley } from '../src/scenarios.ts'
-import { catalog, engines, engineModel, travelSeconds } from '../src/engines.ts'
+import { catalog, engines, engineModel, stocks, travelSeconds } from '../src/engines.ts'
 import { accounts, closing } from '../src/books.ts'
 
 function railway(options = {}, cash) {
@@ -198,4 +198,15 @@ test('individual train upkeep reconciles with the books across January and reloa
   }
   fresh.trains[0].upkeep[0] = -1
   assert.throws(() => sim.restore(JSON.stringify(fresh)))
+})
+
+test('the British shops always have an engine, from 1828 past 1970', () => {
+  const british = (year) => catalog(year, stocks.britain).map((e) => e.id)
+  assert.deepEqual(british(1828), ['royal-george'])
+  assert.deepEqual(british(1830), ['royal-george', 'planet'])
+  assert.deepEqual(british(1872), ['iron-duke', 'dx-goods', 'stirling'])
+  for (let year = 1828; year <= 1975; year++) assert.ok(british(year).length)
+  for (let year = 1830; year <= 1965; year++)
+    assert.ok(british(year).length > 1, String(year))
+  assert.ok(british(1950).every((id) => !catalog(1950).some((e) => e.id === id)))
 })

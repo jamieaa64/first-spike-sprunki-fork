@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { profile } from './locomotives'
+import BritishSteam from './BritishSteam.vue'
 
 const props = defineProps<{ id: string; road?: number }>()
 const model = computed(() => profile(props.id))
@@ -49,8 +50,19 @@ const european = computed(() =>
 
 <template>
   <svg viewBox="-3 -2 160 85" aria-hidden="true" stroke-linejoin="round">
-    <path d="M0 61H148V66H0Z" fill="#1a2427" :transform="shrink" />
-    <g v-if="drivers" :transform="shrink">
+    <BritishSteam
+      v-if="model.british"
+      :spec="model.british"
+      :road="road ?? 0"
+      :size="size"
+    />
+    <path
+      v-if="!model.british"
+      d="M0 61H148V66H0Z"
+      fill="#1a2427"
+      :transform="shrink"
+    />
+    <g v-if="drivers && !model.british" :transform="shrink">
       <!-- An upright boiler on an open platform -->
       <g v-if="model.body === 'upright'" stroke="#132529" stroke-width="2">
         <path d="M8 55H140V63H8Z" fill="#8a5a34" />
@@ -359,7 +371,7 @@ const european = computed(() =>
       />
       <path d="M2 63H146" stroke="#241a12" stroke-width="3" />
     </g>
-    <g v-else>
+    <g v-else-if="!model.british">
       <!-- An E 18 rides on four large wheels, with a small one at each end. -->
       <g v-if="id === 'e18'">
         <g v-for="x in [39, 62, 87, 110]" :key="x">
@@ -497,6 +509,24 @@ const european = computed(() =>
         />
       </g>
       <g v-else-if="european"></g>
+      <g v-else-if="model.shape === 'twin'">
+        <path
+          d="M4 61V32L14 20H136L146 32V61Z"
+          :fill="model.paint"
+          stroke="#152a32"
+          stroke-width="2"
+        />
+        <path
+          d="M4 61V32L14 20H24V61ZM146 61V32L136 20H126V61Z"
+          fill="#e8c23a"
+          stroke="#152a32"
+        />
+        <path d="M9 30L15 23H22V34H9ZM141 30L135 23H128V34H141Z" fill="#213a47" />
+        <path d="M24 52H126" stroke="#e6e3d5" stroke-width="3" />
+        <path d="M46 20V16H104V20Z" fill="#36464c" />
+        <path d="M4 56H-1M146 56H151" stroke="#565f62" stroke-width="3" />
+        <path d="M-1.5 51V61M151.5 51V61" stroke="#b9c0c2" stroke-width="2.6" />
+      </g>
       <g v-else-if="model.shape === 'streamlined'">
         <path
           d="M4 61V29Q5 19 16 19H107Q119 19 131 37Q145 39 146 60Z"
@@ -544,7 +574,11 @@ const european = computed(() =>
         <circle cx="141" cy="42" r="2.4" fill="#ffe49b" stroke="#152a32" />
       </g>
       <path
-        v-for="x in european ? [] : [14, 20, 26, 32, 38, 44]"
+        v-for="x in european
+          ? []
+          : model.shape === 'twin'
+            ? [52, 58, 64, 86, 92, 98]
+            : [14, 20, 26, 32, 38, 44]"
         :key="x"
         :d="'M' + x + ' 31v10'"
         stroke="#1f3035"
