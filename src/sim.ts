@@ -2,7 +2,7 @@
 // only those created before it, so there are no circles.
 import { carSize, shuttle } from './trains.ts'
 import { date, months, periodMonths, noWork } from './books.ts'
-import { circus, circusCrowd, oddNews } from './surprises.ts'
+import { circus, circusCrowd, oddNews, solemn } from './surprises.ts'
 import { dollar, priced } from './prices.ts'
 import { smallestFee } from './priority.ts'
 import { production } from './market.ts'
@@ -150,7 +150,9 @@ export function createSimulation(scenario: Scenario) {
 
   const circusAt = (s: State, second: number) => {
     const { year, month } = date(s.calendar, second)
-    return circus(year, month, s.people, s.stations)
+    return solemn(scenario.id, year)
+      ? -1
+      : circus(year, month, s.people, s.stations)
   }
   // Riders from each place, with the circus's own crowd.
   function crowds(s: State, second: number) {

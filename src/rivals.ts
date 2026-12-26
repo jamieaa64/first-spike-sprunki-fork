@@ -55,6 +55,16 @@ export const europeanCompanies = [
   { id: 'alpine-junction', name: 'Alpine Junction', president: 'Henri Delorme' },
   { id: 'two-rivers', name: 'Two Rivers', president: 'Marek Sobol' },
 ]
+// The railroads of Japan.
+export const japaneseCompanies = [
+  { id: 'morning-coast', name: 'Morning Coast', president: 'Ume Hayase' },
+  {
+    id: 'inland-sea-union',
+    name: 'Inland Sea Union',
+    president: 'Kenzo Morisaki',
+  },
+  { id: 'snow-country', name: 'Snow Country', president: 'Sachiko Aono' },
+]
 export const rivalCash = 8500
 // What a rival pays for the trains on a new route, and keeps in hand.
 export const rivalTrains = 1600

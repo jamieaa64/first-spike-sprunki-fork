@@ -5,7 +5,13 @@ import type { Block } from './signals'
 import { isSteam, profile } from './locomotives'
 import Phaser from 'phaser'
 import type { State, Edge, Simulation } from './sim'
-import { rainbow, rainbowPaint, serpent, visitor } from './surprises'
+import {
+  rainbow,
+  rainbowPaint,
+  serpent,
+  solemn,
+  visitor,
+} from './surprises'
 import { date } from './books'
 
 // One color for each rival, in order of founding.
@@ -1351,7 +1357,10 @@ export function launch(
         ctx.stroke()
         continue
       }
-      if (serpent(train.id, train.trips)) {
+      if (
+        serpent(train.id, train.trips) &&
+        !solemn(sim.scenario.id, date(state.calendar, state.time).year)
+      ) {
         const { x: a, y: b } = position(state, train, state.time % 1, 0)
         if (sim.sea(cell(Math.round(a), Math.round(b)))) surface(a, b)
       }

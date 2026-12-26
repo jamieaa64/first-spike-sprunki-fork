@@ -30,6 +30,21 @@ Central Europe pays most, but it ends in 1940, when money bought less. In money 
 
 Letting mail and passengers go first was also tested against the older rule, on the five American maps with second track. It averaged more on every one. On Western USA only one pair of games was finished.
 
+### First lines in Japan
+
+**Measured 2026-12-26**, on the Japan map with the British engines it borrowed at the time. Each line had two trains of the fastest engine on sale, one with two coaches and one with mail, no rivals, and the starting money of its year. The second train was bought as soon as there was money. The ranges are three layouts of industries. Money is in yen of the day.
+
+| Line | First year | Track and stations | Cash after the first train, or both | Cash after 5 years |
+| --- | ---: | ---: | ---: | ---: |
+| Tokyo to Yokohama | 1872 | 2,270 | 1,730 | 20,098 to 22,229 |
+| Osaka to Nagoya | 1910 | 4,498 | 658 | 21,737 |
+| Tokyo to Utsunomiya | 1930 | 6,093 | 835 | 47,067 to 49,365 |
+| Tokyo to Utsunomiya | 1955 | 9,771 | 107 | 113,870 to 113,879 |
+
+The same test gave 29,657 to 30,381 on England from London to Brighton in 1870, 30,086 on Eastern USA from Baltimore to Washington in 1870, and 23,237 to 26,897 on Central Europe from Cologne to Düsseldorf in 1900. So the opening pays a little less in Japan than there. The two later lines used two cars of mail, not one.
+
+A line that is nothing but a ferry is poor business. In five years from 1872, one train from Okayama to Takamatsu took in 1,743 to 2,471 above its running costs, Shimonoseki to Kokura 243 to 645, and Aomori to Hakodate 200. From 1910 the last one lost 464. The first freight run that the map suggests covered its running costs and added to the cash in all twelve games tried. No automatic player has run Japan for forty years yet, and Japanese engines will change these figures.
+
 ### Before the later additions
 
 **Measured 2026-12-26**, when pay and costs began to follow what a dollar bought. An automatic player ran each map twice, with friendly rivals and up to 30 trains. Twice a year it tried its likeliest lines and services on a copy of the game and bought the best, if it promised at least 12% a year. It replaced engines at twenty years. It was never dismissed and never went broke. Net worth is in dollars of the day.

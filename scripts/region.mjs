@@ -11,7 +11,10 @@
 // NOAA ETOPO1 heights, as "latitude,longitude,meters" lines: elev.csv, or the
 // file that the region names
 // A region may also name its own coast (ne_10m_land) and more rivers
-// (ne_10m_rivers_europe), from Natural Earth.
+// (ne_10m_rivers_europe), from Natural Earth. It can turn the map (`rotate`),
+// keep only some of the land (`islands`), hold a strait open (`straits`), add
+// rivers and lakes that Natural Earth lacks (`courses`, `lakes`) and list more
+// decades of cities (`decades`).
 // United States Historical City Populations, 1790-2010 (public domain), from
 // the Census Bureau and Erik Steiner, Spatial History Project, Stanford:
 //   https://github.com/cestastanford/historical-us-city-populations
@@ -39,16 +42,23 @@ const c = Math.cos(p1) ** 2 + 2 * n * Math.sin(p1)
 const rho = (lat) => Math.sqrt(c - 2 * n * Math.sin(lat * rad)) / n
 const rho0 = rho(center[1])
 const scale = 3959 / milesPerSquare
+// The whole map can be turned clockwise by some degrees, so that a country that
+// runs slantwise fills it. North is then no longer straight up.
+const turn = (region.rotate ?? 0) * rad
+const [cosine, sine] = [Math.cos(turn), Math.sin(turn)]
 export function toSquare([lon, lat]) {
   const angle = n * (lon - center[0]) * rad
+  const across = scale * rho(lat) * Math.sin(angle)
+  const down = -scale * (rho0 - rho(lat) * Math.cos(angle))
   return [
-    cols / 2 + scale * rho(lat) * Math.sin(angle),
-    rows / 2 - scale * (rho0 - rho(lat) * Math.cos(angle)),
+    cols / 2 + (across * cosine - down * sine),
+    rows / 2 + (across * sine + down * cosine),
   ]
 }
 function toDegrees(x, y) {
-  const a = (x - cols / 2) / scale
-  const b = rho0 - (rows / 2 - y) / scale
+  const [i, j] = [x - cols / 2, y - rows / 2]
+  const a = (i * cosine + j * sine) / scale
+  const b = rho0 + (j * cosine - i * sine) / scale
   const r = Math.hypot(a, b)
   return [
     center[0] + Math.atan2(a, b) / n / rad,
@@ -99,9 +109,37 @@ function fill(features) {
   }
   return grid
 }
+// Whether a ring of longitudes and latitudes goes around a point.
+const inside = ([lon, lat], ring) => {
+  let within = false
+  for (let i = 1; i < ring.length; i++) {
+    const [[x1, y1], [x2, y2]] = [ring[i - 1], ring[i]]
+    if (y1 > lat !== y2 > lat && lon < x1 + ((lat - y1) * (x2 - x1)) / (y2 - y1))
+      within = !within
+  }
+  return within
+}
+// Only the land around the given points, for a region made of islands. The land
+// of its neighbors is left out, and reads as open water.
+const kept = (features) =>
+  !region.islands
+    ? features
+    : features.flatMap(({ geometry }) =>
+        (geometry.type === 'Polygon'
+          ? [geometry.coordinates]
+          : geometry.coordinates
+        )
+          .filter(([ring]) => region.islands.some((at) => inside(at, ring)))
+          .map((coordinates) => ({ geometry: { type: 'Polygon', coordinates } })),
+      )
 // A small country needs a finer coast.
-const land = fill(json(region.coast ?? 'ne_50m_land'))
-const lakes = fill(json('ne_50m_lakes'))
+const land = fill(kept(json(region.coast ?? 'ne_50m_land')))
+const lakes = fill([
+  ...json('ne_50m_lakes'),
+  ...(region.lakes ?? []).map((ring) => ({
+    geometry: { type: 'Polygon', coordinates: [ring] },
+  })),
+])
 const samples = (grid, x, y) => {
   let sum = 0
   for (let j = 0; j < fine; j++)
@@ -127,6 +165,8 @@ const raised = map.map((row) => row.map(() => null))
 for (let y = 0; y < rows; y++)
   for (let x = 0; x < cols; x++) {
     if (samples(land, x, y) < 5 || samples(lakes, x, y) >= 5) continue
+    // A strait narrower than a square would close by itself.
+    if (region.straits?.some(([i, j]) => i === x && j === y)) continue
     const found = []
     for (const j of [0.1, 0.3, 0.5, 0.7, 0.9])
       for (const i of [0.1, 0.3, 0.5, 0.7, 0.9])
@@ -198,9 +238,15 @@ const rivers = [
     ['James', 'Penobscot'].includes(properties.name),
   ),
   ...(region.moreRivers ?? []).flatMap((name) => json(name)),
+  ...Object.entries(region.courses ?? {}).map(([name, coordinates]) => ({
+    properties: { name },
+    geometry: { type: 'LineString', coordinates },
+  })),
 ]
 for (const { properties, geometry } of rivers) {
-  if (!geometry || !major.includes(properties.name)) continue
+  if (!geometry) continue
+  if (!major.includes(properties.name) && !region.courses?.[properties.name])
+    continue
   const lines =
     geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates
   for (const line of lines) {
@@ -276,7 +322,7 @@ const [head, ...counts] = readFileSync(
   .split(/\r\n|\n|\r/)
   .map(split)
 const column = (row, name) => row[head.indexOf(name)]
-const decades = Array.from({ length: 11 }, (_, i) => start + 10 * i)
+const decades = Array.from({ length: region.decades ?? 11 }, (_, i) => start + 10 * i)
 // The counts that bear on those years.
 const counted = Array.from({ length: 12 }, (_, i) => 10 * Math.floor(start / 10) + 10 * i)
   .filter((year) => year < start + 110 - (start % 10 ? 0 : 9))

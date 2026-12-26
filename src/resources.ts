@@ -31,10 +31,10 @@ export const highGround = 3
 // Harbors stand this close to the sea, and landings to a river.
 const shore = { coast: 2, river: 1 }
 
-// Works stand in the towns: those with an input, and power plants, which only
-// buy. The others lie around them.
-export const isWorks = ({ input, output, land }: Industry) =>
-  !!input || (!output && !land)
+// Works stand in the towns: those with an input, and power plants and shipyards,
+// which only buy. The others lie around them.
+export const isWorks = ({ input, output, land, city }: Industry) =>
+  !!input || !!city || (!output && !land)
 // By the sea every second industry is a harbor, where a map has them.
 function pickRaw(kinds: Industry[], random: () => number) {
   const ports = kinds.filter(({ land }) => land === 'coast')
@@ -95,7 +95,9 @@ export function dealResources(
   // One of the late kinds, or none. Raw producers also need the right ground.
   const newcomer = (works: boolean, p: number) => {
     const kinds = late.filter(
-      (kind) => isWorks(kind) === works && (works || suited(kind, p, land)),
+      (kind) =>
+        isWorks(kind) === works &&
+        ((works && !kind.city) || suited(kind, p, land)),
     )
     return kinds.length && random() < lateShare
       ? pickRaw(kinds, random)

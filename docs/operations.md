@@ -55,6 +55,10 @@ The large maps can also begin later. Choose the first year beside **New game** a
 | Central Europe | 1900 | £9,000 | 109 |
 | | 1925 | £19,000 | 109 |
 | | 1950 | £26,000 | 109 |
+| Japan | 1872 | ¥10,000 | 102 |
+| | 1910 | ¥7,800 | 109 |
+| | 1930 | ¥13,900 | 109 |
+| | 1955 | ¥22,400 | 109 |
 
 A later game opens with the cities at their size for that year, the industries that have arrived by then, and the engines and prices of the day. The opening cash differs because prices do. It buys about as much in every year of the same map. The career is as long as the difficulty says, counted from the first year.
 
@@ -92,6 +96,20 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - It has its own [engines](#engines-of-central-europe) and three rivals of its own.
 - There are no western rules: trips pay the same in every direction.
 - The two world wars are not modeled.
+
+### Japan
+
+**Current behavior.** This map covers Honshu, Hokkaido, Kyushu and Shikoku. It begins in 1872, the year of the first railway, from Tokyo to Yokohama. A square is a little over four miles across. The map is turned by 15 degrees, so north is a little to the right of straight up. It works like Eastern USA, with these differences:
+
+- Money is in yen. A yen buys what a dollar does on the other maps.
+- Of its 109 cities, 102 are there at the start. Tomakomai, Wakkanai, Obihiro, Iwamizawa, Asahikawa, Kitami and Nayoro, all in Hokkaido, appear when they are founded.
+- **The islands are apart.** Only a [ferry](#ferries) joins them. The shortest crossings are Shimonoseki to Kokura, Okayama to Takamatsu and Aomori to Hakodate, and the last is long. A ferry alone earns little, so make it part of a longer line, or build a separate railway on each island. Rivals never cross the sea.
+- **The mountains fill the middle.** The plains lie along the coasts. A line from Tokyo to Osaka by the coast is far easier than one through Matsumoto or Takayama.
+- Silk goes the longest way: silk farms send cocoons to silk mills, and those send silk to weavers, who make textiles. Rice goes to sake breweries. Harbors bring in cotton for the textile mills and buy silk, tea and coal, even with no town in reach. Besides the usual town goods, every town buys rice, sake, tea, fish and silk.
+- Tea and silk farms stand on high ground and rice farms on low ground. Fishing ports, harbors, shipyards and oil terminals stand by the sea.
+- Ore mines and smelters arrive in 1877, paper mills in 1889, power plants in 1895, steel mills and shipyards in 1901, factories in 1915, oil terminals and refineries in 1950, automobile plants in 1952 and electronics works in 1958.
+- It has three rivals of its own. For now its shops sell the British engines.
+- The wars are not modeled, and no game begins between 1937 and 1950. Smaller islands show on the map without towns. Okinawa is not on it.
 
 ### Railway scenes
 
@@ -613,6 +631,24 @@ On a region about three industries open, close or change each year. Half of the 
 
 Central Europe starts with mines, steel mills, arms works, sheep farms, woolen mills, vineyards, wineries, nitrate pits, chemical works and harbors. Its later kinds are oil wells and refineries in 1910, automobile plants in 1920 and factories in 1950.
 
+Japan starts with logging camps, coal mines, rice farms, sake breweries, silk farms, silk mills, silk weavers, tea gardens, fishing ports, harbors and textile mills. These come later:
+
+| Industry | Takes | Makes | Arrives |
+| --- | --- | --- | ---: |
+| Ore mine | | Ore | 1877 |
+| Smelter | Ore | Metal | 1877 |
+| Paper mill | Timber | Paper | 1889 |
+| Power plant | | | 1895 |
+| Steel mill | Coal | Steel | 1901 |
+| Shipyard | | | 1901 |
+| Factory | Steel | Merchandise | 1915 |
+| Oil terminal | | Oil | 1950 |
+| Refinery | Oil | Fuel | 1950 |
+| Automobile plant | Steel | Automobiles | 1952 |
+| Electronics works | Metal | Merchandise | 1958 |
+
+A shipyard buys steel, timber and coal, and sends nothing by rail.
+
 You can pay for an industry yourself. Open **Pay for a new industry** at a station on the **Markets** tab. Your engineers use the nearest open land within three tiles, so the site can be outside a depot's area. The panel warns you first.
 
 | Industry | Price |
@@ -627,6 +663,8 @@ You can pay for an industry yourself. Open **Pay for a new industry** at a stati
 | Automobile plant | $8,500 |
 
 On England the prices are in pounds. A hop garden or sheep farm costs £3,400, a brewery or glass works £5,100 and a chemical works £6,800.
+
+On Japan they are in yen. A rice farm, silk farm, tea garden, fishing port or sake brewery costs ¥3,400, a silk mill or weaver ¥5,100, a shipyard ¥6,800 and an electronics works ¥8,500. Harbors and oil terminals cannot be built.
 
 Mines and oil wells cannot be built, nor can a kind that has not arrived yet or does not belong to the map. Two industries that use the same material have to stand more than six tiles apart. What you paid counts in the company's net worth until the industry closes. You earn from hauling its goods, not from the industry itself.
 
@@ -770,6 +808,7 @@ The game never mentions these. They are in [surprises.ts](../src/surprises.ts), 
 - **Names.** Some names of trains and railroads get an answer, among them Casey Jones, Old 97, Little Engine and Rainbow. Rainbow also paints its coaches.
 - **The auditor.** The story changes each time the key is used.
 - **The serpent.** On about one trip in thirteen, something swims beside a train on a ferry, where the water is wide enough.
+- **Quiet years.** On Japan there are no tales, circus, visitors or serpent from 1937 to 1945, the years of war, nor in 1954, when the railway ferry Toya Maru was lost. The news from elsewhere leaves out wars and disasters.
 
 ## Rivals and rate wars
 

@@ -41,7 +41,30 @@ const europe: Headline[] = [
   [1977, 5, 'The last through train has left Paris for Istanbul.'],
   [1981, 9, 'The TGV now runs between Paris and Lyon.'],
 ]
-const wires: Record<string, Headline[]> = { england, europe }
+// Only railways, and a few plain facts. Wars and disasters are left out: they
+// are not for this column.
+const japan: Headline[] = [
+  [1872, 10, 'Trains now run between Shimbashi and Yokohama.'],
+  [1889, 7, 'The Tokaido line now runs all the way from Tokyo to Kobe.'],
+  [1914, 12, 'Tokyo Station has opened its doors.'],
+  [1927, 12, 'Tokyo has opened a railway under its streets.'],
+  [1934, 12, 'The Tanna Tunnel is open. Trains no longer go around by Gotemba.'],
+  [1958, 11, 'The Kodama can take you from Tokyo to Osaka and back in a day.'],
+  [
+    1964,
+    10,
+    'Trains now run from Tokyo to Osaka at 130 mph. The Olympic Games have opened too.',
+  ],
+  [1970, 3, 'The World Expo has opened in Osaka. Bring good shoes.'],
+  [1975, 12, 'The last regular steam trains have run, in Hokkaido.'],
+  [1988, 3, 'Trains now run under the Tsugaru Strait.'],
+]
+const wires: Record<string, Headline[]> = { england, europe, japan }
+
+// Years without any fun on a map. In Japan those are the years of war, and 1954,
+// when a railway ferry was lost with most of those aboard.
+export const solemn = (map: string, year: number) =>
+  map === 'japan' && ((year >= 1937 && year <= 1945) || year === 1954)
 
 const tales = [
   'A cow boarded the mail train at @. It had no ticket.',
@@ -64,6 +87,7 @@ export function oddNews(
     ([y, m]) => y === year && m === month,
   )
   if (wire) return wire[2]
+  if (solemn(map, year)) return ''
   if (month !== 3 || year % 3 || !served.length) return ''
   const turn = Math.floor(year / 3)
   return tales[turn % tales.length].replace('@', served[turn % served.length])
@@ -71,6 +95,7 @@ export function oddNews(
 
 // What crosses the map this month, if anything. Months count from 0.
 export function visitor(map: string, year: number, month: number) {
+  if (solemn(map, year)) return null
   if (month === 11 && year % 4 === 0) return 'sleigh'
   if (month === 9 && year % 3 === 1) return 'ghost'
   if (month === 6 && year === 1947 && map === 'western-usa') return 'saucer'

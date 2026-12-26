@@ -1,10 +1,30 @@
 # Japan map research
 
-**Proposal.** Nothing here is built. A research helper gathered this on 2026-12-26, and much of it is unchecked: read the marks on each claim, and check a fact again before using it. The game values are guesses.
+The map is **built**. What the game does now is in the [operating guide](operations.md#japan) and in [research](research.md#japan). A research helper gathered the notes below on 2026-12-26, before the work, and much of it is unchecked: read the marks on each claim, and check a fact again before using it. The engines and game values below are proposals.
+
+## Checked while building
+
+- **Rivers.** Natural Earth's 10 m rivers have only the Ishikari, Tone and Mogami in Japan. Its 50 m lakes have none, not even Lake Biwa.
+- **Straits.** At 4.35 miles a square and turned by 15 degrees, only the Kanmon strait closes. The Tsugaru and Inland Sea crossings, Akashi and Naruto stay open by themselves.
+- **Scale.** 4.25 miles would have put the capes on the edge, so the map uses 4.35.
+- **City figures.** The gaps of 1920 to 1960 are filled for 81 of the 109 cities, from [a table of census figures](https://ja.wikipedia.org/wiki/都道府県庁所在地と政令指定都市の人口順位) for the bounds of each year. The figures in use are in [japan.mjs](../scripts/japan.mjs), not in the CSV.
+- **Corrected in the CSV.** Its 1970 and 1980 figures were checked against the census file. Those for Hamada, Uwajima, Nakatsu, Nobeoka and Miyakonojo were wrong, and so was 1980 for Hiroshima and Shimonoseki.
+- **Kagoshima in 1873.** The count of 27,240 leaves out the samurai quarters, as the table's own notes suggest. The map uses an estimate of 50,000.
+- **Founding years** of the Hokkaido towns: Tomakomai 1873, Wakkanai 1879, Obihiro 1883, Iwamizawa 1884, Asahikawa 1890, Kitami 1897 and Nayoro 1900, from their Japanese Wikipedia articles.
+
+## Not built
+
+These are proposals:
+
+- Tunnels under the sea: Kanmon from 1942 and Tsugaru from 1988. A tunnel in the game cannot pass under water.
+- Bridges over the sea to Shikoku from 1988. Bridges in the game cross rivers only.
+- A separate high-speed line that only the bullet trains use.
+- A decline of silk after 1930, cement, and fruit from Aomori and Ehime.
+- Okinawa.
 
 Labels used throughout: **[V]** verified against the linked page or a search result of it (fetched pages were read through a summarizing tool, so check any figure that will be load-bearing); **[G]** general knowledge, not verified; **[E]** my estimate or calculation; **[S]** my suggestion.
 
-City data: [japan-cities.csv](data/japan-cities.csv) beside this file (109 cities).
+City data as first gathered: [japan-cities.csv](data/japan-cities.csv) (109 cities).
 
 ## 0. Main recommendations [S]
 

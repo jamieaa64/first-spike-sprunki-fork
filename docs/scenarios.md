@@ -26,7 +26,7 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 
 ## A region
 
-**Current behavior.** Eastern USA, Western USA, England and Central Europe are regions: large maps of real places. They set these fields, and leave `river`, `hills`, `knolls`, `places` and `sites` empty.
+**Current behavior.** Eastern USA, Western USA, England, Central Europe and Japan are regions: large maps of real places. They set these fields, and leave `river`, `hills`, `knolls`, `places` and `sites` empty.
 
 | Field | What it holds |
 | --- | --- |
@@ -38,7 +38,7 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 | milesPerSquare | How long a square reads on screen. The small maps use two |
 | later | The year each other industry arrives |
 | townBuys | Optional. What towns buy beside the town goods |
-| mainland | Optional. Keeps industries off land that the towns cannot reach |
+| mainland | Optional. Keeps industries to land with a town on it, be it one island or several |
 
 [region.mjs](../scripts/region.mjs) writes [eastern-usa.ts](../src/regions/eastern-usa.ts) and [western-usa.ts](../src/regions/western-usa.ts). What differs between them, such as the center, scale, rivers and cities, is in [regions.mjs](../scripts/regions.mjs). The first lines of the script name the downloads it needs. Coasts, lakes, rivers and city positions come from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), and heights from [NOAA's ETOPO1](https://www.ncei.noaa.gov/products/etopo-global-relief-model). City sizes come from [United States Historical City Populations, 1790–2010](https://github.com/cestastanford/historical-us-city-populations), compiled at Stanford from the census. All three are in the public domain. The choice of cities is our own. The script keeps rivers one square wide, so one bridge crosses them, and moves nothing by hand.
 
@@ -52,7 +52,22 @@ England takes its coast from the finer 10 m Natural Earth land, adds the Europea
 
 Three cities in four begin with a works, unless it would stand too close to another or to its supplier. High ground has more mines and timber, and low ground more farms. An industry can also keep to one or the other with `land` in [scenarios.ts](../src/scenarios.ts).
 
-Central Europe's cities are in [europe.mjs](../scripts/europe.mjs) and written to [europe.ts](../src/regions/europe.ts). Coasts, rivers and city positions come from Natural Earth and heights from NOAA's ETOPO1, as above. City sizes are described under [research](research.md#central-europe). Where a scenario sets `common`, industries are dealt only on land joined to its first city, so islands get none.
+Central Europe's cities are in [europe.mjs](../scripts/europe.mjs) and written to [europe.ts](../src/regions/europe.ts). Coasts, rivers and city positions come from Natural Earth and heights from NOAA's ETOPO1, as above. City sizes are described under [research](research.md#central-europe). Where a scenario sets `common` and `mainland`, industries are dealt only on land joined to one of its cities, so islands without a town get none.
+
+Japan's cities, rivers and coast choices are in [japan.mjs](../scripts/japan.mjs), which writes [japan.ts](../src/regions/japan.ts). It uses these settings of `region.mjs`, which the other maps leave out:
+
+| Setting | What it does | In Japan |
+| --- | --- | --- |
+| `rotate` | Turns the map clockwise by some degrees | 15. The islands run slantwise, so a square is 4.35 miles. North up it would be about 5.5, and the cities would crowd |
+| `islands` | Keeps only land around the listed points | The four main islands and a few smaller ones. Korea, Sakhalin and the Kurils are left out and read as sea |
+| `straits` | Squares made water by hand | One, at column 32 and row 145, for the Kanmon strait, which is under a mile wide. The other straits stay open by themselves |
+| `courses` | Rivers that Natural Earth lacks | Fifteen, laid by hand from town to town. Natural Earth has only the Ishikari, Tone and Mogami there |
+| `lakes` | Lakes that Natural Earth lacks | Lake Biwa, in our own outline |
+| `decades` | How many decades of city sizes to write | 14, so that a game from 1955 follows its cities to 2002. The others have 11 |
+
+Its heights are NOAA's ETOPO1 at every minute, from the ERDDAP server `coastwatch.pfeg.noaa.gov`, dataset `etopo180.csv0`, latitude 30 to 46.5 and longitude 128 to 147, saved as `etopo-japan.csv`. [Research](research.md#japan) describes its city figures.
+
+A new layout of industries is dealt again until every kind due by the first year is on the map. An industry with `city` stands in a city even though it needs a certain kind of land, such as a shipyard by the sea.
 
 A region has no goal of serving every town. It also changes how rivals plan, as described in the [operating guide](operations.md#eastern-usa).
 

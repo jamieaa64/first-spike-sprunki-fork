@@ -43,6 +43,13 @@ const classOf: Record<Traffic, number> = {
   Beer: 2,
   Hops: 3,
   Chemicals: 4,
+  // Japan's own. Silk and fish were hurried to market, and rice went by the load.
+  Silk: 2,
+  Fish: 2,
+  Tea: 2,
+  Sake: 2,
+  Cocoons: 3,
+  Rice: 3,
 }
 export const payClass = (traffic: Traffic) => classes[classOf[traffic]]
 // Dollars of 1872 per point of value in a full car. Sets the size of the economy:

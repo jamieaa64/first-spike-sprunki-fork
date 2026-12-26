@@ -147,9 +147,16 @@ export function createIndustries(
   const isDry = ({ error, ferries }: ReturnType<typeof survey>) =>
     !error && !ferries
 
+  // Every kind that belongs to the first year is somewhere on the map.
+  const everyKind = (s: State) => {
+    const dealt = new Set(s.sites.map(({ kind }) => kind))
+    return kindsIn(scenario.year).every(({ id }) => dealt.has(id))
+  }
+
   // Works stand in a town and apart from what feeds them, so goods have to
   // travel. The first timber run is short and leaves money for an engine.
   function fairStart(s: State) {
+    if (!everyKind(s)) return false
     const first = opening(s)
     return (
       !!first?.next &&

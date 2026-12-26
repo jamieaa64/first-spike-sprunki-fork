@@ -209,6 +209,37 @@ The goods follow the original's European economy (M, supplement and reference ca
 
 The populations are for each city proper, from census and official figures as given by Wikidata, the English Wikipedia and the Wikipedias in the cities' own languages. A figure may be from up to five years from the year shown. Boundary changes show in the figures. A `*` in [europe.mjs](../scripts/europe.mjs) marks each figure that is our estimate, most of them filling a missing census. The choice of 109 cities is our own.
 
+## Japan
+
+**Current behavior.** The original has no map of Japan. The owner asked for one, and [later games of the series](series.md) have it. What we read beforehand, with corrections, is in [the research for Japan](research-japan.md).
+
+**The map.** It is turned by 15 degrees, which lets a square be 4.35 miles in place of about 5.5. Coasts come from Natural Earth and heights from ETOPO1. [Scenario authoring](scenarios.md#a-region) lists what was done by hand: one square of water, fifteen rivers and Lake Biwa.
+
+**Industries.** Silk, tea, fish, rice and sake are Japan's own here, and the rest is shared with the other maps. The [research](research-japan.md#5-industries) cites sources for silk, coal and steel. The other trades are general knowledge. These points are ours:
+
+- The arrival years are close to real events and mostly not checked. Steel follows the Yawata works of 1901. Textile mills are there from the start, because a spinning mill ran at Kagoshima in 1867.
+- Industries are dealt out anew in each game, so silk or coal can turn up where Japan had none. High ground, low ground and the sea are the only limits.
+- Silk never disappears, though the trade shrank after 1930. As on the other maps, later kinds slowly take the place of old ones.
+- Silk, tea, sake and fish are paid as fast freight, and cocoons and rice as slow freight.
+
+**Money.** Yen on screen, on the American price index, as with pounds in England. In 1872 a yen was worth about a dollar. The great inflation after 1945 is left out, because it would wipe out every debt. This is a deliberate liberty.
+
+**Rivals.** Morning Coast, Inland Sea Union and Snow Country, and their presidents, are invented. They were not checked against real firms or people. The nationalization of 1906 is ignored.
+
+**War and disaster.** The wars are not modeled, there is no arms cargo, and no game begins between 1937 and 1950. The game makes no jokes in those war years or in 1954. That is a choice of ours.
+
+### Japanese city figures
+
+The figures are in [japan.mjs](../scripts/japan.mjs), in three sets that are kept apart:
+
+| Set | Figures | Where they come from |
+| --- | ---: | --- |
+| Counted | 938 | From 1920, the census as given in the Japanese Wikipedia's [table of city populations](https://ja.wikipedia.org/wiki/都道府県庁所在地と政令指定都市の人口順位), each for the city's bounds of that year. Before 1920, registration counts from [Demographics of the Empire of Japan](https://en.wikipedia.org/wiki/Demographics_of_the_Empire_of_Japan), the [list for 1889](https://en.wikipedia.org/wiki/List_of_Japanese_cities_by_population_(1889)) and the tables for 1873 and about 1875 in the Japanese Wikipedia's [early city populations](https://ja.wikipedia.org/wiki/近代以前の日本の都市人口統計) |
+| Later bounds | 112 | 28 smaller cities from 1970 to 2000, from the [Cabinet Office's census file](https://www5.cao.go.jp/keizai-shimon/kaigi/special/future/keizai-jinkou_data/csv/file01.csv). They count the land each city had in 2014, so they are too high |
+| Estimated | 58 | Ours, rounded, from general knowledge. They fill 1872 for cities without an early count, and 1950 for the 28 smaller ones |
+
+Sizes between those years are drawn evenly. The counts of 1945 are not used. Kokura stands for the five towns that became Kitakyushu in 1963, and Takada for Joetsu. The founding years of the seven Hokkaido towns are from their articles in the Japanese Wikipedia, and mark the first settlers or the first village office. The choice of 109 cities is our own.
+
 ### Choosing an engine
 
 The manual compares a Ten-Wheeler hauling a short passenger train with a Consolidation hauling six coal cars (M 63). It illustrates the purchase decision and regional engines (M 64, 151–160). Our guide lets the player try both lengths on level track or compare an actual route. The Atlantic and Mikado demonstrate the reversal with our own timings. The comparisons are by service role. Each model in First Spike uses the same grade calculation with its own strength, and steam and diesel upkeep both depend on price, age and the longest consist. The game never mentions the original on screen, at the owner's request. The closest manual pages by role are American M 152, Ten-Wheeler M 153, Consolidation M 152, Atlantic M 154, Mikado M 153, Blue Arrow M 155, Titan M 156, White Comet M 160.

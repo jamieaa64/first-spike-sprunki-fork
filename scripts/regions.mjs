@@ -1,6 +1,7 @@
 // What scripts/region.mjs needs to know about each region.
 import { europe } from './europe.mjs'
 import { britain } from './britain.mjs'
+import { japan } from './japan.mjs'
 
 const eastern = {
   milesPerSquare: 6.25,
@@ -168,4 +169,5 @@ export const regions = {
   'western-usa': western,
   england,
   europe,
+  japan,
 }

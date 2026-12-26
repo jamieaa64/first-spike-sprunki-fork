@@ -2,11 +2,16 @@ import type { Cargo, Industry } from './market.ts'
 import type { Stock } from './engines.ts'
 import { dollar } from './prices.ts'
 import { historicSize } from './growth.ts'
-import { britishCompanies, europeanCompanies } from './rivals.ts'
+import {
+  britishCompanies,
+  europeanCompanies,
+  japaneseCompanies,
+} from './rivals.ts'
 import * as east from './regions/eastern-usa.ts'
 import * as west from './regions/western-usa.ts'
 import * as albion from './regions/england.ts'
 import * as centre from './regions/europe.ts'
+import * as nippon from './regions/japan.ts'
 
 const camp: Industry = {
   id: 'camp',
@@ -323,6 +328,110 @@ const glassworks: Industry = {
   output: 'Merchandise',
   buys: ['Mail'],
 }
+// Japan's own industries. Coal, timber, copper, oil and steel are shared with the
+// other maps.
+const paddy: Industry = {
+  id: 'paddy',
+  late: true,
+  land: 'low',
+  price: 3400,
+  name: 'Rice farm',
+  output: 'Rice',
+  buys: ['Fish', 'Mail'],
+}
+const sakebrewery: Industry = {
+  id: 'sakebrewery',
+  late: true,
+  price: 3400,
+  name: 'Sake brewery',
+  output: 'Sake',
+  input: 'Rice',
+  buys: ['Rice', 'Coal', 'Mail'],
+}
+const mulberry: Industry = {
+  id: 'mulberry',
+  late: true,
+  land: 'high',
+  price: 3400,
+  name: 'Silk farm',
+  output: 'Cocoons',
+  buys: ['Rice', 'Mail'],
+}
+const silkmill: Industry = {
+  id: 'silkmill',
+  late: true,
+  price: 5100,
+  name: 'Silk mill',
+  output: 'Silk',
+  input: 'Cocoons',
+  buys: ['Cocoons', 'Coal', 'Mail'],
+}
+const weaver: Industry = {
+  id: 'weaver',
+  late: true,
+  price: 5100,
+  name: 'Silk weaver',
+  output: 'Textiles',
+  input: 'Silk',
+  buys: ['Silk', 'Mail'],
+}
+const teagarden: Industry = {
+  id: 'teagarden',
+  late: true,
+  land: 'high',
+  price: 3400,
+  name: 'Tea garden',
+  output: 'Tea',
+  buys: ['Rice', 'Mail'],
+}
+const fishery: Industry = {
+  id: 'fishery',
+  late: true,
+  land: 'coast',
+  price: 3400,
+  name: 'Fishing port',
+  output: 'Fish',
+  buys: ['Rice', 'Timber', 'Mail'],
+}
+// It brings cotton in and sends silk, tea and coal abroad.
+const treatyport: Industry = {
+  id: 'treatyport',
+  late: true,
+  land: 'coast',
+  name: 'Harbor',
+  output: 'Cotton',
+  buys: ['Silk', 'Tea', 'Coal', 'Mail'],
+  takes: ['Silk', 'Tea', 'Coal'],
+}
+const shipyard: Industry = {
+  id: 'shipyard',
+  late: true,
+  land: 'coast',
+  city: true,
+  price: 6800,
+  name: 'Shipyard',
+  buys: ['Steel', 'Timber', 'Coal', 'Mail'],
+  takes: ['Steel', 'Timber'],
+}
+// Crude oil from abroad, for the refineries.
+const oilport: Industry = {
+  id: 'oilport',
+  late: true,
+  land: 'coast',
+  city: true,
+  name: 'Oil terminal',
+  output: 'Oil',
+  buys: ['Mail'],
+}
+const electronics: Industry = {
+  id: 'electronics',
+  late: true,
+  price: 8500,
+  name: 'Electronics works',
+  output: 'Merchandise',
+  input: 'Metal',
+  buys: ['Metal', 'Mail'],
+}
 export const industries = [
   camp,
   sawmill,
@@ -360,6 +469,17 @@ export const industries = [
   saltworks,
   chemplant,
   glassworks,
+  paddy,
+  sakebrewery,
+  mulberry,
+  silkmill,
+  weaver,
+  teagarden,
+  fishery,
+  treatyport,
+  shipyard,
+  oilport,
+  electronics,
 ]
 // The everyday industries of a map.
 export const commonKinds = ({ common }: { common?: string[] }) =>
@@ -432,7 +552,7 @@ export type Scenario = {
   common?: string[]
   // What the towns here buy beside the town goods.
   townBuys?: Cargo[]
-  // Industries keep to land that the towns can reach.
+  // Industries keep to land that has a town on it, be it one island or several.
   mainland?: true
   contract?: { cargo: Cargo; loads: number }
   // A real region, square by square, in place of the river, hills and knolls.
@@ -817,6 +937,61 @@ export const europe: Scenario = {
   places: [],
   sites: [],
 }
+// Honshu, Hokkaido, Shikoku and Kyushu. The wars are not modeled, and no game
+// begins between 1937 and 1950.
+export const japan: Scenario = {
+  id: 'japan',
+  title: 'Japan',
+  starts: [1872, 1910, 1930, 1955],
+  common: [
+    'camp',
+    'mine',
+    'paddy',
+    'sakebrewery',
+    'mulberry',
+    'silkmill',
+    'weaver',
+    'teagarden',
+    'fishery',
+    'treatyport',
+    'textiles',
+  ],
+  later: {
+    oremine: 1877,
+    smelter: 1877,
+    papermill: 1889,
+    powerplant: 1895,
+    steelworks: 1901,
+    shipyard: 1901,
+    factory: 1915,
+    oilport: 1950,
+    refinery: 1950,
+    autos: 1952,
+    electronics: 1958,
+  },
+  townBuys: ['Rice', 'Sake', 'Tea', 'Fish', 'Silk'],
+  mainland: true,
+  // MERGE: change this line to `stock: 'japan'` once engines.ts has that list.
+  stock: 'britain',
+  companies: japaneseCompanies,
+  currency: '¥',
+  cols: 256,
+  rows: 192,
+  seed: 1872,
+  cash: 10000,
+  year: 1872,
+  secondsPerMonth: 20,
+  rivals: 3,
+  hint: 'Join two cities a short way apart, or take rice to a sake brewery nearby.',
+  terrain: nippon.terrain,
+  milesPerSquare: 4.35,
+  river: () => -1,
+  hills: () => false,
+  knolls: [],
+  towns: settlements(nippon.cities, 1872),
+  places: [],
+  sites: [],
+}
 // The same map in a later year. Its cities have the size they had by then, and
 // the opening cash buys as much as in the first year.
 export function startingIn(scenario: Scenario, year: number): Scenario {
@@ -840,4 +1015,13 @@ export function startingIn(scenario: Scenario, year: number): Scenario {
   }
 }
 // The first one opens when the address names none.
-export const scenarios = [eastern, western, england, europe, territory, valley, bend]
+export const scenarios = [
+  eastern,
+  western,
+  england,
+  europe,
+  japan,
+  territory,
+  valley,
+  bend,
+]

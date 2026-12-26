@@ -59,12 +59,13 @@ export function createLand(scenario: Scenario) {
   // Only ferries cross open water.
   const sea = (p: number) => ground(p) === '~'
 
-  // On a map of one mainland, the squares the towns can reach over land.
+  // On a map that keeps its industries to land with towns, the squares the towns
+  // can reach over land. Japan has four such islands.
   let mainland: Set<number> | undefined
   const stranded = (p: number) => {
     if (!scenario.mainland) return false
     if (!mainland) {
-      mainland = new Set([towns[0].p])
+      mainland = new Set(towns.map(({ p }) => p))
       for (const q of mainland)
         for (let b = -1; b <= 1; b++)
           for (let a = -1; a <= 1; a++) {

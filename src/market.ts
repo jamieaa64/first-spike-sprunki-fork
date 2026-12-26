@@ -30,6 +30,13 @@ export const goods = {
   Hops: { car: 'Hop wagon', color: '#8aa63c' },
   Beer: { car: 'Beer van', color: '#a8641e' },
   Chemicals: { car: 'Salt wagon', color: '#e8e4ee' },
+  // Japan's own.
+  Rice: { car: 'Rice van', color: '#e6d9a2' },
+  Sake: { car: 'Sake van', color: '#7d9bb5' },
+  Cocoons: { car: 'Cocoon van', color: '#f1ead6' },
+  Silk: { car: 'Silk van', color: '#c9789a' },
+  Tea: { car: 'Tea van', color: '#4f7f4a' },
+  Fish: { car: 'Fish van', color: '#5aa3b8' },
 }
 export type Cargo = keyof typeof goods
 export const cargoNames = Object.keys(goods) as Cargo[]
@@ -55,6 +62,8 @@ export type Industry = {
   // One without an input that a region puts on high ground, only on low ground,
   // by the sea or by a river.
   land?: 'high' | 'low' | 'coast' | 'river'
+  // It stands in a city all the same, one with such land.
+  city?: true
   // What it buys for itself, even with no town in reach.
   takes?: Cargo[]
 } & ( // A works turns its input into its output. Others make something from
