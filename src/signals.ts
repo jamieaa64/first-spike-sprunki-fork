@@ -66,12 +66,23 @@ export function blocksOf(track: Line[], signal: (p: number) => boolean) {
     ],
   }
 }
-// The best class of cargo in the train. Mail goes first, an empty train last.
-const rank = (cars: Car[]) =>
-  Math.min(
-    classes.length,
-    ...cars.map((car) => classes.indexOf(payClass(car.cargo))),
+// The class most of the cars belong to, and the higher one in a tie. Mail goes
+// first, an engine without cars last.
+export function rank(cars: Car[]) {
+  const counts = classes.map(
+    (name) => cars.filter((car) => payClass(car.cargo) === name).length,
   )
-// Whoever has waited longest enters first. Class settles a tie.
-export const rightOfWay = (a: Train, b: Train) =>
-  a.held! - b.held! || rank(a.cars) - rank(b.cars) || a.id - b.id
+  return cars.length ? counts.indexOf(Math.max(...counts)) : classes.length
+}
+// The higher class goes first, then whoever has waited longest. A train that
+// has waited half a year goes before them all, so that none waits forever.
+export const patienceMonths = 6
+export const rightOfWay = (now: number, limit: number) => {
+  const overdue = (t: Train) => now - t.held! >= limit
+  return (a: Train, b: Train) =>
+    +overdue(b) - +overdue(a) ||
+    (overdue(a) ? a.held! - b.held! : 0) ||
+    rank(a.cars) - rank(b.cars) ||
+    a.held! - b.held! ||
+    a.id - b.id
+}

@@ -8,7 +8,7 @@ const props = defineProps<{ train: Train; time: number }>()
 const engine = computed(() => engineModel(props.train.engine)!)
 const moving = computed(
   () =>
-    props.train.moving && props.train.held === null && !props.train.broken,
+    props.train.moving && props.train.held === null && !props.train.broken && !props.train.aside,
 )
 // Drive the whole scene from the game clock. No separate animation timer.
 const road = ref(0)

@@ -214,7 +214,7 @@ A train is in one of three conditions:
 
 `last` is the signal the train most recently reached. `marks` works out at which second of the leg it reaches each signal, and `segment` gives the current stretch. When `advance` reaches the next signal, the train waits there.
 
-`signalTrains` considers waiting trains in `rightOfWay` order: longest wait, then best cargo class, then ID. `clear` allows one train in a single-track block and two in a double-track one, and none toward a washed out bridge. `setSignal` sets a signal by hand. Hold stops trains. Proceed lets one in regardless and marks it `forced`, and only then can `collision` involve it. With the dispatcher off (`setDispatcher`), blocks do not hold trains and nothing collides.
+`signalTrains` considers waiting trains in `rightOfWay` order: a wait of half a year, then best cargo class, then longest wait, then ID. `clear` allows one train in a single-track block and two in a double-track one, and none toward a washed out bridge. `setSignal` sets a signal by hand. Hold stops trains. Proceed lets one in regardless and marks it `forced`, and only then can `collision` involve it. With the dispatcher off (`setDispatcher`), blocks do not hold trains and nothing collides. `pullOver` then marks the trains that stand `aside` for a higher class.
 
 `countWaits` adds up the time trains spend waiting for each other, and `jam` names the worst signal for the interface to point out.
 

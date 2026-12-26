@@ -4,6 +4,8 @@ import {
   blocksOf,
   type Block,
   rightOfWay,
+  rank,
+  patienceMonths,
   jamShare,
   type Order,
   towerPrice,
@@ -20,6 +22,8 @@ export function createSignals({
   isBridge,
   post,
   pathEffort,
+  covered,
+  distance,
   effort,
   isTunnel,
   washed,
@@ -98,7 +102,8 @@ export function createSignals({
   // hundreds of both.
   function traffic(s: State) {
     const map = blocks(s)
-    const ahead = (t: Train) => map.at(t.last, t.path[t.path.indexOf(t.last) + 1])
+    const ahead = (t: Train) =>
+      map.at(t.last, t.path[t.path.indexOf(t.last) + 1])
     const running = new Map<Block | undefined, number>()
     const count = (block: Block | undefined, n: number) =>
       running.set(block, (running.get(block) ?? 0) + n)
@@ -113,7 +118,11 @@ export function createSignals({
   // Lets waiting trains into free blocks, and keeps the count up to date.
   function signalTrains(s: State, second: number) {
     const { ahead, count, free } = traffic(s)
-    for (const t of s.trains.filter((t) => t.held !== null).sort(rightOfWay))
+    const turns = rightOfWay(
+      second,
+      patienceMonths * s.calendar.secondsPerMonth,
+    )
+    for (const t of s.trains.filter((t) => t.held !== null).sort(turns))
       while (t.held !== null && !t.paused) {
         const next = t.path[t.path.indexOf(t.last) + 1]
         const order = s.dispatcher ? orderAt(s, t.last, next) : undefined
@@ -131,6 +140,49 @@ export function createSignals({
         t.held = second
         t.forced = false
       }
+    pullOver(s)
+  }
+
+  // The pieces of track a train is on during the next second.
+  function sweep(s: State, { path, elapsed, duration }: Train) {
+    const from = covered(s, path, elapsed / duration)
+    const to = covered(s, path, Math.min(1, (elapsed + 1) / duration))
+    let along = 0
+    return path.slice(1).flatMap((p, i) => {
+      const start = along
+      along += distance(path[i], p)
+      return start < to && along > from ? [[path[i], p]] : []
+    })
+  }
+
+  // With signals off, a train that meets or is passed by one of a higher class
+  // waits in a siding until that one is by. So does the younger of two that
+  // meet in one class, but not one that follows another. Two tracks have room
+  // for both.
+  function pullOver(s: State) {
+    for (const t of s.trains) t.aside = false
+    if (s.dispatcher) return
+    const double = new Set(
+      s.track.filter((line) => line[3]).map(([a, b]) => key(a, b)),
+    )
+    // The best class running over each piece, by direction.
+    const taken = new Map<string, number>()
+    const running = s.trains.filter(
+      (t) => t.moving && t.held === null && !t.broken,
+    )
+    for (const t of running.sort(
+      (a, b) => rank(a.cars) - rank(b.cars) || a.id - b.id,
+    )) {
+      const own = rank(t.cars)
+      const pieces = sweep(s, t).filter(([a, b]) => !double.has(key(a, b)))
+      t.aside = pieces.some(
+        ([a, b]) =>
+          taken.has(`${b},${a}`) || (taken.get(`${a},${b}`) ?? own) < own,
+      )
+      if (!t.aside)
+        for (const [a, b] of pieces)
+          if (!taken.has(`${a},${b}`)) taken.set(`${a},${b}`, own)
+    }
   }
 
   // Counts the trains kept waiting by others. A pause, a Hold signal and a

@@ -92,6 +92,7 @@ export function createTrains({
       held: null,
       forced: false,
       broken: 0,
+      aside: false,
       paused: false,
       path,
       elapsed: 0,
@@ -317,6 +318,7 @@ export function createTrains({
       t.broken--
       return
     }
+    if (t.aside) return
     t.elapsed++
     const { to } = segment(s, t)
     if (t.elapsed < to.time) return
@@ -439,7 +441,7 @@ export function createTrains({
     const { path } = t
     const lengths = path.slice(1).map((p, i) => distance(path[i], p))
     const phase =
-      (t.elapsed + (t.moving && t.held === null && !t.broken ? fraction : 0)) / t.duration
+      (t.elapsed + (t.moving && t.held === null && !t.broken && !t.aside ? fraction : 0)) / t.duration
     let left = covered(s, path, phase) - offset
     const visible = left >= 0
     left = Math.max(0, left)

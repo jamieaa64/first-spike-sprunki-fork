@@ -669,6 +669,7 @@ function status(t: Train) {
   if (t.moving) {
     const next = towns.value[state.stations.indexOf(t.path.at(-1)!)].name
     if (t.broken) return `${aboard(t)} · Broken down on the way to ${next}`
+    if (t.aside) return `${aboard(t)} · Pulled over for another train, bound for ${next}`
     const speed = averageMph(sim.pathLength(t.path), t.duration)
     return `${aboard(t)} · ${speed} mph, bound for ${next}`
   }
@@ -1819,7 +1820,9 @@ onUnmounted(() => {
           >
         </p>
         <p v-if="!state.dispatcher" class="tip">
-          Signals are off, so trains pass through each other. A year in which
+          Signals are off. Trains cannot collide, but one that meets a train of
+          a higher class pulls over and waits. Mail comes first, then
+          passengers, fast freight, slow freight and bulk. A year in which
           they were ever off does not count them in the difficulty factor.
         </p>
         <p v-if="spot < 0">Choose a piece of track or a station on the map.</p>

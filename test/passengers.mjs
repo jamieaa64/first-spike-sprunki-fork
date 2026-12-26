@@ -87,6 +87,8 @@ test('an eastern depot serves the farm alongside the logging camp', () => {
   assert.ok(!sim.options(0, 1, center.stations).includes('Grain'))
   assert.ok(sim.build(s, [sim.cell(4, 3), sim.towns[1].p]))
   assert.ok(sim.options(0, 1, s.stations).includes('Grain'))
+  // Room for both, so that the timber does not pull over for the grain.
+  for (const line of s.track) line[3] = true
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Grain'), 'american'))
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'american'))
   sim.tick(s, s.trains[0].duration)

@@ -387,6 +387,8 @@ export function createSaves(
       t.broken >= 0 &&
       t.broken <= repairTime &&
       (!t.broken || (t.moving && t.held === null)) &&
+      typeof t.aside === 'boolean' &&
+      (!t.aside || (!s.dispatcher && t.moving && t.held === null)) &&
       (t.held === null ||
         (t.moving &&
           Number.isSafeInteger(t.held) &&

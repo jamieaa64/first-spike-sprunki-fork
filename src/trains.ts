@@ -44,6 +44,8 @@ export type Train = {
   // Seconds until a broken engine runs again, or 0. It stands between signals
   // and keeps its block.
   broken: number
+  // Pulled over for a train of a higher class. Only while signals are off.
+  aside: boolean
   // The player's order to stop at the next signal.
   paused: boolean
   // The current leg. A waiting train keeps the leg that brought it here.

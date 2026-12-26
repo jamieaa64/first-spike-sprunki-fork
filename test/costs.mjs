@@ -134,6 +134,8 @@ test('replacing an engine anywhere on the line delivers each load once', () => {
 
 test('retiring a train loses its load, frees its order and keeps the town served', () => {
   const { sim, s } = railway({}, 50000)
+  // Room for both, so that the timber does not pull over for the mail.
+  for (const line of s.track) line[3] = true
   sim.dispatch(s, shuttle(0, 1, 'Timber', 3), 'american')
   sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
   sim.tick(s, 8)

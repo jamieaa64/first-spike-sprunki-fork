@@ -207,11 +207,12 @@ An automatic player ran each map twice for 40 years, against friendly rivals. It
 
 **Stations and shops.** Stations pay double when new, and maintenance shops cut upkeep. The manual gives a new station double rates until the current fiscal period ends (M 59), and a period is two years (M 150). There are three station sizes (M 56–58) and engine shops, where new trains start (M 61). The first station comes with one (M 57).
 
-**Signals** (M 53–54, 88–93). Ours differ from the original in four ways:
+**Signals** (M 53–54, 88–93). Right of way follows the original's classes (M 69). Ours differ from the original in these ways:
 
 - Signal towers may stand on 45-degree bends. The original asks for straight track. On the Pine Ridge to Kingsport line, no tile would have qualified.
 - A second track is laid through a whole block at once, not tile by tile.
-- With signals switched off, trains pass through each other. The original's No Collision option makes the lower class wait in a siding (M 93).
+- A train that has waited half a year goes before every class. The manual has no such limit, and on a busy line bulk freight could otherwise wait forever.
+- With signals switched off, the lower class waits in a siding, as with the original's No Collision option (M 93). Two tracks let both run, and trains of one class settle it by age. The manual mentions neither.
 
 New track can join two blocks that each hold a train. Both trains then finish their run, passing through each other if they meet, and the limit applies from the next train on.
 

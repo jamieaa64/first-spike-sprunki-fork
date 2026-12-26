@@ -61,7 +61,7 @@ test('Cedar Bend can be won from starting cash through freight operations alone'
     [7, 6],
   ])
     route(a, b, 'Mail')
-  sim.tick(s, 90)
+  sim.tick(s, 240)
   assert.ok(sim.objective(sim.restore(JSON.stringify(s))).won)
 })
 

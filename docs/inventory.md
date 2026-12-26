@@ -70,7 +70,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | R08 | Recurring train orders | Partial | Two to four stops with a car list at each. Passengers and mail load both ways by default. Freight returns empty unless cars are added. Routes can be changed. | SIM, M 69–78 |
 | R09 | Loading policy | Partial | Each stop leaves at once, with any load or with every car full. No timetable, maximum wait or configurable priority. | SIM, M 75–78, 82 |
 | R10 | Train management | Partial | Numbered roster, cargo, wait status, trips, age, upkeep, yearly receipts and net after train upkeep. The animated train view opens from the map or roster. Replace, retire, pause at the next signal or change route and cars. No naming or temporary diversion. | UI, M 65–78, 92 |
-| R11 | Capacity and signals | Partial | Blocks between stations and towers, one train or two on double track, and right of way by wait then class. Hold and Proceed orders for each signal. Can be switched off. No train length or sidings. | SIM, UI, MAP, M 53–54, 88–93 |
+| R11 | Capacity and signals | Partial | Blocks between stations and towers, one train or two on double track, and right of way by class then wait. Hold and Proceed orders for each signal. Can be switched off, and then the lower class pulls over. No train length. | SIM, UI, MAP, M 53–54, 88–93 |
 | R12 | Accidents and repair | Working | Floods close a bridge for a year. Old engines break down and hold up the line. Trains are lost at a gap or by collision, with all cargo of their kind. | M 52, 80, 88–93 |
 
 ## Company, competitors and career

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { bend, valley } from '../src/scenarios.ts'
-import { towerPrice } from '../src/signals.ts'
+import { rank, rightOfWay, towerPrice } from '../src/signals.ts'
 import { upkeep } from '../src/engines.ts'
 
 const sim = createSimulation(valley)
@@ -254,7 +254,7 @@ test('a tower and a second track each let two trains run at once', () => {
   assert.ok(double > one * 1.5, one + ' then ' + double)
 })
 
-test('the longest wait goes first, then the best cargo, then the oldest', () => {
+test('the best cargo goes first, then the longest wait, then the oldest', () => {
   const s = line()
   const blocker = start(s, mail(pine, mill))
   s.markets[pine].stock.Timber = 6
@@ -278,12 +278,60 @@ test('the longest wait goes first, then the best cargo, then the oldest', () => 
       }
     return !waiting.size
   })
-  // The last one has waited least, so even mail goes after the timber.
+  // The latest mail has waited least and still goes before the passengers.
   assert.deepEqual(
     order,
-    [post, later, riders, timber, latest].map((t) => t.id),
+    [post, later, latest, riders, timber].map((t) => t.id),
   )
   assert.ok(blocker.id < post.id)
+})
+
+test('the most common kind of car sets the class of a train', () => {
+  const cars = (...cargoes) => cargoes.map((cargo) => ({ cargo, load: null }))
+  assert.ok(rank(cars('Mail')) < rank(cars('Passengers')))
+  assert.ok(rank(cars('Passengers')) < rank(cars('Coal')))
+  assert.equal(rank(cars('Mail', 'Coal', 'Coal')), rank(cars('Coal')))
+  assert.equal(rank(cars('Coal', 'Mail')), rank(cars('Mail')))
+  assert.ok(rank([]) > rank(cars('Coal')))
+})
+
+test('a train that has waited half a year goes before the mail', () => {
+  const train = (id, cargo, held) => ({
+    id,
+    held,
+    cars: [{ cargo, load: null }],
+  })
+  const coal = train(1, 'Coal', 0),
+    post = train(2, 'Mail', 90)
+  const order = (now) => [coal, post].sort(rightOfWay(now, 120))[0].id
+  assert.equal(order(119), 2)
+  assert.equal(order(120), 1)
+})
+
+test('with signals off the lower class pulls over until the higher is by', () => {
+  const run = (cargoes, double = false) => {
+    const s = line(kingsport)
+    sim.setDispatcher(s, false)
+    if (double) for (const piece of s.track) piece[3] = true
+    const [a, b] = [
+      start(s, [stop(pine, [cargoes[0]]), stop(kingsport)]),
+      start(s, [stop(kingsport, [cargoes[1]]), stop(pine)]),
+    ]
+    let [first, second] = [0, 0]
+    for (let i = 0; i < 60; i++) {
+      sim.tick(s, 1)
+      first += a.aside
+      second += b.aside
+      assert.ok(!a.aside || !b.aside)
+      assert.deepEqual(sim.restore(JSON.stringify(s)), s)
+    }
+    return [first, second]
+  }
+  const [riders, post] = run(['Passengers', 'Mail'])
+  assert.ok(riders > 0 && riders < 30, riders + ' seconds')
+  assert.equal(post, 0)
+  assert.equal(run(['Mail', 'Passengers'])[0], 0)
+  assert.deepEqual(run(['Passengers', 'Mail'], true), [0, 0])
 })
 
 for (const [side, tower] of [

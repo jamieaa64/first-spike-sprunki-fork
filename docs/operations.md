@@ -422,7 +422,7 @@ When the fee drops below $50 in 1872 dollars, the request is withdrawn. For a re
 
 Stations and [signal towers](#building-signals) divide the line into blocks (M 53–54, 88–93, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). A switch does not, so all its branches belong to one block until the next signal. One train may run in a block, in either direction, or two if the block has two tracks throughout.
 
-A train waits at a signal until the block ahead has room. Any number can wait there, and a waiting train is clear of every block, so the line cannot lock up. This includes a station the train is only passing through. The longest wait enters first. Cargo class breaks a tie, with mail first and an empty train last. Waiting counts toward the time that sets pay.
+A train waits at a signal until the block ahead has room. Any number can wait there, and a waiting train is clear of every block, so the line cannot lock up. This includes a station the train is only passing through. The highest class enters first: mail, then passengers, fast freight, slow freight and bulk, with an engine without cars last (M 69). The most common kind of car sets the class of a train, and the higher one in a tie. Within a class the longest wait enters first. A train that has waited half a year goes before all the others. Waiting counts toward the time that sets pay.
 
 **Pause at next signal** on a train's page holds a train at the next station or tower. A train paused at one of its stops keeps loading. **Resume** releases it. The roster shows **Held** or **Paused** and where.
 
@@ -437,7 +437,7 @@ The **Signals** tab offers both as well. There, choose a piece of track or a sta
 
 A station built on a tower's tile replaces the tower.
 
-Lamps on the map are green where another train may enter and red where it may not. **Use signals** can be switched off, like the original's No Collision option. Trains then pass through each other and never collide. The original instead makes the lower class wait in a siding. New games start with signals on.
+Lamps on the map are green where another train may enter and red where it may not. **Use signals** can be switched off, like the original's No Collision option. Trains then never collide. When two meet or pass on single track, the one of the lower class pulls over until the other is by, as in the original (M 93). The train list says so. Two tracks have room for both. New games start with signals on.
 
 ### Hold, Proceed and collisions
 
