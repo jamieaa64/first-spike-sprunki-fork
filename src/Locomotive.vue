@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { profile } from './locomotives'
 import BritishSteam from './BritishSteam.vue'
+import JapaneseSteam from './JapaneseSteam.vue'
+import JapaneseModern from './JapaneseModern.vue'
 
 const props = defineProps<{ id: string; road?: number }>()
 const model = computed(() => profile(props.id))
@@ -123,6 +125,7 @@ const smooth = computed(() =>
         <path d="M132 34H140V44H132Z" fill="#ffe49b" />
         <path d="M2 59H144" stroke="#ae4427" stroke-width="4" />
       </g>
+      <JapaneseSteam v-else-if="model.japanese" :spec="model.japanese" />
       <!-- A continental engine: buffer beam and buffers, a plain chimney, rounded
            domes, a running plate and a cab with deep side sheets. -->
       <g v-else-if="model.buffers" stroke="#111718" stroke-width="1.6">
@@ -188,6 +191,14 @@ const smooth = computed(() =>
         />
         <path d="M113 37V19H122V37Z" fill="#19272c" />
         <path v-if="model.body === 'slim'" d="M114 36V3H121V36Z" fill="#222c30" />
+        <!-- Benkei's great funnel, with its lamp and bell -->
+        <g v-else-if="id === 'benkei'" stroke="#142426" stroke-width="2">
+          <path d="M112 32L103 6L108 0H124L129 6L120 32Z" fill="#283439" />
+          <path d="M126 31V27H134V31M131 13H142V27H131Z" fill="#283439" />
+          <path d="M142 14Q147 20 142 26Z" fill="#fff0b8" />
+          <path d="M100 30V20H106V30" fill="none" stroke="#8a5a2a" />
+          <path d="M98 27Q100 25 100 21Q103 17 106 21Q106 25 108 27Z" fill="#e0ac42" stroke-width="1.2" />
+        </g>
         <path
           v-else-if="model.stack![1] < 10"
           d="M113 24L104 13V6H131V13L122 24Z"
@@ -200,6 +211,8 @@ const smooth = computed(() =>
           :d="
             model.body === 'slim'
               ? 'M111 4H124'
+              : id === 'benkei'
+                ? 'M103 6H129'
               : model.stack![1] < 10
                 ? 'M104 8H131'
                 : 'M109 15H126'
@@ -248,6 +261,7 @@ const smooth = computed(() =>
         />
         <path d="M42 49H132" stroke="#f8d69b" stroke-width="1.2" />
         <rect
+          v-if="id !== 'benkei'"
           x="132"
           y="31"
           width="10"
@@ -320,7 +334,7 @@ const smooth = computed(() =>
       >
         <circle r="13" fill="#16272a" stroke="#d9c39b" stroke-width="1.5" />
         <path
-          v-for="n in 6"
+          v-for="n in model.discs ? 0 : 6"
           :key="n"
           d="M0 -11V11"
           :transform="'rotate(' + n * 30 + ')'"
@@ -329,6 +343,17 @@ const smooth = computed(() =>
           "
           stroke-width="2"
         />
+        <g v-if="model.discs">
+          <circle r="10.5" fill="#4b565a" />
+          <circle
+            v-for="n in 6"
+            :key="n"
+            cy="-7"
+            r="2.2"
+            fill="#16272a"
+            :transform="'rotate(' + n * 60 + ')'"
+          />
+        </g>
         <circle r="4" fill="#d69c43" />
       </g>
       <!-- A Shay has a turning shaft and gears where others have rods -->
@@ -371,6 +396,7 @@ const smooth = computed(() =>
         />
       </g>
     </g>
+    <JapaneseModern v-else-if="model.modern" :id="id" :paint="model.paint" />
     <g v-else-if="model.shape === 'crocodile'">
       <!-- Coupled wheels under each snout -->
       <g v-for="x in [12, 34, 112, 134]" :key="x">

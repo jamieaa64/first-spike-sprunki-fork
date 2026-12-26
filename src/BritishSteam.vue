@@ -197,6 +197,34 @@ const arc = (x: number, r: number) =>
       <path :d="`M10 42H40V${deck - 3}H10Z`" fill="none" :stroke="spec.lining" />
     </g>
 
+    <!-- Side tanks and coal bunker of a tank engine -->
+    <g v-if="spec.tank">
+      <rect
+        :x="spec.tank[0]"
+        :y="spec.tank[2]"
+        :width="spec.tank[1] - spec.tank[0]"
+        :height="deck - spec.tank[2]"
+        :fill="spec.paint"
+        :stroke="ink"
+        stroke-width="1.5"
+      />
+      <rect
+        :x="spec.tank[0] + 4"
+        :y="spec.tank[2] + 3"
+        :width="spec.tank[1] - spec.tank[0] - 8"
+        :height="deck - spec.tank[2] - 7"
+        fill="none"
+        :stroke="spec.lining"
+      />
+    </g>
+    <path
+      v-if="spec.bunker"
+      :d="`M3 ${deck}V37L6 33H12V40H24V${deck}Z`"
+      :fill="spec.paint"
+      :stroke="ink"
+      stroke-width="1.5"
+    />
+
     <!-- Splashers -->
     <template v-if="spec.splashers === 'each'">
       <g v-for="x in spec.wheels" :key="'splasher' + x">

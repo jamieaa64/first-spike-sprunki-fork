@@ -30,6 +30,25 @@ export type British = {
   casing?: true
   // The height of the running plate.
   deck?: number
+  // A tank engine's side tanks, from, to and top, and the coal bunker behind.
+  tank?: [number, number, number]
+  bunker?: true
+}
+
+// The shape of a steam engine built in Japan, above its wheels.
+export type Japanese = {
+  paint: string
+  // Top and height.
+  boiler: [number, number]
+  chimney: 'capped' | 'plain'
+  // Where each dome starts and ends.
+  domes: [number, number][]
+  deck?: number
+  // The long cover on top of the first D51s.
+  casing?: true
+  deflectors?: true
+  // Side tanks: from, to and top.
+  tank?: [number, number, number]
 }
 
 // Our own drawings and operating advice for each type. A steam engine is drawn
@@ -68,6 +87,15 @@ type Profile = {
   electric?: true
   // A British steam engine, drawn by BritishSteam.vue in place of the above.
   british?: British
+  // A steam engine built in Japan. JapaneseSteam.vue draws all but its wheels.
+  japanese?: Japanese
+  // Solid driving wheels with round holes in place of spokes.
+  discs?: true
+  // An electric, diesel or trainset drawn by JapaneseModern.vue.
+  modern?: true
+  // The coaches of a trainset wear its paint: sides, windows and line, and the
+  // roof if it is not white.
+  coaches?: [sides: string, windows: string, line: string, roof?: string]
   // Axles on each truck of a diesel.
   axles?: 2 | 3
 }
@@ -217,6 +245,7 @@ const profiles: Record<Engine['id'], Profile> = {
     role: 'High-speed',
     shape: 'highspeed',
     electric: true,
+    coaches: ['#d9661f', '#c9cdcb', '#f7f4ea'],
     look: 'A long low nose and a smooth skirted body in orange, gray and white.',
     use: 'Far faster than any engine before it. Run short trains of passengers and mail far between great cities. It costs a fortune and is a poor choice for heavy freight.',
   },
@@ -225,6 +254,7 @@ const profiles: Record<Engine['id'], Profile> = {
     role: 'High-speed',
     shape: 'highspeed',
     electric: true,
+    coaches: ['#f1f0ea', '#24365e', '#f0c52e'],
     look: 'A long white body with a dark blue band and a yellow nose.',
     use: 'A little faster than the TGV, and it keeps its speed better with a longer train. Put it between the greatest cities, far apart.',
   },
@@ -720,6 +750,308 @@ const profiles: Record<Engine['id'], Profile> = {
     axles: 3,
     look: 'A long blue box with a cab and a yellow end at each end, on two six-wheel trucks.',
     use: 'A diesel that is both fast and strong. It suits any train.',
+  },
+  no1: {
+    paint: '#2f6044',
+    role: 'Pioneer',
+    size: 0.85,
+    stack: [126, 6],
+    look: 'A small green tank engine with yellow lining, a very tall chimney at the front, a dome close to the cab and its water in long low side tanks.',
+    use: 'It opens the first line with coaches and goods alike. Keep it to one or two cars, since each one slows it badly.',
+    british: {
+      paint: '#2f6044',
+      barrel: '#2f6044',
+      frame: '#2a3230', lining: '#e6c65a', spokes: '#4a7d5c',
+      wheels: [40, 80], radius: 14, lead: [112],
+      boiler: [30, 138, 35, 19], bands: [108], smokebox: 14,
+      chimney: [130, 6, 10, '#2a3230'],
+      dome: [52, 14, '#d9a93f'],
+      tank: [40, 104, 43],
+      cab: 'full',
+      cylinders: 'outside',
+    },
+  },
+  'jgr-7010': {
+    paint: '#3d3a2c',
+    role: 'Early freight',
+    size: 0.92,
+    stack: [125, 6],
+    look: 'A slim goods engine from Britain on six coupled wheels, with a tall capped chimney, a dome in the middle and a roof over an open cab.',
+    use: 'Slower than No. 1 with one or two cars, and quicker with any more. Give it timber, coal and the first hills.',
+    british: {
+      paint: '#3d3a2c',
+      barrel: '#3d3a2c',
+      frame: '#2a2723', lining: '#c9a45a', spokes: '#6d6750',
+      wheels: [36, 72, 108], radius: 13.5,
+      boiler: [30, 138, 32, 23], bands: [58, 100], smokebox: 14,
+      chimney: [129, 6, 9],
+      dome: [86, 15],
+      valve: [56, 'pillars'],
+      cab: 'side',
+      cylinders: 'outside',
+    },
+  },
+  benkei: {
+    paint: '#5a3320',
+    role: 'Mixed traffic',
+    body: 'plain',
+    size: 0.9,
+    wheels: [36, 64, 92],
+    radius: 11,
+    lead: [118],
+    stack: [116, 0],
+    look: 'An American in the north: a great funnel of a stack, a big oil lamp, a brass bell, a cowcatcher and a wooden cab.',
+    use: 'A light engine for a new line that carries a little of everything. It keeps going with four or five cars, where No. 1 gives up.',
+  },
+  b6: {
+    paint: '#1c2023',
+    role: 'Freight',
+    stack: [126, 9],
+    look: 'A sturdy black tank engine from Britain, with long side tanks, a round dome, red buffer beams and a coal bunker behind the cab.',
+    use: 'The hauler of its day. Buy it in numbers for coal, timber and hill lines, and leave the expresses to the 5500.',
+    british: {
+      paint: '#1c2023',
+      barrel: '#1c2023',
+      frame: '#24292c', lining: '#8d9698', spokes: '#59636a',
+      wheels: [50, 80, 110], radius: 13, trail: [18],
+      boiler: [36, 139, 27, 25], bands: [104], smokebox: 15,
+      chimney: [130, 9, 10, '#b98a3c'],
+      dome: [72, 13],
+      valve: [96, 'pillars'],
+      tank: [44, 112, 38],
+      bunker: true,
+      cab: 'full',
+      cylinders: 'outside',
+    },
+  },
+  'jgr-5500': {
+    paint: '#22282c',
+    role: 'Express',
+    stack: [126, 8],
+    look: 'A graceful black express from Britain, with a slim boiler, a tall chimney, brass-edged splashers over two pairs of driving wheels and a four-wheel truck in front.',
+    use: 'Mail and coaches between the first great cities. Run it with two or three cars and give the heavy work to the B6.',
+    british: {
+      paint: '#22282c',
+      barrel: '#22282c',
+      frame: '#5a231d', lining: '#c4463a', spokes: '#6d777a',
+      wheels: [32, 76], radius: 16, lead: [109, 132],
+      boiler: [36, 139, 28, 23], bands: [62, 84, 106], smokebox: 14,
+      chimney: [130, 7, 9, '#c4703a'],
+      dome: [92, 13, '#d9a93f'],
+      valve: [54, 'pillars'],
+      cab: 'side',
+      splashers: 'each',
+      cylinders: 'outside',
+    },
+  },
+  'jgr-9600': {
+    paint: '#2b3134',
+    role: 'Heavy freight',
+    wheels: [30, 56, 82, 108],
+    radius: 11.5,
+    lead: [131],
+    stack: [117, 11],
+    spokes: '#7d878a',
+    look: 'A fat black boiler set very high, with a flared chimney and two round domes, over eight small driving wheels.',
+    use: 'Long coal trains at a fair pace. It costs no more than the 8620 and passes it once there are five cars or more.',
+    japanese: {
+      paint: '#2b3134',
+      boiler: [22, 31],
+      chimney: 'capped',
+      domes: [[88, 106], [62, 80]],
+      deck: 54,
+    },
+  },
+  'jgr-8620': {
+    paint: '#30373a',
+    role: 'All-purpose',
+    wheels: [34, 66, 98],
+    radius: 15,
+    lead: [126],
+    stack: [117, 16],
+    spokes: '#7d878a',
+    look: 'A slim black boiler with a flared chimney and two small domes, on three pairs of tall wheels under a white-edged running plate.',
+    use: 'Coaches and mail on every line that does not need the C51. It is much cheaper, and quick with one or two cars.',
+    japanese: {
+      paint: '#30373a',
+      boiler: [27, 24],
+      chimney: 'capped',
+      domes: [[90, 103], [64, 77]],
+      deck: 49,
+    },
+  },
+  'jgr-4110': {
+    paint: '#272c2f',
+    role: 'Mountain freight',
+    wheels: [24, 46, 68, 90, 112],
+    radius: 10.5,
+    stack: [117, 12],
+    spokes: '#7d878a',
+    look: 'A tank engine with ten small wheels, all of them driven, a high fat boiler and a short chimney. Nothing runs before or behind.',
+    use: 'Slow on the level, but a steep pass and a long train hardly trouble it. Keep it to lines over the mountains.',
+    japanese: {
+      paint: '#272c2f',
+      boiler: [23, 29],
+      chimney: 'plain',
+      domes: [[62, 98]],
+      deck: 54,
+      tank: [46, 110, 42],
+    },
+  },
+  c51: {
+    paint: '#2b3437',
+    role: 'Express',
+    wheels: [44, 76, 108],
+    radius: 16.5,
+    lead: [128, 142],
+    trail: [17],
+    stack: [117, 14],
+    spokes: '#8b9598',
+    look: 'A long black express with a flared chimney, two domes and three pairs of very tall spoked wheels.',
+    use: 'The first great express built at home. Give it your busiest passenger and mail lines, with up to four cars.',
+    japanese: {
+      paint: '#2b3437',
+      boiler: [25, 26],
+      chimney: 'capped',
+      domes: [[90, 104], [62, 76]],
+      deck: 47,
+    },
+  },
+  ef52: {
+    paint: '#6b3a26',
+    role: 'Electric express',
+    shape: 'box',
+    electric: true,
+    modern: true,
+    look: 'A long brown riveted box with small windows and an open platform at each end, on six large wheels and four small pairs.',
+    use: 'It starts slower than the C51 but keeps its pace with a long train and on a climb. Best with three coaches or more.',
+  },
+  d51: {
+    paint: '#2a2f32',
+    role: 'Heavy freight',
+    wheels: [36, 60, 84, 108],
+    radius: 12,
+    lead: [130],
+    trail: [14],
+    stack: [117, 8],
+    discs: true,
+    spokes: '#7d878a',
+    look: 'One long cover runs from the chimney to the dome along the top of the boiler, with smoke plates in front and eight solid driving wheels.',
+    use: 'It does the work of the whole country: long freights, and coaches over the hills. It climbs better than any steam engine but the 4110.',
+    japanese: {
+      paint: '#2a2f32',
+      boiler: [25, 28],
+      chimney: 'plain',
+      domes: [],
+      deck: 53,
+      casing: true,
+      deflectors: true,
+    },
+  },
+  ef58: {
+    paint: '#7fa287',
+    role: 'Electric express',
+    shape: 'rounded',
+    electric: true,
+    modern: true,
+    look: 'A long smooth body in pale green over yellow, with two broad windows at each end, on six large wheels.',
+    use: 'The engine for long passenger trains. The C62 is a little quicker with few cars, but the EF58 costs less, climbs better and catches up with the longest trains.',
+  },
+  c62: {
+    paint: '#272d31',
+    role: 'Fastest steam express',
+    wheels: [46, 77, 108],
+    radius: 16,
+    lead: [128, 142],
+    trail: [9, 23],
+    stack: [117, 13],
+    discs: true,
+    spokes: '#8b9598',
+    look: 'The largest Japanese express: a great black boiler, tall smoke plates, one long dome and three pairs of tall solid wheels between two four-wheel trucks.',
+    use: 'The fastest steam engine here, for mail and coaches between great cities. It is dear to keep and tires on a climb.',
+    japanese: {
+      paint: '#272d31',
+      boiler: [21, 32],
+      chimney: 'plain',
+      domes: [[64, 104]],
+      deck: 48,
+      deflectors: true,
+    },
+  },
+  df50: {
+    paint: '#c4472e',
+    role: 'Mountain diesel',
+    shape: 'box',
+    modern: true,
+    look: 'A vermilion box over gray with a white line between them, rows of louvers and three short trucks.',
+    use: 'Not quick, but strong on hills, with long trains of any kind. It climbs better than the D51.',
+  },
+  kodama: {
+    paint: '#ead9ae',
+    role: 'Electric express',
+    shape: 'highspeed',
+    electric: true,
+    modern: true,
+    coaches: ['#ead9ae', '#a8322d', '#a8322d', '#ead9ae'],
+    look: 'A cream train with red bands and a long bonnet, its cab perched high behind like the flight deck of an airliner.',
+    use: 'Quicker than any engine before it. Run it with a few cars of passengers or mail between large cities.',
+  },
+  dd51: {
+    paint: '#c8492c',
+    role: 'Heavy freight',
+    shape: 'hood',
+    modern: true,
+    look: 'A tall cab in the middle between two long red hoods, with a white band all around and three trucks.',
+    use: 'It replaced the big steam engines. Strong, quick enough for coaches, and a better climber than anything before it.',
+  },
+  'series-0': {
+    paint: '#ece0d1',
+    role: 'High-speed',
+    shape: 'highspeed',
+    electric: true,
+    modern: true,
+    coaches: ['#ece0d1', '#1c4f8a', '#1c4f8a', '#ece0d1'],
+    look: 'The first bullet train: ivory and blue, with a round nose like an airliner and a smooth skirt down to the rails.',
+    use: 'A leap beyond everything before it. Fill it with passengers and mail between distant cities. It loses its lead with heavy freight and on hills.',
+  },
+  ef66: {
+    paint: '#27517f',
+    role: 'Fast electric freight',
+    shape: 'box',
+    electric: true,
+    modern: true,
+    look: 'Deep blue with a cream band, a raised cab and a jutting nose at each end, on three trucks.',
+    use: 'The strongest engine here. Eight cars or a mountain hardly slow it, and it costs far less than a bullet train.',
+  },
+  'series-300': {
+    paint: '#f3f3ee',
+    role: 'High-speed',
+    shape: 'highspeed',
+    electric: true,
+    modern: true,
+    coaches: ['#f3f3ee', '#dfe4e4', '#1c4f8a'],
+    look: 'Plain white with a thin blue line, and a smooth sloping wedge of a nose.',
+    use: 'Much faster than the 0 Series and better with a long train. Put it on your longest passenger lines.',
+  },
+  'series-500': {
+    paint: '#afb4b6',
+    role: 'High-speed',
+    shape: 'highspeed',
+    electric: true,
+    modern: true,
+    coaches: ['#afb4b6', '#5b6063', '#3247c9', '#7f92ad'],
+    look: 'A round gray tube with a blue line, drawn out at the front into a needle, with a bubble of glass for the cab.',
+    use: 'It holds its speed with a long train better than any other bullet train, and climbs better too.',
+  },
+  e5: {
+    paint: '#38907a',
+    role: 'High-speed',
+    shape: 'highspeed',
+    electric: true,
+    modern: true,
+    coaches: ['#eceeed', '#38907a', '#df3687', '#38907a'],
+    look: 'Green above and white below with a pink line between, behind the longest nose of all.',
+    use: 'The fastest train of all. Give it passengers and mail over the greatest distances you have.',
   },
 }
 

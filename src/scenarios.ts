@@ -971,8 +971,7 @@ export const japan: Scenario = {
   },
   townBuys: ['Rice', 'Sake', 'Tea', 'Fish', 'Silk'],
   mainland: true,
-  // MERGE: change this line to `stock: 'japan'` once engines.ts has that list.
-  stock: 'britain',
+  stock: 'japan',
   companies: japaneseCompanies,
   currency: '¥',
   cols: 256,

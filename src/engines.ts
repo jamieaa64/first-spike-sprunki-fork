@@ -62,8 +62,35 @@ const britain = [
   engine('deltic', 'Deltic', 1961, 7800, 3, 0.04, 1981),
   engine('class-47', 'Class 47', 1962, 6600, 2.6, 0.015),
 ]
+// Types that ran in Japan, bought abroad at first and then built at home. Their
+// figures come from the real engines by the method in docs/research-japan.md. The
+// gauge and the wires are left out, so the bullet trains run on any track.
+const japan = [
+  engine('no1', 'No. 1 2-4-0T', 1872, 1600, 1.15, 0.2, 1893),
+  engine('jgr-7010', '7010 Goods 0-6-0', 1874, 2000, 0.95, 0.055, 1891),
+  engine('benkei', 'Benkei 2-6-0', 1880, 1900, 1.05, 0.08, 1897),
+  engine('b6', 'B6 0-6-2T', 1890, 2500, 1.15, 0.04, 1915),
+  engine('jgr-5500', '5500 4-4-0', 1894, 2900, 1.55, 0.12, 1915),
+  engine('jgr-9600', '9600 2-8-0', 1913, 3500, 1.5, 0.028, 1940),
+  engine('jgr-8620', '8620 2-6-0', 1914, 3500, 1.8, 0.09, 1940),
+  engine('jgr-4110', '4110 0-10-0T', 1914, 3100, 1, 0.004, 1940),
+  engine('c51', 'C51 4-6-2', 1919, 4300, 2.1, 0.08, 1947),
+  engine('ef52', 'EF52', 1928, 4600, 2.05, 0.055, 1946),
+  engine('d51', 'D51 2-8-2', 1936, 4600, 1.9, 0.025, 1960),
+  engine('ef58', 'EF58', 1946, 5300, 2.3, 0.045, 1964),
+  engine('c62', 'C62 4-6-4', 1948, 5500, 2.5, 0.065, 1960),
+  engine('df50', 'DF50', 1957, 5100, 2, 0.022, 1970),
+  engine('kodama', '151 Kodama', 1958, 6100, 2.8, 0.075, 1975),
+  engine('dd51', 'DD51', 1962, 5900, 2.3, 0.02, 1985),
+  engine('series-0', '0 Series', 1964, 10500, 3.8, 0.08, 1991),
+  // The last freight engine here, so it stays on sale to the end.
+  engine('ef66', 'EF66', 1968, 7000, 2.7, 0.014, 2060),
+  engine('series-300', '300 Series', 1992, 13000, 4.5, 0.06, 2010),
+  engine('series-500', '500 Series', 1997, 14300, 4.75, 0.05, 2012),
+  engine('e5', 'E5 Series', 2011, 15500, 5, 0.06),
+]
 // What the shops of each part of the world sell.
-export const stocks = { america, britain, europe }
+export const stocks = { america, britain, europe, japan }
 export type Stock = keyof typeof stocks
 // Every type once, though two parts of the world can share one.
 export const engines = [...new Set(Object.values(stocks).flat())]

@@ -1393,8 +1393,16 @@ export function launch(
             -6,
             18,
             12,
-            rainbow(train.name) ? rainbowPaint[i % 6] : '#153856',
+            rainbow(train.name)
+              ? rainbowPaint[i % 6]
+              : (profile(train.engine).coaches?.[0] ?? '#153856'),
           )
+          // A trainset's coaches have a stripe of its color down each side.
+          const stripe = profile(train.engine).coaches?.[2]
+          if (stripe && !rainbow(train.name)) {
+            rect(-9, -5, 18, 1, stripe)
+            rect(-9, 4, 18, 1, stripe)
+          }
           for (let w = -7; w < 7; w += 4) rect(w, -3, 3, 6, '#ffe8ae')
           ctx.restore()
           continue

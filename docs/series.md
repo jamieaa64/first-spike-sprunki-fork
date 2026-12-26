@@ -101,7 +101,7 @@ Missing from this list although the original had them: Grasshopper, Norris, Chal
 | Original | Harbors, river landings and power plants on the USA maps | Built, see [new industries](operations.md#new-industries) |
 | Original | Mallet | Built, for the USA maps |
 | II | Rocket, Deltic, Shay, Big Boy, GG1 and Eurostar | Built, with [their real years](research.md#locomotives) |
-| II, 3 | Japan | Built, see the [operating guide](operations.md#japan). A tunnel under the Tsugaru Strait, the bridges to Shikoku and a separate high-speed line are ideas, listed in [the research](research-japan.md#not-built) |
+| II, 3 | Japan | Built, see the [operating guide](operations.md#japan), with [its own locomotives](research-japan.md#4-locomotives-and-trainsets). A tunnel under the Tsugaru Strait, the bridges to Shikoku and a separate high-speed line are ideas, listed in [the research](research-japan.md#not-built) |
 | Deluxe, II | Africa, Australia, South America and others | Researched for [South Africa](research-south-africa.md), not built |
 | Deluxe | Europe from the 1830s or 1870s | Idea. Needs earlier continental engines |
 | Original | Local, through, express and limited trains | Idea |

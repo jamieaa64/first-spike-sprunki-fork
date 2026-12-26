@@ -108,7 +108,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Silk goes the longest way: silk farms send cocoons to silk mills, and those send silk to weavers, who make textiles. Rice goes to sake breweries. Harbors bring in cotton for the textile mills and buy silk, tea and coal, even with no town in reach. Besides the usual town goods, every town buys rice, sake, tea, fish and silk.
 - Tea and silk farms stand on high ground and rice farms on low ground. Fishing ports, harbors, shipyards and oil terminals stand by the sea.
 - Ore mines and smelters arrive in 1877, paper mills in 1889, power plants in 1895, steel mills and shipyards in 1901, factories in 1915, oil terminals and refineries in 1950, automobile plants in 1952 and electronics works in 1958.
-- It has three rivals of its own. For now its shops sell the British engines.
+- It has three rivals of its own. Its shops sell [its own engines](#engines-of-japan).
 - The wars are not modeled, and no game begins between 1937 and 1950. Smaller islands show on the map without towns. Okinawa is not on it.
 
 ### Railway scenes
@@ -378,6 +378,43 @@ Central Europe sells these in place of the American ones. Prices are in pounds o
 | Eurostar | 1994–2043 | £14,000 | 186 mph | 134 mph |
 
 The TGV Sud-Est and the Eurostar are by far the fastest engines in the game. They suit short trains of passengers and mail between distant cities. With eight cars the Re 6/6 is as fast as the TGV, and climbs better, for much less money. The Eurostar keeps its speed better with a long train.
+
+#### Engines of Japan
+
+These are sold on the [Japan](#japan) map. Prices are in yen of 1872 and follow the [same index](#what-a-dollar-buys). Electric engines and bullet trains run on any track.
+
+| Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | 8 cars on a 4% climb |
+| --- | --- | ---: | ---: | ---: | ---: |
+| No. 1 2-4-0T | 1872–1893 | ¥1,600 | 46 mph | 19 mph | 4 mph |
+| 7010 Goods 0-6-0 | 1874–1891 | ¥2,000 | 38 mph | 27 mph | 10 mph |
+| Benkei 2-6-0 | 1880–1897 | ¥1,900 | 42 mph | 27 mph | 8 mph |
+| B6 0-6-2T | 1890–1915 | ¥2,500 | 46 mph | 36 mph | 15 mph |
+| 5500 4-4-0 | 1894–1915 | ¥2,900 | 62 mph | 34 mph | 9 mph |
+| 9600 2-8-0 | 1913–1940 | ¥3,500 | 60 mph | 50 mph | 24 mph |
+| 8620 2-6-0 | 1914–1940 | ¥3,500 | 72 mph | 44 mph | 13 mph |
+| 4110 0-10-0T | 1914–1940 | ¥3,100 | 40 mph | 39 mph | 33 mph |
+| C51 4-6-2 | 1919–1947 | ¥4,300 | 84 mph | 54 mph | 16 mph |
+| EF52 | 1928–1946 | ¥4,600 | 82 mph | 59 mph | 21 mph |
+| D51 2-8-2 | 1936–1960 | ¥4,600 | 76 mph | 65 mph | 33 mph |
+| EF58 | 1946–1964 | ¥5,300 | 92 mph | 70 mph | 28 mph |
+| C62 4-6-4 | 1948–1960 | ¥5,500 | 100 mph | 69 mph | 23 mph |
+| DF50 | 1957–1970 | ¥5,100 | 80 mph | 69 mph | 37 mph |
+| 151 Kodama | 1958–1975 | ¥6,100 | 112 mph | 73 mph | 23 mph |
+| DD51 | 1962–1985 | ¥5,900 | 92 mph | 81 mph | 45 mph |
+| 0 Series | 1964–1991 | ¥10,500 | 152 mph | 97 mph | 29 mph |
+| EF66 | 1968–2060 | ¥7,000 | 108 mph | 98 mph | 63 mph |
+| 300 Series | 1992–2010 | ¥13,000 | 180 mph | 127 mph | 44 mph |
+| 500 Series | 1997–2012 | ¥14,300 | 190 mph | 141 mph | 53 mph |
+| E5 Series | 2011–2060 | ¥15,500 | 200 mph | 141 mph | 49 mph |
+
+- **1872:** No. 1 does everything, best with one or two cars. The 7010 takes over the freight in 1874.
+- **1910:** the 5500 for coaches and mail, the B6 for freight. The 9600 and the 8620 replace them within four years.
+- **Mountains:** the 4110 crawls on the level, but from about 3% it outpulls everything else of its day with a full train.
+- **1930:** the C51 with a short express, the EF52 with a long one.
+- **1955:** the C62 is quickest, the EF58 cheaper and better with a long train, and the D51 the one for freight and hills.
+- **From 1964:** the 0 Series is a leap in speed, at a much higher price than any engine before it. The 300, 500 and E5 go further. Their coaches match. The EF66 costs far less, and climbs better than all of them.
+
+[Research](research-japan.md#4-locomotives-and-trainsets) has the real figures and how ours were made.
 
 An engine that leaves the shop keeps running. Fast engines suit mail and passengers. Strong ones suit long freight trains.
 

@@ -104,53 +104,102 @@ Since nationalisation ends private competition in reality, the game should simpl
 
 ## 4. Locomotives and trainsets
 
-Gauge: the national system is 1,067 mm; the Shinkansen is standard gauge on its own grade-separated line, 25 kV [V] ([Wikipedia](https://en.wikipedia.org/wiki/Shinkansen)). Links below are ja.wikipedia unless marked. "-" means not found.
+**Current behavior**, unlike the rest of this page. The `japan` stock in [engines.ts](../src/engines.ts) holds these twenty-one types. The Japan map sells them.
 
-| Type | Built | Served | Top km/h | Power | Weight t | Hauled |
-| --- | --- | --- | --- | --- | --- | --- |
-| [150 (No. 1)](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84150%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A), Vulcan, British | 1871 | 1872-1930 | - | TE 2.7 t | 23.5 | mixed |
-| [7100 "Benkei"](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%847100%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A), Porter, US | 1880-89 | 1880-c.1925 | - | TE 2.7 t | 16.4 | Hokkaido mixed |
-| [9600](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%849600%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 1913-26 | to 1976 | 70 | 870 PS | 59.8 | coal, heavy freight |
-| [8620](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%848620%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 1914-29 | to 1975 | 90 | 630 PS | 48.8 | secondary passenger |
-| [4110](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%844110%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A), 0-10-0 tank | 1914-18 | Itaya to 1949 | - | 890 PS | 65.3 | steep passes |
-| [C51](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84C51%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 1919-28 | to 1966 | 95-100 | 1,040 PS | 67.8 | express |
-| [EF52](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84EF52%E5%BD%A2%E9%9B%BB%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) electric | 1928-31 | to 1975 | 95 | 1,350 kW | 108 | passenger |
-| [D51](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84D51%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 1936-45 | to 1975 | 85 | 1,400 PS max | 78.4 | freight, hill passenger |
-| [EF58](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84EF58%E5%BD%A2%E9%9B%BB%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) electric | 1946-58 | to 2009 | 100 | 1,900 kW | 115 | expresses, sleepers |
-| [C62](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84C62%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 1948-49 | to 1973 | 129 (test, 1954) | 2,163 PS max | 88.8 | top expresses |
-| [DF50](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84DF50%E5%BD%A2%E3%83%87%E3%82%A3%E3%83%BC%E3%82%BC%E3%83%AB%E6%A9%9F%E9%96%A2%E8%BB%8A) diesel | 1957-63 | to 1983 | 90 | 1,060-1,200 PS | 81-85 | mixed |
-| [151 "Kodama"](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84181%E7%B3%BB%E9%9B%BB%E8%BB%8A) electric set | 1958-63 | 1958-1982 | 110 | 100 kW a motor | set - | limited express |
-| [DD51](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84DD51%E5%BD%A2%E3%83%87%E3%82%A3%E3%83%BC%E3%82%BC%E3%83%AB%E6%A9%9F%E9%96%A2%E8%BB%8A) diesel | 1962-78 | 1962- | 95 | 2 x 1,000-1,100 PS | 78-84 | freight, sleepers |
-| [0 series](https://en.wikipedia.org/wiki/0_Series_Shinkansen) (en) | 1963-86 | 1964-2008 | 210, later 220 | 11,840 kW (16 cars) | [970](https://ja.wikipedia.org/wiki/%E6%96%B0%E5%B9%B9%E7%B7%9A0%E7%B3%BB%E9%9B%BB%E8%BB%8A) | passengers |
-| [EF66](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84EF66%E5%BD%A2%E9%9B%BB%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) electric | 1968-74, 1989-91 | 1968- | 110 | 3,900 kW | 100.8 | fast freight |
-| [300 series](https://en.wikipedia.org/wiki/300_Series_Shinkansen) (en) | 1990-98 | 1992-2012 | 270 | 12,000 kW | - | Nozomi-class expresses [G] |
-| [500 series](https://en.wikipedia.org/wiki/500_Series_Shinkansen) (en) | 1995-98 | 1997-2027 (planned end 13 January) | 300 | 17,600-18,240 kW | - | passengers |
-| [E5](https://en.wikipedia.org/wiki/E5_Series_Shinkansen) (en) | 2009- | 2011- | 320 | 9,600 kW | 453.5 | passengers |
+No version of the original has Japanese figures, so the values are our own. The real figures were read on 2026-12-26 in the full articles of the Japanese Wikipedia that each name links to, and not through a summary. The articles were not checked against books. **E** marks our estimate and **C** our calculation. Pull is the tractive force in kilonewtons. Weight is in tons, without the tender. In the last columns the figure in brackets is what the method below gives.
 
-### Game sketch [S, numbers are my guesses on the scale of `engines.ts`; untested]
-| id | year | last | price | speed | drag |
-| --- | --- | --- | --- | --- | --- |
-| no1 | 1872 | 1885 | 1200 | 0.7 | 0.22 |
-| benkei | 1880 | 1895 | 1400 | 0.7 | 0.12 |
-| 9600 | 1913 | 1940 | 2800 | 1.1 | 0.025 |
-| 8620 | 1914 | 1940 | 3200 | 1.7 | 0.09 |
-| 4110 | 1914 | 1948 | 2700 | 0.8 | 0.004 |
-| c51 | 1919 | 1945 | 4400 | 2.1 | 0.08 |
-| ef52 | 1928 | 1945 | 4800 | 2.0 | 0.04 |
-| d51 | 1936 | 1960 | 4400 | 1.6 | 0.018 |
-| ef58 | 1946 | 1965 | 5800 | 2.4 | 0.045 |
-| c62 | 1948 | 1960 | 6200 | 2.7 | 0.05 |
-| df50 | 1957 | 1970 | 5000 | 1.9 | 0.04 |
-| kodama | 1958 | 1975 | 6500 | 2.9 | 0.08 |
-| dd51 | 1962 | 1978 | 6200 | 2.3 | 0.018 |
-| series0 | 1964 | 1986 | 12000 | 4.4 | 0.07 |
-| ef66 | 1968 | (none) | 7600 | 2.8 | 0.012 |
-| series300 | 1992 | 2012 | 13500 | 4.65 | 0.06 |
-| series500 | 1997 | 2010 | 15000 | 4.8 | 0.06 |
-| e5 | 2011 | (none) | 16000 | 4.9 | 0.055 |
+| Type | Wheels | Built | Top km/h | Power | Pull | Weight | In the game | Speed | Drag | Price | On sale |
+| --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
+| [No. 1 2-4-0T](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84150%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 2-4-0T | 1871 | 50 E | – | 26 | 23.5 | 46 mph | 1.15 (1.07) | 0.2 (0.207) | 1,600 (1,850) | 1872–1893 |
+| [7010 Goods 0-6-0](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%847010%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 0-6-0 | 1873–75 | 40 E | – | 48 | 26.6 | 38 mph | 0.95 (0.96) | 0.055 (0.056) | 2,000 (2,000) | 1874–1891 |
+| [Benkei 2-6-0](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%847100%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 2-6-0 | 1880–89 | 40 E | – | 26 | 16.4 | 42 mph | 1.05 (0.99) | 0.08 (0.082) | 1,900 (1,950) | 1880–1897 |
+| [B6 0-6-2T](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%842100%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 0-6-2T | 1890–1906 | 50 E | – | 67 (75 later) | 45.5 | 46 mph | 1.15 (1.17) | 0.04 (0.045) | 2,500 (2,500) | 1890–1915 |
+| [5500 4-4-0](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%845500%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 4-4-0 | 1893–98 | 75 E | – | 59 | 34.1 | 62 mph | 1.55 (1.48) | 0.12 (0.123) | 2,900 (2,750) | 1894–1915 |
+| [9600 2-8-0](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%849600%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 2-8-0 | 1913–26 | 70 | 870 PS | 134 | 59.8 | 60 mph | 1.5 (1.56) | 0.028 (0.028) | 3,500 (3,650) | 1913–1940 |
+| [8620 2-6-0](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%848620%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 2-6-0 | 1914–29 | 90 | 630 PS | 91 | 48.8 | 72 mph | 1.8 (1.79) | 0.09 (0.092) | 3,500 (3,550) | 1914–1940 |
+| [4110 0-10-0T](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%844110%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 0-10-0T | 1914–18 | 45 E | 890 PS | 147 | 65.3 | 40 mph | 1 (1.24) | 0.004 (0.027) | 3,100 (2,950) | 1914–1940 |
+| [C51 4-6-2](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84C51%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 4-6-2 | 1919–28 | 95 | 1,040 PS | 115 | 67.8 | 84 mph | 2.1 (1.88) | 0.08 (0.079) | 4,300 (3,850) | 1919–1947 |
+| [EF52](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84EF52%E5%BD%A2%E9%9B%BB%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 2C+C2 | 1928–31 | 95 | 1,350 kW | 197 E | 108 | 82 mph | 2.05 (1.96) | 0.055 (0.056) | 4,600 (4,250) | 1928–1946 |
+| [D51 2-8-2](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84D51%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 2-8-2 | 1935–45 | 85 | 1,400 PS | 166 C | 78.4 | 76 mph | 1.9 (1.92) | 0.025 (0.025) | 4,600 (4,700) | 1936–1960 |
+| [EF58](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84EF58%E5%BD%A2%E9%9B%BB%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 2C+C2 | 1946–58 | 100 | 1,900 kW | 212 E | 115 | 92 mph | 2.3 (2.19) | 0.045 (0.053) | 5,300 (4,900) | 1946–1964 |
+| [C62 4-6-4](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84C62%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | 4-6-4 | 1948–49 | 100 E, 129 on test | 2,163 PS | 136 | 88.8 | 100 mph | 2.5 (2.21) | 0.065 (0.071) | 5,500 (4,800) | 1948–1960 |
+| [DF50](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84DF50%E5%BD%A2%E3%83%87%E3%82%A3%E3%83%BC%E3%82%BC%E3%83%AB%E6%A9%9F%E9%96%A2%E8%BB%8A) | B-B-B | 1957–63 | 90 | 1,060 PS | 214 | 81–85 | 80 mph | 2 (2.18) | 0.022 (0.021) | 5,100 (5,600) | 1957–1970 |
+| [151 Kodama](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84151%E7%B3%BB%E3%83%BB161%E7%B3%BB%E3%83%BB181%E7%B3%BB%E9%9B%BB%E8%BB%8A) | 8 to 12 cars | 1958–63 | 110 | 1,600 kW with 4 motor cars | 120 E | 30–38 a car | 112 mph | 2.8 (2.44) | 0.075 (0.077) | 6,100 (5,300) | 1958–1975 |
+| [DD51](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84DD51%E5%BD%A2%E3%83%87%E3%82%A3%E3%83%BC%E3%82%BC%E3%83%AB%E6%A9%9F%E9%96%A2%E8%BB%8A) | B-2-B | 1962–78 | 95 | 2,000–2,200 PS | 165–177 | 78–84 | 92 mph | 2.3 (2.30) | 0.02 (0.024) | 5,900 (5,850) | 1962–1985 |
+| [0 Series](https://ja.wikipedia.org/wiki/%E6%96%B0%E5%B9%B9%E7%B7%9A0%E7%B3%BB%E9%9B%BB%E8%BB%8A) | 16 cars | 1964–86 | 210 | 11,840 kW | – | 970 | 152 mph | 3.8 (3.54) | 0.08 (0.057) | 10,500 | 1964–1991 |
+| [EF66](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%84EF66%E5%BD%A2%E9%9B%BB%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) | B-B-B | 1968–74, 1989–91 | 110 | 3,900 kW | 247 E | 100.8 | 108 mph | 2.7 (2.56) | 0.014 (0.019) | 7,000 (6,700) | 1968–2060 |
+| [300 Series](https://ja.wikipedia.org/wiki/%E6%96%B0%E5%B9%B9%E7%B7%9A300%E7%B3%BB%E9%9B%BB%E8%BB%8A) | 16 cars | 1990–98 | 270 | 12,000 kW | – | 710 | 180 mph | 4.5 (4.61) | 0.06 (0.056) | 13,000 | 1992–2010 |
+| [500 Series](https://ja.wikipedia.org/wiki/%E6%96%B0%E5%B9%B9%E7%B7%9A500%E7%B3%BB%E9%9B%BB%E8%BB%8A) | 16 cars | 1995–98 | 300 | 17,600 kW | – | 630 | 190 mph | 4.75 (4.99) | 0.05 (0.045) | 14,300 | 1997–2012 |
+| [E5 Series](https://ja.wikipedia.org/wiki/%E6%96%B0%E5%B9%B9%E7%B7%9AE5%E7%B3%BB%E3%83%BBH5%E7%B3%BB%E9%9B%BB%E8%BB%8A) | 10 cars | 2009– | 320 | 9,600 kW | – | 453.5 | 200 mph | 5 (5.52) | 0.06 (0.063) | 15,500 | 2011–2060 |
 
-- There is a gap 1885-1913 in this list: add one or two imported British, American or German tender engines (Japan bought many [G]); I did not research them. This is the weakest part of the roster.
-- Gauge [S]: first build, ignore it, as wires are ignored. Later, a "new line" track type from 1964 that only Shinkansen sets use, dear, passengers only. That is the map's best original mechanic.
+### How the values were made
+
+The engines of America, Britain and Europe were set beside their real figures, twenty-eight types in all, from the infoboxes of their articles in the English, German and French Wikipedia (for example [GG1](https://en.wikipedia.org/wiki/Pennsylvania_Railroad_class_GG1), [Class 47](https://en.wikipedia.org/wiki/British_Rail_Class_47), [01](https://de.wikipedia.org/wiki/DR-Baureihe_01), [Re 6/6](https://de.wikipedia.org/wiki/SBB_Re_6/6) and [242 A 1](https://fr.wikipedia.org/wiki/242_A_1)). The USRA light Mikado and the Pennsylvania K4 stand for the Mikado and the Pacific. Fitted curves give the relation the game already follows, and the Japanese figures go through the same curves.
+
+- **Speed** in squares a second is 0.152 × (km/h)^0.533 × e^(0.466 × (year − 1900) / 100). Fitted on twenty-two types, it explains 86% of the difference between them and is off by about 10%.
+- **Drag** is 1.77 × (kN)^−0.655, and 0.40 times that for an engine built for freight. Twenty-three types, 91%, off by about 26%.
+- **Price** follows from the game's own values: 1,486 × speed^0.935 × drag^−0.128 × e^(0.184 × (year − 1900) / 100). Forty-nine types, 98%, off by about 8%. The price index then applies, as everywhere.
+- **Upkeep** is worked out from the price, and hill climbing from the drag, for every engine in the game. Neither has a number of its own.
+- **Trainsets.** The TGV and the Eurostar show that a set costs about 1.27 times what the price curve gives. Their drag falls with power, from 0.08 at 6,450 kW to 0.055 at 12,240 kW, and the brackets above follow that line.
+- **Estimates.** An electric engine's pull at the start is taken as a quarter of the weight on its driving wheels. The D51's is worked out from its cylinders and 14 kg/cm² of steam. The top speeds of the oldest engines, the 4110 and the C62 in service are estimates. No article gives them.
+
+Most values are the curve's, rounded. These were moved by judgment:
+
+| Engine | Change | Why |
+| --- | --- | --- |
+| No. 1, Benkei | A little quicker, and No. 1 cheaper | No. 1 is alone for two years. Benkei has to differ from the 7010 |
+| 4110 | Slower, with a drag of 0.004 | It is the steep-pass engine. The curve made it a slower 9600 with no use of its own. The Shay is set apart from its real pull in the same way |
+| C51, C62 | About a tenth quicker | The expresses of their time. Test runs reached 120 and 129 km/h |
+| D51 | A little cheaper | It should replace the 9600 |
+| EF58 | A little quicker, and less drag | It has to be worth more than the EF52 |
+| DF50 | Slower and cheaper | Its real power was low. It is the climber of 1957, until the DD51 |
+| Kodama | 15% quicker | One set reached 163 km/h on test. It leads up to the 0 Series |
+| 0 Series | Quicker, with the TGV's drag | It is the reward, and still well below the TGV. Its real set was heavy |
+| DD51, EF66 | Less drag | They replace steam, and the EF66 pulls beside an SD40 |
+| 300, 500 and E5 | Slower than the curve | The Eurostar is too. In miles per hour they come near the real speeds |
+
+### How they compare
+
+Two checks were run on 2026-12-26. The first works out a year's income after upkeep and a twentieth of the price, in money of 1872, from the game's own functions for speed, pay and upkeep. The line is 40 squares long. On the steep one, half of each trip climbs 4%. The Japanese engine and the foreign one are the best on sale for each job.
+
+| Year | Riders, 2 cars, level | Riders, 4 cars, steep | Coal, 8 cars, level | Coal, 8 cars, steep |
+| --- | --- | --- | --- | --- |
+| 1872 | No. 1 1,830, Stirling Single 3,443 | No. 1 504, Consolidation 2,513 | No. 1 1,102, Consolidation 2,182 | No. 1 253, Consolidation 1,270 |
+| 1895 | 5500 2,481, Atlantic 3,883 | B6 1,824, Webb Compound 2,667 | B6 1,987, Atlantic 2,635 | B6 1,084, Webb Compound 1,566 |
+| 1910 | 5500 2,186, Bavarian S 3/6 3,893 | B6 1,601, Mikado 3,399 | B6 1,907, Mikado 2,938 | B6 1,040, Mikado 1,792 |
+| 1920 | C51 3,161, Bavarian S 3/6 3,605 | 9600 2,669, Swiss Crocodile 3,367 | C51 2,716, Bavarian S 3/6 2,870 | 4110 1,810, Swiss Crocodile 1,981 |
+| 1937 | C51 2,798, E-unit 4,020 | D51 3,490, GG1 4,747 | D51 3,119, DRG E 18 3,816 | D51 2,020, Mallet 2,406 |
+| 1955 | C62 3,019, E-unit 3,579 | D51 3,109, GP7 4,897 | EF58 3,209, SNCF 242 A 1 3,783 | D51 1,936, GP7 2,669 |
+| 1966 | 0 Series 4,460, DB V 200 3,980 | DD51 4,272, DB E 40 5,624 | 0 Series 3,758, DB V 200 4,157 | DD51 2,469, SD40 3,297 |
+| 1980 | 0 Series 4,100, TGV Sud-Est 5,070 | EF66 5,139, Swiss Re 6/6 7,077 | EF66 3,943, Swiss Re 6/6 4,704 | EF66 3,172, Swiss Re 6/6 3,890 |
+| 1995 | 300 Series 4,571, TGV Sud-Est 4,660 | EF66 4,753, Swiss Re 6/6 6,559 | 300 Series 4,387, Eurostar 4,670 | EF66 3,061, Swiss Re 6/6 3,760 |
+| 2012 | 500 Series 4,659, TGV Sud-Est 4,257 | 500 Series 5,453, Swiss Re 6/6 6,048 | 500 Series 4,451, Eurostar 4,478 | EF66 2,942, Swiss Re 6/6 3,615 |
+
+The second ran real trains for five years on Great Divide, one line level and one with climbs of 2%. The order was much the same there, except that the station's supply held all freight engines close together. The 4110 earned less than the 9600 at 2%. It pays from about 3%, with a long train.
+
+- Japan's engines earn less than those of other maps, most of all from 1902 to 1913. The narrow gauge kept the real ones slower. They cost less too.
+- From 1964 passengers pay as well as anywhere. The EF66 stays the better buy for coal on hills, and it costs half as much as the later sets.
+- In every period one engine is best for short fast trains and another for long trains or climbs.
+
+### The choice of types
+
+- **1885 to 1913.** The B6 and the 5500 fill the gap. The B6 is four classes of one British design, 2100, 2120, 2400 and 2500. It was the main freight engine of its time, and more than 500 were built in Britain, Germany, America and Japan. The 5500 came from Beyer, Peacock, and 72 ran as the chief passenger engine of the Nippon Railway and others.
+- **1874.** The 7010 is an extra. No. 1 would otherwise be alone until 1880. It hauled freight between Osaka and Kobe from December 1874.
+- **Next in line:** the Borsig [8850](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%848850%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) of 1911, a German 4-6-0 that hauled Japan's first special express from June 1912. It would lift the weak years before the C51. The 8620 follows so soon that it was left out. The American [9200](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%849200%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A) of 1905 is another, for freight.
+- **Last years** are ours. The EF66 stays on sale to 2060, so that a freight engine is there to the end of a hundred-year career from 1955. That is a liberty: the last one was built in 1991.
+- **No. 1** was a single engine. Selling many is a liberty, as with the 242 A 1.
+
+### The drawings
+
+Our own, in the shapes and colors of the articles and photographs there. Nothing is traced, and there are no badges or lettering.
+
+- Checked in the articles: No. 1's green with yellow lines, which is itself a museum's guess at the opening day, the EF58's pale green over yellow of 1956, the DF50's vermilion and gray of about 1963, the DD51's orange with a white band, the Kodama's cream and red, the ivory and blue of the 0 Series, the EF66's blue and cream, and the colors of the 500 Series and the E5.
+- The D51 wears the long cover of the first ninety-five, numbers 1 to 85 and 91 to 100. Later ones had an ordinary dome.
+- The C62 and the D51 have smoke plates and solid wheels. The C51 and the 8620 were built without plates and got them later, so ours have none.
+- **Not verified:** the colors of the 7010, the 5500 and Benkei's cab when they were new, and the shade of the EF52.
+- The pictures leave out the tenders, as for every engine here.
+
+**Proposal.** The Shinkansen has its own standard gauge line in reality. A new kind of track from 1964, dear and for passenger sets only, would be this map's best mechanic. It is not built, so bullet trains run on any track. Gauge and wires are ignored.
 
 ## 5. Industries
 
@@ -240,7 +289,7 @@ Gauge: the national system is 1,067 mm; the Shinkansen is standard gauge on its 
 ## Biggest uncertainties
 1. 1920-1950 city figures are mostly missing; pre- and post-1970 boundaries differ.
 2. Rivers data for Japan in Natural Earth, and the narrow straits, unchecked against a generated map.
-3. No engines researched for 1885-1913.
+3. Top speeds of the oldest engines, and the paint of some, see section 4.
 4. Many industry locations and dates are [G].
 5. Census CSV rows were read through a summarizer from a mis-encoded file.
 

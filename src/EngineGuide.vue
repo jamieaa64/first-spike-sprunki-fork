@@ -46,6 +46,7 @@ const rivals = [
   ['atlantic', 'mikado'],
   ['stirling', 'webb'],
   ['de-glehn', 'p8'],
+  ['c51', 'd51'],
 ]
   .map((pair) => pair.flatMap((id) => stock.find((m) => m.id === id) ?? []))
   .find((pair) => pair.length === 2)!
