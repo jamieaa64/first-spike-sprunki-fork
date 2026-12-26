@@ -2,10 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { engineModel } from './engines'
 import Consist from './Consist.vue'
-import type { State } from './sim'
 import type { Train } from './trains'
 
-const props = defineProps<{ train: Train; state: State }>()
+const props = defineProps<{ train: Train; time: number }>()
 const engine = computed(() => engineModel(props.train.engine)!)
 const moving = computed(
   () =>
@@ -14,7 +13,7 @@ const moving = computed(
 // Drive the whole scene from the game clock. No separate animation timer.
 const road = ref(0)
 watch(
-  () => props.state.time,
+  () => props.time,
   (now, before) => {
     if (moving.value) road.value += (now - before) * engine.value.speed * 72
   },

@@ -72,6 +72,7 @@ const names: Record<Account, string> = {
   equipment: 'Engines and cars',
   bonds: 'Bonds sold and repaid',
   shares: 'Shares and other railroads',
+  bonus: 'Coast-to-coast bonus',
 }
 const account = (a: Account) => line(names[a], (i) => all.value[i][a])
 const sum = (book: Book, of: Account[]) => of.reduce((n, a) => n + book[a], 0)

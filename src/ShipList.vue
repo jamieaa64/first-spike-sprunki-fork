@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, shallowRef, toRaw, watch } from 'vue'
+import { computed, onUnmounted, shallowRef, watch } from 'vue'
 import { options, type Catchment } from './market'
 import { carSize, shuttle } from './trains'
 import type { Traffic } from './pay'
@@ -93,22 +93,55 @@ const rank = (state: State, list: Shipment[]) =>
     })
     .sort((a, b) => b.worth - a.worth)
 // A large railway has thousands of pairs, too many to work out again at every
-// change. So this looks at the plain state, once a second and when the engine
+// change. So this looks once a second and when the engine
 // or the railway changes.
-const survey = () => {
-  const state = toRaw(props.state)
+type Ranked = ReturnType<typeof rank>
+const surveyed = shallowRef<{
+  ready: Ranked
+  rest: Shipment[]
+  // Not looked over for the first time yet.
+  early?: boolean
+}>({
+  early: true,
+  ready: [],
+  rest: [],
+})
+// Works for a few milliseconds at a time, so that the game runs on meanwhile.
+const slice = 6
+let turn = 0,
+  busy = false
+function refresh() {
+  const mine = ++turn
+  busy = true
+  const { state } = props
   const all = listShipments(state)
-  const open = new Set(all.filter((shipment) => connected(state, shipment)))
-  return { ready: rank(state, [...open]), rest: all.filter((s) => !open.has(s)) }
+  const ready: Ranked = [],
+    rest: Shipment[] = []
+  let i = 0
+  const work = () => {
+    if (mine !== turn) return
+    const until = performance.now() + slice
+    while (i < all.length && performance.now() < until) {
+      const shipment = all[i++]
+      if (connected(state, shipment)) ready.push(...rank(state, [shipment]))
+      else rest.push(shipment)
+    }
+    if (i < all.length) return void setTimeout(work, 20)
+    busy = false
+    surveyed.value = { ready: ready.sort((a, b) => b.worth - a.worth), rest }
+  }
+  work()
 }
-const surveyed = shallowRef(survey())
-const refresh = () => (surveyed.value = survey())
+refresh()
 watch(
   () => [props.engine, props.areas, props.state.track.length],
   refresh,
 )
-const timer = setInterval(refresh, 1000)
-onUnmounted(() => clearInterval(timer))
+const timer = setInterval(() => busy || refresh(), 1000)
+onUnmounted(() => {
+  clearInterval(timer)
+  turn++
+})
 const ready = computed(() => surveyed.value.ready)
 const shown = 6
 // A large railway could carry thousands of things, so the rest are left out.
@@ -131,6 +164,7 @@ const name = (i: number) => props.sim.nameOf(props.state, i)
 
 <template>
   <h2>What to ship</h2>
+  <p v-if="surveyed.early">Your agents are looking over the lines…</p>
   <p v-if="ready.length">
     One car at current queues, best earners first. Estimates
     exclude waits and costs. Choose a route to plan a train.

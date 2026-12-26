@@ -22,7 +22,7 @@
 
 ## Not done
 
-- **Caps.** Still 32 and 32. `clear` in `src/sim/signals.ts` looks through every train for each waiting one. Counting the trains in each block once per second instead cut a game second with 300 trains and 258 stations from 45 ms to 1.4 ms in a trial copy, with an identical result. With 2,000 trains it took 2.8 ms. Drawing that many trains in a browser is untested.
+- **Caps and train list.** Done afterwards, see [the next handoff](handoff-2026-12-26-large-railways-claude.md). What follows is how it stood. Still 32 and 32. `clear` in `src/sim/signals.ts` looks through every train for each waiting one. Counting the trains in each block once per second instead cut a game second with 300 trains and 258 stations from 45 ms to 1.4 ms in a trial copy, with an identical result. With 2,000 trains it took 2.8 ms. Drawing that many trains in a browser is untested.
 - **Screens.** Proposed: a compact train list with search, sorting and filters, trains grouped by route with orders for the group, a list of trains that need attention, the same kind of list for stations, and a zoomed-out map that shows busy lines instead of every train.
 - England and Central Europe.
 - Nobody has played with these prices. A line first opened in 1930 takes five to eight years to repay itself, which may be too slow.

@@ -13,6 +13,6 @@ export const engineShopPrice = 1700
 // period in which it passes through one. The original's shops also save 75%.
 export const shopPrice = 400
 export const shopRate = 0.25
-// The original game's limit.
+// The original game's limit, kept on all maps but the regions.
 export const maxStations = 32
 export const depot = stationSize(1).price

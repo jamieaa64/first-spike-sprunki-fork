@@ -94,19 +94,39 @@ export function createSignals({
     return !s.dispatcher || occupants(s, block).length < (block?.double ? 2 : 1)
   }
 
-  // Lets waiting trains into free blocks.
+  // The blocks, with the trains in each counted once, since a large railway has
+  // hundreds of both.
+  function traffic(s: State) {
+    const map = blocks(s)
+    const ahead = (t: Train) => map.at(t.last, t.path[t.path.indexOf(t.last) + 1])
+    const running = new Map<Block | undefined, number>()
+    const count = (block: Block | undefined, n: number) =>
+      running.set(block, (running.get(block) ?? 0) + n)
+    for (const t of s.trains)
+      if (t.moving && t.held === null) count(ahead(t), 1)
+    const free = (block?: Block) =>
+      !(s.washout && block?.edges.some(([a, b]) => washed(s, a, b))) &&
+      (!s.dispatcher || (running.get(block) ?? 0) < (block?.double ? 2 : 1))
+    return { around: map.around, ahead, count, free }
+  }
+
+  // Lets waiting trains into free blocks, and keeps the count up to date.
   function signalTrains(s: State, second: number) {
+    const { ahead, count, free } = traffic(s)
     for (const t of s.trains.filter((t) => t.held !== null).sort(rightOfWay))
       while (t.held !== null && !t.paused) {
         const next = t.path[t.path.indexOf(t.last) + 1]
         const order = s.dispatcher ? orderAt(s, t.last, next) : undefined
         if (order === 'hold') break
-        if (!order && !clear(s, blockAhead(s, t))) break
+        const block = ahead(t)
+        if (!order && !free(block)) break
         if (order) s.overrides = without(s, t.last, next)
         t.forced = order === 'proceed'
         t.held = null
+        count(block, 1)
         const { from, to } = segment(s, t)
         if (to.time > from.time) break
+        count(block, -1)
         t.last = to.p
         t.held = second
         t.forced = false
@@ -116,11 +136,12 @@ export function createSignals({
   // Counts the trains kept waiting by others. A pause, a Hold signal and a
   // washed out bridge are not the traffic's fault.
   function countWaits(s: State) {
+    const map = blocks(s)
     for (const t of s.trains) {
       if (t.held === null || t.paused) continue
       const p = t.last
       const q = t.path[t.path.indexOf(p) + 1]
-      const block = blockAhead(s, t)
+      const block = map.at(p, q)
       if (orderAt(s, p, q) === 'hold') continue
       if (block?.edges.some(([a, b]) => washed(s, a, b))) continue
       t.waits[0]++
@@ -198,6 +219,7 @@ export function createSignals({
     blockAhead,
     occupants,
     clear,
+    traffic,
     signalTrains,
     countWaits,
     jam,

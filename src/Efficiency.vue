@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { Simulation, State } from './sim'
 import type { Train } from './trains'
 import { periods, receipts } from './books'
@@ -47,6 +47,7 @@ const net = (t: Train) => sum(t.receipts) - sum(t.upkeep)
 const trains = computed(() =>
   [...props.state.trains].sort((a, b) => net(b) - net(a)),
 )
+const most = ref(20)
 </script>
 
 <template>
@@ -84,7 +85,7 @@ const trains = computed(() =>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="t in trains" :key="t.id">
+        <tr v-for="t in trains.slice(0, most)" :key="t.id">
           <th scope="row">
             <button @click="emit('train', t.id)">№ {{ t.id }}</button>
             {{ t.stops.map(({ town }) => sim.nameOf(state, town)).join(' → ') }}
@@ -94,6 +95,9 @@ const trains = computed(() =>
         </tr>
       </tbody>
     </table>
+    <button v-if="trains.length > most" @click="most = 2 * most">
+      Show more · {{ trains.length - most }} left
+    </button>
     <p>Net is receipts less the train’s own upkeep.</p>
   </template>
 </template>

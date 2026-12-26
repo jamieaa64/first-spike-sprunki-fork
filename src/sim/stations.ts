@@ -19,6 +19,7 @@ import type { TrackPart } from './track.ts'
 import type { SignalsPart } from './signals.ts'
 
 export function createStations({
+  limited,
   near,
   gap,
   towns,
@@ -133,7 +134,7 @@ export function createStations({
                 '.'
               : crowded(s, s.stations, town, p, reach)
                 ? 'Too close to another station.'
-                : stationCount(s) >= maxStations
+                : limited && stationCount(s) >= maxStations
                   ? 'A railroad can have ' + maxStations + ' stations at most.'
                   : budgetError(s, cost, stationCount(s) ? 0 : 1)
     return {

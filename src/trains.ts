@@ -4,6 +4,7 @@ import type { Traffic } from './pay.ts'
 // The original game's limits.
 export const maxStops = 4
 export const maxCars = 8
+// Kept on all maps but the regions, as is the limit on stations.
 export const maxTrains = 32
 // When to leave a stop: at once, with anything aboard, or with every car full.
 export type Wait = 'none' | 'any' | 'full'

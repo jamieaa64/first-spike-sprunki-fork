@@ -66,7 +66,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | R04 | Station placement | Partial | Placed on the player's own track, in a chosen size. One station per town, farm, camp or mine. Depot, station and terminal reach one, two and three tiles. Areas may not overlap. | SIM, M 56–60 |
 | R05 | Station improvements | Partial | Engine and maintenance shops only. No yards, storage or passenger amenities. | SIM, UI, M 61–64 |
 | R06 | Pathfinding | Working | Shortest built distance at each departure. Tile centers make junctions. A new shortcut applies from the next departure. | SIM, TEST |
-| R07 | Equipment purchase | Working | Engines for sale that year and up to eight cars of mixed types. New trains are built at an engine shop. Up to 32 trains. | SIM, UI, TEST |
+| R07 | Equipment purchase | Working | Engines for sale that year and up to eight cars of mixed types. New trains are built at an engine shop. Up to 32 trains on small maps. | SIM, UI, TEST |
 | R08 | Recurring train orders | Partial | Two to four stops with a car list at each. Passengers and mail load both ways by default. Freight returns empty unless cars are added. Routes can be changed. | SIM, M 69–78 |
 | R09 | Loading policy | Partial | Each stop leaves at once, with any load or with every car full. No timetable, maximum wait or configurable priority. | SIM, M 75–78, 82 |
 | R10 | Train management | Partial | Numbered roster, cargo, wait status, trips, age, upkeep, yearly receipts and net after train upkeep. The animated train view opens from the map or roster. Replace, retire, pause at the next signal or change route and cars. No naming or temporary diversion. | UI, M 65–78, 92 |

@@ -86,7 +86,7 @@ export function launch(
     industry,
     coverage,
     areasOf,
-    blocksAt,
+    traffic,
     networks,
     places,
     inReach,
@@ -132,6 +132,30 @@ export function launch(
     a < camera.x + view.width / camera.zoom + margin &&
     b < camera.y + view.height / camera.zoom + margin
   // The small overview, away from the edge of the map so it never hides one.
+  // Whether any of a path could be in sight. A path never changes.
+  const bounds = new WeakMap<number[], [number, number, number, number]>()
+  function onScreen(path: number[]) {
+    let box = bounds.get(path)
+    if (!box) {
+      const across = path.map(px),
+        down = path.map(py)
+      box = [
+        Math.min(...across),
+        Math.min(...down),
+        Math.max(...across),
+        Math.max(...down),
+      ]
+      bounds.set(path, box)
+    }
+    const [left, top, right, bottom] = box
+    const margin = size
+    return (
+      right > camera.x - margin &&
+      bottom > camera.y - margin &&
+      left < camera.x + view.width / camera.zoom + margin &&
+      top < camera.y + view.height / camera.zoom + margin
+    )
+  }
   function overview() {
     const w = view.width * 0.2,
       h = (w * height) / width
@@ -976,13 +1000,14 @@ export function launch(
       ctx.restore()
     })
     // A lamp on each side of a signal: green if another train may enter.
-    if (state.dispatcher)
+    if (state.dispatcher) {
+      const { around, free } = traffic(state)
       for (const p of [
         ...state.stations.filter((p) => p >= 0),
         ...state.towers,
       ])
-        for (const { edges, clear } of blocksAt(state, p))
-          for (const [a, b] of edges) {
+        for (const block of seen(px(p), py(p)) ? around(p) : [])
+          for (const [a, b] of block.edges) {
             if (a !== p && b !== p) continue
             const q = a === p ? b : a
             const far = Math.hypot(px(q) - px(p), py(q) - py(p))
@@ -998,7 +1023,7 @@ export function launch(
             ctx.fillStyle =
               order === 'proceed'
                 ? '#f5c933'
-                : clear && !order
+                : free(block) && !order
                   ? '#4fc06a'
                   : '#e0402a'
             ctx.fill()
@@ -1007,6 +1032,7 @@ export function launch(
             ctx.lineWidth = order ? 3 : 1.5
             ctx.stroke()
           }
+    }
     if (siting) {
       // The player's own track, where a station can stand, and those built.
       ctx.strokeStyle = '#fff6cf'
@@ -1062,6 +1088,8 @@ export function launch(
       ctx.stroke()
     }
     for (const train of state.trains) {
+      // Most trains of a large railway are out of sight.
+      if (!onScreen(train.path)) continue
       // Each car follows the track around bends and rolls out of the depot.
       const place = (offset: number) => {
         const pos = position(state, train, state.time % 1, offset / size)

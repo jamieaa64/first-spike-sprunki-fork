@@ -114,6 +114,8 @@ export function createLand(scenario: Scenario) {
   const valid = (p: number) => Number.isInteger(p) && p >= 0 && p < cols * rows
 
   return {
+    // A region has no limit on trains and stations.
+    limited: !scenario.terrain,
     cols,
     rows,
     river,

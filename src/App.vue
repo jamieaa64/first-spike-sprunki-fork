@@ -13,6 +13,8 @@ import {
   shallowRef,
 } from 'vue'
 import { createSimulation, shuttle } from './sim'
+import { live, through } from './live'
+import TrainList from './TrainList.vue'
 import { nameLimit } from './sim/state.ts'
 import { carSize, copyStops, maxStops, type Stop, type Train } from './trains'
 import { towerPrice } from './signals'
@@ -77,23 +79,7 @@ import {
 const request = new URLSearchParams(location.search)
 const scenario =
   scenarios.find((s) => s.id === request.get('scenario')) ?? scenarios[0]
-const sim = createSimulation(scenario)
-const {
-  fresh,
-  tick,
-  stakes,
-  networks,
-  service,
-  dispatch,
-  near,
-  restore,
-  coverage,
-  options,
-  age,
-  yearlyUpkeep,
-  replaceEngine,
-  retire,
-} = sim
+const engineRoom = createSimulation(scenario)
 // Chosen before a new game, as in the original.
 const rivalry = ref<Competition>('friendly')
 const competitionNames: Record<Competition, string> = {
@@ -103,24 +89,73 @@ const competitionNames: Record<Competition, string> = {
 }
 const difficulty = ref<Level>('branch')
 const newGame = () => {
-  const s = fresh(undefined, Math.floor(Math.random() * 2 ** 32))
+  const s = engineRoom.fresh(undefined, Math.floor(Math.random() * 2 ** 32))
   // The worked examples and browser checks use the maps as they were drawn.
-  if (request.get('layout') !== 'standard') sim.shuffleIndustries(s)
+  if (request.get('layout') !== 'standard') engineRoom.shuffleIndustries(s)
   s.competition = rivalry.value
-  sim.setLevel(s, difficulty.value)
+  engineRoom.setLevel(s, difficulty.value)
   return s
 }
 const key = scenario.id + ':save'
-const state = reactive(newGame()),
-  // Paused at first, so there is time to look at the map.
-  speed = ref(0),
+// The clock and the map use the railway itself. The rest of the screen reads it
+// through `state`, which is refreshed a few times a second and after each order.
+const railway = newGame()
+const link = live(railway)
+const { view: state, refresh } = link
+const sim = through(
+  engineRoom,
+  link,
+  [
+    'dispatch',
+    'reroute',
+    'replaceEngine',
+    'retire',
+    'pause',
+    'layTrack',
+    'placeStation',
+    'buildTower',
+    'buildShop',
+    'doubleTrack',
+    'upgradeBridge',
+    'removeTrack',
+    'setSignal',
+    'setDispatcher',
+    'invest',
+    'nameRailroad',
+    'endCareer',
+    'sellBond',
+    'repayBond',
+    'repayRivalBond',
+    'declareBankruptcy',
+    'acceptOffer',
+    'tradeStock',
+    'tender',
+    'takeCash',
+    'orderTrack',
+  ],
+)
+const {
+  stakes,
+  networks,
+  service,
+  dispatch,
+  near,
+  coverage,
+  options,
+  age,
+  yearlyUpkeep,
+  replaceEngine,
+  retire,
+} = sim
+// Paused at first, so there is time to look at the map.
+const speed = ref(0),
   saved = ref(true),
   blocked = ref(false)
 let unreadable = false
 try {
   const raw = localStorage.getItem(key)
   unreadable = raw !== null
-  if (raw) Object.assign(state, restore(raw))
+  if (raw) Object.assign(railway, engineRoom.restore(raw))
 } catch {
   blocked.value = true
   saved.value = false
@@ -279,6 +314,8 @@ const points = ref<number[]>([]),
 // The route on the Trains tab: a new train's, or the one being changed.
 const plan = ref<Stop[]>([]),
   editing = ref<number | null>(null),
+  // The other trains that will change with it.
+  others = ref<number[]>([]),
   engine = ref<string>(catalog(sim.year(state))[0].id)
 const selectedId = ref<number | undefined>(state.trains[0]?.id)
 const selected = computed(() =>
@@ -356,9 +393,13 @@ const spotBlocks = computed(() =>
     ? sim.blocksAt(state, spot.value)
     : [],
 )
-const industry = computed(() =>
-  sim.areasOf(state),
-)
+// Lists worked out from them stay as they are until something here changes.
+const industry = computed<ReturnType<typeof sim.areasOf>>((before) => {
+  const now = sim.areasOf(state)
+  return before?.length === now.length && now.every((a, i) => a === before[i])
+    ? before
+    : now
+})
 // Highlight only routes that can actually carry the selected freight.
 const freightPaths = computed(() => {
   const c = inspecting.value && cargo.value
@@ -458,9 +499,32 @@ function pickups(i: number) {
 const connected = (a: number, b: number) =>
   network.value[a] >= 0 && network.value[a] === network.value[b]
 const edited = computed(() => state.trains.find((t) => t.id === editing.value))
+const changing = computed(() => {
+  const ids = new Set([editing.value, ...others.value])
+  return state.trains.filter((t) => ids.has(t.id))
+})
 const offer = computed(() => {
   const train = edited.value
   if (!train) return service(state, plan.value, engine.value)
+  if (changing.value.length > 1) {
+    // Those that cannot change now keep their route.
+    const errors = changing.value.map((t) =>
+      sim.rerouteError(state, t, plan.value),
+    )
+    const able = changing.value.filter((_, i) => !errors[i])
+    const price = able.reduce(
+      (sum, t) => sum + sim.rerouteCost(state, t, plan.value),
+      0,
+    )
+    return {
+      price,
+      error: !able.length
+        ? errors[0]
+        : price > state.cash
+          ? 'Insufficient funds.'
+          : '',
+    }
+  }
   const planned = sim.planError(state, plan.value)
   return {
     price: planned ? 0 : sim.rerouteCost(state, train, plan.value),
@@ -469,6 +533,7 @@ const offer = computed(() => {
 })
 function propose(a: number, b: number, cargo?: Traffic) {
   editing.value = null
+  others.value = []
   engine.value = shop.value[0].id
   const goods = (from: number, to: number) =>
     options(from, to, state.stations, state.reach, state.sites)[0]
@@ -483,19 +548,30 @@ function proposeFirst() {
   for (let a = 0; a < n; a++)
     for (let b = a + 1; b < n; b++) if (connected(a, b)) return propose(a, b)
   editing.value = null
+  others.value = []
   plan.value = []
 }
 const stops = computed(() =>
   towns.value.map((t, i) => ({ ...t, i })).filter((t) => state.stations[t.i] >= 0),
 )
 const grid = ref(true)
-let reel = moments(sim, state)
+let reel = moments(engineRoom, railway)
+// Moves with every step of the clock, for what has to run smoothly.
+const clockTime = ref(railway.time)
 const frame = shallowRef<ReturnType<typeof reel.advance>>(null)
 function skipMoment() {
   reel.skip()
   frame.value = null
 }
-const tiles = computed(() => board(sim, state))
+// The ground takes long to draw, so it stays until a town or industry changes.
+const ground = computed(() =>
+  [
+    state.sites.map(({ p, kind }) => p + kind),
+    state.people,
+    sim.towns.map((_, i) => +sim.settled(state, i)),
+  ].join('|'),
+)
+const tiles = computed(() => (void ground.value, board(engineRoom, railway)))
 const square = ref(-1)
 const description = computed(() =>
   square.value < 0 ? '' : squareInfo(sim, state, tiles.value, square.value),
@@ -619,8 +695,9 @@ async function ship(a: number, b: number, cargo: Traffic) {
   await nextTick()
   document.getElementById('dispatch')?.scrollIntoView({ block: 'start' })
 }
-function edit(t: Train) {
+function edit(t: Train, all: number[] = []) {
   editing.value = t.id
+  others.value = all.filter((id) => id !== t.id)
   plan.value = copyStops(t.stops)
   mode(false)
   reveal()
@@ -636,7 +713,7 @@ function clearSurvey() {
 function save() {
   if (blocked.value) return
   try {
-    localStorage.setItem(key, JSON.stringify(state))
+    localStorage.setItem(key, JSON.stringify(railway))
     saved.value = true
   } catch {
     saved.value = false
@@ -924,9 +1001,41 @@ function startService(a: number, b: number) {
   mode(false)
   reveal()
 }
+function changeAll() {
+  const all = changing.value.map(({ id }) => id)
+  const failed = all.filter((id) => !sim.reroute(state, id, plan.value))
+  proposeFirst()
+  message.value =
+    all.length -
+    failed.length +
+    ' trains take their new route from the next station.' +
+    (failed.length
+      ? ' These could not change: № ' + failed.slice(0, 10).join(', ') + (failed.length > 10 ? ' and others.' : '.')
+      : '')
+  save()
+}
+function editTrains(ids: number[]) {
+  const first = state.trains.find((t) => t.id === ids[0])
+  if (first) edit(first, ids)
+}
+// Plans one more train for the same service.
+function another(t: Train) {
+  proposeFirst()
+  plan.value = copyStops(t.stops)
+  if (shop.value.some(({ id }) => id === t.engine)) engine.value = t.engine
+  mode(false)
+  reveal()
+}
+function replaceAll(ids: number[], model: string) {
+  const done = ids.filter((id) => replaceEngine(state, id, model)).length
+  message.value =
+    done + (done === 1 ? ' train now has a ' : ' trains now have a ') + engineModel(model)!.name + '.'
+  save()
+}
 function buy() {
   const train = edited.value
   if (train) {
+    if (changing.value.length > 1) return changeAll()
     if (!sim.reroute(state, train.id, plan.value)) return
     proposeFirst()
     inspectTrain(train.id)
@@ -981,9 +1090,8 @@ function reset() {
       }
     Object.assign(state, newGame())
     square.value = -1
-    reel = moments(sim, state)
+    reel = moments(engineRoom, railway)
     frame.value = null
-    for (const id in swaps) delete swaps[id]
     for (const id in order) delete order[id]
     spot.value = -1
     selectedId.value = undefined
@@ -1002,14 +1110,15 @@ function reset() {
     save()
   }
 }
-const swaps = reactive<Record<number, string | undefined>>({})
+const newEngine = ref('')
+watch(selectedId, () => (newEngine.value = ''))
 function swap(id: number) {
-  const model = swaps[id]
+  const model = newEngine.value
   message.value =
     model && replaceEngine(state, id, model)
       ? 'Train ' + id + ' now has a ' + engineModel(model)!.name + '.'
       : 'That engine is too expensive or no longer for sale.'
-  delete swaps[id]
+  newEngine.value = ''
   save()
 }
 function scrap(id: number) {
@@ -1083,8 +1192,8 @@ let map: ReturnType<typeof launch> | undefined, timer: number, clock: number
 let mapLayout: ResizeObserver
 onMounted(() => {
   map = launch(
-    sim,
-    state,
+    engineRoom,
+    railway,
     () => ({
       grid: grid.value,
       tiles: tiles.value,
@@ -1130,13 +1239,19 @@ onMounted(() => {
   document.querySelectorAll('header, .bar, .tools').forEach((element) => {
     mapLayout.observe(element)
   })
-  let last = performance.now()
+  let last = performance.now(),
+    drawn = 0
   clock = window.setInterval(() => {
     const now = performance.now(),
       dt = Math.min(1, (now - last) / 1000)
     last = now
     if (speed.value && !guide.value && !document.hidden && !state.ending) {
-      tick(state, dt * speed.value)
+      engineRoom.tick(railway, dt * speed.value)
+      clockTime.value = railway.time
+      if (now - drawn >= 250 || railway.ending) {
+        drawn = now
+        refresh()
+      }
       frame.value = state.ending ? null : reel.advance(dt)
     }
   }, 40)
@@ -1392,67 +1507,19 @@ onUnmounted(() => {
         <button @click="showSignal(jam.p)">Show this signal</button>
       </p>
 
-      <div v-for="t in state.trains" :key="t.id" class="row roster">
-        <span
-          ><b
-            >№ {{ t.id }} ·
-            {{ t.stops.map((stop) => towns[stop.town].name).join(' → ') }}</b
-          ><br />{{ engineModel(t.engine)!.name }} · {{ consist(t) }}</span
-        >
-        <span
-          >{{ status(t) }}<b v-if="t.priority"> · Priority aboard</b><br />{{
-            money(t.revenue)
-          }}
-          earned · {{ t.trips }}
-          {{ t.trips === 1 ? 'delivery' : 'deliveries' }}</span
-        >
-        <p v-if="sim.planError(state, t.stops)" class="tip">
-          <b>Change this route.</b> {{ sim.planError(state, t.stops) }}
-        </p>
-        <span
-          >{{ money(t.receipts[0] - t.upkeep[0]) }} after train upkeep this
-          year</span
-        >
-        <button v-if="!state.ending" @click="inspectTrain(t.id)">
-          View train
-        </button>
-        <button v-if="!state.ending" @click="edit(t)">
-          Edit route and cars
-        </button>
-        <details v-if="!state.ending">
-          <summary>
-            {{ age(state, t) }}
-            {{ age(state, t) === 1 ? 'year' : 'years' }} old · Upkeep
-            {{ money(yearlyUpkeep(state, t)) }} a year{{
-              sim.serviced(state, t) ? ', serviced' : ''
-            }}
-            · Earned
-            {{ money(t.receipts[0]) }} this year,
-            {{ money(t.receipts[1]) }} last year{{
-              t.waits[1]
-                ? ' · Waited ' + shareOfYear(t.waits[1]) + ' of it for other trains'
-                : ''
-            }}
-          </summary>
-          <button @click="compareEngines(t)">Compare locomotives</button>
-          <label :for="'swap-' + t.id">Replace engine</label>
-          <select :id="'swap-' + t.id" v-model="swaps[t.id]">
-            <option :value="undefined" disabled>Choose an engine</option>
-            <option
-              v-for="m in shop"
-              :value="m.id"
-              :disabled="priced(state, m.price) > state.cash"
-            >
-              {{ m.name }} · {{ money(priced(state, m.price)) }} · {{ speeds(m) }}
-            </option>
-          </select>
-          <button :disabled="!swaps[t.id]" @click="swap(t.id)">Replace</button>
-          <button @click="sim.pause(state, t.id, !t.paused)">
-            {{ t.paused ? 'Resume' : 'Pause at next signal' }}
-          </button>
-          <button @click="scrap(t.id)">Retire train</button>
-        </details>
-      </div>
+      <TrainList
+        v-if="state.trains.length"
+        :sim="sim"
+        :state="state"
+        :shop="shop"
+        :money="money"
+        :status="status"
+        :consist="consist"
+        @view="inspectTrain"
+        @edit="editTrains"
+        @another="another"
+        @replace="replaceAll"
+      />
     </section>
     <aside>
       <nav>
@@ -1512,7 +1579,7 @@ onUnmounted(() => {
         <template v-if="selected">
           <small>Train № {{ selected.id }}</small>
           <h2>{{ engineModel(selected.engine)!.name }}</h2>
-          <TrainScene :key="selected.id" :train="selected" :state="state" />
+          <TrainScene :key="selected.id" :train="selected" :time="clockTime" />
           <button class="guide-link" @click="compareEngines(selected)">
             {{ profile(selected.engine).role }} · Compare locomotives
           </button>
@@ -1578,6 +1645,31 @@ onUnmounted(() => {
           <p v-if="selected.held !== null && !selected.paused" class="tip">
             Held here. Check the signal and track capacity.
           </p>
+          <h3>Engine</h3>
+          <p>
+            {{ age(state, selected) }}
+            {{ age(state, selected) === 1 ? 'year' : 'years' }} old · Upkeep
+            {{ money(yearlyUpkeep(state, selected)) }} a year{{
+              sim.serviced(state, selected) ? ', serviced' : ''
+            }}
+          </p>
+          <label for="swap">Replace engine</label>
+          <select id="swap" v-model="newEngine">
+            <option value="" disabled>Choose an engine</option>
+            <option
+              v-for="m in shop"
+              :value="m.id"
+              :disabled="priced(state, m.price) > state.cash"
+            >
+              {{ m.name }} · {{ money(priced(state, m.price)) }} · {{ speeds(m) }}
+            </option>
+          </select>
+          <p>
+            <button :disabled="!newEngine" @click="swap(selected.id)">
+              Replace
+            </button>
+            <button @click="scrap(selected.id)">Retire train</button>
+          </p>
           <template v-for="i in new Set(selected.stops.map((s) => s.town))">
             <template v-for="site in industry[i].sites">
               <p
@@ -1639,13 +1731,6 @@ onUnmounted(() => {
               <span v-if="!cargo">{{ area.outputs.join(', ') }}</span>
             </button>
           </template>
-          <button
-            class="row"
-            v-for="t in state.trains"
-            @click="inspectTrain(t.id)"
-          >
-            № {{ t.id }} · {{ status(t) }}
-          </button>
         </template>
       </template>
       <template v-else-if="tab === 'signals'">
@@ -1784,7 +1869,7 @@ onUnmounted(() => {
             <b>Incoming trains · {{ incoming(market).length }}</b>
           </p>
           <button
-            v-for="t in incoming(market)"
+            v-for="t in incoming(market).slice(0, 8)"
             class="row"
             @click="inspectTrain(t.id)"
           >
@@ -2580,7 +2665,13 @@ onUnmounted(() => {
           @ship="ship"
         />
         <h2 id="dispatch">
-          {{ edited ? 'Change train ' + edited.id : 'Dispatch a train' }}
+          {{
+            changing.length > 1
+              ? 'Change ' + changing.length + ' trains'
+              : edited
+                ? 'Change train ' + edited.id
+                : 'Dispatch a train'
+          }}
         </h2>
         <template v-if="plan.length">
           <template v-if="!edited">
@@ -2670,16 +2761,7 @@ select.scenario {
   gap: 8px;
 }
 
-.roster {
-  gap: 10px;
-  line-height: 1.6;
-  flex-wrap: wrap;
-}
-.roster span:last-child {
-  text-align: right;
-}
-.roster details,
-.roster .tip {
+.tip {
   width: 100%;
 }
 .roster summary {

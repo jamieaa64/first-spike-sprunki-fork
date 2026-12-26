@@ -58,7 +58,7 @@ In **Build**, scenes appear below the square readout so you can keep placing tra
 
 The game opens paused, whether it is new or resumed, so there is time to look at the map. You can build and buy trains while it is paused. Choose **1×**, **2×** or **5×** to start the clock.
 
-After dispatch, select a train or car on the map, or use **View train** in the roster. The close-up shows the engine and the nearest cars. Pausing the game freezes the scene. The reduced motion setting hides the close-up, steam and floating receipts. **Net** subtracts actual monthly train upkeep from receipts including priority fees. Track, stations, purchases and financing stay in the company books.
+After dispatch, select a train or car on the map, or choose it in the [train list](#the-train-list). The close-up shows the engine and the nearest cars. Pausing the game freezes the scene. The reduced motion setting hides the close-up, steam and floating receipts. **Net** subtracts actual monthly train upkeep from receipts including priority fees. Track, stations, purchases and financing stay in the company books.
 
 **Inspect map** returns to inspection after surveying, editing stops or setting signals. Select a station or its name to see inbound trains, stock, orders and nearby industries. Choose a commodity on a map label or in **All freight** to show suppliers in gold, buyers in blue and connecting track in gold. Unbuilt towns assume a centered depot. Outlying sites need a station within reach. After delivering timber, try **Find buyers** for the resulting lumber.
 
@@ -265,13 +265,13 @@ The types are real ones that ran in the United States. Their prices, speeds and 
 
 An engine that leaves the shop keeps running. Fast engines suit mail and passengers. Strong ones suit long freight trains.
 
-Open a train in the roster to see its age, its upkeep and what it earned this year and last. **Replace engine** takes effect at once, wherever the train is. A moving train stays on the same stretch between signals. Loads stay aboard and are paid at delivery as usual. **Retire train** removes it. Loads aboard earn nothing and their buyers' orders reopen. Goods and riders still at their pickup station go back. Towns it served still count toward the goal. There is no refund for the old engine in either case.
+Open a train from the list to see its age, its upkeep and what it earned this year and last. **Replace engine** takes effect at once, wherever the train is. A moving train stays on the same stretch between signals. Loads stay aboard and are paid at delivery as usual. **Retire train** removes it. Loads aboard earn nothing and their buyers' orders reopen. Goods and riders still at their pickup station go back. Towns it served still count toward the goal. There is no refund for the old engine in either case.
 
 ## Stations and engine shops
 
 Choose **Station** on the **Build** tab, pick a size, then any square of your own track. The map outlines what the station would reach.
 
-A station serves what is in its area. It needs the middle of a town there to draw that town's passengers and mail, and a large one can serve two towns. Industries in the area sell and buy there. A station with no town in reach still sends raw goods, and a works in its area still takes the material it uses. It can also be a stop for changing cars, a signal or a place for a shop. A station takes the name of the town or place it serves. One in open country is named after the nearest, such as Pine Ridge Junction. You can have 32 stations. To upgrade one, choose it with the same tool, or use **Markets**. It grows one size at a time, and the larger size costs its full price on top of the old one.
+A station serves what is in its area. It needs the middle of a town there to draw that town's passengers and mail, and a large one can serve two towns. Industries in the area sell and buy there. A station with no town in reach still sends raw goods, and a works in its area still takes the material it uses. It can also be a stop for changing cars, a signal or a place for a shop. A station takes the name of the town or place it serves. One in open country is named after the nearest, such as Pine Ridge Junction. You can have 32 stations, or any number on Eastern and Western USA. To upgrade one, choose it with the same tool, or use **Markets**. It grows one size at a time, and the larger size costs its full price on top of the old one.
 
 Under the name of each of your stations, the map lists what is waiting to be picked up: carloads of goods and mail, and riders. **Markets** gives the same list for every place. Riders count only if your track reaches the town they are bound for.
 
@@ -311,13 +311,22 @@ The map shows what each place makes and buys. Every town also sends and takes pa
 
 A route has two to four stops. Each stop has a list of cars and a rule for leaving: **At once, even if empty**, **With at least one load** or **When every car is full**. Leaving a stop's list empty means no change: the train keeps the cars it has, and loads any that this station can fill. The **Trains** tab builds the route. Choosing a station on the map adds a stop. A stop can repeat a town, but not twice in a row.
 
-A stop with a list swaps empty cars for the listed ones. Loaded cars for later stops stay coupled, listed or not. A train can pull eight cars and a railroad can run 32 trains. Passengers and mail start out listed at both ends. Freight cars come back empty unless you list others at the far stop, and empty cars slow a train as much as full ones. A new route can offer only goods the station supplies and a later stop buys. Each train is bought separately, so two trains may run the same service.
+A stop with a list swaps empty cars for the listed ones. Loaded cars for later stops stay coupled, listed or not. A train can pull eight cars. A railroad can run 32 trains, or any number on Eastern and Western USA. Passengers and mail start out listed at both ends. Freight cars come back empty unless you list others at the far stop, and empty cars slow a train as much as full ones. A new route can offer only goods the station supplies and a later stop buys. Each train is bought separately, so two trains may run the same service.
 
 One car carries one load, or 20 riders in a coach. A load goes to the next stop on the route that takes it. Riders and mail therefore always go to the next town on the route. The first car comes with the engine. Each further car in the route's longest train costs $240.
 
+### The train list
+
+The list under the map puts trains with the same stops, cars and rules for leaving into one row, with their number and what they earned together this year and last, less their own upkeep. Choose the row to see the trains, and a train to open its page.
+
+- The search box finds towns, cargo, engines and train numbers.
+- The list sorts by number, earnings, waiting time or age of the engine. A group stands by the average of its trains, or by its first train when sorted by number or age.
+- **Needs attention** shows only trains whose route needs a change, that are paused, that lost money after their first year, whose engine is fifteen years old, or that are stuck: half a year at one signal, or half of last year at all signals together.
+- An open group has orders for all of its trains: **Add a train**, **Change route of all** and **Replace engines**. A train that cannot change its route now keeps the old one, and a message names it. Replacing leaves out engines of the chosen kind bought within the last year.
+
 ### Changing a route
 
-Choose **Edit route and cars** beside a train in the roster. The change applies from the next station. Extra cars cost $240 each. Loads the new route still carries stay aboard and keep their pickup time. A moving train also delivers at the station ahead, even if the new route drops it. Loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train keeps what it loaded at this station only if the new route keeps a car for it here and takes it to the same town. The rest goes back to the station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
+Choose **Edit route and cars** on a train's page. The change applies from the next station. Extra cars cost $240 each. Loads the new route still carries stay aboard and keep their pickup time. A moving train also delivers at the station ahead, even if the new route drops it. Loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train keeps what it loaded at this station only if the new route keeps a car for it here and takes it to the same town. The rest goes back to the station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
 
 ### How pay is set
 
@@ -356,7 +365,7 @@ Pay is worked out at delivery. It uses the rates of the pickup year and the time
 | Waiting for orders from a town | Each freight gets one new order every eight seconds, up to six. Mail orders fill up each time | Look for a second buyer |
 | Waiting for warehouse space at a town | Finished goods and inbound raw loads can already account for all 12 spaces | Move the finished product to another town |
 | Held at a town or a signal tower | Another train is in the block ahead | Add a tower, lay a second track or retire a train |
-| Paused | The train was told to stop | Choose **Resume** in the roster |
+| Paused | The train was told to stop | Choose **Resume** on the train's page |
 | Few riders on the return | Each direction has its own demand | Compare both platforms under Markets before adding capacity |
 | Furniture progress stays at zero | Making furniture fills a warehouse | Deliver the furniture to a buyer |
 
@@ -394,7 +403,7 @@ Stations and [signal towers](#building-signals) divide the line into blocks (M 5
 
 A train waits at a signal until the block ahead has room. Any number can wait there, and a waiting train is clear of every block, so the line cannot lock up. This includes a station the train is only passing through. The longest wait enters first. Cargo class breaks a tie, with mail first and an empty train last. Waiting counts toward the time that sets pay.
 
-**Pause at next signal** in the roster holds a train at the next station or tower. A train paused at one of its stops keeps loading. **Resume** releases it. The roster shows **Held** or **Paused** and where.
+**Pause at next signal** on a train's page holds a train at the next station or tower. A train paused at one of its stops keeps loading. **Resume** releases it. The roster shows **Held** or **Paused** and where.
 
 ### Building signals
 
