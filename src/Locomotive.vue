@@ -38,6 +38,13 @@ const painted = computed(() =>
   ['slim', 'camel', 'heavy'].includes(model.value.body ?? ''),
 )
 const axles = computed(() => (model.value.axles === 3 ? [7, 23, 39] : [9, 37]))
+// Where each truck of a diesel or electric engine starts. A Re 6/6 has three.
+const trucks = computed(() =>
+  props.id === 're66' ? [4, 54, 104] : [10, 93],
+)
+const european = computed(() =>
+  ['crocodile', 'rounded', 'box', 'highspeed'].includes(model.value.shape ?? ''),
+)
 </script>
 
 <template>
@@ -77,6 +84,61 @@ const axles = computed(() => (model.value.axles === 3 ? [7, 23, 39] : [9, 37]))
           </g>
           <path d="M100 32H116V55H100Z" fill="#a87743" />
         </g>
+      </g>
+      <!-- A continental engine: buffer beam and buffers, a plain chimney, rounded
+           domes, a running plate and a cab with deep side sheets. -->
+      <g v-else-if="model.buffers" stroke="#111718" stroke-width="1.6">
+        <!-- Outside cylinder -->
+        <path d="M112 62H132V72H112Z" fill="#20282b" />
+        <path
+          :d="`M${model.stack![0] - 5} ${boiler[0] + 2}V${model.stack![1]}H${model.stack![0] + 5}V${boiler[0] + 2}Z`"
+          fill="#171d1f"
+        />
+        <path
+          :d="`M${model.stack![0] - 6.5} ${model.stack![1] + 1}H${model.stack![0] + 6.5}`"
+          stroke-width="3"
+        />
+        <path
+          :d="`M62 ${boiler[0] + 1}V${boiler[0] - 4}Q62 ${boiler[0] - 9} 69 ${boiler[0] - 9}Q76 ${boiler[0] - 9} 76 ${boiler[0] - 4}V${boiler[0] + 1}ZM90 ${boiler[0] + 1}Q90 ${boiler[0] - 7} 96 ${boiler[0] - 7}Q102 ${boiler[0] - 7} 102 ${boiler[0] + 1}Z`"
+          :fill="model.paint"
+        />
+        <rect
+          x="34"
+          :y="boiler[0]"
+          width="98"
+          :height="boiler[1]"
+          rx="3"
+          :fill="model.paint"
+        />
+        <!-- Smokebox -->
+        <path
+          :d="`M108 ${boiler[0]}H130Q134 ${boiler[0]} 134 ${boiler[0] + 4}V${boiler[0] + boiler[1]}H108Z`"
+          fill="#1b2123"
+        />
+        <path
+          v-if="model.prow"
+          :d="`M134 ${boiler[0] + 3}L148 ${boiler[0] + boiler[1] / 2}L134 ${boiler[0] + boiler[1] - 3}Z`"
+          fill="#1b2123"
+        />
+        <path
+          :d="`M56 ${boiler[0]}V${boiler[0] + boiler[1]}M82 ${boiler[0]}V${boiler[0] + boiler[1]}M108 ${boiler[0]}V${boiler[0] + boiler[1]}`"
+          stroke="#c9b27e"
+          stroke-width="1"
+        />
+        <!-- Cab -->
+        <path d="M4 61V24Q4 17 22 16Q40 17 44 22V61Z" :fill="model.paint" />
+        <path d="M2 23Q20 11 46 21" fill="none" stroke-width="3.5" />
+        <path d="M11 27H23V40H11ZM28 27H39V40H28Z" fill="#ffdb8b" />
+        <path d="M8 46H40" stroke="#c9b27e" stroke-width="1" />
+        <!-- Running plate, its red edge and the buffers -->
+        <path d="M2 57H140V61H2Z" fill="#1b2123" />
+        <path d="M44 61H136" stroke="#c2352a" stroke-width="2.5" />
+        <path d="M136 53H142V68H136Z" fill="#c2352a" />
+        <path d="M142 58H149M142 65H146" stroke-width="3" />
+        <path d="M150 53V63" stroke-width="3" />
+        <path v-if="!model.deflectors" d="M126 41H132V47H126Z" fill="#ffe49b" />
+        <path v-else d="M110 20H131Q137 21 140 27V47H110Z" fill="#15191b" stroke="#8d9495" />
+        <path d="M137 49H143V53H137Z" fill="#ffe49b" />
       </g>
       <g v-else>
         <!-- Pilot, stack, domes and boiler -->
@@ -224,7 +286,9 @@ const axles = computed(() => (model.value.axles === 3 ? [7, 23, 39] : [9, 37]))
           :key="n"
           d="M0 -11V11"
           :transform="'rotate(' + n * 30 + ')'"
-          :stroke="id === 'ten-wheeler' ? '#eb4d32' : '#b46543'"
+          :stroke="
+            model.spokes ?? (id === 'ten-wheeler' ? '#eb4d32' : '#b46543')
+          "
           stroke-width="2"
         />
         <circle r="4" fill="#d69c43" />
@@ -250,8 +314,82 @@ const axles = computed(() => (model.value.axles === 3 ? [7, 23, 39] : [9, 37]))
         />
       </g>
     </g>
+    <g v-else-if="model.shape === 'crocodile'">
+      <!-- Coupled wheels under each snout -->
+      <g v-for="x in [12, 34, 112, 134]" :key="x">
+        <circle
+          :cx="x"
+          cy="71"
+          r="9"
+          fill="#1b292f"
+          stroke="#c2432f"
+          stroke-width="2"
+        />
+        <circle :cx="x" cy="71" r="3" fill="#d69c43" />
+      </g>
+      <path d="M12 73H34M112 73H134" stroke="#f3dcac" stroke-width="3.5" />
+      <path
+        d="M2 63V46Q4 36 16 35L45 30V63ZM146 63V46Q144 36 132 35L103 30V63Z"
+        :fill="model.paint"
+        stroke="#241a12"
+        stroke-width="2"
+      />
+      <path
+        d="M47 63V20Q48 15 55 15H93Q100 15 101 20V63Z"
+        :fill="model.paint"
+        stroke="#241a12"
+        stroke-width="2"
+      />
+      <path
+        d="M54 23H66V36H54ZM68 23H80V36H68ZM82 23H94V36H82Z"
+        fill="#ffdb8b"
+        stroke="#241a12"
+        stroke-width="1.6"
+      />
+      <path
+        d="M10 40V60M18 39V60M26 37V60M122 37V60M130 39V60M138 40V60"
+        stroke="#3d2a1a"
+        stroke-width="2"
+      />
+      <path
+        d="M62 15L74 8L66 2M62 1H72M88 15L76 8L84 2M78 1H88"
+        fill="none"
+        stroke="#222c30"
+        stroke-width="1.8"
+      />
+      <path d="M2 63H146" stroke="#241a12" stroke-width="3" />
+    </g>
     <g v-else>
-      <g v-for="x in [10, 93]" :key="x" :transform="'translate(' + x + ' 0)'">
+      <!-- An E 18 rides on four large wheels, with a small one at each end. -->
+      <g v-if="id === 'e18'">
+        <g v-for="x in [39, 62, 87, 110]" :key="x">
+          <circle
+            :cx="x"
+            cy="69"
+            r="11"
+            fill="#1b292f"
+            stroke="#c2352a"
+            stroke-width="2"
+          />
+          <circle :cx="x" cy="69" r="3.5" fill="#d69c43" />
+        </g>
+        <g v-for="x in [15, 134]" :key="x">
+          <circle
+            :cx="x"
+            cy="73"
+            r="7"
+            fill="#1b292f"
+            stroke="#998d7b"
+            stroke-width="1.4"
+          />
+          <circle :cx="x" cy="73" r="2.6" fill="#b9ad92" />
+        </g>
+      </g>
+      <g
+        v-for="x in id === 'e18' ? [] : trucks"
+        :key="x"
+        :transform="'translate(' + x + ' 0)'"
+      >
         <path d="M0 63H46L42 73H4Z" fill="#36464c" />
         <g v-for="axle in axles" :key="axle">
           <circle
@@ -266,7 +404,65 @@ const axles = computed(() => (model.value.axles === 3 ? [7, 23, 39] : [9, 37]))
         </g>
         <path d="M4 67H42" stroke="#7c8177" stroke-width="3" />
       </g>
-      <rect x="61" y="64" width="27" height="11" fill="#425154" />
+      <rect
+        v-if="trucks.length < 3 && id !== 'e18'"
+        x="61"
+        y="64"
+        width="27"
+        height="11"
+        fill="#425154"
+      />
+      <g v-if="model.shape === 'highspeed'">
+        <!-- The long low nose, on the right -->
+        <path
+          d="M2 66V24Q2 18 10 18H72Q90 19 104 31L142 52Q154 58 150 66Z"
+          :fill="model.paint"
+          stroke="#2a2f31"
+          stroke-width="1.6"
+        />
+        <path d="M2 34H92L126 50H146L150 56H2Z" fill="#c9cdcb" />
+        <path d="M2 57H149" stroke="#f7f4ea" stroke-width="3" />
+        <path d="M80 23Q92 25 102 34L88 34Q84 28 80 23Z" fill="#1d3038" />
+        <path d="M12 24H34V31H12ZM40 24H62V31H40Z" fill="#243842" />
+        <path d="M28 18L38 10L28 2M21 1H36" fill="none" stroke="#222c30" stroke-width="2" />
+        <circle cx="143" cy="60" r="2.4" fill="#fff3ac" />
+      </g>
+      <g v-else-if="model.shape === 'rounded'">
+        <path
+          d="M4 61V36Q5 20 24 19H124Q143 20 145 36V61Z"
+          :fill="model.paint"
+          stroke="#18292e"
+          stroke-width="2"
+        />
+        <path d="M22 21H126" stroke="#c9cdcb" stroke-width="4" />
+        <path d="M10 26H24V36H8ZM125 26H139L141 36H125Z" fill="#213a47" />
+        <path
+          v-if="!model.electric"
+          d="M108 42L127 57L146 42"
+          fill="none"
+          stroke="#dfe3e0"
+          stroke-width="3"
+        />
+        <path d="M6 57H144" stroke="#c9cdcb" stroke-width="2" />
+      </g>
+      <g v-else-if="model.shape === 'box'">
+        <path
+          d="M4 61V22L12 18H136L144 22V61Z"
+          :fill="model.paint"
+          stroke="#18292e"
+          stroke-width="2"
+        />
+        <path d="M8 25H20V36H8ZM128 25H140V36H128Z" fill="#213a47" />
+        <path d="M5 49H143" stroke="#e8e4d6" stroke-width="3" />
+      </g>
+      <g v-if="model.electric && model.shape !== 'highspeed'">
+        <path
+          d="M32 18L42 10L32 2L22 10ZM25 1H40M108 18L118 10L108 2L98 10ZM101 1H116"
+          fill="none"
+          stroke="#222c30"
+          stroke-width="2"
+        />
+      </g>
       <g v-if="model.shape === 'hood'">
         <path
           :d="
@@ -300,6 +496,7 @@ const axles = computed(() => (model.value.axles === 3 ? [7, 23, 39] : [9, 37]))
           stroke-width="1.6"
         />
       </g>
+      <g v-else-if="european"></g>
       <g v-else-if="model.shape === 'streamlined'">
         <path
           d="M4 61V29Q5 19 16 19H107Q119 19 131 37Q145 39 146 60Z"
@@ -347,7 +544,7 @@ const axles = computed(() => (model.value.axles === 3 ? [7, 23, 39] : [9, 37]))
         <circle cx="141" cy="42" r="2.4" fill="#ffe49b" stroke="#152a32" />
       </g>
       <path
-        v-for="x in [14, 20, 26, 32, 38, 44]"
+        v-for="x in european ? [] : [14, 20, 26, 32, 38, 44]"
         :key="x"
         :d="'M' + x + ' 31v10'"
         stroke="#1f3035"

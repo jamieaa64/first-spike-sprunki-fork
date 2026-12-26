@@ -37,7 +37,7 @@ This map covers the country from the Atlantic to Kansas City and from Montréal 
 
 #### Starting years
 
-The two USA maps can also begin later. Choose the first year beside **New game** at the bottom of the screen. It applies when you press **New game**. The small maps always begin in 1872.
+The large maps can also begin later. Choose the first year beside **New game** at the bottom of the screen. It applies when you press **New game**. The small maps always begin in 1872.
 
 | Map | First year | Opening cash | Cities there |
 | --- | ---: | ---: | ---: |
@@ -48,6 +48,9 @@ The two USA maps can also begin later. Choose the first year beside **New game**
 | Western USA | 1866 | $12,200 | 68 |
 | | 1890 | $7,500 | 108 |
 | | 1920 | $16,700 | 110 |
+| Central Europe | 1900 | £9,000 | 109 |
+| | 1925 | £19,000 | 109 |
+| | 1950 | £26,000 | 109 |
 
 A later game opens with the cities at their size for that year, the industries that have arrived by then, and the engines and prices of the day. The opening cash differs because prices do. It buys about as much in every year of the same map. The career is as long as the difficulty says, counted from the first year.
 
@@ -61,6 +64,17 @@ This map runs from Chicago, St. Louis and New Orleans to the Pacific, and from S
 - The rate on a new bond goes up with every second bond, not every one.
 - One line that joins a city east of the Mississippi to one on the Pacific earns $10,000 in 1872 dollars, or $12,222 in 1866, once. In the east that is Chicago, Milwaukee, Green Bay, La Crosse, Peoria, Quincy, Memphis, Vicksburg, Baton Rouge or New Orleans. St. Louis is on the near bank and does not count. In the west it is Seattle, Tacoma, San Francisco, Santa Barbara, Los Angeles or San Diego. Both need a station, joined by your own track.
 - Mountains fill most of the land between Denver and California. Heights are measured from the low ground nearby, so the high plains are flat to build on.
+
+### Central Europe
+
+**Current behavior.** This map runs from the Atlantic coast of France to Poland and Hungary, and from Denmark to northern Italy. It begins in 1900. A square is five and a half miles across. Money is in pounds. It works like Eastern USA, with these differences:
+
+- All 109 cities are there from the start. Great Britain, Ireland and the other islands have no towns or industries, so Copenhagen is not on the map.
+- The raw goods are coal, wool, grapes and nitrates. Steel mills, woolen mills, wineries and chemical works use them, and arms works take steel. Textiles, wine, arms and coal find buyers in towns or works, and fertilizer goes to sheep farms and vineyards. Harbors on a coast or lake send wool and buy wine and arms.
+- Oil wells and refineries arrive in 1910, automobile plants in 1920 and factories in 1950.
+- It has its own [engines](#engines-of-central-europe) and three rivals of its own.
+- There are no western rules: trips pay the same in every direction.
+- The two world wars are not modeled.
 
 ### Railway scenes
 
@@ -278,6 +292,28 @@ Use **Compare locomotives** from a route plan or train details to compare every 
 | FP45 | 1967–2016 | $8,000 | 128 mph | 95 mph | 3.2 | 5% |
 
 The types are real ones that ran in the United States. Their prices, speeds and last years are ours. [Research](research.md#locomotives) gives the dates and sources.
+
+#### Engines of Central Europe
+
+Central Europe sells these in place of the American ones. Prices are in pounds of 1872 and follow the [same index](#what-a-dollar-buys). Electric engines run on any track; no wires are needed.
+
+| Engine | For sale | Price | Speed, 1 car | Speed, 8 cars |
+| --- | --- | ---: | ---: | ---: |
+| Prussian G 7 | 1893–1924 | £2,300 | 44 mph | 35 mph |
+| de Glehn Atlantic | 1900–1914 | £4,100 | 84 mph | 47 mph |
+| Prussian P 8 | 1906–1935 | £3,900 | 72 mph | 51 mph |
+| Bavarian S 3/6 | 1908–1931 | £4,900 | 92 mph | 59 mph |
+| Swiss Crocodile | 1920–1940 | £4,800 | 60 mph | 54 mph |
+| DRG 01 | 1926–1949 | £5,300 | 100 mph | 69 mph |
+| DRG E 18 | 1935–1955 | £5,900 | 112 mph | 81 mph |
+| DRG 50 | 1939–1959 | £4,500 | 76 mph | 66 mph |
+| SNCF 242 A 1 | 1946–1960 | £6,500 | 104 mph | 89 mph |
+| DB V 200 | 1956–1977 | £6,000 | 120 mph | 96 mph |
+| DB E 40 | 1957–1979 | £6,200 | 104 mph | 95 mph |
+| Swiss Re 6/6 | 1972–2021 | £7,600 | 128 mph | 118 mph |
+| TGV Sud-Est | 1978–2027 | £12,000 | 180 mph | 115 mph |
+
+The TGV Sud-Est is by far the fastest engine in the game. It suits short trains of passengers and mail between distant cities. With eight cars the Re 6/6 is as fast, and climbs better, for much less money.
 
 An engine that leaves the shop keeps running. Fast engines suit mail and passengers. Strong ones suit long freight trains.
 
@@ -513,6 +549,8 @@ Kinds of the same year arrive together in January, never before the third year o
 Every town buys food, fruit, merchandise, metal, fuel, textiles, paper and automobiles, unless it makes them. The map label leaves these out unless you choose the cargo in **All freight**. Coal has buyers from the start: any town with a workshop.
 
 On a region about three industries open, close or change each year. Half of the time the new one is a kind from this table, and such a kind does not turn back into an early one. So the old economy slowly gives way to the new.
+
+Central Europe starts with mines, steel mills, arms works, sheep farms, woolen mills, vineyards, wineries, nitrate pits, chemical works and harbors. Its later kinds are oil wells and refineries in 1910, automobile plants in 1920 and factories in 1950.
 
 You can pay for an industry yourself. Open **Pay for a new industry** at a station on the **Markets** tab. Your engineers use the nearest open land within three tiles, so the site can be outside a depot's area. The panel warns you first.
 

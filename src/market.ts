@@ -19,6 +19,13 @@ export const goods = {
   Oil: { car: 'Oil tank car', color: '#4a3f5c' },
   Fuel: { car: 'Fuel tank car', color: '#d0608f' },
   Mail: { car: 'Postal van', color: '#4c8299' },
+  // Europe's own.
+  Wool: { car: 'Wool car', color: '#b7a684' },
+  Grapes: { car: 'Grape car', color: '#6d4a8f' },
+  Wine: { car: 'Wine car', color: '#80233f' },
+  Nitrates: { car: 'Nitrate car', color: '#d8d2a0' },
+  Fertilizer: { car: 'Fertilizer car', color: '#6e7b35' },
+  Armaments: { car: 'Arms car', color: '#47573f' },
 }
 export type Cargo = keyof typeof goods
 export const cargoNames = Object.keys(goods) as Cargo[]
@@ -32,6 +39,9 @@ export const townGoods: Cargo[] = [
   'Automobiles',
   'Metal',
   'Fruit',
+  // Only on the maps that make them. See coverage.ts.
+  'Wine',
+  'Armaments',
 ]
 export type Industry = {
   id: string

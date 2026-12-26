@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
-import { eastern, startingIn, western } from '../src/scenarios.ts'
+import { eastern, europe, startingIn, western } from '../src/scenarios.ts'
 import { catalog } from '../src/engines.ts'
 import { industryType } from '../src/growth.ts'
 import { fullTrain, routeIncome } from '../src/rivals.ts'
@@ -33,7 +33,7 @@ test('the terrain fills the map and every city can be reached by land', () => {
 })
 
 test('a region can begin in a later year with the cities, trades and prices of it', () => {
-  for (const base of [eastern, western])
+  for (const base of [eastern, western, europe])
     for (const year of base.starts) {
       const scenario = startingIn(base, year)
       const sim = createSimulation(scenario)

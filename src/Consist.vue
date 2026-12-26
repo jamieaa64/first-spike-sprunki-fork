@@ -35,8 +35,30 @@ const smoke = computed(() =>
         stroke="#beac88"
         stroke-width="2"
       />
+      <!-- A high-speed set's coaches: smooth sides to the wheels. -->
       <g
         v-if="
+          engine === 'tgv' &&
+          (car.cargo === 'Passengers' || car.cargo === 'Mail')
+        "
+      >
+        <path d="M0 80Q2 74 12 74H136Q141 74 141 80V114H0Z" fill="#d9661f" />
+        <path d="M0 84H141V100H0Z" fill="#c9cdcb" />
+        <path d="M0 102H141V106H0Z" fill="#f7f4ea" />
+        <path d="M8 76H134" stroke="#f7f4ea" stroke-width="3" />
+        <rect
+          v-for="w in 7"
+          :key="w"
+          :x="w * 18 - 11"
+          y="87"
+          width="14"
+          height="9"
+          rx="3"
+          :fill="car.load ? '#ffe49e' : '#263238'"
+        />
+      </g>
+      <g
+        v-else-if="
           car.cargo === 'Passengers' ||
           [
             'Mail',
@@ -50,6 +72,10 @@ const smoke = computed(() =>
             'Textiles',
             'Paper',
             'Automobiles',
+            'Wool',
+            'Wine',
+            'Armaments',
+            'Fertilizer',
           ].includes(car.cargo)
         "
       >

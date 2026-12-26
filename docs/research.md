@@ -61,7 +61,7 @@ Major Thriftwood’s DOS longplay shows the [square cursor and clustered terrain
 
 Western USA is as large, with 110 cities, of which 68 exist at its start in 1866, and a square is 8 miles across. The original's western world also begins in 1866 and runs from the Mississippi to the Pacific (M 12, 149–150).
 
-**Starting years and opening money.** The original gives each world one first year (M 149–150). Later starts are our own, at the owner's request, so that a short career can also reach late engines. The manual names one opening sum, $1,000,000, half from bonds and half from stockholders, and no exception for any world (M 95). R (`player.ml`) also opens with the same sum everywhere. The owner recalls that it differed by region, and we have found no source for that. Ours does differ, by map and by first year, because our prices follow the value of the dollar and the original's do not.
+**Starting years and opening money.** The original gives each world one first year (M 149–150). Later starts are at the owner's request, as in the Deluxe version ([W](series.md)), so that a short career can also reach late engines. The manual names one opening sum, $1,000,000, half from bonds and half from stockholders, and no exception for any world (M 95). R (`player.ml`) also opens with the same sum everywhere. The owner recalls that it differed by region, and we have found no source for that. Ours does differ, by map and by first year, because our prices follow the value of the dollar and the original's do not.
 
 **Restaurants and hotels** (M 61–62). Both earn from passengers delivered to their station, and a hotel earns twice as much for four times the price. R (`backend_low.ml`) pays a fixed sum for each passenger car, whatever the distance, and books it as other income. Ours does the same for each rider. The sums are our own. A restaurant costs as much as a maintenance shop, as in the original, and pays for itself after 20 full coaches, where R's needs five. Our trains arrive more often. In R a hotel also keeps waiting passengers from leaving, which the manual does not mention, and ours does not.
 
@@ -142,7 +142,44 @@ In [first-year runs](../test/handbook.mjs) starting at second zero with one Amer
 | SD40 | 1966 | [Production figures](https://www.hazegray.org/rail/product.htm) |
 | FP45 | 1967 | Santa Fe ([Wikipedia](https://en.wikipedia.org/wiki/EMD_FP45)) |
 
-The years were checked in search results and not in the full articles. The Mallet of 1904 was left out: it pulled the heaviest trains slowly, and with at most eight cars it would never be the best choice. Electric engines were left out because they need wires. Every map uses this list, so England and Europe will need their own.
+The years were checked in search results and not in the full articles. The Mallet of 1904 was left out: it pulled the heaviest trains slowly, and with at most eight cars it would never be the best choice. Electric engines were left out of this list because they need wires. Central Europe has its own list, below.
+
+## Central Europe
+
+**Current behavior.** The original sold its European engines from a separate list (M 151–160). Ours is our own choice of real continental types, so that something is for sale in every year from 1900 to 2000, with a quick engine and a strong one in most periods. Prices, speeds, drag and last years are ours.
+
+| Engine | First sold here | Why that year |
+| --- | --- | --- |
+| Prussian G 7 | 1893 | First of the G 7.1 ([Wikipedia](https://en.wikipedia.org/wiki/Prussian_G_7.1)) |
+| de Glehn Atlantic | 1900 | Nord Atlantics ([Wikipedia](https://en.wikipedia.org/wiki/List_of_Chemins_de_Fer_du_Nord_locomotives)) |
+| Prussian P 8 | 1906 | Ordered that year ([Wikipedia](https://en.wikipedia.org/wiki/Prussian_P_8)) |
+| Bavarian S 3/6 | 1908 | [Wikipedia](https://en.wikipedia.org/wiki/Bavarian_S_3/6) |
+| Swiss Crocodile | 1920 | SBB Ce 6/8 II delivered ([Wikipedia](https://en.wikipedia.org/wiki/SBB_Ce_6/8_II)) |
+| DRG 01 | 1926 | [Wikipedia](https://en.wikipedia.org/wiki/DRG_Class_01) |
+| DRG E 18 | 1935 | [Wikipedia](https://en.wikipedia.org/wiki/DRG_Class_E_18) |
+| DRG 50 | 1939 | [Wikipedia](https://en.wikipedia.org/wiki/DRB_Class_50) |
+| SNCF 242 A 1 | 1946 | In service that year ([Locomotive Wiki](https://locomotive.fandom.com/wiki/SNCF_242.A.1)). Other sources date the rebuilding from 1942 |
+| DB V 200 | 1956 | Series production; the prototype ran in 1953 ([Wikipedia](https://en.wikipedia.org/wiki/DB_class_V_200)) |
+| DB E 40 | 1957 | Sources differ between 1955 and 1957 ([Wikipedia](https://en.wikipedia.org/wiki/DB_Class_E_40)) |
+| Swiss Re 6/6 | 1972 | Prototypes ([Wikipedia](https://en.wikipedia.org/wiki/SBB_Re_620)) |
+| TGV Sud-Est | 1978 | **A liberty.** The two pre-production sets left the works in July 1978 ([Wikipedia](https://en.wikipedia.org/wiki/Development_of_the_TGV)). The first production set was delivered in April 1980 ([Wikipedia](https://en.wikipedia.org/wiki/TGV)) and service began in 1981 ([Wikipedia](https://en.wikipedia.org/wiki/SNCF_TGV_Sud-Est)). Selling it from 1978 lets an eighty-year career from 1900 reach it |
+
+The years were checked in search results and not in the full articles. The paint in our drawings follows general knowledge of each railway and was not checked against sources.
+
+- **Only one 242 A 1 was built.** Selling as many as the player likes is a liberty.
+- **British engines.** The original also sold the Webb Compound, Claud Hamilton, A1 and A4 on its European map. We leave British types to a map of England. That is our own choice.
+- **Electric engines** need no wires here. This is a simplification.
+- **The TGV is the high point**, at the owner's request: much the fastest engine in the game and the dearest. On test runs of five years it earned 30 to 80 percent more than the Re 6/6 with two cars of passengers or mail, and 8 to 30 percent more with four, over lines of 45 to 75 squares.
+
+### Money, rivals and economy
+
+The remake's `region.ml` (R) gives Britain and Europe the same money sign, stored as `\`, and the United States `$`. We read this as the place where the original's font holds the pound sign, and use £ on Central Europe. Amounts still follow the American price index, so a pound here buys what a dollar does. No exchange rates or European inflation are modeled. R's European map starts in 1900, as ours does. R also doubles distances there; we do not.
+
+The goods follow the original's European economy (M, supplement and reference card) and R: wool to textiles, grapes to wine, nitrates to fertilizer and steel to arms. Each of our industries makes one thing, so R's forts and power plants are left out. Towns buy arms and wine instead. The world wars are not modeled.
+
+### City figures
+
+The populations are for each city proper, from census and official figures as given by Wikidata, the English Wikipedia and the Wikipedias in the cities' own languages. A figure may be from up to five years from the year shown. Boundary changes show in the figures. A `*` in [europe.mjs](../scripts/europe.mjs) marks each figure that is our estimate, most of them filling a missing census. The choice of 109 cities is our own.
 
 ### Choosing an engine
 

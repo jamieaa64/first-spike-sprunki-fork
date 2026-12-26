@@ -8,6 +8,7 @@ import {
   type Catchment,
   catchment,
   options as marketOptions,
+  type Cargo,
 } from '../market.ts'
 import type { Traffic } from '../pay.ts'
 import { commonKinds, industries, type Scenario } from '../scenarios.ts'
@@ -19,6 +20,37 @@ export function createCoverage(
 ) {
   // A works stands in the middle of its city. Nothing else goes there.
   const land = { cols, rows, height, water, sea }
+
+  // A town buys only what its map can ever make, so Europe's wine and arms stay
+  // there. A map with its own industries hides everything else it lacks too.
+  const made = new Set(
+    [
+      ...commonKinds(scenario),
+      ...industries.filter(({ id }) => id in scenario.later),
+    ].map(({ output }) => output),
+  )
+  const wanted = (cargo: Cargo) =>
+    cargo === 'Mail' ||
+    made.has(cargo) ||
+    (!scenario.common && cargo !== 'Wine' && cargo !== 'Armaments')
+  const offered = (sites: Parameters<typeof catchment>[0], rural: boolean) => {
+    const area = catchment(sites, rural)
+    return { ...area, buys: area.buys.filter(wanted) }
+  }
+
+  // On such a map, industries dealt onto an island could never be reached, so
+  // only land joined to the first town takes them.
+  if (scenario.common && terrain) {
+    const joined = new Set([towns[0].p])
+    for (const p of joined)
+      for (let j = -1; j <= 1; j++)
+        for (let i = -1; i <= 1; i++) {
+          const [a, b] = [(p % cols) + i, Math.floor(p / cols) + j]
+          if (a >= 0 && b >= 0 && a < cols && b < rows && !sea(cell(a, b)))
+            joined.add(cell(a, b))
+        }
+    land.water = (p: number) => water(p) || !joined.has(p)
+  }
 
   const centers = towns.map(({ p }) => p)
 
@@ -87,7 +119,7 @@ export function createCoverage(
     if (!cache.has(id))
       cache.set(
         id,
-        catchment(
+        offered(
           sites
             .filter((site) => gap(p, site.p) <= reach)
             .map((site) => industryType(site.kind)),
@@ -120,7 +152,7 @@ export function createCoverage(
       profile(i, stations, reach, sites, people),
     )
 
-  const nowhere = catchment([], true)
+  const nowhere = offered([], true)
 
   // Whether people travel to and from here. A station in the country has none
   // unless its area takes in the middle of a town.

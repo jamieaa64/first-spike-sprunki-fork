@@ -17,11 +17,166 @@ type Profile = {
   // The earliest are smaller.
   size?: number
   body?: 'upright' | 'camel' | 'slim' | 'plain' | 'heavy'
-  shape?: 'streamlined' | 'hood' | 'cowl'
+  shape?: 'streamlined' | 'hood' | 'cowl' | EuropeanShape
+  // European fittings: buffers for the pilot, plates beside the smokebox, a
+  // pointed smokebox door, painted wheels and a collector on the roof.
+  buffers?: true
+  deflectors?: true
+  prow?: true
+  spokes?: string
+  electric?: true
   // Axles on each truck of a diesel.
   axles?: 2 | 3
 }
+// Outlines only the European engines have.
+type EuropeanShape = 'crocodile' | 'rounded' | 'box' | 'highspeed'
 const profiles: Record<Engine['id'], Profile> = {
+  g7: {
+    paint: '#2a2e30',
+    role: 'Freight',
+    body: 'plain',
+    wheels: [26, 51, 76, 101],
+    radius: 11.5,
+    stack: [117, 6],
+    buffers: true,
+    spokes: '#d0372b',
+    look: 'A short, plain boiler on four pairs of small red wheels, with round buffers in front.',
+    use: 'The cheap hauler of the new century. Put it on coal and nitrates, where speed matters little.',
+  },
+  'de-glehn': {
+    paint: '#7a4a2b',
+    role: 'Express',
+    body: 'heavy',
+    wheels: [45, 80],
+    radius: 17.5,
+    lead: [108, 126],
+    trail: [16],
+    stack: [117, 13],
+    buffers: true,
+    prow: true,
+    look: 'A chocolate boiler with a pointed front to cut the wind, on two pairs of tall driving wheels.',
+    use: 'Four cylinders share the steam between them. Run coaches and mail with a short train, since each extra car is felt.',
+  },
+  p8: {
+    paint: '#33393a',
+    role: 'All-purpose',
+    body: 'plain',
+    wheels: [31, 61, 91],
+    radius: 15,
+    lead: [115, 133],
+    stack: [117, 6],
+    buffers: true,
+    spokes: '#d0372b',
+    look: 'A black ten-wheeler with red wheels, three pairs of them driven.',
+    use: 'It does any job on the line at a fair price. A good engine to have many of.',
+  },
+  s36: {
+    paint: '#1f5a47',
+    role: 'Heavy express',
+    body: 'heavy',
+    wheels: [37, 66, 95],
+    radius: 15,
+    lead: [118, 133],
+    trail: [13],
+    stack: [117, 12],
+    buffers: true,
+    prow: true,
+    look: 'A dark green boiler with a cone-shaped front, on three pairs of tall wheels.',
+    use: 'Quicker than the Atlantic and better with a heavier express. Give it your busiest passenger lines.',
+  },
+  crocodile: {
+    paint: '#6b4a2f',
+    role: 'Mountain freight',
+    shape: 'crocodile',
+    electric: true,
+    look: 'A cab in the middle and a long jointed snout at each end, over two sets of coupled wheels.',
+    use: 'Slow and very strong. It takes long trains over the passes and barely notices the climb.',
+  },
+  br01: {
+    paint: '#2b2f31',
+    role: 'Express',
+    body: 'heavy',
+    wheels: [37, 66, 95],
+    radius: 15.5,
+    lead: [118, 133],
+    trail: [13],
+    stack: [117, 12],
+    buffers: true,
+    deflectors: true,
+    spokes: '#d0372b',
+    look: 'A black express with red wheels and a tall plate on each side of the smokebox.',
+    use: 'A fast, heavy express for long runs between great cities.',
+  },
+  e18: {
+    paint: '#4d6456',
+    role: 'Electric express',
+    shape: 'rounded',
+    electric: true,
+    axles: 2,
+    look: 'A rounded green body on four large driving wheels, with a small wheel at each end.',
+    use: 'Faster than any steam engine here. Use it for passengers and mail.',
+  },
+  br50: {
+    paint: '#26292b',
+    role: 'Heavy freight',
+    body: 'heavy',
+    wheels: [20, 42, 64, 86, 108],
+    radius: 10.5,
+    lead: [129],
+    stack: [117, 12],
+    buffers: true,
+    deflectors: true,
+    spokes: '#d0372b',
+    look: 'Five pairs of small red driving wheels under a long black boiler with smoke plates.',
+    use: 'It hauls long trains of coal, steel or wool and keeps a fair pace with them.',
+  },
+  a1242: {
+    paint: '#23443a',
+    role: 'Giant of steam',
+    body: 'heavy',
+    wheels: [38, 61, 84, 107],
+    radius: 11.5,
+    lead: [129, 143],
+    trail: [6, 19],
+    stack: [119, 16],
+    buffers: true,
+    deflectors: true,
+    look: 'A huge dark green boiler with a squat chimney and smoke plates, on four pairs of driving wheels between two four-wheel trucks.',
+    use: 'The most powerful steam engine here, quick enough for an express and strong enough for freight. It costs a great deal to buy and keep.',
+  },
+  v200: {
+    paint: '#8f2630',
+    role: 'Diesel express',
+    shape: 'rounded',
+    axles: 2,
+    look: 'A wine-red diesel with rounded noses and a silver V on its front.',
+    use: 'A quick express that loses little as coaches are added.',
+  },
+  e40: {
+    paint: '#23508c',
+    role: 'Electric freight',
+    shape: 'box',
+    electric: true,
+    axles: 2,
+    look: 'A square blue body on two four-wheel trucks, with a collector at each end.',
+    use: 'Long freight trains at a good speed. It loses very little to weight or hills.',
+  },
+  re66: {
+    paint: '#c3262c',
+    role: 'Heavy electric',
+    shape: 'box',
+    electric: true,
+    look: 'A long red body on three trucks, built for mountain lines.',
+    use: 'Strong and fast together. It suits any long train, on the flat or over the Alps.',
+  },
+  tgv: {
+    paint: '#e5701f',
+    role: 'High-speed',
+    shape: 'highspeed',
+    electric: true,
+    look: 'A long low nose and a smooth skirted body in orange, gray and white.',
+    use: 'By far the fastest train of all. Run short trains of passengers and mail far between great cities. It costs a fortune and is a poor choice for heavy freight.',
+  },
   'best-friend': {
     paint: '#7a3550',
     role: 'Pioneer',

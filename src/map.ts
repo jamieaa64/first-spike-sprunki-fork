@@ -1246,6 +1246,11 @@ export function launch(
         ctx.stroke()
       }
       rect(-7, -6, 19, 12, '#242827')
+      // A high-speed set has a long nose.
+      if (profile(train.engine).shape === 'highspeed') {
+        rect(-9, -6, 24, 12, profile(train.engine).paint)
+        rect(15, -3, 4, 6, '#f7f4ea')
+      }
       rect(-8, -8, 9, 16, profile(train.engine).paint)
       rect(-6, -5, 5, 10, '#ffcb64')
       rect(7, -4, 5, 8, '#101717')

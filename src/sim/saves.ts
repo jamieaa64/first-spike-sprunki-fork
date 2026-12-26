@@ -332,7 +332,7 @@ export function createSaves(
       new Set(s.rivals.map((rival) => rival.id)).size === s.rivals.length &&
       s.rivals.every(
         (rival) =>
-          companies.some(({ id }) => id === rival.id) &&
+          (scenario.companies ?? companies).some(({ id }) => id === rival.id) &&
           typeof rival.name === 'string' &&
           typeof rival.president === 'string' &&
           Number.isSafeInteger(rival.cash) &&

@@ -377,7 +377,7 @@ export function createRivals(
     )
 
   function found(s: State, second: number) {
-    const company = companies.find(
+    const company = (scenario.companies ?? companies).find(
       ({ id }) => !s.rivals.some((r) => r.id === id),
     )
     if (!company) return

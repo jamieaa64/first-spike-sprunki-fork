@@ -1,4 +1,5 @@
 // What scripts/region.mjs needs to know about each region.
+import { europe } from './europe.mjs'
 
 const eastern = {
   milesPerSquare: 6.25,
@@ -136,4 +137,8 @@ const western = {
     'Fort Worth': 'Texas', Vicksburg: 'Mississippi', Pueblo: 'Colorado',
   },
 }
-export const regions = { 'eastern-usa': eastern, 'western-usa': western }
+export const regions = {
+  'eastern-usa': eastern,
+  'western-usa': western,
+  europe,
+}
