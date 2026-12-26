@@ -86,7 +86,7 @@ const trains = computed(() =>
         <tr v-for="t in trains" :key="t.id">
           <th scope="row">
             <button @click="emit('train', t.id)">№ {{ t.id }}</button>
-            {{ t.stops.map(({ town }) => sim.towns[town].name).join(' → ') }}
+            {{ t.stops.map(({ town }) => sim.places(state)[town].name).join(' → ') }}
           </th>
           <td>{{ percent(sum(t.loaded), sum(t.run)) }}</td>
           <td>{{ money(net(t)) }}</td>

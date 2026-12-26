@@ -443,10 +443,10 @@ test('a new engine takes over a moving or waiting train where it is', () => {
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
   s.markets[pine].stock.Timber = 0
   const w = start(s, shuttle(pine, mill, 'Timber'))
-  const place = sim.position(w)
+  const place = sim.position(s, w)
   assert.ok(sim.replaceEngine(s, w.id, 'red-swift'))
   assert.ok(!w.moving)
-  assert.deepEqual(sim.position(w), place)
+  assert.deepEqual(sim.position(s, w), place)
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
   // Waiting at the far end of a leg.
   // Nothing brings timber to Mill Creek, so it never has lumber to load.

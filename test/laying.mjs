@@ -41,7 +41,7 @@ test('stations come in three sizes and stand on the player’s track', () => {
     assert.deepEqual([s.reach[pine], cash - s.cash], [reach, price])
     assert.ok(s.engineShops[pine])
     assert.match(sim.stationQuote(s, towns[pine].p, 1).error, /already has/)
-    assert.match(sim.stationQuote(s, cell(6, 5), 1).error, /beside a town/)
+    assert.match(sim.stationQuote(s, cell(6, 9), 1).error, /own track/)
   }
 })
 

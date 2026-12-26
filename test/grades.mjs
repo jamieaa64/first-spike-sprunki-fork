@@ -77,11 +77,11 @@ test('a train moves along every segment and slows on the climb', () => {
   const [t] = s.trains
   while (!t.moving || t.held !== null) cedar.tick(s, 1)
   const steps = []
-  let last = cedar.position(t)
+  let last = cedar.position(s, t)
   while (t.path[0] === s.stations[easton] && t.moving) {
     cedar.tick(s, 1)
     if (!t.moving || t.path[0] !== s.stations[easton]) break
-    const now = cedar.position(t)
+    const now = cedar.position(s, t)
     steps.push(Math.hypot(now.x - last.x, now.y - last.y))
     last = now
     assert.deepEqual(

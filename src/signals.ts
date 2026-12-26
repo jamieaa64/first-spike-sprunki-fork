@@ -6,7 +6,13 @@ import { classes, payClass } from './pay.ts'
 export const towerPrice = 425
 // A second track costs less than the first, because the right-of-way is there.
 export const doublingRate = 0.5
-type Line = readonly [number, number, string, boolean, BridgeKind | null]
+type Line = readonly [
+  number,
+  number,
+  string,
+  boolean,
+  BridgeKind | 'tunnel' | null,
+]
 // Track between signals. A switch does not divide a block, so every branch
 // belongs to it until the next signal.
 // The player's orders for the signal at one tile that guards the way to the

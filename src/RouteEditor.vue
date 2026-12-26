@@ -15,7 +15,8 @@ const props = defineProps<{
 const stops = defineModel<Stop[]>({ required: true })
 
 const towns = computed(() =>
-  props.sim.towns
+  props.sim
+    .places(props.state)
     .map((town, i) => ({ name: town.name, i }))
     .filter(({ i }) => props.state.stations[i] >= 0),
 )
@@ -115,7 +116,7 @@ const uncouple = (i: number, k: number) =>
       </select></label
     >
     <p v-for="load in forecast?.loads[i]" class="tip">
-      {{ load.cargo }} to {{ sim.towns[load.to].name }} ·
+      {{ load.cargo }} to {{ sim.places(state)[load.to].name }} ·
       {{ money(load.pay) }}
       {{ load.cargo === 'Passengers' ? 'a rider' : 'a car' }} ·
       <template v-if="load.cargo !== payClass(load.cargo)"

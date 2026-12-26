@@ -44,12 +44,12 @@ In a fresh Iron Valley scenario, pause before the sixth simulation second. Lay t
 | Two depots plus track | $2,840 | $2,690 |
 | Cash after buying a Sparrow with one coach | $4,060 | $4,210 |
 | Seconds each way | 8 | 7 |
-| Normal 1872 ticket per rider | $9.20 | $10.19 |
-| Ticket quoted at opening, with the [new station](#new-stations) double rate | $18.40 | $20.38 |
+| Normal 1872 ticket per rider | $9.20 | $8.69 |
+| Ticket quoted at opening, with the [new station](#new-stations) double rate | $18.40 | $17.38 |
 | Timber, mail and passengers available | Yes | Yes |
 | Grain available from Pine Ridge | No | Yes |
 
-The eastern site reaches the outlying farm. It also shortens the track while the distance between the two towns stays fixed. This particular choice wins on both counts. A useful future map would put a second producer on the expensive side of a crossing so the extra traffic has to justify the investment.
+The eastern site reaches the outlying farm. It also costs less track. The trip is shorter, so each ticket and load pays a little less, because pay follows the distance between the stations. A useful future map would put a second producer on the expensive side of a crossing so the extra traffic has to justify the investment.
 
 ## Follow the first coach
 
@@ -154,7 +154,7 @@ The economy is in one of five states, shown on **Books**, **Markets** and **Buil
 | Prosperity | A sixth more | −1 |
 | Boom | A third more | −2 |
 
-Track price covers new segments, bridges, mountains and second track, so it is cheaper to build in bad times. Stations, towers, engines, cars, shops, upkeep and fares do not change. Raw materials and mail appear at the changed pace, and so do new passengers, rounded for each town. Buyers' orders and factory work keep their pace. Mail orders always fill up. Net worth counts track at its normal price. Figures in this handbook for track, supply, riders and rival income are for normal times.
+Track price covers new segments, bridges, tunnels, mountains and second track, so it is cheaper to build in bad times. Stations, towers, engines, cars, shops, upkeep and fares do not change. Raw materials and mail appear at the changed pace, and so do new passengers, rounded for each town. Buyers' orders and factory work keep their pace. Mail orders always fill up. Net worth counts track at its normal price. Figures in this handbook for track, supply, riders and rival income are for normal times.
 
 ### Running costs
 
@@ -200,7 +200,9 @@ Open a train in the roster to see its age, its upkeep and what it earned this ye
 
 ## Stations and engine shops
 
-Choose **Station** on the **Build** tab, pick a size, then a square of your own track beside a town, farm, camp or mine. The map outlines what the station would reach. Each place can have one station. To upgrade one, choose it with the same tool, or use **Markets**. It grows one size at a time, and the larger size costs its full price on top of the old one.
+Choose **Station** on the **Build** tab, pick a size, then any square of your own track. The map outlines what the station would reach.
+
+A station serves what is in its area. It needs the middle of a town there to draw that town's passengers and mail, and a large one can serve two towns. Industries in the area sell and buy there. A station with no town in reach still sends raw goods, and a works in its area still takes the material it uses. It can also be a stop for changing cars, a signal or a place for a shop. A station takes the name of the town or place it serves. One in open country is named after the nearest, such as Pine Ridge Junction. You can have 32 stations. To upgrade one, choose it with the same tool, or use **Markets**. It grows one size at a time, and the larger size costs its full price on top of the old one.
 
 Under the name of each of your stations, the map lists what is waiting to be picked up: carloads of goods and mail, and riders. **Markets** gives the same list for every place. Riders count only if your track reaches the town they are bound for.
 
@@ -274,7 +276,7 @@ Bulk is the best use of a short line. Mail and passengers repay long lines and f
 
 **Rates fall every January.** All rates drift down, and customers also expect faster trains each year. An unchanged Sparrow on the short line earns $162 for mail in 1872, $89 in 1900 and $42 in 1950. Timber goes from $260 to $179 and $109. The Trains panel estimates the pickup year and checks the destination bonus at expected arrival, assuming no waiting or changes to rate wars. A delay can still cost the bonus.
 
-Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the towns. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/pay.ts).
+Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the stations. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/pay.ts).
 
 ### When a train stops earning
 
@@ -385,13 +387,23 @@ Trains slow down on every climb and lose nothing on the level or going down (M 5
 
 The Build tab shows the steepest grade of the line you are planning. A bend around a hill often costs one more segment and saves seconds on every trip. Trains take the quickest way between two stations, not the shortest. The way up can take longer than the way back.
 
-Mountains are the steepest ground and also cost $240 more for each segment. The first line, from Pine Ridge to Mill Creek, is level.
+Mountains are the steepest ground and also cost $240 more for each segment. A [tunnel](#tunnels) avoids both. The first line, from Pine Ridge to Mill Creek, is level.
 
 ### Taking up track
 
 Choose a piece of track on the **Signals** tab to remove it. A whole stretch goes at once, up to the next station, tower, switch or end of the line. As in the original (M 54), you get back only the value of the land: a third of what plain track costs [today](#the-economy). Bridges, mountain work and second tracks bring nothing.
 
 Track stays while a train is on its way over it, while a train's route has no other way, or while its bridge is washed out. The panel names the train. Stations stay when their track goes. A tower goes with the last of its track.
+
+### Tunnels
+
+When a line you are planning climbs a mountain, the **Build** tab offers a tunnel beside the track over the top, with the price of the whole line for each. A tunnel is level, so trains keep their speed in both directions. As in the original (M 53):
+
+- It is straight, and comes out on ground no higher than one of its ends. Run the line straight at the mountain and well past it to be offered one.
+- It carries one track. A block with a tunnel in it cannot get a second track, so put a signal tower near each mouth.
+- It is at most nine segments long, and does not pass under water or existing track.
+
+A tunnel costs $340 for each straight segment and $481 for each diagonal one, on top of plain track. It replaces the $240 mountain surcharge. The hill must rise at least two steps above the mouths. Nothing can join or cross a tunnel between its mouths, and it has no stations or towers. Removing it brings back only the value of the land.
 
 ### Bridges and floods
 

@@ -46,7 +46,7 @@ export function moments(sim: Simulation, s: State) {
       const t = s.trains.find((t) => t.moving && t.held === null)
       if (t) {
         departed = true
-        const station = (p: number) => sim.towns[s.stations.indexOf(p)].name
+        const station = (p: number) => sim.places(s)[s.stations.indexOf(p)].name
         film(
           t,
           'departure',
@@ -119,7 +119,7 @@ export function moments(sim: Simulation, s: State) {
     const span = s.track.find(
       ([u, v]) => (u === a && v === b) || (v === a && u === b),
     )?.[4]
-    if (!span || crossed.has(span) || sim.washed(s, a, b)) return
+    if (!span || span === 'tunnel' || crossed.has(span) || sim.washed(s, a, b)) return
     crossed.add(span)
     film(
       t,

@@ -25,14 +25,16 @@ export const extraCar = 240
 // of mail in each normal interval.
 export const mailTown = 5
 export type Catchment = ReturnType<typeof catchment>
-// A rural station only sends raw goods. Nobody there buys anything.
-export function catchment(all: Industry[], rural = false) {
-  const sites = rural ? all.filter((site) => !site.input) : all
-  const buys = rural
-    ? []
-    : Array.from(
-        new Set<Cargo>(['Mail', ...sites.flatMap((site) => site.buys)]),
-      )
+// Without a town in reach nobody travels, writes or keeps a shop. A works still
+// takes the material it uses.
+export function catchment(sites: Industry[], rural = false) {
+  const buys = Array.from(
+    new Set<Cargo>(
+      rural
+        ? sites.flatMap(({ input }) => (input ? [input] : []))
+        : ['Mail', ...sites.flatMap((site) => site.buys)],
+    ),
+  )
   const outputs = Array.from(new Set(sites.map((site) => site.output)))
   return { sites, buys, outputs }
 }

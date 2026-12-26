@@ -72,7 +72,6 @@ const sim = createSimulation(scenario)
 const {
   fresh,
   tick,
-  towns,
   stakes,
   networks,
   service,
@@ -134,7 +133,7 @@ const periodEnd = computed(() => monthName(sim.periodEnd(state)))
 // Improves a station from the Markets tab.
 const ventures = (town: number) =>
   industries
-    .filter(({ price, input }) => price && !(input && towns[town].rural))
+    .filter(({ price, input }) => price && !(input && towns.value[town].rural))
     .map((type) => ({
       ...type,
       quote: sim.investQuote(state, town, type.id),
@@ -143,7 +142,7 @@ const inReach = (town: number, p: number) =>
   sim.inReach(state,town,p)
 function invest(town: number, kind: string) {
   if (!sim.invest(state, town, kind)) return
-  message.value = `${industryType(kind).name} built near ${towns[town].name}.`
+  message.value = `${industryType(kind).name} built near ${towns.value[town].name}.`
   save()
 }
 function improve(
@@ -152,7 +151,7 @@ function improve(
   what: string,
 ) {
   if (!add(state, town)) return
-  message.value = towns[town].name + ' now has ' + what + '.'
+  message.value = towns.value[town].name + ' now has ' + what + '.'
   save()
 }
 const perShare = (price: number) => '$' + price.toFixed(2)
@@ -219,6 +218,14 @@ const economy = computed(() => {
     ? climates[state.climate] + '.'
     : `${climates[state.climate]}: track costs ${change}% ${more}, and there is ${change}% ${more} cargo.`
 })
+// Towns, farms, camps and mines, then stations in open country.
+const towns = computed(() => sim.places(state))
+const settled = sim.towns.filter((town) => !town.rural)
+// The station whose area takes in a square, or the place beside it.
+function stationAt(p: number) {
+  const i = state.stations.findIndex((_, i) => sim.inReach(state, i, p))
+  return i >= 0 ? i : near(p)
+}
 const larger = (town: number) => stationSize(state.reach[town] + 1)
 // This year beside the last one.
 const report = computed(() =>
@@ -266,9 +273,9 @@ const hint = computed(() => {
   const first = sim.opening(state)
   if (!first) return ''
   const { from, to, cargo, product, next } = first
-  const start = `Start with ${cargo.toLowerCase()} from ${towns[from].name} to ${towns[to].name}.`
+  const start = `Start with ${cargo.toLowerCase()} from ${towns.value[from].name} to ${towns.value[to].name}.`
   return next
-    ? `${start} Take ${product.toLowerCase()} on to ${towns[next.town].name} to make ${next.makes.toLowerCase()}.`
+    ? `${start} Take ${product.toLowerCase()} on to ${towns.value[next.town].name} to make ${next.makes.toLowerCase()}.`
     : start
 })
 const inspecting = computed(() =>
@@ -334,8 +341,19 @@ const freightPaths = computed(() => {
   return paths
 })
 const bridge = ref<BridgeKind>('trestle')
-const quote = computed(() =>
-  sim.trackQuote(state, points.value, bridge.value),
+const tunnel = ref(false)
+const [surface, bored] = [false, true].map((under) =>
+  computed(() =>
+    sim.trackQuote(state, points.value, bridge.value, under),
+  ),
+)
+const quote = computed(() => (tunnel.value ? bored.value : surface.value))
+// Each line starts over the hills.
+watch(
+  () => points.value.length,
+  (n) => {
+    if (!n) tunnel.value = false
+  },
 )
 const stationPlan = computed(() =>
   sim.stationQuote(state, stationSpot.value, stationReach.value),
@@ -360,7 +378,7 @@ const betterBridges = ([[a, b, , , now]]: ReturnType<
 >[number]) =>
   sim
     .bridgesForSale(state)
-    .filter(({ risk }) => risk < bridgeType(now!).risk)
+    .filter(({ risk }) => risk < bridgeType(now as BridgeKind).risk)
     .map((type) => ({ ...type, ...sim.upgradeQuote(state, a, b, type.id) }))
 function replaceBridge(a: number, b: number, kind: BridgeKind) {
   if (!sim.upgradeBridge(state, a, b, kind)) return
@@ -425,14 +443,14 @@ function propose(a: number, b: number, cargo?: Traffic) {
     : shuttle(a, b, cargo ?? goods(a, b) ?? 'Mail')
 }
 function proposeFirst() {
-  const n = towns.length
+  const n = state.stations.length
   for (let a = 0; a < n; a++)
     for (let b = a + 1; b < n; b++) if (connected(a, b)) return propose(a, b)
   editing.value = null
   plan.value = []
 }
 const stops = computed(() =>
-  towns.map((t, i) => ({ ...t, i })).filter((t) => state.stations[t.i] >= 0),
+  towns.value.map((t, i) => ({ ...t, i })).filter((t) => state.stations[t.i] >= 0),
 )
 const grid = ref(true)
 let reel = moments(sim, state)
@@ -524,12 +542,12 @@ function aboard(t: Train) {
 }
 function status(t: Train) {
   if (t.held !== null) {
-    const town = towns[state.stations.indexOf(t.last)]?.name
+    const town = towns.value[state.stations.indexOf(t.last)]?.name
     const where = town ? 'at ' + town : 'at a signal tower'
     return aboard(t) + ' · ' + (t.paused ? 'Paused ' : 'Held ') + where
   }
   if (t.moving) {
-    const next = towns[state.stations.indexOf(t.path.at(-1)!)].name
+    const next = towns.value[state.stations.indexOf(t.path.at(-1)!)].name
     const speed = averageMph(sim.pathLength(t.path), t.duration)
     return `${aboard(t)} · ${speed} mph, bound for ${next}`
   }
@@ -539,18 +557,18 @@ function status(t: Train) {
   const short = t.cars.find(
     ({ cargo, load }) => (load?.amount ?? 0) < carSize(cargo),
   )
-  if (!short) return 'Leaving ' + towns[town].name
+  if (!short) return 'Leaving ' + towns.value[town].name
   const { cargo } = short
   const to = short.load?.to ?? sim.destination(state, t.stops, t.at, cargo)
   if (to < 0)
-    return towns[town].name + ' · ' + aboard(t) + ' · No buyer for ' + cargo
+    return towns.value[town].name + ' · ' + aboard(t) + ' · No buyer for ' + cargo
   const reason =
     cargo === 'Passengers' || !state.markets[town].stock[cargo]
       ? cargo
       : !state.markets[to].orders[cargo]
-        ? cargo + ' orders from ' + towns[to].name
-        : 'warehouse space at ' + towns[to].name
-  return towns[town].name + ' · ' + aboard(t) + ' · Waiting for ' + reason
+        ? cargo + ' orders from ' + towns.value[to].name
+        : 'warehouse space at ' + towns.value[to].name
+  return towns.value[town].name + ' · ' + aboard(t) + ' · Waiting for ' + reason
 }
 function trade(a: number, b: number, cargo: Traffic) {
   propose(a, b, cargo)
@@ -672,7 +690,7 @@ const shareOfYear = (seconds: number) =>
 const jam = computed(() => {
   const worst = state.ending ? null : sim.jam(state)
   if (!worst) return null
-  const town = towns[state.stations.indexOf(worst.p)]
+  const town = towns.value[state.stations.indexOf(worst.p)]
   return {
     ...worst,
     place: town
@@ -689,7 +707,8 @@ function showSignal(p: number) {
 // Opens the first bridge that is too weak for a second track.
 function showBridge(block: (typeof spotBlocks.value)[number]) {
   const weak = block.edges.find(
-    ([, , , , kind]) => kind && !bridgeType(kind).double,
+    ([, , , , works]) =>
+      works && works !== 'tunnel' && !bridgeType(works).double,
   )
   if (weak) showSignal(weak[0])
 }
@@ -723,7 +742,7 @@ function inspectTrain(id: number) {
   selectedId.value = id
   const train = selected.value
   if (train) {
-    const { from } = sim.position(train)
+    const { from } = sim.position(state, train)
     map?.look(from)
   }
   reveal()
@@ -731,7 +750,7 @@ function inspectTrain(id: number) {
 function inspectTown(i: number) {
   show('markets')
   market.value = i
-  map?.look(state.stations[i] >= 0 ? state.stations[i] : towns[i].p)
+  map?.look(state.stations[i] >= 0 ? state.stations[i] : towns.value[i].p)
   reveal()
 }
 function inspectCargo(c: Cargo | null) {
@@ -744,7 +763,7 @@ function inspectCargo(c: Cargo | null) {
   }
 }
 function startAt(i: number) {
-  const [p] = stakes(state, [towns[i].p])
+  const [p] = stakes(state, [towns.value[i].p])
   choose(p)
   map?.look(p, true)
 }
@@ -768,12 +787,12 @@ function mapClick({ p, train, town, cargo: product }: MapTarget) {
   } else if (sim.blocksAt(state, p).length) {
     showSignal(p)
     reveal()
-  } else if (near(p) >= 0) inspectTown(near(p))
+  } else if (stationAt(p) >= 0) inspectTown(stationAt(p))
 }
 const incoming = (i: number) =>
   state.trains.filter((t) => t.moving && t.path.at(-1) === state.stations[i])
 function choose(p: number) {
-  const i = near(p)
+  const i = stationAt(p)
   message.value = ''
   if (choosing.value) {
     spot.value = p
@@ -791,7 +810,7 @@ function choose(p: number) {
     return
   }
   if (siting.value) {
-    // Anywhere beside a place that has a station chooses that station.
+    // Anywhere in a station's area chooses that station.
     stationSpot.value = i >= 0 && state.stations[i] >= 0 ? state.stations[i] : p
     return
   }
@@ -813,9 +832,9 @@ function extend(p: number, drag = false) {
 }
 function construct() {
   const path = points.value
-  if (!sim.layTrack(state, path, bridge.value)) return
+  if (!sim.layTrack(state, path, bridge.value, tunnel.value)) return
   points.value = []
-  const [a, b] = [near(path[0]), near(path.at(-1)!)]
+  const [a, b] = [stationAt(path[0]), stationAt(path.at(-1)!)]
   const spot = nextSpot(path)
   if (spot >= 0) {
     tool.value = 'station'
@@ -829,11 +848,11 @@ function construct() {
 function nextSpot(path: number[]) {
   const open = path.filter((p) => {
     const i = near(p)
-    return i >= 0 && state.stations[i] < 0 && !sim.water(p)
+    return i >= 0 && state.stations[i] < 0 && !towns.value[i].hidden && !sim.water(p)
   })
   const last = open.at(-1)
   if (last === undefined) return -1
-  const [center] = stakes(state, [towns[near(last)].p])
+  const [center] = stakes(state, [towns.value[near(last)].p])
   return open.includes(center) ? center : last
 }
 function placeStation() {
@@ -841,12 +860,12 @@ function placeStation() {
   const before = state.stations.findIndex((p) => p >= 0)
   if (!sim.placeStation(state, stationSpot.value, stationReach.value)) return
   stationSpot.value = -1
-  const other = towns.findIndex((_, i) => i !== town && connected(town, i))
+  const other = towns.value.findIndex((_, i) => i !== town && connected(town, i))
   if (other >= 0) startService(other, town)
   else {
     // A first line usually ends at a second place.
     if (before < 0) stationSpot.value = nextSpot(state.track.flatMap(([a, b]) => [a, b]))
-    message.value = towns[town].name + ' has a station.'
+    message.value = towns.value[town].name + ' has a station.'
   }
   save()
 }
@@ -952,9 +971,9 @@ watch(
     if (now)
       message.value =
         'Priority shipment from ' +
-        towns[now.from].name +
+        towns.value[now.from].name +
         ' to ' +
-        towns[now.to].name +
+        towns.value[now.to].name +
         '.'
     else if (before && state.time)
       message.value = state.lastFee
@@ -984,8 +1003,9 @@ watch(tab, (now) => {
 })
 // The rival whose town this station would contest.
 const provoked = computed(() => {
-  const { town, error } = stationPlan.value
-  return error ? undefined : sim.rivalAt(state, town)
+  const { serves, error } = stationPlan.value
+  if (error) return undefined
+  return serves.map((town) => sim.rivalAt(state, town)).find(Boolean)
 })
 // Announce new models and drop withdrawn ones from the dispatch form.
 watch(shop, (now, before) => {
@@ -1013,6 +1033,7 @@ onMounted(() => {
         : choosing.value && spot.value >= 0
           ? [spot.value]
           : [],
+      tunnels: laying.value ? quote.value.tunnels : [],
       edges: laying.value
         ? quote.value.edges
         : doubling.value
@@ -1593,7 +1614,7 @@ onUnmounted(() => {
             <p v-if="!block.double && block.error">{{ block.error }}</p>
           </div>
           <div v-for="lines in spotBridges" class="market">
-            <b>{{ bridgeType(lines[0][4]!).name }}</b>
+            <b>{{ bridgeType(lines[0][4] as BridgeKind).name }}</b>
             <p v-if="sim.washed(state, lines[0][0], lines[0][1])">
               Washed out. It is rebuilt within a year, and trains wait or go
               around.
@@ -1714,7 +1735,7 @@ onUnmounted(() => {
         </template>
         <template v-for="(area, i) in industry">
           <section
-            v-if="market === null || market === i"
+            v-if="market === null ? !towns[i].hidden : market === i"
             :id="'market-' + i"
             class="market"
           >
@@ -1786,7 +1807,7 @@ onUnmounted(() => {
               No room for a larger station here.
             </p>
             <p v-if="towns[i].rural">
-              No town here. The station only sends goods.
+              No town in reach, so no passengers or mail.
             </p>
             <p v-else>
               Passengers by destination · {{ traffic(sim.riders(state)[i]) }}
@@ -1795,7 +1816,7 @@ onUnmounted(() => {
             <div v-if="!towns[i].rural" class="buyers">
               <template v-for="(town, j) in towns">
                 <button
-                  v-if="i !== j && !town.rural"
+                  v-if="i !== j && !town.rural && !town.hidden"
                   :disabled="!connected(i, j)"
                   @click="trade(i, j, 'Passengers')"
                 >
@@ -1822,7 +1843,11 @@ onUnmounted(() => {
                 </button>
                 <template v-for="(buyer, j) in industry">
                   <button
-                    v-if="i !== j && buyer.buys.includes(site.output)"
+                    v-if="
+                      i !== j &&
+                      !towns[j].hidden &&
+                      buyer.buys.includes(site.output)
+                    "
                     :disabled="!connected(i, j)"
                     @click="trade(i, j, site.output)"
                   >
@@ -1970,7 +1995,7 @@ onUnmounted(() => {
             <label
               >Build from<select v-model="ordered(rival).from">
                 <option
-                  v-for="(town, i) in towns.filter((t) => !t.rural)"
+                  v-for="(town, i) in settled"
                   :value="i"
                   :disabled="rival.stations[i] < 0"
                 >
@@ -1982,7 +2007,7 @@ onUnmounted(() => {
               >to<select v-model="ordered(rival).to">
                 <option :value="-1" disabled>Choose a town</option>
                 <option
-                  v-for="(town, i) in towns.filter((t) => !t.rural)"
+                  v-for="(town, i) in settled"
                   :value="i"
                   :disabled="state.stations[i] >= 0 || !!sim.rivalAt(state, i)"
                 >
@@ -2216,10 +2241,10 @@ onUnmounted(() => {
         <template v-else-if="siting">
           <h2>Place a station</h2>
           <p>
-            Choose a size, then a square of your track in a highlighted area.
-            The blue outline shows what the station would reach. Farms, camps
-            and mines only send raw goods. Choose a station you own to upgrade
-            it.
+            Choose a size, then any square of your track. The blue outline
+            shows what the station would reach. It needs the middle of a town in
+            its area to draw passengers and mail. Choose a station you own to
+            upgrade it.
           </p>
           <div class="buyers" role="group" aria-label="Station size">
             <button
@@ -2239,14 +2264,29 @@ onUnmounted(() => {
           </p>
           <template v-if="stationSpot >= 0">
             <p v-if="stationPlan.town >= 0">
-              <b>{{ towns[stationPlan.town].name }}</b>
-              <template v-if="!towns[stationPlan.town].rural">
-                · {{ traffic(state.people[stationPlan.town]) }} passenger
+              <b>{{ stationPlan.name }}</b>
+              <template v-if="stationPlan.serves.length > 1">
+                · Serves
+                {{ stationPlan.serves.map((i) => towns[i].name).join(' and ') }}
+              </template>
+              <template v-if="stationPlan.serves.length">
+                · {{ traffic(stationPlan.people) }} passenger
                 traffic · Mail</template
               >
               <span v-for="site in stationArea.sites">
                 · {{ site.name }} ({{ site.output }})</span
               >
+            </p>
+            <p
+              v-if="
+                !stationPlan.error &&
+                !stationPlan.serves.length &&
+                !stationArea.sites.length
+              "
+              class="tip"
+            >
+              Nothing to pick up here. A larger station may reach a town or an
+              industry.
             </p>
             <p v-if="provoked" class="tip">
               This starts a rate war with {{ provoked.name }}.
@@ -2337,6 +2377,8 @@ onUnmounted(() => {
         <div v-if="!points.length" class="towns">
           <button
             v-for="(t, i) in towns"
+            v-show="!t.hidden"
+            :key="i"
             @click="startAt(i)"
           >
             {{ state.stations[i] >= 0 ? '◆ ' : '' }}{{ t.name }}
@@ -2359,6 +2401,29 @@ onUnmounted(() => {
         <p v-if="quote.steepest" class="tip">
           <b>Steepest grade {{ quote.steepest.toFixed(1) }}%.</b> Trains slow down going up it. The numbers on the map are heights, so bend
           the line around the high ones.
+        </p>
+        <label v-if="bored.tunnels.length"
+          >Hills<select v-model="tunnel">
+            <option :value="false">
+              Track over the top · {{ money(surface.cost) }} for the line
+            </option>
+            <option :value="true">
+              {{
+                bored.tunnels.length === 1
+                  ? 'Tunnel'
+                  : bored.tunnels.length + ' tunnels'
+              }}
+              · {{ money(bored.cost) }} for the line
+            </option>
+          </select></label
+        >
+        <p v-if="bored.tunnels.length">
+          A tunnel is level, so trains keep their speed. It carries one track,
+          and nothing can join it inside.
+        </p>
+        <p v-else-if="quote.grades">
+          To tunnel, run straight at the mountain and come out on ground no
+          higher than one of the ends.
         </p>
         <label v-if="quote.bridges"
           >Bridge<select v-model="bridge">

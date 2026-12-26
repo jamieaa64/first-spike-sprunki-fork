@@ -109,7 +109,8 @@ export function squareInfo(
   if (lines.length)
     parts.push(lines.some((line) => line[3]) ? 'Double track' : 'Track')
   const span = lines.find((line) => line[4])
-  if (span?.[4]) parts.push(bridgeType(span[4]).name)
+  if (span?.[4])
+    parts.push(span[4] === 'tunnel' ? 'Tunnel' : bridgeType(span[4]).name)
   for (const rival of state.rivals)
     if (
       rival.stations.includes(p) ||
@@ -120,14 +121,15 @@ export function squareInfo(
   if (i >= 0)
     parts.push(
       (state.stations[i] === p ? 'Station at ' : 'In reach of ') +
-        sim.towns[i].name,
+        sim.places(state)[i].name,
     )
   if (ground === 'River' && !span) parts.push('Bridge required')
   else if (
     i < 0 &&
     !town &&
     sim.near(p) >= 0 &&
-    state.stations[sim.near(p)] < 0
+    state.stations[sim.near(p)] < 0 &&
+    !sim.places(state)[sim.near(p)].hidden
   )
     parts.push('Near ' + sim.towns[sim.near(p)].name)
   if (sim.hills(p)) parts.push('Mountain surcharge')

@@ -88,7 +88,7 @@ test('the crossing uses the bridge beneath the engine and plays once per design'
     const reel = moments(sim, s)
     const train = s.trains[0]
     const run = () => {
-      const { from, to } = sim.position(train, s.time % 1)
+      const { from, to } = sim.position(s, train, s.time % 1)
       if (sim.isBridge(from, to)) reel.crossing(train, from, to)
     }
     for (let i = 0; i < train.duration * 4; i++) {

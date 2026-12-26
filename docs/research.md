@@ -17,7 +17,7 @@ The plan covers the right systems. The largest gaps are below.
 | Falling rates | Rates tend to fall over time (M 82). In R the calendar year and the scenario's start year both reduce pay | Built. Rates fall every January | Built with dated engines, so that players can keep up |
 | Time | One simulated 24-hour day stands for a two-year fiscal period, so an hour of train movement is a month (M 150). Bond interest is charged each December | Monthly books and a yearly report | A monthly close is an Iron Valley choice, not a historical rule |
 | Costs | Train, track and station maintenance, and interest (M 101) | Built. Upkeep for trains, track and stations, interest on an overdraft, and maintenance shops that save 75 percent (M 61–62) | Add bonds later |
-| Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, one for each town and each outlying farm, camp or mine. Enlarging a station costs the full price of the new size | Built with a choice of size at placement. Allow stations away from marked places |
+| Stations | Depot, station and terminal reach 1, 2 and 3 squares. Their areas may not overlap (M 56–58) | Built, on any square of the player's track, up to the original's 32. Enlarging a station costs the full price of the new size | Built with a choice of size at placement. Count each city square in reach instead of the whole town |
 | Track | Single or double. With the dispatcher on, one train per single-track block, and class sets right of way (M 53, 69, 88–93) | Built, with signal towers and double track by the block and orders to hold or proceed | |
 | Rivals | Up to three. Rate wars, stock and takeovers (M 107–112) | Up to two, with rate wars, stock and takeovers | Playtest the pace of a takeover |
 
@@ -68,8 +68,17 @@ Major Thriftwood’s DOS longplay shows the [square cursor and clustered terrain
 Track can run anywhere on land and branch off the player's own line. A station of any of the three sizes is then placed on that track, as R requires (`trackmap.ml`). These points are our own:
 
 - A line is priced as a whole and paid for when the player presses Build track. R charges for each piece as it is laid.
-- A station must stand beside a town, farm, camp or mine, and each has one. The original has no such marked places. Its limit is that station areas may not overlap (M 56–58), which we also enforce.
+- A station can stand on any square of the player's track, as in the original, as long as its area does not overlap another's (M 56–58). Ours takes in a whole town when the town's middle is within reach. The original counts the city squares in the area one by one. Fares follow the distance between the stations.
 - R asks for straight track under a station. We allow bends and switches.
+
+### Tunnels
+
+**Current behavior.** The original offers a tunnel when a straight piece of track would be steep enough. Its engineers work out how long it must be to come out at the height it went in. It is straight, level and cannot be double tracked (M 53–54). R limits it to nine segments and charges $20,000 a mile, with two miles to a square, refuses to pass under water or other track, and needs high ground to start from (`check_build_tunnel` in `tilemap.ml`, `constants.ml`). We keep the shape, the length, those refusals and the single track. These points are our own:
+
+- The tunnel is found along the line the player has drawn, and either end may be the lower one.
+- The price is $340 a square. It keeps R's ratio to a wooden trestle, which costs $50,000 for two segments (M 52).
+- The hill must rise two steps above the mouths, in place of R's minimum height.
+- Rivals do not build tunnels.
 
 ### Different maps
 
@@ -202,7 +211,7 @@ Rivals can fill a small map within a few years. After that a player can only gro
 - Any line over the river gets a bridge. The original allows only straight bridges over one river square.
 - Rivals build trestles, as in R, but floods spare them.
 
-**Country stations.** A railway can build stations at farms, camps and mines away from towns, as the original does (M 56–58). Where they stand and which ones there are is ours. The original lets a station go on any suitable track whose area does not overlap another station's, and adds up whatever that area holds. Ours are limited to marked places, and those only send goods.
+**Country stations.** A railway can build stations at farms, camps and mines away from towns, as the original does (M 56–58). Where those places are is ours. The original lets a station go on any suitable track whose area does not overlap another station's, and adds up whatever that area holds. Ours do the same since December 25, 2026. One with no town in reach has no passengers or mail, but a works there takes its material.
 
 **Hold and Proceed signals, and collisions** (M 80, 89–92). The orders, the return to normal after one train, and the losses follow the manual. As in R (`backend_low.ml`), trains collide when more share a place than its tracks allow, in either direction. These points differ or are our own:
 

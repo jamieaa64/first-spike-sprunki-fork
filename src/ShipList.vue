@@ -17,12 +17,12 @@ type Shipment = { from: number; to: number; cargo: Traffic }
 // Everything one place makes and another buys. Riders and mail go both ways,
 // so each pair of towns is listed once for them.
 const shipments = computed(() => {
-  const { towns } = props.sim
+  const towns = props.sim.places(props.state)
   const { areas } = props
   const all: Shipment[] = []
   for (let from = 0; from < towns.length; from++)
     for (let to = 0; to < towns.length; to++) {
-      if (from === to) continue
+      if (from === to || towns[from].hidden || towns[to].hidden) continue
       if (from < to && !towns[from].rural && !towns[to].rural)
         all.push({ from, to, cargo: 'Passengers' })
       for (const cargo of options(areas[from], areas[to]))
@@ -100,7 +100,7 @@ const later = computed(() =>
   ),
 )
 const twoWay = (cargo: Traffic) => cargo === 'Passengers' || cargo === 'Mail'
-const name = (i: number) => props.sim.towns[i].name
+const name = (i: number) => props.sim.places(props.state)[i].name
 </script>
 
 <template>

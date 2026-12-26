@@ -42,6 +42,8 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [priority.mjs](../test/priority.mjs) | Priority requests: pickup, hand-over, fee, withdrawal, rerouting and the saved seed |
 | [scenarios.mjs](../test/scenarios.mjs) | Terrain, town placement, survey demand, scenario isolation and Cedar Bend victory |
 | [laying.mjs](../test/laying.mjs) | Track without stations, branches, station sizes and the opening reserve |
+| [anywhere.mjs](../test/anywhere.mjs) | Stations in open country, stations that serve a town from a distance, and the limit of 32 |
+| [tunnels.mjs](../test/tunnels.mjs) | Where a tunnel fits, its price and speed, and what cannot join it |
 | [shuffle.mjs](../test/shuffle.mjs) | Shuffled industries keep a playable first run on both maps |
 | [handbook.mjs](../test/handbook.mjs) | First-year paid trips, opening quote changes or a stale [atlas](atlas.md) |
 | [documentation.mjs](../test/documentation.mjs) | Local file links, simple heading fragments and chapters missing from the handbook index |
@@ -58,7 +60,7 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | --- | --- | --- |
 | B01 | Open a fresh Iron Valley game, which starts paused. Start at Pine Ridge and lay the shortest line to Mill Creek | Track costs $1,140. A depot at each end brings the total to $2,840 |
 | B02 | Clear. Start on the tile immediately east of Pine Ridge center and lay the shortest line to Mill Creek | Track falls to $990. A depot on that tile reaches both the farm and the logging camp |
-| B03 | Build the eastern line. Open Trains and remove the listed car. Add a coach at both stops | Stop 1 offers timber, grain, mail and coach. A Sparrow coach quotes $20.38 per rider, marked double rate |
+| B03 | Build the eastern line. Open Trains and remove the listed car. Add a coach at both stops | Stop 1 offers timber, grain, mail and coach. A Sparrow coach quotes $17.38 per rider, marked double rate |
 | B04 | Buy the train. Choose Edit route and cars in the roster, add a second coach at both stops and confirm | $240 is charged once. The second coach appears from the next station |
 | B05 | Resume. Reload on a return trip | Coach still runs, paid journeys persist and the next arrival adds one receipt |
 | B06 | Open Markets and schedule timber on the same line | Timber deliveries add lumber at Mill Creek. The passenger ledger stays separate |
@@ -101,6 +103,8 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B43 | Run a timber shuttle and a coach for a year, then open Books and each train | Efficiency shows the freight train at about half of its cars filled. The trains are listed by net, and choosing one opens its page with the same measure |
 | B44 | Open the game without a scenario in the address. Zoom with the wheel over Halloway, drag empty land in Build, choose a spot in the overview, then press Whole map | Great Divide opens in full. The square under the pointer stays under it. The drag moves the map and starts no line. The overview moves the view and changes corner at the right edge |
 | B45 | Zoomed in, drag from Harrow in Build. Pinch and drag by touch. Click a town, a train and a signal in Inspect map | Track follows the drag from the town. Two fingers zoom and one moves the map. Each click opens what is under it. A drag opens nothing |
+| B46 | Place a depot on open track, then a terminal within three squares of a town, and open both in Markets. Run a train between two of your stations by choosing them on the map | The first is named after the nearest place and shows no passengers. The second takes the town's name and its passengers. Both can be chosen as stops |
+| B47 | On Great Divide, lay a straight line across the western mountains and choose Tunnel under Hills. Build it and send a train through | The price changes with the choice. The map shows two portals and a dashed line, and the train disappears between them |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 

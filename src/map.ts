@@ -37,6 +37,8 @@ export function launch(
     square: number
     points: number[]
     edges: Edge[]
+    // The squares of each tunnel being planned.
+    tunnels: number[][]
     building: boolean
     laying: boolean
     // A station being placed: whether one is, where, and how far it reaches.
@@ -58,6 +60,8 @@ export function launch(
     towns,
     position,
     isBridge,
+    isTunnel,
+    inTunnel,
     washed,
     orderAt,
     near,
@@ -76,6 +80,8 @@ export function launch(
     profiles,
     blocksAt,
     networks,
+    places,
+    inReach,
     distance,
   } = sim
   const width = cols * size,
@@ -418,11 +424,13 @@ export function launch(
     double = false,
     ties = '#593b28',
     deck = '#805236',
+    // How much of the segment to draw, from its first end.
+    part = 1,
   ) {
     if (!seen(px(a), py(a))) return
     const dx = px(b) - px(a),
       dy = py(b) - py(a),
-      len = Math.hypot(dx, dy)
+      len = Math.hypot(dx, dy) * part
     ctx.save()
     ctx.translate(px(a), py(a))
     ctx.rotate(Math.atan2(dy, dx))
@@ -446,6 +454,40 @@ export function launch(
     }
     ctx.restore()
   }
+  // A segment of a tunnel. The one at a mouth runs in the open to the portal,
+  // and the rest is a dashed line over the hill.
+  function bore([a, b]: Edge, preview = false) {
+    if (!seen(px(a), py(a))) return
+    if (inTunnel(state, a) && !inTunnel(state, b)) [a, b] = [b, a]
+    const open = !preview && !inTunnel(state, a)
+    if (open) rail([a, b], false, false, undefined, undefined, 0.5)
+    const len = Math.hypot(px(b) - px(a), py(b) - py(a))
+    const from = open ? len / 2 : 0
+    ctx.save()
+    ctx.translate(px(a), py(a))
+    ctx.rotate(Math.atan2(py(b) - py(a), px(b) - px(a)))
+    ctx.beginPath()
+    ctx.moveTo(from, 0)
+    ctx.lineTo(len, 0)
+    ctx.setLineDash([6, 6])
+    ctx.strokeStyle = '#2b2420'
+    ctx.lineWidth = camera.zoom < farAway ? 8 : 4
+    ctx.stroke()
+    if (open) {
+      rect(from - 4, -13, 12, 26, '#8b8478')
+      rect(from - 2, -8, 10, 16, '#1b1714')
+    }
+    ctx.restore()
+  }
+  // Whether a spot between two squares is past a tunnel's portal.
+  function underground(from: number, to: number, a: number, b: number) {
+    if (!isTunnel(state, from, to)) return false
+    const mouth = [from, to].find((p) => !inTunnel(state, p))
+    return (
+      mouth === undefined ||
+      Math.hypot(a - px(mouth), b - py(mouth)) > (distance(from, to) * size) / 2
+    )
+  }
   function update() {
     const {
       grid,
@@ -453,6 +495,7 @@ export function launch(
       square,
       points,
       edges,
+      tunnels,
       building,
       siting,
       site,
@@ -534,6 +577,10 @@ export function launch(
         for (const edge of edges) rail(edge, false, false, rivalColors[i])
     })
     for (const [a, b, , double, bridge] of state.track) {
+      if (bridge === 'tunnel') {
+        bore([a, b])
+        continue
+      }
       if (!washed(state, a, b)) {
         rail([a, b], false, double, undefined, decks[bridge ?? 'trestle'])
         continue
@@ -571,12 +618,17 @@ export function launch(
       rect(px(p) - 9, py(p) - 11, 18, 4, '#ad391d')
     }
     for (const edge of edges) rail(edge, true)
+    for (const squares of tunnels)
+      for (let i = 1; i < squares.length; i++)
+        bore([squares[i - 1], squares[i]], true)
     const areas = profiles(state.stations, state.reach, state.sites)
     const network = networks(state)
-    towns.forEach(({ name, x, y, rural }, i) => {
+    places(state).forEach(({ name, x, y, p: center, rural, hidden }, i) => {
+      // A station in open country that is gone.
+      if (hidden && !towns[i]) return
       const p = state.stations[i],
         built = p >= 0
-      if (!built && building) {
+      if (!built && building && !hidden) {
         ctx.strokeStyle = '#fff4c3'
         ctx.lineWidth = 2
         ctx.strokeRect(x - 59, y - 59, 118, 118)
@@ -585,7 +637,7 @@ export function launch(
       const q = built ? p : (state.rivals[rival]?.stations[i] ?? -1)
       const a = q >= 0 ? px(q) : x,
         b = q >= 0 ? py(q) : y
-      const target = { p: built ? p : towns[i].p, town: i }
+      const target = { p: built ? p : center, town: i }
       hit(a - 15, b - 15, 30, 30, target)
       rect(a - 10, b - 10, 20, 20, '#243c34')
       rect(
@@ -632,7 +684,7 @@ export function launch(
           label,
           products: cargo ? products.filter((c) => c === cargo) : products,
         }))
-        .filter(({ products }) => products.length && !far)
+        .filter(({ products }) => products.length && !far && !hidden)
         .map(({ label, products }) => ({
           label,
           products: products as (Cargo | null)[],
@@ -666,7 +718,7 @@ export function launch(
         top,
         w,
         26,
-        built ? '#87341a' : (rivalColors[rival] ?? '#243c34'),
+        built || hidden ? '#87341a' : (rivalColors[rival] ?? '#243c34'),
       )
       ctx.fillStyle = '#fff4cf'
       ctx.fillText(name, mid, top + 19)
@@ -759,9 +811,9 @@ export function launch(
       ctx.lineWidth = 2
       for (const p of new Set(state.track.flatMap(([a, b]) => [a, b])))
         if (
-          near(p) >= 0 &&
           !water(p) &&
-          (state.stations[near(p)] < 0 || state.stations[near(p)] === p)
+          (state.stations.includes(p) ||
+            !state.stations.some((_, i) => inReach(state, i, p)))
         )
           ctx.strokeRect(x(p) * size + 5, y(p) * size + 5, size - 10, size - 10)
       if (site >= 0) {
@@ -810,12 +862,13 @@ export function launch(
     for (const train of state.trains) {
       // Each car follows the track around bends and rolls out of the depot.
       const place = (offset: number) => {
-        const pos = position(train, state.time % 1, offset / size)
+        const pos = position(state, train, state.time % 1, offset / size)
         if (!pos.visible) return false
         if (!offset && isBridge(pos.from, pos.to))
           crossing(train, pos.from, pos.to)
         const a = pos.x * size + 20,
           b = pos.y * size + 20
+        if (underground(pos.from, pos.to, a, b)) return false
         hit(a - 14, b - 14, 28, 28, { p: train.last, train: train.id })
         ctx.save()
         ctx.translate(a, b)
