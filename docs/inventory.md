@@ -79,7 +79,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | --- | --- | --- | --- | --- |
 | F01 | Treasury | Partial | Opening cash is a bond and stockholders' money. Each finished period has a balance sheet that adds up to net worth. No real estate or track miles. | SIM, M 95–99 |
 | F02 | Operating profitability | Working | Yearly operating result after train, track and station upkeep and interest. Fuel and staff are not separate. | SIM, UI, M 99–101 |
-| F03 | Financial reporting | Partial | Company and train totals, and an income statement and balance sheet for each period, with the change from the last. Graphs of worth, receipts, operating result and share price. No lifetime column, split of freight by class, efficiency report or annual replay. | UI, M 99–105 |
+| F03 | Financial reporting | Partial | Company and train totals, and an income statement and balance sheet for each period, with the change from the last. Graphs of worth, receipts, operating result and share price. An efficiency report for this period and the last. No lifetime column, split of freight by class or annual replay. | UI, M 99–105 |
 | F04 | Bonds and refinancing | Partial | Fixed-rate $4,000 bonds, rates by debt, economy and bankruptcies, early repayment. No fees or loan calls. | M 96–98, 103 |
 | F05 | Financial distress | Partial | Overdraft at 12%, voluntary bankruptcy that halves unpaid bonds and stops track laying, and dismissal. | SIM, M 98, S 5 |
 | F06 | Stock and control | Partial | Share prices, trades of 100, splits, offers of new shares and a treasury holding. No shareholder ledger or votes. | M 95–97, 102, 111–112 |

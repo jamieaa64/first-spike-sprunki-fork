@@ -1,5 +1,6 @@
 import { bridgeType } from './bridges.ts'
 import { industryType } from './growth.ts'
+import { cargoNames, type Catchment } from './market.ts'
 import type { Simulation, State } from './sim.ts'
 
 // A square's ground and buildings share one description with the map key.
@@ -64,6 +65,33 @@ export function board(sim: Simulation, state: State) {
   })
 }
 export type Board = ReturnType<typeof board>
+
+// What a train could pick up at a town or place now. Goods made here are listed
+// even when none are ready, and so are leftovers of an industry that closed.
+// Riders count only if the player's track reaches where they are going.
+export function waiting(
+  state: State,
+  i: number,
+  area: Catchment,
+  network: number[],
+) {
+  const { stock } = state.markets[i]
+  const mail = area.buys.includes('Mail')
+  return {
+    goods: cargoNames
+      .filter((c) => c !== 'Mail' && (area.outputs.includes(c) || stock[c]))
+      .map((cargo) => ({ cargo, loads: stock[cargo] })),
+    mail: mail || stock.Mail ? stock.Mail : null,
+    // Farms, camps and mines have no passengers.
+    riders: mail
+      ? state.passengers.waiting[i].reduce(
+          (sum, n, j) =>
+            network[i] >= 0 && network[j] === network[i] ? sum + n : sum,
+          0,
+        )
+      : null,
+  }
+}
 
 export function squareInfo(
   sim: Simulation,

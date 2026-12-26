@@ -15,10 +15,13 @@ export function passengerOffice(demand: number[]) {
   }
 }
 type Office = ReturnType<typeof passengerOffice>
+// Returns the riders who gave up at each queue because it was full.
 export function replenish(office: Office, demand: number[]) {
-  office.waiting.forEach((row, a) =>
-    row.forEach((n, b) => {
-      if (a !== b && demand[b]) row[b] = Math.min(queueLimit, n + demand[a])
+  return office.waiting.map((row, a) =>
+    row.map((n, b) => {
+      if (a === b || !demand[b]) return 0
+      row[b] = Math.min(queueLimit, n + demand[a])
+      return n + demand[a] - row[b]
     }),
   )
 }

@@ -29,6 +29,26 @@ export type Calendar = {
   secondsPerMonth: number
   epoch: number
 }
+// How well the trains used what there was to carry, in carloads and in cars
+// times squares. A coach with ten of its twenty seats taken is half a carload.
+export type Work = {
+  // Delivered, and lost at the player's stations because nobody came for it.
+  carried: number
+  lost: number
+  // Run by every car, and the part of that with a load.
+  run: number
+  loaded: number
+}
+export const noWork = (): Work => ({ carried: 0, lost: 0, run: 0, loaded: 0 })
+export const validWork = (work: Work[]) =>
+  Array.isArray(work) &&
+  work.length === 2 &&
+  work.every(
+    (w) =>
+      [w?.carried, w?.lost, w?.run, w?.loaded].every(
+        (n) => Number.isFinite(n) && n >= 0,
+      ) && w.loaded <= w.run + 1e-6,
+  )
 export function openBook(opening: number): Book {
   return {
     opening,

@@ -84,6 +84,8 @@ export function production(
   // Loads of mail each town sends in a normal interval. One if not given.
   mail: number[] = [],
 ) {
+  // Carloads each place lost to a full warehouse or to local customers.
+  const lost = all.map(() => 0)
   // So many in each normal interval, spread evenly over whole seconds.
   const due = (interval: number, rate = 1) =>
     second % interval
@@ -92,9 +94,14 @@ export function production(
         Math.floor((second / interval - 1) * rate * pace)
   all.forEach((m, i) => {
     const site = industry[i]
+    const add = (c: Cargo, n: number) => {
+      const room = capacity - m.stock[c]
+      m.stock[c] += Math.min(room, n)
+      lost[i] += Math.max(0, n - room)
+    }
     if (second % 8 === 0) {
       if (site.buys.includes('Mail'))
-        m.stock.Mail = Math.min(capacity, m.stock.Mail + due(8, mail[i]))
+        add('Mail', due(8, mail[i]))
       // Mail demand is all or nothing, so a town that takes it never runs short.
       for (const c of site.buys)
         m.orders[c] =
@@ -102,13 +109,13 @@ export function production(
     }
     for (const factory of site.sites) {
       if (!factory.input && second % 5 === 0)
-        m.stock[factory.output] = Math.min(
-          capacity,
-          m.stock[factory.output] + due(5),
-        )
+        add(factory.output, due(5))
       // Local customers keep mills operating even before the next line opens.
-      if (factory.input && second % 24 === 0 && m.stock[factory.output])
+      if (factory.input && second % 24 === 0 && m.stock[factory.output]) {
         m.stock[factory.output]--
+        lost[i]++
+      }
     }
   })
+  return lost
 }

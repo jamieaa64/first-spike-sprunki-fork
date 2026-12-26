@@ -28,6 +28,7 @@ import { profile } from './locomotives'
 import TrainScene from './TrainScene.vue'
 import RouteEditor from './RouteEditor.vue'
 import ShipList from './ShipList.vue'
+import Efficiency from './Efficiency.vue'
 import PeriodReport from './PeriodReport.vue'
 import CareerScore from './CareerScore.vue'
 import { career, levels, type Level } from './career.ts'
@@ -60,7 +61,7 @@ import {
 } from './finance'
 import { industries, scenarios, valley } from './scenarios'
 import { launch, type MapTarget } from './map'
-import { board, lay, squareInfo } from './board'
+import { board, lay, squareInfo, waiting } from './board'
 import { moments } from './moments'
 import RailwayMoment from './RailwayMoment.vue'
 import { type Cargo, cargoNames, goods, extraCar, capacity } from './market'
@@ -104,7 +105,8 @@ const newGame = () => {
 }
 const key = scenario.id + ':save'
 const state = reactive(newGame()),
-  speed = ref(1),
+  // Paused at first, so there is time to look at the map.
+  speed = ref(0),
   saved = ref(true),
   blocked = ref(false)
 let unreadable = false
@@ -241,7 +243,7 @@ const points = ref<number[]>([]),
   tab = ref<
     'inspect' | 'build' | 'trains' | 'markets' | 'books' | 'signals' | 'rivals'
   >(state.trains.length ? 'inspect' : 'build'),
-  // The tile chosen on the Signals tab.
+  // The tile chosen on the Signals tab, or for a second track or a tower.
   spot = ref(-1),
   message = ref('')
 // The route on the Trains tab: a new train's, or the one being changed.
@@ -288,13 +290,27 @@ function useEngine(id: string) {
 }
 const surveying = computed(() => tab.value === 'build')
 // What the Build tab is placing.
-const tool = ref<'track' | 'station'>('track')
+const tools = {
+  track: 'Track',
+  double: 'Second track',
+  station: 'Station',
+  tower: 'Signal tower',
+}
+const tool = ref<keyof typeof tools>('track')
 const laying = computed(() => surveying.value && tool.value === 'track')
 const siting = computed(() => surveying.value && tool.value === 'station')
+const doubling = computed(() => surveying.value && tool.value === 'double')
+// Whether a click on the map chooses a piece of track already built.
+const choosing = computed(
+  () =>
+    tab.value === 'signals' ||
+    doubling.value ||
+    (surveying.value && tool.value === 'tower'),
+)
 const stationReach = ref(1)
 const stationSpot = ref(-1)
 const spotBlocks = computed(() =>
-  tab.value === 'signals' && spot.value >= 0
+  choosing.value && spot.value >= 0
     ? sim.blocksAt(state, spot.value)
     : [],
 )
@@ -324,6 +340,13 @@ const quote = computed(() =>
 const stationPlan = computed(() =>
   sim.stationQuote(state, stationSpot.value, stationReach.value),
 )
+// The station already at the chosen square, which can only be upgraded.
+const upgrading = computed(() => state.stations.indexOf(stationSpot.value))
+const outlineReach = computed(() => {
+  const i = upgrading.value
+  if (stationSpot.value < 0 || i < 0) return stationReach.value
+  return state.reach[i] + (larger(i) ? 1 : 0)
+})
 const stationArea = computed(() =>
   coverage(stationSpot.value, stationReach.value, state.sites),
 )
@@ -345,6 +368,39 @@ function replaceBridge(a: number, b: number, kind: BridgeKind) {
   save()
 }
 const network = computed(() => networks(state))
+const loads = (n: number) => n + (n === 1 ? ' carload' : ' carloads')
+// What is ready to be picked up at a town or place, in words.
+function pickups(i: number) {
+  const { goods: made, mail, riders } = waiting(
+    state,
+    i,
+    industry.value[i],
+    network.value,
+  )
+  const rows = made.map(({ cargo, loads: n }) => ({
+    name: cargo as string,
+    color: goods[cargo].color,
+    n,
+    words: n ? loads(n) + (n === capacity ? ', warehouse full' : '') : 'None',
+  }))
+  if (mail !== null)
+    rows.push({
+      name: 'Mail',
+      color: goods.Mail.color,
+      n: mail,
+      words: mail ? loads(mail) : 'None',
+    })
+  if (riders !== null && network.value[i] >= 0)
+    rows.push({
+      name: 'Passengers',
+      color: '#243f5a',
+      n: riders,
+      words: riders
+        ? `${riders} ${riders === 1 ? 'rider' : 'riders'}`
+        : 'None bound for a town on your line',
+    })
+  return rows
+}
 const connected = (a: number, b: number) =>
   network.value[a] >= 0 && network.value[a] === network.value[b]
 const edited = computed(() => state.trains.find((t) => t.id === editing.value))
@@ -621,11 +677,24 @@ function showSignal(p: number) {
   show('signals')
   spot.value = p
 }
+// Opens the first bridge that is too weak for a second track.
+function showBridge(block: (typeof spotBlocks.value)[number]) {
+  const weak = block.edges.find(
+    ([, , , , kind]) => kind && !bridgeType(kind).double,
+  )
+  if (weak) showSignal(weak[0])
+}
 function doubleBlock(block: (typeof spotBlocks.value)[number]) {
   if (!sim.doubleTrack(state, block.edges[0][0], block.edges[0][1])) return
   message.value = 'This block now has two tracks.'
   save()
 }
+// Which way a block runs from the chosen square, such as "north and east".
+const blockWay = (block: (typeof spotBlocks.value)[number]) =>
+  block.edges
+    .filter(([a, b]) => a === spot.value || b === spot.value)
+    .map(([a, b]) => wayTo(spot.value, a === spot.value ? b : a))
+    .join(' and ')
 function reveal() {
   nextTick(() => {
     const nav = document.querySelector('aside nav')
@@ -686,7 +755,7 @@ const incoming = (i: number) =>
 function choose(p: number) {
   const i = near(p)
   message.value = ''
-  if (tab.value === 'signals') {
+  if (choosing.value) {
     spot.value = p
     return
   }
@@ -702,7 +771,8 @@ function choose(p: number) {
     return
   }
   if (siting.value) {
-    stationSpot.value = p
+    // Anywhere beside a place that has a station chooses that station.
+    stationSpot.value = i >= 0 && state.stations[i] >= 0 ? state.stations[i] : p
     return
   }
   if (points.value.length) {
@@ -822,7 +892,7 @@ function reset() {
     points.value = []
     stationSpot.value = -1
     tool.value = 'track'
-    speed.value = 1
+    speed.value = 0
     mode(true)
     engine.value = shop.value[0].id
     proposeFirst()
@@ -919,14 +989,22 @@ onMounted(() => {
       square: square.value,
       points: laying.value
         ? points.value
-        : tab.value === 'signals' && spot.value >= 0
+        : choosing.value && spot.value >= 0
           ? [spot.value]
           : [],
-      edges: laying.value ? quote.value.edges : [],
-      building: surveying.value,
+      edges: laying.value
+        ? quote.value.edges
+        : doubling.value
+          ? spotBlocks.value.flatMap(({ edges }) =>
+              edges
+                .filter(([, , , double]) => !double)
+                .map(([a, b]): [number, number] => [a, b]),
+            )
+          : [],
+      building: laying.value || siting.value,
       siting: siting.value,
       site: siting.value ? stationSpot.value : -1,
-      reach: stationReach.value,
+      reach: outlineReach.value,
       inspecting: inspecting.value,
       selected: tab.value === 'inspect' ? selected.value?.id : undefined,
       cargo: inspecting.value ? cargo.value : null,
@@ -1016,7 +1094,7 @@ onUnmounted(() => {
               ? 'Game over'
               : speed
                 ? ''
-                : 'Paused'
+                : 'Paused · 1× to start'
           }}</span>
         </div>
       </div>
@@ -1066,7 +1144,9 @@ onUnmounted(() => {
           surveying
             ? laying
               ? 'Laying track'
-              : 'Placing a station'
+              : siting
+                ? 'Placing or upgrading a station'
+                : 'Choosing your own track'
             : tab === 'signals'
               ? 'Choosing track or signals'
               : 'Adding route stops'
@@ -1331,6 +1411,12 @@ onUnmounted(() => {
                 <th>Net</th>
                 <td v-for="(n, i) in selected.receipts">
                   {{ money(n - selected.upkeep[i]) }}
+                </td>
+              </tr>
+              <tr>
+                <th>Share of cars filled</th>
+                <td v-for="(n, i) in selected.run">
+                  {{ n ? Math.round((100 * selected.loaded[i]) / n) + '%' : '–' }}
                 </td>
               </tr>
               <tr>
@@ -1602,6 +1688,26 @@ onUnmounted(() => {
           >
             <b>{{ towns[i].name }}</b> ·
             {{ stationSize(state.reach[i])?.name ?? 'Estimate' }}
+            <template v-if="pickups(i).length">
+              <p>
+                {{
+                  state.stations[i] >= 0
+                    ? 'Waiting to be picked up'
+                    : 'Ready once you have a station here'
+                }}
+              </p>
+              <ul class="waiting">
+                <li
+                  v-for="{ name, color, n, words } in pickups(i)"
+                  :key="name"
+                  :class="{ none: !n }"
+                >
+                  <i :style="{ background: color }"></i>
+                  <span>{{ name }}</span>
+                  <strong>{{ words }}</strong>
+                </li>
+              </ul>
+            </template>
             <p v-if="state.wars[i]">
               <b>Rate war.</b> Deliveries here pay half, and no shops can be
               built.
@@ -1624,7 +1730,8 @@ onUnmounted(() => {
                   improve(i, sim.enlarge, 'a ' + larger(i).name.toLowerCase())
                 "
               >
-                {{ larger(i).name }} · {{ money(larger(i).price) }}
+                Upgrade to {{ larger(i).name.toLowerCase() }} ·
+                {{ money(larger(i).price) }}
               </button>
               <button
                 v-if="!state.engineShops[i]"
@@ -1650,7 +1757,8 @@ onUnmounted(() => {
               No town here. The station only sends goods.
             </p>
             <p v-else>
-              Passengers waiting · {{ traffic(sim.riders(state)[i]) }} traffic
+              Passengers by destination · {{ traffic(sim.riders(state)[i]) }}
+              traffic
             </p>
             <div v-if="!towns[i].rural" class="buyers">
               <template v-for="(town, j) in towns">
@@ -1673,8 +1781,7 @@ onUnmounted(() => {
                 }}
                 ·
                 <span v-if="site.input">{{ site.input }} → </span
-                >{{ site.output }} {{ state.markets[i].stock[site.output] }} /
-                {{ capacity }}
+                >{{ site.output }}
               </p>
               <div class="buyers">
                 <button @click="inspectCargo(site.output)">Find buyers</button>
@@ -1692,9 +1799,6 @@ onUnmounted(() => {
                 </template>
               </div>
             </template>
-            <p v-if="!towns[i].rural">
-              Mail in stock · {{ state.markets[i].stock.Mail }}
-            </p>
             <p v-if="!towns[i].rural">
               Orders ·
               {{
@@ -1947,6 +2051,7 @@ onUnmounted(() => {
           month. Bond interest is due each December, when cash below zero also
           costs 12%.
         </p>
+        <Efficiency :sim="sim" :state="state" @train="inspectTrain" />
         <PeriodReport :sim="sim" :state="state" />
         <h2>Retirement</h2>
         <p>
@@ -2025,27 +2130,64 @@ onUnmounted(() => {
       <template v-else-if="tab === 'build'">
         <div class="buyers" role="group" aria-label="What to build">
           <button
-            :class="{ on: laying }"
-            :aria-pressed="laying"
-            @click="((tool = 'track'), (message = ''))"
+            v-for="(name, id) in tools"
+            :key="id"
+            :class="{ on: tool === id }"
+            :aria-pressed="tool === id"
+            @click="((tool = id), (message = ''))"
           >
-            Track
-          </button>
-          <button
-            :class="{ on: siting }"
-            :aria-pressed="siting"
-            @click="((tool = 'station'), (message = ''))"
-          >
-            Station
+            {{ name }}
           </button>
         </div>
         <p v-if="hint" class="tip">{{ hint }}</p>
-        <template v-if="siting">
+        <template v-if="siting && upgrading >= 0 && stationSpot >= 0">
+          <h2>
+            {{ towns[upgrading].name }}
+            {{ stationSize(state.reach[upgrading]).name.toLowerCase() }}
+          </h2>
+          <template v-if="larger(upgrading)">
+            <p>
+              The blue outline shows what a
+              {{ larger(upgrading).name.toLowerCase() }} would reach. Upkeep
+              rises from
+              {{ money(stationSize(state.reach[upgrading]).upkeep) }} to
+              {{ money(larger(upgrading).upkeep) }} a year.
+              {{
+                towns[upgrading].rural
+                  ? ''
+                  : 'It draws more passengers and mail.'
+              }}
+            </p>
+            <p v-if="sim.enlargeError(state, upgrading)">
+              {{ sim.enlargeError(state, upgrading) }}
+            </p>
+            <button
+              class="buy"
+              :disabled="!!sim.enlargeError(state, upgrading)"
+              @click="
+                improve(
+                  upgrading,
+                  sim.enlarge,
+                  'a ' + larger(upgrading).name.toLowerCase(),
+                )
+              "
+            >
+              Upgrade to {{ larger(upgrading).name.toLowerCase() }} ·
+              {{ money(larger(upgrading).price) }}
+            </button>
+          </template>
+          <p v-else>This is the largest size.</p>
+          <p>
+            <button @click="stationSpot = -1">Place another station</button>
+          </p>
+        </template>
+        <template v-else-if="siting">
           <h2>Place a station</h2>
           <p>
             Choose a size, then a square of your track in a highlighted area.
             The blue outline shows what the station would reach. Farms, camps
-            and mines only send raw goods.
+            and mines only send raw goods. Choose a station you own to upgrade
+            it.
           </p>
           <div class="buyers" role="group" aria-label="Station size">
             <button
@@ -2086,6 +2228,63 @@ onUnmounted(() => {
           >
             Build {{ stationSize(stationReach)!.name.toLowerCase() }} ·
             {{ money(stationSize(stationReach)!.price) }}
+          </button>
+        </template>
+        <template v-else-if="doubling">
+          <h2>Lay a second track</h2>
+          <p>
+            Choose a piece of your track. The second track runs through the
+            whole block, up to the next station or signal tower on every branch.
+            Two trains can then use the block at once.
+          </p>
+          <p v-if="spot >= 0 && !spotBlocks.length">
+            There is no track of yours on this square.
+          </p>
+          <div v-for="block in spotBlocks" class="market">
+            <b>Going {{ blockWay(block) }}</b>
+            <p>
+              {{ trackMiles(block.edges) }} ·
+              {{ block.double ? 'two tracks' : 'one track' }}
+            </p>
+            <template v-if="!block.double">
+              <button
+                class="buy"
+                :disabled="!!block.error"
+                @click="doubleBlock(block)"
+              >
+                Lay a second track · {{ money(block.cost) }}
+              </button>
+              <p v-if="block.error">
+                {{ block.error }}
+                <button
+                  v-if="block.error.includes('trestle')"
+                  @click="showBridge(block)"
+                >
+                  Show the bridge
+                </button>
+              </p>
+            </template>
+          </div>
+        </template>
+        <template v-else-if="!laying">
+          <h2>Build a signal tower</h2>
+          <p>
+            Choose a square of your track between two stations. A tower divides
+            the line there, so a second train can follow the first.
+          </p>
+          <p v-if="!state.dispatcher" class="tip">
+            Signals are off, so a tower has no effect until you turn them on in
+            the Signals tab.
+          </p>
+          <p v-if="spot >= 0 && sim.towerError(state, spot)">
+            {{ sim.towerError(state, spot) }}
+          </p>
+          <button
+            class="buy"
+            :disabled="spot < 0 || !!sim.towerError(state, spot)"
+            @click="buildTower"
+          >
+            Build a signal tower · {{ money(towerPrice) }}
           </button>
         </template>
         <template v-else>
@@ -2298,6 +2497,33 @@ select.scenario {
 .buyers button {
   padding: 5px;
   font-size: 12px;
+}
+
+.waiting {
+  list-style: none;
+  margin: 4px 0 10px;
+  padding: 0;
+  font-size: 14px;
+}
+.waiting li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.waiting i {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.waiting strong {
+  font: inherit;
+  font-weight: bold;
+  margin-left: auto;
+  text-align: right;
+}
+.waiting .none strong {
+  font-weight: normal;
 }
 
 table {

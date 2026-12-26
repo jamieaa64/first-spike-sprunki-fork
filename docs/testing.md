@@ -36,6 +36,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [career.mjs](../test/career.mjs) | Difficulty levels, the end of a career, early retirement, the score and the posts |
 | [growth.mjs](../test/growth.mjs) | Growing towns, and industries that open, close, change or are paid for |
 | [report.mjs](../test/report.mjs) | Period totals, stored balance sheets and net worth |
+| [efficiency.mjs](../test/efficiency.mjs) | Carloads carried and lost, loaded and empty miles, and the change of period |
 | [removal.mjs](../test/removal.mjs) | Taking up track, and trains that need it |
 | [signals.mjs](../test/signals.mjs) | Blocks, waiting, right of way, towers, second track and pausing |
 | [priority.mjs](../test/priority.mjs) | Priority requests: pickup, hand-over, fee, withdrawal, rerouting and the saved seed |
@@ -55,13 +56,13 @@ Unless a check says otherwise, add `?layout=standard` to the address before star
 
 | ID | Action | Expected observation |
 | --- | --- | --- |
-| B01 | Pause a fresh Iron Valley game. Start at Pine Ridge and lay the shortest line to Mill Creek | Track costs $1,140. A depot at each end brings the total to $2,840 |
+| B01 | Open a fresh Iron Valley game, which starts paused. Start at Pine Ridge and lay the shortest line to Mill Creek | Track costs $1,140. A depot at each end brings the total to $2,840 |
 | B02 | Clear. Start on the tile immediately east of Pine Ridge center and lay the shortest line to Mill Creek | Track falls to $990. A depot on that tile reaches both the farm and the logging camp |
 | B03 | Build the eastern line. Open Trains and remove the listed car. Add a coach at both stops | Stop 1 offers timber, grain, mail and coach. A Sparrow coach quotes $20.38 per rider, marked double rate |
 | B04 | Buy the train. Choose Edit route and cars in the roster, add a second coach at both stops and confirm | $240 is charged once. The second coach appears from the next station |
 | B05 | Resume. Reload on a return trip | Coach still runs, paid journeys persist and the next arrival adds one receipt |
 | B06 | Open Markets and schedule timber on the same line | Timber deliveries add lumber at Mill Creek. The passenger ledger stays separate |
-| B07 | Pause and compare the account and roster after a wait | No new trips or receipts. A reload starts with the default speed, so pause again if needed |
+| B07 | Pause and compare the account and roster after a wait | No new trips or receipts. A reload opens paused |
 | B08 | Hide the tab during a trip, then return | No continuous background simulation or full wall-clock catch-up. The browser driver caps one update at one real second before scaling |
 | B09 | Switch to fresh Cedar Bend and survey Easton to Westfield | 10 and 3 riders per destination. $5,550 survey. No construction cost until confirmation |
 | B10 | Return to Iron Valley | Both previously bought trains are present. Cedar Bend survey points have been discarded |
@@ -95,6 +96,9 @@ Unless a check says otherwise, add `?layout=standard` to the address before star
 | B38 | In Build, drag a line with a detour, tap an earlier square of it, tap a distant square, then finish with taps. Repeat with Shift and the direction keys, and by touch | Track follows the drag. Tapping an earlier square takes up the rest. The distant square is refused with a message. The cost under the map follows each piece |
 | B39 | Lay Pine Ridge to Mill Creek and build it. Compare the three station sizes at Mill Creek, place depots at both, then branch off the middle of the line | The Station tool opens with Mill Creek chosen. The blue outline grows with the size. After the second depot the Trains tab suggests timber from Pine Ridge. The branch needs no station |
 | B40 | Start several new games without the layout setting | Towns make different goods. The hint names towns that fit the map, and the first train suggested carries that timber |
+| B41 | On the Build tab, choose a depot with the Station tool and upgrade it twice. Then use Second track and Signal tower on the line, and try each on a square without track | The outline shows the next size, $1,700 and then $3,400 are charged, and a terminal is the largest size. The map marks the track to be doubled. A tower divides the block. Squares without track are refused with a reason |
+| B42 | Open a station in Markets and compare it with the lines under its name on the map while a train loads there | Both list the same goods, mail and riders, and fall as the train loads. A mill with nothing ready shows 0 Lumber on the map and None in Markets |
+| B43 | Run a timber shuttle and a coach for a year, then open Books and each train | Efficiency shows the freight train at about half of its cars filled. The trains are listed by net, and choosing one opens its page with the same measure |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 

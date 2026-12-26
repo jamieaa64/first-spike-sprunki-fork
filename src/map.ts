@@ -1,4 +1,4 @@
-import type { Board } from './board'
+import { waiting, type Board } from './board'
 import { industryType } from './growth.ts'
 import { goods, type Cargo } from './market'
 import type { Block } from './signals'
@@ -63,6 +63,7 @@ export function launch(
     coverage,
     profiles,
     blocksAt,
+    networks,
     distance,
   } = sim
   const width = cols * size,
@@ -393,6 +394,7 @@ export function launch(
     }
     for (const edge of edges) rail(edge, true)
     const areas = profiles(state.stations, state.reach, state.sites)
+    const network = networks(state)
     towns.forEach(({ name, x, y, rural }, i) => {
       const p = state.stations[i],
         built = p >= 0
@@ -435,8 +437,13 @@ export function launch(
       const mid = Math.max(left, Math.min(right, x))
       const { outputs, buys } = areas[i]
       const wanted = buys.filter((c) => c !== 'Mail')
+      // At the player's stations, what is ready to load replaces what is made.
+      const ready = built ? waiting(state, i, areas[i], network) : null
       const lines = [
-        { label: 'Makes', products: outputs },
+        {
+          label: ready ? 'Waiting' : 'Makes',
+          products: ready ? ready.goods.map(({ cargo }) => cargo) : outputs,
+        },
         { label: 'Buys', products: wanted },
       ]
         .map(({ label, products }) => ({
@@ -444,6 +451,22 @@ export function launch(
           products: cargo ? products.filter((c) => c === cargo) : products,
         }))
         .filter(({ products }) => products.length)
+        .map(({ label, products }) => ({
+          label,
+          products: products as (Cargo | null)[],
+          words: products.map((c) =>
+            label === 'Waiting'
+              ? ready!.goods.find(({ cargo }) => cargo === c)!.loads + ' ' + c
+              : c,
+          ) as string[],
+        }))
+      // Mail and riders open the town's page, like its name.
+      if (ready && !cargo && ready.mail !== null)
+        lines.unshift({
+          label: 'Waiting',
+          products: [null],
+          words: [ready.mail + ' Mail, ' + (ready.riders ?? 0) + ' riders'],
+        })
       if (cargo && lines.length) {
         ctx.strokeStyle = outputs.includes(cargo) ? '#ffdc65' : '#b8f5ff'
         ctx.lineWidth = 5
@@ -464,11 +487,11 @@ export function launch(
       ctx.fillText(name, mid, top + 19)
       // What there is to ship, and what sells here.
       ctx.font = 'bold 12px Arial'
-      lines.forEach(({ label, products }, k) => {
-        const line = label + ' ' + products.join(', ')
+      lines.forEach(({ label, products, words }, k) => {
+        const line = label + ' ' + words.join(', ')
         const wide = ctx.measureText(line).width + 12
         const at = Math.max(wide / 2, Math.min(width - wide / 2, mid))
-        const makes = label === 'Makes'
+        const makes = label !== 'Buys'
         let left = at - wide / 2
         for (const [j, product] of products.entries()) {
           const end =
@@ -478,11 +501,11 @@ export function launch(
                 wide / 2 +
                 6 +
                 ctx.measureText(
-                  line.slice(0, line.indexOf(product) + product.length + 2),
+                  (label + ' ' + words.slice(0, j + 1).join(', ')) + ', ',
                 ).width
           hit(left, top + 26 + 16 * k, end - left, 16, {
             ...target,
-            cargo: product,
+            cargo: product ?? undefined,
           })
           left = end
         }
@@ -542,11 +565,15 @@ export function launch(
             ctx.stroke()
           }
     if (siting) {
-      // The player's own track, where a station can stand.
+      // The player's own track, where a station can stand, and those built.
       ctx.strokeStyle = '#fff6cf'
       ctx.lineWidth = 2
       for (const p of new Set(state.track.flatMap(([a, b]) => [a, b])))
-        if (near(p) >= 0 && state.stations[near(p)] < 0 && !water(p))
+        if (
+          near(p) >= 0 &&
+          !water(p) &&
+          (state.stations[near(p)] < 0 || state.stations[near(p)] === p)
+        )
           ctx.strokeRect(x(p) * size + 5, y(p) * size + 5, size - 10, size - 10)
       if (site >= 0) {
         const left = Math.max(0, x(site) - reach),

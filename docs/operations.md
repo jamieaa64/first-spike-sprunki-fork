@@ -18,6 +18,8 @@ In **Build**, scenes appear below the square readout so you can keep placing tra
 
 ### Map and train controls
 
+The game opens paused, whether it is new or resumed, so there is time to look at the map. You can build and buy trains while it is paused. Choose **1×**, **2×** or **5×** to start the clock.
+
 After dispatch, select a train or car on the map, or use **View train** in the roster. The close-up shows the engine and the nearest cars. Pausing the game freezes the scene. The reduced motion setting hides the close-up, steam and floating receipts. **Net** subtracts actual monthly train upkeep from receipts including priority fees. Track, stations, purchases and financing stay in the company books.
 
 **Inspect map** returns to inspection after surveying, editing stops or setting signals. Select a station or its name to see inbound trains, stock, orders and nearby industries. Choose a commodity on a map label or in **All freight** to show suppliers in gold, buyers in blue and connecting track in gold. Unbuilt towns assume a centered depot. Outlying sites need a station within reach. After delivering timber, try **Find buyers** for the resulting lumber.
@@ -114,6 +116,16 @@ The second table is the balance sheet at the end of the period.
 
 The sheet is taken at the end of the period, just before the stockholders set the new price. Your treasury shares are therefore valued at the old price. The running period shows the sheet as things stand today and no change, because part of a period cannot fairly be measured against a whole one. Before the first period ends, the report shows only the figures so far.
 
+### Efficiency
+
+**Books** shows how well the trains use what there is to carry, for the open fiscal period and the one before it. Everything is counted in carloads. Ten riders in a coach of twenty seats are half a carload.
+
+- **Carloads available** are those delivered and those lost. Cargo is lost when a warehouse or a queue at your station is full, or when local customers take a mill's goods. Riders count only if your track reached their town. What is still waiting is not counted yet.
+- **Share of cars filled** compares the miles that cars ran with a load to all the miles they ran. Freight that comes home empty fills half.
+- **Revenue for each loaded car-mile** divides all receipts by the miles run with a load.
+
+The table below lists every train by its net over this year and last, with its share of cars filled. Each train's own page shows that share for both years.
+
 ### New stations
 
 Deliveries to a new station pay double from its opening until the current fiscal period ends, as in the original game (M 59, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). This covers passengers, mail and freight. Only the destination and the delivery date count. A load that arrives in the next period pays the normal rate, even if it was quoted double. A station built late in a period gets only the months left. A [rate war](#rivals-and-rate-wars) replaces the double rate with half. At the start of a new game every station you build is new.
@@ -180,7 +192,9 @@ Open a train in the roster to see its age, its upkeep and what it earned this ye
 
 ## Stations and engine shops
 
-Choose **Station** on the **Build** tab, pick a size, then a square of your own track beside a town, farm, camp or mine. The map outlines what the station would reach. Each place can have one station. **Markets** enlarges it later, and the larger size costs its full price on top of the old one.
+Choose **Station** on the **Build** tab, pick a size, then a square of your own track beside a town, farm, camp or mine. The map outlines what the station would reach. Each place can have one station. To upgrade one, choose it with the same tool, or use **Markets**. It grows one size at a time, and the larger size costs its full price on top of the old one.
+
+Under the name of each of your stations, the map lists what is waiting to be picked up: carloads of goods and mail, and riders. **Markets** gives the same list for every place. Riders count only if your track reaches the town they are bound for.
 
 | Size | Price | Reach in tiles | Upkeep a year | New passengers |
 | --- | ---: | ---: | ---: | --- |
@@ -198,7 +212,7 @@ A town that takes mail has its mail orders filled to six every eight seconds, so
 
 One train carries only so much. A larger town pays off when the waiting mail fills longer trains or more of them.
 
-The areas of two stations may not share a tile. The Build tab reports **Too close to another station**, and Markets says when there is no room to enlarge.
+The areas of two stations may not share a tile. The Build tab reports **Too close to another station**. Both tabs say when there is no room to upgrade.
 
 Your first station comes with an engine shop. More cost $1,700 each from **Markets** (M 61–62). Neither kind of shop can be added in a town at [war](#rivals-and-rate-wars). A new train is built at the first stop on its route that has one. If no stop does, it is built at the connected shop nearest by track to stop 1 and runs there empty. The Trains tab names the shop. A route with no connected shop cannot buy a train.
 
@@ -305,7 +319,9 @@ A train waits at a signal until the block ahead has room. Any number can wait th
 
 ### Building signals
 
-On the **Signals** tab, choose a piece of track or a station on the map to see the blocks there, their length, their tracks and which train is in them.
+The **Build** tab has **Second track** and **Signal tower** tools. Choose a piece of your track with either. The map marks what a second track would cover.
+
+The **Signals** tab offers both as well. There, choose a piece of track or a station on the map to see the blocks there, their length, their tracks and which train is in them.
 
 - A signal tower costs $425, half a depot as in the original. It cannot go on a switch, a sharp turn, a bridge or beside one. The original allows only straight track. We also allow 45-degree bends, because on our small maps few straight stretches would qualify.
 - A second track is laid through a whole block for half that track's construction cost, and doubles its upkeep. The cost share is ours. Track added to the block later has one track.

@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 23
+[Handbook](README.md) · Version 24
 
 ## Finding the correct railway
 
@@ -18,18 +18,19 @@ This covers another version, another scenario, damaged JSON and a failed check. 
 
 ## Validation
 
-Restore checks the version and scenario, town order, books, finite and whole numbers, stations, track, rivals, finance fields, balance sheets, trains, routes and loads. A train's engine must be known and its path must follow built track. Books must each close at the next one's opening cash, and the last at `cash`. It does not reconcile every receipt. Do not treat restore as a complete validator for arbitrary user uploads.
+Restore checks the version and scenario, town order, books, efficiency figures, finite and whole numbers, stations, track, rivals, finance fields, balance sheets, trains, routes and loads. A train's engine must be known and its path must follow built track. Books must each close at the next one's opening cash, and the last at `cash`. It does not reconcile every receipt. Do not treat restore as a complete validator for arbitrary user uploads.
 
 ## Snapshot fields
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 23 | Any other value is rejected |
+| `version` | Save format, 24 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `towns[]` | IDs of the towns, then of the farms, camps and mines, in the order used by stations, markets, queues and train stops | Must match the scenario. A list in another order is rejected |
 | `calendar` | Opening year, seconds per month and the second on which the calendar starts | Each save keeps the pace it started with |
 | `books[]` | One book per month: opening cash and the net amount for each account | Each book must close at the next one's opening cash, and the last at `cash` |
 | `sheets[]` | One balance sheet for each finished fiscal period: `track`, `facilities`, `trains`, `industries`, `treasury`, `stock` and `bonds`, in dollars. Cash comes from the books | One for every 24 finished months. Asset and bond values are nonnegative whole dollars. The sheet also stores a finite, nonnegative `sharePrice` before the meeting |
+| `work` | Efficiency figures for the open fiscal period and the one before it: carloads `carried` and `lost`, and cars times squares `run` and `loaded` | Finite and nonnegative. `loaded` is never above `run` |
 | `people[]` | New passengers for each destination every six normal seconds, by town | 0 for farms, camps and mines, and at most 20 |
 | `sites[]` | The industries on the map: tile `p`, `kind`, and what the player `paid` for it | One for each tile, on dry land. The list is replaced when it changes, never edited |
 | `active` | The last town to receive a load this year, or null | Cleared each January |
@@ -88,6 +89,7 @@ Each train stores the following.
 | `priority` | Whether the train is carrying the priority shipment | Only true while a request is open |
 | `upkeep` | Actual monthly train upkeep billed this year and last, two nonnegative integers |
 | `waits` | Seconds spent waiting for other trains this year and last | |
+| `run`, `loaded` | Squares run by all of the cars together this year and last, and the part of that with a load | |
 | `revenue`, `trips`, `receipts` | Lifetime receipts, paid arrivals, and receipts for this year and last |
 
 A load's `amount` counts riders in a coach and is one carload otherwise. Riders aboard have already left the queue. Arrival must credit them once. Rebuilding the train through dispatch would buy it again and board a second group. Restore checks each route against what its stations supply and buy, so changing an industry can invalidate a save.

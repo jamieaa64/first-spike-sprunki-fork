@@ -55,6 +55,10 @@ export type Train = {
   upkeep: [number, number]
   // Seconds spent waiting for a block in use, this year and the last.
   waits: [number, number]
+  // Squares run by all of its cars together, this year and the last, and the
+  // part of that with a load.
+  run: [number, number]
+  loaded: [number, number]
 }
 export const carSize = (cargo: Traffic) => (cargo === 'Passengers' ? seats : 1)
 

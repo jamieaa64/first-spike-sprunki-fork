@@ -22,7 +22,10 @@ import {
   date,
   months,
   period,
+  noWork,
   receipts,
+  validWork,
+  type Work,
   periodMonths,
   netWorth,
   validSheets,
@@ -146,7 +149,7 @@ import {
 // Share of plain track's price that its land brings when it is taken up.
 export const landShare = 1 / 3
 export const depot = stationSize(1).price
-export const version = 23
+export const version = 24
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 export { engines, shuttle }
@@ -287,6 +290,8 @@ export function createSimulation(scenario: Scenario) {
     books: [openBook(cash)] as Book[],
     // The balance sheet at the end of each fiscal period, apart from cash.
     sheets: [] as Holdings[],
+    // This fiscal period and the one before it.
+    work: [noWork(), noWork()] as [Work, Work],
     nextTrain: 1,
     seed,
     priority: null as Priority | null,
@@ -390,6 +395,7 @@ export function createSimulation(scenario: Scenario) {
       ![s.earned, s.loads, s.time].every((v) => Number.isFinite(v) && v >= 0) ||
       !validBooks(s.calendar, s.books, s.time, s.cash) ||
       !validSheets(s.sheets, s.books) ||
+      !validWork(s.work) ||
       s.towns.length !== towns.length ||
       !s.towns.every((id, i) => id === townIds[i]) ||
       s.stationOwners.length !== towns.length ||
@@ -495,6 +501,11 @@ export function createSimulation(scenario: Scenario) {
           t.receipts.every((n) => Number.isSafeInteger(n) && n >= 0) &&
           t.waits.length === 2 &&
           t.waits.every((n) => Number.isSafeInteger(n) && n >= 0) &&
+          [t.run, t.loaded].every(
+            (pair) =>
+              pair?.length === 2 &&
+              pair.every((n) => Number.isFinite(n) && n >= 0),
+          ) &&
           engineModel(t.engine) &&
           [t.revenue, t.trips].every(
             (v) => Number.isSafeInteger(v) && v >= 0,
@@ -1946,6 +1957,8 @@ export function createSimulation(scenario: Scenario) {
       receipts: [0, 0],
       upkeep: [0, 0],
       waits: [0, 0],
+      run: [0, 0],
+      loaded: [0, 0],
     }
     s.trains.push(train)
     stand(s, train, Math.floor(s.time))
@@ -2482,6 +2495,8 @@ export function createSimulation(scenario: Scenario) {
         t.receipts = [0, t.receipts[0]]
         t.upkeep = [0, t.upkeep[0]]
         t.waits = [0, t.waits[0]]
+        t.run = [0, t.run[0]]
+        t.loaded = [0, t.loaded[0]]
       }
       s.queues = s.queues
         .filter(([, , now]) => now)
@@ -2972,7 +2987,38 @@ export function createSimulation(scenario: Scenario) {
     t.held = second
     t.forced = false
   }
+  // Counts the leg just run, before anything is unloaded.
+  function countRun(s: State, t: Train) {
+    const length = pathLength(t.path)
+    const run = length * t.cars.length
+    const loaded =
+      length *
+      t.cars.reduce(
+        (sum, { cargo, load }) => sum + (load?.amount ?? 0) / carSize(cargo),
+        0,
+      )
+    s.work[0].run += run
+    s.work[0].loaded += loaded
+    t.run[0] += run
+    t.loaded[0] += loaded
+  }
+  // Cargo that went to waste at the player's stations. Riders count if the
+  // track reached the town they were bound for.
+  function countLost(s: State, goods: number[], riders: number[][]) {
+    goods.forEach((n, i) => {
+      if (s.stations[i] >= 0) s.work[0].lost += n
+    })
+    if (!riders.some((row) => row.some(Boolean))) return
+    const network = networks(s)
+    riders.forEach((row, a) =>
+      row.forEach((n, b) => {
+        if (network[a] >= 0 && network[a] === network[b])
+          s.work[0].lost += n / carSize('Passengers')
+      }),
+    )
+  }
   function arrive(s: State, t: Train, second: number) {
+    countRun(s, t)
     t.moving = false
     t.forced = false
     t.at = t.at === -2 ? -1 : (t.at + 1) % t.stops.length
@@ -3044,6 +3090,7 @@ export function createSimulation(scenario: Scenario) {
       cargo === 'Passengers' ? 'fares' : cargo === 'Mail' ? 'mail' : 'freight',
       receipt,
     )
+    s.work[0].carried += amount / carSize(cargo)
     t.revenue += receipt
     t.receipts[0] += receipt
     s.served[from] = s.served[to] = true
@@ -3246,6 +3293,7 @@ export function createSimulation(scenario: Scenario) {
         if (month % periodMonths === 0) {
           // As the stockholders see it, before they set the new price.
           s.sheets.push(holdings(s))
+          s.work = [noWork(), s.work[0]]
           if (!s.ending) meet(s, i, month)
         }
         if (month % 12 === 0) serveYear(s)
@@ -3259,8 +3307,11 @@ export function createSimulation(scenario: Scenario) {
         }
       }
       if (s.priority && fee(s, i) < smallestFee) closePriority(s, 0)
-      production(areasOf(s), s.markets, i, pace(s.climate), mail(s))
-      if (i % 6 === 0) replenish(s.passengers, riders(s))
+      countLost(
+        s,
+        production(areasOf(s), s.markets, i, pace(s.climate), mail(s)),
+        i % 6 === 0 ? replenish(s.passengers, riders(s)) : [],
+      )
       for (const t of s.trains.filter((t) => plunges(s, t)))
         wreck(s, [t], `Train ${t.id} is lost at the washed out bridge.`, i)
       for (let hit = collision(s); hit.length; hit = collision(s))

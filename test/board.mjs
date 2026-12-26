@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { board, squareInfo, lay } from '../src/board.ts'
+import { board, squareInfo, lay, waiting } from '../src/board.ts'
 import { moments } from '../src/moments.ts'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { bend, valley } from '../src/scenarios.ts'
@@ -27,6 +27,33 @@ test('every map square agrees with terrain, sites and station reach', () => {
     s.sites = s.sites.slice(1)
     assert.equal(board(sim, s)[plot].site, undefined)
   }
+})
+
+test('a station lists what is waiting to be picked up', () => {
+  const sim = createSimulation(valley)
+  const s = sim.fresh()
+  const list = (i) =>
+    waiting(
+      s,
+      i,
+      sim.profiles(s.stations, s.reach, s.sites)[i],
+      sim.networks(s),
+    )
+  assert.equal(list(0).riders, 0)
+  assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
+  // Only riders bound for a town on the line count.
+  assert.equal(list(0).riders, s.passengers.waiting[0][1])
+  assert.equal(list(0).mail, s.markets[0].stock.Mail)
+  s.markets[0].stock.Timber = 0
+  assert.deepEqual(
+    list(0).goods.find(({ cargo }) => cargo === 'Timber'),
+    { cargo: 'Timber', loads: 0 },
+  )
+  // Leftovers of a closed industry can still be hauled away.
+  s.markets[0].stock.Ore = 2
+  assert.ok(list(0).goods.some(({ cargo }) => cargo === 'Ore'))
+  const camp = sim.towns.findIndex((t) => t.rural)
+  if (camp >= 0) assert.equal(list(camp).riders, null)
 })
 
 test('the departure waits for movement and the delivery plays after it', () => {
