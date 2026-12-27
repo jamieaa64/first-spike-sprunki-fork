@@ -6,6 +6,7 @@ import type { Block } from './signals'
 import { isSteam, profile } from './locomotives'
 import Phaser from 'phaser'
 import { createMarks } from './resource-marks'
+import { wares } from './wares'
 import type { State, Edge, Simulation } from './sim'
 import {
   rainbow,
@@ -1063,6 +1064,12 @@ export function launch(
       for (let b = size; b < height; b += size)
         rect(0, b, width, 1, '#1e352f55')
     }
+    // Where a chosen freight is made or taken, so that each industry in the
+    // country gets its own ring. Towns and stations get theirs as names are drawn.
+    const traced = cargo
+      ? new Map(wares(sim, state, cargo).map((spot) => [spot.p, spot]))
+      : null
+    const siteRings: { a: number; b: number; made: boolean }[] = []
     for (const { p, kind } of state.sites) {
       if (!seen(px(p), py(p)) || (region && zoom < sheetZoom && !cargo))
         continue
@@ -1083,6 +1090,9 @@ export function launch(
       }
       const a = px(p),
         b = py(p)
+      const tracedHere = traced?.get(p)
+      if (tracedHere)
+        siteRings.push({ a, b, made: !!tracedHere.makes.length })
       // Pale under a mark, since a dark edge would look like the frame of what
       // is bought.
       rect(a - 12, b - 12, 24, 24, resources ? '#f4ead0' : '#28382d')
@@ -1434,6 +1444,15 @@ export function launch(
       ctx.fill()
       ctx.strokeStyle = '#fff6cf'
       ctx.lineWidth = end ? 3 : 1.5
+      ctx.stroke()
+    }
+    // A gold ring for each industry that makes the chosen freight, a blue one
+    // for each that takes it.
+    for (const { a, b, made } of siteRings) {
+      ctx.beginPath()
+      ctx.arc(a, b, 17 * letters, 0, 2 * Math.PI)
+      ctx.strokeStyle = made ? '#ffdc65' : '#b8f5ff'
+      ctx.lineWidth = 5 * letters
       ctx.stroke()
     }
     // A ring around each square a lesson speaks of.
