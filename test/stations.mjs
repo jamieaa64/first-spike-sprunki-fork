@@ -12,8 +12,8 @@ import { upkeep } from '../src/engines.ts'
 import { markets as makeMarkets } from '../src/market.ts'
 import { periodMonths } from '../src/books.ts'
 
-// One month a second, so a fiscal period ends every 24 seconds.
-const sim = createSimulation({ ...valley, secondsPerMonth: 1 })
+// Three seconds a month, so a fiscal period ends every 72 seconds.
+const sim = createSimulation({ ...valley, secondsPerMonth: 3 })
 const [pine, mill, , kingsport, ironHill] = sim.towns.map((_, i) => i)
 const build = (s, a, b, world = sim) =>
   assert.ok(world.build(s, [world.towns[a].p, world.towns[b].p]))
@@ -29,15 +29,15 @@ function start(s, stops, world = sim) {
 }
 const timberPay = (seconds, year) =>
   rate('Timber', Math.hypot(6, 4), seconds, year, 1872, 4)
-// Sends one timber load from Pine Ridge to Mill Creek, 8 seconds away.
+// Sends one timber load from Pine Ridge to Mill Creek, 23 seconds away.
 function delivery(leave, prepare = () => {}) {
   const s = line()
   sim.tick(s, leave)
   prepare(s)
   const t = start(s, shuttle(pine, mill, 'Timber'))
   const [{ load }] = t.cars
-  sim.tick(s, 8)
-  return { s, t, pay: timberPay(8, sim.year({ ...s, time: load.since })) }
+  sim.tick(s, 23)
+  return { s, t, pay: timberPay(23, sim.year({ ...s, time: load.since })) }
 }
 
 test('a period is two years and reports its last month', () => {
@@ -45,8 +45,8 @@ test('a period is two years and reports its last month', () => {
   const s = line()
   for (const [time, end] of [
     [0, { year: 1873, month: 11 }],
-    [23, { year: 1873, month: 11 }],
-    [24, { year: 1875, month: 11 }],
+    [71, { year: 1873, month: 11 }],
+    [72, { year: 1875, month: 11 }],
   ]) {
     sim.tick(s, time - s.time)
     assert.deepEqual(sim.periodEnd(s), end)
@@ -54,16 +54,16 @@ test('a period is two years and reports its last month', () => {
 })
 
 test('double rates end exactly at the period boundary', () => {
-  // Arrives on second 23, the last of the period.
-  const before = delivery(15)
-  assert.equal(before.s.time, 23)
+  // Arrives on second 71, the last of the period.
+  const before = delivery(48)
+  assert.equal(before.s.time, 71)
   assert.equal(before.t.revenue, 2 * before.pay)
   // Picked up in the first period, delivered on the first second of the next.
-  const after = delivery(16)
-  assert.equal(after.s.time, 24)
+  const after = delivery(49)
+  assert.equal(after.s.time, 72)
   assert.equal(after.t.revenue, after.pay)
-  assert.ok(sim.doubled(after.s, mill, 23.9))
-  assert.ok(!sim.doubled(after.s, mill, 24))
+  assert.ok(sim.doubled(after.s, mill, 71.9))
+  assert.ok(!sim.doubled(after.s, mill, 72))
 })
 
 test('only the destination decides the double rate', () => {
@@ -78,11 +78,11 @@ test('riders pay double too, and the forecast says so', () => {
   const s = line()
   const stops = shuttle(pine, mill, 'Passengers')
   const quote = () => sim.forecast(s, stops, 'american').loads[0][0].pay
-  const fare = rate('Passengers', Math.hypot(6, 4), 8, 1872, 1872, 4)
+  const fare = rate('Passengers', Math.hypot(6, 4), 23, 1872, 1872, 4)
   assert.ok(Math.abs(quote() - 2 * fare) < 0.01)
   const t = start(s, stops)
   const aboard = t.cars[0].load.amount
-  sim.tick(s, 8)
+  sim.tick(s, 23)
   assert.equal(s.passengers.fares, Math.round(2 * aboard * fare))
   s.opened[mill] = -1
   assert.equal(quote(), fare)
@@ -91,15 +91,15 @@ test('riders pay double too, and the forecast says so', () => {
 test('a station opened later in a period doubles only to the period end', () => {
   const s = line()
   assert.deepEqual(s.opened, [0, 0, null, null, null, null, null, null])
-  sim.tick(s, 30)
+  sim.tick(s, 90)
   assert.ok(!sim.doubled(s, pine) && !sim.doubled(s, mill))
   build(s, mill, kingsport)
   assert.equal(s.opened[kingsport], 30)
   // Track to a station that exists does not open it again.
   assert.equal(s.opened[mill], 0)
   assert.ok(sim.doubled(s, kingsport))
-  assert.ok(sim.doubled(s, kingsport, 47))
-  assert.ok(!sim.doubled(s, kingsport, 48))
+  assert.ok(sim.doubled(s, kingsport, 143))
+  assert.ok(!sim.doubled(s, kingsport, 144))
   assert.ok(!sim.doubled(s, ironHill))
 })
 
@@ -158,7 +158,7 @@ test('passing a shop without stopping halves what age adds to upkeep', () => {
   const d = t.duration
   sim.tick(s, d)
   sim.tick(plain.s, d)
-  assert.equal(t.serviced, d)
+  assert.equal(t.serviced, Math.floor(d / 3))
   assert.equal(plain.t.serviced, -1)
   assert.ok(sim.serviced(s, t))
   // Both trains are the same age, so only the shop separates them.
@@ -170,7 +170,7 @@ test('passing a shop without stopping halves what age adds to upkeep', () => {
 
 test('the discount lapses with the period until the train passes again', () => {
   const { s, t } = through()
-  sim.tick(s, 23)
+  sim.tick(s, 71)
   assert.ok(sim.serviced(s, t))
   const last = t.serviced
   sim.tick(s, 1)
@@ -560,15 +560,15 @@ test('loads a changed route no longer carries go back to the station', () => {
 
 test('a quote uses pickup year and the bonus left at each arrival', () => {
   const s = line()
-  sim.tick(s, 9)
+  sim.tick(s, 27)
   for (const i of [pine, mill]) s.markets[i].stock.Mail = 4
   const stops = shuttle(pine, mill, 'Mail')
   const { loads } = sim.forecast(s, stops, 'american')
   assert.equal(loads[0][0].multiplier, 2)
   assert.equal(loads[1][0].multiplier, 1)
   const train = start(s, stops)
-  sim.tick(s, 8)
+  sim.tick(s, 23)
   assert.equal(train.revenue, loads[0][0].pay)
-  sim.tick(s, 8)
+  sim.tick(s, 23)
   assert.equal(train.revenue, loads[0][0].pay + loads[1][0].pay)
 })

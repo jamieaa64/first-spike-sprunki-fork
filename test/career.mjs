@@ -199,7 +199,7 @@ test('a new company earns retirement credit only as it carries traffic', () => {
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american'))
   assert.equal(sim.retirement(s).score, 0)
-  sim.tick(s, 8)
+  sim.tick(s, s.trains[0].duration)
   assert.ok(s.passengers.fares > 0)
   assert.equal(sim.retirement(s).score, s.passengers.fares)
 })

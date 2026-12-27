@@ -358,7 +358,7 @@ test('a station built under a running train does not move it back', () => {
   const via = at(9, 6)
   assert.ok(sim.build(s, [sim.towns[pine].p, via, sim.towns[kingsport].p]))
   const t = start(s, mail(pine, kingsport))
-  sim.tick(s, 10)
+  sim.tick(s, 30)
   const { elapsed } = t,
     place = sim.position(s, t)
   assert.ok(sim.build(s, [via, sim.towns[fairfield].p]))
@@ -564,7 +564,7 @@ test('restore rejects bad signals, track and train states', () => {
   const s = line(kingsport)
   assert.ok(sim.buildTower(s, nearPine))
   start(s, mail(pine, kingsport))
-  sim.tick(s, 6)
+  sim.tick(s, 18)
   start(s, mail(pine, kingsport))
   start(s, mail(pine, kingsport))
   s.markets[pine].stock.Mail = 0

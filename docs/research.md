@@ -100,22 +100,21 @@ The manual describes variation across starts (M 149–150). **Current behavior.*
 
 ### Calendar pace
 
-The opening route takes 8 seconds each way. These figures come from arithmetic, not playtesting.
+**Current behavior.** The clock runs at 20 seconds a month, so a year takes four minutes at 1×, two at 2× and 48 seconds at 5×. In R (`b_options.ml`, `constants.ml`) a year takes about five minutes at Slow, 90 seconds at Moderate and 30 seconds at Fast. Our two-year fiscal period is the manual's (M 150).
 
-| Seconds per month | One-way opening trip | A century at 1× | A century at 5× |
-| ---: | ---: | ---: | ---: |
-| 30, the test value in [modernization](modernization.md#calendar-contract) | About a week | 10 hours | 2 hours |
-| 20, current | 0.4 months | 6 hours 40 minutes | 1 hour 20 minutes |
-| 5, earlier | 1.6 months | 1 hour 40 minutes | 20 minutes |
-| 1.5 | 5.3 months | 30 minutes | 6 minutes |
+A 40 mph engine crosses 80 level squares in a year. In R (`backend_low.ml`) it crosses about 85 on the American maps, before hills, curves and gathering speed.
 
-**Current behavior.** The 1990 manual describes relative speeds from Frozen through Turbo (M 21–22) and maps a day of train operation to two financial years (M 150). D reports an early trip could consume six months. First Spike keeps the two-year reporting period. We chose 20 seconds per month to give the player time to watch trains and make several deliveries before the year turns. This is our pacing choice. We have no measurement of DOS wall-clock speed.
+Baltimore to Philadelphia takes the Best Friend about four months and an American a little over two. D reports that an early trip in the original could take six.
 
-The interface shows mph and miles for flavor. We chose two miles per map square and 40 mph for the American. No trip shows a duration, a length or a number per year, because calendar time in this game is not literal running time. The scale and speeds are ours, and they change only what is displayed.
+**Why it changed.** The first version had 5 seconds a month. The owner found the calendar too fast, and it was slowed to 20 while the trains were left alone. They then ran three times as far in a year as the original's, and the owner found them too fast. Trains now take three times as long. Pay did not change with them: a trip at a given speed in mph earns what it did, because pay compares speeds in mph. We have no measurement of the DOS program's own clock.
+
+On the three small maps a square stands for four of the original's in prices, pay and supply. The trains there keep the same pace in squares, because a trip at a quarter of it would be tedious on a first map.
+
+The interface shows mph and miles for flavor. We chose two miles per map square and 40 mph for the American. No trip shows a duration, a length or a number per year, because calendar time in this game is not literal running time. The scale is ours, and changes only what is displayed.
 
 **What the original shows.** This follows R's screens, which have not been compared with the DOS program for this point. The engine shop lists speed in mph, horsepower and price (`choose_engine.ml`). The engine page gives a top speed and rated speeds by train and grade (`engine_info.ml`). A moving train reads "Speed: 40 mph, bound for" and a station, and one that is not moving gives the reason (`train_report.ml`). Miles count the track a railroad owns (`balance_sheet_view.ml`). None of these screens gives a trip a duration or length. The owner wants the same, and rejected trip times in seconds, minutes and hours, and trips per year. We leave out horsepower.
 
-In [first-year runs](../test/handbook.mjs) starting at second zero with one American, one car, centered stations and rivals off, the five-second month gave two paid coach arrivals between Pine Ridge and Kingsport. A third at second 60 belonged to January 1873. At 20 seconds per month the same line pays 11 times before January. The Pine Ridge to Mill Creek timber run rises from 4 to 15 loads. Its empty return still takes eight seconds. The earlier financial experiments below predate this change. Annual upkeep and rival activity now span more trips.
+In [first-year runs](../test/handbook.mjs) with one American, one car, centered stations and rivals off, the timber line from Pine Ridge to Mill Creek pays 3 times before January and the coach from Pine Ridge to Kingsport 4 times.
 
 ### Locomotives
 
@@ -376,7 +375,7 @@ These points differ or are our own:
 - Engines that R has cost what they cost there. The others are priced to match them.
 - Cars are [free](#changing-cars). R charges $5,000 each.
 - Track costs $10,000 a square, or $15,000 on a diagonal. That is R's track with a usual price for its land.
-- Our trains make about five times as many trips in a year as R's. Cargo limits a line more than time does.
+- Our trains do not gather speed or slow for curves, so a trip takes less of the year than in R, though the speeds on level track are alike.
 - The three small maps have few squares, so each stands for four of the original's.
 - A rival's income, and what it keeps in hand, are scaled to these amounts by us.
 - In R diesel engines age half as fast. Ours all age alike.

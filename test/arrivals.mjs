@@ -147,7 +147,7 @@ test('coal becomes steel and steel becomes merchandise', () => {
     [works, buyer, 'Merchandise'],
   ])
     assert.ok(sim.dispatch(s, shuttle(a, b, cargo), 'american'), cargo)
-  sim.tick(s, 400)
+  sim.tick(s, 1200)
   assert.ok(s.markets[buyer].delivered.Merchandise > 0)
 })
 test('a drawn map of any size changes at most one industry a year', () => {

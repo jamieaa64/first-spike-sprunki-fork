@@ -276,6 +276,7 @@ test('the seed fixes the offers, however the clock is stepped', () => {
   const run = (seed) => {
     const s = fast.fresh(100000000, seed)
     s.years = 1000
+    s.calendar.secondsPerMonth = 3
     // The stockholders may not stop this long run.
     s.shares.treasury = s.shares.total / 2
     for (const [a, b] of [
@@ -290,11 +291,11 @@ test('the seed fixes the offers, however the clock is stepped', () => {
   assert.deepEqual(offers(run(7), 500), offers(run(7), 500))
   assert.notDeepEqual(offers(run(7), 500), offers(run(8), 500))
   const big = run(2)
-  fast.tick(big, 1000)
+  fast.tick(big, 3000)
   assert.ok(total(big, 'priority') > 0)
   for (const step of [1, 0.25]) {
     let s = run(2)
-    for (let i = 0; i < 1000 / step; i++) {
+    for (let i = 0; i < 3000 / step; i++) {
       fast.tick(s, step)
       if (i % 37 === 0) s = fast.restore(JSON.stringify(s))
     }

@@ -1,4 +1,5 @@
 import type { Cargo } from './market.ts'
+import { squareSeconds } from './engines.ts'
 import { seats } from './passengers.ts'
 
 export type Traffic = Cargo | 'Passengers'
@@ -64,7 +65,7 @@ const scale = (((160 / 2 / 8) * 7) / 3 / 2) * 1000
 // The original pays a quarter more for mail.
 const mailBonus = 5 / 4
 // Turns tiles per second into the speed units the standard below uses.
-const speedUnits = 20 / 3
+const speedUnits = (20 / 3) * squareSeconds
 
 // On a map with a frontier, what direction does to pay: twice as much due east or
 // west, half as much due north or south, and a blend of the two between.

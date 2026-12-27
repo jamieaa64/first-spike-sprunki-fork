@@ -35,18 +35,18 @@ test('months close once, however the clock advances', () => {
 })
 
 test('a delivery on the first second of a month belongs to that month', () => {
-  // The first load arrives on second 8, which opens the second month.
-  const { sim, s } = railway(8)
+  // The first load arrives on second 23, which opens the second month.
+  const { sim, s } = railway(23)
   const before = s.cash
   // January's bills, dated before the delivery.
   const bills = 125 + 1133
-  sim.tick(s, 7)
+  sim.tick(s, 22)
   assert.equal(s.books.length, 1)
   sim.tick(s, 1)
   assert.equal(s.books.length, 2)
   assert.equal(s.books[0].freight, 0)
   assert.equal(s.books[1].opening, before - bills)
-  assert.equal(s.books[1].freight, 32364)
+  assert.equal(s.books[1].freight, 32586)
 })
 
 test('the books explain every dollar, by year and by kind of traffic', () => {

@@ -596,6 +596,6 @@ test('riders bound for a town leaving the route are still delivered there', () =
   sim.tick(s, 2)
   assert.ok(sim.reroute(s, 1, shuttle(0, 2, 'Passengers')))
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
-  sim.tick(s, 6)
+  sim.tick(s, 21)
   assert.equal(s.passengers.riders, 20)
 })

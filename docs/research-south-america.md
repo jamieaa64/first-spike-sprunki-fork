@@ -269,7 +269,7 @@ Scenarios give a sign as `currency`, and dollars if none is given. **Leave it ou
 - Argentina's [peso moneda nacional](https://en.wikipedia.org/wiki/Argentine_peso_moneda_nacional) ran from 1881 to 1970 [F], and Chilean and Uruguayan pesos were written with the same sign [U].
 - Brazil counted in mil-réis, written with a `$` inside the figure, then in [cruzeiros, `Cr$`, from 1942](https://en.wikipedia.org/wiki/Brazilian_cruzeiro_(1942%E2%80%931967)) [F for the cruzeiro, U for the réis form].
 - So `$` is at home everywhere. Do not use `newCurrency`.
-- **Inflation.** The real currencies lost nearly all their value, several times over. The game has one price index for every map. Keep it, and say in the documentation that the money is the game's own and not any country's.
+- **Inflation.** The real currencies lost nearly all their value, several times over. The game has one price index for every map. (Overtaken on December 26, 2026: prices no longer change with the years. See [money over time](research.md#money-over-time).) Keep it, and say in the documentation that the money is the game's own and not any country's.
 
 ---
 

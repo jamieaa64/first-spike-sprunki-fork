@@ -307,6 +307,8 @@ test('deliveries in a rate war pay half, and every car counts', () => {
     const t = start(s, stops)
     const cars = t.cars.filter((c) => c.load).length
     assert.ok(cars > 1)
+    // Nearly there, so that no council meets on the way.
+    t.elapsed = t.duration - 2
     while (!s.earned) sim.tick(s, 1)
     return { s, quote, cars }
   }

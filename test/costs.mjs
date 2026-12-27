@@ -19,8 +19,8 @@ const month = valley.secondsPerMonth
 test('the express wins with two cars and the freight engine wins with six', () => {
   const times = (cars) =>
     ['atlantic', 'mikado'].map((id) => travelSeconds(20, engineModel(id), cars))
-  assert.deepEqual(times(2), [11, 13])
-  assert.deepEqual(times(6), [15, 14])
+  assert.deepEqual(times(2), [32, 37])
+  assert.deepEqual(times(6), [43, 41])
 })
 
 test('a month bills trains, stations and track, with nothing before it ends', () => {
@@ -113,7 +113,7 @@ test('engines enter and leave the shop by year, and there is always a choice', (
 
 test('replacing an engine anywhere on the line delivers each load once', () => {
   for (const cargo of ['Passengers', 'Timber'])
-    for (let at = 0; at < 16; at++) {
+    for (let at = 0; at < 48; at += 3) {
       const { sim, s } = railway({}, 5000000)
       sim.dispatch(s, shuttle(0, 1, cargo), 'american')
       sim.tick(s, at)
@@ -122,7 +122,7 @@ test('replacing an engine anywhere on the line delivers each load once', () => {
       const { moving, trips, revenue } = t
       const stop = t.at
       assert.ok(sim.replaceEngine(s, t.id, 'ten-wheeler'))
-      assert.equal(t.duration, 5)
+      assert.equal(t.duration, 15)
       assert.deepEqual([t.moving, t.at, t.cars], [moving, stop, cars])
       assert.deepEqual(sim.restore(JSON.stringify(s)), s)
       const load = cars[0]?.load
@@ -141,9 +141,9 @@ test('retiring a train loses its load, frees its order and keeps the town served
   s.markets[0].stock.Timber = 6
   sim.dispatch(s, shuttle(0, 1, 'Timber', 3), 'american')
   sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
-  sim.tick(s, 8)
+  sim.tick(s, 26)
   assert.equal(sim.objective(s).served, 2)
-  sim.tick(s, 13)
+  sim.tick(s, 36)
   const { cash } = s
   const orders = s.markets[1].orders.Timber
   const loaded = s.trains[0].cars.filter((car) => car.load).length

@@ -45,7 +45,8 @@ test('30 out and 7 back with one coach, including reload on the return', () => {
   assert.equal(s.passengers.riders, 27)
   assert.equal(s.passengers.fares, fares)
   assert.equal(s.cash, cash + fares + bills(s))
-  assert.equal(riders(t), 10)
+  // One of the ten left behind has given up waiting.
+  assert.equal(riders(t), 9)
   assert.equal(t.trips, 2)
   sim.tick(idle, d * 2)
   assert.deepEqual(s.markets, idle.markets)

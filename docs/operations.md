@@ -193,16 +193,16 @@ Red shading marks the worst congested block. Select track to review its capacity
 
 ## Two ways to start the same railway
 
-In a fresh Iron Valley scenario, pause before the sixth simulation second. Lay the shortest line from the center of Pine Ridge to the center of Mill Creek. Compare it with one that starts one tile east of the Pine Ridge center. Use Clear to compare before buying. A built depot cannot be moved.
+In a fresh Iron Valley scenario, pause the game first. Lay the shortest line from the center of Pine Ridge to the center of Mill Creek. Compare it with one that starts one tile east of the Pine Ridge center. Use Clear to compare before buying. A built depot cannot be moved.
 
 | Result | Centered | Eastern Pine Ridge depot |
 | --- | ---: | ---: |
 | New segments | 6 | 5 |
 | Two depots plus track | $420,000 | $380,000 |
 | Cash after buying an American with one coach | $550,000 | $590,000 |
-| Seconds each way | 8 | 7 |
-| Normal 1872 ticket per rider | $1,147.33 | $1,083.32 |
-| Ticket quoted at opening, with the [new station](#new-stations) double rate | $2,294.66 | $2,166.64 |
+| Seconds each way | 23 | 20 |
+| Normal 1872 ticket per rider | $1,184.76 | $1,124.10 |
+| Ticket quoted at opening, with the [new station](#new-stations) double rate | $2,369.52 | $2,248.20 |
 | Timber, mail and passengers available | Yes | Yes |
 | Grain available from Pine Ridge | No | Yes |
 
@@ -215,23 +215,25 @@ Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's **S
 | Second | Waiting at Pine Ridge | Waiting at Mill Creek | Aboard and heading to | Riders delivered | Total fares | Cash |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 0 | 0 | 8 | 12 to Mill Creek | 0 | $0 | $550,000 |
-| 8 | 1 | 0 | 9 to Pine Ridge | 12 | $27,536 | $577,536 |
-| 16 | 0 | 1 | 3 to Mill Creek | 21 | $48,188 | $598,188 |
+| 20 | 4 | 9 | 12 to Mill Creek | 0 | $0 | $548,742 |
+| 23 | 4 | 0 | 10 to Pine Ridge | 12 | $28,434 | $577,176 |
+| 46 | 0 | 3 | 8 to Mill Creek | 22 | $52,129 | $599,613 |
+| 69 | 4 | 0 | 6 to Pine Ridge | 30 | $71,085 | $617,311 |
 
 Both stations are new, so these receipts are double the normal fare. Riders wait at a station for the next train, wherever it goes. Pine Ridge begins with 12 and Mill Creek with 8. In a year of normal trade Pine Ridge sends 2.4 carloads of riders and Mill Creek 1.6, so one coach can carry them all and often runs nearly empty.
 
-The first upkeep bill arrives at second 20. It takes $1,133 for track and depots and $125 for the train, leaving $596,930. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 8 marks it serviced, so that it will cost less to keep as it ages. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
+The upkeep bill comes every 20 seconds, at the end of the month, while the first coach is still on its way. It takes $1,133 for track and depots and $125 for the train. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 23 marks it serviced, so that it will cost less to keep as it ages. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
 
 ### What a ticket pays
 
 Let D be the straight-line distance in tiles between town centers. Let L be the length of the chosen track between depots, counting a diagonal as the square root of two and each climb as [longer than it is](#hills-and-grades). Let C be the number of cars.
 
-- Seconds for a leg = `ceil(L × (1 + extra time per car × (C − 1)) / engine speed)`. See [engines](#engines).
+- Seconds for a leg = `ceil(3 × L × (1 + extra time per car × (C − 1)) / engine speed)`, where 40 mph is a speed of 1. See [engines](#engines).
 - Time for a rider = seconds since boarding, including any wait at a stop.
 - Fare per rider comes from the [pay rules](#how-pay-is-set) for a full coach, divided by its 20 seats.
 - Arrival receipt = riders on that leg × fare per rider, doubled if the destination is a [new station](#new-stations), or halved if it is in a [rate war](#rivals-and-rate-wars).
 
-A Ten-Wheeler costs $40,000 against the American's $30,000. On the centered route its normal 1872 fare is $1,663.83 per rider, at five seconds each way. A full coach brings $10,330 more on each paid leg, and twice that while the destination pays double. Few coaches on this short line are full after the first month. Check the actual queues before buying.
+A Ten-Wheeler costs $40,000 against the American's $30,000. On the centered route its normal 1872 fare is $1,663.83 per rider, at 15 seconds each way. A full coach brings $9,581 more on each paid leg, and twice that while the destination pays double. Few coaches on this short line are full after the first month. Check the actual queues before buying.
 
 The first months empty the platforms, and after that the coach carries what the two towns send in a year. A second coach on this line would find little to do. Look for freight, or for another town.
 
@@ -247,7 +249,7 @@ The Build tab names that run. The worked examples in this handbook and the [atla
 
 ## Miles and speed
 
-The game shows distance in miles and engine speed in miles per hour. A map square is two miles across, and an engine that crosses one level square per simulation second is rated at 40 mph. These give a feel for the railway and are not a clock. The calendar passes far faster than a real train would run, as in the [original](research.md#calendar-pace).
+The game shows distance in miles and engine speed in miles per hour. A map square is two miles across, and an engine that crosses one level square in three simulation seconds is rated at 40 mph. In a year it covers 80 level squares, close to the [original](research.md#calendar-pace). These give a feel for the railway and are not a clock. The calendar passes far faster than a real train would run, as in the [original](research.md#calendar-pace).
 
 No trip shows a duration, a length or a number per year. An engine shows its speed, a moving train shows its average speed for the leg and where it is bound, and miles count only track. Markets and Build describe a town's passenger traffic as light, steady or heavy. The worked examples and formulas in this handbook use squares (also called tiles) and simulation seconds, because the simulation counts in them.
 
@@ -361,30 +363,30 @@ Open **Locomotives** above the map to pause and browse every engine the map sell
 
 Use **Compare locomotives** from a route plan or train details to compare every model's speed at that train's length. A slider changes the number of cars. Only a model on sale can be selected for a purchase plan. Selection costs nothing.
 
-| Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | Squares per second | Extra time per car |
+| Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | Squares a year | Extra time per car |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Best Friend | 1830–1840 | $10,000 | 24 mph | 8 mph | 0.6 | 30% |
-| Grasshopper | 1832–1850 | $10,000 | 20 mph | 11 mph | 0.5 | 12% |
-| Norris 4-2-0 | 1836–1860 | $20,000 | 32 mph | 14 mph | 0.8 | 18% |
-| American 4-4-0 | 1845–1897 | $30,000 | 40 mph | 22 mph | 1.0 | 12% |
-| Camel 0-8-0 | 1848–1873 | $25,000 | 32 mph | 25 mph | 0.8 | 4% |
-| Mogul 2-6-0 | 1860–1909 | $30,000 | 44 mph | 28 mph | 1.1 | 8% |
-| Consolidation 2-8-0 | 1866–1915 | $40,000 | 46 mph | 37 mph | 1.15 | 3.5% |
-| Ten-Wheeler 4-6-0 | 1868–1917 | $40,000 | 64 mph | 35 mph | 1.6 | 12% |
-| Shay | 1880–1945 | $20,000 | 20 mph | 20 mph | 0.5 | 0.2% |
-| Atlantic 4-4-2 | 1894–1930 | $55,000 | 84 mph | 49 mph | 2.1 | 10% |
-| Pacific 4-6-2 | 1902–1945 | $60,000 | 88 mph | 56 mph | 2.2 | 8% |
-| Mikado 2-8-2 | 1904–1949 | $50,000 | 68 mph | 56 mph | 1.7 | 3% |
-| Berkshire 2-8-4 | 1925–1949 | $65,000 | 80 mph | 68 mph | 2.0 | 2.5% |
-| Hudson 4-6-4 | 1927–1949 | $70,000 | 100 mph | 67 mph | 2.5 | 7% |
-| GG1 | 1934–1960 | $85,000 | 104 mph | 84 mph | 2.6 | 3.5% |
-| Mallet 4-6-6-4 | 1936–1955 | $70,000 | 80 mph | 71 mph | 2.0 | 1.8% |
-| E-unit | 1937–1966 | $75,000 | 108 mph | 76 mph | 2.7 | 6% |
-| F-unit | 1939–1960 | $75,000 | 88 mph | 77 mph | 2.2 | 2% |
-| Big Boy 4-8-8-4 | 1941–1955 | $90,000 | 76 mph | 71 mph | 1.9 | 1% |
-| GP7 | 1949–1975 | $75,000 | 96 mph | 84 mph | 2.4 | 2% |
-| SD40 | 1966–2015 | $90,000 | 104 mph | 96 mph | 2.6 | 1.2% |
-| FP45 | 1967–2016 | $105,000 | 128 mph | 95 mph | 3.2 | 5% |
+| Best Friend | 1830–1840 | $10,000 | 24 mph | 8 mph | 48 | 30% |
+| Grasshopper | 1832–1850 | $10,000 | 20 mph | 11 mph | 40 | 12% |
+| Norris 4-2-0 | 1836–1860 | $20,000 | 32 mph | 14 mph | 64 | 18% |
+| American 4-4-0 | 1845–1897 | $30,000 | 40 mph | 22 mph | 80 | 12% |
+| Camel 0-8-0 | 1848–1873 | $25,000 | 32 mph | 25 mph | 64 | 4% |
+| Mogul 2-6-0 | 1860–1909 | $30,000 | 44 mph | 28 mph | 88 | 8% |
+| Consolidation 2-8-0 | 1866–1915 | $40,000 | 46 mph | 37 mph | 92 | 3.5% |
+| Ten-Wheeler 4-6-0 | 1868–1917 | $40,000 | 64 mph | 35 mph | 128 | 12% |
+| Shay | 1880–1945 | $20,000 | 20 mph | 20 mph | 40 | 0.2% |
+| Atlantic 4-4-2 | 1894–1930 | $55,000 | 84 mph | 49 mph | 168 | 10% |
+| Pacific 4-6-2 | 1902–1945 | $60,000 | 88 mph | 56 mph | 176 | 8% |
+| Mikado 2-8-2 | 1904–1949 | $50,000 | 68 mph | 56 mph | 136 | 3% |
+| Berkshire 2-8-4 | 1925–1949 | $65,000 | 80 mph | 68 mph | 160 | 2.5% |
+| Hudson 4-6-4 | 1927–1949 | $70,000 | 100 mph | 67 mph | 200 | 7% |
+| GG1 | 1934–1960 | $85,000 | 104 mph | 84 mph | 208 | 3.5% |
+| Mallet 4-6-6-4 | 1936–1955 | $70,000 | 80 mph | 71 mph | 160 | 1.8% |
+| E-unit | 1937–1966 | $75,000 | 108 mph | 76 mph | 216 | 6% |
+| F-unit | 1939–1960 | $75,000 | 88 mph | 77 mph | 176 | 2% |
+| Big Boy 4-8-8-4 | 1941–1955 | $90,000 | 76 mph | 71 mph | 152 | 1% |
+| GP7 | 1949–1975 | $75,000 | 96 mph | 84 mph | 192 | 2% |
+| SD40 | 1966–2015 | $90,000 | 104 mph | 96 mph | 208 | 1.2% |
+| FP45 | 1967–2016 | $105,000 | 128 mph | 95 mph | 256 | 5% |
 
 The types are real ones that ran in the United States. Their prices, speeds and last years are ours. [Research](research.md#locomotives) gives the dates and sources.
 
@@ -647,7 +649,7 @@ These buildings keep cargo from wasting away. The names, the cargo and the price
 | Livestock pens | $25,000 | Livestock |
 | Goods warehouse | $25,000 | Manufactured goods, textiles, paper, silk, tea, coffee and the like |
 
-These are R's amounts, a car holding 160 units. The manual's example gives a coal mine about two carloads a year (M 58). Our trains make more trips in a year than the original's, so cargo runs out sooner than time does. Look for places with several sources, and expect few trains to a line.
+These are R's amounts, a car holding 160 units. The manual's example gives a coal mine about two carloads a year (M 58). Look for places with several sources, and expect few trains to a line.
 
 ### Mail
 
@@ -734,19 +736,19 @@ Every kind of traffic belongs to one of five classes, as in the original game. T
 | Slow freight | Lumber, grain | Sawmill receiving timber, farm |
 | Bulk freight | Timber, coal, oil | Logging camp, coal mine, oil well |
 
-These are normal 1872 rates for one carload, or one rider for passengers, with no waiting. A [new station](#new-stations) doubles them, which at the start of a new game means every destination. The short line is Pine Ridge to Mill Creek, about seven tiles, at 8 seconds by American and 5 by Ten-Wheeler. The long one is twenty tiles, at 22 and 14 seconds.
+These are normal 1872 rates for one carload, or one rider for passengers, with no waiting. A [new station](#new-stations) doubles them, which at the start of a new game means every destination. The short line is Pine Ridge to Mill Creek, about seven tiles, at 23 seconds by American and 15 by Ten-Wheeler. The long one is twenty tiles, at 64 and 40 seconds.
 
 | Traffic | Short, American | Short, Ten-Wheeler | Long, American | Long, Ten-Wheeler |
 | --- | ---: | ---: | ---: | ---: |
-| Mail | $25,241 | $40,386 | $60,802 | $95,546 |
-| Passengers | $1,147 | $1,664 | $2,364 | $3,380 |
-| Furniture | $26,714 | $33,590 | $46,735 | $58,246 |
-| Lumber and grain | $29,838 | $34,319 | $43,955 | $50,282 |
-| Timber and ore | $32,364 | $35,434 | $39,652 | $43,259 |
+| Mail | $26,339 | $40,386 | $62,702 | $100,323 |
+| Passengers | $1,185 | $1,664 | $2,420 | $3,519 |
+| Furniture | $27,212 | $33,590 | $47,365 | $59,829 |
+| Lumber and grain | $30,162 | $34,319 | $44,301 | $51,152 |
+| Timber and ore | $32,586 | $35,434 | $39,849 | $43,756 |
 
 Bulk is the best use of a short line. Mail and passengers repay long lines and fast engines.
 
-**Rates change every January.** They fall a little, because customers expect faster trains, as in R. In a game begun in 1872, an unchanged American on the short line earns $25,241 for mail in 1872, $13,846 in 1900 and $6,468 in 1950. Timber depends less on speed. It earns $32,364, $22,264 and $13,552. Costs do not fall. The Trains panel estimates the pickup year and checks the destination bonus at expected arrival, assuming no waiting or changes to rate wars. A delay can still cost the bonus.
+**Rates change every January.** They fall a little, because customers expect faster trains, as in R. In a game begun in 1872, an unchanged American on the short line earns $26,339 for mail in 1872, $14,448 in 1900 and $6,749 in 1950. Timber depends less on speed. It earns $32,586, $22,417 and $13,645. Costs do not fall. The Trains panel estimates the pickup year and checks the destination bonus at expected arrival, assuming no waiting or changes to rate wars. A delay can still cost the bonus.
 
 Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the stations. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/pay.ts).
 

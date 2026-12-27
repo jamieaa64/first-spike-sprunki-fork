@@ -1,7 +1,7 @@
 // Types that ran in the United States, from the year each one appeared unless
 // docs/research.md says otherwise. Prices, speeds and last years are ours. Fast
-// engines suit mail and passengers, strong ones long freight trains. Speed is
-// tiles per second. Drag is the time each extra car adds.
+// engines suit mail and passengers, strong ones long freight trains. Speed 1
+// is 40 mph. Drag is the time each extra car adds.
 const america = [
   engine('best-friend', 'Best Friend', 1830, 10000, 0.6, 0.3, 1840),
   engine('grasshopper', 'Grasshopper', 1832, 10000, 0.5, 0.12, 1850),
@@ -218,10 +218,13 @@ export const catalog = (year: number, stock: readonly Engine[] = america) =>
 export const strain = (model: Engine, cars: number) =>
   (2.5 * model.drag * (cars + 1)) / (1 + model.drag * Math.max(0, cars - 1))
 // Effort is the level distance in tiles plus the cost of climbing.
+// Seconds an engine of speed 1, or 40 mph, takes to cross one level square. It
+// covers 80 squares in a year, close to the 85 of the original (R, backend_low.ml).
+export const squareSeconds = 3
 export const travelSeconds = (effort: number, model: Engine, cars: number) =>
-  Math.ceil((effort * (1 + model.drag * Math.max(0, cars - 1))) / model.speed)
+  Math.ceil((squareSeconds * effort) / levelSpeed(model, cars))
 
-// How fast a train runs on level track, in tiles per second.
+// How fast a train runs on level track, where 1 is 40 mph.
 export const levelSpeed = (model: Engine, cars: number) =>
   model.speed / (1 + model.drag * Math.max(0, cars - 1))
 // A ferry goes at its own pace, whatever engine is aboard.
