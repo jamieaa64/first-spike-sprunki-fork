@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { blows, landings, lengths, painter, screen, studio } from './intro'
+import Carry from './Carry.vue'
 import { levels, type Level } from './career.ts'
 import { competitions, numbers, type Competition } from './rivals'
 import type { sounds } from './sound'
@@ -9,7 +10,7 @@ const props = defineProps<{
   // Straight to the menu, when the opening has been seen.
   menuOnly: boolean
   // Straight to this page of it.
-  start?: 'new'
+  start?: 'new' | 'carry'
   sound: ReturnType<typeof sounds>
   quiet: boolean
   current: string
@@ -17,6 +18,9 @@ const props = defineProps<{
   saved: { id: string; title: string; year: number }[]
   // The date in the game when it was last saved to a file, if ever.
   filed: string
+  // For carrying a railway to another device. See Carry.vue.
+  sending: { about: string; data: () => string } | null
+  describe: (data: string) => string
   // Earlier copies of railways, newest first.
   copies: { key: number; title: string; name: string; when: string; why: string }[]
   maps: { id: string; title: string; year: number; starts?: number[]; rivals: number }[]
@@ -32,6 +36,8 @@ const emit = defineEmits<{
   saveFile: []
   loadFile: []
   restore: [key: number]
+  sent: []
+  receive: [data: string, code: string]
   open: [id: string]
   engines: []
   begin: [
@@ -45,7 +51,7 @@ const emit = defineEmits<{
 }>()
 type Scene = 'wait' | 'card' | 'title' | 'spike' | 'menu'
 const scene = ref<Scene>(props.menuOnly ? 'menu' : 'wait')
-const page = ref<'main' | 'new' | 'saved' | 'copies' | 'sound' | 'credits'>('main')
+const page = ref<'main' | 'new' | 'saved' | 'copies' | 'carry' | 'sound' | 'credits'>('main')
 const dialog = ref<HTMLDialogElement>()
 const canvas = ref<HTMLCanvasElement>()
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -218,6 +224,7 @@ onUnmounted(() => {
             }}</small>
           </button>
           <button @click="emit('loadFile')">Load from file</button>
+          <button @click="show('carry')">Continue on another device</button>
           <button v-if="copies.length" @click="show('copies')">
             Earlier copies
           </button>
@@ -233,6 +240,14 @@ onUnmounted(() => {
           </button>
           <button @click="show('main')">Back</button>
         </template>
+        <Carry
+          v-else-if="page === 'carry'"
+          :sending="sending"
+          :describe="describe"
+          @sent="emit('sent')"
+          @receive="(data, code) => emit('receive', data, code)"
+          @back="show('main')"
+        />
         <template v-else-if="page === 'copies'">
           <h2>Earlier copies</h2>
           <p>

@@ -66,7 +66,7 @@ The [first game walkthrough](docs/first-game.md) takes you through all of Iron V
 
 ![The locomotive guide, open at the blue streamlined A4 with its price and speeds, beside a list of older British engines.](docs/images/locomotives.png)
 
-The game saves by itself in your browser, one railway for each map. **Save to file** keeps a copy or moves it to another device. Nothing is sent to a server. See [saves](docs/saves.md).
+The game saves by itself in your browser, one railway for each map. **Save to file** keeps a copy. **Continue on another device**, in the menu, gives a short code that opens the railway on a phone or another computer. Only that sends anything to a server, and it is deleted once it is opened, or within two days. See [saves](docs/saves.md).
 
 ## Running it
 

@@ -15,6 +15,7 @@ Real railways, locomotives and trains appear under their historical names. No ra
 | [Phaser](https://phaser.io), by Phaser Studio Inc., with parts by others | MIT, and similar terms for the parts |
 | [EventEmitter3](https://github.com/primus/eventemitter3), by Arnout Kazemier | MIT |
 | [Vue](https://vuejs.org), by Yuxi (Evan) You | MIT |
+| [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator), by Kazuhiko Arase | MIT |
 | [Vite](https://vite.dev) and [TypeScript](https://www.typescriptlang.org), used to build | MIT and Apache 2.0 |
 | [rails](https://github.com/bluddy/rails), by Yotam Barnoy, a remake we studied for rules and values | MIT |
 

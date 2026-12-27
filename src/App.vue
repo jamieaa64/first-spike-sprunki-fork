@@ -110,6 +110,7 @@ import Supply from './Supply.vue'
 import Trade from './Trade.vue'
 import Chain from './Chain.vue'
 import { copies, keepCopy, type Copy } from './copies'
+import { collected, linked } from './carry'
 import { desks, frontPage, type Desk, type Story } from './press'
 import {
   type Cargo,
@@ -508,6 +509,13 @@ try {
 } catch {
   intro.value = 'opening'
 }
+// The page of the menu to open on, if not the first.
+const menuPage = ref<'new' | 'carry'>()
+// Sent here by the picture on the player's other device.
+if (linked(location.hash)) {
+  intro.value = 'menu'
+  menuPage.value = 'carry'
+}
 const sound = sounds()
 const quiet = ref(sound.settings.quiet)
 function mute() {
@@ -522,9 +530,7 @@ function muteKey(event: KeyboardEvent) {
   if ((event.target as Element).closest?.('input, select, textarea')) return
   mute()
 }
-// The page of the menu to open on, if not the first.
-const menuPage = ref<'new'>()
-function openMenu(page?: 'new') {
+function openMenu(page?: 'new' | 'carry') {
   menuPage.value = page
   sound.wake()
   save()
@@ -635,24 +641,64 @@ function saveFile() {
 // How far the railway had come when it was last saved to a file, for the menu.
 const filedKey = (id: string) => id + ':filed'
 const filed = ref('')
+// When the railway was sent to another device, so that the player does not go on
+// with the older of the two by mistake.
+const carriedKey = (id: string) => id + ':carried'
+const carried = ref('')
 function readNote() {
   try {
     filed.value = localStorage.getItem(filedKey(scenario.id)) ?? ''
+    carried.value = localStorage.getItem(carriedKey(scenario.id)) ?? ''
   } catch {
-    filed.value = ''
+    filed.value = carried.value = ''
   }
 }
 readNote()
-// Another railway on the map has no file yet.
+// Another railway on the map has no file yet, and has not been sent anywhere.
 function noteFile(id: string, when = '') {
   try {
     if (when) localStorage.setItem(filedKey(id), when)
-    else localStorage.removeItem(filedKey(id))
+    else {
+      localStorage.removeItem(filedKey(id))
+      localStorage.removeItem(carriedKey(id))
+    }
   } catch {
     // The menu then says that there is no file.
   }
   readNote()
 }
+function noteCarried(when: string) {
+  carried.value = when
+  try {
+    if (when) localStorage.setItem(carriedKey(scenario.id), when)
+    else localStorage.removeItem(carriedKey(scenario.id))
+  } catch {
+    // The reminder lasts as long as the page.
+  }
+}
+const aboutRailway = (title: string, s: typeof railway) =>
+  [title, described(s).when, s.trains.length === 1 ? '1 train' : `${s.trains.length} trains`].join(', ')
+// Nothing to send without track, nor from a page that no longer saves.
+const sending = computed(() =>
+  state.track.length && !blocked.value
+    ? {
+        about: aboutRailway(scenario.title, railway),
+        data: () => JSON.stringify(railway),
+      }
+    : null,
+)
+function describe(text: string) {
+  const { title, data } = readFile(text)
+  return aboutRailway(title, JSON.parse(data))
+}
+const receive = (text: string, code: string) =>
+  replaceWith(
+    text,
+    (title) =>
+      `Replace your railway in ${title} with the one from the other device? Your present one is kept as a copy.`,
+    'This railway was made by another version of the game and cannot be opened.',
+    () => collected(code),
+  )
 const picker = ref<HTMLInputElement>()
 async function loadFile() {
   const input = picker.value!
@@ -665,15 +711,16 @@ async function loadFile() {
     text,
     (title) => `Replace your railway in ${title} with the one in the file?`,
     'This file is not a railway that this game can open. Nothing has changed.',
-    true,
+    (id, s) => noteFile(id, described(s).when),
   )
 }
-// Opens a railway from a file or a copy in place of the one on its map.
+// Opens a railway from elsewhere in place of the one on its map.
 async function replaceWith(
   text: string,
   question: (title: string) => string,
   refusal: string,
-  isFile = false,
+  // Once it is safely stored.
+  opened?: (id: string, s: typeof railway) => void,
 ) {
   let found: ReturnType<typeof readFile>
   try {
@@ -694,13 +741,14 @@ async function replaceWith(
   claim(id)
   try {
     localStorage.setItem(id + ':save', data)
-    noteFile(id, isFile ? described(JSON.parse(data)).when : '')
+    noteFile(id)
   } catch {
     alert('This browser has no room to keep the railway. Nothing has changed.')
     return
   }
   // Nothing may save the old railway over it on the way out.
   blocked.value = true
+  opened?.(id, JSON.parse(data))
   closeMenu()
   visit(id)
 }
@@ -2034,6 +2082,7 @@ const {
 )
 const noticed = computed(() =>
   [
+    carried.value && !state.ending && 'carried',
     state.news && 'news',
     periodCard.value && !state.ending && 'period',
     novelties.value.length && !state.ending && 'novelty',
@@ -2456,6 +2505,16 @@ onUnmounted(() => {
         }}.
       </p>
       <Notices :items="noticed" :over="over">
+        <template #carried>
+          <div v-if="carried && !state.ending" class="novelty" role="status">
+            <p>
+              <b>This railway was sent to another device</b> in {{ carried }}.
+              If you went on with it there, bring it back before you play here.
+            </p>
+            <button @click="openMenu('carry')">Bring it back</button>
+            <button @click="noteCarried('')">Go on here</button>
+          </div>
+        </template>
         <template #news>
           <details v-if="state.news">
             <summary>
@@ -4036,6 +4095,10 @@ onUnmounted(() => {
       }))
     "
     @restore="restoreCopy"
+    :sending="sending"
+    :describe="describe"
+    @sent="noteCarried(described(railway).when)"
+    @receive="receive"
     :filed="filed"
     @begin="begin"
     @engines="shownRegion = scenario.stock ?? 'america'"

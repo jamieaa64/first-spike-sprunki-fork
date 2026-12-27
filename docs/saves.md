@@ -16,6 +16,17 @@ The game writes after purchases, about every two seconds, on page hide and befor
 
 **Save to file** below the map and in the menu downloads the railway as JSON. **Load from file** opens one, on any device, and goes to its map. Under **Save to file** the menu tells how far this railway had come at its last file, or that it has none. It is kept under the map's ID and `:filed`, and cannot tell whether the browser finished the download. [files.ts](../src/files.ts) reads it through the same `restore` as a stored save, so a file from another version, for another map or with damage is refused and nothing changes. Loading asks before it replaces a railway that is under way, or a stored save that cannot be read. The railway it replaces is kept as an [earlier copy](#earlier-copies). Files above 20 MB are refused.
 
+## Another device
+
+**Current behavior.** **Continue on another device** in the menu gives a code of eight letters and digits, and a picture of it for a camera. The other device looks the code up, tells what is there, and opens it after the player agrees. A railway already under way on that map is kept as an [earlier copy](#earlier-copies). The two railways are separate from then on, so the device that sent it says so until the player brings it back or chooses **Go on here**. That note is under the map's ID and `:carried`.
+
+[carry.ts](../src/carry.ts) packs the railway with gzip and [api/carry.js](../api/carry.js) keeps it. That file runs on Vercel only, with a private Blob store connected to the project, so in `npm run dev` or on another host the page says that the service cannot be reached.
+
+- A code works for 15 minutes. Opening the railway deletes it. One that nobody opens is deleted by the store within two days, since a day is its shortest term.
+- The code is the only key, so whoever has it can open the railway. There are 30 to the eighth power of them, about 656 billion.
+- The service takes at most 4 MB, packed, from the game's own page, and does not look inside. The page reads what arrives through the same `restore` as a file. See [validation](#validation) for what that does not cover.
+- On the free plan the store allows 2,000 railways a month at most. Past that it stops for 30 days, without a charge, and files still work.
+
 ## Earlier copies
 
 **Earlier copies** in the menu lists railways that can be brought back. [copies.ts](../src/copies.ts) keeps them in the browser's database, `first-spike` in IndexedDB, since local storage is too small for many.
@@ -23,7 +34,7 @@ The game writes after purchases, about every two seconds, on page hide and befor
 | Copy | When | Kept for each map |
 | --- | --- | ---: |
 | Year | As each year of the game begins, once there is track | 5 |
-| Replaced | Before **New game**, **Load from file** or an earlier copy takes the place of a railway under way | 3 |
+| Replaced | Before **New game**, **Load from file**, another device's railway or an earlier copy takes the place of a railway under way | 3 |
 
 Older ones make room for newer ones. The two kinds are counted apart, so a new game does not push out the last copies of the railway before it. When a copy cannot be written, the game asks before it replaces anything. A copy goes through the same `restore` as a save, so one from another version is refused. Copies are in the same browser as the save: clearing its data removes both, and only a file is safe from that.
 
@@ -37,7 +48,7 @@ This covers another version, another scenario, damaged JSON and a failed check. 
 
 ## Validation
 
-Restore checks the version and scenario, town order, books, efficiency figures, finite and whole numbers, stations, track, rivals, finance fields, balance sheets, trains, routes and loads. A train's engine must be known and its path must follow built track. Books must each close at the next one's opening cash, and the last at `cash`. It does not reconcile every receipt. A file is opened only in the browser of the player who picked it, and the page shows its text as text. Restore is not a complete validator, so do not rely on it for files that reach other players.
+Restore checks the version and scenario, town order, books, efficiency figures, finite and whole numbers, stations, track, rivals, finance fields, balance sheets, trains, routes and loads. A train's engine must be known and its path must follow built track. Books must each close at the next one's opening cash, and the last at `cash`. It does not reconcile every receipt. A file or code is opened only in the browser of the player who picked it, and the page shows its text as text. Restore is not a complete validator, so do not rely on it for files that reach other players.
 
 ## Snapshot fields
 
@@ -131,4 +142,4 @@ A load's `amount` counts riders in a coach and is one carload otherwise. Riders 
 2. Add each new field to the checks in `restore`, and to the tables above.
 3. Test that a running game reloads unchanged, partway through a trip, and that another version is rejected.
 
-Last updated: 2026-12-26 by Claude
+Last updated: 2026-12-27 by Claude
