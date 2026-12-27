@@ -78,6 +78,9 @@ function crowding(s) {
   return [...count].filter(([block, n]) => n > map.capacity(block))
 }
 
+const reloads = (s) =>
+  assert.deepEqual(sim.restore(JSON.stringify(s)), s)
+
 test('a new game has signals on and every station divides the track', () => {
   const s = line()
   assert.equal(s.dispatcher, true)
@@ -146,9 +149,13 @@ test('double track takes two trains in a block and no more', () => {
   assert.ok(cost > 0)
   const trains = [1, 2, 3].map(() => start(s, mail(pine, kingsport)))
   assert.deepEqual(trains.map(running), [true, true, false])
-  // A branch of single track makes the whole block single again.
+  // A branch of single track leaves the block double, with signals between.
   assert.ok(branch(s, kingsport, eastOfPine, mill))
-  assert.equal(sim.blocksAt(s, nearPine)[0].double, false)
+  assert.equal(sim.blocksAt(s, nearPine)[0].double, true)
+  const ends = (p) => s.track.filter(([a, b]) => a === p || b === p).length
+  const junction = s.track.flat().find((p) => ends(p) === 3)
+  assert.ok(sim.signal(s, junction))
+  reloads(s)
 })
 
 test('towers go only on plain stretches of track', () => {
@@ -637,4 +644,55 @@ test('waiting for other trains is counted, and a second track ends the jam', () 
   assert.equal(t.waits[0], before)
   assert.ok(sim.doubleTrack(s, ...sim.pathBetween(s, 0, 1).slice(0, 2)))
   assert.equal(sim.jam(s), null)
+})
+
+test('trains use the two tracks on either side of a bridge, and finish', () => {
+  const s = line(kingsport)
+  s.track = s.track.map((l) => [...l.slice(0, 4), l[4] && 'trestle'])
+  const trains = [1, 2, 3, 4].map((i) =>
+    start(s, i % 2 ? mail(pine, kingsport) : mail(kingsport, pine)),
+  )
+  sim.tick(s, 7)
+  // A second track laid under running trains, then a better bridge in the gap.
+  const [a, b] = sim.bridges(s)[0][0]
+  assert.ok(sim.doubleTrack(s, a, b))
+  let met = 0
+  const run = () => {
+    for (let n = 0; n < 400; n++) {
+      sim.tick(s, 1)
+      for (const p of sim.signalled(s))
+        for (const { double, trains } of sim.blocksAt(s, p)) {
+          if (n > 60) assert.ok(trains.length <= (double ? 2 : 1))
+          if (double && trains.length === 2) met++
+        }
+      if (n % 7 === 0) reloads(s)
+    }
+  }
+  run()
+  assert.ok(met > 0)
+  assert.ok(trains.every((t) => t.trips > 0))
+  assert.equal(sim.upgradeQuote(s, a, b, 'masonry').error, '')
+  assert.ok(sim.upgradeBridge(s, a, b, 'masonry'))
+  // Some trains wait at the signals that this takes away.
+  assert.ok(sim.doubleTrack(s, a, b))
+  assert.ok(s.track.every((l) => l[3]))
+  reloads(s)
+  run()
+})
+
+test('a second track goes on the chosen squares alone', () => {
+  const s = line(kingsport)
+  const path = sim.pathBetween(s, pine, kingsport)
+  const chosen = path.slice(1, 5)
+  const { lines, cost, error } = sim.doubleQuote(s, chosen)
+  assert.equal(error, '')
+  assert.equal(lines.length, 3)
+  const { cash } = s
+  assert.ok(sim.doubleAlong(s, chosen))
+  assert.equal(s.cash, cash - cost)
+  assert.equal(s.track.filter((l) => l[3]).length, 3)
+  assert.ok(sim.signal(s, path[1]) && sim.signal(s, path[4]))
+  assert.match(sim.doubleQuote(s, chosen.slice(0, 2)).error, /two tracks/)
+  assert.equal(sim.doubleAlong(s, []), false)
+  reloads(s)
 })

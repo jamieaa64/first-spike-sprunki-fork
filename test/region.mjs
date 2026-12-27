@@ -93,7 +93,9 @@ test('rivers can be bridged, and ferries cross open water slowly', () => {
   const [a, b] = boats[0]
   const wet = [a, b].find(sim.sea)
   assert.equal(sim.edgeCost(a, b, 'ferry'), sim.plainCost(a, b))
-  assert.ok(sim.blocksAt(s, wet).every(({ error }) => /ferry/.test(error)))
+  assert.ok(sim.blocksAt(s, wet).every(({ room }) =>
+    room.every(([, , , , works]) => works !== 'ferry'),
+  ))
   assert.match(sim.towerError(s, wet), /ferries|switches/)
   // Much slower than the land around it, and a fast engine gains little there.
   const crossing = [a, b]

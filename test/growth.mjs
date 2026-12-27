@@ -86,7 +86,8 @@ test('a train keeps running when its supplier closes, and does not wait', () => 
   assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Timber'), 'american'))
   close(s, 'camp')
   s.markets[pine].stock.Timber = 2
-  assert.match(sim.planError(s, s.trains[0].stops), /does not supply Timber/)
+  assert.equal(sim.planError(s, s.trains[0].stops), '')
+  assert.match(sim.idleCars(s, s.trains[0].stops)[0][0], /does not supply Timber/)
   reloads(s)
   // What is left in stock is still carried away.
   const { Timber } = s.markets[mill].delivered

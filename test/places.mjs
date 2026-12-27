@@ -43,7 +43,7 @@ test('a rural station sends raw goods and nothing else', () => {
       [camp, mill],
       [mill, camp],
     ])
-      assert.ok(sim.planError(s, shuttle(a, b, cargo)), cargo)
+      assert.ok(sim.idleCars(s, shuttle(a, b, cargo))[0][0], cargo)
   sim.tick(s, 600)
   assert.equal(s.markets[camp].stock.Mail, 0)
   assert.ok(Object.values(s.markets[camp].orders).every((n) => n === 0))
@@ -119,5 +119,5 @@ test('ore travels the whole map to the workshop', () => {
   const far = sim.forecast(s, shuttle(pit, kingsport, 'Coal'), 'american')
   const near = sim.forecast(s, shuttle(mill, kingsport, 'Lumber'), 'american')
   assert.ok(far.loads[0][0].pay > near.loads[0][0].pay)
-  assert.ok(sim.planError(s, shuttle(pit, mill, 'Coal')))
+  assert.ok(sim.idleCars(s, shuttle(pit, mill, 'Coal'))[0][0])
 })

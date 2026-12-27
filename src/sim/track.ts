@@ -39,6 +39,7 @@ export function createTrack({
   grade,
   inTunnel,
   settle,
+  signal,
   blocks,
   occupants,
   clear,
@@ -358,43 +359,59 @@ export function createTrack({
     return true
   }
 
-  const doublingCost = (s: State, block: Block) =>
-    Math.round(
-      block.edges
-        .filter(([, , , double]) => !double)
-        .reduce(
-          (sum, [a, b, , , bridge]) => sum + priceOfTrack(s, a, b, bridge),
-          0,
-        ) * doublingRate,
-    )
+  // The rest of a line with a trestle, a tunnel or a ferry in it can still have
+  // two tracks.
+  const takesTwo = ([, , , , works]: Track) =>
+    works !== 'tunnel' &&
+    works !== 'ferry' &&
+    (!works || bridgeType(works).double)
+  const toDouble = (lines: Track[]) =>
+    lines.filter((line) => !line[3] && takesTwo(line))
 
-  function doublingError(s: State, block: Block) {
-    if (block.edges.some(([a, b]) => washed(s, a, b)))
-      return 'Wait until the bridge is rebuilt.'
-    if (block.edges.some(([, , , , works]) => works === 'tunnel'))
-      return 'A tunnel carries one track. A signal tower outside it divides the line.'
-    if (block.edges.some(([, , , , works]) => works === 'ferry'))
-      return 'A ferry carries one track. Signal towers on both shores divide the line.'
-    if (
-      block.edges.some(
-        ([, , , , works]) =>
-          works &&
-          works !== 'tunnel' &&
-          works !== 'ferry' &&
-          !bridgeType(works).double,
-      )
+  // A second track along these pieces, where there is room for one.
+  function doublingQuote(s: State, pieces: Track[]) {
+    const lines = toDouble(pieces)
+    const cost = Math.round(
+      lines.reduce(
+        (sum, [a, b, , , bridge]) => sum + priceOfTrack(s, a, b, bridge),
+        0,
+      ) * doublingRate,
     )
-      return 'A wooden trestle carries one track. Replace the bridge first.'
-    return doublingCost(s, block) > s.cash ? 'Insufficient funds.' : ''
+    const single = pieces.filter((line) => !line[3])
+    const works = new Set(single.map((line) => line[4]))
+    const error = s.receivership
+      ? 'Repay every bond before laying more track.'
+      : lines.some(([a, b]) => washed(s, a, b))
+        ? 'Wait until the bridge is rebuilt.'
+        : lines.length
+          ? cost > s.cash
+            ? 'Insufficient funds.'
+            : ''
+          : !single.length
+            ? 'There are two tracks here already.'
+            : works.has('tunnel')
+              ? 'A tunnel carries one track.'
+              : works.has('ferry')
+                ? 'A ferry carries one track.'
+                : 'A wooden trestle carries one track. Replace the bridge first.'
+    return { lines, cost, error }
   }
 
-  // Lays a second track through the block that holds this segment.
-  function doubleTrack(s: State, a: number, b: number) {
-    const block = blocks(s).at(a, b)
-    if (!block || block.double || doublingError(s, block)) return false
-    if (s.receivership) return false
-    post(s, 'construction', -doublingCost(s, block))
-    const edges = new Set(block.edges.map(([a, b]) => key(a, b)))
+  // The pieces of track between squares in a row.
+  function along(s: State, squares: number[]) {
+    const steps = new Set(squares.slice(1).map((p, i) => key(squares[i], p)))
+    return s.track.filter(([a, b]) => steps.has(key(a, b)))
+  }
+  const doubleQuote = (s: State, squares: number[]) =>
+    doublingQuote(s, along(s, squares))
+  const doubleAlong = (s: State, squares: number[]) =>
+    double(s, along(s, squares))
+
+  function double(s: State, pieces: Track[]) {
+    const { lines, cost, error } = doublingQuote(s, pieces)
+    if (error) return false
+    post(s, 'construction', -cost)
+    const edges = new Set(lines.map(([a, b]) => key(a, b)))
     s.queues = []
     s.track = s.track.map(([a, b, owner, double, bridge]): Track => [
       a,
@@ -403,20 +420,36 @@ export function createTrack({
       double || edges.has(key(a, b)),
       bridge,
     ])
+    s.overrides = s.overrides.filter(([p]) => signal(s, p))
+    for (const t of s.trains) settle(s, t)
     return true
+  }
+
+  // Lays a second track through the block that holds this piece.
+  function doubleTrack(s: State, a: number, b: number) {
+    const block = blocks(s).at(a, b)
+    return !!block && double(s, block.edges as Track[])
   }
 
   const blocksAt = (s: State, p: number) =>
     blocks(s)
       .around(p)
-      .map((block) => ({
+      .map((block) => {
+        // What a second track would cover.
+        const { lines: room, cost, error } = doublingQuote(
+          s,
+          block.edges as Track[],
+        )
+        return {
         ...block,
-        cost: doublingCost(s, block),
-        error: doublingError(s, block),
+        cost,
+        error,
+        room,
         trains: occupants(s, block).map((t) => t.id),
         // Another train can enter now.
         clear: clear(s, block),
-      }))
+        }
+      })
 
   return {
     trespass,
@@ -435,6 +468,8 @@ export function createTrack({
     addTrack,
     layTrack,
     doubleTrack,
+    doubleQuote,
+    doubleAlong,
     blocksAt,
   }
 }

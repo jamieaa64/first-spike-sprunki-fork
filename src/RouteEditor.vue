@@ -10,6 +10,8 @@ const props = defineProps<{
   state: State
   engine: string
   train?: Train
+  // What a car can carry on this map.
+  cargos: Traffic[]
 }>()
 // The parent owns the list. Every change replaces it.
 const stops = defineModel<Stop[]>({ required: true })
@@ -52,30 +54,30 @@ const money = (n: number) =>
   n.toLocaleString('en-US', {
     minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
   })
-// Only cargo that a later stop on this route takes.
-const choices = (i: number) =>
-  props.sim
-    .supplies(props.state, stops.value[i].town)
-    .filter(
-      (cargo) =>
-        props.sim.destination(
-          props.state,
-          calls.value,
-          calls.value.findIndex(({ at, via }) => at === i && !via),
-          cargo,
-        ) >= 0,
-    )
+// What this stop supplies, whether or not a later stop buys it yet.
+const choices = (i: number) => props.sim.supplies(props.state, stops.value[i].town)
+const others = (i: number) => {
+  const useful = choices(i)
+  return props.cargos.filter((cargo) => !useful.includes(cargo))
+}
+const couple = (i: number, cargo: Traffic) =>
+  change(i, { cars: [...stops.value[i].cars, cargo] })
+function coupleOther(i: number, select: HTMLSelectElement) {
+  couple(i, select.value as Traffic)
+  select.value = ''
+}
+const idle = computed(() =>
+  stops.value.length > 1
+    ? props.sim.idleCars(props.state, stops.value, type.value)
+    : [],
+)
 function change(i: number, stop: Partial<Stop>) {
   stops.value = stops.value.map((old, j) =>
     i === j ? { ...old, ...stop } : old,
   )
 }
 function move(i: number, town: number) {
-  const supplies = props.sim.supplies(props.state, town)
-  change(i, {
-    town,
-    cars: stops.value[i].cars.filter((cargo) => supplies.includes(cargo)),
-  })
+  change(i, { town })
 }
 function add() {
   const last = stops.value.at(-1)?.town
@@ -129,11 +131,23 @@ const uncouple = (i: number, k: number) =>
       <button
         v-for="cargo in choices(i)"
         :aria-label="'Add ' + carName(cargo) + ' at stop ' + (i + 1)"
-        @click="change(i, { cars: [...stop.cars, cargo] })"
+        @click="couple(i, cargo)"
       >
         + {{ carName(cargo) }}
       </button>
     </div>
+    <select
+      v-if="others(i).length"
+      class="other"
+      :aria-label="'Add any other car at stop ' + (i + 1)"
+      @change="coupleOther(i, $event.target as HTMLSelectElement)"
+    >
+      <option value="">Any other car</option>
+      <option v-for="cargo in others(i)" :value="cargo">
+        {{ carName(cargo) }}
+      </option>
+    </select>
+    <p v-for="text in idle[i]" class="tip">{{ text }} The car runs empty.</p>
     <label
       >Leave<select
         :value="stop.wait"
@@ -197,6 +211,9 @@ select {
 }
 .kind {
   margin: 0 0 12px;
+}
+.other {
+  margin-top: 8px;
 }
 .between {
   margin: 10px 0;

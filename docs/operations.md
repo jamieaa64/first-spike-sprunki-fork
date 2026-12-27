@@ -175,7 +175,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 
 ### Railway scenes
 
-When the first train moves, watch it pull away from the station. The first crossing of each bridge design in a session shows a timber trestle, masonry arches or steel girders. New engines roll into the light when they enter the shop. Fireworks mark the first paid delivery, 100 freight and mail loads, 1,000 passengers, service to every town and completion of the scenario. A simultaneous win takes priority.
+When the first train moves, watch it pull away from the station. The first crossing of each bridge design in a session shows a timber trestle, masonry arches or steel girders. New engines roll into the light when they enter the shop. After that a yellow notice under the map names each one, and the **Locomotives** button above it counts them, until you look at one or choose **Not now**. Fireworks mark the first paid delivery, 100 freight and mail loads, 1,000 passengers, service to every town and completion of the scenario. A simultaneous win takes priority.
 
 Each scene lasts about 4.6 seconds of active play at any speed. Use × to dismiss it. Pause or open the locomotive guide to freeze it. Reduced motion leaves the caption visible.
 
@@ -670,7 +670,7 @@ They do not count toward the towns you must serve. Rivals, rate wars, priority s
 
 ## What to ship
 
-The map shows what each place makes and buys. Every town also sends and takes passengers and mail. **Who makes what** at the top of Markets lists each cargo, where it comes from and which industry to look for to sell it. **Inspect map** and each station say the same. They do not list cities, so finding a buyer is up to you.
+The map shows only names, so that it stays easy to read. Choose a freight beside it to mark who makes and buys that one. The list of stations under the map shows what waits at each, one box for a carload, and the special freight it buys. Choose a station to see everything it supplies and buys, and what its works turn into what. Every town also sends and takes passengers and mail. **Who makes what** at the top of Markets lists each cargo, where it comes from and which industry to look for to sell it. **Inspect map** and each station say the same. They do not list cities, so finding a buyer is up to you.
 
 **What to ship** at the top of Trains lists everything your track can carry now. Each row estimates receipts for a one-car round trip with the chosen engine, ranked by receipts per second. It uses the current queue up to capacity for each direction, with the full-car quote beside it. It leaves out replenishment, competing pickups, waits and costs. A mill or workshop with nothing to send names the cargo it needs. Choosing a line plans a new train. Freight that needs more track is listed below.
 
@@ -678,7 +678,7 @@ The map shows what each place makes and buys. Every town also sends and takes pa
 
 A route has two to four stops. Each stop has a list of cars and a rule for leaving: **At once, even if empty**, **With at least one load** or **When every car is full**. Leaving a stop's list empty means no change: the train keeps the cars it has, and loads any that this station can fill. The **Trains** tab builds the route. Choosing a station on the map adds a stop. A stop can repeat a town, but not twice in a row.
 
-A stop with a list swaps empty cars for the listed ones. Loaded cars for later stops stay coupled, listed or not. A train can pull eight cars. A railroad can run 32 trains on the small maps, and any number on the large ones. Passengers and mail start out listed at both ends. Freight cars come back empty unless you list others at the far stop, and empty cars slow a train as much as full ones. A new route can offer only goods the station supplies and a later stop buys. Each train is bought separately, so two trains may run the same service.
+A stop with a list swaps empty cars for the listed ones. Loaded cars for later stops stay coupled, listed or not. A train can pull eight cars. A railroad can run 32 trains on the small maps, and any number on the large ones. Passengers and mail start out listed at both ends. Freight cars come back empty unless you list others at the far stop, and empty cars slow a train as much as full ones. Any car can go on any train. One whose cargo the station does not supply, or no later stop buys, runs empty, and the route and the train list say so. What the station supplies, or makes from what you bring, has a button of its own. **Any other car** lists the rest. Each train is bought separately, so two trains may run the same service.
 
 One car carries one load, or 20 riders in a coach. A load goes to the next stop that takes it. Riders and mail therefore always go to the next town where the train stops. Cars are free.
 
@@ -820,12 +820,14 @@ A train waits at a signal until the block ahead has room. Any number can wait th
 
 ### Building signals
 
-The **Build** tab has **Second track** and **Signal tower** tools. Choose a piece of your track with either. The map marks what a second track would cover.
+The **Build** tab has **Second track** and **Signal tower** tools. The map marks what a second track would cover.
 
 The **Signals** tab offers both as well. There, choose a piece of track or a station on the map to see the blocks there, their length, their tracks and which train is in them.
 
 - A signal tower costs $25,000, half a depot as in the original. It cannot go on a switch, a sharp turn, a bridge or beside one. The original allows only straight track. We also allow 45-degree bends, because on our small maps few straight stretches would qualify.
-- A second track is laid through a whole block for half that track's construction cost, and doubles its upkeep. The cost share is ours. Track added to the block later has one track.
+- A second track is laid square by square, like the first. Start anywhere on your own track and drag or tap along it. It costs half of what that track does to build, and doubles its upkeep. The cost share is ours. The **Signals** tab can still double a whole block at once.
+- Wooden trestles, tunnels and ferries keep one track. The rest of the line can have two.
+- Where two tracks run into one there are signals without a tower. So a short piece of second track is a place for two trains to meet or pass. This is ours, so that a trestle does not hold back the whole block.
 
 A station built on a tower's tile replaces the tower.
 
@@ -1039,7 +1041,7 @@ Track stays while a train is on its way over it, while a train's route has no ot
 When a line you are planning climbs a mountain, the **Build** tab offers a tunnel beside the track over the top, with the price of the whole line for each. A tunnel is level, so trains keep their speed in both directions. As in the original (M 53):
 
 - It is straight, and comes out on ground no higher than one of its ends. Run the line straight at the mountain and well past it to be offered one.
-- It carries one track. A block with a tunnel in it cannot get a second track, so put a signal tower near each mouth.
+- It carries one track. The line on either side of it can have two.
 - It is at most nine segments long, and does not pass under water or existing track.
 
 A tunnel costs $40,000 for each straight square and $56,569 for each diagonal one, on top of plain track. On the small maps, where a square stands for four, it costs four times that. The hill must rise at least two steps above the mouths. Nothing can join or cross a tunnel between its mouths, and it has no stations or towers. Removing it brings back only the value of the land.
@@ -1054,7 +1056,7 @@ A line that crosses the river needs a bridge. Choose its kind on the **Build** t
 | Steel girder bridge | $100,000 | From 1880 | One or two | 1 in 32 |
 | Stone arch bridge | $200,000 | Always | One or two | 1 in 64 |
 
-A block that crosses a trestle cannot get a second track. To replace a bridge with a better one, choose it on the map on the **Signals** tab. You pay the full price of the new bridge, and half as much again if it has two tracks.
+A trestle keeps one track, but the line on either side of it can have two. To replace a bridge with a better one, choose it on the map on the **Signals** tab. You pay the full price of the new bridge, and half as much again if it has two tracks.
 
 From the fifth year on, a flood may wash out one bridge each January. It is rebuilt free of charge a year later, and cannot be replaced or doubled until then. Trains wait at the last signal before the gap, or take another way if your track offers one. A signal tower near each bank therefore protects your trains.
 

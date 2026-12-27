@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { cargoNames, goods, type Catchment } from './market.ts'
+import { cargoNames, goods, type Cargo, type Catchment } from './market.ts'
+import Loads from './Loads.vue'
 import type { Traffic } from './pay.ts'
 import { seats } from './passengers.ts'
 import type { Simulation, State } from './sim'
@@ -10,6 +11,8 @@ const props = defineProps<{
   state: State
   i: number
   area: Catchment
+  // What it buys that somebody on this map makes.
+  buys: Cargo[]
 }>()
 const built = computed(() => props.state.stations[props.i] >= 0)
 const whole = (n: number) => (n && n < 1 ? 'under 1' : String(Math.round(n)))
@@ -40,12 +43,13 @@ const rows = computed(() => {
         supply: yearly
           ? `${whole(yearly)} a year`
           : works
-            ? `needs ${works.input}`
+            ? `made here from ${works.input}`
             : 'no longer made here',
         trend: grows && crowd && now !== crowd ? (now > crowd ? '▲ growing' : '▼ shrinking') : '',
         waiting: people
           ? `${waiting} ${waiting === 1 ? 'rider' : 'riders'}`
           : String(waiting),
+        loads: people ? waiting / seats : waiting,
         gauge: yearly > 0,
         share,
         best,
@@ -56,9 +60,13 @@ const rows = computed(() => {
     ]
   })
 })
+// What the works here turn it into.
+const madeInto = (c: Cargo) =>
+  [...new Set(props.area.sites.filter((s) => s.input === c).map((s) => s.output))].join(' and ')
 </script>
 <template>
   <div class="supply">
+    <h3>Supplies</h3>
     <p>
       {{ built ? 'Carloads to pick up here' : 'With a station here' }}. A
       carload is {{ seats }} riders, or one car of anything else.
@@ -72,6 +80,9 @@ const rows = computed(() => {
         >
       </div>
       <template v-if="built">
+        <p class="waiting">
+          <Loads :loads="r.loads" :color="r.color" /> {{ r.waiting }} waiting
+        </p>
         <div
           v-if="r.gauge"
           class="gauge"
@@ -84,7 +95,7 @@ const rows = computed(() => {
           >{{
             r.gauge ? `You carry ${Math.round(100 * r.share)}%` : `${whole(r.best)} carried`
           }}
-          · {{ r.waiting }} waiting<template v-if="Math.round(r.lost)">
+          <template v-if="Math.round(r.lost)">
             · {{ whole(r.lost) }} wasted</template
           ></small
         >
@@ -95,9 +106,36 @@ const rows = computed(() => {
       What waits too long wastes away. The bar shows the better of this year so
       far and last year.
     </p>
+    <h3>Buys</h3>
+    <p v-if="!buys.length">Nothing that anybody here makes.</p>
+    <p v-else-if="!area.buys.includes('Mail')">Freight only.</p>
+    <p v-else>Passengers, and carloads of the freight below.</p>
+    <div v-for="c in buys" :key="c" class="line wants">
+      <i :style="{ background: goods[c].color }"></i>
+      <b>{{ c }}</b>
+      <span
+        ><template v-if="madeInto(c)">makes {{ madeInto(c) }}</template
+        ><template v-if="built"
+          >{{ madeInto(c) ? ' · ' : '' }}{{
+            state.markets[i].orders[c]
+              ? 'wants ' + state.markets[i].orders[c] + ' now'
+              : 'has enough for now'
+          }}</template
+        ></span
+      >
+    </div>
   </div>
 </template>
 <style scoped>
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0;
+}
+.wants {
+  margin: 6px 0;
+}
 .kind {
   margin: 10px 0;
 }

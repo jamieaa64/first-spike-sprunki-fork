@@ -155,6 +155,7 @@ const sim = through(
     'buildEngineShop',
     'enlarge',
     'doubleTrack',
+    'doubleAlong',
     'upgradeBridge',
     'removeTrack',
     'setSignal',
@@ -385,6 +386,9 @@ const present = computed(() => {
   const ids = new Set(state.sites.map(({ kind }) => kind))
   return [...ids].map(industryType)
 })
+const routeTrouble = ({ stops, type }: Train) =>
+  sim.planError(state, stops, type) ||
+  sim.idleCars(state, stops, type).flat().join(' ')
 const traded = computed(() =>
   cargoNames.filter(
     (c) => c !== 'Mail' && present.value.some(({ output }) => output === c),
@@ -670,9 +674,37 @@ const doubling = computed(() => surveying.value && tool.value === 'double')
 const choosing = computed(
   () =>
     tab.value === 'signals' ||
-    doubling.value ||
     (surveying.value && tool.value === 'tower'),
 )
+// The pieces along a line of squares that could have a second track.
+const second = computed(() =>
+  sim.doubleQuote(state, doubling.value ? points.value : []),
+)
+const drawing = computed(() => laying.value || doubling.value)
+watch(tool, (now, before) => {
+  if (now === 'double' || before === 'double') points.value = []
+})
+const onTrack = (p: number) =>
+  state.track.some(([a, b]) => a === p || b === p)
+// A second track follows the first, one square at a time.
+function follow(p: number) {
+  const line = points.value
+  const at = line.indexOf(p)
+  if (at >= 0) return line.slice(0, at + 1)
+  const end = line.at(-1)
+  return state.track.some(
+    ([a, b]) => (a === end && b === p) || (b === end && a === p),
+  )
+    ? [...line, p]
+    : null
+}
+function layDouble() {
+  if (!sim.doubleAlong(state, points.value)) return
+  sound.effect('hammer')
+  points.value = []
+  message.value = 'Second track laid. Trains wait for each other where it ends.'
+  save()
+}
 const stationReach = ref(1)
 const stationSpot = ref(-1)
 const spotBlocks = computed(() =>
@@ -875,7 +907,7 @@ function moveSquare(event: KeyboardEvent) {
   const step = directions[event.key.toLowerCase()]
   if (!step) return
   event.preventDefault()
-  const extending = event.shiftKey && laying.value
+  const extending = event.shiftKey && drawing.value
   if (extending && !points.value.length) choose(Math.max(0, square.value))
   if (extending && !points.value.length) return
   const p = extending ? points.value.at(-1)! : Math.max(0, square.value)
@@ -1117,9 +1149,24 @@ function showBridge(block: (typeof spotBlocks.value)[number]) {
   )
   if (weak) showSignal(weak[0])
 }
+// What a second track would leave out.
+const partly = ({ edges, room }: (typeof spotBlocks.value)[number]) =>
+  room.length && edges.some((line) => !line[3] && !room.some((r) => r[0] === line[0] && r[1] === line[1]))
+    ? 'Everything but the ' +
+      names(
+        [...new Set(edges.map(([, , , , works]) => works))]
+          .filter((works) => works === 'tunnel' || works === 'ferry' || works === 'trestle')
+          .map((works) => ({ name: works === 'trestle' ? 'wooden bridge' : works! })),
+        'and',
+      ) +
+      ', which carries one track.'
+    : ''
 function doubleBlock(block: (typeof spotBlocks.value)[number]) {
   if (!sim.doubleTrack(state, block.edges[0][0], block.edges[0][1])) return
-  message.value = 'This block now has two tracks.'
+  message.value =
+    block.room.length < block.edges.length
+      ? 'This line now has two tracks, except where it can carry only one. Trains wait there for each other.'
+      : 'This block now has two tracks.'
   save()
 }
 // Which way a block runs from the chosen square, such as "north and east".
@@ -1269,14 +1316,19 @@ function choose(p: number) {
   }
   if (points.value.length) {
     if (!extend(p))
-      message.value = 'Lay track one square at a time from the end of the line.'
+      message.value = doubling.value
+        ? 'Follow your track one square at a time from the end of the line.'
+        : 'Lay track one square at a time from the end of the line.'
     return
   }
-  if (sim.water(p)) message.value = 'Start on land.'
+  if (doubling.value && !onTrack(p)) message.value = 'Start on your own track.'
+  else if (sim.water(p)) message.value = 'Start on land.'
   else points.value = [p]
 }
 function extend(p: number, drag = false) {
-  const next = lay(sim, points.value, p, drag)
+  const next = doubling.value
+    ? follow(p)
+    : lay(sim, points.value, p, drag)
   if (!next) return false
   if (next.length !== points.value.length || next.at(-1) !== points.value.at(-1))
     points.value = next
@@ -1464,6 +1516,7 @@ function reset(sure = false) {
     speed.value = 0
     mode(true)
     engine.value = shop.value[0].id
+    meet()
     proposeFirst()
     blocked.value = unreadable = false
     if (backup)
@@ -1475,6 +1528,21 @@ function reset(sure = false) {
 }
 const newEngine = ref('')
 watch(selectedId, () => (newEngine.value = ''))
+// Locomotives that came on sale and that the player has not looked at yet. A
+// reload brings back those of this year and the last.
+const met = ref<string[]>([])
+const meet = (all = false) =>
+  (met.value = shop.value
+    .filter((e) => all || e.year < year.value - 1 || e.year <= scenario.year)
+    .map(({ id }) => id))
+meet()
+const novelties = computed(() =>
+  shop.value.filter(({ id }) => !met.value.includes(id)),
+)
+function seeNovelty(id: string) {
+  guide.value = { initial: id }
+  meet(true)
+}
 // The latest train that has earned a name and has none yet.
 const famous = computed(() => state.trains.filter((t) => t.nameable).at(-1))
 const trainName = ref('')
@@ -1625,7 +1693,7 @@ onMounted(() => {
       grid: grid.value,
       tiles: tiles.value,
       square: square.value,
-      points: laying.value
+      points: drawing.value
         ? points.value
         : choosing.value && spot.value >= 0
           ? [spot.value]
@@ -1635,14 +1703,11 @@ onMounted(() => {
       edges: laying.value
         ? quote.value.edges
         : doubling.value
-          ? spotBlocks.value.flatMap(({ edges }) =>
-              edges
-                .filter(([, , , double]) => !double)
-                .map(([a, b]): [number, number] => [a, b]),
-            )
+          ? second.value.lines.map(([a, b]): [number, number] => [a, b])
           : [],
       building: laying.value || siting.value,
       laying: laying.value,
+      doubling: doubling.value,
       siting: siting.value,
       site: siting.value ? stationSpot.value : -1,
       reach: outlineReach.value,
@@ -1655,7 +1720,7 @@ onMounted(() => {
     mapClick,
     (p) => (square.value = p),
     (p) => {
-      if (laying.value) extend(p, true)
+      if (drawing.value) extend(p, true)
     },
     (t, a, b) => reel.crossing(t, a, b),
   )
@@ -1793,8 +1858,16 @@ onUnmounted(() => {
         <button title="Sound on or off (M)" @click="mute">
           {{ quiet ? 'Sound off' : 'Sound on' }}
         </button>
-        <button @click="guide = { initial: engine }" aria-haspopup="dialog">
-          Locomotives
+        <button
+          :class="{ fresh: novelties.length }"
+          aria-haspopup="dialog"
+          @click="
+            novelties.length
+              ? seeNovelty(novelties.at(-1)!.id)
+              : (guide = { initial: engine })
+          "
+        >
+          Locomotives{{ novelties.length ? ' · ' + novelties.length + ' new' : '' }}
         </button>
         <button
           :class="{ on: inspecting }"
@@ -1845,7 +1918,7 @@ onUnmounted(() => {
         >
         <span v-else>{{
           surveying
-            ? laying
+            ? drawing
               ? 'Laying track'
               : siting
                 ? 'Placing or upgrading a station'
@@ -1895,6 +1968,9 @@ onUnmounted(() => {
           ><b v-if="quote.steep.length">
             · Steep grade, {{ quote.steepest.toFixed(1) }}%</b
           ></span
+        >
+        <span v-if="doubling && points.length > 1">
+          · <b>Second track so far {{ money(second.cost) }}</b></span
         >
       </div>
       <RailwayMoment
@@ -1964,6 +2040,21 @@ onUnmounted(() => {
         </fieldset>
       </details>
 
+      <div
+        v-if="novelties.length && !state.ending"
+        class="novelty"
+        role="status"
+      >
+        <b>{{
+          novelties.length > 1 ? 'New locomotives on sale' : 'New locomotive on sale'
+        }}</b>
+        <p v-for="e in novelties" :key="e.id">
+          <b>{{ e.name }}</b> · {{ profile(e.id).role }} · {{ speeds(e) }} ·
+          {{ money(e.price) }}
+          <button @click="seeNovelty(e.id)">Have a look</button>
+        </p>
+        <button @click="meet(true)">Not now</button>
+      </div>
       <p v-if="famous && !state.ending" class="tip">
         <b>{{ titleOf(famous) }} has set a speed record.</b> It has earned a
         {{ famous.name ? 'new name' : 'name' }}.
@@ -2100,8 +2191,8 @@ onUnmounted(() => {
               {{ i + 1 }} · {{ towns[stop.town].name }}
             </button>
           </div>
-          <p v-if="sim.planError(state, selected.stops, selected.type)" class="tip">
-            {{ sim.planError(state, selected.stops, selected.type) }}
+          <p v-if="routeTrouble(selected)" class="tip">
+            {{ routeTrouble(selected) }}
           </p>
           <table class="ledger">
             <thead>
@@ -2285,6 +2376,7 @@ onUnmounted(() => {
             >
               Lay a second track · {{ money(block.cost) }}
             </button>
+            <p v-if="!block.double && partly(block)">{{ partly(block) }}</p>
             <p v-if="!block.double && block.error">{{ block.error }}</p>
           </div>
           <div v-for="lines in spotBridges" class="market">
@@ -2418,7 +2510,7 @@ onUnmounted(() => {
           >
             <b>{{ towns[i].name }}</b> ·
             {{ stationSize(state.reach[i])?.name ?? 'Estimate' }}
-            <Supply :sim="sim" :state="state" :i="i" :area="area" />
+            <Supply :sim="sim" :state="state" :i="i" :area="area" :buys="area.buys.filter(orderly)" />
             <p v-if="state.wars[i]">
               <b>Rate war.</b> Deliveries here pay half, and no shops can be
               built.
@@ -2560,15 +2652,6 @@ onUnmounted(() => {
             >
               Show every destination
             </button>
-            <p v-if="!towns[i].rural">
-              Orders ·
-              {{
-                area.buys
-                  .filter(orderly)
-                  .map((c) => c + ' ' + state.markets[i].orders[c])
-                  .join(' · ')
-              }}
-            </p>
             <details
               v-if="state.stations[i] >= 0 && (!region || market === i)"
             >
@@ -3050,39 +3133,32 @@ onUnmounted(() => {
         </template>
         <template v-else-if="doubling">
           <h2>Lay a second track</h2>
+          <p v-if="!points.length">Start anywhere on your own track.</p>
+          <p v-else>
+            Drag along your track from the end of the line, or tap the next
+            square. Go back over the line to take it up. Drag anywhere else to
+            move the map.
+          </p>
           <p>
-            Choose a piece of your track. The second track runs through the
-            whole block, up to the next station or signal tower on every branch.
-            Two trains can then use the block at once.
+            <button :disabled="!points.length" @click="undo">Undo</button>
+            <button :disabled="!points.length" @click="clearSurvey">Clear</button>
           </p>
-          <p v-if="spot >= 0 && !spotBlocks.length">
-            There is no track of yours on this square.
-          </p>
-          <div v-for="block in spotBlocks" class="market">
-            <b>Going {{ blockWay(block) }}</b>
-            <p>
-              {{ trackMiles(block.edges) }} ·
-              {{ block.double ? 'two tracks' : 'one track' }}
-            </p>
-            <template v-if="!block.double">
-              <button
-                class="buy"
-                :disabled="!!block.error"
-                @click="doubleBlock(block)"
-              >
-                Lay a second track · {{ money(block.cost) }}
-              </button>
-              <p v-if="block.error">
-                {{ block.error }}
-                <button
-                  v-if="block.error.includes('trestle')"
-                  @click="showBridge(block)"
-                >
-                  Show the bridge
-                </button>
-              </p>
-            </template>
+          <div class="row">
+            Second track · {{ trackMiles(second.lines) }}<b>{{ money(second.cost) }}</b>
           </div>
+          <p>
+            Wooden bridges, tunnels and ferries keep one track. Trains can meet
+            or pass where there are two, and wait for each other where the
+            second one ends.
+          </p>
+          <p v-if="points.length > 1 && second.error">{{ second.error }}</p>
+          <button
+            class="buy"
+            :disabled="points.length < 2 || !!second.error"
+            @click="layDouble"
+          >
+            Build second track
+          </button>
         </template>
         <template v-else-if="!laying">
           <h2>Build a signal tower</h2>
@@ -3269,6 +3345,7 @@ onUnmounted(() => {
             :state="state"
             :engine="edited?.engine ?? engine"
             :train="edited"
+            :cargos="['Passengers', 'Mail', ...traded]"
           />
           <p>
             Cars are free, but each one slows the train. Changing cars at a stop
@@ -3840,6 +3917,18 @@ aside {
   border: 1px solid #cab993;
   box-shadow: 0 4px 0 #d8cbb0;
 }
+.fresh {
+  background: #f0c04a;
+  color: #28382d;
+}
+.novelty {
+  margin: 14px 0;
+  padding: 12px 16px;
+  background: #f0c04a;
+  color: #28382d;
+  border: 2px solid #87341a;
+}
+
 .row {
   width: 100%;
   border: none;

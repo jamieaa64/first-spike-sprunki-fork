@@ -416,14 +416,14 @@ test('route, car and train limits', () => {
   assert.match(error([mail(pine), mail(pine)]), /different town/)
   assert.match(error([mail(pine), mail(mill), mail(pine)]), /different town/)
   assert.match(error([stop(pine), stop(mill)]), /at least one car/)
-  assert.match(
-    error([stop(pine, ['Grain']), stop(mill)]),
-    /does not supply Grain/,
-  )
-  assert.match(
-    error([stop(pine, ['Timber']), stop(kingsport)]),
-    /No other stop buys Timber/,
-  )
+  // Any car can go on any train. One without work runs empty.
+  const idle = (stops) => sim.idleCars(s, stops).flat().join()
+  const grain = [stop(pine, ['Grain']), stop(mill)]
+  const timber = [stop(pine, ['Timber'], 'full'), stop(kingsport)]
+  assert.match(idle(grain), /does not supply Grain/)
+  assert.match(idle(timber), /No other stop buys Timber/)
+  assert.deepEqual([error(grain), error(timber)], ['', ''])
+  assert.deepEqual(sim.forecast(s, timber, 'american').loads, [[], []])
   assert.match(
     error([stop(pine, ['Mail'], 'soon'), stop(mill)]),
     /when to leave/,
@@ -598,4 +598,15 @@ test('riders bound for a town leaving the route are still delivered there', () =
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
   sim.tick(s, 21)
   assert.equal(s.passengers.riders, 20)
+})
+
+test('a train with a car that has no work runs on, empty', () => {
+  const s = network(100000000)
+  const plan = [stop(pine, ['Timber'], 'full'), stop(kingsport, ['Coal'], 'any')]
+  assert.ok(sim.dispatch(s, plan, 'american'))
+  s.markets[pine].stock.Timber = 4
+  sim.tick(s, 1000)
+  assert.ok(s.trains[0].trips === 0 && s.trains[0].run[0] + s.trains[0].run[1] > 0)
+  assert.equal(s.trains[0].revenue, 0)
+  assert.deepEqual(sim.restore(JSON.stringify(s)), s)
 })

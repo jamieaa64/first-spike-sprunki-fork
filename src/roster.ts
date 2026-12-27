@@ -41,7 +41,9 @@ export function services(sim: Simulation, s: State): Group[] {
     const key = JSON.stringify([t.type, t.stops])
     let group = groups.get(key)
     if (!group) {
-      const error = sim.planError(s, t.stops, t.type)
+      const error =
+        sim.planError(s, t.stops, t.type) ||
+        (sim.idleCars(s, t.stops, t.type).flat()[0] ?? '')
       group = { key, trains: [], error, troubles: new Map() }
       groups.set(key, group)
     }

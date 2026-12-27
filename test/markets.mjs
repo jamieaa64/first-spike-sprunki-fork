@@ -32,7 +32,7 @@ test('invalid commodities and invalid train lengths do not charge', () => {
   const s = network(),
     before = structuredClone(s)
   for (const args of [
-    [0, 3, 'american', 'Timber'],
+    [0, 3, 'american', 'Gold dust'],
     [0, 1, 'american', 'Mail', 0],
     [0, 1, 'american', 'Timber', 9],
   ])

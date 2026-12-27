@@ -1,6 +1,6 @@
 import { waiting, type Board } from './board'
 import { industryType } from './growth.ts'
-import { goods, type Cargo, type Industry, townGoods } from './market'
+import { goods, type Cargo, type Industry } from './market'
 import type { Block } from './signals'
 import { isSteam, profile } from './locomotives'
 import Phaser from 'phaser'
@@ -68,6 +68,8 @@ export function launch(
     steep: { from: number; to: number; percent: number }[]
     building: boolean
     laying: boolean
+    // Laying a second track beside the first.
+    doubling: boolean
     // A station being placed: whether one is, where, and how far it reaches.
     siting: boolean
     site: number
@@ -514,9 +516,10 @@ export function launch(
   // in view there is nowhere to move to, so a line can start anywhere, but not
   // under a finger, which may be scrolling the page.
   function lays(p: number, touch: boolean) {
-    const { laying, points } = plan()
-    if (!laying) return false
+    const { laying, doubling, points } = plan()
+    if (!laying && !doubling) return false
     if (points.length) return points.at(-1) === p
+    if (doubling) return state.track.some(([a, b]) => a === p || b === p)
     return (
       (wholeMap() && !region && !touch) ||
       near(p) >= 0 ||
@@ -632,7 +635,7 @@ export function launch(
       // From far away a square is too small to choose for building, so the
       // first click comes closer.
       if (
-        plan().building &&
+        (plan().building || plan().doubling) &&
         (narrow > 1
           ? camera.zoom < farAway * narrow
           : region && camera.zoom < sheetZoom)
@@ -1152,45 +1155,28 @@ export function launch(
       const right = width / letters - w / 2 - (letter ? 32 : 4)
       const mid = Math.max(left, Math.min(right, x / letters))
       const { outputs, buys } = areas[i]
-      // Every town buys the town goods, so they show only when asked for.
-      const wanted: Cargo[] = buys.filter(
-        (c) =>
-          c !== 'Mail' &&
-          (c === cargo ||
-            !(townGoods.includes(c) || sim.scenario.townBuys?.includes(c))),
-      )
-      // At the player's stations, what is ready to load replaces what is made.
-      const ready = built ? waiting(state, i, areas[i]) : null
-      const lines = [
-        {
-          label: ready ? 'Waiting' : 'Makes',
-          products: ready ? ready.goods.map(({ cargo }) => cargo) : outputs,
-        },
-        { label: 'Buys', products: wanted },
-      ]
-        .map(({ label, products }) => ({
-          label,
-          products: cargo ? products.filter((c) => c === cargo) : products,
-        }))
-        .filter(({ products }) => products.length && !far && !hidden)
-        .map(({ label, products }) => ({
-          label,
-          products: products as (Cargo | null)[],
-          words: products.map((c) =>
-            label === 'Waiting'
-              ? ready!.goods.find(({ cargo }) => cargo === c)!.loads + ' ' + c
-              : c,
-          ) as string[],
-        }))
-      // Mail and riders open the town's page, like its name.
-      if (ready && !cargo && !far && ready.mail !== null)
-        lines.unshift({
-          label: 'Waiting',
-          products: [null],
-          words: [ready.mail + ' Mail, ' + (ready.riders ?? 0) + ' riders'],
-        })
-      if (cargo && (outputs.includes(cargo) || wanted.includes(cargo))) {
-        ctx.strokeStyle = outputs.includes(cargo) ? '#ffdc65' : '#b8f5ff'
+      // Only the freight the player asked for. The rest is in the list of
+      // stations and in Markets.
+      const made = !!cargo && outputs.includes(cargo)
+      const wanted = !!cargo && buys.includes(cargo)
+      const loads = built
+        ? waiting(state, i, areas[i]).goods.find((g) => g.cargo === cargo)?.loads
+        : undefined
+      const lines =
+        far || hidden
+          ? []
+          : [
+              (made || loads) && {
+                text:
+                  loads === undefined
+                    ? 'Makes ' + cargo
+                    : 'Waiting ' + loads + ' ' + cargo,
+                color: '#ffdc65',
+              },
+              wanted && { text: 'Buys ' + cargo, color: '#b8f5ff' },
+            ].filter((line) => !!line)
+      if (made || wanted) {
+        ctx.strokeStyle = made ? '#ffdc65' : '#b8f5ff'
         ctx.lineWidth = 5
         ctx.beginPath()
         ctx.arc(a / letters, b / letters, 17, 0, 2 * Math.PI)
@@ -1223,40 +1209,17 @@ export function launch(
       ctx.fillText(name, mid, top + 19)
       // What there is to ship, and what sells here.
       ctx.font = `bold ${12 * print}px Arial`
-      lines.forEach(({ label, products, words }, k) => {
-        const line = label + ' ' + words.join(', ')
-        const wide = ctx.measureText(line).width + 12
+      lines.forEach(({ text, color }, k) => {
+        const wide = ctx.measureText(text).width + 12
         const at = Math.max(
           wide / 2,
           Math.min(width / letters - wide / 2, mid),
         )
-        const makes = label !== 'Buys'
-        let left = at - wide / 2
-        for (const [j, product] of products.entries()) {
-          const end =
-            j === products.length - 1
-              ? at + wide / 2
-              : at -
-                wide / 2 +
-                6 +
-                ctx.measureText(
-                  (label + ' ' + words.slice(0, j + 1).join(', ')) + ', ',
-                ).width
-          tag(left, top + 26 + 16 * print * k, end - left, 16 * print, {
-            ...target,
-            cargo: product ?? undefined,
-          })
-          left = end
-        }
-        rect(
-          at - wide / 2,
-          top + 26 + 16 * print * k,
-          wide,
-          16 * print,
-          cargo ? (makes ? '#ffdc65' : '#b8f5ff') : '#fff4cfee',
-        )
+        const y = top + 26 + 16 * print * k
+        tag(at - wide / 2, y, wide, 16 * print, { ...target, cargo: cargo! })
+        rect(at - wide / 2, y, wide, 16 * print, color)
         ctx.fillStyle = '#28382d'
-        ctx.fillText(line, at, top + 26 + 16 * print * k + 12 * print)
+        ctx.fillText(text, at, y + 12 * print)
       })
       ctx.font = 'bold 18px Georgia'
       // Half rates, during a rate war.
@@ -1275,10 +1238,7 @@ export function launch(
     // A lamp on each side of a signal: green if another train may enter.
     if (state.dispatcher && !distant) {
       const { around, free } = traffic(state)
-      for (const p of [
-        ...state.stations.filter((p) => p >= 0),
-        ...state.towers,
-      ])
+      for (const p of sim.signalled(state))
         for (const block of seen(px(p), py(p)) ? around(p) : [])
           for (const [a, b] of block.edges) {
             if (a !== p && b !== p) continue

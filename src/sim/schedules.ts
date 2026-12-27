@@ -178,17 +178,27 @@ export function createSchedules({
   function planError(s: State, stops: Stop[], type: TrainType = 'limited') {
     const error = routeError(s, stops)
     if (error) return error
-    const calls = callsOn(s, stops, type)
-    for (const [i, { town, cars }] of stops.entries())
-      for (const cargo of cars) {
-        if (!supplies(s, town).includes(cargo))
-          return nameOf(s, town) + ' does not supply ' + cargo + '.'
-        if (destination(s, calls, listed(calls, i), cargo) < 0)
-          return 'No other stop buys ' + cargo + '.'
-      }
     if (longest(s, stops, type) > maxCars)
       return 'A train can pull ' + maxCars + ' cars at most.'
     return ''
+  }
+
+  // Why a listed car would leave each stop empty. A train may pull such cars all
+  // the same. An empty text is a car with work.
+  function idleCar(s: State, calls: Call[], at: number, cargo: Traffic) {
+    const i = listed(calls, at)
+    const { town } = calls[i]
+    if (!supplies(s, town).includes(cargo))
+      return nameOf(s, town) + ' does not supply ' + cargo + '.'
+    return destination(s, calls, i, cargo) < 0
+      ? 'No other stop buys ' + cargo + '.'
+      : ''
+  }
+  const idleCars = (s: State, stops: Stop[], type: TrainType = 'limited') => {
+    const calls = callsOn(s, stops, type)
+    return stops.map(({ cars }, i) =>
+      [...new Set(cars)].map((cargo) => idleCar(s, calls, i, cargo)).filter(Boolean),
+    )
   }
 
   // One lap without delays. Tariffs apply at pickup, premiums at delivery.
@@ -245,7 +255,7 @@ export function createSchedules({
         ),
       ].flatMap((cargo) => {
         const to = destination(s, stops, i, cargo)
-        if (to < 0) return []
+        if (to < 0 || !supplies(s, stop.town).includes(cargo)) return []
         let seconds = 0
         for (let k = i; ; k = (k + 1) % stops.length) {
           seconds += legs[k]
@@ -365,6 +375,7 @@ export function createSchedules({
     longest,
     routeError,
     planError,
+    idleCars,
     forecast,
     service,
     startingShop,

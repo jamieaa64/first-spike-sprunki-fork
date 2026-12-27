@@ -142,8 +142,8 @@ test('freight stays aboard a Local until a station buys it', () => {
   s.markets[pine].stock.Timber = 6
   const stops = shuttle(pine, kingsport, 'Timber')
   // Only Mill Creek on the way buys timber, so only a Local can carry it.
-  assert.match(sim.planError(s, stops), /No other stop buys Timber/)
-  assert.equal(sim.planError(s, stops, 'local'), '')
+  assert.match(sim.idleCars(s, stops)[0][0], /No other stop buys Timber/)
+  assert.deepEqual(sim.idleCars(s, stops, 'local'), [[], []])
   const t = start(s, 'local', 'Timber')
   assert.equal(t.cars[0].load.to, mill)
   arrival(s, t)

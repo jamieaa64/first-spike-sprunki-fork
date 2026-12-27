@@ -128,6 +128,7 @@ export function createRivals(
     pathBetween,
     tripTime,
     signal,
+    settle,
     trespass,
     priceOfTrack,
     plainCost,
@@ -745,6 +746,7 @@ export function createRivals(
       ([p, q]) => signal(s, p) && left.has(key(p, q)),
     )
     s.trains = s.trains.filter((t) => !doomed.has(t) && shorten(s, t))
+    for (const t of s.trains) settle(s, t)
   }
 
   // Drops lost stops from a route. False if no route is left to run.

@@ -61,7 +61,13 @@ test('girders wait for their year', () => {
 test('a trestle stops a second track until a better bridge replaces it', () => {
   const s = railway()
   const [a, b] = sim.bridges(s)[0][0]
+  // Everything but the bridge gets one, with signals at both ends of it.
+  assert.ok(sim.doubleTrack(s, a, b))
+  assert.ok(s.track.every((line) => line[3] === (line[4] !== 'trestle')))
   assert.equal(sim.doubleTrack(s, a, b), false)
+  const bridge = sim.bridges(s)[0].flatMap(([a, b]) => [a, b])
+  assert.equal(bridge.filter((p) => sim.signal(s, p)).length, 2)
+  reloads(s)
   const { price, error } = sim.upgradeQuote(s, a, b, 'masonry')
   assert.equal(error, '')
   const { cash } = s

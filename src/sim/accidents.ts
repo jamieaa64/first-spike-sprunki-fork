@@ -26,6 +26,7 @@ export function createAccidents({
   covered,
   washed,
   segment,
+  signalled,
   blockAhead,
   bridges,
   retire,
@@ -144,7 +145,7 @@ export function createAccidents({
     })
     const near = (a: { x: number; y: number }, b: { x: number; y: number }) =>
       Math.hypot(a.x - b.x, a.y - b.y) < crashGap
-    const signals = [...s.towers, ...s.stations.filter((p) => p >= 0)].map(
+    const signals = signalled(s).map(
       (p) => ({ x: x(p), y: y(p) }),
     )
     const double = new Set(
