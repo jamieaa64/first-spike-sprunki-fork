@@ -10,6 +10,9 @@ const props = defineProps<{
   trains: Train[]
   groups: Group[]
   selected?: number
+  // For a second strip on the page, which is always open at first.
+  name?: string
+  title?: string
   bound: (t: Train) => string
   status: (t: Train) => string
 }>()
@@ -17,7 +20,8 @@ const emit = defineEmits<{ view: [id: number] }>()
 
 const line = 26
 const shown = 6
-const open = ref(matchMedia('(min-width: 901px)').matches)
+const id = (n?: number) => (props.name ?? 'strip') + '-' + n
+const open = ref(!!props.name || matchMedia('(min-width: 901px)').matches)
 const box = ref<HTMLElement>()
 const scrolled = ref(0)
 const first = computed(() =>
@@ -71,17 +75,17 @@ function key(event: KeyboardEvent) {
     @toggle="open = ($event.target as HTMLDetailsElement).open"
   >
     <summary>
-      Trains · {{ trains.length }}
+      {{ title ?? 'Trains' }} · {{ trains.length }}
       <span v-if="troubles.size"><b>!</b> {{ troubles.size }}</span>
     </summary>
     <div
       ref="box"
       class="lines"
       role="listbox"
-      aria-label="Trains by number"
+      :aria-label="title ?? 'Trains by number'"
       tabindex="0"
       :aria-activedescendant="
-        lines.some(({ id }) => id === selected) ? 'strip-' + selected : undefined
+        lines.some(({ id }) => id === selected) ? id(selected) : undefined
       "
       :style="{ maxHeight: shown * line + 'px' }"
       @scroll="scrolled = box!.scrollTop"
@@ -90,7 +94,7 @@ function key(event: KeyboardEvent) {
       <div :style="{ height: trains.length * line + 'px' }">
         <div
           v-for="(t, k) in lines"
-          :id="'strip-' + t.id"
+          :id="id(t.id)"
           :key="t.id"
           class="train"
           role="option"

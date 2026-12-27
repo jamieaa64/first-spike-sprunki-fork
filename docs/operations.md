@@ -210,7 +210,7 @@ The game opens paused, whether it is new or resumed, so there is time to look at
 
 After dispatch, select a train or car on the map, or choose it in the [train list](#the-train-list). The close-up shows the engine and the nearest cars. Pausing the game freezes the scene. The reduced motion setting hides the close-up, steam and floating receipts. **Net** subtracts actual monthly train upkeep from receipts including priority fees. Track, stations, purchases and financing stay in the company books.
 
-**Inspect map** returns to inspection after surveying, editing stops or setting signals. Select a station or its name to see inbound trains, stock, orders and nearby industries. Choose a commodity on a map label or in **All freight** to show suppliers in gold, buyers in blue and connecting track in gold. Unbuilt towns assume a centered depot. Outlying sites need a station within reach. After delivering timber, try **Find buyers** for the resulting lumber.
+**Inspect map** returns to inspection after surveying, editing stops or setting signals. Select a station or its name to see the trains that call, stock, orders and nearby industries. Choose a commodity on a map label or in **All freight** to show suppliers in gold, buyers in blue and connecting track in gold. Unbuilt towns assume a centered depot. Outlying sites need a station within reach. After delivering timber, try **Find buyers** for the resulting lumber.
 
 Red shading marks the worst congested block. Select track to review its capacity, improvements and signal controls. Build, Trains and Signals keep their own map actions while those panels are open.
 
@@ -702,6 +702,7 @@ On the small maps each farm, camp and mine stands for four, and sends four times
 - **Fields.** On the large maps some farms, camps and mines lie together, two to four of a kind. One station can reach them all, so a coalfield is worth looking for.
 - **Riders and mail** wait in one pile at each station and go wherever the next train goes.
 - **Before you build,** the Build tab lists what a station on the chosen square would have to pick up each year, what it would buy and which industries are in its area.
+- **A station's page** has **‹** and **›**, and the keys **[** and **]**, for the previous and the next station by name. It lists every train that calls there with its cars, wherever the train is now. In a rate war it tells your share of the service and when the council votes. Passenger trains to start from there are under a line that opens.
 - **Works in a town** stand beside the town's marker on the map as a small building with a chimney, in the color of what they make. Click it to see what it does.
 - **The next step.** A station's page and an industry's page name the three nearest places that send what a works needs, and the three nearest that buy what it makes. The distance is in a straight line, so hills and water can make the railway longer. A click opens that place, with its own next step.
 - **Markets** shows for each cargo the yearly supply, a bar for the share you carry, what waits and what was wasted. Riders and mail show whether they are growing.

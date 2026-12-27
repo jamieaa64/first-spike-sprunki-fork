@@ -1263,7 +1263,23 @@ function bound(t: Train) {
     p >= 0 ? state.stations.indexOf(p) : t.at >= 0 ? t.stops[(t.at + 1) % t.stops.length].town : t.stops[0].town
   return sim.nameOf(state, town)
 }
-// The keys [ and ] do the same.
+// The station before or after the open one, by name and around the end.
+const stopList = computed(() =>
+  [...stops.value].sort((a, b) => a.name.localeCompare(b.name)),
+)
+const openStop = computed(() =>
+  tab.value === 'markets'
+    ? stopList.value.findIndex(({ i }) => i === market.value)
+    : -1,
+)
+function stepStation(step: number) {
+  const n = stopList.value.length
+  const { i } = stopList.value[(openStop.value + step + n) % n]
+  show('markets')
+  market.value = i
+  map?.look(state.stations[i])
+}
+// The keys [ and ] do the same, for stations when one is open.
 function trainKey(event: KeyboardEvent) {
   const step = { '[': -1, ']': 1 }[event.key]
   if (!step || event.ctrlKey || event.metaKey) return
@@ -1271,7 +1287,8 @@ function trainKey(event: KeyboardEvent) {
   // A route being changed would be lost.
   if (tab.value === 'trains' && edited.value) return
   if ((event.target as Element).closest?.('input, select, textarea')) return
-  stepTrain(step)
+  if (openStop.value >= 0) stepStation(step)
+  else stepTrain(step)
 }
 function inspectTown(i: number) {
   show('markets')
@@ -1357,8 +1374,25 @@ function destinations(i: number, cargo?: Cargo) {
 }
 const shownOf = <T,>(all: T[]) =>
   region && !everywhere.value ? all.slice(0, few) : all
-const incoming = (i: number) =>
-  state.trains.filter((t) => t.moving && t.path.at(-1) === state.stations[i])
+function warShare(i: number) {
+  const war = state.wars[i]
+  if (!war) return ''
+  return (
+    `You give ${Math.round(playerShare(war) * 100)}% of the service this period. ` +
+    (war.periods
+      ? `The council can decide at the end of ${periodEnd.value}.`
+      : `The council first votes at the end of ${periodEnd.value}, but cannot decide until the period after.`)
+  )
+}
+// Every train that calls at the open station, wherever it is now.
+const callers = computed(() => {
+  const i = tab.value === 'markets' ? market.value : null
+  return i === null || state.stations[i] < 0
+    ? []
+    : state.trains.filter((t) =>
+        sim.callsOn(state, t.stops, t.type).some(({ town }) => town === i),
+      )
+})
 function choose(p: number) {
   const i = stationAt(p)
   message.value = ''
@@ -2614,6 +2648,30 @@ onUnmounted(() => {
         </template>
       </template>
       <template v-else-if="tab === 'markets'">
+        <div v-if="openStop >= 0" class="stepper">
+          <button
+            aria-label="Previous station"
+            aria-keyshortcuts="["
+            title="Previous station, key ["
+            :disabled="stopList.length < 2"
+            @click="stepStation(-1)"
+          >
+            ‹
+          </button>
+          <small role="status"
+            >{{ stationSize(state.reach[market!])!.name }} ·
+            {{ openStop + 1 }} of {{ stopList.length }}</small
+          >
+          <button
+            aria-label="Next station"
+            aria-keyshortcuts="]"
+            title="Next station, key ]"
+            :disabled="stopList.length < 2"
+            @click="stepStation(1)"
+          >
+            ›
+          </button>
+        </div>
         <h2>{{ market === null ? 'Station traffic' : towns[market].name }}</h2>
         <template v-if="market !== null">
           <button @click="show('markets')">All markets</button>
@@ -2665,12 +2723,28 @@ onUnmounted(() => {
             :id="'market-' + i"
             class="market"
           >
-            <b>{{ towns[i].name }}</b> ·
-            {{ stationSize(state.reach[i])?.name ?? 'Estimate' }}
+            <template v-if="market === null">
+              <b>{{ towns[i].name }}</b> ·
+              {{ stationSize(state.reach[i])?.name ?? 'Estimate' }}
+            </template>
+            <template v-else-if="state.stations[i] < 0">Estimate</template>
             <Supply :sim="sim" :state="state" :i="i" :area="area" :buys="area.buys.filter(orderly)" />
+            <p v-if="market === i && state.stations[i] >= 0 && !callers.length" class="tip">
+              No trains call here.
+            </p>
+            <TrainStrip
+              v-if="market === i && callers.length"
+              name="callers"
+              title="Trains that call here"
+              :trains="callers"
+              :groups="groups"
+              :bound="bound"
+              :status="status"
+              @view="inspectTrain"
+            />
             <p v-if="state.wars[i]">
               <b>Rate war.</b> Deliveries here pay half, and no shops can be
-              built.
+              built. {{ warShare(i) }}
             </p>
             <p v-else-if="sim.doubled(state, i)">
               <b>Double rates.</b> Deliveries here pay double through
@@ -2757,10 +2831,9 @@ onUnmounted(() => {
             <p v-if="towns[i].rural">
               No town in reach, so no passengers or mail.
             </p>
-            <p v-else>
-              Start a passenger train to
-            </p>
-            <div v-if="!towns[i].rural" class="buyers">
+            <details v-else :open="market === null">
+              <summary>Start a passenger train</summary>
+            <div class="buyers">
               <button
                 v-for="{ name, j } in shownOf(destinations(i))"
                 :key="j"
@@ -2770,6 +2843,7 @@ onUnmounted(() => {
                 {{ name }}
               </button>
             </div>
+            </details>
             <template v-for="site in new Set(area.sites)">
               <p>
                 {{ site.name }}
@@ -2843,18 +2917,6 @@ onUnmounted(() => {
               </template>
             </details>
           </section>
-        </template>
-        <template v-if="market !== null">
-          <p v-if="state.stations[market] >= 0">
-            <b>Incoming trains · {{ incoming(market).length }}</b>
-          </p>
-          <button
-            v-for="t in incoming(market).slice(0, 8)"
-            class="row"
-            @click="inspectTrain(t.id)"
-          >
-            {{ t.name || '№ ' + t.id }} · {{ status(t) }}
-          </button>
         </template>
         <p>
           Farms, mines and logging camps keep producing, and towns keep ordering. Larger towns and stations send more
