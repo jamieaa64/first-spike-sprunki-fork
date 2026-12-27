@@ -133,6 +133,7 @@ function key(event: KeyboardEvent) {
   font: 13px Arial;
 }
 summary {
+  min-height: 24px;
   padding: 4px 0;
   font-weight: bold;
   cursor: pointer;

@@ -1970,6 +1970,8 @@ function foldPaper() {
   paper.value = undefined
 }
 onUnmounted(foldPaper)
+// The latest news, for screen readers.
+const heard = ref('')
 // Named after the first town with a station.
 const paperTown = computed(
   () =>
@@ -1984,11 +1986,13 @@ watch(
       return
     }
     printPaper()
-    message.value = now.text
-    // Wars get no jingle.
-    if (/flood has washed out|are lost|is lost/.test(now.text))
+    heard.value = now.text
+    // Wars get no jingle. Losses also go in the message line, which is in sight
+    // wherever the page is scrolled. Other news has the paper and the news line.
+    if (/flood has washed out|are lost|is lost/.test(now.text)) {
+      message.value = now.text
       sound.effect('rumble')
-    else if (!solemn(scenario.id, year.value)) sound.effect('bell', 4)
+    } else if (!solemn(scenario.id, year.value)) sound.effect('bell', 4)
     // A lost town takes its trains and stops with it.
     if (editing.value !== null && !edited.value) proposeFirst()
     else if (plan.value.some(({ town }) => state.stations[town] < 0))
@@ -2010,14 +2014,9 @@ const provoked = computed(() => {
   if (error) return undefined
   return serves.map((town) => sim.rivalAt(state, town)).find(Boolean)
 })
-// Announce new models and drop withdrawn ones from the dispatch form.
-watch(shop, (now, before) => {
+// Drop withdrawn models from the dispatch form.
+watch(shop, (now) => {
   if (!now.some((m) => m.id === engine.value)) engine.value = now[0].id
-  const added = now.filter((m) => !before.includes(m))
-  // A new game turns the calendar back, which is not news.
-  if (added.length && state.time)
-    message.value =
-      'New in the shop: ' + added.map((m) => m.name).join(' and ') + '.'
 })
 proposeFirst()
 const display = viewSize(sim)
@@ -2028,7 +2027,11 @@ const {
   fit,
   watchRoom,
   toggle: showLarge,
-} = useLarge(display, (width, height) => map?.resize(width, height))
+} = useLarge(
+  display,
+  (width, height) => map?.resize(width, height),
+  () => map?.fill(),
+)
 const noticed = computed(() =>
   [
     state.news && 'news',
@@ -2090,7 +2093,8 @@ onMounted(() => {
     const now = performance.now(),
       dt = Math.min(1, (now - last) / 1000)
     last = now
-    if (speed.value && !elsewhere.value && !guide.value && !replaying.value && !intro.value && !document.hidden && !state.ending) {
+    if (elsewhere.value || guide.value || replaying.value || intro.value || document.hidden) return
+    if (speed.value && !state.ending) {
       engineRoom.tick(railway, dt * speed.value, hear)
       clockTime.value = railway.time
       if (now - drawn >= 250 || railway.ending) {
@@ -2098,6 +2102,9 @@ onMounted(() => {
         refresh()
         listen()
       }
+    }
+    // A scene that has begun also ends while the game is paused.
+    if (speed.value || frame.value) {
       const scene = frame.value?.scene
       frame.value = state.ending ? null : reel.advance(dt)
       const next = frame.value?.scene
@@ -3995,6 +4002,7 @@ onUnmounted(() => {
       />
     </div>
   </main>
+  <p class="heard" role="status">{{ message === heard ? '' : heard }}</p>
   <!-- Always on the page, so that screen readers notice a new message. -->
   <div class="message" :class="{ empty: !message }">
     <span role="status">{{ message }}</span>
@@ -4091,6 +4099,14 @@ onUnmounted(() => {
   background: #f5e8c6;
   border: 1px solid #cab993;
   border-left: 3px solid #ba792f;
+}
+.heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .message.empty {
   padding: 0;
@@ -4328,6 +4344,7 @@ header small {
   color: #efc578;
 }
 header strong button {
+  min-height: 24px;
   margin: 0;
   padding: 0;
   border: 0;

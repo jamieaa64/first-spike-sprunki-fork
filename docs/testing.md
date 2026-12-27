@@ -152,6 +152,8 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B82 | Choose **Replay your history**. Pause, drag the year, play again, then **Close**. Repeat with reduced motion and at 375 pixels | The game is stopped while it is open and then runs at its former speed. Lines appear year by year, rivals dashed and named. With reduced motion it waits for **Play**. Nothing scrolls sideways |
 | B83 | On Eastern USA turn on **Resources**, look at the whole map, zoom in twice more at a time, then reload. Also try England and Iron Valley, and a narrow window | The scenery fades. From far off only what is made shows, closer in the framed drawings join it, and none covers a name or another. The switch is still on after the reload |
 | B84 | With **Resources** on, lay a line from the **Build** tab by clicking on and beside the marks. Choose a freight, turn on **Loads** and open a station | Track is laid as without it. Only that freight is marked. The waiting loads under the names stay in sight |
+| B85 | On a phone, upright and on its side, choose **Large map**. Pinch, drag, tap a square twice in **Build**, then drag a line from it. Turn the phone | The map takes about two thirds of the screen and leaves some to scroll the page by. It starts close to the railway. The line follows the finger, and the map keeps its place when the phone turns |
+| B86 | Pause while a new locomotive is on its card | The card leaves by itself. One yellow notice stays, and no other message covers the map |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 

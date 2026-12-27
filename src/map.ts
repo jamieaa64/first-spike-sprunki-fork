@@ -1695,6 +1695,22 @@ export function launch(
     zoomIn: () => zoomTo(camera.zoom * zoomStep),
     zoomOut: () => zoomTo(camera.zoom / zoomStep),
     showAll: () => zoomTo(farthest),
+    // From the whole map, closes in on the player's line until nothing of the
+    // view is empty.
+    fill() {
+      if (!wholeMap()) return
+      const track = state.track
+      const middle = (at: (p: number) => number, none: number) =>
+        track.length
+          ? track.reduce((sum, [p]) => sum + at(p), 0) / track.length
+          : none
+      const x = middle(px, width / 2)
+      const y = middle(py, height / 2)
+      camera.zoom = Math.max(view.width / width, view.height / height)
+      camera.x = x - view.width / camera.zoom / 2
+      camera.y = y - view.height / camera.zoom / 2
+      clampCamera()
+    },
     // Draws at a new size of view, about the same middle. The whole map stays
     // whole.
     resize(wide: number, tall: number) {

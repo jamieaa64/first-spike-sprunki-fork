@@ -367,6 +367,12 @@ button {
     left: 50%;
   }
 }
+/* On a small screen, as low as it goes while there is no message. */
+@media (max-width: 900px), (max-height: 500px) {
+  main:has(~ .message.empty) .moment:not(.docked) {
+    bottom: 8px;
+  }
+}
 /* Leave the entire survey and its square readout available for placing track. */
 .moment.docked {
   position: relative;

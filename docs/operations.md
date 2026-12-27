@@ -32,7 +32,7 @@ On, the header is one line: the railroad's name, cut short with an ellipsis if i
 
 News and notices then lie over the lower right of the map, one at a time. **Next** shows the others, and **Hide notices** folds them into one button. A notice stays until it is answered. The card for a new locomotive may lie over them for a few seconds.
 
-On a window narrower than 901 pixels or shorter than 501, the switch changes only the header. The map and the notices stay as they are.
+On a phone or tablet, narrower than 901 pixels or shorter than 501, the page keeps its order and the notices stay below the map. The map there takes about two thirds of the screen, and starts close to the railway.
 
 ### Eastern USA
 
