@@ -1,6 +1,6 @@
 # Credits
 
-First Spike is Copyright (C) 2026 keiserjb. It is free software under the [GNU General Public License](LICENSE), version 3 or any later version, except for the parts by others named here. AI tools wrote much of the code, art, music and text, directed by the owner. Slow Freight Software, the studio in the opening, is made up.
+First Spike is Copyright (C) 2026 keiserjb. It is free software under the [GNU General Public License](LICENSE), version 3 or any later version, except for the parts by others named here. Two AI tools, OpenAI Codex and Anthropic's Claude Code, wrote much of the code, art, music and text. The owner had the idea, directed the work and made the decisions. Slow Freight Software, the studio in the opening, is made up.
 
 ## Not affiliated
 

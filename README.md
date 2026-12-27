@@ -86,7 +86,7 @@ Please report problems and ideas in [GitHub issues](https://github.com/keiserjb/
 
 ## License
 
-Copyright (C) 2026 keiserjb. First Spike is free software under the [GNU General Public License](LICENSE), version 3 or any later version. You may use, change and share it, and what you share must stay under the same license. It comes with no warranty. The [credits](CREDITS.md) name the work of others in it, and say how much of it AI tools wrote.
+Copyright (C) 2026 keiserjb. First Spike is free software under the [GNU General Public License](LICENSE), version 3 or any later version. You may use, change and share it, and what you share must stay under the same license. It comes with no warranty. The [credits](CREDITS.md) name the work of others in it, and say what the AI tools Codex and Claude Code did.
 
 ## Disclaimer
 

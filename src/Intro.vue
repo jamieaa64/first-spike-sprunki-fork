@@ -262,8 +262,8 @@ onUnmounted(() => {
         <template v-else>
           <h2>Credits</h2>
           <p>
-            {{ studio }} does not exist, and still ships late. AI tools wrote
-            much of the code, art and music.
+            {{ studio }} does not exist, and still ships late. Codex and
+            Claude Code wrote much of the code, art and music, as the owner directed.
           </p>
           <p>
             Maps from Natural Earth and NOAA. City figures from census offices
