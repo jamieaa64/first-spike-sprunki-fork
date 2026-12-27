@@ -25,6 +25,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [surprises.mjs](../test/surprises.mjs) | Embezzled money in the books, news from elsewhere, visitors, the circus, names, and how seldom the serpent appears |
 | [sim.mjs](../test/sim.mjs) | Unaffordable construction, graph reuse, disconnected stops, and delivery timing |
 | [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, and time advances |
+| [resource-marks.mjs](../test/resource-marks.mjs) | What the Resources switch marks at each place, and a drawing for every freight |
 | [supply.mjs](../test/supply.mjs) | Mail from towns of different sizes, station sizes, mail orders and split time advances |
 | [passengers.mjs](../test/passengers.mjs) | Payment timing, trip direction, catchment and save continuity |
 | [locals.mjs](../test/locals.mjs) | Where each type of train calls, what they carry there, new stations on the line and changing from one to the other |
@@ -141,6 +142,8 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B62 | In the menu start Eastern USA with one cutthroat rival, then look at the lists beside **New game** and choose **No rivals** | The lists show the choice made. With no rivals the number disappears. Iron Valley never shows a number |
 | B63 | With several trains, scroll down to the list, open one, then use ‹, › and the keys **[** and **]**. Edit a route and press **]** | The panel stays in sight and the page does not jump. The next train opens each time and the map goes to it. While a route is being changed the key does nothing |
 | B58 | Join three towns in a row. Plan a coach between the two ends as a Local, then as a Limited, buy the Local and later change it | The Local names the middle town under both stops and quotes a fare to it. The Limited quotes a higher fare to the far end. The train list says which is which. A new station on the line appears in the route by itself |
+| B83 | On Eastern USA turn on **Resources**, look at the whole map, zoom in twice more at a time, then reload. Also try England and Iron Valley, and a narrow window | The scenery fades. From far off only what is made shows, closer in the framed drawings join it, and none covers a name or another. The switch is still on after the reload |
+| B84 | With **Resources** on, lay a line from the **Build** tab by clicking on and beside the marks. Choose a freight, turn on **Loads** and open a station | Track is laid as without it. Only that freight is marked. The waiting loads under the names stay in sight |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 

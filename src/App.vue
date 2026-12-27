@@ -90,6 +90,7 @@ import { board, lay, squareInfo, waiting } from './board'
 import { moments } from './moments'
 import RailwayMoment from './RailwayMoment.vue'
 import Newspaper from './Newspaper.vue'
+import ResourceLegend from './ResourceLegend.vue'
 import Supply from './Supply.vue'
 import Trade from './Trade.vue'
 import Chain from './Chain.vue'
@@ -1005,6 +1006,22 @@ function showLoads() {
   loads.value = !loads.value
   try {
     localStorage.setItem(loadsKey, loads.value ? 'on' : 'off')
+  } catch {
+    // It still changes for this visit.
+  }
+}
+// Whether the map marks what every place makes and buys. Kept like Loads.
+const resourcesKey = 'first-spike:resources'
+const resources = ref(false)
+try {
+  resources.value = localStorage.getItem(resourcesKey) === 'on'
+} catch {
+  // Without storage it is off each time.
+}
+function showResources() {
+  resources.value = !resources.value
+  try {
+    localStorage.setItem(resourcesKey, resources.value ? 'on' : 'off')
   } catch {
     // It still changes for this visit.
   }
@@ -1953,6 +1970,7 @@ onMounted(() => {
     () => ({
       grid: grid.value,
       loads: loads.value,
+      resources: resources.value,
       tiles: tiles.value,
       square: square.value,
       points: drawing.value
@@ -2181,6 +2199,14 @@ onUnmounted(() => {
         >
           Loads
         </button>
+        <button
+          :class="{ on: resources }"
+          :aria-pressed="resources"
+          title="Mark what every place makes and buys"
+          @click="showResources"
+        >
+          Resources
+        </button>
         <span class="zoom" role="group" aria-label="Map zoom">
           <button aria-label="Zoom out" title="Zoom out" @click="map?.zoomOut()">
             −
@@ -2225,6 +2251,11 @@ onUnmounted(() => {
               ? 'Choosing track or signals'
               : 'Adding route stops'
         }}</span>
+        <ResourceLegend
+          v-if="resources"
+          :cargos="traded"
+          :basic="!state.complex"
+        />
       </div>
       <div class="sheet">
         <div
