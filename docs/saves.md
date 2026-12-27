@@ -6,11 +6,15 @@
 
 [App.vue](../src/App.vue) keeps one save for each scenario in browser local storage, under its ID and `:save`, such as `eastern-usa:save`. The scheme, host and port all matter. A different port, browser profile or device can show an empty game. Check the scenario selector and origin first. A confirmed New game replaces the selected scenario's save. Avoid resetting while investigating lost progress.
 
-The game writes after purchases, about every two seconds, on page hide and before switching scenarios. Running two tabs on the same scenario can overwrite the other tab's progress.
+The game writes after purchases, about every two seconds, on page hide and before switching scenarios.
+
+**Two tabs.** A map can be played in one tab at a time. A tab that opens a map says so on a `BroadcastChannel`, and any other tab with that map stops its clock, saves nothing more and shows **Play here instead**, which reloads it from the save. The tab that stops can lose what happened since its last save, two seconds at most. A page brought back by the Back button reloads too, since its railway may be out of date.
+
+**Room.** At the first click on a railway with track the game asks the browser to keep its data when space runs short (`navigator.storage.persist`). A browser may refuse, and some ask the player. It does not stop anybody from clearing the data.
 
 ## Files
 
-**Save to file** below the map and in the menu downloads the railway as JSON. **Load from file** opens one, on any device, and goes to its map. [files.ts](../src/files.ts) reads it through the same `restore` as a stored save, so a file from another version, for another map or with damage is refused and nothing changes. Loading asks before it replaces a railway that is under way, or a stored save that cannot be read. The railway it replaces is kept as an [earlier copy](#earlier-copies). Files above 20 MB are refused.
+**Save to file** below the map and in the menu downloads the railway as JSON. **Load from file** opens one, on any device, and goes to its map. Under **Save to file** the menu tells how far this railway had come at its last file, or that it has none. It is kept under the map's ID and `:filed`, and cannot tell whether the browser finished the download. [files.ts](../src/files.ts) reads it through the same `restore` as a stored save, so a file from another version, for another map or with damage is refused and nothing changes. Loading asks before it replaces a railway that is under way, or a stored save that cannot be read. The railway it replaces is kept as an [earlier copy](#earlier-copies). Files above 20 MB are refused.
 
 ## Earlier copies
 

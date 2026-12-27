@@ -210,6 +210,34 @@ try {
   blocked.value = true
   saved.value = false
 }
+// Two tabs with the same map would save over each other, so the one opened last
+// has it. The other stops, and leaves the save alone.
+const elsewhere = ref(false)
+const tabs = 'BroadcastChannel' in window ? new BroadcastChannel('first-spike') : null
+const claim = (id: string) => tabs?.postMessage(id)
+if (tabs)
+  tabs.onmessage = ({ data }) => {
+    if (data !== scenario.id || elsewhere.value) return
+    elsewhere.value = blocked.value = true
+    speed.value = 0
+  }
+claim(scenario.id)
+const playHere = () => location.reload()
+// A page brought back by the Back button is as old as when it was left.
+function revive(event: PageTransitionEvent) {
+  if (event.persisted) location.reload()
+}
+// Asks the browser not to clear the save when it runs out of room. Asked at a
+// click and only with a railway to lose, since some browsers ask the player.
+async function hold() {
+  if (!state.track.length) return
+  window.removeEventListener('click', hold)
+  try {
+    if (!(await navigator.storage.persisted())) await navigator.storage.persist()
+  } catch {
+    // The save stays as safe as it was.
+  }
+}
 rivalry.value = state.competition
 mostRivals.value = state.mostRivals ?? scenario.rivals
 complex.value = state.complex
@@ -582,7 +610,29 @@ function saveFile() {
   link.href = url
   link.download = fileName(railway)
   link.click()
+  noteFile(scenario.id, described(railway).when)
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+// How far the railway had come when it was last saved to a file, for the menu.
+const filedKey = (id: string) => id + ':filed'
+const filed = ref('')
+function readNote() {
+  try {
+    filed.value = localStorage.getItem(filedKey(scenario.id)) ?? ''
+  } catch {
+    filed.value = ''
+  }
+}
+readNote()
+// Another railway on the map has no file yet.
+function noteFile(id: string, when = '') {
+  try {
+    if (when) localStorage.setItem(filedKey(id), when)
+    else localStorage.removeItem(filedKey(id))
+  } catch {
+    // The menu then says that there is no file.
+  }
+  readNote()
 }
 const picker = ref<HTMLInputElement>()
 async function loadFile() {
@@ -596,6 +646,7 @@ async function loadFile() {
     text,
     (title) => `Replace your railway in ${title} with the one in the file?`,
     'This file is not a railway that this game can open. Nothing has changed.',
+    true,
   )
 }
 // Opens a railway from a file or a copy in place of the one on its map.
@@ -603,6 +654,7 @@ async function replaceWith(
   text: string,
   question: (title: string) => string,
   refusal: string,
+  isFile = false,
 ) {
   let found: ReturnType<typeof readFile>
   try {
@@ -620,8 +672,10 @@ async function replaceWith(
   )
     return
   if (!(await setAside(id))) return
+  claim(id)
   try {
     localStorage.setItem(id + ':save', data)
+    noteFile(id, isFile ? described(JSON.parse(data)).when : '')
   } catch {
     alert('This browser has no room to keep the railway. Nothing has changed.')
     return
@@ -665,6 +719,8 @@ async function begin(
     return
   save()
   if (!(await setAside(id))) return
+  claim(id)
+  noteFile(id)
   try {
     localStorage.setItem(
       id + ':save',
@@ -1671,8 +1727,10 @@ async function reset(sure = false) {
   if (sure || confirm('Start over and replace your current railway?')) {
     save()
     if (!(await setAside(scenario.id))) return false
+    claim(scenario.id)
+    noteFile(scenario.id)
     let backup = ''
-    if (blocked.value)
+    if (unreadable)
       try {
         const raw = localStorage.getItem(key)
         if (raw) {
@@ -1721,7 +1779,7 @@ async function reset(sure = false) {
     engine.value = shop.value[0].id
     meet()
     proposeFirst()
-    blocked.value = unreadable = false
+    blocked.value = unreadable = elsewhere.value = false
     if (backup)
       message.value = 'The unreadable save was kept as ' + backup + '.'
     save()
@@ -1942,7 +2000,7 @@ onMounted(() => {
     const now = performance.now(),
       dt = Math.min(1, (now - last) / 1000)
     last = now
-    if (speed.value && !guide.value && !intro.value && !document.hidden && !state.ending) {
+    if (speed.value && !elsewhere.value && !guide.value && !intro.value && !document.hidden && !state.ending) {
       engineRoom.tick(railway, dt * speed.value)
       clockTime.value = railway.time
       if (now - drawn >= 250 || railway.ending) {
@@ -1962,6 +2020,8 @@ onMounted(() => {
     copyYear()
   }, 2000)
   window.addEventListener('pagehide', save)
+  window.addEventListener('pageshow', revive)
+  window.addEventListener('click', hold)
   window.addEventListener('keydown', secretKey)
   // Browsers allow sound only after a key or click.
   window.addEventListener('pointerdown', sound.wake)
@@ -1975,6 +2035,9 @@ onUnmounted(() => {
   clearInterval(timer)
   clearInterval(clock)
   window.removeEventListener('pagehide', save)
+  window.removeEventListener('pageshow', revive)
+  window.removeEventListener('click', hold)
+  tabs?.close()
   window.removeEventListener('keydown', secretKey)
   window.removeEventListener('pointerdown', sound.wake)
   window.removeEventListener('keydown', sound.wake)
@@ -2364,7 +2427,12 @@ onUnmounted(() => {
         :status="status"
         @view="pickTrain"
       />
-      <p role="alert" v-if="blocked" class="tip">
+      <p role="alert" v-if="elsewhere" class="tip">
+        <b>This map is open in another tab or window.</b> This one has stopped,
+        and saves nothing, so that the two do not overwrite each other.
+        <button @click="playHere">Play here instead</button>
+      </p>
+      <p role="alert" v-else-if="blocked" class="tip">
         {{
           unreadable
             ? 'Your saved railway could not be read. It has not been changed. Nothing you do now is saved until you choose New game, which keeps a copy of the unreadable save.'
@@ -3787,6 +3855,7 @@ onUnmounted(() => {
       }))
     "
     @restore="restoreCopy"
+    :filed="filed"
     @begin="begin"
     @engines="shownRegion = scenario.stock ?? 'america'"
   />
@@ -3809,7 +3878,9 @@ onUnmounted(() => {
   />
   <footer>
     {{
-      saved
+      elsewhere
+        ? 'Autosave off · open in another tab'
+        : saved
         ? 'Autosaves in this browser'
         : 'Autosave off · existing save unavailable'
     }}<span

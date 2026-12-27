@@ -13,6 +13,8 @@ const props = defineProps<{
   current: string
   // Railways that are under way.
   saved: { id: string; title: string; year: number }[]
+  // The date in the game when it was last saved to a file, if ever.
+  filed: string
   // Earlier copies of railways, newest first.
   copies: { key: number; title: string; name: string; when: string; why: string }[]
   maps: { id: string; title: string; year: number; starts?: number[]; rivals: number }[]
@@ -207,7 +209,12 @@ onUnmounted(() => {
         <template v-if="page === 'main'">
           <button v-if="saved.length" @click="go">Continue</button>
           <button @click="show('new')">New railroad</button>
-          <button v-if="menuOnly" @click="emit('saveFile')">Save to file</button>
+          <button v-if="menuOnly" @click="emit('saveFile')">
+            Save to file<br />
+            <small>{{
+              filed ? 'Last file: ' + filed : 'No file of this railway yet'
+            }}</small>
+          </button>
           <button @click="emit('loadFile')">Load from file</button>
           <button v-if="copies.length" @click="show('copies')">
             Earlier copies
@@ -377,7 +384,7 @@ html:has(.intro[open]) {
 .intro h2 {
   font-family: 'Courier New', monospace;
 }
-.copies small {
+.panel small {
   font: 13px 'Courier New', monospace;
   letter-spacing: 0;
   text-transform: none;
