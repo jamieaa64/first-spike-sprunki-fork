@@ -6,6 +6,8 @@ A railroad company game that runs in your browser. Lay track, place stations, bu
 
 ![The title picture of First Spike: a steam train with lit coaches crosses a trestle at sunset, under the game's name in large pixel letters.](public/share.png)
 
+![A train crosses a wooden trestle in a small scene over the map of England. The panel beside it shows a green Stirling Single and what the train earned.](docs/images/close-up.png)
+
 To run your own copy you need Node 24 and npm:
 
 ```sh
@@ -34,6 +36,8 @@ First Spike is in active development. Rules and balance still change, and a game
 
 The seven large maps use real coasts, rivers, heights and cities. They can also begin in [later years](docs/operations.md#starting-years). The three small maps suit a short game. The [operating guide](docs/operations.md#eastern-usa) describes each large map.
 
+![The map of Japan in 1975. The player's railway is in the north, and three rivals hold the towns around Tokyo, Osaka and Matsue.](docs/images/rivals.png)
+
 ## Your first game
 
 1. Open the game and press a key to start the opening. Press again to skip it.
@@ -56,6 +60,8 @@ The [first game walkthrough](docs/first-game.md) takes you through all of Iron V
 - Four [difficulty levels](docs/operations.md#difficulty-and-retirement), from a 40 to a 100 year career.
 - An opening, music and sound effects in the manner of a PC game of about 1990. Press **M** or **Sound off** to silence them. See [opening and sound](docs/opening.md).
 - Play by mouse, keyboard or touch. The [accessibility and mobile check](docs/accessibility.md) lists what still falls short.
+
+![The locomotive guide, open at the blue streamlined A4 with its price and speeds, beside a list of older British engines.](docs/images/locomotives.png)
 
 The game saves by itself in your browser, one railway for each map. **Save to file** keeps a copy or moves it to another device. Nothing is sent to a server. See [saves](docs/saves.md).
 
