@@ -1575,8 +1575,7 @@ export const southAmerica: Scenario = {
   },
   townBuys: ['Coffee', 'Wine', 'Sugar', 'Yerba'],
   mainland: true,
-  // MERGE: change to stock: 'southamerica'
-  stock: 'britain',
+  stock: 'southamerica',
   companies: southAmericanCompanies,
   cols: 256,
   rows: 192,

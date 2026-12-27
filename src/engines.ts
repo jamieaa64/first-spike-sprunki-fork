@@ -146,8 +146,49 @@ const australia = [
   engine('ett', 'Electric Tilt Train', 1998, 10200, 3.75, 0.095, 2080),
   engine('pilbara-sd70', 'Pilbara SD70ACe', 2005, 8900, 2.7, 0.007, 2080),
 ]
+// Types that ran in South America, from the first trains of Chile and Argentina.
+// Their figures come from the real engines by the same method as Japan's, in
+// docs/research-south-america-engines.md. The five gauges and the wires are left
+// out here too.
+const southamerica = [
+  engine('copiapo', 'Copiapó 4-4-0', 1851, 1400, 0.8, 0.18, 1866),
+  engine('santiago-express', 'Santiago Express 4-4-0', 1856, 1850, 1.1, 0.17, 1889),
+  engine('la-portena', 'La Porteña 0-4-0ST', 1857, 1000, 0.65, 0.2, 1878),
+  engine('southern-goods', 'Southern Goods 4-6-0', 1862, 2000, 0.97, 0.048, 1900),
+  engine('sud-6', 'Sud Class 6 4-4-0', 1888, 2700, 1.5, 0.13, 1912),
+  engine('efcb-9', 'EFCB 9 2-8-0', 1889, 2200, 1, 0.03, 1915),
+  engine('efcb-158', 'EFCB 158 4-4-0', 1893, 2600, 1.4, 0.11, 1915),
+  engine('efcb-240', 'EFCB 240 2-8-0', 1897, 2900, 1.2, 0.028, 1935),
+  engine('uruguay-n', 'Uruguay N 2-6-0', 1906, 2900, 1.55, 0.085, 1950),
+  engine('kitson-meyer', 'Kitson-Meyer 2-6-0+0-6-2', 1908, 2500, 0.9, 0.012, 1935),
+  engine('efcb-380', 'EFCB 380 4-6-2', 1910, 3800, 1.9, 0.068, 1935),
+  engine('ps10', 'PS10 4-6-2', 1914, 4400, 2.25, 0.09, 1940),
+  engine('trochita', 'La Trochita 2-8-2', 1922, 2300, 1.25, 0.1, 1965),
+  engine('antofagasta-garratt', 'Antofagasta Garratt 4-8-2+2-8-4', 1929, 4200, 1.6, 0.01, 1970),
+  engine('ps11', 'PS11 4-6-2', 1930, 5200, 2.45, 0.06, 1955),
+  engine('texas', 'Texas 2-10-4', 1940, 3900, 1.85, 0.022, 1965),
+  engine('paulista-v8', 'Paulista V8', 1940, 5850, 2.6, 0.043, 1975),
+  engine('sud-15b', 'Sud 15B 4-8-0', 1949, 4400, 2.2, 0.07, 1965),
+  engine('russa', 'Russa', 1951, 6400, 2.35, 0.012, 1985),
+  // The G12 and the last two stay on sale to the end, as the EF66 does.
+  engine('g12', 'G12', 1953, 5000, 2.25, 0.055, 2080),
+  engine('e32', 'E-32', 1961, 6250, 2.7, 0.045, 1990),
+  engine('u23c', 'U23C', 1968, 7000, 2.55, 0.014, 2008),
+  engine('aez', 'AEZ', 1973, 8900, 3.2, 0.08, 2024),
+  engine('br-sd40-2', 'SD40-2', 1980, 7500, 2.65, 0.012, 2015),
+  engine('ac44i', 'AC44i', 2008, 9300, 2.9, 0.008, 2080),
+  engine('bimode', 'Bi-mode set', 2024, 12000, 4, 0.075, 2080),
+]
 // What the shops of each part of the world sell.
-export const stocks = { africa, america, australia, britain, europe, japan }
+export const stocks = {
+  africa,
+  america,
+  australia,
+  britain,
+  europe,
+  japan,
+  southamerica,
+}
 export type Stock = keyof typeof stocks
 // Every type once, though two parts of the world can share one.
 export const engines = [...new Set(Object.values(stocks).flat())]
