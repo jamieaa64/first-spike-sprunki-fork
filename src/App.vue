@@ -102,6 +102,8 @@ import PeriodCard from './PeriodCard.vue'
 import { periodNews, type Closing, type PeriodNews } from './periodcard'
 import RailwayMoment from './RailwayMoment.vue'
 import Newspaper from './Newspaper.vue'
+import Lesson from './Lesson.vue'
+import { lessonOf } from './lesson.ts'
 import Notices from './Notices.vue'
 import { useLarge } from './large.ts'
 import './large.css'
@@ -661,6 +663,8 @@ function noteFile(id: string, when = '') {
     else {
       localStorage.removeItem(filedKey(id))
       localStorage.removeItem(carriedKey(id))
+      // Nor does a lesson go on with another railway.
+      localStorage.removeItem(id + ':lesson')
     }
   } catch {
     // The menu then says that there is no file.
@@ -752,6 +756,19 @@ async function replaceWith(
   closeMenu()
   visit(id)
 }
+// A lesson starts from a railway of its own, in place of the one on its map.
+const lessonSquares = ref<number[]>([])
+const learn = (lesson: string) =>
+  replaceWith(
+    JSON.stringify(lessonOf(lesson)!.prepare()),
+    (title) => `Start over and replace your railway in ${title}?`,
+    'The lesson could not be started.',
+    (map) =>
+      localStorage.setItem(
+        map + ':lesson',
+        JSON.stringify({ id: lesson, step: 0, read: [] }),
+      ),
+  )
 // A new game from the menu, on this map or another.
 async function begin(
   id: string,
@@ -2096,6 +2113,7 @@ onMounted(() => {
     engineRoom,
     railway,
     () => ({
+      marks: lessonSquares.value,
       grid: grid.value,
       loads: loads.value,
       resources: resources.value,
@@ -2243,6 +2261,15 @@ onUnmounted(() => {
       >
     </div>
   </header>
+  <Lesson
+    :map="scenario.id"
+    :sim="sim"
+    :state="state"
+    :tab="tab"
+    :market="market"
+    :train="selectedId"
+    @squares="lessonSquares = $event"
+  />
   <main>
     <div class="controls">
       <div class="bar">
@@ -4101,6 +4128,7 @@ onUnmounted(() => {
     @receive="receive"
     :filed="filed"
     @begin="begin"
+    @learn="learn"
     @engines="shownRegion = scenario.stock ?? 'america'"
   />
   <EngineGuide

@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { blows, landings, lengths, painter, screen, studio } from './intro'
 import Carry from './Carry.vue'
+import { lessons } from './lesson.ts'
 import { levels, type Level } from './career.ts'
 import { competitions, numbers, type Competition } from './rivals'
 import type { sounds } from './sound'
@@ -36,6 +37,7 @@ const emit = defineEmits<{
   saveFile: []
   loadFile: []
   restore: [key: number]
+  learn: [lesson: string]
   sent: []
   receive: [data: string, code: string]
   open: [id: string]
@@ -51,7 +53,7 @@ const emit = defineEmits<{
 }>()
 type Scene = 'wait' | 'card' | 'title' | 'spike' | 'menu'
 const scene = ref<Scene>(props.menuOnly ? 'menu' : 'wait')
-const page = ref<'main' | 'new' | 'saved' | 'copies' | 'carry' | 'sound' | 'credits'>('main')
+const page = ref<'main' | 'lessons' | 'new' | 'saved' | 'copies' | 'carry' | 'sound' | 'credits'>('main')
 const dialog = ref<HTMLDialogElement>()
 const canvas = ref<HTMLCanvasElement>()
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -217,6 +219,7 @@ onUnmounted(() => {
         <template v-if="page === 'main'">
           <button v-if="saved.length" @click="go">Continue</button>
           <button @click="show('new')">New railroad</button>
+          <button @click="show('lessons')">Lessons</button>
           <button v-if="menuOnly" @click="emit('saveFile')">
             Save to file<br />
             <small>{{
@@ -232,6 +235,15 @@ onUnmounted(() => {
           <button @click="show('sound')">Sound</button>
           <button @click="show('credits')">Credits</button>
           <button v-if="menuOnly" @click="emit('close')">Back to the game</button>
+        </template>
+        <template v-else-if="page === 'lessons'">
+          <h2>Lessons</h2>
+          <p>Each starts a railroad of its own in Iron Valley.</p>
+          <button v-for="l in lessons" :key="l.id" @click="emit('learn', l.id)">
+            {{ l.title }}<br />
+            <small>{{ l.about }}</small>
+          </button>
+          <button @click="show('main')">Back</button>
         </template>
         <template v-else-if="page === 'saved'">
           <h2>Continue</h2>

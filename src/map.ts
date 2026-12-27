@@ -61,6 +61,8 @@ export function launch(
   sim: Simulation,
   state: State,
   plan: () => {
+    // Squares a lesson points to.
+    marks: number[]
     grid: boolean
     // Whether to draw what waits at every station.
     loads: boolean
@@ -1434,6 +1436,18 @@ export function launch(
       ctx.lineWidth = end ? 3 : 1.5
       ctx.stroke()
     }
+    // A ring around each square a lesson speaks of.
+    for (const p of plan().marks)
+      for (const [color, thick] of [
+        ['#28382d', 7],
+        ['#ffd15c', 4],
+      ] as const) {
+        ctx.beginPath()
+        ctx.arc(px(p), py(p), Math.max(26, 18 / zoom), 0, Math.PI * 2)
+        ctx.strokeStyle = color
+        ctx.lineWidth = Math.max(thick, thick / 2 / zoom)
+        ctx.stroke()
+      }
     // How steep, on the middle of each piece, while there is room to read it.
     if (!far)
       for (const { from, to, percent } of steep) {

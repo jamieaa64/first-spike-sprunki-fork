@@ -1,0 +1,103 @@
+// The lessons, played through the simulation with the money the map gives.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createSimulation, shuttle } from '../src/sim.ts'
+import { valley } from '../src/scenarios.ts'
+import { readFile } from '../src/files.ts'
+import { advance, lessonOf, lessons, stepDone } from '../src/lesson.ts'
+
+function begin(id) {
+  const lesson = lessonOf(id)
+  const sim = createSimulation(valley)
+  // As the game opens it, with the checks a save gets.
+  const state = sim.restore(readFile(JSON.stringify(lesson.prepare())).data)
+  const game = { sim, state, tab: 'build', market: null, read: [] }
+  let at = 0
+  // The step at hand is not done until its action, and then it is.
+  function step(name, act) {
+    assert.equal(lesson.steps[at].id, name)
+    assert.equal(stepDone(lesson.steps[at], game), false, name + ' done early')
+    act()
+    const next = advance(lesson, at, game)
+    assert.ok(next > at, name + ' not done')
+    at = next
+  }
+  // The player presses the button on the card, which waits for the thing.
+  const read = (name, look) =>
+    step(name, () => {
+      look?.()
+      assert.ok(lesson.steps[at].ready(game), name + ' cannot be read')
+      game.read.push(name)
+    })
+  const run = (until) => {
+    for (let i = 0; i < 2000 && !until(); i++) sim.tick(state, 1)
+    assert.ok(until())
+  }
+  const over = () => assert.equal(at, lesson.steps.length)
+  return { lesson, sim, state, game, step, read, run, over }
+}
+
+test('every lesson starts from a railway the game can open', () => {
+  for (const { prepare, steps } of lessons) {
+    const sim = createSimulation(valley)
+    sim.restore(JSON.stringify(prepare()))
+    assert.equal(new Set(steps.map((s) => s.id)).size, steps.length)
+  }
+})
+
+// The mistake: a passenger train nobody asked for, before going on.
+test('the first railroad, with room for one mistake', () => {
+  const { sim, state, game, step, read, run, over } = begin('first')
+  const P = sim.towns.map((t) => t.p)
+  step('look', () => Object.assign(game, { tab: 'markets', market: 0 }))
+  step('track', () => assert.ok(sim.layTrack(state, [P[0], P[1]])))
+  step('stations', () => {
+    assert.ok(sim.placeStation(state, P[1], 1))
+    assert.ok(sim.placeStation(state, P[0], 1))
+  })
+  step('train', () =>
+    assert.ok(sim.dispatch(state, shuttle(0, 1, 'Timber'), 'american')),
+  )
+  step('clock', () => sim.tick(state, 1))
+  step('delivery', () => run(() => state.markets[1].delivered.Timber))
+  assert.ok(sim.dispatch(state, shuttle(0, 1, 'Passengers'), 'american'))
+  read('earns', () => Object.assign(game, { tab: 'inspect', train: 1 }))
+  step('extend', () => {
+    assert.ok(sim.layTrack(state, [P[1], P[2]]))
+    assert.ok(sim.placeStation(state, P[2], 1))
+  })
+  step('lumber', () => {
+    assert.ok(state.markets[1].stock.Lumber > 0, 'no lumber to carry')
+    assert.ok(sim.dispatch(state, shuttle(1, 2, 'Lumber'), 'american'))
+  })
+  step('second', () =>
+    assert.ok(sim.dispatch(state, shuttle(0, 1, 'Timber'), 'american')),
+  )
+  run(() => state.markets[2].delivered.Lumber)
+  read('meet')
+  read('books', () => (game.tab = 'books'))
+  read('onward')
+  over()
+  run(() => state.time > 4 * 12 * valley.secondsPerMonth)
+  assert.equal(state.ending, null)
+  assert.ok(state.cash > 0)
+})
+
+test('Kingsport can be reached instead, after waiting for the money', () => {
+  const { sim, state, run } = begin('first')
+  const P = sim.towns.map((t) => t.p)
+  sim.layTrack(state, [P[0], P[1]])
+  sim.placeStation(state, P[1], 1)
+  sim.placeStation(state, P[0], 1)
+  sim.dispatch(state, shuttle(0, 1, 'Timber'), 'american')
+  run(() => state.markets[1].delivered.Timber)
+  assert.ok(sim.layTrack(state, [P[1], P[3]]))
+  assert.ok(sim.placeStation(state, P[3], 1))
+  assert.ok(sim.dispatch(state, shuttle(1, 3, 'Lumber'), 'american'))
+})
+
+test('a step done early is passed over', () => {
+  const { lesson, sim, state, game } = begin('first')
+  sim.layTrack(state, [sim.towns[0].p, sim.towns[1].p])
+  assert.equal(lesson.steps[advance(lesson, 0, game)].id, 'stations')
+})

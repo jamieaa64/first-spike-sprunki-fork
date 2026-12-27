@@ -2,15 +2,43 @@
 
 [Handbook](README.md) · **Current behavior**
 
+## Lessons
+
+**Lessons** on the main menu lists guided games on Iron Valley. Each starts a railway of its own, in place of the one on that map. A railway already under way there brings the same question as a new game does, and is kept as an [earlier copy](saves.md).
+
+A card at the top of the window shows one step: its number, what to do and why. It stays in sight as the page scrolls and never locks or covers a part for good. **Skip step**, **Stop the lesson** and **Hide words** are always there, except that the last step has only **Finish the lesson**. A step done early is passed over. A step that is only about reading has **Got it**. Buttons in question get a red outline, and towns in question a ring on the map.
+
+The lesson and step are kept in the browser under the map's ID and `:lesson`, not in the save, so a reload goes on where it was. A new game, a loaded file, an earlier copy or a railway from another device on that map ends the lesson. The steps are data in `src/lesson.ts`, and `test/lesson.mjs` plays them through.
+
+### Your first railroad
+
+The towns' industries are the standard layout. There are no rivals and signals are off. The thirteen steps are:
+
+1. Look around: **Inspect map** and a town.
+2. Lay track from Pine Ridge to Mill Creek.
+3. Build a station at each.
+4. Buy a train for timber, chosen under **What to ship**.
+5. Start the clock.
+6. Watch the first delivery.
+7. Read the train's receipts, upkeep and net.
+8. Extend the line to Fairfield (Kingsport also counts).
+9. Buy a train for lumber.
+10. Add a second timber train.
+11. Read what trains do when they meet with signals off.
+12. Read the books.
+13. Where to go next.
+
+The line to Fairfield is the cheaper one. The starting money pays for the whole lesson and leaves room for a mistake such as an extra train.
+
 ## First run in Iron Valley
 
 Use **Grid** above the map to show or hide the squares. Point at a square to see its terrain, buildings and station coverage. The first departure, bridge crossings, locomotive introductions and railway milestones trigger [short animated scenes](operations.md#railway-scenes). **Locomotives** pauses the clock and shows the engines the map sells.
 
-Each new game deals the towns' industries out afresh, so towns make and buy different things each time. The towns, the river, the hills and the outlying farms, camps and mines stay where they are. The Build tab suggests a first run for the map you have. The steps below use the standard layout, which you can open with `?scenario=iron-valley&layout=standard` in the address before starting a new game.
+Each new game deals the towns' industries out afresh, so towns make and buy different things each time. The towns, the river, the hills and the outlying farms, camps and mines stay where they are. The Build tab suggests a first run for the map you have, which on the standard layout of Iron Valley is timber from Birch Camp to Mill Creek. The steps below start at Pine Ridge instead and use the standard layout, which you can open with `?scenario=iron-valley&layout=standard` in the address before starting a new game.
 
 1. In Build, press on Pine Ridge and drag a line to Mill Creek, or tap one square after another. You choose every square, so go around hills or take the short way over them. Press Build track to pay for it.
 2. Place a station on your track at each town. Choose a depot, station or terminal. The blue outline shows what it would reach. Undo takes up the last piece of a line you have not paid for, and Clear discards it. Track can start on any land or branch off your own line.
-3. Dispatch an American with a log flat. Timber deliveries feed the Mill Creek sawmill. Watch the animated train and check net earnings after upkeep. Select **Inspect map** to open trains, stations and track directly. Choose **Find buyers** after the mill produces lumber.
+3. In Trains, choose Timber from Pine Ridge under **What to ship** and dispatch an American with a log flat. Timber deliveries feed the Mill Creek sawmill. Watch the animated train and check net earnings after upkeep. Select **Inspect map** to open trains, stations and track directly. Choose **Find buyers** after the mill produces lumber.
 4. Once you have enough cash, build from Mill Creek to Kingsport. Dispatch a stake car carrying lumber. It waits for stock if the sawmill has none.
 5. In Markets, choose a connected buyer for Kingsport furniture. A boxcar can carry it back to Pine Ridge via Mill Creek. Expand to Fairfield and Iron Hill. Serve all five towns with completed deliveries to win.
 
