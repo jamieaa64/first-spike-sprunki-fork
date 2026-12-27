@@ -1,13 +1,13 @@
 # Recognition study: would a player of the original know this game?
 
-[Handbook](README.md) · Research and proposals. Nothing here is built. It follows the [interface study](interface-study.md) on clicking and the [station study](station-study.md).
+[Handbook](README.md) · Research and proposals of 2026-12-27. The owner had 1 to 5 built that day, except that the large map is a switch and off at first. The [operating guide](operations.md) tells how they work now. "Current behavior" below is from before. It follows the [interface study](interface-study.md) on clicking and the [station study](station-study.md).
 
 ## Summary
 
 The owner asked what is missing for somebody who knows the original, given that ours should stay modern. The rules and most of the reports are there. What is missing is mostly **what you see while the trains run**:
 
 1. The map gets about a third of the window. It was most of the original's screen.
-2. Nothing on the screen says that a train arrived and what it earned.
+2. Little on the screen says that a train arrived and what it earned.
 3. The two years end almost in silence. The original made an occasion of it.
 4. There is no list of what your railroad achieved, and no replay of its growth.
 5. There is no map of all that is made and bought around you.
@@ -65,7 +65,7 @@ A long railroad name takes three lines of the header. The map does not grow on a
 
 **Original, verified** (M 22, 27 and 81): each arrival shows in the corner where the world map is. It gives the train, the station, the time, the cargo and the money, and can be fast, slow or off. The train's cars turn empty, and cash goes up.
 
-**Current behavior:** a sound, and larger numbers in the header. The train strip shows the cars empty. Nothing tells which train earned what.
+**Behavior before:** a sound, larger numbers in the header, and the sum rising over a train that is in sight close in. Nothing told of trains elsewhere, nor what they carried. A first version of this study overlooked the sum over the train.
 
 **Proposal.** A small notice over the corner overview: *№ 4 at Boston. 2 Mail, 20 riders. $8,400.* Fast, slow or off. With many trains arrivals pile up, so it shows the best paid of those waiting and drops the rest. A click opens the train. No time of day, since the original's clock stood for months (M 150) and the owner wants no literal times.
 

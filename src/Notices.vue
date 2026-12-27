@@ -62,7 +62,7 @@ const next = () =>
   align-items: flex-end;
   gap: 4px;
   width: min(540px, calc(100% - 156px));
-  max-height: min(40%, 300px);
+  max-height: min(60%, 420px);
   pointer-events: none;
 }
 .notices-bar {
@@ -89,6 +89,15 @@ const next = () =>
 }
 .notices.over .notice > * {
   margin: 0;
+}
+/* The card is its own box in the page, and fills this one. */
+.notices.over .notice > .period-card {
+  max-width: none;
+  border: 0;
+}
+/* A scene plays in the same place for a moment. */
+main:has(.moment:not(.docked)) .notices.over {
+  visibility: hidden;
 }
 .notices.over .notice > details {
   padding: 2px 12px;

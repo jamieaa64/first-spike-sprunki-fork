@@ -105,6 +105,7 @@ import Newspaper from './Newspaper.vue'
 import Notices from './Notices.vue'
 import { useLarge } from './large.ts'
 import './large.css'
+import ResourceLegend from './ResourceLegend.vue'
 import Supply from './Supply.vue'
 import Trade from './Trade.vue'
 import Chain from './Chain.vue'
@@ -1066,6 +1067,22 @@ const hear = {
   closed(closing: Closing) {
     periodCard.value = periodNews(railway, closing, engineRoom.age)
   },
+}
+// Whether the map marks what every place makes and buys. Kept like Loads.
+const resourcesKey = 'first-spike:resources'
+const resources = ref(false)
+try {
+  resources.value = localStorage.getItem(resourcesKey) === 'on'
+} catch {
+  // Without storage it is off each time.
+}
+function showResources() {
+  resources.value = !resources.value
+  try {
+    localStorage.setItem(resourcesKey, resources.value ? 'on' : 'off')
+  } catch {
+    // It still changes for this visit.
+  }
 }
 let reel = moments(engineRoom, railway)
 // Moves with every step of the clock, for what has to run smoothly.
@@ -2029,6 +2046,7 @@ onMounted(() => {
     () => ({
       grid: grid.value,
       loads: loads.value,
+      resources: resources.value,
       tiles: tiles.value,
       square: square.value,
       points: drawing.value
@@ -2264,6 +2282,14 @@ onUnmounted(() => {
         >
           Loads
         </button>
+        <button
+          :class="{ on: resources }"
+          :aria-pressed="resources"
+          title="Mark what every place makes and buys"
+          @click="showResources"
+        >
+          Resources
+        </button>
         <span class="zoom" role="group" aria-label="Map zoom">
           <button aria-label="Zoom out" title="Zoom out" @click="map?.zoomOut()">
             −
@@ -2310,6 +2336,29 @@ onUnmounted(() => {
                 : 'Adding route stops'
           }}</span>
         </span>
+        <span v-if="inspecting && cargo"
+          ><b class="makes">Makes</b> <b class="takes">Buys</b>
+          {{ cargo }}</span
+        >
+        <span v-else-if="inspecting"
+          >Select a train, town, industry or track.</span
+        >
+        <span v-else>{{
+          surveying
+            ? drawing
+              ? 'Laying track'
+              : siting
+                ? 'Placing or upgrading a station'
+                : 'Choosing your own track'
+            : tab === 'signals'
+              ? 'Choosing track or signals'
+              : 'Adding route stops'
+        }}</span>
+        <ResourceLegend
+          v-if="resources"
+          :cargos="traded"
+          :basic="!state.complex"
+        />
       </div>
     </div>
     <section>

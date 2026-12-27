@@ -5,6 +5,7 @@ import { seats } from './passengers'
 import type { Block } from './signals'
 import { isSteam, profile } from './locomotives'
 import Phaser from 'phaser'
+import { createMarks } from './resource-marks'
 import type { State, Edge, Simulation } from './sim'
 import {
   rainbow,
@@ -63,6 +64,8 @@ export function launch(
     grid: boolean
     // Whether to draw what waits at every station.
     loads: boolean
+    // Whether to mark what every place makes and buys.
+    resources: boolean
     tiles: Board
     square: number
     points: number[]
@@ -504,10 +507,13 @@ export function launch(
     w: number
     h: number
     target: MapTarget
+    // What shows, where the area to tap is larger.
+    drawn?: { x: number; y: number; w: number; h: number }
   }[] = []
   const hit = (x: number, y: number, w: number, h: number, target: MapTarget) =>
     hits.push({ x, y, w, h, target })
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const marks = createMarks(sim, state)
   const earnings = new WeakMap<
     State['trains'][number],
     { total: number; time: number; amount: number; x: number; y: number }
@@ -976,6 +982,7 @@ export function launch(
     const {
       grid,
       loads: everyLoad,
+      resources,
       tiles,
       square,
       points,
@@ -1008,6 +1015,8 @@ export function launch(
     ctx.setTransform(zoom, 0, 0, zoom, -camera.x * zoom, -camera.y * zoom)
     ctx.imageSmoothingEnabled = zoom < 1
     layLand(tiles)
+    // The scenery fades so that the marks stand out.
+    if (resources) rect(0, 0, width, height, '#e8e0c499')
     // Names and amounts keep their size on screen when the map shrinks.
     const letters = Math.max(1, Math.max(1, 0.7 * narrow) / zoom)
     // The small print under a name grows a little more than the name.
@@ -1078,7 +1087,8 @@ export function launch(
       ctx.textAlign = 'center'
       const labelWidth = ctx.measureText(industry.name).width + 10
       hit(a - 14, b - 14, 28, 28, { p, cargo: industry.output })
-      if (far) continue
+      // The marks say what it trades, and need the room.
+      if (far || resources) continue
       rect(a - labelWidth / 2, b - 36, labelWidth, 20, '#28382d')
       hit(a - labelWidth / 2, b - 36, labelWidth, 20, {
         p,
@@ -1181,6 +1191,8 @@ export function launch(
       const grow = region
         ? Math.max(1, (rural || hidden ? 0.2 : 0.4) * letters)
         : 1
+      const half = 12 * grow
+      hits.at(-1)!.drawn = { x: a - half, y: b - half, w: 2 * half, h: 2 * half }
       ctx.save()
       ctx.translate(a * (1 - grow), b * (1 - grow))
       ctx.scale(grow, grow)
@@ -1434,6 +1446,33 @@ export function launch(
         ctx.fillStyle = '#ffffff'
         ctx.fillText(label, a, b)
       }
+    if (resources) {
+      // Names, squares and boxes so far, the overview and the key.
+      const corner = (a: number, b: number, w: number, h: number) => ({
+        ...inMap(a, b),
+        w: w / zoom,
+        h: h / zoom,
+      })
+      const small = overview()
+      const scale = Math.max(1, 0.65 * narrow)
+      marks({
+        ctx,
+        zoom,
+        camera,
+        view,
+        shrink,
+        // A small map never crowds.
+        far: region && far,
+        cargo,
+        taken: [
+          ...hits.map((h) => (h.drawn ? { ...h.drawn, target: h.target } : h)),
+          ...(wholeMap() ? [] : [corner(small.x, small.y, small.w, small.h)]),
+          ...(distant && state.track.length
+            ? [corner(10, view.height - 10 - 88 * scale, 122 * scale, 88 * scale)]
+            : []),
+        ],
+      })
+    }
     if (!distant && !reduced.matches) haunt()
     for (const train of state.trains) {
       // Most trains of a large railway are out of sight.
