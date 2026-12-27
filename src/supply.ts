@@ -8,11 +8,11 @@ import { seats } from './passengers.ts'
 export const normalYear = 240
 // A farm, camp, mine or harbor. On the small drawn maps each stands alone, and
 // makes as much as a whole field of them.
-export const siteYield = 5
+export const siteYield = 4
 export const loneYield = 15
 // For each point of a town's size, with a depot.
-export const mailYield = 1
-export const riderYield = 1.5
+export const mailYield = 0.75
+export const riderYield = 1
 export const month = normalYear / 12
 
 // Whole loads that appear in this second, spread evenly over the year.

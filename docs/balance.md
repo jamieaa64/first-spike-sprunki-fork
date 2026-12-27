@@ -162,6 +162,23 @@ For this experiment only, give the company $250,000 so it can start every servic
 
 Adding the lumber service increases timber deliveries by 30 without changing the timber train. Adding furniture service allows another six lumber deliveries. The final link leaves the workshop nearly empty. These are endpoint snapshots. Local consumption and goods in transit also matter when reconciling stock.
 
+## How much there is to carry
+
+**Current behavior.** On 2026-12-26 the owner stopped playing the Eastern USA because there was too much to carry: "I'd need too many trains to keep up." Supply was cut to the [yearly amounts](operations.md#what-there-is-to-carry) in the operating guide.
+
+A script opened simple lines with one two-car train in the Eastern USA of 1830 and looked at the third year. "Lost money" is receipts against running costs, before interest.
+
+| Line | Lost money, old supply | Lost money, new supply |
+| --- | ---: | ---: |
+| Riders, nearest town | 0% | 44% |
+| Riders, fifth nearest town | 0% | 25% |
+| Freight, nearest buyer | 22% | 59% |
+| Freight, fifth nearest buyer | 31% | 41% |
+
+About 3% of the new lines would earn back their cost within ten years, against 34% to 69% before. Pay for each carload was left alone. Two richer settings were tried first. On the milder of them a scripted player with no real strategy still lasted 15 years on all five starts tried, which was taken as a sign that they were too easy. Long games have not been tried on the final setting.
+
+**What to judge by.** The owner's rule is that staying solvent takes strategy and never happens by itself. Careless building should go broke, and a well-chosen route should pay. A script that survives is no proof of a good game: the scripts passed while a person found the traffic impossible to keep up with. Play it, and ask whether there is a next load worth looking for.
+
 ## Implications for the next build
 
 1. Show players whether a route loses potential traffic to an empty platform, a full warehouse, slow travel or a lack of orders. A fleet upgrade quote should use observed occupancy.

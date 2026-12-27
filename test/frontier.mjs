@@ -64,6 +64,8 @@ test('a delivery earns what the plan promises for its direction', () => {
     const [a, b] = [town('Fort Worth'), town('Dallas')]
     assert.ok(sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
     assert.ok(sim.dispatch(s, shuttle(a, b, 'Passengers'), 'american'))
+    // Enough riders for a full coach each way.
+    s.passengers.waiting[a] = s.passengers.waiting[b] = 100
     sim.tick(s, 60)
     return s.passengers.fares / s.passengers.riders
   })

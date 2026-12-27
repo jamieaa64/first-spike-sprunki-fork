@@ -215,10 +215,10 @@ Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's **S
 | Second | Waiting at Pine Ridge | Waiting at Mill Creek | Aboard and heading to | Riders delivered | Total fares | Cash |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 0 | 52 | 48 | 20 to Mill Creek | 0 | $0 | $4,060 |
-| 8 | 58 | 32 | 20 to Pine Ridge | 20 | $123 | $4,183 |
-| 16 | 44 | 36 | 20 to Mill Creek | 40 | $246 | $4,306 |
+| 8 | 56 | 30 | 20 to Pine Ridge | 20 | $123 | $4,183 |
+| 16 | 40 | 33 | 20 to Mill Creek | 40 | $246 | $4,306 |
 
-Both stations are new, so these receipts are double the normal fare. Riders wait at a station for the next train, wherever it goes. Pine Ridge begins with 72 and Mill Creek with 48. In a year of normal trade Pine Ridge sends nine carloads of riders and Mill Creek six, so one coach can carry them all.
+Both stations are new, so these receipts are double the normal fare. Riders wait at a station for the next train, wherever it goes. Pine Ridge begins with 72 and Mill Creek with 48. In a year of normal trade Pine Ridge sends six carloads of riders and Mill Creek four, so one coach can carry them all.
 
 The first upkeep bill arrives at second 20. It takes $9 for track and depots and $2 for the train, leaving $4,295. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 8 marks it serviced and cuts its bill from $7 a month to $2. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
 
@@ -630,10 +630,10 @@ So a restaurant pays for itself after 400 riders, or twenty full coaches, and a 
 
 | Source | Carloads a year |
 | --- | ---: |
-| Farm, camp, mine or harbor on a large map | 5 |
+| Farm, camp, mine or harbor on a large map | 4 |
 | Farm, camp or mine on a small map, where each stands alone | 15 |
-| Riders, for each point of a town's size | 1.5 |
-| Mail, for each point of a town's size | 1 |
+| Riders, for each point of a town's size | 1 |
+| Mail, for each point of a town's size | 0.75 |
 
 - **Fields.** On the large maps some farms, camps and mines lie together, two to four of a kind. One station can reach them all, so a coalfield is worth looking for.
 - **Riders and mail** wait in one pile at each station and go wherever the next train goes.
@@ -654,7 +654,7 @@ A carload count from the original would leave our trains empty, since a mine the
 
 ### Mail
 
-A town sends one load of mail a year for each point of its size, with a depot. A station draws 1.5 times as much and a terminal twice as much, as with passengers. The [economy](#the-economy) scales the result. A town holds up to 12 loads, and **Markets** shows its yearly figure.
+A town sends three quarters of a load of mail a year for each point of its size, with a depot. A station draws 1.5 times as much and a terminal twice as much, as with passengers. The [economy](#the-economy) scales the result. A town holds up to 12 loads, and **Markets** shows its yearly figure.
 
 A town that takes mail has its mail orders filled to six every eight seconds, so demand does not hold back a busy line. Farms, camps and mines send and take none. A post office keeps mail from [wasting away](#what-there-is-to-carry).
 
@@ -831,7 +831,7 @@ A collision has the same price as a lost bridge: the engines, cars and cargo are
 
 From the third year on, towns grow and industries come and go. All of it happens in January.
 
-- **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds one and a half carloads of riders a year, and one of mail. The larger the town, the less often it grows, and 20 is the most. The map adds a house for every two steps.
+- **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds a carload of riders a year, and three quarters of one of mail. The larger the town, the less often it grows, and 20 is the most. The map adds a house for every two steps.
 - **Industries.** On the small maps, in at most one January out of six an industry opens near a town, closes, or becomes another kind. The last of each kind stays, and so do the farms, camps and mines with a name of their own. The news under the map says what happened. Open it to read the last twelve reports.
 
 A route stays as it is when a supplier or buyer on it closes. Loads already under way are still paid for, and what is left in stock can be hauled away. After that the cars run empty, without waiting, until you change the route. The train list says which trains need it.

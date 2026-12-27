@@ -490,7 +490,7 @@ Before the later industries were added, of 60 games of Cedar Bend run without an
 
 **Supply.** The manual gives an example of a coal mine with about two carloads a year, and a station with three of them six (M 58). Supplies that are not picked up waste away, and stores prevent it (M 62). In a basic economy every station at a moderate city takes all cargos (M 17), which we do not have yet. In R (`station.ml`) riders are one supply for each station, without a destination, and each class loses a part of what waits, higher classes more. R (`tile.ml`) gives a city tile 24 units of mail to 32 of passengers, and a village tile 4 to 12. We follow all of that but the amounts. Before 2026-12-26 each town had a separate queue of riders for every other town, and a mine made 48 loads a year. The owner found it impossible to keep up with, and remembered having to seek out coal and lumber.
 
-Our mines give 5 a year, and the producers of one kind lie in fields. The amounts were chosen by trial: see [the balance study](balance.md#how-much-there-is-to-carry).
+Our mines give 4 a year, and the producers of one kind lie in fields. The amounts were chosen by trial: see [the balance study](balance.md#how-much-there-is-to-carry).
 
 **Jam notice.** The game counts the time trains wait for each other and points out the worst signal. This is our own aid. The original leaves the player to see it on the map.
 

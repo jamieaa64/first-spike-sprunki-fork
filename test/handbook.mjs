@@ -33,8 +33,8 @@ test('handbook opening quotes and live passenger queues', () => {
     if (east) continue
     for (const expected of [
       [0, 52, 48, 20, 0, 0, 4060],
-      [8, 58, 32, 20, 20, 123, 4183],
-      [16, 44, 36, 20, 40, 246, 4306],
+      [8, 56, 30, 20, 20, 123, 4183],
+      [16, 40, 33, 20, 40, 246, 4306],
     ]) {
       sim.tick(s, expected[0] - s.time)
       const { waiting, riders, fares } = s.passengers
