@@ -340,7 +340,7 @@ With one shop, replacing engines about every 20 years leaves the most cash. With
 
 ### Changing cars
 
-Cars are free, and changing them takes time. The owner remembers the original this way. The manual agrees as far as it goes: it speaks of the time needed to change cars, which a switching yard cuts by 75% (M 61–62), and names no price. R does charge, $5,000 a car, returned when a car is dropped (`constants.ml` and `train_station.ml`), and its time also grows with each car added or removed. We follow the owner and the manual. A second for each car is our own value. Until 2026-12-26 an extra car cost $240. The figures in [balance](balance.md) were measured with that price.
+Cars are free, and changing them takes time. The owner remembers the original this way. The manual agrees as far as it goes: it speaks of the time needed to change cars, which a switching yard cuts by 75% (M 61–62), and names no price. R does charge, $5,000 a car, returned when a car is dropped (`constants.ml` and `train_station.ml`), and its time also grows with each car added or removed. We follow the owner and the manual. A second for each car is our own value. Until 2026-12-26 an extra car cost $240.
 
 ## Finance reference
 

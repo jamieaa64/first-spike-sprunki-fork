@@ -29,6 +29,6 @@ One depot at St. Louis stated 3 carloads of mail and 4 of passengers a year, but
 3. Whether a car should cost $5,000, as it seems to in the original. The owner chose free cars.
 4. Farms on the small maps send four times as much, which keeps those maps easy.
 5. No mine, mill or harbor has been watched over time in the original, and how fast its rivals grow is not known.
-6. [balance.md](../docs/balance.md) has figures from before these rules.
+6. The [balance study](../docs/balance.md) was measured again with these rules, by the new `scripts/balance.mjs`. South Africa in 1870 can start only with freight: none of 27 passenger and mail lines gained, and 5 of 30 freight lines did. Decide whether that is too hard.
 
 New games only: a railway from before the longer stops does not load.

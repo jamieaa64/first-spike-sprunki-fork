@@ -23,4 +23,3 @@ All tests, the type check and the build pass. Markets was looked at in headless 
 - Supply was checked against the original at one depot and is close, so it was left alone. A mine or harbor has not been watched. See the [play notes](../docs/original-play-notes.md).
 - Whether the second level should be the default. Held back until the owner has played.
 - Whether each car should cost $5,000, as it seems to in the original. The owner chose free cars earlier.
-- [balance.md](../docs/balance.md) has figures from before these changes.

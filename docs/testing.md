@@ -11,7 +11,7 @@ Use a disposable browser profile for reset and save tests. Keep personal railway
 | `npm ci` | The committed lockfile can install its dependencies in a clean checkout |
 | `npm test` | Simulation assertions, generated atlas, opening example and local documentation references pass |
 | `npm run build` | TypeScript checks and the Vite production bundle complete |
-| `node scripts/compare-services.mjs` | The two scenario experiments execute. Compare actual output with the [recorded baseline](balance.md) |
+| `node scripts/balance.mjs` | It runs for some minutes and prints six tables. Compare them with the [balance study](balance.md). Add a map's id to measure only that map |
 | `npm run dev` | A local browser session is available for the checks below |
 
 Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only check. The production build does not exercise Vue event handlers. Review any bundle warnings separately from functional errors.

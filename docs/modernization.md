@@ -54,7 +54,7 @@ Start two independent snapshots with identical geography, economy, route, train,
 
 A flat control catches an accidental universal year multiplier. Passenger and mail schedules need independent controls. A price curve is one possible design for the full campaign. This fixture deliberately uses explicit steps so a failure can be traced to one input.
 
-Then hold the calendar fixed and compare two engines. Bulk timber should keep its unit rate. Speed can change trips completed, fuel expense, labor and the number of loads waiting. Compare a train serving a growing market with one already blocked by storage in the [balance study](balance.md). The faster engine should not receive credit for fictional extra orders.
+Then hold the calendar fixed and compare two engines. Bulk timber should keep its unit rate. Speed can change trips completed, fuel expense, labor and the number of loads waiting. Compare a train serving a growing market with one that already carries nearly all its towns send, as in the [balance study](balance.md#one-line-on-iron-valley). The faster engine should not receive credit for fictional extra orders.
 
 ## A month that reconciles
 
