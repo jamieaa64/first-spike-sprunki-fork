@@ -10,7 +10,18 @@ The game writes after purchases, about every two seconds, on page hide and befor
 
 ## Files
 
-**Save to file** below the map and in the menu downloads the railway as JSON. **Load from file** opens one, on any device, and goes to its map. [files.ts](../src/files.ts) reads it through the same `restore` as a stored save, so a file from another version, for another map or with damage is refused and nothing changes. Loading asks before it replaces a railway that is under way, or a stored save that cannot be read. It makes no backup of what it replaces. Files above 20 MB are refused.
+**Save to file** below the map and in the menu downloads the railway as JSON. **Load from file** opens one, on any device, and goes to its map. [files.ts](../src/files.ts) reads it through the same `restore` as a stored save, so a file from another version, for another map or with damage is refused and nothing changes. Loading asks before it replaces a railway that is under way, or a stored save that cannot be read. The railway it replaces is kept as an [earlier copy](#earlier-copies). Files above 20 MB are refused.
+
+## Earlier copies
+
+**Earlier copies** in the menu lists railways that can be brought back. [copies.ts](../src/copies.ts) keeps them in the browser's database, `first-spike` in IndexedDB, since local storage is too small for many.
+
+| Copy | When | Kept for each map |
+| --- | --- | ---: |
+| Year | As each year of the game begins, once there is track | 5 |
+| Replaced | Before **New game**, **Load from file** or an earlier copy takes the place of a railway under way | 3 |
+
+Older ones make room for newer ones. The two kinds are counted apart, so a new game does not push out the last copies of the railway before it. When a copy cannot be written, the game asks before it replaces anything. A copy goes through the same `restore` as a save, so one from another version is refused. Copies are in the same browser as the save: clearing its data removes both, and only a file is safe from that.
 
 ## One format
 

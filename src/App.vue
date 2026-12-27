@@ -93,6 +93,7 @@ import Newspaper from './Newspaper.vue'
 import Supply from './Supply.vue'
 import Trade from './Trade.vue'
 import Chain from './Chain.vue'
+import { copies, keepCopy, type Copy } from './copies'
 import { desks, frontPage, type Desk, type Story } from './press'
 import {
   type Cargo,
@@ -480,6 +481,7 @@ function muteKey(event: KeyboardEvent) {
 function openMenu() {
   sound.wake()
   save()
+  listCopies()
   speed.value = 0
   intro.value = 'menu'
 }
@@ -491,18 +493,70 @@ function closeMenu() {
     // Without storage it plays again next time.
   }
 }
+// Earlier copies, for the menu. A browser may have no room for them.
+const earlier = ref<Copy[]>([])
+async function listCopies() {
+  earlier.value = await copies().catch(() => [])
+}
+listCopies()
+// Copies the railway saved on a map, if there is one worth it. Returns whether
+// the player may go on and replace it.
+async function setAside(id: string) {
+  // One that cannot be read is kept apart, by `reset`.
+  if (id === scenario.id && unreadable && blocked.value) return true
+  const s = storedOn(id)
+  if (!s) return true
+  try {
+    await keepCopy({ ...described(s), map: id, why: 'replaced', data: JSON.stringify(s) })
+    return true
+  } catch {
+    return confirm('This browser cannot keep a copy of your present railway. Replace it anyway?')
+  }
+}
+const described = (s: typeof railway) => ({
+  name: s.name,
+  when: monthName(date(s.calendar, s.time)),
+})
+// One copy as each year begins.
+let copied = sim.year(state)
+function copyYear() {
+  const now = sim.year(state)
+  if (now === copied) return
+  copied = now
+  if (now > scenario.year && state.track.length)
+    keepCopy({
+      ...described(railway),
+      map: scenario.id,
+      why: 'year',
+      data: JSON.stringify(railway),
+    }).catch(() => {
+      // The next year tries again. The railway itself is saved as usual.
+    })
+}
+async function restoreCopy(key: number) {
+  const copy = earlier.value.find((c) => c.key === key)
+  if (copy)
+    await replaceWith(
+      copy.data,
+      (title) => `Go back to ${copy.when} in ${title}? Your present railway there is kept as a copy.`,
+      'This copy was made by another version of the game and cannot be opened.',
+    )
+}
+// The railway saved on a map, unless there is none or nothing has been done.
+function storedOn(id: string): typeof railway | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(id + ':save')!)
+    return s && (s.time || s.track.length) ? s : null
+  } catch {
+    return null
+  }
+}
 // The railways under way, this map's first.
 function underWay() {
   return scenarios
     .flatMap(({ id, title }) => {
-      try {
-        const s = JSON.parse(localStorage.getItem(id + ':save')!)
-        if (!s || !(s.time || s.track.length)) return []
-        const { year } = date(s.calendar, s.time)
-        return [{ id, title, year }]
-      } catch {
-        return []
-      }
+      const s = storedOn(id)
+      return s ? [{ id, title, year: date(s.calendar, s.time).year }] : []
     })
     .sort((a, b) => +(b.id === scenario.id) - +(a.id === scenario.id))
 }
@@ -535,25 +589,37 @@ async function loadFile() {
   const input = picker.value!
   const file = input.files?.[0]
   if (!file) return
+  const text = file.size > largest ? '' : await file.text().catch(() => '')
+  // So that the same file can be picked again.
+  input.value = ''
+  await replaceWith(
+    text,
+    (title) => `Replace your railway in ${title} with the one in the file?`,
+    'This file is not a railway that this game can open. Nothing has changed.',
+  )
+}
+// Opens a railway from a file or a copy in place of the one on its map.
+async function replaceWith(
+  text: string,
+  question: (title: string) => string,
+  refusal: string,
+) {
   let found: ReturnType<typeof readFile>
   try {
-    if (file.size > largest) throw Error('The file is too large')
-    found = readFile(await file.text())
+    found = readFile(text)
   } catch {
-    alert('This file is not a railway that this game can open. Nothing has changed.')
+    alert(refusal)
     return
-  } finally {
-    // So that the same file can be picked again.
-    input.value = ''
   }
   const { id, title, data } = found
   save()
   const damaged = id === scenario.id && unreadable && blocked.value
   if (
     (damaged || underWay().some((s) => s.id === id)) &&
-    !confirm(`Replace your railway in ${title} with the one in the file?`)
+    !confirm(question(title))
   )
     return
+  if (!(await setAside(id))) return
   try {
     localStorage.setItem(id + ':save', data)
   } catch {
@@ -566,7 +632,7 @@ async function loadFile() {
   visit(id)
 }
 // A new game from the menu, on this map or another.
-function begin(
+async function begin(
   id: string,
   first: number,
   level: Level,
@@ -581,7 +647,7 @@ function begin(
   if (id === scenario.id) {
     begins.value = first
     // An untouched railway needs no question.
-    if (reset(!state.time && !state.track.length)) closeMenu()
+    if (await reset(!state.time && !state.track.length)) closeMenu()
     return
   }
   const other = scenarios.find((s) => s.id === id)!
@@ -598,6 +664,7 @@ function begin(
   )
     return
   save()
+  if (!(await setAside(id))) return
   try {
     localStorage.setItem(
       id + ':save',
@@ -1600,8 +1667,10 @@ function leave() {
   save()
 }
 // Returns whether a new game began.
-function reset(sure = false) {
+async function reset(sure = false) {
   if (sure || confirm('Start over and replace your current railway?')) {
+    save()
+    if (!(await setAside(scenario.id))) return false
     let backup = ''
     if (blocked.value)
       try {
@@ -1635,6 +1704,7 @@ function reset(sure = false) {
       return true
     }
     Object.assign(state, newGame(engineRoom))
+    copied = sim.year(state)
     square.value = -1
     reel = moments(engineRoom, railway)
     frame.value = null
@@ -1887,7 +1957,10 @@ onMounted(() => {
         sound.effect(whistle(next.engine), 9, 'whistle')
     }
   }, 40)
-  timer = window.setInterval(save, 2000)
+  timer = window.setInterval(() => {
+    save()
+    copyYear()
+  }, 2000)
   window.addEventListener('pagehide', save)
   window.addEventListener('keydown', secretKey)
   // Browsers allow sound only after a key or click.
@@ -3707,6 +3780,13 @@ onUnmounted(() => {
     @open="openRailway"
     @save-file="saveFile"
     @load-file="picker?.click()"
+    :copies="
+      earlier.map((c) => ({
+        ...c,
+        title: scenarios.find(({ id }) => id === c.map)?.title ?? c.map,
+      }))
+    "
+    @restore="restoreCopy"
     @begin="begin"
     @engines="shownRegion = scenario.stock ?? 'america'"
   />

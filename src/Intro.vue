@@ -13,6 +13,8 @@ const props = defineProps<{
   current: string
   // Railways that are under way.
   saved: { id: string; title: string; year: number }[]
+  // Earlier copies of railways, newest first.
+  copies: { key: number; title: string; name: string; when: string; why: string }[]
   maps: { id: string; title: string; year: number; starts?: number[]; rivals: number }[]
   names: Record<Competition, string>
   level: Level
@@ -25,6 +27,7 @@ const emit = defineEmits<{
   mute: []
   saveFile: []
   loadFile: []
+  restore: [key: number]
   open: [id: string]
   engines: []
   begin: [
@@ -38,7 +41,7 @@ const emit = defineEmits<{
 }>()
 type Scene = 'wait' | 'card' | 'title' | 'spike' | 'menu'
 const scene = ref<Scene>(props.menuOnly ? 'menu' : 'wait')
-const page = ref<'main' | 'new' | 'saved' | 'sound' | 'credits'>('main')
+const page = ref<'main' | 'new' | 'saved' | 'copies' | 'sound' | 'credits'>('main')
 const dialog = ref<HTMLDialogElement>()
 const canvas = ref<HTMLCanvasElement>()
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -206,6 +209,9 @@ onUnmounted(() => {
           <button @click="show('new')">New railroad</button>
           <button v-if="menuOnly" @click="emit('saveFile')">Save to file</button>
           <button @click="emit('loadFile')">Load from file</button>
+          <button v-if="copies.length" @click="show('copies')">
+            Earlier copies
+          </button>
           <button class="engines" @click="emit('engines')">Locomotives</button>
           <button @click="show('sound')">Sound</button>
           <button @click="show('credits')">Credits</button>
@@ -216,6 +222,23 @@ onUnmounted(() => {
           <button v-for="s in saved" :key="s.id" @click="emit('open', s.id)">
             {{ s.title }}, {{ s.year }}
           </button>
+          <button @click="show('main')">Back</button>
+        </template>
+        <template v-else-if="page === 'copies'">
+          <h2>Earlier copies</h2>
+          <p>
+            One is kept as each year begins, and one whenever another railway
+            takes the place of yours. They are in this browser only.
+          </p>
+          <div class="copies">
+            <button v-for="c in copies" :key="c.key" @click="emit('restore', c.key)">
+              {{ c.title }}, {{ c.when }}<br />
+              <small
+                >{{ c.name || 'New railroad'
+                }}{{ c.why === 'replaced' ? ' · replaced' : '' }}</small
+              >
+            </button>
+          </div>
           <button @click="show('main')">Back</button>
         </template>
         <form
@@ -353,6 +376,16 @@ html:has(.intro[open]) {
 .intro p,
 .intro h2 {
   font-family: 'Courier New', monospace;
+}
+.copies small {
+  font: 13px 'Courier New', monospace;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+}
+.copies {
+  display: grid;
+  gap: 6px;
 }
 .boot {
   padding: 24px;
