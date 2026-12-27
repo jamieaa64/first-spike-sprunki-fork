@@ -7,6 +7,7 @@ import AfricanSteam from './AfricanSteam.vue'
 import AustralianModern from './AustralianModern.vue'
 import AustralianSteam from './AustralianSteam.vue'
 import Garratt from './Garratt.vue'
+import IndianModern from './IndianModern.vue'
 import KitsonMeyer from './KitsonMeyer.vue'
 import SouthAmericanModern from './SouthAmericanModern.vue'
 import JapaneseSteam from './JapaneseSteam.vue'
@@ -58,6 +59,9 @@ const axles = computed(() => (model.value.axles === 3 ? [7, 23, 39] : [9, 37]))
 // Where each truck of a diesel or electric engine starts. A Re 6/6 has three.
 const trucks = computed(() =>
   props.id === 're66' ? [4, 54, 104] : [10, 93],
+)
+const snouts = computed(() =>
+  props.id === 'in-ef1' ? [9, 25, 41, 105, 121, 137] : [12, 34, 112, 134],
 )
 // These have no row of grilles along the side.
 const smooth = computed(() =>
@@ -443,21 +447,27 @@ const smooth = computed(() =>
       :id="id"
       :paint="model.paint"
     />
+    <IndianModern
+      v-else-if="model.modern === 'india'"
+      :id="id"
+      :paint="model.paint"
+    />
     <JapaneseModern v-else-if="model.modern" :id="id" :paint="model.paint" />
     <g v-else-if="model.shape === 'crocodile'">
-      <!-- Coupled wheels under each snout -->
-      <g v-for="x in [12, 34, 112, 134]" :key="x">
+      <!-- Coupled wheels under each snout: two pairs, or three on an EF/1 -->
+      <g v-for="x in snouts" :key="x">
         <circle
           :cx="x"
           cy="71"
-          r="9"
+          :r="snouts.length > 4 ? 7.6 : 9"
           fill="#1b292f"
           stroke="#c2432f"
           stroke-width="2"
         />
         <circle :cx="x" cy="71" r="3" fill="#d69c43" />
       </g>
-      <path d="M12 73H34M112 73H134" stroke="#f3dcac" stroke-width="3.5" />
+      <path
+        :d="`M${snouts[0]} 73H${snouts[snouts.length / 2 - 1]}M${snouts[snouts.length / 2]} 73H${snouts.at(-1)}`" stroke="#f3dcac" stroke-width="3.5" />
       <path
         d="M2 63V46Q4 36 16 35L45 30V63ZM146 63V46Q144 36 132 35L103 30V63Z"
         :fill="model.paint"
@@ -640,7 +650,15 @@ const smooth = computed(() =>
           stroke="#dfe3e0"
           stroke-width="3"
         />
-        <path d="M6 57H144" stroke="#c9cdcb" stroke-width="2" />
+        <path d="M6 57H144" :stroke="model.band ?? '#c9cdcb'" stroke-width="2" />
+        <!-- A WCM-1 has its doors in the middle of the body. -->
+        <path
+          v-if="id === 'in-wcm1'"
+          d="M5 45H145M66 27H74V57H66ZM80 27H88V57H80Z"
+          fill="none"
+          :stroke="model.band"
+          stroke-width="1.8"
+        />
       </g>
       <g v-else-if="model.shape === 'box'">
         <path
@@ -650,7 +668,7 @@ const smooth = computed(() =>
           stroke-width="2"
         />
         <path d="M8 25H20V36H8ZM128 25H140V36H128Z" fill="#213a47" />
-        <path d="M5 49H143" stroke="#e8e4d6" stroke-width="3" />
+        <path d="M5 49H143" :stroke="model.band ?? '#e8e4d6'" stroke-width="3" />
       </g>
       <g v-if="model.electric && model.shape !== 'highspeed'">
         <path
@@ -685,7 +703,7 @@ const smooth = computed(() =>
           fill="#233940"
           stroke="#f5cc81"
         />
-        <path d="M7 49H142" stroke="#fcdc85" stroke-width="5" />
+        <path d="M7 49H142" :stroke="model.band ?? '#fcdc85'" stroke-width="5" />
         <path
           d="M3 58V45H143V59M18 59V45M90 59V45"
           fill="none"

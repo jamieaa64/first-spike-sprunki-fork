@@ -179,6 +179,37 @@ const southamerica = [
   engine('ac44i', 'AC44i', 2008, 125000, 2.9, 0.008, 2080),
   engine('bimode', 'Bi-mode set', 2024, 160000, 4, 0.075, 2080),
 ]
+// Types that ran in India, from the first trains out of Bombay and Calcutta. Their
+// figures come from the real engines by the same method as Japan's, in
+// docs/research-india-engines.md. The gauges and the wires are left out here too.
+const india = [
+  engine('in-vulcan', 'GIPR Vulcan 2-4-0', 1853, 25000, 1, 0.15, 1880),
+  engine('in-fairy-queen', 'Fairy Queen 2-2-2', 1855, 15000, 0.85, 0.22, 1875),
+  engine('in-goods', 'GIPR Goods 0-6-0', 1862, 25000, 0.9, 0.048, 1900),
+  engine('in-f', 'F class 0-6-0', 1875, 20000, 0.9, 0.06, 1925),
+  engine('in-b', 'Darjeeling B 0-4-0ST', 1889, 20000, 0.75, 0.015, 1935),
+  engine('in-eir', 'EIR 4-4-0', 1893, 40000, 1.6, 0.11, 1920),
+  engine('in-sg', 'SG Goods 0-6-0', 1903, 40000, 1.4, 0.035, 1930),
+  engine('in-hps', 'HPS 4-6-0', 1906, 50000, 1.8, 0.085, 1950),
+  engine('in-hg', 'HG 2-8-0', 1907, 50000, 1.45, 0.027, 1945),
+  engine('in-xb', 'XB Pacific 4-6-2', 1927, 60000, 2.2, 0.08, 1950),
+  engine('in-ef1', 'EF/1 electric', 1928, 60000, 1.75, 0.016, 1965),
+  engine('in-ea1', 'EA/1 electric', 1928, 70000, 2.35, 0.07, 1946),
+  engine('in-xd', 'XD 2-8-2', 1928, 55000, 1.85, 0.025, 1955),
+  engine('in-n', 'N Garratt 4-8-0+0-8-4', 1929, 60000, 1.6, 0.01, 1955),
+  engine('in-wp', 'WP Pacific 4-6-2', 1947, 65000, 2.4, 0.062, 1975),
+  engine('in-yp', 'YP Pacific 4-6-2', 1949, 45000, 1.85, 0.09, 1980),
+  engine('in-wg', 'WG 2-8-2', 1950, 65000, 2.05, 0.018, 1975),
+  engine('in-wcm1', 'WCM-1 electric', 1955, 75000, 2.55, 0.042, 1980),
+  engine('in-ydm4', 'YDM-4 diesel', 1961, 60000, 2.25, 0.055, 2080),
+  engine('in-wdm2', 'WDM-2 diesel', 1962, 80000, 2.6, 0.042, 2000),
+  engine('in-wam4', 'WAM-4 electric', 1971, 85000, 2.7, 0.038, 2005),
+  engine('in-wap5', 'WAP-5 electric', 1995, 110000, 3.5, 0.06, 2080),
+  engine('in-wag9', 'WAG-9 electric', 1996, 105000, 2.75, 0.012, 2080),
+  engine('in-wap7', 'WAP-7 electric', 2000, 110000, 3.35, 0.038, 2080),
+  engine('in-vande-bharat', 'Vande Bharat', 2019, 150000, 4, 0.08, 2080),
+  engine('in-wag12', 'WAG-12 electric', 2020, 135000, 3.3, 0.009, 2080),
+]
 // What the shops of each part of the world sell.
 export const stocks = {
   africa,
@@ -186,6 +217,7 @@ export const stocks = {
   australia,
   britain,
   europe,
+  india,
   japan,
   southamerica,
 }

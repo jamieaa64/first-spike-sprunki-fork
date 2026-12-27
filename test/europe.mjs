@@ -112,13 +112,15 @@ test('Europe sells its own engines, with a choice in every year', () => {
   const tgv = engineModel('tgv')
   const sets = [tgv, engineModel('eurostar')]
   // Japan's bullet trains are measured in japan-engines.mjs, the Gautrain in
-  // africa-engines.mjs, Australia's fast trains in australia-engines.mjs and
-  // South America's in southamerica-engines.mjs.
+  // africa-engines.mjs, Australia's fast trains in australia-engines.mjs,
+  // South America's in southamerica-engines.mjs and India's in
+  // india-engines.mjs.
   const bullets = [
     ...stocks.japan,
     ...stocks.africa,
     ...stocks.australia,
     ...stocks.southamerica,
+    ...stocks.india,
   ].filter((m) => m.speed > 3)
   assert.ok(sets[1].speed > tgv.speed && sets[1].price > tgv.price)
   for (const other of engines.filter((m) => ![...sets, ...bullets].includes(m))) {

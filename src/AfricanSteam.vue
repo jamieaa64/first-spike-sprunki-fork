@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { African } from './locomotives'
 
 // Our own drawings of steam engines of southern Africa, and of the American-built
-// and later engines of South America that look much like them: a slatted cowcatcher under
+// and later engines of South America and India that look much like them: a slatted cowcatcher under
 // a red beam, a big headlamp, and in later years a fat boiler with hardly any
 // chimney. Only what stands above the wheels is here. Locomotive.vue draws the
 // wheels and rods. Faces right, with the rail at 80. There is no tender.
@@ -114,6 +114,26 @@ const dome = (from: number, to: number, tall: number) => {
       fill="#1a2023"
       stroke="#475154"
     />
+    <!-- A painted band along the boiler -->
+    <path
+      v-if="spec.stripe"
+      :d="`M38 ${boiler.bottom - 9}H108`"
+      :stroke="spec.stripe"
+      stroke-width="4"
+    />
+    <!-- The bullet nose of a WP or WG, on the front of the smokebox -->
+    <g v-if="spec.nose">
+      <path
+        :d="`M133 ${boiler.top}Q151 ${boiler.top + 3} 153 ${boiler.top + boiler.height / 2}Q151 ${boiler.bottom - 3} 133 ${boiler.bottom}Z`"
+        :fill="spec.nose"
+      />
+      <path
+        :d="`M140 ${boiler.top + 3}Q144 ${boiler.top + boiler.height / 2} 140 ${boiler.bottom - 3}`"
+        fill="none"
+        :stroke="spec.stripe ?? '#69747a'"
+        stroke-width="2.4"
+      />
+    </g>
     <!-- The copper pipes that show along the later boilers -->
     <path
       v-if="spec.pipes"
@@ -224,6 +244,12 @@ const dome = (from: number, to: number, tall: number) => {
         fill="#fff0b8"
       />
     </g>
+    <path
+      v-if="spec.stripe"
+      :d="`M${back} 40H40`"
+      :stroke="spec.stripe"
+      stroke-width="4"
+    />
     <path d="M142.5 56H149V66H142.5Z" fill="#b8342a" />
     <path d="M149 60H153V63H149Z" fill="#59646a" stroke-width="1" />
   </g>
