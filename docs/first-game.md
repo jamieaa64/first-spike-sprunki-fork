@@ -44,6 +44,22 @@ Starts two years into a railroad with signals on: one single track from Pine Rid
 
 In the test the trains stand held about two thirds of the time at the start, under half with the tower and about a twentieth with the second track.
 
+### Money trouble
+
+Starts two years into a railroad that loses money: two bonds, a train with a Stake car for lumber where only timber is cut, a second with Hoppers where there is no grain, and a line toward Kingsport that was never finished. The nine steps are:
+
+1. Read the operating result on **Books**.
+2. Find a train that earns nothing.
+3. Give train 1 a Log flat.
+4. See it paid.
+5. Retire train 2.
+6. Take up the unused line.
+7. Repay the 5% bond.
+8. Read the shares.
+9. What happens when money runs out.
+
+In the test the last full year before the lesson loses money and the first full year after it makes money. The lesson does not say that the same steps save every railroad.
+
 ## First run in Iron Valley
 
 Use **Grid** above the map to show or hide the squares. Point at a square to see its terrain, buildings and station coverage. The first departure, bridge crossings, locomotive introductions and railway milestones trigger [short animated scenes](operations.md#railway-scenes). **Locomotives** pauses the clock and shows the engines the map sells.

@@ -3,8 +3,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
+import { operating } from '../src/books.ts'
 import { readFile } from '../src/files.ts'
 import { advance, lessonOf, lessons, stepDone } from '../src/lesson.ts'
+
+// What running the railway made or lost in each year of the books.
+const result = (state, y) =>
+  state.books
+    .slice(12 * y, 12 * y + 12)
+    .reduce((n, b) => n + operating.reduce((m, a) => m + b[a], 0), 0)
 
 function begin(id) {
   const lesson = lessonOf(id)
@@ -128,6 +135,36 @@ test('trains in each other’s way wait less with each thing built', () => {
   assert.equal(held(), 0)
   read('choose')
   over()
+})
+
+test('money trouble is real, and less after the lesson', () => {
+  const { sim, state, game, step, read, run, over } = begin('money')
+  const before = result(state, 1)
+  assert.ok(before < -40000, 'result ' + before)
+  assert.equal(state.trains.every((t) => !t.receipts[0] && !t.receipts[1]), true)
+  assert.equal(state.ending, null)
+  read('loss', () => (game.tab = 'books'))
+  read('find', () => Object.assign(game, { tab: 'inspect', train: 1 }))
+  step('car', () =>
+    assert.ok(sim.reroute(state, 1, shuttle(0, 1, 'Timber'))),
+  )
+  step('paid', () => run(() => state.markets[1].delivered.Timber))
+  step('retire', () => assert.ok(sim.retire(state, 2)))
+  step('spur', () => {
+    const end = sim.cell(15, 9)
+    const [a, b] = state.track.find((line) => line.slice(0, 2).includes(end))
+    assert.ok(sim.removeTrack(state, a, b))
+  })
+  step('bond', () => assert.ok(sim.repayBond(state)))
+  read('shares', () => (game.tab = 'shares'))
+  read('report', () => (game.tab = 'books'))
+  over()
+  // The first whole year after.
+  const next = Math.ceil(state.time / (12 * valley.secondsPerMonth))
+  run(() => state.books.length > 12 * (next + 1))
+  assert.ok(result(state, next) > 0, 'after ' + result(state, next))
+  assert.ok(state.cash > 0)
+  assert.equal(state.ending, null)
 })
 
 test('a step done early is passed over', () => {

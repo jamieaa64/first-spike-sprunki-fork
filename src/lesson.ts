@@ -329,5 +329,124 @@ const traffic: Lesson = {
   ],
 }
 
-export const lessons: Lesson[] = [first, traffic]
+// A train that has earned nothing in the two years it keeps.
+const unpaid = (g: Game) => {
+  const t = shown(g)
+  return !!t && !t.receipts[0] && !t.receipts[1]
+}
+const carries = ({ state }: Game, cargo: string) =>
+  state.trains.some((t) => t.stops.some((s) => s.cars.some((c) => c === cargo)))
+
+const money: Lesson = {
+  id: 'money',
+  title: 'Money trouble',
+  about: 'A railroad that loses money. Find out why, and stop it.',
+  prepare() {
+    const { sim, state, at, order } = railway(1_400_000)
+    order(sim.sellBond(state))
+    // A line begun toward Kingsport and never finished.
+    order(sim.layTrack(state, [at[mill], sim.cell(15, 9)]))
+    order(sim.dispatch(state, shuttle(pine, mill, 'Lumber'), 'american'))
+    sim.tick(state, 11)
+    const hoppers = Array<'Grain'>(4).fill('Grain')
+    order(
+      sim.dispatch(
+        state,
+        [
+          { town: pine, cars: hoppers, wait: 'none' },
+          { town: mill, cars: [], wait: 'none' },
+        ],
+        'consolidation',
+      ),
+    )
+    sim.tick(state, 2 * year + 2 - state.time)
+    return state
+  },
+  steps: [
+    {
+      id: 'loss',
+      title: 'Read the loss',
+      what: 'Open the Books tab and find Operating result. A minus sign means a loss.',
+      why: 'Operating result is what running the railroad earns less what it costs. Building and bonds are counted apart.',
+      mark: ['aside nav button', 'Books'],
+      ready: (g) => g.tab === 'books',
+      after: 'Money goes out every month and none comes in.',
+    },
+    {
+      id: 'find',
+      title: 'Find a train that earns nothing',
+      what: 'Press Inspect map and tap train № 1. Look at Receipts and Share of cars filled.',
+      why: 'Train № 1 pulls a Stake car for lumber, but Pine Ridge cuts timber. It never gets a load, and still costs upkeep.',
+      mark: ['.tools button', 'Inspect map'],
+      ready: unpaid,
+      after: 'An empty train is all cost.',
+    },
+    {
+      id: 'car',
+      title: 'Give it the right car',
+      what: 'On train № 1, at stop 1, press + Car, then + Log flat. Then press Stake car · Lumber × to remove it.',
+      why: 'Changing cars costs nothing. Timber rides on a Log flat, and Mill Creek buys it.',
+      mark: ['aside button', '+ Car'],
+      done: (g) => runs(g, pine, mill, 'Timber').length > 0,
+      after: 'The train has work now.',
+    },
+    {
+      id: 'paid',
+      title: 'See it paid',
+      what: 'Press 2× or 5× and wait for timber to reach Mill Creek.',
+      why: 'One paid load is worth far more than a train costs to run for a year.',
+      mark: ['.speeds button', '5×'],
+      done: (g) => g.state.markets[mill].delivered.Timber > 0,
+      after: 'Money is coming in.',
+    },
+    {
+      id: 'retire',
+      title: 'Retire a useless train',
+      what: 'Open train № 2 with the arrows ‹ › and press Retire train, near the foot of its page.',
+      why: 'Its Hoppers are for grain, and neither town has any. Nothing is paid back, but its upkeep stops.',
+      mark: ['aside button', 'Retire train'],
+      done: (g) => !carries(g, 'Grain'),
+      after: 'That cost is gone.',
+    },
+    {
+      id: 'spur',
+      title: 'Take up unused track',
+      what: 'A line runs east from Mill Creek and stops short. Open Signals, tap a ringed square, then press Remove.',
+      why: 'Track costs upkeep, used or not. Its land brings back part of the price.',
+      mark: ['aside button', 'Remove'],
+      squares: (g) => [g.sim.cell(12, 8), g.sim.cell(15, 9)],
+      done: (g) => !g.state.track.some((line) => line.slice(0, 2).includes(g.sim.cell(15, 9))),
+      after: 'The line is gone, and the land is sold.',
+    },
+    {
+      id: 'bond',
+      title: 'Repay a bond',
+      what: 'Open Shares & bonds and press Repay the 5% bond.',
+      why: 'A bond gives cash now and costs interest every December. Repay the dearest first. In good times a new one costs less.',
+      mark: ['aside button', 'Repay the'],
+      done: (g) => g.state.bonds.length < 2,
+      after: 'Less interest is due from now on.',
+    },
+    {
+      id: 'shares',
+      title: 'Shares and stockholders',
+      what: 'Under Shares, read the price, and what Buy and Sell would cost.',
+      why: 'Selling shares raises cash without a bond. Stockholders judge the price every two years and may replace you. Holding half the shares stops that.',
+      mark: ['aside nav button', 'Shares & bonds'],
+      ready: (g) => g.tab === 'shares',
+      after: 'Watch the price as the losses end.',
+    },
+    {
+      id: 'report',
+      title: 'If money runs out',
+      what: 'Open Books once more and compare the two years. A report also appears every two years.',
+      why: 'Cash below nothing costs interest, and Declare bankruptcy is the last way out. These steps will not save every railroad.',
+      mark: ['aside nav button', 'Books'],
+      ready: (g) => g.tab === 'books',
+      after: '',
+    },
+  ],
+}
+
+export const lessons: Lesson[] = [first, traffic, money]
 export const lessonOf = (id: string) => lessons.find((l) => l.id === id)
