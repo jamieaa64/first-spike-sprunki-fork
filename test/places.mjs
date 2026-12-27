@@ -7,7 +7,7 @@ const sim = createSimulation(valley)
 const [mill, kingsport] = [1, 3]
 const [camp, farm, pit] = [5, 6, 7]
 function line(a, b, world = sim) {
-  const s = world.fresh(100000)
+  const s = world.fresh(10000000)
   s.competition = 'off'
   s.shares.treasury = s.shares.total / 2
   assert.ok(world.build(s, [world.towns[a].p, world.towns[b].p], 'masonry'))
@@ -87,7 +87,7 @@ test('rivals stay in the towns', () => {
     const world = createSimulation(scenario)
     let stations = 0
     for (let seed = 1; seed <= 8; seed++) {
-      const s = world.fresh(1e6, seed)
+      const s = world.fresh(100000000, seed)
       s.competition = 'cutthroat'
       s.shares.treasury = s.shares.total / 2
       const [a, b] = [camp, farm].map((i) => (scenario === bend ? i + 3 : i))

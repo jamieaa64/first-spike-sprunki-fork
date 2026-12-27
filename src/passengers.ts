@@ -3,7 +3,7 @@
 export const seats = 20
 // `size` is how many people a town sends, and `limit` the most who wait.
 export const passengerOffice = (sizes: number[], limit: number) => ({
-  waiting: sizes.map((size) => Math.min(limit, size * 12)),
+  waiting: sizes.map((size) => Math.min(limit, size * 2)),
   fares: 0,
   riders: 0,
 })

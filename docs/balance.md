@@ -2,19 +2,45 @@
 
 [Handbook](README.md) · Measurements from [190970d](https://github.com/keiserjb/first-spike/tree/190970d0c9960dab48849e4ff95991c96afda2bb)
 
-**These figures predate the current pay rules and running costs.** They are kept as a baseline. Under the current rules, the same ten minutes on the same line end as follows. The run covers ten years, and [prices](operations.md#what-a-dollar-buys) fall during it.
+**Current behavior.** Since December 26, 2026 the game uses the original's prices, pay, upkeep and supply on every map, as listed under [money](operations.md#money). Only the first section below was measured with them. Everything after it is a record of earlier rules, and its amounts no longer apply.
 
-| Traffic | Best purchase | Rate at the start | Receipts | Upkeep | Ending cash |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Passengers | Ten-Wheeler, one coach | $4.45 | $4,515 | $354 | $6,921 |
-| Timber | American, one car | $87 | $3,081 | $324 | $6,817 |
-| Mail | Ten-Wheeler, two cars | $72 | $10,848 | $372 | $12,996 |
+## With the original's amounts
 
-These runs use normal rates: the script treats both stations as long established, so the [new station](operations.md#new-stations) double rate is left out. A real opening earns more in its first two years. Priority shipments are dropped as they appear, since they are chance income. The script holds the [economy](operations.md#the-economy) at normal times. The first station's engine shop services the train, so its upkeep is a quarter after the first arrival. Timber is still held to 36 loads by the full sawmill. Coach and mail counts apply at both stops, so mail now loads in both directions. The rest of this page describes the baseline. Its amounts predate the tenfold price cut.
+**Measured 2026-12-26.** The question is not whether a railway survives by itself. It should not. The owner's rule is that staying solvent takes strategy, and that a careless line should often lose money. So this counts lines that were chosen without thought: from each city to its nearest neighbor or its fifth nearest, with one train, and no advice taken. The figure is the share of lines whose yearly receipts do not cover their upkeep.
+
+| Map | First year | Riders, nearest | Riders, fifth nearest | Freight, nearest | Freight, fifth nearest |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Eastern USA | 1830 | 19% | 17% | 44% | 27% |
+| Western USA | 1866 | 58% | 23% | 79% | 59% |
+| England | 1828 | 0% | 0% | 53% | 44% |
+| Central Europe | 1900 | 26% | 8% | 61% | 58% |
+| Japan | 1872 | 41% | 35% | 82% | 79% |
+| South Africa | 1870 | 100% | 100% | 100% | 95% |
+| Australia | 1855 | 88% | 50% | 88% | 73% |
+| South America | 1870 | 90% | 73% | 80% | 69% |
+
+Lines between the fourteen largest cities, no more than 45 squares apart, were tried as well, with two coaches and a car of mail. Most of them added to the cash in their third and fourth years, after the interest on the first bond. The best earned these sums in a year:
+
+| Map | Lines that gained, of those tried | Best line | Gain in a year |
+| --- | --- | --- | ---: |
+| Eastern USA | 28 of 28 | Baltimore to Philadelphia | 169,000 |
+| Western USA | 24 of 24 | Kansas City to St. Louis | 446,000 |
+| England | 25 of 25 | Manchester to Leeds | 116,000 |
+| Central Europe | 16 of 16 | Cologne to Paris | 290,000 |
+| Japan | 24 of 30 | Nagoya to Tokyo | 129,000 |
+| South Africa | 22 of 25 | Molepolole to Potchefstroom | 174,000 |
+| Australia | 25 of 26 | Castlemaine to Melbourne | 110,000 |
+| South America | 18 of 19 | Santa Fe to Buenos Aires | 143,000 |
+
+Rivals were off in both tests, and the lines were tried one at a time. Rivals, rate wars, floods and the stockholders all make a real game harder. The maps are not meant to be equal, and South Africa is the hardest. A person's game is the test that counts.
+
+The bridge price was halved after these runs, so lines over water now do slightly better than shown.
 
 ## Forty years on each map
 
-**Measured last on 2026-12-26**, with harbors, landings and power plants, the new engines, gentler hills and ferries, and mail and passenger trains going first. An automatic player ran each map three times from its first year for 40 years, as described below. It now also lays second track and signal towers. Figures are net worth in dollars or pounds of the day. The last column divides by the [price index](operations.md#what-a-dollar-buys), so that careers in different years can be compared.
+**These figures are from before December 26, 2026,** when prices, pay, upkeep and supply became [the original's](operations.md#money). 
+
+**Measured last on 2026-12-26**, with harbors, landings and power plants, the new engines, gentler hills and ferries, and mail and passenger trains going first. An automatic player ran each map three times from its first year for 40 years, as described below. It now also lays second track and signal towers. Figures are net worth in dollars or pounds of the day. The last column divides by the price index the game then used, so that careers in different years can be compared.
 
 | Map | After 10 years, average | After 40 years, range | Average | In money of 1872 |
 | --- | ---: | ---: | ---: | ---: |

@@ -1,5 +1,4 @@
 // Blocks, signals and towers, and which train may go next.
-import { priced } from '../prices.ts'
 import {
   blocksOf,
   type Block,
@@ -254,14 +253,14 @@ export function createSignals({
     if (ends.some((q) => isBridge(p, q))) return 'No towers on bridges.'
     if (ends.some((q) => isFerry(p, q))) return 'No towers on ferries.'
     if (inTunnel(s, p)) return 'No towers in tunnels.'
-    return priced(s, towerPrice) > s.cash ? 'Insufficient funds.' : ''
+    return towerPrice > s.cash ? 'Insufficient funds.' : ''
   }
 
   function buildTower(s: State, p: number) {
     if (towerError(s, p)) return false
     s.towers.push(p)
     s.queues = []
-    post(s, 'construction', -priced(s, towerPrice))
+    post(s, 'construction', -towerPrice)
     for (const t of s.trains) settle(s, t)
     return true
   }

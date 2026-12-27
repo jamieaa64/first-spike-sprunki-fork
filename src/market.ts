@@ -122,10 +122,10 @@ export function markets(industry: Catchment[]) {
     stock: ledger((c) =>
       c === 'Mail'
         ? site.buys.includes('Mail')
-          ? 4
+          ? 1
           : 0
         : site.sites.some((f) => f.output === c && !f.input)
-          ? 6
+          ? 1
           : 0,
     ),
     orders: ledger((c) => (site.buys.includes(c) ? maxOrders : 0)),

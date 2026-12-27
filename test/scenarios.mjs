@@ -41,7 +41,7 @@ test('Cedar Bend can be won from starting cash through freight operations alone'
   // The next line waits until it can be paid for.
   const route = (a, b, cargo) => {
     const ends = [sim.towns[a].p, sim.towns[b].p]
-    const price = () => sim.survey(s, ends, 'masonry').cost + 1700
+    const price = () => sim.survey(s, ends, 'masonry').cost + 50000
     while (s.cash < price() && s.time < 20 * 240) sim.tick(s, 5)
     // Stone, so that floods seldom stop the trains.
     assert.ok(sim.build(s, ends, 'masonry'))

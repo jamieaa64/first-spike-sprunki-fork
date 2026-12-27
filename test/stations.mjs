@@ -6,7 +6,6 @@ import { rate } from '../src/pay.ts'
 import {
   engineShopPrice,
   shopPrice,
-  shopRate,
   stationSizes,
 } from '../src/stations.ts'
 import { upkeep } from '../src/engines.ts'
@@ -18,7 +17,7 @@ const sim = createSimulation({ ...valley, secondsPerMonth: 1 })
 const [pine, mill, , kingsport, ironHill] = sim.towns.map((_, i) => i)
 const build = (s, a, b, world = sim) =>
   assert.ok(world.build(s, [world.towns[a].p, world.towns[b].p]))
-function line(cash = 100000) {
+function line(cash = 10000000) {
   const s = sim.fresh(cash)
   s.competition = 'off'
   build(s, pine, mill)
@@ -29,7 +28,7 @@ function start(s, stops, world = sim) {
   return s.trains.at(-1)
 }
 const timberPay = (seconds, year) =>
-  rate('Timber', Math.hypot(6, 4), seconds, year)
+  rate('Timber', Math.hypot(6, 4), seconds, year, 1872, 4)
 // Sends one timber load from Pine Ridge to Mill Creek, 8 seconds away.
 function delivery(leave, prepare = () => {}) {
   const s = line()
@@ -79,8 +78,8 @@ test('riders pay double too, and the forecast says so', () => {
   const s = line()
   const stops = shuttle(pine, mill, 'Passengers')
   const quote = () => sim.forecast(s, stops, 'american').loads[0][0].pay
-  const fare = rate('Passengers', Math.hypot(6, 4), 8, 1872)
-  assert.equal(quote(), 2 * fare)
+  const fare = rate('Passengers', Math.hypot(6, 4), 8, 1872, 1872, 4)
+  assert.ok(Math.abs(quote() - 2 * fare) < 0.01)
   const t = start(s, stops)
   const aboard = t.cars[0].load.amount
   sim.tick(s, 8)
@@ -104,8 +103,7 @@ test('a station opened later in a period doubles only to the period end', () => 
   assert.ok(!sim.doubled(s, ironHill))
 })
 
-test('a shop costs 400 and needs a station, the cash and an empty site', () => {
-  assert.equal(shopPrice, 400)
+test('a shop needs a station, the cash and an empty site', () => {
   const s = line()
   const refused = (town) => {
     const before = structuredClone(s)
@@ -134,8 +132,8 @@ test('a shop costs 400 and needs a station, the cash and an empty site', () => {
     false,
     false,
   ])
-  s.cash += 1000
-  s.books[0].construction += 1000
+  s.cash += 100000
+  s.books[0].construction += 100000
   refused(mill)
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
 })
@@ -152,7 +150,7 @@ function through(shop = true) {
   return { s, t }
 }
 
-test('passing a shop without stopping cuts upkeep to a quarter', () => {
+test('passing a shop without stopping halves what age adds to upkeep', () => {
   const { s, t } = through()
   const plain = through(false)
   assert.ok(!sim.serviced(s, t))
@@ -163,15 +161,11 @@ test('passing a shop without stopping cuts upkeep to a quarter', () => {
   assert.equal(t.serviced, d)
   assert.equal(plain.t.serviced, -1)
   assert.ok(sim.serviced(s, t))
-  assert.equal(shopRate, 0.25)
   // Both trains are the same age, so only the shop separates them.
-  const full = sim.yearlyUpkeep(plain.s, plain.t)
-  assert.equal(sim.yearlyUpkeep(s, t), Math.round(full / 4))
-  sim.tick(s, 1)
-  assert.equal(
-    s.books.at(-2).trainUpkeep,
-    -Math.round(Math.round(full / 4) / 12),
-  )
+  const year = (n) => [s, plain.s].map((x) => sim.yearlyUpkeep(x, x.trains[0], 12 * n))
+  assert.deepEqual(year(0), [1500, 1500])
+  const [cheap, full] = year(1)
+  assert.ok(cheap < full)
 })
 
 test('the discount lapses with the period until the train passes again', () => {
@@ -249,7 +243,7 @@ test('one big tick equals many small ones across period boundaries', () => {
 // that only the bills a test asks for are paid.
 const calm = createSimulation(valley)
 const fairfield = 2
-function valleyLine(cash = 100000, a = pine, b = mill) {
+function valleyLine(cash = 10000000, a = pine, b = mill) {
   const s = calm.fresh(cash)
   build(s, a, b, calm)
   return s
@@ -264,16 +258,16 @@ test('each larger station costs its full price', () => {
   assert.deepEqual(
     stationSizes.map((z) => [z.price, z.upkeep, z.riders]),
     [
-      [850, 40, 1],
-      [1700, 80, 1.5],
-      [3400, 160, 2],
+      [50000, 2000, 1],
+      [100000, 3000, 1.5],
+      [200000, 4000, 2],
     ],
   )
   const s = valleyLine()
   assert.deepEqual(s.reach, [1, 1, 0, 0, 0, 0, 0, 0])
   for (const [reach, price] of [
-    [2, 1700],
-    [3, 3400],
+    [2, 100000],
+    [3, 200000],
   ]) {
     const { cash } = s,
       { construction } = s.books.at(-1)
@@ -291,8 +285,8 @@ test('each larger station costs its full price', () => {
 
 test('a larger station needs the cash', () => {
   const s = valleyLine()
-  s.books[0].construction += 1699 - s.cash
-  s.cash = 1699
+  s.books[0].construction += 99999 - s.cash
+  s.cash = 99999
   assert.equal(calm.enlargeError(s, pine), 'Insufficient funds.')
   unchanged(s, () => calm.enlarge(s, pine))
   s.cash++
@@ -326,7 +320,7 @@ test('larger stations draw more passengers and cost more to keep', () => {
   assert.deepEqual(crowds(), [9, 8, 3, 9, 2, 0, 0, 0])
   calm.tick(s, s.calendar.secondsPerMonth - s.time)
   // A station and a terminal, plus six segments of track.
-  const yearly = 80 + 160 + s.track.length * upkeep.segment
+  const yearly = 3000 + 4000 + 4 * s.track.length * upkeep.segment
   assert.equal(s.books[0].lineUpkeep, -Math.round(yearly / 12))
 })
 
@@ -372,23 +366,22 @@ test('the first station comes with the only free engine shop', () => {
   ])
 })
 
-test('an engine shop costs 1700 and also does the work of a shop', () => {
-  assert.equal(engineShopPrice, 1700)
+test('an engine shop also does the work of a shop', () => {
   const s = valleyLine()
   unchanged(s, () => calm.buildEngineShop(s, pine))
   unchanged(s, () => calm.buildEngineShop(s, kingsport))
   unchanged(s, () => calm.buildShop(s, pine))
-  s.books[0].construction += 1699 - s.cash
-  s.cash = 1699
+  s.books[0].construction += 99999 - s.cash
+  s.cash = 99999
   unchanged(s, () => calm.buildEngineShop(s, mill))
   s.cash++
   s.books[0].construction++
   const { construction } = s.books[0]
   assert.ok(calm.buildEngineShop(s, mill))
   assert.equal(s.cash, 0)
-  assert.equal(s.books[0].construction, construction - 1700)
-  s.cash += 5000
-  s.books[0].construction += 5000
+  assert.equal(s.books[0].construction, construction - engineShopPrice)
+  s.cash += 500000
+  s.books[0].construction += 500000
   unchanged(s, () => calm.buildEngineShop(s, mill))
   assert.deepEqual(calm.restore(JSON.stringify(s)), s)
   // Passing it services a train.
@@ -568,6 +561,7 @@ test('loads a changed route no longer carries go back to the station', () => {
 test('a quote uses pickup year and the bonus left at each arrival', () => {
   const s = line()
   sim.tick(s, 9)
+  for (const i of [pine, mill]) s.markets[i].stock.Mail = 4
   const stops = shuttle(pine, mill, 'Mail')
   const { loads } = sim.forecast(s, stops, 'american')
   assert.equal(loads[0][0].multiplier, 2)

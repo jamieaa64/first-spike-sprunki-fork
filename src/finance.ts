@@ -1,11 +1,11 @@
 // Bonds, stock and the economy, after the original's rules.
 
 // The original opens with a bond and an equal sum from stockholders.
-export const bondValue = 4000
+export const bondValue = 500000
 export const openingRate = 4
-export const sharesIssued = 1000
+export const sharesIssued = 100000
 // Every trade is for this many shares, a tenth of the opening issue.
-export const lot = 100
+export const lot = 10000
 export const splitPrice = 100
 
 export const climates = [

@@ -6,13 +6,13 @@ Generated with `node scripts/atlas.mjs` using [scenario data](../src/scenarios.t
 
 Coordinates are column, row from the top left, starting at zero. New riders are added per destination every six seconds, subject to the queue cap. Alternate depot rows show land tiles where coverage differs from the town center.
 
-Each route uses a fresh treasury, centered stations, no bends and one American 4-4-0 coach. Fares are normal 1872 rates, without the bonus for new stations. Build includes track and two depots. Add $1,600 to start the train. Bridge and mountain counts are charged segments. A blank time and fare mean construction failed the opening survey.
+Each route uses a fresh treasury, centered stations, no bends and one American 4-4-0 coach. Fares are normal 1872 rates, without the bonus for new stations. Build includes track and two depots. Add $30,000 to start the train. Bridge and mountain counts are charged segments. A blank time and fare mean construction failed the opening survey.
 
 The last two columns show matching freight markets, including goods that need an upstream service first. Farms, camps and mines appear only with places that buy their goods, and have no riders. Every pair of towns also supports mail and passengers once connected. Figures use the survey in the listed direction.
 
 ## Great Divide
 
-64 × 40 tiles · $9,500 starting cash · Serve all 20 towns.
+64 × 40 tiles · $1,000,000 starting cash · Serve all 20 towns.
 
 Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to make furniture.
 
@@ -64,277 +64,277 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 
 | Town pair | Build | Bridge / mountain | One way | Per rider | First to second | Second to first |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| Harrow ↔ Stillwater | $2,840 | 0 / 0 | 8s | $3.07 | Timber | — |
-| Harrow ↔ Colby | $3,470 | 0 / 0 | 12s | $4.17 | — | Grain |
-| Harrow ↔ Marlow | $4,070 | 0 / 0 | 16s | $5.05 | — | Furniture |
-| Harrow ↔ Redfield | $4,550 | 0 / 0 | 20s | $6.27 | — | — |
-| Harrow ↔ Ashford | $5,480 | 0 / 0 | 26s | $7.13 | Timber | — |
-| Harrow ↔ Port Lomas | $6,920 | 0 / 0 | 36s | $9.55 | — | Furniture |
-| Harrow ↔ Cutler | $6,170 | 0 / 0 | 30s | $9.04 | — | Grain |
-| Harrow ↔ Norwood | $5,600 | 0 / 5 | 19s | $6 | — | — |
-| Harrow ↔ Brandt | $5,750 | 0 / 4 | 22s | $5.95 | Timber | — |
-| Harrow ↔ Linden | $5,360 | 0 / 0 | 25s | $7.68 | Timber | — |
-| Harrow ↔ Eastmoor | $8,150 | 2 / 5 | — | — | — | Grain |
-| Harrow ↔ Halloway | $8,840 | 2 / 5 | — | — | — | Furniture |
-| Harrow ↔ Dunmore | $8,840 | 2 / 4 | — | — | — | — |
-| Harrow ↔ Vesper | $9,470 | 1 / 3 | — | — | Timber | — |
-| Harrow ↔ Quarry Bend | $9,470 | 2 / 5 | — | — | Timber | — |
-| Harrow ↔ Sable Creek | $9,710 | 2 / 4 | — | — | Timber | — |
-| Harrow ↔ Union Fork | $11,270 | 2 / 5 | — | — | — | Grain |
-| Harrow ↔ Garrison | $12,560 | 2 / 7 | — | — | — | — |
-| Harrow ↔ Cape Orchard | $12,680 | 2 / 6 | — | — | — | Furniture |
-| Harrow ↔ Long Acre | $4,910 | 0 / 0 | 22s | — | — | Grain |
-| Harrow ↔ Prairie Farm | $10,640 | 2 / 4 | — | — | — | Grain |
-| Harrow ↔ Low Meadow | $8,240 | 2 / 0 | — | — | — | Grain |
-| Stillwater ↔ Colby | $2,900 | 0 / 0 | 9s | $3.13 | Lumber | Grain |
-| Stillwater ↔ Marlow | $2,930 | 0 / 0 | 9s | $3.02 | Lumber | — |
-| Stillwater ↔ Redfield | $3,890 | 0 / 0 | 15s | $4.69 | — | Timber |
-| Stillwater ↔ Ashford | $4,340 | 0 / 0 | 18s | $5.47 | — | — |
-| Stillwater ↔ Port Lomas | $5,780 | 0 / 0 | 28s | $7.75 | Lumber | — |
-| Stillwater ↔ Cutler | $5,270 | 0 / 0 | 24s | $7.41 | Lumber | Grain |
-| Stillwater ↔ Norwood | $5,360 | 0 / 5 | 17s | $5.06 | — | Timber |
-| Stillwater ↔ Brandt | $5,030 | 0 / 5 | 15s | $4.56 | — | — |
-| Stillwater ↔ Linden | $4,220 | 0 / 0 | 18s | $5.71 | — | — |
-| Stillwater ↔ Eastmoor | $7,550 | 2 / 5 | 29s | $8.32 | Lumber | Grain |
-| Stillwater ↔ Halloway | $7,880 | 2 / 5 | 31s | $8.61 | Lumber | — |
-| Stillwater ↔ Dunmore | $6,920 | 2 / 0 | 33s | $8.86 | — | Timber |
-| Stillwater ↔ Vesper | $8,000 | 2 / 0 | — | — | — | — |
-| Stillwater ↔ Quarry Bend | $9,230 | 2 / 5 | — | — | — | — |
-| Stillwater ↔ Sable Creek | $8,990 | 2 / 5 | — | — | — | — |
-| Stillwater ↔ Union Fork | $10,430 | 2 / 5 | — | — | Lumber | Grain |
-| Stillwater ↔ Garrison | $12,080 | 2 / 9 | — | — | — | Timber |
-| Stillwater ↔ Cape Orchard | $11,720 | 2 / 6 | — | — | Lumber | — |
-| Stillwater ↔ Pike Camp | $2,960 | 0 / 0 | 9s | — | — | Timber |
-| Stillwater ↔ Long Acre | $3,770 | 0 / 0 | 14s | — | — | Grain |
-| Stillwater ↔ Fen Camp | $6,650 | 2 / 2 | 28s | — | — | Timber |
-| Stillwater ↔ Prairie Farm | $9,920 | 2 / 5 | — | — | — | Grain |
-| Stillwater ↔ Tall Pines | $12,650 | 2 / 8 | — | — | — | Timber |
-| Stillwater ↔ Low Meadow | $7,100 | 2 / 0 | 34s | — | — | Grain |
-| Colby ↔ Marlow | $3,170 | 0 / 0 | 10s | $3.63 | Grain | Furniture |
-| Colby ↔ Redfield | $3,020 | 0 / 0 | 9s | $3.37 | Grain | — |
-| Colby ↔ Ashford | $3,950 | 0 / 0 | 16s | $5.11 | Grain | Lumber |
-| Colby ↔ Port Lomas | $5,570 | 0 / 0 | 27s | $7.94 | Grain | Furniture |
-| Colby ↔ Cutler | $4,640 | 0 / 0 | 20s | $5.99 | — | — |
-| Colby ↔ Norwood | $6,800 | 0 / 6 | 25s | $7.06 | Grain | — |
-| Colby ↔ Brandt | $4,670 | 0 / 0 | 20s | $6.33 | Grain | Lumber |
-| Colby ↔ Linden | $4,820 | 0 / 0 | 21s | $6.20 | Grain | — |
-| Colby ↔ Eastmoor | $7,550 | 2 / 0 | 37s | $9.92 | — | — |
-| Colby ↔ Halloway | $7,280 | 2 / 0 | 35s | $10.38 | Grain | Furniture |
-| Colby ↔ Dunmore | $7,520 | 2 / 0 | 37s | $9.72 | Grain | — |
-| Colby ↔ Vesper | $8,600 | 2 / 0 | — | — | Grain | — |
-| Colby ↔ Quarry Bend | $9,230 | 2 / 0 | — | — | Grain | — |
-| Colby ↔ Sable Creek | $8,750 | 2 / 0 | — | — | Grain | Lumber |
-| Colby ↔ Union Fork | $10,430 | 2 / 0 | — | — | — | — |
-| Colby ↔ Garrison | $11,720 | 2 / 5 | — | — | Grain | — |
-| Colby ↔ Cape Orchard | $12,080 | 2 / 5 | — | — | Grain | Furniture |
-| Marlow ↔ Redfield | $3,110 | 0 / 0 | 10s | $3.63 | Furniture | — |
-| Marlow ↔ Ashford | $3,110 | 0 / 0 | 10s | $3.54 | — | Lumber |
-| Marlow ↔ Port Lomas | $4,550 | 0 / 0 | 20s | $5.79 | — | — |
-| Marlow ↔ Cutler | $4,400 | 0 / 0 | 19s | $5.38 | Furniture | Grain |
-| Marlow ↔ Norwood | $4,310 | 0 / 0 | 18s | $5.74 | Furniture | — |
-| Marlow ↔ Brandt | $3,440 | 0 / 0 | 12s | $3.95 | — | Lumber |
-| Marlow ↔ Linden | $3,350 | 0 / 0 | 12s | $3.70 | Furniture | Coal |
-| Marlow ↔ Eastmoor | $6,320 | 2 / 0 | 29s | $7.76 | Furniture | Grain |
-| Marlow ↔ Halloway | $5,930 | 2 / 0 | 26s | $7.93 | — | — |
-| Marlow ↔ Dunmore | $6,050 | 2 / 0 | 27s | $7.38 | Furniture | — |
-| Marlow ↔ Vesper | $7,130 | 2 / 0 | 34s | $9.31 | Furniture | Coal |
-| Marlow ↔ Quarry Bend | $8,000 | 2 / 0 | — | — | Furniture | Coal |
-| Marlow ↔ Sable Creek | $7,520 | 2 / 0 | 37s | $10.12 | — | Lumber |
-| Marlow ↔ Union Fork | $9,200 | 2 / 0 | — | — | Furniture | Grain |
-| Marlow ↔ Garrison | $10,250 | 2 / 5 | — | — | Furniture | — |
-| Marlow ↔ Cape Orchard | $10,400 | 1 / 5 | — | — | — | — |
-| Marlow ↔ Upper Pit | $3,470 | 0 / 0 | 12s | — | — | Coal |
-| Marlow ↔ Long Acre | $2,540 | 0 / 0 | 6s | — | — | Grain |
-| Marlow ↔ Gray Pit | $6,920 | 2 / 0 | 33s | — | — | Coal |
-| Marlow ↔ Prairie Farm | $8,090 | 2 / 0 | — | — | — | Grain |
-| Marlow ↔ Low Meadow | $6,140 | 2 / 0 | 28s | — | — | Grain |
-| Redfield ↔ Ashford | $3,080 | 0 / 0 | 10s | $3.27 | Timber | — |
-| Redfield ↔ Port Lomas | $4,790 | 0 / 0 | 22s | $5.95 | — | Furniture |
-| Redfield ↔ Cutler | $3,320 | 0 / 0 | 11s | $3.90 | — | Grain |
-| Redfield ↔ Norwood | $5,630 | 0 / 0 | 27s | $8.28 | — | — |
-| Redfield ↔ Brandt | $4,850 | 0 / 0 | 22s | $6.19 | Timber | — |
-| Redfield ↔ Linden | $4,160 | 0 / 0 | 17s | $5.47 | Timber | — |
-| Redfield ↔ Eastmoor | $7,730 | 2 / 0 | 38s | $10.16 | — | Grain |
-| Redfield ↔ Halloway | $7,340 | 2 / 0 | 35s | $9.76 | — | Furniture |
-| Redfield ↔ Dunmore | $6,740 | 2 / 0 | 31s | $9.31 | — | — |
-| Redfield ↔ Vesper | $7,820 | 2 / 0 | 39s | $10.22 | Timber | — |
-| Redfield ↔ Quarry Bend | $9,410 | 2 / 0 | — | — | Timber | — |
-| Redfield ↔ Sable Creek | $8,930 | 2 / 0 | — | — | Timber | — |
-| Redfield ↔ Union Fork | $10,610 | 2 / 0 | — | — | — | Grain |
-| Redfield ↔ Garrison | $11,300 | 2 / 5 | — | — | — | — |
-| Redfield ↔ Cape Orchard | $11,300 | 2 / 5 | — | — | — | Furniture |
-| Redfield ↔ Long Acre | $3,470 | 0 / 0 | 12s | — | — | Grain |
-| Redfield ↔ Prairie Farm | $9,500 | 2 / 0 | — | — | — | Grain |
-| Redfield ↔ Low Meadow | $6,830 | 2 / 0 | 32s | — | — | Grain |
-| Ashford ↔ Port Lomas | $3,410 | 0 / 0 | 12s | $3.97 | Lumber | — |
-| Ashford ↔ Cutler | $3,110 | 0 / 0 | 10s | $3.63 | Lumber | Grain |
-| Ashford ↔ Norwood | $5,600 | 0 / 0 | 27s | $7.29 | — | Timber |
-| Ashford ↔ Brandt | $4,190 | 0 / 0 | 17s | $5.35 | — | — |
-| Ashford ↔ Linden | $3,140 | 0 / 0 | 10s | $3.48 | — | — |
-| Ashford ↔ Eastmoor | $6,710 | 2 / 0 | 31s | $9.20 | Lumber | Grain |
-| Ashford ↔ Halloway | $6,530 | 3 / 0 | 29s | $7.76 | Lumber | — |
-| Ashford ↔ Dunmore | $5,480 | 2 / 0 | 23s | $7.11 | — | Timber |
-| Ashford ↔ Vesper | $6,650 | 3 / 0 | 30s | $8 | — | — |
-| Ashford ↔ Quarry Bend | $8,600 | 3 / 0 | — | — | — | — |
-| Ashford ↔ Sable Creek | $7,910 | 2 / 0 | — | — | — | — |
-| Ashford ↔ Union Fork | $9,800 | 3 / 0 | — | — | Lumber | Grain |
-| Ashford ↔ Garrison | $10,040 | 2 / 4 | — | — | — | Timber |
-| Ashford ↔ Cape Orchard | $9,920 | 2 / 5 | — | — | Lumber | — |
-| Ashford ↔ Pike Camp | $5,480 | 0 / 0 | 26s | — | — | Timber |
-| Ashford ↔ Long Acre | $2,630 | 0 / 0 | 7s | — | — | Grain |
-| Ashford ↔ Fen Camp | $5,330 | 2 / 0 | 22s | — | — | Timber |
-| Ashford ↔ Prairie Farm | $8,960 | 2 / 2 | — | — | — | Grain |
-| Ashford ↔ Tall Pines | $9,170 | 2 / 0 | — | — | — | Timber |
-| Ashford ↔ Low Meadow | $5,450 | 2 / 0 | 23s | — | — | Grain |
-| Port Lomas ↔ Cutler | $4,010 | 0 / 0 | 16s | $5.19 | Furniture | Grain |
-| Port Lomas ↔ Norwood | $5,960 | 0 / 0 | 29s | $8.74 | Furniture | — |
-| Port Lomas ↔ Brandt | $4,550 | 0 / 0 | 19s | $6.53 | — | Lumber |
-| Port Lomas ↔ Linden | $3,260 | 0 / 0 | 11s | $3.82 | Furniture | Coal |
-| Port Lomas ↔ Eastmoor | $6,710 | 2 / 0 | 31s | $8.62 | Furniture | Grain |
-| Port Lomas ↔ Halloway | $5,420 | 2 / 0 | 23s | $7.06 | — | — |
-| Port Lomas ↔ Dunmore | $4,490 | 2 / 0 | 16s | $5.05 | Furniture | — |
-| Port Lomas ↔ Vesper | $4,730 | 2 / 0 | 18s | $5.74 | Furniture | Coal |
-| Port Lomas ↔ Quarry Bend | $7,760 | 2 / 0 | 39s | $10.91 | Furniture | Coal |
-| Port Lomas ↔ Sable Creek | $6,710 | 1 / 0 | 33s | $9.45 | — | Lumber |
-| Port Lomas ↔ Union Fork | $8,390 | 1 / 0 | — | — | Furniture | Grain |
-| Port Lomas ↔ Garrison | $8,840 | 1 / 4 | — | — | Furniture | — |
-| Port Lomas ↔ Cape Orchard | $8,090 | 2 / 4 | — | — | — | — |
-| Port Lomas ↔ Upper Pit | $5,480 | 0 / 0 | 26s | — | — | Coal |
-| Port Lomas ↔ Long Acre | $3,710 | 0 / 0 | 14s | — | — | Grain |
-| Port Lomas ↔ Gray Pit | $5,720 | 2 / 0 | 25s | — | — | Coal |
-| Port Lomas ↔ Prairie Farm | $8,450 | 2 / 4 | — | — | — | Grain |
-| Port Lomas ↔ Low Meadow | $3,740 | 2 / 0 | 11s | — | — | Grain |
-| Cutler ↔ Norwood | $7,010 | 0 / 0 | 36s | $9.73 | Grain | — |
-| Cutler ↔ Brandt | $5,600 | 0 / 0 | 27s | $7.69 | Grain | Lumber |
-| Cutler ↔ Linden | $4,460 | 0 / 0 | 19s | $5.90 | Grain | — |
-| Cutler ↔ Eastmoor | $8,030 | 2 / 0 | — | — | — | — |
-| Cutler ↔ Halloway | $7,640 | 2 / 0 | 38s | $9.97 | Grain | Furniture |
-| Cutler ↔ Dunmore | $6,800 | 2 / 0 | 32s | $8.64 | Grain | — |
-| Cutler ↔ Vesper | $6,920 | 2 / 0 | 32s | $10.06 | Grain | — |
-| Cutler ↔ Quarry Bend | $9,710 | 2 / 0 | — | — | Grain | — |
-| Cutler ↔ Sable Creek | $9,440 | 3 / 0 | — | — | Grain | Lumber |
-| Cutler ↔ Union Fork | $10,910 | 2 / 0 | — | — | — | — |
-| Cutler ↔ Garrison | $11,150 | 1 / 4 | — | — | Grain | — |
-| Cutler ↔ Cape Orchard | $10,400 | 2 / 4 | — | — | Grain | Furniture |
-| Norwood ↔ Brandt | $3,110 | 0 / 0 | 10s | $3.54 | Timber | — |
-| Norwood ↔ Linden | $4,520 | 0 / 0 | 19s | $6.06 | Timber | — |
-| Norwood ↔ Eastmoor | $4,250 | 2 / 0 | 15s | $4.56 | — | Grain |
-| Norwood ↔ Halloway | $4,730 | 1 / 0 | 19s | $6.23 | — | Furniture |
-| Norwood ↔ Dunmore | $5,990 | 2 / 0 | 27s | $7.30 | — | — |
-| Norwood ↔ Vesper | $7,430 | 2 / 0 | 36s | $9.73 | Timber | — |
-| Norwood ↔ Quarry Bend | $5,570 | 2 / 0 | 23s | $7.61 | Timber | — |
-| Norwood ↔ Sable Creek | $6,050 | 2 / 0 | 27s | $7.38 | Timber | — |
-| Norwood ↔ Union Fork | $7,370 | 2 / 0 | 36s | $9.85 | — | Grain |
-| Norwood ↔ Garrison | $8,180 | 2 / 0 | — | — | — | — |
-| Norwood ↔ Cape Orchard | $9,290 | 1 / 4 | — | — | — | Furniture |
-| Norwood ↔ Long Acre | $4,670 | 0 / 0 | 21s | — | — | Grain |
-| Norwood ↔ Prairie Farm | $6,980 | 2 / 0 | 33s | — | — | Grain |
-| Norwood ↔ Low Meadow | $7,370 | 3 / 0 | 34s | — | — | Grain |
-| Brandt ↔ Linden | $3,110 | 0 / 0 | 10s | $3.54 | — | — |
-| Brandt ↔ Eastmoor | $4,580 | 2 / 0 | 17s | $5.06 | Lumber | Grain |
-| Brandt ↔ Halloway | $4,550 | 2 / 0 | 17s | $5.09 | Lumber | — |
-| Brandt ↔ Dunmore | $4,790 | 2 / 0 | 18s | $6.09 | — | Timber |
-| Brandt ↔ Vesper | $6,140 | 2 / 0 | 28s | $8.09 | — | — |
-| Brandt ↔ Quarry Bend | $6,260 | 2 / 0 | 28s | $7.79 | — | — |
-| Brandt ↔ Sable Creek | $5,780 | 2 / 0 | 25s | $7.65 | — | — |
-| Brandt ↔ Union Fork | $7,460 | 2 / 0 | 36s | $10.27 | Lumber | Grain |
-| Brandt ↔ Garrison | $8,750 | 2 / 4 | — | — | — | Timber |
-| Brandt ↔ Cape Orchard | $8,630 | 2 / 2 | — | — | Lumber | — |
-| Brandt ↔ Pike Camp | $5,120 | 0 / 4 | 17s | — | — | Timber |
-| Brandt ↔ Long Acre | $3,260 | 0 / 0 | 11s | — | — | Grain |
-| Brandt ↔ Fen Camp | $4,040 | 2 / 0 | 13s | — | — | Timber |
-| Brandt ↔ Prairie Farm | $6,380 | 1 / 0 | 30s | — | — | Grain |
-| Brandt ↔ Tall Pines | $9,800 | 2 / 5 | — | — | — | Timber |
-| Brandt ↔ Low Meadow | $5,870 | 2 / 0 | 26s | — | — | Grain |
-| Linden ↔ Eastmoor | $6,110 | 6 / 0 | 22s | $6.93 | — | Grain |
-| Linden ↔ Halloway | $4,880 | 2 / 0 | 19s | $5.54 | Coal | Furniture |
-| Linden ↔ Dunmore | $4,400 | 2 / 0 | 16s | $4.83 | — | Timber |
-| Linden ↔ Vesper | $5,480 | 2 / 0 | 23s | $6.64 | — | — |
-| Linden ↔ Quarry Bend | $6,950 | 2 / 0 | 33s | $9.24 | — | — |
-| Linden ↔ Sable Creek | $6,470 | 2 / 0 | 30s | $8 | — | — |
-| Linden ↔ Union Fork | $8,150 | 2 / 0 | — | — | — | Grain |
-| Linden ↔ Garrison | $8,840 | 2 / 5 | — | — | — | Timber |
-| Linden ↔ Cape Orchard | $8,960 | 2 / 5 | — | — | Coal | Furniture |
-| Linden ↔ Pike Camp | $6,800 | 0 / 6 | 26s | — | — | Timber |
-| Linden ↔ Long Acre | $2,510 | 0 / 0 | 6s | — | — | Grain |
-| Linden ↔ Fen Camp | $3,890 | 2 / 0 | 12s | — | — | Timber |
-| Linden ↔ Prairie Farm | $7,040 | 2 / 0 | 33s | — | — | Grain |
-| Linden ↔ Tall Pines | $9,410 | 2 / 5 | — | — | — | Timber |
-| Linden ↔ Low Meadow | $4,580 | 2 / 0 | 17s | — | — | Grain |
-| Eastmoor ↔ Halloway | $3,110 | 0 / 0 | 10s | $3.54 | Grain | Furniture |
-| Eastmoor ↔ Dunmore | $4,460 | 0 / 0 | 19s | $6.01 | Grain | — |
-| Eastmoor ↔ Vesper | $5,780 | 0 / 0 | 28s | $8.05 | Grain | — |
-| Eastmoor ↔ Quarry Bend | $3,380 | 0 / 0 | 12s | $3.78 | Grain | — |
-| Eastmoor ↔ Sable Creek | $3,500 | 0 / 0 | 13s | $3.93 | Grain | Lumber |
-| Eastmoor ↔ Union Fork | $4,820 | 0 / 0 | 21s | $6.60 | — | — |
-| Eastmoor ↔ Garrison | $5,630 | 0 / 0 | 27s | $7.55 | Grain | — |
-| Eastmoor ↔ Cape Orchard | $8,360 | 0 / 8 | — | — | Grain | Furniture |
-| Halloway ↔ Dunmore | $3,170 | 0 / 0 | 10s | $3.63 | Furniture | — |
-| Halloway ↔ Vesper | $4,370 | 0 / 0 | 18s | $5.79 | Furniture | Coal |
-| Halloway ↔ Quarry Bend | $4,040 | 0 / 0 | 17s | $4.95 | Furniture | Coal |
-| Halloway ↔ Sable Creek | $3,290 | 0 / 0 | 11s | $3.71 | — | Lumber |
-| Halloway ↔ Union Fork | $4,970 | 0 / 0 | 22s | $6.44 | Furniture | Grain |
-| Halloway ↔ Garrison | $5,900 | 0 / 4 | 23s | $6.30 | Furniture | — |
-| Halloway ↔ Cape Orchard | $6,260 | 0 / 4 | 25s | $7.36 | — | — |
-| Halloway ↔ Upper Pit | $5,300 | 2 / 0 | 22s | — | — | Coal |
-| Halloway ↔ Long Acre | $5,570 | 2 / 0 | 24s | — | — | Grain |
-| Halloway ↔ Gray Pit | $2,900 | 0 / 0 | 9s | — | — | Coal |
-| Halloway ↔ Prairie Farm | $3,860 | 0 / 0 | 15s | — | — | Grain |
-| Halloway ↔ Low Meadow | $4,700 | 0 / 0 | 21s | — | — | Grain |
-| Dunmore ↔ Vesper | $3,140 | 0 / 0 | 10s | $3.48 | Timber | — |
-| Dunmore ↔ Quarry Bend | $5,510 | 0 / 0 | 26s | $7.28 | Timber | — |
-| Dunmore ↔ Sable Creek | $4,310 | 0 / 0 | 18s | $5.74 | Timber | — |
-| Dunmore ↔ Union Fork | $6,530 | 0 / 3 | 28s | $8.16 | — | Grain |
-| Dunmore ↔ Garrison | $6,260 | 0 / 4 | 25s | $6.93 | — | — |
-| Dunmore ↔ Cape Orchard | $6,260 | 0 / 5 | 24s | $6.33 | — | Furniture |
-| Dunmore ↔ Long Acre | $5,210 | 2 / 0 | 21s | — | — | Grain |
-| Dunmore ↔ Prairie Farm | $5,660 | 0 / 4 | 21s | — | — | Grain |
-| Dunmore ↔ Low Meadow | $3,230 | 0 / 0 | 11s | — | — | Grain |
-| Vesper ↔ Quarry Bend | $6,470 | 0 / 0 | 33s | $8.77 | — | — |
-| Vesper ↔ Sable Creek | $5,270 | 0 / 0 | 25s | $6.73 | — | — |
-| Vesper ↔ Union Fork | $7,520 | 0 / 5 | 32s | $8.77 | — | Grain |
-| Vesper ↔ Garrison | $5,180 | 0 / 0 | 24s | $6.97 | — | Timber |
-| Vesper ↔ Cape Orchard | $5,180 | 0 / 4 | 18s | $5.28 | Coal | Furniture |
-| Vesper ↔ Pike Camp | $9,470 | 2 / 4 | — | — | — | Timber |
-| Vesper ↔ Long Acre | $6,290 | 2 / 0 | 28s | — | — | Grain |
-| Vesper ↔ Fen Camp | $4,070 | 0 / 0 | 16s | — | — | Timber |
-| Vesper ↔ Prairie Farm | $6,560 | 0 / 6 | 24s | — | — | Grain |
-| Vesper ↔ Tall Pines | $6,470 | 0 / 5 | 25s | — | — | Timber |
-| Vesper ↔ Low Meadow | $2,810 | 0 / 0 | 8s | — | — | Grain |
-| Quarry Bend ↔ Sable Creek | $2,900 | 0 / 0 | 8s | $3.53 | — | — |
-| Quarry Bend ↔ Union Fork | $3,500 | 0 / 0 | 13s | $3.93 | — | Grain |
-| Quarry Bend ↔ Garrison | $4,760 | 0 / 0 | 21s | $6.25 | — | Timber |
-| Quarry Bend ↔ Cape Orchard | $6,290 | 0 / 0 | 31s | $8.52 | Coal | Furniture |
-| Quarry Bend ↔ Pike Camp | $8,600 | 2 / 4 | — | — | — | Timber |
-| Quarry Bend ↔ Long Acre | $7,850 | 3 / 0 | 38s | — | — | Grain |
-| Quarry Bend ↔ Fen Camp | $4,940 | 0 / 0 | 23s | — | — | Timber |
-| Quarry Bend ↔ Prairie Farm | $3,650 | 0 / 0 | 14s | — | — | Grain |
-| Quarry Bend ↔ Tall Pines | $5,840 | 0 / 0 | 28s | — | — | Timber |
-| Quarry Bend ↔ Low Meadow | $7,040 | 0 / 0 | 37s | — | — | Grain |
-| Sable Creek ↔ Union Fork | $3,380 | 0 / 0 | 12s | $3.78 | Lumber | Grain |
-| Sable Creek ↔ Garrison | $3,830 | 0 / 0 | 15s | $4.69 | — | Timber |
-| Sable Creek ↔ Cape Orchard | $5,090 | 0 / 0 | 24s | $6.40 | Lumber | — |
-| Sable Creek ↔ Pike Camp | $9,080 | 2 / 4 | — | — | — | Timber |
-| Sable Creek ↔ Long Acre | $7,160 | 2 / 0 | 34s | — | — | Grain |
-| Sable Creek ↔ Fen Camp | $4,280 | 0 / 0 | 18s | — | — | Timber |
-| Sable Creek ↔ Prairie Farm | $2,630 | 0 / 0 | 7s | — | — | Grain |
-| Sable Creek ↔ Tall Pines | $4,640 | 0 / 0 | 20s | — | — | Timber |
-| Sable Creek ↔ Low Meadow | $5,840 | 0 / 0 | 28s | — | — | Grain |
-| Union Fork ↔ Garrison | $3,410 | 0 / 0 | 12s | $4.10 | Grain | — |
-| Union Fork ↔ Cape Orchard | $5,060 | 0 / 0 | 23s | $7.11 | Grain | Furniture |
-| Garrison ↔ Cape Orchard | $3,470 | 0 / 0 | 12s | $4.17 | — | Furniture |
-| Garrison ↔ Long Acre | $9,530 | 2 / 5 | — | — | — | Grain |
-| Garrison ↔ Prairie Farm | $2,900 | 0 / 0 | 9s | — | — | Grain |
-| Garrison ↔ Low Meadow | $7,010 | 0 / 3 | 32s | — | — | Grain |
-| Cape Orchard ↔ Upper Pit | $9,380 | 2 / 2 | — | — | — | Coal |
-| Cape Orchard ↔ Long Acre | $9,770 | 2 / 5 | — | — | — | Grain |
-| Cape Orchard ↔ Gray Pit | $4,910 | 0 / 3 | 17s | — | — | Coal |
-| Cape Orchard ↔ Prairie Farm | $4,340 | 0 / 0 | 18s | — | — | Grain |
-| Cape Orchard ↔ Low Meadow | $6,290 | 0 / 4 | 25s | — | — | Grain |
+| Harrow ↔ Stillwater | $420,000 | 0 / 0 | 8s | $1,147.33 | Timber | — |
+| Harrow ↔ Colby | $580,000 | 0 / 0 | 12s | $1,558.62 | — | Grain |
+| Harrow ↔ Marlow | $760,000 | 0 / 0 | 16s | $1,890.16 | — | Furniture |
+| Harrow ↔ Redfield | $860,000 | 0 / 0 | 20s | $2,346.24 | — | — |
+| Harrow ↔ Ashford | $1,140,000 | 0 / 0 | — | — | Timber | — |
+| Harrow ↔ Port Lomas | $1,560,000 | 0 / 0 | — | — | — | Furniture |
+| Harrow ↔ Cutler | $1,300,000 | 0 / 0 | — | — | — | Grain |
+| Harrow ↔ Norwood | $820,000 | 0 / 5 | 19s | $2,243.74 | — | — |
+| Harrow ↔ Brandt | $960,000 | 0 / 4 | 22s | $2,225.83 | Timber | — |
+| Harrow ↔ Linden | $1,140,000 | 0 / 0 | — | — | Timber | — |
+| Harrow ↔ Eastmoor | $1,450,000 | 2 / 5 | — | — | — | Grain |
+| Harrow ↔ Halloway | $1,670,000 | 2 / 5 | — | — | — | Furniture |
+| Harrow ↔ Dunmore | $1,770,000 | 2 / 4 | — | — | — | — |
+| Harrow ↔ Vesper | $2,065,000 | 1 / 3 | — | — | Timber | — |
+| Harrow ↔ Quarry Bend | $1,790,000 | 2 / 5 | — | — | Timber | — |
+| Harrow ↔ Sable Creek | $1,950,000 | 2 / 4 | — | — | Timber | — |
+| Harrow ↔ Union Fork | $2,290,000 | 2 / 5 | — | — | — | Grain |
+| Harrow ↔ Garrison | $2,550,000 | 2 / 7 | — | — | — | — |
+| Harrow ↔ Cape Orchard | $2,690,000 | 2 / 6 | — | — | — | Furniture |
+| Harrow ↔ Long Acre | $1,000,000 | 0 / 0 | — | — | — | Grain |
+| Harrow ↔ Prairie Farm | $2,210,000 | 2 / 4 | — | — | — | Grain |
+| Harrow ↔ Low Meadow | $1,890,000 | 2 / 0 | — | — | — | Grain |
+| Stillwater ↔ Colby | $440,000 | 0 / 0 | 9s | $1,169.98 | Lumber | Grain |
+| Stillwater ↔ Marlow | $440,000 | 0 / 0 | 9s | $1,130.90 | Lumber | — |
+| Stillwater ↔ Redfield | $700,000 | 0 / 0 | 15s | $1,755.58 | — | Timber |
+| Stillwater ↔ Ashford | $820,000 | 0 / 0 | 18s | $2,044.36 | — | — |
+| Stillwater ↔ Port Lomas | $1,240,000 | 0 / 0 | — | — | Lumber | — |
+| Stillwater ↔ Cutler | $1,060,000 | 0 / 0 | — | — | Lumber | Grain |
+| Stillwater ↔ Norwood | $780,000 | 0 / 5 | 17s | $1,892.35 | — | Timber |
+| Stillwater ↔ Brandt | $680,000 | 0 / 5 | 15s | $1,706.21 | — | — |
+| Stillwater ↔ Linden | $820,000 | 0 / 0 | 18s | $2,135.48 | — | — |
+| Stillwater ↔ Eastmoor | $1,290,000 | 2 / 5 | — | — | Lumber | Grain |
+| Stillwater ↔ Halloway | $1,390,000 | 2 / 5 | — | — | Lumber | — |
+| Stillwater ↔ Dunmore | $1,490,000 | 2 / 0 | — | — | — | Timber |
+| Stillwater ↔ Vesper | $1,810,000 | 2 / 0 | — | — | — | — |
+| Stillwater ↔ Quarry Bend | $1,750,000 | 2 / 5 | — | — | — | — |
+| Stillwater ↔ Sable Creek | $1,670,000 | 2 / 5 | — | — | — | — |
+| Stillwater ↔ Union Fork | $2,050,000 | 2 / 5 | — | — | Lumber | Grain |
+| Stillwater ↔ Garrison | $2,270,000 | 2 / 9 | — | — | — | Timber |
+| Stillwater ↔ Cape Orchard | $2,410,000 | 2 / 6 | — | — | Lumber | — |
+| Stillwater ↔ Pike Camp | $440,000 | 0 / 0 | 9s | — | — | Timber |
+| Stillwater ↔ Long Acre | $680,000 | 0 / 0 | 14s | — | — | Grain |
+| Stillwater ↔ Fen Camp | $1,270,000 | 2 / 2 | — | — | — | Timber |
+| Stillwater ↔ Prairie Farm | $1,930,000 | 2 / 5 | — | — | — | Grain |
+| Stillwater ↔ Tall Pines | $2,510,000 | 2 / 8 | — | — | — | Timber |
+| Stillwater ↔ Low Meadow | $1,570,000 | 2 / 0 | — | — | — | Grain |
+| Colby ↔ Marlow | $500,000 | 0 / 0 | 10s | $1,358.91 | Grain | Furniture |
+| Colby ↔ Redfield | $460,000 | 0 / 0 | 9s | $1,259.98 | Grain | — |
+| Colby ↔ Ashford | $740,000 | 0 / 0 | 16s | $1,909.68 | Grain | Lumber |
+| Colby ↔ Port Lomas | $1,200,000 | 0 / 0 | — | — | Grain | Furniture |
+| Colby ↔ Cutler | $900,000 | 0 / 0 | 20s | $2,239.99 | — | — |
+| Colby ↔ Norwood | $1,120,000 | 0 / 6 | — | — | Grain | — |
+| Colby ↔ Brandt | $900,000 | 0 / 0 | 20s | $2,366.39 | Grain | Lumber |
+| Colby ↔ Linden | $960,000 | 0 / 0 | 21s | $2,319.20 | Grain | — |
+| Colby ↔ Eastmoor | $1,630,000 | 2 / 0 | — | — | — | — |
+| Colby ↔ Halloway | $1,530,000 | 2 / 0 | — | — | Grain | Furniture |
+| Colby ↔ Dunmore | $1,630,000 | 2 / 0 | — | — | Grain | — |
+| Colby ↔ Vesper | $1,950,000 | 2 / 0 | — | — | Grain | — |
+| Colby ↔ Quarry Bend | $2,090,000 | 2 / 0 | — | — | Grain | — |
+| Colby ↔ Sable Creek | $1,930,000 | 2 / 0 | — | — | Grain | Lumber |
+| Colby ↔ Union Fork | $2,390,000 | 2 / 0 | — | — | — | — |
+| Colby ↔ Garrison | $2,410,000 | 2 / 5 | — | — | Grain | — |
+| Colby ↔ Cape Orchard | $2,550,000 | 2 / 5 | — | — | Grain | Furniture |
+| Marlow ↔ Redfield | $500,000 | 0 / 0 | 10s | $1,358.91 | Furniture | — |
+| Marlow ↔ Ashford | $480,000 | 0 / 0 | 10s | $1,325.18 | — | Lumber |
+| Marlow ↔ Port Lomas | $900,000 | 0 / 0 | 20s | $2,163.64 | — | — |
+| Marlow ↔ Cutler | $840,000 | 0 / 0 | 19s | $2,012.27 | Furniture | Grain |
+| Marlow ↔ Norwood | $840,000 | 0 / 0 | 18s | $2,146.83 | Furniture | — |
+| Marlow ↔ Brandt | $580,000 | 0 / 0 | 12s | $1,476.99 | — | Lumber |
+| Marlow ↔ Linden | $560,000 | 0 / 0 | 12s | $1,385.21 | Furniture | Coal |
+| Marlow ↔ Eastmoor | $1,310,000 | 2 / 0 | — | — | Furniture | Grain |
+| Marlow ↔ Halloway | $1,170,000 | 2 / 0 | — | — | — | — |
+| Marlow ↔ Dunmore | $1,230,000 | 2 / 0 | — | — | Furniture | — |
+| Marlow ↔ Vesper | $1,550,000 | 2 / 0 | — | — | Furniture | Coal |
+| Marlow ↔ Quarry Bend | $1,770,000 | 2 / 0 | — | — | Furniture | Coal |
+| Marlow ↔ Sable Creek | $1,610,000 | 2 / 0 | — | — | — | Lumber |
+| Marlow ↔ Union Fork | $2,070,000 | 2 / 0 | — | — | Furniture | Grain |
+| Marlow ↔ Garrison | $2,010,000 | 2 / 5 | — | — | Furniture | — |
+| Marlow ↔ Cape Orchard | $2,125,000 | 1 / 5 | — | — | — | — |
+| Marlow ↔ Upper Pit | $600,000 | 0 / 0 | 12s | — | — | Coal |
+| Marlow ↔ Long Acre | $340,000 | 0 / 0 | 6s | — | — | Grain |
+| Marlow ↔ Gray Pit | $1,450,000 | 2 / 0 | — | — | — | Coal |
+| Marlow ↔ Prairie Farm | $1,750,000 | 2 / 0 | — | — | — | Grain |
+| Marlow ↔ Low Meadow | $1,290,000 | 2 / 0 | — | — | — | Grain |
+| Redfield ↔ Ashford | $480,000 | 0 / 0 | 10s | $1,222.80 | Timber | — |
+| Redfield ↔ Port Lomas | $960,000 | 0 / 0 | 22s | $2,225.83 | — | Furniture |
+| Redfield ↔ Cutler | $540,000 | 0 / 0 | 11s | $1,458.53 | — | Grain |
+| Redfield ↔ Norwood | $1,220,000 | 0 / 0 | — | — | — | — |
+| Redfield ↔ Brandt | $980,000 | 0 / 0 | — | — | Timber | — |
+| Redfield ↔ Linden | $760,000 | 0 / 0 | 17s | $2,044.52 | Timber | — |
+| Redfield ↔ Eastmoor | $1,710,000 | 2 / 0 | — | — | — | Grain |
+| Redfield ↔ Halloway | $1,570,000 | 2 / 0 | — | — | — | Furniture |
+| Redfield ↔ Dunmore | $1,390,000 | 2 / 0 | — | — | — | — |
+| Redfield ↔ Vesper | $1,710,000 | 2 / 0 | — | — | Timber | — |
+| Redfield ↔ Quarry Bend | $2,170,000 | 2 / 0 | — | — | Timber | — |
+| Redfield ↔ Sable Creek | $2,010,000 | 2 / 0 | — | — | Timber | — |
+| Redfield ↔ Union Fork | $2,470,000 | 2 / 0 | — | — | — | Grain |
+| Redfield ↔ Garrison | $2,290,000 | 2 / 5 | — | — | — | — |
+| Redfield ↔ Cape Orchard | $2,310,000 | 2 / 5 | — | — | — | Furniture |
+| Redfield ↔ Long Acre | $580,000 | 0 / 0 | 12s | — | — | Grain |
+| Redfield ↔ Prairie Farm | $2,150,000 | 2 / 0 | — | — | — | Grain |
+| Redfield ↔ Low Meadow | $1,450,000 | 2 / 0 | — | — | — | Grain |
+| Ashford ↔ Port Lomas | $580,000 | 0 / 0 | 12s | $1,486.10 | Lumber | — |
+| Ashford ↔ Cutler | $500,000 | 0 / 0 | 10s | $1,358.91 | Lumber | Grain |
+| Ashford ↔ Norwood | $1,180,000 | 0 / 0 | — | — | — | Timber |
+| Ashford ↔ Brandt | $800,000 | 0 / 0 | 17s | $2,002.10 | — | — |
+| Ashford ↔ Linden | $500,000 | 0 / 0 | 10s | $1,302.59 | — | — |
+| Ashford ↔ Eastmoor | $1,450,000 | 2 / 0 | — | — | Lumber | Grain |
+| Ashford ↔ Halloway | $1,335,000 | 3 / 0 | — | — | Lumber | — |
+| Ashford ↔ Dunmore | $1,050,000 | 2 / 0 | — | — | — | Timber |
+| Ashford ↔ Vesper | $1,355,000 | 3 / 0 | — | — | — | — |
+| Ashford ↔ Quarry Bend | $1,935,000 | 3 / 0 | — | — | — | — |
+| Ashford ↔ Sable Creek | $1,750,000 | 2 / 0 | — | — | — | — |
+| Ashford ↔ Union Fork | $2,235,000 | 3 / 0 | — | — | Lumber | Grain |
+| Ashford ↔ Garrison | $2,030,000 | 2 / 4 | — | — | — | Timber |
+| Ashford ↔ Cape Orchard | $1,930,000 | 2 / 5 | — | — | Lumber | — |
+| Ashford ↔ Pike Camp | $1,120,000 | 0 / 0 | — | — | — | Timber |
+| Ashford ↔ Long Acre | $360,000 | 0 / 0 | 7s | — | — | Grain |
+| Ashford ↔ Fen Camp | $1,030,000 | 2 / 0 | — | — | — | Timber |
+| Ashford ↔ Prairie Farm | $1,890,000 | 2 / 2 | — | — | — | Grain |
+| Ashford ↔ Tall Pines | $2,030,000 | 2 / 0 | — | — | — | Timber |
+| Ashford ↔ Low Meadow | $1,070,000 | 2 / 0 | — | — | — | Grain |
+| Port Lomas ↔ Cutler | $720,000 | 0 / 0 | 16s | $1,942.13 | Furniture | Grain |
+| Port Lomas ↔ Norwood | $1,240,000 | 0 / 0 | — | — | Furniture | — |
+| Port Lomas ↔ Brandt | $860,000 | 0 / 0 | 19s | $2,440.09 | — | Lumber |
+| Port Lomas ↔ Linden | $520,000 | 0 / 0 | 11s | $1,428.46 | Furniture | Coal |
+| Port Lomas ↔ Eastmoor | $1,430,000 | 2 / 0 | — | — | Furniture | Grain |
+| Port Lomas ↔ Halloway | $1,090,000 | 2 / 0 | — | — | — | — |
+| Port Lomas ↔ Dunmore | $810,000 | 2 / 0 | 16s | $1,890.16 | Furniture | — |
+| Port Lomas ↔ Vesper | $850,000 | 2 / 0 | 18s | $2,146.83 | Furniture | Coal |
+| Port Lomas ↔ Quarry Bend | $1,750,000 | 2 / 0 | — | — | Furniture | Coal |
+| Port Lomas ↔ Sable Creek | $1,485,000 | 1 / 0 | — | — | — | Lumber |
+| Port Lomas ↔ Union Fork | $1,945,000 | 1 / 0 | — | — | Furniture | Grain |
+| Port Lomas ↔ Garrison | $1,765,000 | 1 / 4 | — | — | Furniture | — |
+| Port Lomas ↔ Cape Orchard | $1,490,000 | 2 / 4 | — | — | — | — |
+| Port Lomas ↔ Upper Pit | $1,120,000 | 0 / 0 | — | — | — | Coal |
+| Port Lomas ↔ Long Acre | $660,000 | 0 / 0 | 14s | — | — | Grain |
+| Port Lomas ↔ Gray Pit | $1,150,000 | 2 / 0 | — | — | — | Coal |
+| Port Lomas ↔ Prairie Farm | $1,650,000 | 2 / 4 | — | — | — | Grain |
+| Port Lomas ↔ Low Meadow | $590,000 | 2 / 0 | 11s | — | — | Grain |
+| Cutler ↔ Norwood | $1,580,000 | 0 / 0 | — | — | Grain | — |
+| Cutler ↔ Brandt | $1,200,000 | 0 / 0 | — | — | Grain | Lumber |
+| Cutler ↔ Linden | $880,000 | 0 / 0 | 19s | $2,206.32 | Grain | — |
+| Cutler ↔ Eastmoor | $1,830,000 | 2 / 0 | — | — | — | — |
+| Cutler ↔ Halloway | $1,690,000 | 2 / 0 | — | — | Grain | Furniture |
+| Cutler ↔ Dunmore | $1,430,000 | 2 / 0 | — | — | Grain | — |
+| Cutler ↔ Vesper | $1,430,000 | 2 / 0 | — | — | Grain | — |
+| Cutler ↔ Quarry Bend | $2,290,000 | 2 / 0 | — | — | Grain | — |
+| Cutler ↔ Sable Creek | $2,155,000 | 3 / 0 | — | — | Grain | Lumber |
+| Cutler ↔ Union Fork | $2,590,000 | 2 / 0 | — | — | — | — |
+| Cutler ↔ Garrison | $2,385,000 | 1 / 4 | — | — | Grain | — |
+| Cutler ↔ Cape Orchard | $2,110,000 | 2 / 4 | — | — | Grain | Furniture |
+| Norwood ↔ Brandt | $480,000 | 0 / 0 | 10s | $1,325.18 | Timber | — |
+| Norwood ↔ Linden | $860,000 | 0 / 0 | 19s | $2,265.09 | Timber | — |
+| Norwood ↔ Eastmoor | $730,000 | 2 / 0 | 15s | $1,706.21 | — | Grain |
+| Norwood ↔ Halloway | $925,000 | 1 / 0 | 19s | $2,328.94 | — | Furniture |
+| Norwood ↔ Dunmore | $1,230,000 | 2 / 0 | — | — | — | — |
+| Norwood ↔ Vesper | $1,630,000 | 2 / 0 | — | — | Timber | — |
+| Norwood ↔ Quarry Bend | $1,070,000 | 2 / 0 | — | — | Timber | — |
+| Norwood ↔ Sable Creek | $1,230,000 | 2 / 0 | — | — | Timber | — |
+| Norwood ↔ Union Fork | $1,570,000 | 2 / 0 | — | — | — | Grain |
+| Norwood ↔ Garrison | $1,830,000 | 2 / 0 | — | — | — | — |
+| Norwood ↔ Cape Orchard | $1,945,000 | 1 / 4 | — | — | — | Furniture |
+| Norwood ↔ Long Acre | $920,000 | 0 / 0 | 21s | — | — | Grain |
+| Norwood ↔ Prairie Farm | $1,490,000 | 2 / 0 | — | — | — | Grain |
+| Norwood ↔ Low Meadow | $1,555,000 | 3 / 0 | — | — | — | Grain |
+| Brandt ↔ Linden | $480,000 | 0 / 0 | 10s | $1,325.18 | — | — |
+| Brandt ↔ Eastmoor | $830,000 | 2 / 0 | 17s | $1,892.35 | Lumber | Grain |
+| Brandt ↔ Halloway | $810,000 | 2 / 0 | 17s | $1,904.59 | Lumber | — |
+| Brandt ↔ Dunmore | $910,000 | 2 / 0 | 18s | $2,276.70 | — | Timber |
+| Brandt ↔ Vesper | $1,290,000 | 2 / 0 | — | — | — | — |
+| Brandt ↔ Quarry Bend | $1,290,000 | 2 / 0 | — | — | — | — |
+| Brandt ↔ Sable Creek | $1,130,000 | 2 / 0 | — | — | — | — |
+| Brandt ↔ Union Fork | $1,590,000 | 2 / 0 | — | — | Lumber | Grain |
+| Brandt ↔ Garrison | $1,690,000 | 2 / 4 | — | — | — | Timber |
+| Brandt ↔ Cape Orchard | $1,830,000 | 2 / 2 | — | — | Lumber | — |
+| Brandt ↔ Pike Camp | $800,000 | 0 / 4 | 17s | — | — | Timber |
+| Brandt ↔ Long Acre | $540,000 | 0 / 0 | 11s | — | — | Grain |
+| Brandt ↔ Fen Camp | $690,000 | 2 / 0 | 13s | — | — | Timber |
+| Brandt ↔ Prairie Farm | $1,325,000 | 1 / 0 | — | — | — | Grain |
+| Brandt ↔ Tall Pines | $1,930,000 | 2 / 5 | — | — | — | Timber |
+| Brandt ↔ Low Meadow | $1,190,000 | 2 / 0 | — | — | — | Grain |
+| Linden ↔ Eastmoor | $1,150,000 | 6 / 0 | — | — | — | Grain |
+| Linden ↔ Halloway | $910,000 | 2 / 0 | 19s | $2,071.86 | Coal | Furniture |
+| Linden ↔ Dunmore | $770,000 | 2 / 0 | 16s | $1,805.21 | — | Timber |
+| Linden ↔ Vesper | $1,090,000 | 2 / 0 | — | — | — | — |
+| Linden ↔ Quarry Bend | $1,510,000 | 2 / 0 | — | — | — | — |
+| Linden ↔ Sable Creek | $1,350,000 | 2 / 0 | — | — | — | — |
+| Linden ↔ Union Fork | $1,810,000 | 2 / 0 | — | — | — | Grain |
+| Linden ↔ Garrison | $1,630,000 | 2 / 5 | — | — | — | Timber |
+| Linden ↔ Cape Orchard | $1,690,000 | 2 / 5 | — | — | Coal | Furniture |
+| Linden ↔ Pike Camp | $1,120,000 | 0 / 6 | — | — | — | Timber |
+| Linden ↔ Long Acre | $320,000 | 0 / 0 | 6s | — | — | Grain |
+| Linden ↔ Fen Camp | $630,000 | 2 / 0 | 12s | — | — | Timber |
+| Linden ↔ Prairie Farm | $1,490,000 | 2 / 0 | — | — | — | Grain |
+| Linden ↔ Tall Pines | $1,790,000 | 2 / 5 | — | — | — | Timber |
+| Linden ↔ Low Meadow | $850,000 | 2 / 0 | 17s | — | — | Grain |
+| Eastmoor ↔ Halloway | $480,000 | 0 / 0 | 10s | $1,325.18 | Grain | Furniture |
+| Eastmoor ↔ Dunmore | $840,000 | 0 / 0 | 19s | $2,249.08 | Grain | — |
+| Eastmoor ↔ Vesper | $1,200,000 | 0 / 0 | — | — | Grain | — |
+| Eastmoor ↔ Quarry Bend | $560,000 | 0 / 0 | 12s | $1,412.87 | Grain | — |
+| Eastmoor ↔ Sable Creek | $600,000 | 0 / 0 | 13s | $1,467.93 | Grain | Lumber |
+| Eastmoor ↔ Union Fork | $940,000 | 0 / 0 | 21s | $2,467.75 | — | — |
+| Eastmoor ↔ Garrison | $1,200,000 | 0 / 0 | — | — | Grain | — |
+| Eastmoor ↔ Cape Orchard | $1,440,000 | 0 / 8 | — | — | Grain | Furniture |
+| Halloway ↔ Dunmore | $500,000 | 0 / 0 | 10s | $1,358.91 | Furniture | — |
+| Halloway ↔ Vesper | $820,000 | 0 / 0 | 18s | $2,163.84 | Furniture | Coal |
+| Halloway ↔ Quarry Bend | $760,000 | 0 / 0 | 17s | $1,849.39 | Furniture | Coal |
+| Halloway ↔ Sable Creek | $540,000 | 0 / 0 | 11s | $1,388.16 | — | Lumber |
+| Halloway ↔ Union Fork | $1,000,000 | 0 / 0 | — | — | Furniture | Grain |
+| Halloway ↔ Garrison | $980,000 | 0 / 4 | — | — | Furniture | — |
+| Halloway ↔ Cape Orchard | $1,120,000 | 0 / 4 | — | — | — | — |
+| Halloway ↔ Upper Pit | $1,030,000 | 2 / 0 | — | — | — | Coal |
+| Halloway ↔ Long Acre | $1,090,000 | 2 / 0 | — | — | — | Grain |
+| Halloway ↔ Gray Pit | $440,000 | 0 / 0 | 9s | — | — | Coal |
+| Halloway ↔ Prairie Farm | $680,000 | 0 / 0 | 15s | — | — | Grain |
+| Halloway ↔ Low Meadow | $920,000 | 0 / 0 | 21s | — | — | Grain |
+| Dunmore ↔ Vesper | $500,000 | 0 / 0 | 10s | $1,302.59 | Timber | — |
+| Dunmore ↔ Quarry Bend | $1,160,000 | 0 / 0 | — | — | Timber | — |
+| Dunmore ↔ Sable Creek | $840,000 | 0 / 0 | 18s | $2,146.83 | Timber | — |
+| Dunmore ↔ Union Fork | $1,260,000 | 0 / 3 | — | — | — | Grain |
+| Dunmore ↔ Garrison | $1,080,000 | 0 / 4 | — | — | — | — |
+| Dunmore ↔ Cape Orchard | $1,020,000 | 0 / 5 | — | — | — | Furniture |
+| Dunmore ↔ Long Acre | $990,000 | 2 / 0 | — | — | — | Grain |
+| Dunmore ↔ Prairie Farm | $940,000 | 0 / 4 | 21s | — | — | Grain |
+| Dunmore ↔ Low Meadow | $520,000 | 0 / 0 | 11s | — | — | Grain |
+| Vesper ↔ Quarry Bend | $1,400,000 | 0 / 0 | — | — | — | — |
+| Vesper ↔ Sable Creek | $1,080,000 | 0 / 0 | — | — | — | — |
+| Vesper ↔ Union Fork | $1,400,000 | 0 / 5 | — | — | — | Grain |
+| Vesper ↔ Garrison | $1,080,000 | 0 / 0 | — | — | — | Timber |
+| Vesper ↔ Cape Orchard | $780,000 | 0 / 4 | 18s | $1,975.60 | Coal | Furniture |
+| Vesper ↔ Pike Camp | $1,970,000 | 2 / 4 | — | — | — | Timber |
+| Vesper ↔ Long Acre | $1,310,000 | 2 / 0 | — | — | — | Grain |
+| Vesper ↔ Fen Camp | $760,000 | 0 / 0 | 16s | — | — | Timber |
+| Vesper ↔ Prairie Farm | $1,060,000 | 0 / 6 | — | — | — | Grain |
+| Vesper ↔ Tall Pines | $1,080,000 | 0 / 5 | — | — | — | Timber |
+| Vesper ↔ Low Meadow | $400,000 | 0 / 0 | 8s | — | — | Grain |
+| Quarry Bend ↔ Sable Creek | $420,000 | 0 / 0 | 8s | $1,321.71 | — | — |
+| Quarry Bend ↔ Union Fork | $600,000 | 0 / 0 | 13s | $1,467.93 | — | Grain |
+| Quarry Bend ↔ Garrison | $960,000 | 0 / 0 | 21s | $2,338.44 | — | Timber |
+| Quarry Bend ↔ Cape Orchard | $1,360,000 | 0 / 0 | — | — | Coal | Furniture |
+| Quarry Bend ↔ Pike Camp | $1,630,000 | 2 / 4 | — | — | — | Timber |
+| Quarry Bend ↔ Long Acre | $1,715,000 | 3 / 0 | — | — | — | Grain |
+| Quarry Bend ↔ Fen Camp | $1,020,000 | 0 / 0 | — | — | — | Timber |
+| Quarry Bend ↔ Prairie Farm | $640,000 | 0 / 0 | 14s | — | — | Grain |
+| Quarry Bend ↔ Tall Pines | $1,260,000 | 0 / 0 | — | — | — | Timber |
+| Quarry Bend ↔ Low Meadow | $1,580,000 | 0 / 0 | — | — | — | Grain |
+| Sable Creek ↔ Union Fork | $560,000 | 0 / 0 | 12s | $1,412.87 | Lumber | Grain |
+| Sable Creek ↔ Garrison | $700,000 | 0 / 0 | 15s | $1,755.58 | — | Timber |
+| Sable Creek ↔ Cape Orchard | $1,040,000 | 0 / 0 | — | — | Lumber | — |
+| Sable Creek ↔ Pike Camp | $1,790,000 | 2 / 4 | — | — | — | Timber |
+| Sable Creek ↔ Long Acre | $1,530,000 | 2 / 0 | — | — | — | Grain |
+| Sable Creek ↔ Fen Camp | $820,000 | 0 / 0 | 18s | — | — | Timber |
+| Sable Creek ↔ Prairie Farm | $360,000 | 0 / 0 | 7s | — | — | Grain |
+| Sable Creek ↔ Tall Pines | $940,000 | 0 / 0 | 20s | — | — | Timber |
+| Sable Creek ↔ Low Meadow | $1,260,000 | 0 / 0 | — | — | — | Grain |
+| Union Fork ↔ Garrison | $560,000 | 0 / 0 | 12s | $1,531.51 | Grain | — |
+| Union Fork ↔ Cape Orchard | $1,000,000 | 0 / 0 | — | — | Grain | Furniture |
+| Garrison ↔ Cape Orchard | $580,000 | 0 / 0 | 12s | $1,558.62 | — | Furniture |
+| Garrison ↔ Long Acre | $1,810,000 | 2 / 5 | — | — | — | Grain |
+| Garrison ↔ Prairie Farm | $440,000 | 0 / 0 | 9s | — | — | Grain |
+| Garrison ↔ Low Meadow | $1,380,000 | 0 / 3 | — | — | — | Grain |
+| Cape Orchard ↔ Upper Pit | $2,050,000 | 2 / 2 | — | — | — | Coal |
+| Cape Orchard ↔ Long Acre | $1,910,000 | 2 / 5 | — | — | — | Grain |
+| Cape Orchard ↔ Gray Pit | $800,000 | 0 / 3 | 17s | — | — | Coal |
+| Cape Orchard ↔ Prairie Farm | $820,000 | 0 / 0 | 18s | — | — | Grain |
+| Cape Orchard ↔ Low Meadow | $1,080,000 | 0 / 4 | — | — | — | Grain |
 
 ## Iron Valley
 
-22 × 14 tiles · $8,500 starting cash · Serve all 5 towns.
+22 × 14 tiles · $1,000,000 starting cash · Serve all 5 towns.
 
 Start with timber from Pine Ridge to Mill Creek. Take lumber to Kingsport to make furniture.
 
@@ -363,27 +363,27 @@ Start with timber from Pine Ridge to Mill Creek. Take lumber to Kingsport to mak
 
 | Town pair | Build | Bridge / mountain | One way | Per rider | First to second | Second to first |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| Pine Ridge ↔ Mill Creek | $2,840 | 0 / 0 | 8s | $3.07 | Timber | — |
-| Pine Ridge ↔ Fairfield | $3,020 | 0 / 0 | 9s | $3.37 | — | Grain |
-| Pine Ridge ↔ Kingsport | $4,790 | 2 / 0 | 19s | $5.28 | — | Furniture |
-| Pine Ridge ↔ Iron Hill | $4,070 | 2 / 0 | 13s | $4.89 | Timber | — |
-| Pine Ridge ↔ Meadow Farm | $4,850 | 2 / 0 | 19s | — | — | Grain |
-| Mill Creek ↔ Fairfield | $2,540 | 0 / 0 | 6s | $2.77 | Lumber | Grain |
-| Mill Creek ↔ Kingsport | $3,650 | 2 / 0 | 11s | $3.52 | Lumber | — |
-| Mill Creek ↔ Iron Hill | $3,620 | 3 / 0 | 9s | $3.27 | — | — |
-| Mill Creek ↔ Birch Camp | $2,510 | 0 / 0 | 6s | — | — | Timber |
-| Mill Creek ↔ Meadow Farm | $3,830 | 2 / 0 | 12s | — | — | Grain |
-| Fairfield ↔ Kingsport | $4,130 | 2 / 0 | 14s | $4.65 | Grain | Furniture |
-| Fairfield ↔ Iron Hill | $4,040 | 1 / 0 | 15s | $4.69 | Grain | — |
-| Kingsport ↔ Iron Hill | $2,870 | 0 / 0 | 9s | $2.85 | Furniture | Coal |
-| Kingsport ↔ Meadow Farm | $2,420 | 0 / 0 | 5s | — | — | Grain |
-| Kingsport ↔ West Pit | $4,850 | 2 / 0 | 19s | — | — | Coal |
-| Iron Hill ↔ Birch Camp | $3,380 | 2 / 0 | 9s | — | — | Timber |
-| Iron Hill ↔ Meadow Farm | $2,480 | 0 / 0 | 6s | — | — | Grain |
+| Pine Ridge ↔ Mill Creek | $420,000 | 0 / 0 | 8s | $1,147.33 | Timber | — |
+| Pine Ridge ↔ Fairfield | $460,000 | 0 / 0 | 9s | $1,259.98 | — | Grain |
+| Pine Ridge ↔ Kingsport | $890,000 | 2 / 0 | 19s | $1,974.20 | — | Furniture |
+| Pine Ridge ↔ Iron Hill | $670,000 | 2 / 0 | 13s | $1,830.07 | Timber | — |
+| Pine Ridge ↔ Meadow Farm | $890,000 | 2 / 0 | 19s | — | — | Grain |
+| Mill Creek ↔ Fairfield | $340,000 | 0 / 0 | 6s | $1,035.82 | Lumber | Grain |
+| Mill Creek ↔ Kingsport | $570,000 | 2 / 0 | 11s | $1,317.03 | Lumber | — |
+| Mill Creek ↔ Iron Hill | $535,000 | 3 / 0 | 9s | $1,221.60 | — | — |
+| Mill Creek ↔ Birch Camp | $320,000 | 0 / 0 | 6s | — | — | Timber |
+| Mill Creek ↔ Meadow Farm | $610,000 | 2 / 0 | 12s | — | — | Grain |
+| Fairfield ↔ Kingsport | $690,000 | 2 / 0 | 14s | $1,737.07 | Grain | Furniture |
+| Fairfield ↔ Iron Hill | $725,000 | 1 / 0 | 15s | $1,755.58 | Grain | — |
+| Kingsport ↔ Iron Hill | $420,000 | 0 / 0 | 9s | $1,064.99 | Furniture | Coal |
+| Kingsport ↔ Meadow Farm | $300,000 | 0 / 0 | 5s | — | — | Grain |
+| Kingsport ↔ West Pit | $890,000 | 2 / 0 | 19s | — | — | Coal |
+| Iron Hill ↔ Birch Camp | $490,000 | 2 / 0 | 9s | — | — | Timber |
+| Iron Hill ↔ Meadow Farm | $320,000 | 0 / 0 | 6s | — | — | Grain |
 
 ## Cedar Bend
 
-28 × 17 tiles · $9,500 starting cash · Serve all 8 towns and deliver 10 loads of Furniture.
+28 × 17 tiles · $1,000,000 starting cash · Serve all 8 towns and deliver 10 loads of Furniture.
 
 Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with lumber, then sell furniture to a farm or mine.
 
@@ -415,41 +415,41 @@ Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with
 
 | Town pair | Build | Bridge / mountain | One way | Per rider | First to second | Second to first |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| Westfield ↔ Greenbank | $2,900 | 0 / 1 | 7s | $2.71 | — | Timber |
-| Westfield ↔ Alder Mill | $3,410 | 0 / 2 | 9s | $3.02 | — | — |
-| Westfield ↔ Dale | $3,950 | 0 / 1 | 14s | $4.38 | — | Grain |
-| Westfield ↔ Easton | $5,210 | 2 / 2 | 18s | $5.30 | Coal | Furniture |
-| Westfield ↔ Larch | $5,630 | 2 / 4 | 17s | $5.98 | — | Timber |
-| Westfield ↔ Granary | $6,560 | 2 / 4 | 24s | $6.97 | — | Grain |
-| Westfield ↔ Coal Bluff | $6,290 | 1 / 3 | 26s | $6.86 | — | — |
-| Westfield ↔ Spruce Camp | $3,470 | 0 / 4 | 6s | — | — | Timber |
-| Westfield ↔ South Farm | $4,910 | 1 / 1 | 19s | — | — | Grain |
-| Greenbank ↔ Alder Mill | $2,780 | 0 / 0 | 8s | $2.79 | Timber | — |
-| Greenbank ↔ Dale | $2,750 | 0 / 0 | 8s | $2.99 | — | Grain |
-| Greenbank ↔ Easton | $4,220 | 2 / 0 | 15s | $4.90 | — | Furniture |
-| Greenbank ↔ Larch | $4,880 | 2 / 0 | 19s | $5.54 | — | — |
-| Greenbank ↔ Granary | $5,450 | 2 / 0 | 23s | $6.70 | — | Grain |
-| Greenbank ↔ Coal Bluff | $5,750 | 2 / 2 | 22s | $6.15 | Timber | — |
-| Greenbank ↔ South Farm | $4,790 | 4 / 0 | 16s | — | — | Grain |
-| Alder Mill ↔ Dale | $2,960 | 0 / 0 | 9s | $3.27 | Lumber | Grain |
-| Alder Mill ↔ Easton | $3,290 | 1 / 0 | 10s | $3.27 | Lumber | — |
-| Alder Mill ↔ Larch | $3,800 | 2 / 0 | 12s | $3.78 | — | Timber |
-| Alder Mill ↔ Granary | $4,370 | 2 / 0 | 16s | $5.18 | Lumber | Grain |
-| Alder Mill ↔ Coal Bluff | $5,030 | 2 / 2 | 18s | $4.87 | — | — |
-| Alder Mill ↔ Spruce Camp | $2,420 | 0 / 0 | 5s | — | — | Timber |
-| Alder Mill ↔ South Farm | $3,530 | 1 / 0 | 11s | — | — | Grain |
-| Dale ↔ Easton | $3,770 | 2 / 0 | 12s | $3.70 | Grain | Furniture |
-| Dale ↔ Larch | $4,220 | 1 / 0 | 16s | $5.47 | Grain | — |
-| Dale ↔ Granary | $4,790 | 1 / 0 | 20s | $5.72 | — | — |
-| Dale ↔ Coal Bluff | $4,700 | 2 / 2 | 15s | $4.90 | Grain | — |
-| Easton ↔ Larch | $2,720 | 0 / 0 | 8s | $2.58 | Furniture | — |
-| Easton ↔ Granary | $2,930 | 0 / 0 | 9s | $3.02 | Furniture | Grain |
-| Easton ↔ Coal Bluff | $3,230 | 0 / 2 | 8s | $2.99 | Furniture | Coal |
-| Easton ↔ South Farm | $2,510 | 0 / 0 | 6s | — | — | Grain |
-| Easton ↔ Hollow Mine | $4,670 | 2 / 0 | 18s | — | — | Coal |
-| Larch ↔ Granary | $2,630 | 0 / 0 | 7s | $2.57 | — | Grain |
-| Larch ↔ Coal Bluff | $4,010 | 0 / 2 | 13s | $4.04 | Timber | — |
-| Larch ↔ South Farm | $3,530 | 0 / 0 | 13s | — | — | Grain |
-| Granary ↔ Coal Bluff | $3,500 | 0 / 2 | 10s | $3.12 | Grain | — |
-| Coal Bluff ↔ Spruce Camp | $5,570 | 2 / 2 | 21s | — | — | Timber |
-| Coal Bluff ↔ South Farm | $3,080 | 0 / 2 | 7s | — | — | Grain |
+| Westfield ↔ Greenbank | $360,000 | 0 / 1 | 7s | $1,013.21 | — | Timber |
+| Westfield ↔ Alder Mill | $440,000 | 0 / 2 | 9s | $1,130.90 | — | — |
+| Westfield ↔ Dale | $660,000 | 0 / 1 | 14s | $1,638.32 | — | Grain |
+| Westfield ↔ Easton | $870,000 | 2 / 2 | 18s | $1,981.34 | Coal | Furniture |
+| Westfield ↔ Larch | $830,000 | 2 / 4 | 17s | $2,236.75 | — | Timber |
+| Westfield ↔ Granary | $1,090,000 | 2 / 4 | — | — | — | Grain |
+| Westfield ↔ Coal Bluff | $1,145,000 | 1 / 3 | — | — | — | — |
+| Westfield ↔ Spruce Camp | $320,000 | 0 / 4 | 6s | — | — | Timber |
+| Westfield ↔ South Farm | $905,000 | 1 / 1 | 19s | — | — | Grain |
+| Greenbank ↔ Alder Mill | $400,000 | 0 / 0 | 8s | $1,042.52 | Timber | — |
+| Greenbank ↔ Dale | $400,000 | 0 / 0 | 8s | $1,117.65 | — | Grain |
+| Greenbank ↔ Easton | $710,000 | 2 / 0 | 15s | $1,832.67 | — | Furniture |
+| Greenbank ↔ Larch | $910,000 | 2 / 0 | 19s | $2,071.86 | — | — |
+| Greenbank ↔ Granary | $1,050,000 | 2 / 0 | — | — | — | Grain |
+| Greenbank ↔ Coal Bluff | $1,010,000 | 2 / 2 | — | — | Timber | — |
+| Greenbank ↔ South Farm | $820,000 | 4 / 0 | 16s | — | — | Grain |
+| Alder Mill ↔ Dale | $440,000 | 0 / 0 | 9s | $1,221.60 | Lumber | Grain |
+| Alder Mill ↔ Easton | $505,000 | 1 / 0 | 10s | $1,222.80 | Lumber | — |
+| Alder Mill ↔ Larch | $610,000 | 2 / 0 | 12s | $1,412.87 | — | Timber |
+| Alder Mill ↔ Granary | $750,000 | 2 / 0 | 16s | $1,935.65 | Lumber | Grain |
+| Alder Mill ↔ Coal Bluff | $830,000 | 2 / 2 | 18s | $1,819.42 | — | — |
+| Alder Mill ↔ Spruce Camp | $300,000 | 0 / 0 | 5s | — | — | Timber |
+| Alder Mill ↔ South Farm | $585,000 | 1 / 0 | 11s | — | — | Grain |
+| Dale ↔ Easton | $610,000 | 2 / 0 | 12s | $1,385.21 | Grain | Furniture |
+| Dale ↔ Larch | $785,000 | 1 / 0 | 16s | $2,045.39 | Grain | — |
+| Dale ↔ Granary | $925,000 | 1 / 0 | 20s | $2,138.10 | — | — |
+| Dale ↔ Coal Bluff | $710,000 | 2 / 2 | 15s | $1,832.67 | Grain | — |
+| Easton ↔ Larch | $380,000 | 0 / 0 | 8s | $965.88 | Furniture | — |
+| Easton ↔ Granary | $440,000 | 0 / 0 | 9s | $1,130.90 | Furniture | Grain |
+| Easton ↔ Coal Bluff | $400,000 | 0 / 2 | 8s | $1,117.65 | Furniture | Coal |
+| Easton ↔ South Farm | $320,000 | 0 / 0 | 6s | — | — | Grain |
+| Easton ↔ Hollow Mine | $850,000 | 2 / 0 | 18s | — | — | Coal |
+| Larch ↔ Granary | $360,000 | 0 / 0 | 7s | $959.72 | — | Grain |
+| Larch ↔ Coal Bluff | $600,000 | 0 / 2 | 13s | $1,509.87 | Timber | — |
+| Larch ↔ South Farm | $600,000 | 0 / 0 | 13s | — | — | Grain |
+| Granary ↔ Coal Bluff | $460,000 | 0 / 2 | 10s | $1,165.06 | Grain | — |
+| Coal Bluff ↔ Spruce Camp | $990,000 | 2 / 2 | — | — | — | Timber |
+| Coal Bluff ↔ South Farm | $340,000 | 0 / 2 | 7s | — | — | Grain |

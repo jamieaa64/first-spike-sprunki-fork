@@ -34,7 +34,6 @@ import {
   type Competition,
   type Rival,
 } from './rivals'
-import { priced } from './prices'
 import EngineGuide from './EngineGuide.vue'
 import Intro from './Intro.vue'
 import { sounds } from './sound'
@@ -50,7 +49,7 @@ import PeriodReport from './PeriodReport.vue'
 import CareerScore from './CareerScore.vue'
 import { career, levels, type Level } from './career.ts'
 import { catalog, engineModel, type Stock } from './engines'
-import { averageMph, miles, speeds, unbroken } from './units'
+import { averageMph, miles, speeds, unbroken, whole } from './units'
 import {
   amenities,
   amenityKinds,
@@ -1918,7 +1917,7 @@ onUnmounted(() => {
           {{
             state.joined
               ? 'Your line joins the two sides.'
-              : `Join a city east of the Mississippi to one on the Pacific for ${money(priced(state, scenario.frontier.bonus))}.`
+              : `Join a city east of the Mississippi to one on the Pacific for ${money(scenario.frontier.bonus)}.`
           }}
         </template>
       </p>
@@ -2149,9 +2148,9 @@ onUnmounted(() => {
             <option
               v-for="m in shop"
               :value="m.id"
-              :disabled="priced(state, m.price) > state.cash"
+              :disabled="m.price > state.cash"
             >
-              {{ m.name }} · {{ money(priced(state, m.price)) }} · {{ speeds(m) }}
+              {{ m.name }} · {{ money(m.price) }} · {{ speeds(m) }}
             </option>
           </select>
           <p>
@@ -2329,7 +2328,7 @@ onUnmounted(() => {
               {{ sim.towerError(state, spot) }}
             </p>
             <button v-else class="buy" @click="buildTower">
-              Build a signal tower · {{ money(priced(state, towerPrice)) }}
+              Build a signal tower · {{ money(towerPrice) }}
             </button>
           </template>
         </template>
@@ -2409,7 +2408,7 @@ onUnmounted(() => {
             </p>
             <p v-if="state.engineShops[i] || state.shops[i]">
               {{ state.engineShops[i] ? 'Engine shop.' : 'Maintenance shop.' }}
-              Trains that pass through pay a quarter of their upkeep through
+              Trains that pass through cost less to keep as they age, through
               {{ periodEnd }}.
             </p>
             <p v-if="amenityKinds.some((kind) => state[kind][i])">
@@ -2441,21 +2440,21 @@ onUnmounted(() => {
                 "
               >
                 Upgrade to {{ larger(i).name.toLowerCase() }} ·
-                {{ money(priced(state, larger(i).price)) }}
+                {{ money(larger(i).price) }}
               </button>
               <button
                 v-if="!state.engineShops[i]"
-                :disabled="!!state.wars[i] || state.cash < priced(state, engineShopPrice)"
+                :disabled="!!state.wars[i] || state.cash < engineShopPrice"
                 @click="improve(i, sim.buildEngineShop, 'an engine shop')"
               >
-                Engine shop · {{ money(priced(state, engineShopPrice)) }}
+                Engine shop · {{ money(engineShopPrice) }}
               </button>
               <button
                 v-if="!state.engineShops[i] && !state.shops[i]"
-                :disabled="!!state.wars[i] || state.cash < priced(state, shopPrice)"
+                :disabled="!!state.wars[i] || state.cash < shopPrice"
                 @click="improve(i, sim.buildShop, 'a maintenance shop')"
               >
-                Maintenance shop · {{ money(priced(state, shopPrice)) }}
+                Maintenance shop · {{ money(shopPrice) }}
               </button>
               <template v-if="state.stations[i] >= 0">
                 <button
@@ -2465,7 +2464,7 @@ onUnmounted(() => {
                   :key="kind"
                   :disabled="
                     !!state.wars[i] ||
-                    state.cash < priced(state, amenities[kind].price)
+                    state.cash < amenities[kind].price
                   "
                   @click="
                     improve(
@@ -2476,7 +2475,7 @@ onUnmounted(() => {
                   "
                 >
                   {{ amenities[kind].name }} ·
-                  {{ money(priced(state, amenities[kind].price)) }}
+                  {{ money(amenities[kind].price) }}
                 </button>
               </template>
             </div>
@@ -2613,8 +2612,8 @@ onUnmounted(() => {
           </p>
           <p>
             Shares at {{ perShare(rival.shares.price) }}. You hold
-            {{ rival.held }} of {{ rival.shares.total }}, the company
-            {{ rival.shares.treasury }} and the public
+            {{ whole(rival.held) }} of {{ whole(rival.shares.total) }}, the company
+            {{ whole(rival.shares.treasury) }} and the public
             {{ sim.publicShares(rival) }}.
             <template v-if="sim.controls(rival)"
               >You control this railroad.</template
@@ -2627,7 +2626,7 @@ onUnmounted(() => {
               :disabled="!!quoteStock(rival.id, true).error"
               @click="tradeShares(rival.id, rival.name, true)"
             >
-              Buy {{ lot }} · {{ money(quoteStock(rival.id, true).amount) }}
+              Buy {{ whole(lot) }} · {{ money(quoteStock(rival.id, true).amount) }}
             </button>
             <button
               v-else
@@ -2646,7 +2645,7 @@ onUnmounted(() => {
               :disabled="!rival.held"
               @click="tradeShares(rival.id, rival.name, false)"
             >
-              Sell {{ lot }} · {{ money(quoteStock(rival.id, false).amount) }}
+              Sell {{ whole(lot) }} · {{ money(quoteStock(rival.id, false).amount) }}
             </button>
           </div>
           <template v-if="sim.controls(rival)">
@@ -2832,13 +2831,13 @@ onUnmounted(() => {
         <h2>Shares</h2>
         <p>
           <b>{{ perShare(state.shares.price) }} a share.</b> Your treasury holds
-          {{ state.shares.treasury }} of {{ state.shares.total }}.
+          {{ whole(state.shares.treasury) }} of {{ whole(state.shares.total) }}.
           {{ confidence }}
         </p>
         <p v-for="rival in raiders" class="tip">
-          {{ rival.name }} holds {{ rival.stake }} of your shares. More than
+          {{ rival.name }} holds {{ whole(rival.stake) }} of your shares. More than
           half would cost you the railway. Raise your treasury to
-          {{ state.shares.total / 2 }} to stop it.
+          {{ whole(state.shares.total / 2) }} to stop it.
         </p>
         <p>
           The price is set again at the end of {{ periodEnd }}, from what the
@@ -2850,17 +2849,17 @@ onUnmounted(() => {
             :disabled="!!quoteStock(player, true).error"
             @click="tradeShares(player, 'your railway', true)"
           >
-            Buy {{ lot }} · {{ money(quoteStock(player, true).amount) }}
+            Buy {{ whole(lot) }} · {{ money(quoteStock(player, true).amount) }}
           </button>
           <button
             :disabled="!state.shares.treasury"
             @click="tradeShares(player, 'your railway', false)"
           >
-            Sell {{ lot }} · {{ money(quoteStock(player, false).amount) }}
+            Sell {{ whole(lot) }} · {{ money(quoteStock(player, false).amount) }}
           </button>
         </div>
         <p v-if="state.offer" class="tip">
-          {{ towns[state.offer.town].name }} offers to buy {{ lot }} new shares
+          {{ towns[state.offer.town].name }} offers to buy {{ whole(lot) }} new shares
           at {{ perShare(state.offer.price) }}, until the end of
           {{ periodEnd }}.
           <button
@@ -2931,8 +2930,8 @@ onUnmounted(() => {
               The blue outline shows what a
               {{ larger(upgrading).name.toLowerCase() }} would reach. Upkeep
               rises from
-              {{ money(priced(state, stationSize(state.reach[upgrading]).upkeep)) }} to
-              {{ money(priced(state, larger(upgrading).upkeep)) }} a year.
+              {{ money(stationSize(state.reach[upgrading]).upkeep) }} to
+              {{ money(larger(upgrading).upkeep) }} a year.
               {{
                 towns[upgrading].rural
                   ? ''
@@ -2954,7 +2953,7 @@ onUnmounted(() => {
               "
             >
               Upgrade to {{ larger(upgrading).name.toLowerCase() }} ·
-              {{ money(priced(state, larger(upgrading).price)) }}
+              {{ money(larger(upgrading).price) }}
             </button>
           </template>
           <p v-else>This is the largest size.</p>
@@ -2978,11 +2977,11 @@ onUnmounted(() => {
               :aria-pressed="stationReach === i + 1"
               @click="stationReach = i + 1"
             >
-              {{ size.name }} · {{ money(priced(state, size.price)) }}
+              {{ size.name }} · {{ money(size.price) }}
             </button>
           </div>
           <p>
-            Upkeep {{ money(priced(state, stationSize(stationReach)!.upkeep)) }} a year. Larger
+            Upkeep {{ money(stationSize(stationReach)!.upkeep) }} a year. Larger
             stations draw more passengers and mail, and may not overlap another
             station's area.
           </p>
@@ -3025,7 +3024,7 @@ onUnmounted(() => {
             @click="placeStation"
           >
             Build {{ stationSize(stationReach)!.name.toLowerCase() }} ·
-            {{ money(priced(state, stationSize(stationReach)!.price)) }}
+            {{ money(stationSize(stationReach)!.price) }}
           </button>
         </template>
         <template v-else-if="doubling">
@@ -3082,7 +3081,7 @@ onUnmounted(() => {
             :disabled="spot < 0 || !!sim.towerError(state, spot)"
             @click="buildTower"
           >
-            Build a signal tower · {{ money(priced(state, towerPrice)) }}
+            Build a signal tower · {{ money(towerPrice) }}
           </button>
         </template>
         <template v-else>
@@ -3181,7 +3180,7 @@ onUnmounted(() => {
         <label v-if="quote.bridges"
           >Bridge<select v-model="bridge">
             <option v-for="b in sim.bridgesForSale(state)" :value="b.id">
-              {{ b.name }} · {{ money(priced(state, b.price)) }} a section ·
+              {{ b.name }} · {{ money(b.price) }} a section ·
               {{ b.double ? 'one or two tracks' : 'one track only' }}
             </option>
           </select></label
@@ -3232,7 +3231,7 @@ onUnmounted(() => {
             <label for="engine">Engine</label>
             <select id="engine" v-model="engine" @change="message = ''">
               <option v-for="m in shop" :value="m.id">
-                {{ m.name }} · {{ money(priced(state, m.price)) }} · {{ profile(m.id).role }}
+                {{ m.name }} · {{ money(m.price) }} · {{ profile(m.id).role }}
               </option>
             </select>
             <button class="guide-link preview" @click="compareEngines()">

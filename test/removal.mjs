@@ -9,7 +9,7 @@ const plain = (s) => JSON.parse(JSON.stringify(s))
 const reloads = (s) =>
   assert.deepEqual(plain(sim.restore(JSON.stringify(s))), plain(s))
 function line(...towns) {
-  const s = sim.fresh(100000)
+  const s = sim.fresh(10000000)
   s.competition = 'off'
   s.shares.treasury = s.shares.total / 2
   for (let i = 1; i < towns.length; i++)
@@ -34,7 +34,7 @@ test('a stretch ends at signals and switches, and its land is sold', () => {
     (n, [a, b]) =>
       n +
       Math.round(
-        (sim.x(a) === sim.x(b) || sim.y(a) === sim.y(b) ? 150 : 210) *
+        (sim.x(a) === sim.x(b) || sim.y(a) === sim.y(b) ? 40000 : 60000) *
           landShare,
       ),
     0,

@@ -12,7 +12,7 @@ const reloads = (s) =>
 const year = 12 * valley.secondsPerMonth
 const count = (s, kind) => s.sites.filter((site) => site.kind === kind).length
 // A line from Pine Ridge to Mill Creek that cannot be lost to stockholders.
-function line(seed = 1, cash = 100000) {
+function line(seed = 1, cash = 10000000) {
   const s = sim.fresh(cash, seed)
   s.competition = 'off'
   s.shares.treasury = s.shares.total / 2
@@ -39,7 +39,7 @@ test('industries open, close and change, and one of each kind always stays', () 
   for (const scenario of [valley, bend])
     for (let seed = 1; seed <= 6; seed++) {
       const world = createSimulation(scenario)
-      const s = world.fresh(100000, seed)
+      const s = world.fresh(10000000, seed)
       s.years = 1000
       s.competition = 'off'
       s.shares.treasury = s.shares.total / 2
@@ -124,7 +124,7 @@ test('an industry can be paid for near a station', () => {
   const s = line()
   const { price, p, error } = sim.investQuote(s, pine, 'workshop')
   assert.equal(error, '')
-  assert.equal(price, 6800)
+  assert.equal(price, 600000)
   const { cash } = s
   const worth = sim.worth(s)
   assert.ok(sim.invest(s, pine, 'workshop'))
@@ -154,8 +154,8 @@ test('an industry needs a station, money and a suitable kind', () => {
   refused(fairfield, 'farm', /station first/)
   refused(pine, 'mine', /cannot be built/)
   refused(mill, 'sawmill', /too close/)
-  s.books.at(-1).construction -= s.cash - 1000
-  s.cash = 1000
+  s.books.at(-1).construction -= s.cash - 100000
+  s.cash = 100000
   refused(pine, 'camp', /Insufficient funds/)
 })
 

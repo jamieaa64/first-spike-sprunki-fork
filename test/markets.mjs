@@ -13,11 +13,12 @@ import {
 } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
 import { rate } from '../src/pay.ts'
+import { engineModel } from '../src/engines.ts'
 const run = (s, a, b, engine, cargo, cars) =>
   dispatch(s, shuttle(a, b, cargo, cars), engine)
 const loads = (t) => t.cars.filter((car) => car.load).length
 function network() {
-  const s = fresh(30000)
+  const s = fresh(3000000)
   for (const [a, b] of [
     [0, 1],
     [1, 3],
@@ -46,7 +47,7 @@ test('partial loads reserve stock and orders at purchase and pay on delivery onl
   const cash = s.cash
   assert.ok(run(s, 0, 1, 'american', 'Timber', 4))
   const t = s.trains[0]
-  assert.equal(s.cash, cash - 1600)
+  assert.equal(s.cash, cash - engineModel('american').price)
   assert.equal(loads(t), 2)
   assert.equal(s.markets[1].orders.Timber, 0)
   assert.equal(s.markets[0].stock.Timber, 1)
@@ -56,7 +57,7 @@ test('partial loads reserve stock and orders at purchase and pay on delivery onl
   tick(s, d - 1)
   assert.equal(s.earned, 0)
   tick(s, 1)
-  assert.equal(s.earned, 2 * rate('Timber', Math.hypot(6, 4), d, 1872))
+  assert.equal(s.earned, 2 * rate('Timber', Math.hypot(6, 4), d, 1872, 1872, 4))
   assert.equal(s.markets[1].stock.Lumber, 2)
   assert.equal(loads(t), 0)
 })

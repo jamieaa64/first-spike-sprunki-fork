@@ -10,7 +10,7 @@ import {
   normalYear,
   queueLimit,
   riderYield,
-  loneYield,
+  siteYield,
   wasted,
   wasting,
 } from '../src/supply.ts'
@@ -24,7 +24,7 @@ const still = createSimulation({ ...valley, secondsPerMonth: 1e6 })
 const calm = createSimulation(valley)
 const plain = (s) => JSON.parse(JSON.stringify(s))
 function line(sim = still, a = pine, b = mill) {
-  const s = sim.fresh(100000)
+  const s = sim.fresh(10000000)
   s.competition = 'off'
   assert.ok(sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
   return settle(s)
@@ -69,11 +69,10 @@ test('a place sends what its yearly figures say, in any state of trade', () => {
 test('one more camp gives as much again', () => {
   const s = line()
   const one = still.yearly(s, pine)
-  assert.equal(one.Timber % loneYield, 0)
   const site = s.sites.find(({ kind }) => kind === 'camp')
   // The list is replaced, never changed.
   s.sites = [...s.sites, { ...site }]
-  assert.equal(still.yearly(s, pine).Timber, one.Timber + loneYield)
+  assert.equal(still.yearly(s, pine).Timber, one.Timber + 4 * siteYield('Timber'))
 })
 
 test('farms, camps and mines send no mail or riders', () => {
@@ -110,7 +109,7 @@ test('what waits is never more than a station holds, and the loss is counted', (
 test('a store keeps its own kind of cargo from wasting away', () => {
   const run = (build) => {
     const s = line(calm)
-    s.cash = 1e6
+    s.cash = 100000000
     if (build) assert.ok(calm.buildAmenity(s, pine, 'postoffices'))
     s.sites = []
     s.people[pine] = 0.001
@@ -124,7 +123,7 @@ test('a store keeps its own kind of cargo from wasting away', () => {
 
 test('a store is offered only where there is something to keep', () => {
   const s = line(still, birchCamp, mill)
-  s.cash = 1e6
+  s.cash = 100000000
   assert.equal(still.buildAmenity(s, birchCamp, 'postoffices'), false)
   assert.equal(still.buildAmenity(s, birchCamp, 'warehouses'), false)
   assert.equal(still.buildAmenity(s, birchCamp, 'hotels'), false)

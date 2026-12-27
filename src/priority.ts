@@ -1,4 +1,3 @@
-import { dollar } from './prices.ts'
 import { payClass } from './pay.ts'
 import type { Car } from './trains.ts'
 
@@ -13,14 +12,14 @@ export type Priority = {
   // train has brought it to.
   stocked: boolean[]
 }
-// The shape follows the original: the fee falls fast, then slowly, until the
-// request is withdrawn. The values are ours.
-const perTile = 50
-const halfLife = 6
-// In dollars of 1872, as is the figure above.
-export const smallestFee = 50
+// The original's bonus (R, priority_shipment.ml). It falls fast, then slowly,
+// until the request is withdrawn. Its clock counts 170 to a month.
+export const smallestFee = 20000
 export function priorityFee(distance: number, months: number, year: number) {
-  return Math.round((perTile * distance * dollar(year)) / (1 + months / halfLife))
+  const waited = Math.max(32 * distance, 1000 + 170 * months)
+  const worth = (distance * 16) / (waited / 64 + 1)
+  const fee = ((distance + 32) * worth * 8) / ((year - 1740) / 4)
+  return Math.round(Math.min(999, fee)) * 1000
 }
 // Larger networks hear of more requests. With every town on the line there is
 // one about every eight months.

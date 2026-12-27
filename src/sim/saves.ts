@@ -1,7 +1,6 @@
 // Reading a saved game and refusing one that does not make sense.
 import { queueLimit, validTally } from '../supply.ts'
 import { desks } from '../press.ts'
-import { dollar } from '../prices.ts'
 import {
   version,
   player,
@@ -123,7 +122,6 @@ export function createSaves(
       !validFinance(s) ||
       !validCareer(s) ||
       typeof s.dispatcher !== 'boolean' ||
-      s.dollar !== dollar(year(s)) ||
       typeof s.joined !== 'boolean' ||
       (s.joined && !scenario.frontier) ||
       new Set(s.towers).size !== s.towers.length ||

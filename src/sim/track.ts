@@ -1,6 +1,5 @@
 // Laying track, bridges, tunnels, ferries and second track, and what they cost.
 import { steepGrade } from '../grades.ts'
-import { priced } from '../prices.ts'
 import {
   type Edge,
   type Track,
@@ -20,6 +19,7 @@ import type { SignalsPart } from './signals.ts'
 
 export function createTrack({
   stock,
+  span,
   money,
   key,
   distance,
@@ -57,19 +57,22 @@ export function createTrack({
   const rivalLines = (s: State) =>
     s.rivals.flatMap((rival) => rival.routes.flatMap((route) => route.edges))
 
-  const plainCost = (u: number, v: number) => (distance(u, v) > 1 ? 210 : 150)
+  // Track and the land under it (R, tilemap.ml).
+  const plainCost = (u: number, v: number) =>
+    (distance(u, v) > 1 ? 15000 : 10000) * span
 
   const edgeCost = (u: number, v: number, works: Track[4] = 'trestle') =>
     plainCost(u, v) +
     (works === 'tunnel'
-      ? Math.round(tunnelPrice * distance(u, v))
-      : (isBridge(u, v) ? bridgeType(works as BridgeKind).price : 0) +
-        (hills(u) || hills(v) ? 240 : 0))
+      ? Math.round(tunnelPrice * span * distance(u, v))
+      : isBridge(u, v)
+        ? bridgeType(works as BridgeKind).price
+        : 0)
 
   // A ferry costs the same as plain track, as in the original.
   // What it costs today. The books of worth leave the economy out.
   const priceOfTrack = (s: State, u: number, v: number, works?: Track[4]) =>
-    priced(s, edgeCost(u, v, works) * pace(s.climate))
+    Math.round(edgeCost(u, v, works) * pace(s.climate))
 
   const bridgesForSale = (s: State) =>
     bridgeTypes.filter((type) => type.year <= year(s))
@@ -118,10 +121,7 @@ export function createTrack({
     const price = lines.reduce(
       (n, [, , , double]) =>
         n +
-        priced(
-          s,
-          type.price * pace(s.climate) * (double ? 1 + doublingRate : 1),
-        ),
+        Math.round(type.price * pace(s.climate) * (double ? 1 + doublingRate : 1)),
       0,
     )
     const error = washed(s, a, b)
@@ -282,8 +282,8 @@ export function createTrack({
   function budgetError(s: State, cost: number, depots = 0) {
     if (cost > s.cash) return 'Insufficient funds.'
     const first =
-      priced(s, Math.min(...catalog(year(s), stock).map((e) => e.price))) +
-      depots * priced(s, depot)
+      Math.min(...catalog(year(s), stock).map((e) => e.price)) +
+      depots * depot
     if (s.trains.length || cost + first <= s.cash) return ''
     return (
       'Reserve ' +

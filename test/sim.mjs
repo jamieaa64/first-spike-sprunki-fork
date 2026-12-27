@@ -34,7 +34,7 @@ test('invalid, unaffordable, or duplicate construction never charges', () => {
     [a, cell(21, 0), c],
   ])
     assert.equal(build(s, plan), false)
-  assert.equal(s.cash, 8500)
+  assert.equal(s.cash, 1000000)
   assert.ok(build(s, [a, b]))
   const before = structuredClone(s)
   assert.equal(build(s, [b, a]), false)
@@ -60,12 +60,12 @@ test('bridge and mountain premiums, reserve for first engine', () => {
   const s = fresh()
   const q = survey(s, [a, cell(16, 1), e])
   assert.ok(q.bridges > 0 && q.grades > 0)
-  s.cash = survey(s, [a, b]).cost + 1599
+  s.cash = survey(s, [a, b]).cost + 19999
   assert.equal(build(s, [a, b]), false)
 })
 test('disconnected stations cannot dispatch until linked', () => {
   const s = fresh()
-  s.cash = 20000
+  s.cash = 2000000
   build(s, [a, b])
   build(s, [d, e])
   const route = shuttle(0, 4, 'Timber')
@@ -78,14 +78,14 @@ test('deliver once, return empty, resume from save', () => {
   const s = fresh()
   build(s, [a, b])
   settle(s)
+  s.markets[0].stock.Timber = 6
   dispatch(s, shuttle(0, 1, 'Timber'), 'american')
   const train = s.trains[0],
     d = train.duration
   const cash = s.cash
   tick(s, d)
-  // One Timber load after 8 seconds in 1872.
-  assert.equal(rate('Timber', Math.hypot(6, 4), d, 1872), 87)
-  assert.equal(s.cash, cash + 87 + bills(s))
+  const pay = rate('Timber', Math.hypot(6, 4), d, 1872, 1872, 4)
+  assert.equal(s.cash, cash + pay + bills(s))
   assert.equal(position(s, train).x, x(b))
   assert.equal(position(s, train).y, y(b))
   tick(s, d)

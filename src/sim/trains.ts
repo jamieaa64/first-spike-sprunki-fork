@@ -1,5 +1,4 @@
 // Trains at work: buying, loading, arriving and being paid.
-import { priced } from '../prices.ts'
 import {
   type Stop,
   type Train,
@@ -23,7 +22,7 @@ import { type Traffic, rate } from '../pay.ts'
 import { capacity, maxOrders } from '../market.ts'
 import { carries } from '../priority.ts'
 import { count, queueLimit } from '../supply.ts'
-import { amenities, amenityKinds, shopRate } from '../stations.ts'
+import { amenities, amenityKinds } from '../stations.ts'
 import { averageMph } from '../units.ts'
 import { revenueShare } from '../career.ts'
 import { quip } from '../surprises.ts'
@@ -36,6 +35,8 @@ import type { LandPart } from './land.ts'
 
 export function createTrains({
   stock,
+  firstYear,
+  span,
   distance,
   favor,
   x,
@@ -286,28 +287,18 @@ export function createTrains({
     t.serviced >= 0 && period(t.serviced) === period(month)
 
   const yearlyUpkeep = (s: State, t: Train, month?: number) =>
-    priced(
-      s,
-      fullUpkeep(s, t, month) * (serviced(s, t, month) ? shopRate : 1),
-    )
-
-  const fullUpkeep = (s: State, t: Train, month?: number) =>
-    upkeep.train(
-      engineModel(t.engine)!.price,
-      longest(s, t.stops),
-      age(s, t, month),
-    )
+    upkeep.train(longest(s, t.stops), age(s, t, month), serviced(s, t, month))
 
   // The new engine takes over at once, as in the original. The train keeps its
   // place on the line and its load.
   function replaceEngine(s: State, id: number, engine: string) {
     const t = s.trains.find((t) => t.id === id),
       model = engineModel(engine)
-    if (!t || !model || !stock.includes(model) || !forSale(model, year(s)) || priced(s, model.price) > s.cash)
+    if (!t || !model || !stock.includes(model) || !forSale(model, year(s)) || model.price > s.cash)
       return false
     const duration = tripTime(s, t.path, model, t.cars.length)
     const before = t.moving ? segment(s, t) : null
-    post(s, 'equipment', -priced(s, model.price))
+    post(s, 'equipment', -model.price)
     t.engine = engine
     if (!before) t.elapsed = t.elapsed && duration
     t.duration = duration
@@ -449,6 +440,8 @@ export function createTrains({
       distance(spot(s, from), spot(s, to)),
       second - since,
       date(s.calendar, since).year,
+      firstYear,
+      span,
     )
     const receipt = Math.round(
       amount *
@@ -466,7 +459,7 @@ export function createTrains({
         (sum, kind) => sum + (s[kind][to] ? amenities[kind].spend : 0),
         0,
       )
-      if (spend) post(s, 'lodging', priced(s, amount * spend))
+      if (spend) post(s, 'lodging', (amount * spend))
     } else {
       const buyer = s.markets[to]
       const made = areaOf(s, to).sites.find((f) => f.input === cargo)?.output

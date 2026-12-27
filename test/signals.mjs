@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
+import { createSimulation, depot, shuttle } from '../src/sim.ts'
 import { bend, valley } from '../src/scenarios.ts'
 import { rank, rightOfWay, towerPrice } from '../src/signals.ts'
 import { upkeep } from '../src/engines.ts'
@@ -19,10 +19,11 @@ const stop = (town, cars = [], wait = 'none') => ({ town, cars, wait })
 const mail = (a, b) => [stop(a, ['Mail']), stop(b)]
 
 function line(b = mill, world = sim) {
-  const s = world.fresh(100000)
+  const s = world.fresh(10000000)
   // A trestle could not carry a second track.
   assert.ok(world.build(s, [world.towns[pine].p, world.towns[b].p], 'masonry'))
   s.engineShops = s.stations.map((p) => p >= 0)
+  s.markets.forEach(({ stock }) => (stock.Mail = 4))
   return s
 }
 function start(s, stops, world = sim, engine = 'american') {
@@ -150,8 +151,7 @@ test('double track takes two trains in a block and no more', () => {
   assert.equal(sim.blocksAt(s, nearPine)[0].double, false)
 })
 
-test('towers cost 425 and go only on plain stretches of track', () => {
-  assert.equal(towerPrice, 425)
+test('towers go only on plain stretches of track', () => {
   const s = line(kingsport)
   const refused = (p, reason) => {
     const before = structuredClone(s)
@@ -163,18 +163,18 @@ test('towers cost 425 and go only on plain stretches of track', () => {
   refused(at(1, 12), /on track/)
   refused(9999, /on track/)
   refused(pastMill, /bridges/)
-  s.books[0].construction += 424 - s.cash
-  s.cash = 424
+  s.books[0].construction += towerPrice - 1 - s.cash
+  s.cash = towerPrice - 1
   refused(nearPine, /Insufficient/)
   s.cash++
   s.books[0].construction++
   const before = s.books[0].construction
   assert.ok(sim.buildTower(s, nearPine))
   assert.equal(s.cash, 0)
-  assert.equal(s.books[0].construction, before - 425)
+  assert.equal(s.books[0].construction, before - towerPrice)
   refused(nearPine, /already has signals/)
-  s.cash += 20000
-  s.books[0].construction += 20000
+  s.cash += 2000000
+  s.books[0].construction += 2000000
   assert.ok(branch(s, kingsport, eastOfPine, mill))
   const ends = (p) => s.track.filter(([a, b]) => a === p || b === p).length
   const junction = s.track.flat().find((p) => ends(p) === 3)
@@ -194,7 +194,7 @@ test('a second track costs half the block and doubles its upkeep', () => {
   const built = -sum(s, 'construction')
   assert.ok(sim.buildTower(s, nearPine))
   const [a, b] = sim.blocksAt(s, nearPine)
-  const stations = 2 * 850
+  const stations = 2 * depot
   // The two blocks together cost what the track did.
   assert.ok(Math.abs(a.cost + b.cost - (built - stations) / 2) <= 1)
   const small = a.edges.length < b.edges.length ? a : b
@@ -211,13 +211,13 @@ test('a second track costs half the block and doubles its upkeep', () => {
   assert.equal(sim.doubleTrack(s, u, v), false)
   assert.equal(sim.doubleTrack(s, 0, 1), false)
   // Enough doubled track to show in a month's bill.
-  s.cash += 100000
-  s.books[0].construction += 100000
+  s.cash += 10000000
+  s.books[0].construction += 10000000
   const rest = s.track.find((l) => !l[3])
   assert.ok(sim.doubleTrack(s, rest[0], rest[1]))
   const before = sum(s, 'lineUpkeep')
   sim.tick(s, valley.secondsPerMonth)
-  const yearly = 2 * 40 + 2 * s.track.length * upkeep.segment
+  const yearly = 2 * 2000 + 2 * 4 * s.track.length * upkeep.segment
   assert.ok(s.track.every((l) => l[3]))
   assert.equal(sum(s, 'lineUpkeep') - before, -Math.round(yearly / 12))
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
@@ -354,7 +354,7 @@ for (const [side, tower] of [
   })
 
 test('a station built under a running train does not move it back', () => {
-  const s = sim.fresh(100000)
+  const s = sim.fresh(10000000)
   const via = at(9, 6)
   assert.ok(sim.build(s, [sim.towns[pine].p, via, sim.towns[kingsport].p]))
   const t = start(s, mail(pine, kingsport))
@@ -482,7 +482,7 @@ function random(seed) {
     n = (Math.imul(n, 1664525) + 1013904223) >>> 0
     return Math.floor((n / 2 ** 32) * limit)
   }
-  const s = wide.fresh(1e7)
+  const s = wide.fresh(1000000000)
   // Half of the shares, so the stockholders keep the president.
   s.shares.treasury = s.shares.total / 2
   const towns = wide.towns.map((t) => t.p)
@@ -610,7 +610,7 @@ test('restore rejects bad signals, track and train states', () => {
 })
 
 test('waiting for other trains is counted, and a second track ends the jam', () => {
-  const s = sim.fresh(100000)
+  const s = sim.fresh(10000000)
   s.competition = 'off'
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   for (let i = 0; i < 4; i++)

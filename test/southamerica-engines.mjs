@@ -12,7 +12,6 @@ import {
 import { climb } from '../src/grades.ts'
 import { isSteam, profile } from '../src/locomotives.ts'
 import { rate } from '../src/pay.ts'
-import { dollar } from '../src/prices.ts'
 import { mph } from '../src/units.ts'
 
 const { southamerica } = stocks
@@ -21,15 +20,15 @@ const best = (year, cars, grade = 0) =>
   sold(year).reduce((a, b) =>
     mph(b, cars, grade) > mph(a, cars, grade) ? b : a,
   ).id
-// A year's income of one train on a line of forty squares, in money of 1872. On a
+// A year's income of one train on a line of forty squares, in dollars. On a
 // steep line half of the way climbs. Coal comes back empty.
 const income = (model, cargo, cars, grade, year) => {
   const climbing = 20 * (1 + strain(model, cars) * (climb(grade) - 1))
   const seconds = travelSeconds(20 + climbing, model, cars) + 8
   const loads = cargo === 'Coal' ? cars / 2 : cars * 20
   return (
-    ((240 / seconds) * loads * rate(cargo, 40, seconds, year)) / dollar(year) -
-    upkeep.train(model.price, cars, 5) / 2 -
+    ((240 / seconds) * loads * rate(cargo, 40, seconds, year, year)) -
+    upkeep.train(cars, 5, true) -
     model.price / 20
   )
 }

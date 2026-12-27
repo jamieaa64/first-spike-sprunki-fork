@@ -41,40 +41,40 @@ This map covers the country from the Atlantic to Kansas City and from Montréal 
 
 The large maps can also begin later. Choose the first year beside **New game** at the bottom of the screen. It applies when you press **New game**. The small maps always begin in 1872.
 
-| Map | First year | Opening cash | Cities there |
-| --- | ---: | ---: | ---: |
-| Eastern USA | 1830 | $8,900 | 91 |
-| | 1870 | $10,600 | 108 |
-| | 1900 | $7,000 | 109 |
-| | 1930 | $14,000 | 109 |
-| Western USA | 1866 | $12,200 | 68 |
-| | 1890 | $7,500 | 108 |
-| | 1920 | $16,700 | 110 |
-| England | 1828 | £8,900 | 106 |
-| | 1870 | £10,200 | 109 |
-| | 1900 | £6,700 | 109 |
-| | 1930 | £13,500 | 109 |
-| Central Europe | 1900 | £9,000 | 109 |
-| | 1925 | £19,000 | 109 |
-| | 1950 | £26,000 | 109 |
-| Japan | 1872 | ¥10,000 | 102 |
-| | 1910 | ¥7,800 | 109 |
-| | 1930 | ¥13,900 | 109 |
-| | 1955 | ¥22,400 | 109 |
-| South Africa | 1870 | £12,000 | 65 |
-| | 1886 | £8,500 | 85 |
-| | 1925 | £16,600 | 106 |
-| | 1975 | R51,100 | 115 |
-| Australia | 1855 | £12,000 | 73 |
-| | 1885 | £11,600 | 116 |
-| | 1925 | £22,600 | 126 |
-| | 1955 | £34,500 | 126 |
-| South America | 1870 | $12,000 | 90 |
-| | 1890 | $8,500 | 103 |
-| | 1910 | $8,800 | 108 |
-| | 1950 | $22,800 | 111 |
+| Map | First year | Cities there |
+| --- | ---: | ---: |
+| Eastern USA | 1830 | 91 |
+| | 1870 | 108 |
+| | 1900 | 109 |
+| | 1930 | 109 |
+| Western USA | 1866 | 68 |
+| | 1890 | 108 |
+| | 1920 | 110 |
+| England | 1828 | 106 |
+| | 1870 | 109 |
+| | 1900 | 109 |
+| | 1930 | 109 |
+| Central Europe | 1900 | 109 |
+| | 1925 | 109 |
+| | 1950 | 109 |
+| Japan | 1872 | 102 |
+| | 1910 | 109 |
+| | 1930 | 109 |
+| | 1955 | 109 |
+| South Africa | 1870 | 65 |
+| | 1886 | 85 |
+| | 1925 | 106 |
+| | 1975 | 115 |
+| Australia | 1855 | 73 |
+| | 1885 | 116 |
+| | 1925 | 126 |
+| | 1955 | 126 |
+| South America | 1870 | 90 |
+| | 1890 | 103 |
+| | 1910 | 108 |
+| | 1950 | 111 |
 
-A later game opens with the cities at their size for that year, the industries that have arrived by then, and the engines and prices of the day. The opening cash differs because prices do. It buys about as much in every year of the same map. The career is as long as the difficulty says, counted from the first year.
+A later game opens with the cities at their size for that year, the industries that have arrived by then, and the engines of the day. Every railway on every map opens with 1,000,000, half of it borrowed, as in the original (M 95). The career is as long as the difficulty says, counted from the first year.
 
 ### Western USA
 
@@ -84,7 +84,7 @@ This map runs from Chicago, St. Louis and New Orleans to the Pacific, and from S
 - Cattle ranches, packing plants, ore mines and smelters are there from the start. Ore mines are always on high ground, and ranches, cotton farms and orchards on low ground.
 - Trips due east or west pay double, and trips due north or south pay half. Other directions fall between.
 - The rate on a new bond goes up with every second bond, not every one.
-- One line that joins a city east of the Mississippi to one on the Pacific earns $10,000 in 1872 dollars, or $12,222 in 1866, once. In the east that is Chicago, Milwaukee, Green Bay, La Crosse, Peoria, Quincy, Memphis, Vicksburg, Baton Rouge or New Orleans. St. Louis is on the near bank and does not count. In the west it is Seattle, Tacoma, San Francisco, Santa Barbara, Los Angeles or San Diego. Both need a station, joined by your own track.
+- One line that joins a city east of the Mississippi to one on the Pacific earns $1,000,000, once. In the east that is Chicago, Milwaukee, Green Bay, La Crosse, Peoria, Quincy, Memphis, Vicksburg, Baton Rouge or New Orleans. St. Louis is on the near bank and does not count. In the west it is Seattle, Tacoma, San Francisco, Santa Barbara, Los Angeles or San Diego. Both need a station, joined by your own track.
 - Mountains fill most of the land between Denver and California. Heights are measured from the low ground nearby, so the high plains are flat to build on.
 
 ### England
@@ -92,7 +92,7 @@ This map runs from Chicago, St. Louis and New Orleans to the Pacific, and from S
 This map covers England, Wales and the south of Scotland, with real coasts, hills and main rivers. It begins in 1828. A square is a little over two miles across. It works like Eastern USA, with these differences:
 
 - Of its 109 towns, 106 are there at the start. Middlesbrough, Crewe and Barrow appear when they are founded.
-- Money is in pounds. A pound buys what a dollar does on the other maps, and prices follow the same [American index](#what-a-dollar-buys).
+- Money is in pounds. The amounts are the same as in dollars on the other maps.
 - The shops sell [British engines](research.md#british-locomotives). At the start there is only the Royal George, which is slow. The Planet follows in 1830.
 - The industries are England's own. Harbors on the coast send cotton inland and buy merchandise, textiles and coal for export, even with no town in reach. Hop gardens supply breweries. Coal feeds steel mills, and steel feeds factories. Glass works make merchandise from nothing brought in. Cotton feeds textile mills.
 - Besides the usual town goods, every town buys beer and livestock.
@@ -198,11 +198,11 @@ In a fresh Iron Valley scenario, pause before the sixth simulation second. Lay t
 | Result | Centered | Eastern Pine Ridge depot |
 | --- | ---: | ---: |
 | New segments | 6 | 5 |
-| Two depots plus track | $2,840 | $2,690 |
-| Cash after buying an American with one coach | $4,060 | $4,210 |
+| Two depots plus track | $420,000 | $380,000 |
+| Cash after buying an American with one coach | $550,000 | $590,000 |
 | Seconds each way | 8 | 7 |
-| Normal 1872 ticket per rider | $3.07 | $2.90 |
-| Ticket quoted at opening, with the [new station](#new-stations) double rate | $6.14 | $5.80 |
+| Normal 1872 ticket per rider | $1,147.33 | $1,083.32 |
+| Ticket quoted at opening, with the [new station](#new-stations) double rate | $2,294.66 | $2,166.64 |
 | Timber, mail and passengers available | Yes | Yes |
 | Grain available from Pine Ridge | No | Yes |
 
@@ -214,13 +214,13 @@ Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's **S
 
 | Second | Waiting at Pine Ridge | Waiting at Mill Creek | Aboard and heading to | Riders delivered | Total fares | Cash |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
-| 0 | 52 | 48 | 20 to Mill Creek | 0 | $0 | $4,060 |
-| 8 | 56 | 30 | 20 to Pine Ridge | 20 | $123 | $4,183 |
-| 16 | 40 | 33 | 20 to Mill Creek | 40 | $246 | $4,306 |
+| 0 | 0 | 8 | 12 to Mill Creek | 0 | $0 | $550,000 |
+| 8 | 1 | 0 | 9 to Pine Ridge | 12 | $27,536 | $577,536 |
+| 16 | 0 | 1 | 3 to Mill Creek | 21 | $48,188 | $598,188 |
 
-Both stations are new, so these receipts are double the normal fare. Riders wait at a station for the next train, wherever it goes. Pine Ridge begins with 72 and Mill Creek with 48. In a year of normal trade Pine Ridge sends six carloads of riders and Mill Creek four, so one coach can carry them all.
+Both stations are new, so these receipts are double the normal fare. Riders wait at a station for the next train, wherever it goes. Pine Ridge begins with 12 and Mill Creek with 8. In a year of normal trade Pine Ridge sends 2.4 carloads of riders and Mill Creek 1.6, so one coach can carry them all and often runs nearly empty.
 
-The first upkeep bill arrives at second 20. It takes $9 for track and depots and $2 for the train, leaving $4,295. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 8 marks it serviced and cuts its bill from $7 a month to $2. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
+The first upkeep bill arrives at second 20. It takes $1,133 for track and depots and $125 for the train, leaving $596,930. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 8 marks it serviced, so that it will cost less to keep as it ages. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
 
 ### What a ticket pays
 
@@ -231,7 +231,7 @@ Let D be the straight-line distance in tiles between town centers. Let L be the 
 - Fare per rider comes from the [pay rules](#how-pay-is-set) for a full coach, divided by its 20 seats.
 - Arrival receipt = riders on that leg × fare per rider, doubled if the destination is a [new station](#new-stations), or halved if it is in a [rate war](#rivals-and-rate-wars).
 
-A Ten-Wheeler costs $2,900 against the American's $1,600. On the centered route its normal 1872 fare is $4.45 per rider, at five seconds each way. At 20 riders the fare advantage is about $28 per paid leg, and $55 while the destination pays double. At normal rates, 47 equally full legs would cover the $1,300 purchase premium from the fare difference alone. At double rates it takes 24. That comparison ignores time saved and higher upkeep, and assumes full coaches. Check the actual queues before buying.
+A Ten-Wheeler costs $40,000 against the American's $30,000. On the centered route its normal 1872 fare is $1,663.83 per rider, at five seconds each way. A full coach brings $10,330 more on each paid leg, and twice that while the destination pays double. Few coaches on this short line are full after the first month. Check the actual queues before buying.
 
 The first months empty the platforms, and after that the coach carries what the two towns send in a year. A second coach on this line would find little to do. Look for freight, or for another town.
 
@@ -274,7 +274,7 @@ The second table is the balance sheet at the end of the period.
 | Industries paid for | What you paid for them |
 | Own shares in the treasury | What they would bring if sold |
 | Shares of other railroads | What they would bring if sold |
-| Less bonds | $4,000 for each bond outstanding |
+| Less bonds | $500,000 for each bond outstanding |
 | Net worth | The rows above together. The share price is set from it |
 | Less stockholders’ money | Opening cash less the first bond |
 | Profit since the start | Net worth less the stockholders’ money |
@@ -311,21 +311,15 @@ The economy is in one of five states, shown at the top of the screen and on **Sh
 | Prosperity | A sixth more | −1 |
 | Boom | A third more | −2 |
 
-Track price covers new segments, bridges, tunnels, mountains and second track, so it is cheaper to build in bad times. Stations, towers, engines, shops, upkeep and fares do not change. Raw materials and mail appear at the changed pace, and so do new passengers, rounded for each town. Buyers' orders and factory work keep their pace. Mail orders always fill up. Net worth counts track at its normal price. Figures in this handbook for track, supply, riders and rival income are for normal times.
+Track price covers new segments, bridges, tunnels and second track, so it is cheaper to build in bad times. Stations, towers, engines, shops, upkeep and fares do not change. Raw materials and mail appear at the changed pace, and so do new passengers, rounded for each town. Buyers' orders and factory work keep their pace. Mail orders always fill up. Net worth counts track at its normal price. Figures in this handbook for track, supply, riders and rival income are for normal times.
 
-### What a dollar buys
+### Money
 
-The prices, upkeep and rates in this handbook are in dollars of 1872. In the game they follow what a dollar really bought, and change each January. The figures are the Federal Reserve Bank of Minneapolis's [consumer price index](https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator/consumer-price-index-1800-), which are estimates before 1913. The table is in [prices.ts](../src/prices.ts).
+**Current behavior.** Prices, upkeep and supply are the original's, on every map and in every year. Where the manual names no figure they come from the remake (R, see [research](research.md#money-over-time)). Nothing follows the value of a real dollar. A pound, yen or rand counts the same as a dollar.
 
-| Year | 1830 | 1840 | 1866 | 1872 | 1900 | 1920 | 1933 | 1950 | 1970 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Cost of what $1 bought in 1872 | $0.89 | $0.83 | $1.22 | $1.00 | $0.69 | $1.67 | $1.08 | $2.01 | $3.24 |
-
-- What you pay to build, buy and run things follows the index, and so do pay, priority fees and the prices and earnings of rivals.
-- Cash and bonds do not. A bond is $4,000 in any year, so falling prices make a debt heavier and rising prices make it lighter.
-- Net worth counts everything you own at this year's prices.
-
-A first timber line repays its cost in about two years on most maps. The first years pay best, because new stations pay double. The same line opened in 1930 takes five to eight years.
+- Costs stay the same for the whole game. Pay for the same trip falls a little each year, because customers expect faster trains, so old engines earn less and less.
+- One square on the small maps stands for four of the original's, for the price and upkeep of track and for pay. On the large maps a square is a square.
+- A line chosen without care often loses money. Where to build, what to carry and when to borrow decide whether the railway lives.
 
 ### Running costs
 
@@ -333,18 +327,18 @@ Upkeep is billed at the end of each month, one twelfth of the yearly amount.
 
 | Item | Per year |
 | --- | --- |
-| Engine | 4% of its price when new, plus 0.75% of its price for each year of age |
-| Each car | $15 |
-| Depot, station, terminal | $40, $80, $160 |
-| Track segment | $4, or $8 with two tracks |
+| Engine | $1,000, plus $500 for each year of age, or $250 while serviced |
+| Each car | $500 |
+| Depot, station, terminal | $2,000, $3,000, $4,000 |
+| Track segment | $400 on the large maps and $1,600 on the small ones, or twice that with two tracks |
 
-A one-car American costs $79 a year when new, $199 at ten years old and $319 at twenty, before any change in [prices](#what-a-dollar-buys). A train is charged for the most cars its route ever pulls. Upkeep is charged even if the train is idle. A maintenance or engine shop cuts the train's share to a quarter.
+A one-car engine costs $1,500 a year when new, $6,500 at ten years old and $11,500 at twenty. All engines cost the same to keep. A train is charged for the most cars its route ever pulls. Upkeep is charged even if the train is idle.
 
 ### Maintenance shops
 
-The **Markets** tab builds a maintenance shop for $400 at any of your stations without an engine shop. An engine shop does the same job, so trains passing the first station are already serviced. A train that passes through either shop pays a quarter of its engine and car upkeep for the rest of that fiscal period (M 61–62). Stopping is not required. The discount is recorded when the train finishes a leg whose track touches the shop's station, including the station it left. It lapses when the period ends, until the train passes again. Months already billed are not refunded. Shops add no upkeep of their own, and station and track upkeep are unchanged.
+The **Markets** tab builds a maintenance shop for $25,000 at any of your stations without an engine shop. An engine shop does the same job, so trains passing the first station are already serviced. A train that passes through either shop costs half as much for its age for the rest of that fiscal period (M 61–62). Stopping is not required. The service is recorded when the train finishes a leg whose track touches the shop's station, including the station it left. It lapses when the period ends, until the train passes again. Months already billed are not refunded. Shops add no upkeep of their own, and station and track upkeep are unchanged.
 
-A new one-car American drops from $79 to $20 a year, or from $7 to $2 a month. At $5 saved a month, one such train takes 80 months to repay a shop. Older engines, dearer engines and more trains repay it sooner. The shop's cost appears under track and stations in the books, and the roster marks a train **serviced**.
+A new engine gains nothing from a shop. At ten years old it saves $2,500 a year, so four such trains repay a shop in two and a half years. The shop also cuts [breakdowns](#breakdowns). Its cost appears under track and stations in the books, and the roster marks a train **serviced**.
 
 Upkeep can push cash below zero. Each December the company then pays 12% of the shortfall, as in the original game, on top of [bond interest](#bonds). Nothing can be bought without the cash to pay for it. To recover, retire trains that earn less than their upkeep.
 
@@ -359,7 +353,7 @@ An engine more than ten years old can break down while it runs between signals. 
 | 20 years | 30% | 7.5% |
 | 30 years or more | 60% | 15% |
 
-These are the chances for a train that is always running. The game checks once a month, and only trains then out on the line are at risk. Service from either kind of [shop](#maintenance-shops) cuts the chance to a quarter for the rest of the fiscal period, as it does upkeep. Replacing the engine ends a breakdown at once and starts its age again. The level does not matter. Rivals' trains are only figures and never break down.
+These are the chances for a train that is always running. The game checks once a month, and only trains then out on the line are at risk. Service from either kind of [shop](#maintenance-shops) cuts the chance to a quarter for the rest of the fiscal period. Replacing the engine ends a breakdown at once and starts its age again. The level does not matter. Rivals' trains are only figures and never break down.
 
 ### Engines
 
@@ -369,28 +363,28 @@ Use **Compare locomotives** from a route plan or train details to compare every 
 
 | Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | Squares per second | Extra time per car |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Best Friend | 1830–1840 | $900 | 24 mph | 8 mph | 0.6 | 30% |
-| Grasshopper | 1832–1850 | $1,000 | 20 mph | 11 mph | 0.5 | 12% |
-| Norris 4-2-0 | 1836–1860 | $1,250 | 32 mph | 14 mph | 0.8 | 18% |
-| American 4-4-0 | 1845–1897 | $1,600 | 40 mph | 22 mph | 1.0 | 12% |
-| Camel 0-8-0 | 1848–1873 | $1,900 | 32 mph | 25 mph | 0.8 | 4% |
-| Mogul 2-6-0 | 1860–1909 | $2,000 | 44 mph | 28 mph | 1.1 | 8% |
-| Consolidation 2-8-0 | 1866–1915 | $2,400 | 46 mph | 37 mph | 1.15 | 3.5% |
-| Ten-Wheeler 4-6-0 | 1868–1917 | $2,900 | 64 mph | 35 mph | 1.6 | 12% |
-| Shay | 1880–1945 | $1,500 | 20 mph | 20 mph | 0.5 | 0.2% |
-| Atlantic 4-4-2 | 1894–1930 | $4,200 | 84 mph | 49 mph | 2.1 | 10% |
-| Pacific 4-6-2 | 1902–1945 | $4,700 | 88 mph | 56 mph | 2.2 | 8% |
-| Mikado 2-8-2 | 1904–1949 | $3,800 | 68 mph | 56 mph | 1.7 | 3% |
-| Berkshire 2-8-4 | 1925–1949 | $4,900 | 80 mph | 68 mph | 2.0 | 2.5% |
-| Hudson 4-6-4 | 1927–1949 | $5,200 | 100 mph | 67 mph | 2.5 | 7% |
-| GG1 | 1934–1960 | $6,400 | 104 mph | 84 mph | 2.6 | 3.5% |
-| Mallet 4-6-6-4 | 1936–1955 | $5,500 | 80 mph | 71 mph | 2.0 | 1.8% |
-| E-unit | 1937–1966 | $5,500 | 108 mph | 76 mph | 2.7 | 6% |
-| F-unit | 1939–1960 | $5,300 | 88 mph | 77 mph | 2.2 | 2% |
-| Big Boy 4-8-8-4 | 1941–1955 | $6,600 | 76 mph | 71 mph | 1.9 | 1% |
-| GP7 | 1949–1975 | $5,600 | 96 mph | 84 mph | 2.4 | 2% |
-| SD40 | 1966–2015 | $6,800 | 104 mph | 96 mph | 2.6 | 1.2% |
-| FP45 | 1967–2016 | $8,000 | 128 mph | 95 mph | 3.2 | 5% |
+| Best Friend | 1830–1840 | $10,000 | 24 mph | 8 mph | 0.6 | 30% |
+| Grasshopper | 1832–1850 | $10,000 | 20 mph | 11 mph | 0.5 | 12% |
+| Norris 4-2-0 | 1836–1860 | $20,000 | 32 mph | 14 mph | 0.8 | 18% |
+| American 4-4-0 | 1845–1897 | $30,000 | 40 mph | 22 mph | 1.0 | 12% |
+| Camel 0-8-0 | 1848–1873 | $25,000 | 32 mph | 25 mph | 0.8 | 4% |
+| Mogul 2-6-0 | 1860–1909 | $30,000 | 44 mph | 28 mph | 1.1 | 8% |
+| Consolidation 2-8-0 | 1866–1915 | $40,000 | 46 mph | 37 mph | 1.15 | 3.5% |
+| Ten-Wheeler 4-6-0 | 1868–1917 | $40,000 | 64 mph | 35 mph | 1.6 | 12% |
+| Shay | 1880–1945 | $20,000 | 20 mph | 20 mph | 0.5 | 0.2% |
+| Atlantic 4-4-2 | 1894–1930 | $55,000 | 84 mph | 49 mph | 2.1 | 10% |
+| Pacific 4-6-2 | 1902–1945 | $60,000 | 88 mph | 56 mph | 2.2 | 8% |
+| Mikado 2-8-2 | 1904–1949 | $50,000 | 68 mph | 56 mph | 1.7 | 3% |
+| Berkshire 2-8-4 | 1925–1949 | $65,000 | 80 mph | 68 mph | 2.0 | 2.5% |
+| Hudson 4-6-4 | 1927–1949 | $70,000 | 100 mph | 67 mph | 2.5 | 7% |
+| GG1 | 1934–1960 | $85,000 | 104 mph | 84 mph | 2.6 | 3.5% |
+| Mallet 4-6-6-4 | 1936–1955 | $70,000 | 80 mph | 71 mph | 2.0 | 1.8% |
+| E-unit | 1937–1966 | $75,000 | 108 mph | 76 mph | 2.7 | 6% |
+| F-unit | 1939–1960 | $75,000 | 88 mph | 77 mph | 2.2 | 2% |
+| Big Boy 4-8-8-4 | 1941–1955 | $90,000 | 76 mph | 71 mph | 1.9 | 1% |
+| GP7 | 1949–1975 | $75,000 | 96 mph | 84 mph | 2.4 | 2% |
+| SD40 | 1966–2015 | $90,000 | 104 mph | 96 mph | 2.6 | 1.2% |
+| FP45 | 1967–2016 | $105,000 | 128 mph | 95 mph | 3.2 | 5% |
 
 The types are real ones that ran in the United States. Their prices, speeds and last years are ours. [Research](research.md#locomotives) gives the dates and sources.
 
@@ -398,76 +392,76 @@ The GG1 is electric, and runs on any track without wires. The Shay is the slowes
 
 #### Engines of England
 
-England sells these. Prices are in pounds of 1872 and follow the [same index](#what-a-dollar-buys).
+England sells these. Prices are in pounds.
 
 | Engine | For sale | Price | Speed, 1 car | Speed, 8 cars |
 | --- | --- | ---: | ---: | ---: |
-| Royal George 0-6-0 | 1828–1857 | £850 | 18 mph | 10 mph |
-| Rocket 0-2-2 | 1829–1836 | £950 | 26 mph | 9 mph |
-| Planet 2-2-0 | 1830–1845 | £1,150 | 28 mph | 11 mph |
-| Patentee 2-2-2 | 1834–1860 | £1,400 | 34 mph | 16 mph |
-| Iron Duke 4-2-2 | 1847–1880 | £2,200 | 56 mph | 27 mph |
-| DX Goods 0-6-0 | 1858–1905 | £2,100 | 40 mph | 30 mph |
-| Stirling Single 4-2-2 | 1870–1915 | £3,000 | 70 mph | 35 mph |
-| Midland Spinner 4-2-2 | 1887–1920 | £3,400 | 82 mph | 37 mph |
-| Webb Compound 0-8-0 | 1893–1945 | £2,700 | 48 mph | 42 mph |
-| Claud Hamilton 4-4-0 | 1900–1940 | £3,800 | 80 mph | 47 mph |
-| Gresley A1 4-6-2 | 1922–1952 | £5,000 | 96 mph | 66 mph |
-| Stanier 8F 2-8-0 | 1935–1966 | £4,400 | 72 mph | 61 mph |
-| A4 4-6-2 | 1935–1966 | £5,600 | 110 mph | 77 mph |
-| Deltic | 1961–1981 | £7,800 | 120 mph | 94 mph |
-| Class 47 | 1962–2011 | £6,600 | 104 mph | 94 mph |
+| Royal George 0-6-0 | 1828–1857 | £10,000 | 18 mph | 10 mph |
+| Rocket 0-2-2 | 1829–1836 | £15,000 | 26 mph | 9 mph |
+| Planet 2-2-0 | 1830–1845 | £10,000 | 28 mph | 11 mph |
+| Patentee 2-2-2 | 1834–1860 | £20,000 | 34 mph | 16 mph |
+| Iron Duke 4-2-2 | 1847–1880 | £30,000 | 56 mph | 27 mph |
+| DX Goods 0-6-0 | 1858–1905 | £30,000 | 40 mph | 30 mph |
+| Stirling Single 4-2-2 | 1870–1915 | £40,000 | 70 mph | 35 mph |
+| Midland Spinner 4-2-2 | 1887–1920 | £50,000 | 82 mph | 37 mph |
+| Webb Compound 0-8-0 | 1893–1945 | £50,000 | 48 mph | 42 mph |
+| Claud Hamilton 4-4-0 | 1900–1940 | £60,000 | 80 mph | 47 mph |
+| Gresley A1 4-6-2 | 1922–1952 | £60,000 | 96 mph | 66 mph |
+| Stanier 8F 2-8-0 | 1935–1966 | £60,000 | 72 mph | 61 mph |
+| A4 4-6-2 | 1935–1966 | £70,000 | 110 mph | 77 mph |
+| Deltic | 1961–1981 | £105,000 | 120 mph | 94 mph |
+| Class 47 | 1962–2011 | £90,000 | 104 mph | 94 mph |
 
 #### Engines of Central Europe
 
-Central Europe sells these in place of the American ones. Prices are in pounds of 1872 and follow the [same index](#what-a-dollar-buys). Electric engines run on any track; no wires are needed.
+Central Europe sells these in place of the American ones. Prices are in pounds. Electric engines run on any track; no wires are needed.
 
 | Engine | For sale | Price | Speed, 1 car | Speed, 8 cars |
 | --- | --- | ---: | ---: | ---: |
-| Prussian G 7 | 1893–1924 | £2,300 | 44 mph | 35 mph |
-| de Glehn Atlantic | 1900–1914 | £4,100 | 84 mph | 47 mph |
-| Prussian P 8 | 1906–1935 | £3,900 | 72 mph | 51 mph |
-| Bavarian S 3/6 | 1908–1931 | £4,900 | 92 mph | 59 mph |
-| Swiss Crocodile | 1920–1940 | £4,800 | 60 mph | 54 mph |
-| DRG 01 | 1926–1949 | £5,300 | 100 mph | 69 mph |
-| DRG E 18 | 1935–1955 | £5,900 | 112 mph | 81 mph |
-| DRG 50 | 1939–1959 | £4,500 | 76 mph | 66 mph |
-| SNCF 242 A 1 | 1946–1960 | £6,500 | 104 mph | 89 mph |
-| DB V 200 | 1956–1977 | £6,000 | 120 mph | 96 mph |
-| DB E 40 | 1957–1979 | £6,200 | 104 mph | 95 mph |
-| Swiss Re 6/6 | 1972–2021 | £7,600 | 128 mph | 118 mph |
-| TGV Sud-Est | 1978–2027 | £12,000 | 180 mph | 115 mph |
-| Eurostar | 1994–2043 | £14,000 | 186 mph | 134 mph |
+| Prussian G 7 | 1893–1924 | £30,000 | 44 mph | 35 mph |
+| de Glehn Atlantic | 1900–1914 | £55,000 | 84 mph | 47 mph |
+| Prussian P 8 | 1906–1935 | £50,000 | 72 mph | 51 mph |
+| Bavarian S 3/6 | 1908–1931 | £65,000 | 92 mph | 59 mph |
+| Swiss Crocodile | 1920–1940 | £50,000 | 60 mph | 54 mph |
+| DRG 01 | 1926–1949 | £70,000 | 100 mph | 69 mph |
+| DRG E 18 | 1935–1955 | £80,000 | 112 mph | 81 mph |
+| DRG 50 | 1939–1959 | £60,000 | 76 mph | 66 mph |
+| SNCF 242 A 1 | 1946–1960 | £70,000 | 104 mph | 89 mph |
+| DB V 200 | 1956–1977 | £100,000 | 120 mph | 96 mph |
+| DB E 40 | 1957–1979 | £80,000 | 104 mph | 95 mph |
+| Swiss Re 6/6 | 1972–2021 | £100,000 | 128 mph | 118 mph |
+| TGV Sud-Est | 1978–2027 | £150,000 | 180 mph | 115 mph |
+| Eurostar | 1994–2043 | £185,000 | 186 mph | 134 mph |
 
 The TGV Sud-Est and the Eurostar are by far the fastest engines in the game. They suit short trains of passengers and mail between distant cities. With eight cars the Re 6/6 is as fast as the TGV, and climbs better, for much less money. The Eurostar keeps its speed better with a long train.
 
 #### Engines of Japan
 
-These are sold on the [Japan](#japan) map. Prices are in yen of 1872 and follow the [same index](#what-a-dollar-buys). Electric engines and bullet trains run on any track.
+These are sold on the [Japan](#japan) map. Prices are in yen. Electric engines and bullet trains run on any track.
 
 | Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | 8 cars on a 4% climb |
 | --- | --- | ---: | ---: | ---: | ---: |
-| No. 1 2-4-0T | 1872–1893 | ¥1,600 | 46 mph | 19 mph | 4 mph |
-| 7010 Goods 0-6-0 | 1874–1891 | ¥2,000 | 38 mph | 27 mph | 10 mph |
-| Benkei 2-6-0 | 1880–1897 | ¥1,900 | 42 mph | 27 mph | 8 mph |
-| B6 0-6-2T | 1890–1915 | ¥2,500 | 46 mph | 36 mph | 15 mph |
-| 5500 4-4-0 | 1894–1915 | ¥2,900 | 62 mph | 34 mph | 9 mph |
-| 9600 2-8-0 | 1913–1940 | ¥3,500 | 60 mph | 50 mph | 24 mph |
-| 8620 2-6-0 | 1914–1940 | ¥3,500 | 72 mph | 44 mph | 13 mph |
-| 4110 0-10-0T | 1914–1940 | ¥3,100 | 40 mph | 39 mph | 33 mph |
-| C51 4-6-2 | 1919–1947 | ¥4,300 | 84 mph | 54 mph | 16 mph |
-| EF52 | 1928–1946 | ¥4,600 | 82 mph | 59 mph | 21 mph |
-| D51 2-8-2 | 1936–1960 | ¥4,600 | 76 mph | 65 mph | 33 mph |
-| EF58 | 1946–1964 | ¥5,300 | 92 mph | 70 mph | 28 mph |
-| C62 4-6-4 | 1948–1960 | ¥5,500 | 100 mph | 69 mph | 23 mph |
-| DF50 | 1957–1970 | ¥5,100 | 80 mph | 69 mph | 37 mph |
-| 151 Kodama | 1958–1975 | ¥6,100 | 112 mph | 73 mph | 23 mph |
-| DD51 | 1962–1985 | ¥5,900 | 92 mph | 81 mph | 45 mph |
-| 0 Series | 1964–1991 | ¥10,500 | 152 mph | 97 mph | 29 mph |
-| EF66 | 1968–2060 | ¥7,000 | 108 mph | 98 mph | 63 mph |
-| 300 Series | 1992–2010 | ¥13,000 | 180 mph | 127 mph | 44 mph |
-| 500 Series | 1997–2012 | ¥14,300 | 190 mph | 141 mph | 53 mph |
-| E5 Series | 2011–2060 | ¥15,500 | 200 mph | 141 mph | 49 mph |
+| No. 1 2-4-0T | 1872–1893 | ¥20,000 | 46 mph | 19 mph | 4 mph |
+| 7010 Goods 0-6-0 | 1874–1891 | ¥25,000 | 38 mph | 27 mph | 10 mph |
+| Benkei 2-6-0 | 1880–1897 | ¥25,000 | 42 mph | 27 mph | 8 mph |
+| B6 0-6-2T | 1890–1915 | ¥35,000 | 46 mph | 36 mph | 15 mph |
+| 5500 4-4-0 | 1894–1915 | ¥40,000 | 62 mph | 34 mph | 9 mph |
+| 9600 2-8-0 | 1913–1940 | ¥45,000 | 60 mph | 50 mph | 24 mph |
+| 8620 2-6-0 | 1914–1940 | ¥45,000 | 72 mph | 44 mph | 13 mph |
+| 4110 0-10-0T | 1914–1940 | ¥40,000 | 40 mph | 39 mph | 33 mph |
+| C51 4-6-2 | 1919–1947 | ¥55,000 | 84 mph | 54 mph | 16 mph |
+| EF52 | 1928–1946 | ¥60,000 | 82 mph | 59 mph | 21 mph |
+| D51 2-8-2 | 1936–1960 | ¥60,000 | 76 mph | 65 mph | 33 mph |
+| EF58 | 1946–1964 | ¥70,000 | 92 mph | 70 mph | 28 mph |
+| C62 4-6-4 | 1948–1960 | ¥75,000 | 100 mph | 69 mph | 23 mph |
+| DF50 | 1957–1970 | ¥70,000 | 80 mph | 69 mph | 37 mph |
+| 151 Kodama | 1958–1975 | ¥80,000 | 112 mph | 73 mph | 23 mph |
+| DD51 | 1962–1985 | ¥80,000 | 92 mph | 81 mph | 45 mph |
+| 0 Series | 1964–1991 | ¥140,000 | 152 mph | 97 mph | 29 mph |
+| EF66 | 1968–2060 | ¥95,000 | 108 mph | 98 mph | 63 mph |
+| 300 Series | 1992–2010 | ¥175,000 | 180 mph | 127 mph | 44 mph |
+| 500 Series | 1997–2012 | ¥190,000 | 190 mph | 141 mph | 53 mph |
+| E5 Series | 2011–2060 | ¥205,000 | 200 mph | 141 mph | 49 mph |
 
 - **1872:** No. 1 does everything, best with one or two cars. The 7010 takes over the freight in 1874.
 - **1910:** the 5500 for coaches and mail, the B6 for freight. The 9600 and the 8620 replace them within four years.
@@ -480,31 +474,31 @@ These are sold on the [Japan](#japan) map. Prices are in yen of 1872 and follow 
 
 #### Engines of South Africa
 
-These are sold on the [South Africa](#south-africa) map. Prices are in pounds of 1872 and follow the [same index](#what-a-dollar-buys). Electric engines run on any track.
+These are sold on the [South Africa](#south-africa) map. Prices are in pounds. Electric engines run on any track.
 
 | Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | 8 cars on a 4% climb |
 | --- | --- | ---: | ---: | ---: | ---: |
-| No. 9 0-4-0T | 1859–1882 | £1,300 | 32 mph | 24 mph | 9 mph |
-| Cape Town 0-4-2 | 1860–1881 | £2,000 | 48 mph | 23 mph | 5 mph |
-| Cape 1st Class 2-6-0 | 1876–1892 | £2,000 | 42 mph | 29 mph | 10 mph |
-| Cape 1st Class 4-4-0 | 1879–1894 | £2,300 | 54 mph | 25 mph | 6 mph |
-| Natal Class D 4-8-2T | 1888–1912 | £2,400 | 40 mph | 36 mph | 21 mph |
-| Cape 6th Class 4-6-0 | 1893–1916 | £2,900 | 62 mph | 37 mph | 10 mph |
-| 46 Tonner 0-6-4T | 1893–1912 | £2,700 | 52 mph | 41 mph | 17 mph |
-| Class 3 4-8-2 | 1909–1930 | £3,800 | 66 mph | 57 mph | 29 mph |
-| Class 16 4-6-2 | 1914–1936 | £3,800 | 74 mph | 50 mph | 16 mph |
-| Class 1E | 1925–1955 | £4,200 | 68 mph | 60 mph | 35 mph |
-| GL Garratt 4-8-2+2-8-4 | 1929–1955 | £4,400 | 64 mph | 60 mph | 42 mph |
-| Class 16E 4-6-2 | 1935–1960 | £5,200 | 100 mph | 69 mph | 23 mph |
-| Class 19D 4-8-2 | 1937–1965 | £3,700 | 72 mph | 56 mph | 23 mph |
-| Class 15F 4-8-2 | 1938–1958 | £4,900 | 84 mph | 70 mph | 34 mph |
-| Class 25NC 4-8-4 | 1953–1975 | £5,500 | 92 mph | 76 mph | 36 mph |
-| GMA Garratt 4-8-2+2-8-4 | 1954–1980 | £5,400 | 80 mph | 75 mph | 53 mph |
-| Class 6E1 | 1969–2012 | £6,300 | 108 mph | 84 mph | 35 mph |
-| Class 34 | 1971–2012 | £6,400 | 98 mph | 87 mph | 51 mph |
-| Class 9E | 1978–2012 | £6,900 | 94 mph | 88 mph | 64 mph |
-| Class 19E | 2009–2080 | £8,300 | 120 mph | 109 mph | 69 mph |
-| Gautrain | 2010–2080 | £10,800 | 152 mph | 93 mph | 27 mph |
+| No. 9 0-4-0T | 1859–1882 | £15,000 | 32 mph | 24 mph | 9 mph |
+| Cape Town 0-4-2 | 1860–1881 | £25,000 | 48 mph | 23 mph | 5 mph |
+| Cape 1st Class 2-6-0 | 1876–1892 | £25,000 | 42 mph | 29 mph | 10 mph |
+| Cape 1st Class 4-4-0 | 1879–1894 | £30,000 | 54 mph | 25 mph | 6 mph |
+| Natal Class D 4-8-2T | 1888–1912 | £30,000 | 40 mph | 36 mph | 21 mph |
+| Cape 6th Class 4-6-0 | 1893–1916 | £40,000 | 62 mph | 37 mph | 10 mph |
+| 46 Tonner 0-6-4T | 1893–1912 | £35,000 | 52 mph | 41 mph | 17 mph |
+| Class 3 4-8-2 | 1909–1930 | £50,000 | 66 mph | 57 mph | 29 mph |
+| Class 16 4-6-2 | 1914–1936 | £50,000 | 74 mph | 50 mph | 16 mph |
+| Class 1E | 1925–1955 | £55,000 | 68 mph | 60 mph | 35 mph |
+| GL Garratt 4-8-2+2-8-4 | 1929–1955 | £60,000 | 64 mph | 60 mph | 42 mph |
+| Class 16E 4-6-2 | 1935–1960 | £70,000 | 100 mph | 69 mph | 23 mph |
+| Class 19D 4-8-2 | 1937–1965 | £50,000 | 72 mph | 56 mph | 23 mph |
+| Class 15F 4-8-2 | 1938–1958 | £65,000 | 84 mph | 70 mph | 34 mph |
+| Class 25NC 4-8-4 | 1953–1975 | £75,000 | 92 mph | 76 mph | 36 mph |
+| GMA Garratt 4-8-2+2-8-4 | 1954–1980 | £70,000 | 80 mph | 75 mph | 53 mph |
+| Class 6E1 | 1969–2012 | £85,000 | 108 mph | 84 mph | 35 mph |
+| Class 34 | 1971–2012 | £85,000 | 98 mph | 87 mph | 51 mph |
+| Class 9E | 1978–2012 | £90,000 | 94 mph | 88 mph | 64 mph |
+| Class 19E | 2009–2080 | £110,000 | 120 mph | 109 mph | 69 mph |
+| Gautrain | 2010–2080 | £145,000 | 152 mph | 93 mph | 27 mph |
 
 - **1870:** the Cape Town for riders and mail, and No. 9 for goods and hills. The Cape 2-6-0 takes over the freight in 1876.
 - **1886:** the Cape 4-4-0 with a short train, the 2-6-0 with a long one. From 1888 the Natal Class D is the one for the mountains.
@@ -519,33 +513,33 @@ These are sold on the [South Africa](#south-africa) map. Prices are in pounds of
 
 #### Engines of Australia
 
-**Current behavior.** The shops of the Australia map sell these. Prices are in money of 1872 and follow the [same index](#what-a-dollar-buys). Electric engines run on any track, and the three gauges are left out.
+**Current behavior.** The shops of the Australia map sell these. Prices are in the money of the map. Electric engines run on any track, and the three gauges are left out.
 
 | Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | 8 cars on a 4% climb |
 | --- | --- | ---: | ---: | ---: | ---: |
-| NSW No. 1 0-4-2 | 1855–1872 | 1,950 | 42 mph | 27 mph | 8 mph |
-| SAR B 2-4-0 | 1856–1878 | 1,950 | 48 mph | 22 mph | 5 mph |
-| Victorian O 0-6-0 | 1862–1896 | 2,000 | 40 mph | 30 mph | 11 mph |
-| NSW Z12 4-4-0 | 1877–1897 | 2,600 | 60 mph | 33 mph | 8 mph |
-| SAR Y 2-6-0 | 1885–1910 | 2,200 | 48 mph | 37 mph | 14 mph |
-| NSW P 4-6-0 | 1892–1915 | 3,200 | 66 mph | 41 mph | 12 mph |
-| NSW D50 2-8-0 | 1896–1930 | 3,000 | 52 mph | 43 mph | 21 mph |
-| Victorian A2 4-6-0 | 1907–1935 | 3,900 | 78 mph | 51 mph | 16 mph |
-| K Garratt 0-4-0+0-4-0 | 1909–1930 | 2,100 | 36 mph | 34 mph | 26 mph |
-| Queensland C17 4-8-0 | 1920–1953 | 2,700 | 60 mph | 44 mph | 17 mph |
-| SAR 500 4-8-4 | 1926–1953 | 4,600 | 74 mph | 65 mph | 36 mph |
-| Victorian S 4-6-2 | 1928–1950 | 4,700 | 88 mph | 62 mph | 21 mph |
-| NSW C38 4-6-2 | 1943–1962 | 5,100 | 96 mph | 67 mph | 22 mph |
-| SAR 520 4-8-4 | 1943–1960 | 4,500 | 92 mph | 60 mph | 19 mph |
-| GM class | 1951–1972 | 5,900 | 106 mph | 83 mph | 34 mph |
-| NSW AD60 Garratt 4-8-4+4-8-4 | 1952–1970 | 5,200 | 76 mph | 71 mph | 50 mph |
-| NSW 46 class | 1956–1986 | 5,700 | 96 mph | 82 mph | 43 mph |
-| CL class | 1970–2000 | 7,300 | 112 mph | 99 mph | 58 mph |
-| XPT | 1982–2010 | 9,100 | 140 mph | 86 mph | 25 mph |
-| Queensland 3100 | 1986–2012 | 6,200 | 88 mph | 84 mph | 65 mph |
-| NR class | 1996–2080 | 8,300 | 120 mph | 109 mph | 67 mph |
-| Electric Tilt Train | 1998–2080 | 10,200 | 150 mph | 90 mph | 25 mph |
-| Pilbara SD70ACe | 2005–2080 | 8,900 | 108 mph | 103 mph | 79 mph |
+| NSW No. 1 0-4-2 | 1855–1872 | 25,000 | 42 mph | 27 mph | 8 mph |
+| SAR B 2-4-0 | 1856–1878 | 25,000 | 48 mph | 22 mph | 5 mph |
+| Victorian O 0-6-0 | 1862–1896 | 25,000 | 40 mph | 30 mph | 11 mph |
+| NSW Z12 4-4-0 | 1877–1897 | 35,000 | 60 mph | 33 mph | 8 mph |
+| SAR Y 2-6-0 | 1885–1910 | 30,000 | 48 mph | 37 mph | 14 mph |
+| NSW P 4-6-0 | 1892–1915 | 45,000 | 66 mph | 41 mph | 12 mph |
+| NSW D50 2-8-0 | 1896–1930 | 40,000 | 52 mph | 43 mph | 21 mph |
+| Victorian A2 4-6-0 | 1907–1935 | 50,000 | 78 mph | 51 mph | 16 mph |
+| K Garratt 0-4-0+0-4-0 | 1909–1930 | 30,000 | 36 mph | 34 mph | 26 mph |
+| Queensland C17 4-8-0 | 1920–1953 | 35,000 | 60 mph | 44 mph | 17 mph |
+| SAR 500 4-8-4 | 1926–1953 | 60,000 | 74 mph | 65 mph | 36 mph |
+| Victorian S 4-6-2 | 1928–1950 | 65,000 | 88 mph | 62 mph | 21 mph |
+| NSW C38 4-6-2 | 1943–1962 | 70,000 | 96 mph | 67 mph | 22 mph |
+| SAR 520 4-8-4 | 1943–1960 | 60,000 | 92 mph | 60 mph | 19 mph |
+| GM class | 1951–1972 | 80,000 | 106 mph | 83 mph | 34 mph |
+| NSW AD60 Garratt 4-8-4+4-8-4 | 1952–1970 | 70,000 | 76 mph | 71 mph | 50 mph |
+| NSW 46 class | 1956–1986 | 75,000 | 96 mph | 82 mph | 43 mph |
+| CL class | 1970–2000 | 95,000 | 112 mph | 99 mph | 58 mph |
+| XPT | 1982–2010 | 120,000 | 140 mph | 86 mph | 25 mph |
+| Queensland 3100 | 1986–2012 | 80,000 | 88 mph | 84 mph | 65 mph |
+| NR class | 1996–2080 | 110,000 | 120 mph | 109 mph | 67 mph |
+| Electric Tilt Train | 1998–2080 | 135,000 | 150 mph | 90 mph | 25 mph |
+| Pilbara SD70ACe | 2005–2080 | 120,000 | 108 mph | 103 mph | 79 mph |
 
 - **1855:** No. 1 is the only engine. The SAR B follows in 1856 for riders, and the Victorian O in 1862 for goods.
 - **1885:** the Z12 for riders and mail, and the SAR Y for goods. The NSW P arrives in 1892 and the D50 in 1896.
@@ -559,36 +553,36 @@ These are sold on the [South Africa](#south-africa) map. Prices are in pounds of
 
 #### Engines of South America
 
-**Current behavior.** The shops of the South America map sell these. Prices are in money of 1872 and follow the [same index](#what-a-dollar-buys). Electric engines run on any track, and the gauges are left out.
+**Current behavior.** The shops of the South America map sell these. Prices are in the money of the map. Electric engines run on any track, and the gauges are left out.
 
 | Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | 8 cars on a 4% climb |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Copiapó 4-4-0 | 1851–1866 | 1,400 | 32 mph | 14 mph | 3 mph |
-| Santiago Express 4-4-0 | 1856–1889 | 1,850 | 44 mph | 20 mph | 4 mph |
-| La Porteña 0-4-0ST | 1857–1878 | 1,000 | 26 mph | 11 mph | 2 mph |
-| Southern Goods 4-6-0 | 1862–1900 | 2,000 | 39 mph | 29 mph | 11 mph |
-| Sud Class 6 4-4-0 | 1888–1912 | 2,700 | 60 mph | 31 mph | 8 mph |
-| EFCB 9 2-8-0 | 1889–1915 | 2,200 | 40 mph | 33 mph | 16 mph |
-| EFCB 158 4-4-0 | 1893–1915 | 2,600 | 56 mph | 32 mph | 8 mph |
-| EFCB 240 2-8-0 | 1897–1935 | 2,900 | 48 mph | 40 mph | 20 mph |
-| Uruguay N 2-6-0 | 1906–1950 | 2,900 | 62 mph | 39 mph | 11 mph |
-| Kitson-Meyer 2-6-0+0-6-2 | 1908–1935 | 2,500 | 36 mph | 33 mph | 22 mph |
-| EFCB 380 4-6-2 | 1910–1935 | 3,800 | 76 mph | 51 mph | 17 mph |
-| PS10 4-6-2 | 1914–1940 | 4,400 | 90 mph | 55 mph | 16 mph |
-| La Trochita 2-8-2 | 1922–1965 | 2,300 | 50 mph | 29 mph | 8 mph |
-| Antofagasta Garratt 4-8-2+2-8-4 | 1929–1970 | 4,200 | 64 mph | 60 mph | 42 mph |
-| PS11 4-6-2 | 1930–1955 | 5,200 | 98 mph | 69 mph | 24 mph |
-| Texas 2-10-4 | 1940–1965 | 3,900 | 74 mph | 64 mph | 35 mph |
-| Paulista V8 | 1940–1975 | 5,850 | 104 mph | 80 mph | 32 mph |
-| Sud 15B 4-8-0 | 1949–1965 | 4,400 | 88 mph | 59 mph | 19 mph |
-| Russa | 1951–1985 | 6,400 | 94 mph | 87 mph | 58 mph |
-| G12 | 1953–2080 | 5,000 | 90 mph | 65 mph | 23 mph |
-| E-32 | 1961–1990 | 6,250 | 108 mph | 82 mph | 32 mph |
-| U23C | 1968–2008 | 7,000 | 102 mph | 93 mph | 59 mph |
-| AEZ | 1973–2024 | 8,900 | 128 mph | 82 mph | 25 mph |
-| SD40-2 | 1980–2015 | 7,500 | 106 mph | 98 mph | 65 mph |
-| AC44i | 2008–2080 | 9,300 | 116 mph | 110 mph | 82 mph |
-| Bi-mode set | 2024–2080 | 12,000 | 160 mph | 105 mph | 33 mph |
+| Copiapó 4-4-0 | 1851–1866 | 20,000 | 32 mph | 14 mph | 3 mph |
+| Santiago Express 4-4-0 | 1856–1889 | 25,000 | 44 mph | 20 mph | 4 mph |
+| La Porteña 0-4-0ST | 1857–1878 | 15,000 | 26 mph | 11 mph | 2 mph |
+| Southern Goods 4-6-0 | 1862–1900 | 25,000 | 39 mph | 29 mph | 11 mph |
+| Sud Class 6 4-4-0 | 1888–1912 | 35,000 | 60 mph | 31 mph | 8 mph |
+| EFCB 9 2-8-0 | 1889–1915 | 30,000 | 40 mph | 33 mph | 16 mph |
+| EFCB 158 4-4-0 | 1893–1915 | 35,000 | 56 mph | 32 mph | 8 mph |
+| EFCB 240 2-8-0 | 1897–1935 | 40,000 | 48 mph | 40 mph | 20 mph |
+| Uruguay N 2-6-0 | 1906–1950 | 40,000 | 62 mph | 39 mph | 11 mph |
+| Kitson-Meyer 2-6-0+0-6-2 | 1908–1935 | 35,000 | 36 mph | 33 mph | 22 mph |
+| EFCB 380 4-6-2 | 1910–1935 | 50,000 | 76 mph | 51 mph | 17 mph |
+| PS10 4-6-2 | 1914–1940 | 60,000 | 90 mph | 55 mph | 16 mph |
+| La Trochita 2-8-2 | 1922–1965 | 30,000 | 50 mph | 29 mph | 8 mph |
+| Antofagasta Garratt 4-8-2+2-8-4 | 1929–1970 | 55,000 | 64 mph | 60 mph | 42 mph |
+| PS11 4-6-2 | 1930–1955 | 70,000 | 98 mph | 69 mph | 24 mph |
+| Texas 2-10-4 | 1940–1965 | 50,000 | 74 mph | 64 mph | 35 mph |
+| Paulista V8 | 1940–1975 | 80,000 | 104 mph | 80 mph | 32 mph |
+| Sud 15B 4-8-0 | 1949–1965 | 60,000 | 88 mph | 59 mph | 19 mph |
+| Russa | 1951–1985 | 85,000 | 94 mph | 87 mph | 58 mph |
+| G12 | 1953–2080 | 65,000 | 90 mph | 65 mph | 23 mph |
+| E-32 | 1961–1990 | 85,000 | 108 mph | 82 mph | 32 mph |
+| U23C | 1968–2008 | 95,000 | 102 mph | 93 mph | 59 mph |
+| AEZ | 1973–2024 | 120,000 | 128 mph | 82 mph | 25 mph |
+| SD40-2 | 1980–2015 | 100,000 | 106 mph | 98 mph | 65 mph |
+| AC44i | 2008–2080 | 125,000 | 116 mph | 110 mph | 82 mph |
+| Bi-mode set | 2024–2080 | 160,000 | 160 mph | 105 mph | 33 mph |
 
 - **1870:** the Santiago Express for riders and mail, the Southern Goods for freight, and La Porteña where money is short.
 - **1890:** the Sud Class 6 for riders, and the Southern Goods or the EFCB 9 for freight.
@@ -612,17 +606,17 @@ Under the name of each of your stations, the map lists what is waiting to be pic
 
 | Size | Price | Reach in tiles | Upkeep a year | New passengers |
 | --- | ---: | ---: | ---: | --- |
-| Depot | $850 | 1 | $40 | Town demand |
-| Station | $1,700 | 2 | $80 | 1.5 times |
-| Terminal | $3,400 | 3 | $160 | 2 times |
+| Depot | $50,000 | 1 | $200,000 | Town demand |
+| Station | $100,000 | 2 | $3,000 | 1.5 times |
+| Terminal | $200,000 | 3 | $400,000 | 2 times |
 
-The sizes and price ratios follow the original game (M 56–58, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). The passenger and upkeep scales are ours. A wider reach can add industries, which bring their stock and orders with them. The figures on Build and Markets show what each size would draw. Enlarging does not restart the [new station](#new-stations) bonus.
+The sizes and prices are the original's (M 56–58, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)), and the upkeep is R's. The passenger scale is ours. A wider reach can add industries, which bring their stock and orders with them. The figures on Build and Markets show what each size would draw. Enlarging does not restart the [new station](#new-stations) bonus.
 
 ### Restaurants and hotels
 
-A station with a town in reach can have a restaurant, a hotel or both. Buy them under **Markets**. Every rider who arrives there then spends a little more, however far they came. A restaurant costs $400 and takes $1 from each. A hotel costs $1,600 and takes $2. All four sums are in 1872 dollars and move with [prices](#what-a-dollar-buys). There is no upkeep, but neither can be added in a town at war.
+A station with a town in reach can have a restaurant, a hotel or both. Buy them under **Markets**. Every rider who arrives there then spends a little more, however far they came. A restaurant costs $25,000 and takes $250 from each. A hotel costs $100,000 and takes $500. There is no upkeep, but neither can be added in a town at war.
 
-So a restaurant pays for itself after 400 riders, or twenty full coaches, and a hotel after 800. A restaurant suits most towns with passenger trains. Keep hotels for the busy ones. The money has its own line in the books, **Restaurants and hotels**. It is not counted in a train's own receipts, and the difficulty level does not lower it.
+So a restaurant pays for itself after 100 riders, or five full coaches, and a hotel after 200. A restaurant suits most towns with passenger trains. Keep hotels for the busy ones. The money has its own line in the books, **Restaurants and hotels**. It is not counted in a train's own receipts, and the difficulty level does not lower it.
 
 ### What there is to carry
 
@@ -630,38 +624,41 @@ So a restaurant pays for itself after 400 riders, or twenty full coaches, and a 
 
 | Source | Carloads a year |
 | --- | ---: |
-| Farm, camp, mine or harbor on a large map | 4 |
-| Farm, camp or mine on a small map, where each stands alone | 15 |
-| Riders, for each point of a town's size | 1 |
-| Mail, for each point of a town's size | 0.75 |
+| Coal mine, logging camp or ore mine | 0.8 |
+| Oil well, sheep farm, nitrate pit or salt mine | 1.2 |
+| Other farms, ranches, mines and harbors | 1.6 |
+| Riders, for each point of a town's size | 0.4 |
+| Mail, for each point of a town's size | 0.3 |
+
+On the small maps each farm, camp and mine stands for four, and sends four times as much.
 
 - **Fields.** On the large maps some farms, camps and mines lie together, two to four of a kind. One station can reach them all, so a coalfield is worth looking for.
 - **Riders and mail** wait in one pile at each station and go wherever the next train goes.
 - **Before you build,** the Build tab lists what a station on the chosen square would have to pick up each year.
 - **Markets** shows for each cargo the yearly supply, a bar for the share you carry, what waits and what was wasted. Riders and mail show whether they are growing.
-- **Waste.** What waits is slowly lost, as in the original (M 62). Each month 15% of the mail goes, 12% of the riders, 10% of fast freight, 7% of slow freight and 5% of bulk freight, and anything past 12 carloads.
+- **Waste.** What waits is slowly lost, as in the original (M 62). Over three months a quarter of the mail goes, a sixth of the riders, an eighth of fast freight, a tenth of slow freight and a twelfth of bulk freight, as in R. Anything past 12 carloads goes too.
 
-These buildings keep cargo from wasting away. The names, the cargo and the prices against each other follow the manual (M 61–62).
+These buildings keep cargo from wasting away. The names, the cargo and the prices follow the manual (M 61–62).
 
-| Building | Price in 1872 | Keeps |
+| Building | Price | Keeps |
 | --- | ---: | --- |
-| Post office | $1,600 | Mail |
-| Cold store | $400 | Food, fruit, fish, grapes, wine, beer and sake |
-| Livestock pens | $400 | Livestock |
-| Goods warehouse | $400 | Manufactured goods, textiles, paper, silk, tea, coffee and the like |
+| Post office | $50,000 | Mail |
+| Cold store | $25,000 | Food, fruit, fish, grapes, wine, beer and sake |
+| Livestock pens | $25,000 | Livestock |
+| Goods warehouse | $25,000 | Manufactured goods, textiles, paper, silk, tea, coffee and the like |
 
-A carload count from the original would leave our trains empty, since a mine there gives about two a year. Ours are higher, and the amounts are our own.
+These are R's amounts, a car holding 160 units. The manual's example gives a coal mine about two carloads a year (M 58). Our trains make more trips in a year than the original's, so cargo runs out sooner than time does. Look for places with several sources, and expect few trains to a line.
 
 ### Mail
 
-A town sends three quarters of a load of mail a year for each point of its size, with a depot. A station draws 1.5 times as much and a terminal twice as much, as with passengers. The [economy](#the-economy) scales the result. A town holds up to 12 loads, and **Markets** shows its yearly figure.
+A town sends three tenths of a load of mail a year for each point of its size, with a depot. A station draws 1.5 times as much and a terminal twice as much, as with passengers. The [economy](#the-economy) scales the result. A town holds up to 12 loads, and **Markets** shows its yearly figure.
 
 A town that takes mail has its mail orders filled to six every eight seconds, so demand does not hold back a busy line. Farms, camps and mines send and take none. A post office keeps mail from [wasting away](#what-there-is-to-carry).
 
 
 The areas of two stations may not share a tile. The Build tab reports **Too close to another station**. Both tabs say when there is no room to upgrade.
 
-Your first station comes with an engine shop. More cost $1,700 each from **Markets** (M 61–62). Neither kind of shop can be added in a town at [war](#rivals-and-rate-wars). A new train is built at the first stop on its route that has one. If no stop does, it is built at the connected shop nearest by track to stop 1 and runs there empty. The Trains tab names the shop. A route with no connected shop cannot buy a train.
+Your first station comes with an engine shop. More cost $100,000 each from **Markets** (M 61–62). Neither kind of shop can be added in a town at [war](#rivals-and-rate-wars). A new train is built at the first stop on its route that has one. If no stop does, it is built at the connected shop nearest by track to stop 1 and runs there empty. The Trains tab names the shop. A route with no connected shop cannot buy a train.
 
 ### Farms, camps and mines
 
@@ -741,15 +738,15 @@ These are normal 1872 rates for one carload, or one rider for passengers, with n
 
 | Traffic | Short, American | Short, Ten-Wheeler | Long, American | Long, Ten-Wheeler |
 | --- | ---: | ---: | ---: | ---: |
-| Mail | $54 | $86 | $130 | $204 |
-| Passengers | $3.07 | $4.45 | $6.32 | $9.04 |
-| Furniture | $71 | $90 | $125 | $156 |
-| Lumber and grain | $80 | $92 | $118 | $134 |
-| Timber and ore | $87 | $95 | $106 | $116 |
+| Mail | $25,241 | $40,386 | $60,802 | $95,546 |
+| Passengers | $1,147 | $1,664 | $2,364 | $3,380 |
+| Furniture | $26,714 | $33,590 | $46,735 | $58,246 |
+| Lumber and grain | $29,838 | $34,319 | $43,955 | $50,282 |
+| Timber and ore | $32,364 | $35,434 | $39,652 | $43,259 |
 
 Bulk is the best use of a short line. Mail and passengers repay long lines and fast engines.
 
-**Rates change every January.** They follow [prices](#what-a-dollar-buys), and customers also expect faster trains each year. An unchanged American on the short line earns $54 for mail in 1872, $28 in 1900 and $56 in 1950. Prices doubled between 1872 and 1950, so that last $56 buys what $28 did. Timber hardly depends on speed. It earns $87, $56 and $146. The Trains panel estimates the pickup year and checks the destination bonus at expected arrival, assuming no waiting or changes to rate wars. A delay can still cost the bonus.
+**Rates change every January.** They fall a little, because customers expect faster trains, as in R. In a game begun in 1872, an unchanged American on the short line earns $25,241 for mail in 1872, $13,846 in 1900 and $6,468 in 1950. Timber depends less on speed. It earns $32,364, $22,264 and $13,552. Costs do not fall. The Trains panel estimates the pickup year and checks the destination bonus at expected arrival, assuming no waiting or changes to rate wars. A delay can still cost the bonus.
 
 Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the stations. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/pay.ts).
 
@@ -780,19 +777,19 @@ The request asks for a [pay class](#how-pay-is-set) that the origin supplies and
 
 The map marks pickup stations **P** and the destination **D**. A note above the roster gives the fee now, the cars that can carry it and where to pick it up. A carrying train is marked **Priority aboard**.
 
-The fee depends on the straight-line distance, the months since the request appeared and the year. It is `50 × distance × prices / (1 + months / 6)`, rounded, where prices are this year's against [those of 1872](#what-a-dollar-buys). These values and the odds are ours.
+The fee depends on the straight-line distance, the months since the request appeared and the year. The equation is R's and is in [priority.ts](../src/priority.ts). It is never more than $999,000. The odds are ours. On the small maps a square counts as four, so Pine Ridge to Mill Creek is about 29 squares.
 
-| Months open | 5 tiles | About 7 tiles (Pine Ridge to Mill Creek) | 10 tiles | 20 tiles |
+| Months open | 20 squares | 40 squares | 80 squares | 150 squares |
 | --- | ---: | ---: | ---: | ---: |
-| 0 | $250 | $361 | $500 | $1,000 |
-| 3 | $167 | $240 | $333 | $667 |
-| 6 | $125 | $180 | $250 | $500 |
-| 12 | $83 | $120 | $167 | $333 |
-| 24 | $50 | $72 | $100 | $200 |
+| 0 | $243,000 | $532,000 | $848,000 | $999,000 |
+| 3 | $164,000 | $454,000 | $848,000 | $999,000 |
+| 6 | $124,000 | $343,000 | $848,000 | $999,000 |
+| 12 | $83,000 | $230,000 | $717,000 | $999,000 |
+| 24 | $50,000 | $139,000 | $432,000 | $999,000 |
 
-The table uses 1872 rates. The same request on the seven-tile line opens at $250 in 1900 and $724 in 1950.
+The table is for 1872. The same request over 80 squares opens at $699,000 in 1900 and $533,000 in 1950.
 
-When the fee drops below $50 in 1872 dollars, the request is withdrawn. For a request made in January 1872 on the seven-tile line, that is after 38 months. The fee is paid on arrival, on its own **Priority shipments** line in the books, and counts in that train's earnings. A new station does not double it. It does not count as a delivery for a town, the freight contract or the train's delivery count.
+When the fee drops below $20,000, the request is withdrawn (M 85–86). The fee is paid on arrival, on its own **Priority shipments** line in the books, and counts in that train's earnings. A new station does not double it. It does not count as a delivery for a town, the freight contract or the train's delivery count.
 
 ## Signals
 
@@ -808,7 +805,7 @@ The **Build** tab has **Second track** and **Signal tower** tools. Choose a piec
 
 The **Signals** tab offers both as well. There, choose a piece of track or a station on the map to see the blocks there, their length, their tracks and which train is in them.
 
-- A signal tower costs $425, half a depot as in the original. It cannot go on a switch, a sharp turn, a bridge or beside one. The original allows only straight track. We also allow 45-degree bends, because on our small maps few straight stretches would qualify.
+- A signal tower costs $25,000, half a depot as in the original. It cannot go on a switch, a sharp turn, a bridge or beside one. The original allows only straight track. We also allow 45-degree bends, because on our small maps few straight stretches would qualify.
 - A second track is laid through a whole block for half that track's construction cost, and doubles its upkeep. The cost share is ours. Track added to the block later has one track.
 
 A station built on a tower's tile replaces the tower.
@@ -966,20 +963,20 @@ You can pay for an industry yourself. Open **Pay for a new industry** at a stati
 
 | Industry | Price |
 | --- | --- |
-| Logging camp | $1,700 |
-| Farm | $3,400 |
-| Sawmill | $3,400 |
-| Workshop | $6,800 |
-| Cotton farm, cattle ranch | $3,400 |
-| Textile mill, packing plant, paper mill | $5,100 |
-| Refinery, steel mill, factory | $6,800 |
-| Automobile plant | $8,500 |
+| Logging camp | $200,000 |
+| Farm | $200,000 |
+| Sawmill | $200,000 |
+| Workshop | $600,000 |
+| Cotton farm, cattle ranch | $200,000 |
+| Textile mill, packing plant, paper mill | $400,000 |
+| Refinery, steel mill, factory | $600,000 |
+| Automobile plant | $1,000,000 |
 
-On England the prices are in pounds. A hop garden or sheep farm costs £3,400, a brewery or glass works £5,100 and a chemical works £6,800.
+On England the prices are in pounds. A hop garden or sheep farm costs £200,000, a brewery or glass works £400,000 and a chemical works £600,000.
 
-On Japan they are in yen. A rice farm, silk farm, tea garden, fishing port or sake brewery costs ¥3,400, a silk mill or weaver ¥5,100, a shipyard ¥6,800 and an electronics works ¥8,500. Harbors and oil terminals cannot be built.
+On Japan they are in yen. A rice farm, silk farm, tea garden, fishing port or sake brewery costs ¥200,000, a silk mill or weaver ¥400,000, a shipyard ¥600,000 and an electronics works ¥1,000,000. Harbors and oil terminals cannot be built.
 
-On South Africa they are in the money of the game. A sugar farm or flour mill costs 3,400, a sugar mill, jam factory or wagon works 5,100, a diamond works 6,800 and a coal fuel plant 8,500. An industry that keeps to one part of the country can only be built there.
+On South Africa they are in the money of the game. A sugar farm or flour mill costs 200,000, a sugar mill, jam factory or wagon works 400,000, a diamond works 600,000 and a coal fuel plant 1,000,000. An industry that keeps to one part of the country can only be built there.
 
 Mines and oil wells cannot be built, nor can a kind that has not arrived yet or does not belong to the map. Two industries that use the same material have to stand more than six tiles apart. What you paid counts in the company's net worth until the industry closes. You earn from hauling its goods, not from the industry itself.
 
@@ -1010,11 +1007,11 @@ Anything steeper than 4% counts the same. The locomotive guide shows every engin
 
 The Build tab shows the steepest grade of the line you are planning. From 1.5% up it warns you, the bar under the map says so as you lay the line, and the map marks each steep piece in red with its grade. You can build it all the same. Track in a tunnel is level and never marked. A bend around a steep hill can save time for a weak engine with a long train. A strong engine is often quicker going straight over. Trains take the quickest way between two stations for an ordinary train, not the shortest. All engines take the same way. The way up can take longer than the way back.
 
-Mountains are the steepest ground and also cost $240 more for each segment. A [tunnel](#tunnels) avoids both. The first line, from Pine Ridge to Mill Creek, is level.
+Mountains are the steepest ground. They cost no more to build on, but trains lose time on them for good. A [tunnel](#tunnels) avoids the climb. The first line, from Pine Ridge to Mill Creek, is level.
 
 ### Taking up track
 
-Choose a piece of track on the **Signals** tab to remove it. A whole stretch goes at once, up to the next station, tower, switch or end of the line. As in the original (M 54), you get back only the value of the land: a third of what plain track costs [today](#the-economy). Bridges, mountain work and second tracks bring nothing.
+Choose a piece of track on the **Signals** tab to remove it. A whole stretch goes at once, up to the next station, tower, switch or end of the line. As in the original (M 54), you get back only the value of the land: a third of what plain track costs [today](#the-economy). Bridges, tunnels and second tracks bring nothing.
 
 Track stays while a train is on its way over it, while a train's route has no other way, or while its bridge is washed out. The panel names the train. Stations stay when their track goes. A tower goes with the last of its track.
 
@@ -1026,17 +1023,17 @@ When a line you are planning climbs a mountain, the **Build** tab offers a tunne
 - It carries one track. A block with a tunnel in it cannot get a second track, so put a signal tower near each mouth.
 - It is at most nine segments long, and does not pass under water or existing track.
 
-A tunnel costs $340 for each straight segment and $481 for each diagonal one, on top of plain track. It replaces the $240 mountain surcharge. The hill must rise at least two steps above the mouths. Nothing can join or cross a tunnel between its mouths, and it has no stations or towers. Removing it brings back only the value of the land.
+A tunnel costs $40,000 for each straight square and $56,569 for each diagonal one, on top of plain track. On the small maps, where a square stands for four, it costs four times that. The hill must rise at least two steps above the mouths. Nothing can join or cross a tunnel between its mouths, and it has no stations or towers. Removing it brings back only the value of the land.
 
 ### Bridges and floods
 
-A line that crosses the river needs a bridge. Choose its kind on the **Build** tab when you survey the line. The price is for each segment over the river, on top of the track, and most crossings have two. It follows the [economy](#the-economy).
+A line that crosses the river needs a bridge. Choose its kind on the **Build** tab when you survey the line. The price is for each segment over the river, on top of the track, and most crossings have two, which makes the original's prices of $50,000, $200,000 and $400,000 (M 52). It follows the [economy](#the-economy).
 
 | Bridge | Price a segment | On sale | Tracks | Chance of a washout each year |
 | --- | ---: | --- | --- | --- |
-| Wooden trestle | $210 | Always | One | 1 in 8 |
-| Steel girder bridge | $840 | From 1880 | One or two | 1 in 32 |
-| Stone arch bridge | $1,680 | Always | One or two | 1 in 64 |
+| Wooden trestle | $25,000 | Always | One | 1 in 8 |
+| Steel girder bridge | $100,000 | From 1880 | One or two | 1 in 32 |
+| Stone arch bridge | $200,000 | Always | One or two | 1 in 64 |
 
 A block that crosses a trestle cannot get a second track. To replace a bridge with a better one, choose it on the map on the **Signals** tab. You pay the full price of the new bridge, and half as much again if it has two tracks.
 
@@ -1052,7 +1049,7 @@ In earlier five-second-month simulations with nine trains on three single-track 
 
 ### What a tower or second track buys
 
-This earlier benchmark used five seconds per month and pay three times today's. It ran single-car American mail trains between Pine Ridge and Kingsport, all bought at once, for 600 seconds. The bridge is stone. The line is $5,130 to build with its two depots. The tower stands at tile (10, 6), 8 of the line's 18 tiles from Pine Ridge. These runs use normal rates, drop priority offers and start with $30,000.
+This earlier benchmark used five seconds per month and the game's first prices, before they were changed to [the original's](#money). Only the comparison between the rows still holds. It ran single-car American mail trains between Pine Ridge and Kingsport, all bought at once, for 600 seconds. The bridge is stone. The line is $5,130 to build with its two depots. The tower stands at tile (10, 6), 8 of the line's 18 tiles from Pine Ridge. These runs use normal rates, drop priority offers and start with $30,000.
 
 | Line | Extra cost | Loads, 2 trains | Receipts, 2 trains | Loads, 4 trains | Receipts, 4 trains |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -1105,26 +1102,26 @@ The two-year report graphs net worth, revenue, operating result and share price 
 
 The retirement score takes these steps. Each rounds down to a whole dollar.
 
-1. A tenth of net worth in [1872 dollars](#what-a-dollar-buys), times 100, divided by the years served plus 20. Less than one year counts as one.
+1. A tenth of net worth, times 100, divided by the years served plus 20. Less than one year counts as one.
 2. A quarter more for one other railroad you control, half for two, double for three.
 3. Three quarters of that if you were dismissed or taken over.
 4. The difficulty factor.
-5. Cap the result at lifetime passenger, mail, freight and priority receipts, each year's in 1872 dollars. Starting capital alone earns zero.
+5. Cap the result at lifetime passenger, mail, freight and priority receipts, in the whole career. Starting capital alone earns zero.
 
-A railway worth $123,456 in 1872 dollars after 30 years, with two other railroads, a takeover and a factor of 70%, scores $19,443. The steps are $24,690, $37,035, $27,776 and $19,443.
+A railway worth $12,345,600 after 30 years, with two other railroads, a takeover and a factor of 70%, scores $1,944,432. The steps are $2,469,120, $3,703,680, $2,777,760 and $1,944,432.
 
 | Score at least | Post |
 | ---: | --- |
 | $0 | Crossing sweeper |
-| $500 | Luggage porter |
-| $1,000 | Signal lamp trimmer |
-| $2,000 | Halt keeper |
-| $4,000 | Yard foreman |
-| $7,000 | District agent |
-| $12,000 | Harbor commissioner |
-| $20,000 | City treasurer |
-| $35,000 | Senator |
-| $60,000 | Governor of the Territory |
+| $50,000 | Luggage porter |
+| $100,000 | Signal lamp trimmer |
+| $200,000 | Halt keeper |
+| $400,000 | Yard foreman |
+| $700,000 | District agent |
+| $1,200,000 | Harbor commissioner |
+| $2,000,000 | City treasurer |
+| $3,500,000 | Senator |
+| $6,000,000 | Governor of the Territory |
 
 ## Surprises
 
@@ -1148,9 +1145,9 @@ The list beside **New game** sets the next game to **No rivals**, **Friendly riv
 
 As in the original (M 107–110, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)), a rival has money, stations and track, but its trains are only figures. It takes no cargo or riders from you. The numbers below are ours.
 
-- None appears in the first year. After that, once you have a station, one opens with $8,500 in one month in six, if it can find and afford a line between two towns nobody serves.
-- Each month it earns `0.5 × distance × the two towns' demand`, up to $130, for each route in normal [times](#the-economy), halved if either end is in a rate war. It pays no upkeep.
-- In one month in three it looks to expand. It needs the price of the line, a depot and $1,600 for trains, and keeps $1,000 back.
+- None appears in the first year. After that, once you have a station, one opens with $900,000 in one month in six, if it can find and afford a line between two towns nobody serves.
+- Each month it earns `20 × distance × the two towns' demand`, up to $5,000, for each route in normal [times](#the-economy), halved if either end is in a rate war. It pays no upkeep.
+- In one month in three it looks to expand. It needs the price of the line, a depot and $40,000 for trains, and keeps $100,000 back.
 - Friendly rivals build only to towns without a station. Cutthroat ones also build into yours, preferring a fight one time in four or when no empty town will do.
 - A cutthroat rival leaves a town alone for the first two years after your station opens there, and for two years after you win it.
 - A cutthroat rival picks its fights among the half of your towns where the fewest of your trains call. On the large maps it also looks for one about once in four years, beside its other building.
@@ -1162,7 +1159,7 @@ Railroads cannot share or cross track. They meet only in a station. To build int
 
 Deliveries to the town pay half, even to a new station, and no engine or maintenance shop can be built there. Shops already there keep working.
 
-The town council meets at the end of each two-year [fiscal period](#the-calendar-and-the-books). It counts carloads delivered to the town and taken from it. A coach of 20 riders is one carload. The rival is credited `0.35 × (1 + its routes to the town)` carloads a month. A cutthroat rival also runs extra trains in one war at a time, up to two. It adds one a month while you have more than a third of the vote and it can pay for a year of them. Each brings 1.5 carloads a month and costs it $60. The news and the Rivals tab say where they run. From the second meeting of the war, two thirds of the total wins. Otherwise the count starts again.
+The town council meets at the end of each two-year [fiscal period](#the-calendar-and-the-books). It counts carloads delivered to the town and taken from it. A coach of 20 riders is one carload. The rival is credited `0.35 × (1 + its routes to the town)` carloads a month. A cutthroat rival also runs extra trains in one war at a time, up to two. It adds one a month while you have more than a third of the vote and it can pay for a year of them. Each brings 1.5 carloads a month and costs it $1,000. The news and the Rivals tab say where they run. From the second meeting of the war, two thirds of the total wins. Otherwise the count starts again.
 
 - **If you win**, the war ends, deliveries to the town pay double for the next period and the rival loses every line that ends at or passes through its station there. It also loses stations left without a line.
 - **If you lose**, everything you have within three tiles of the station is removed without payment: stations, shops, track, towers and trains. A moving train whose current leg touches that area goes too. Other trains drop the lost stops, and are removed if no route is left to run. Towns you served still count toward the goal.
@@ -1187,60 +1184,60 @@ These follow the original (M 95–98 and 111–112, see the [inventory sources](
 
 ### Bonds
 
-A new railway's opening cash is one $4,000 bond at 4% and the rest from stockholders: $4,500 in Iron Valley and $5,500 in Cedar Bend. There are 1,000 shares, so they open at $4.50 or $5.50. Interest is paid each December: $160 a year on the first bond.
+A new railway's opening cash is $1,000,000 on every map, as in the original (M 95): one $500,000 bond at 4% and $500,000 from stockholders. There are 100,000 shares, so they open at $5. Interest is paid each December: $20,000 a year on the first bond.
 
 The next bond's rate is 4%, plus 1 for each bond outstanding (every second one on Western USA) and each past bankruptcy, plus or minus the [economy](#the-economy). No one lends at 9% or more.
 
-Selling a bond brings in $4,000. Repaying costs $4,000 and retires the most expensive one first. A bond keeps its rate.
+Selling a bond brings in $500,000. Repaying costs $500,000 and retires the most expensive one first. A bond keeps its rate.
 
-**Refinance** repays the most expensive bond and sells a new one in its place. **Shares & bonds** shows it only when the new rate would be lower, with the saving in interest. It needs $4,000 in hand, because the old bond is repaid first. The original's manual advises doing this in a boom (M 103). Nothing tells you when the chance has come, and it lowers no debt.
+**Refinance** repays the most expensive bond and sells a new one in its place. **Shares & bonds** shows it only when the new rate would be lower, with the saving in interest. It needs $500,000 in hand, because the old bond is repaid first. The original's manual advises doing this in a boom (M 103). Nothing tells you when the chance has come, and it lowers no debt.
 
 ### Shares
 
-Every trade is for 100 shares. A purchase moves the price up by 100 divided by the shares the public holds, and is settled at the new price. A sale moves it back down and is settled there, so buying and selling straight back loses money. Shares you buy in your own company go to its treasury. Holding half of them means you cannot be replaced.
+Every trade is for 10,000 shares. A purchase moves the price up by 10,000 divided by the shares the public holds, and is settled at the new price. A sale moves it back down and is settled there, so buying and selling straight back loses money. Shares you buy in your own company go to its treasury. Holding half of them means you cannot be replaced.
 
-### Buying 600 shares
+### Buying 60,000 shares
 
-A new Iron Valley railway has $8,500 and 1,000 public shares at $4.50.
+A new railway has $1,000,000 and 100,000 public shares at $5.
 
 | Purchase | Public shares before | Price paid | Cost |
 | ---: | ---: | ---: | ---: |
-| 1 | 1,000 | $4.95 | $495 |
-| 2 | 900 | $5.50 | $550 |
-| 3 | 800 | $6.19 | $619 |
-| 4 | 700 | $7.07 | $707 |
-| 5 | 600 | $8.25 | $825 |
-| 6 | 500 | $9.90 | $990 |
-| Total | | | $4,186 |
+| 1 | 100,000 | $5.50 | $55,000 |
+| 2 | 90,000 | $6.11 | $61,100 |
+| 3 | 80,000 | $6.87 | $68,700 |
+| 4 | 70,000 | $7.85 | $78,500 |
+| 5 | 60,000 | $9.16 | $91,600 |
+| 6 | 50,000 | $10.99 | $109,900 |
+| Total | | | $464,800 |
 
-That leaves $4,314. Five purchases, $3,196, already make the job safe from stockholders and from a [takeover](#takeovers). Selling all 600 at once would bring $3,646, so the company's net worth falls from $4,500 to $3,960. The price stays at $9.90 until another trade or the next meeting. The same six purchases from a newly opened rival at $4.50 give control of it for the same money.
+That leaves $535,200. Five purchases, $354,900, already make the job safe from stockholders and from a [takeover](#takeovers). Selling all 60,000 at once would bring $404,900, so the company's net worth falls from $500,000 to $440,100. The price stays at $10.99 until another trade or the next meeting. The same six purchases from a rival whose shares stand at $5 give control of it for the same money.
 
 ### The stockholders
 
-At the end of each [fiscal period](#the-calendar-and-the-books) the price is set again: net worth plus 2.5 times the period's receipts, divided by the shares, and never below $1. Net worth is cash, stations, shops, towers, track and engines at what they cost, plus what your shares would sell for, less $4,000 a bond.
+At the end of each [fiscal period](#the-calendar-and-the-books) the price is set again: net worth plus 2.5 times the period's receipts, divided by the shares, and never below $1. Net worth is cash, stations, shops, towers, track and engines at what they cost, plus what your shares would sell for, less $500,000 a bond.
 
 The stockholders keep a running average, seven parts old and one part the new price. They take how far the price is above that average, divided by the number of meetings so far up to four. At 10% or more their patience recovers by one step. Above 2% nothing changes. Otherwise they lose one. After three net bad meetings they warn you. After five they replace you and the game ends, unless your treasury holds half of the shares.
 
 A price of $100 or more splits every share in two.
 
-When a new station joins an existing railway and the stockholders are content, that town offers to buy 100 new shares at the current price. The offer lasts until the next meeting or until a newer one replaces it.
+When a new station joins an existing railway and the stockholders are content, that town offers to buy 10,000 new shares at the current price. The offer lasts until the next meeting or until a newer one replaces it.
 
 ### Bankruptcy
 
-**Declare bankruptcy** needs at least one bond. Cash repays as many as it can. Half of those left are written off, rounding in the lender's favor, and the cheaper ones remain. You lose your treasury shares, a rival loses any it holds in you without payment, the company is back to 1,000 shares, and each later bond costs a point more. While any bond is left you cannot borrow, lay track or add a second track. Repaying them all ends this.
+**Declare bankruptcy** needs at least one bond. Cash repays as many as it can. Half of those left are written off, rounding in the lender's favor, and the cheaper ones remain. You lose your treasury shares, a rival loses any it holds in you without payment, the company is back to 100,000 shares, and each later bond costs a point more. While any bond is left you cannot borrow, lay track or add a second track. Repaying them all ends this.
 
 ### A rival's shares
 
-The **Rivals** tab buys and sells rival shares by the same rules. A rival opens with 1,000 shares and one $4,000 bond. It repays the bond once it holds $12,000. It buys its own shares, 100 a month, when it holds $34,000 or when you hold more than it does, keeping $1,000 back. A cutthroat one does so only when you hold more. Once the public has none left, you can buy all the rest at twice the price.
+The **Rivals** tab buys and sells rival shares by the same rules. A rival opens with 100,000 shares and one $500,000 bond. It repays the bond once it holds $1,400,000. It buys its own shares, 10,000 a month, when it holds $4,000,000 or when you hold more than it does, keeping $100,000 back. A cutthroat one does so only when you hold more. Once the public has none left, you can buy all the rest at twice the price.
 
-More than half of a rival's shares gives control. It then waits for your orders. You can take or give $1,000, have it repay its bond, or order it to build from one of its towns to a town with no railroad. A controlled rival still earns, but it no longer competes in a rate war. The war and its half rates last until a council gives you the town, which takes some carloads of your own. If it loses its last line, your shares are gone.
+More than half of a rival's shares gives control. It then waits for your orders. You can take or give $100,000, have it repay its bond, or order it to build from one of its towns to a town with no railroad. A controlled rival still earns, but it no longer competes in a rate war. The war and its half rates last until a council gives you the town, which takes some carloads of your own. If it loses its last line, your shares are gone.
 
 Money you take from a controlled railroad lowers its share price at once by what it was worth to each share. Money you give raises it.
 
 ### Takeovers
 
-Only cutthroat rivals buy your shares (M 107 and 111). A rival starts once its cash and a year of its receipts could pay for more than half of them, keeping $1,000 back. It buys only what it has the cash for. Then in about one month out of four it buys 100 at the new price. Only one rival does this at a time. Each purchase is announced, and **Books** shows the holding. More than half ends the game.
+Only cutthroat rivals buy your shares (M 107 and 111). A rival starts once its cash and a year of its receipts could pay for more than half of them, keeping $100,000 back. It buys only what it has the cash for. Then in about one month out of four it buys 10,000 at the new price. Only one rival does this at a time. Each purchase is announced, and **Books** shows the holding. More than half ends the game.
 
-A treasury with half of your shares stops it. The rival then sells 100 a month, as does one whose control you have taken. A rival that can no longer afford the rest keeps what it has. Its holding counts in its share price.
+A treasury with half of your shares stops it. The rival then sells 10,000 a month, as does one whose control you have taken. A rival that can no longer afford the rest keeps what it has. Its holding counts in its share price.
 
 Last updated: 2026-12-26 by Claude

@@ -1,6 +1,6 @@
 // Towns, farms and stations as they stand now: names, people, markets and who
 // serves them.
-import { loneYield, siteYield, yields } from '../supply.ts'
+import { yields } from '../supply.ts'
 import type { Traffic } from '../pay.ts'
 import { period, months, periodMonths } from '../books.ts'
 import { type Catchment, markets as makeMarkets } from '../market.ts'
@@ -11,8 +11,7 @@ import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
 export function createPlaces({
-  // Ground of its own, on the large maps.
-  terrain,
+  span,
   gap,
   towns,
   x,
@@ -162,7 +161,7 @@ export function createPlaces({
 
   // What a place makes for each year of normal trade.
   const madeAt = (area: Catchment, people: number) =>
-    yields(area, people, terrain ? siteYield : loneYield)
+    yields(area, people, span)
 
   // Carloads for each year at the present pace of trade.
   const yearly = (s: State, i: number) => {

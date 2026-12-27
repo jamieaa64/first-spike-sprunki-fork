@@ -3,7 +3,6 @@
 import { carSize, shuttle } from './trains.ts'
 import { date, months, periodMonths, noWork } from './books.ts'
 import { circus, circusCrowd, oddNews, solemn } from './surprises.ts'
-import { dollar, priced } from './prices.ts'
 import { smallestFee } from './priority.ts'
 import { pace } from './finance.ts'
 import { count, supply } from './supply.ts'
@@ -197,8 +196,6 @@ export function createSimulation(scenario: Scenario) {
           s.work = [noWork(), s.work[0]]
           if (!s.ending) meet(s, i, month)
         }
-        // The old year's books are closed, so prices can change.
-        s.dollar = dollar(date(s.calendar, i).year)
         if (month % 12 === 0) serveYear(s)
         if (!s.ending && month >= 12 * s.years) {
           s.ending = 'retired'
@@ -223,7 +220,7 @@ export function createSimulation(scenario: Scenario) {
         }
       }
       joinSides(s, i)
-      if (s.priority && fee(s, i) < priced(s, smallestFee)) closePriority(s, 0)
+      if (s.priority && fee(s, i) < smallestFee) closePriority(s, 0)
       supplyAll(s, i)
       for (const t of s.trains.filter((t) => plunges(s, t)))
         wreck(s, [t], `Train ${t.id} is lost at the washed out bridge.`, i)

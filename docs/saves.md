@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 46
+[Handbook](README.md) · Version 47
 
 ## Finding the correct railway
 
@@ -28,7 +28,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 46 | Any other value is rejected |
+| `version` | Save format, 47 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
@@ -67,9 +67,8 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `wars[i]` | Null, or the rival `id`, council meetings so far in `periods` and carloads for the player and rival in `service` | Present exactly where both have a station |
 | `overrides[]` | Signal tile, the neighbor it guards the way to, then `hold` or `proceed` | At a station or tower, along built track, one for each direction |
 | `queues[]` | Signal tile, the neighbor it guards the way to, then the seconds trains waited there this year and last | Emptied when track, a second track or a tower is built or lost |
-| `dollar` | This year's prices against those of 1872 | Must match the year in [prices.ts](../src/prices.ts) |
 | `climate` | Economy from 0, Panic, to 4, Boom | Sets bond rates, track prices, supply and rival income |
-| `bonds[]`, `bankruptcies`, `receivership` | Rate of each $4,000 bond, past bankruptcies and whether track laying is stopped | |
+| `bonds[]`, `bankruptcies`, `receivership` | Rate of each $500,000 bond, past bankruptcies and whether track laying is stopped | |
 | `shares` | Own `total`, `treasury` and `price` | Counts are multiples of 100 |
 | `holders` | Stockholders' `average` price and `anger` | Anger can be negative |
 | `offer` | Null, or `town` and `price` of an offer to buy new shares | The town must have a station |

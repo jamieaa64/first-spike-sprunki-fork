@@ -21,21 +21,21 @@ First Spike is in active development. Rules and balance still change, and a game
 
 ## Maps
 
-| Map | Starts | Money | Size | Goal |
-| --- | ---: | ---: | --- | --- |
-| Eastern USA | 1830 | $8,900 | 256 × 192 | Build the best railway you can before you retire |
-| Western USA | 1866 | $12,200 | 256 × 192 | The same |
-| England | 1828 | £8,900 | 256 × 192 | The same |
-| Central Europe | 1900 | £9,000 | 256 × 192 | The same |
-| Japan | 1872 | ¥10,000 | 256 × 192 | The same |
-| South Africa | 1870 | £12,000 | 256 × 192 | The same |
-| Australia | 1855 | £12,000 | 256 × 192 | The same |
-| South America | 1870 | $12,000 | 256 × 192 | The same |
-| Great Divide | 1872 | $9,500 | 64 × 40 | Serve twenty towns |
-| Cedar Bend | 1872 | $9,500 | 28 × 17 | Serve eight towns and deliver ten carloads of furniture |
-| Iron Valley | 1872 | $8,500 | 22 × 14 | Serve five towns |
+| Map | Starts | Size | Goal |
+| --- | ---: | --- | --- |
+| Eastern USA | 1830 | 256 × 192 | Build the best railway you can before you retire |
+| Western USA | 1866 | 256 × 192 | The same |
+| England | 1828 | 256 × 192 | The same |
+| Central Europe | 1900 | 256 × 192 | The same |
+| Japan | 1872 | 256 × 192 | The same |
+| South Africa | 1870 | 256 × 192 | The same |
+| Australia | 1855 | 256 × 192 | The same |
+| South America | 1870 | 256 × 192 | The same |
+| Great Divide | 1872 | 64 × 40 | Serve twenty towns |
+| Cedar Bend | 1872 | 28 × 17 | Serve eight towns and deliver ten carloads of furniture |
+| Iron Valley | 1872 | 22 × 14 | Serve five towns |
 
-The eight large maps use real coasts, rivers, heights and cities. They can also begin in [later years](docs/operations.md#starting-years). The three small maps suit a short game. The [operating guide](docs/operations.md#eastern-usa) describes each large map.
+Every railway opens with 1,000,000, half of it borrowed. The eight large maps use real coasts, rivers, heights and cities. They can also begin in [later years](docs/operations.md#starting-years). The three small maps suit a short game. The [operating guide](docs/operations.md#eastern-usa) describes each large map.
 
 ![The map of Japan in 1975. The player's railway is in the north, and three rivals hold the towns around Tokyo, Osaka and Matsue.](docs/images/rivals.png)
 

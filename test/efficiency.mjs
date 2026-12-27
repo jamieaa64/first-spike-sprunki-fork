@@ -7,7 +7,7 @@ const sim = createSimulation(valley)
 const ends = [sim.towns[0].p, sim.towns[1].p]
 
 function railway() {
-  const s = sim.fresh(60000)
+  const s = sim.fresh(6000000)
   assert.ok(sim.build(s, ends))
   return s
 }

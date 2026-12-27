@@ -28,7 +28,7 @@ test('30 out and 7 back with one coach, including reload on the return', () => {
   const cash = s.cash,
     t = s.trains[0],
     d = t.duration
-  const pay = rate('Passengers', Math.hypot(6, 4), d, 1872)
+  const pay = rate('Passengers', Math.hypot(6, 4), d, 1872, 1872, 4)
   // Each delivery is rounded to whole dollars.
   const fares = Math.round(20 * pay) + Math.round(7 * pay)
   assert.equal(riders(t), 20)

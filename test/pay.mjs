@@ -1,4 +1,3 @@
-import { dollar } from '../src/prices.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
@@ -10,31 +9,31 @@ import { valley } from '../src/scenarios.ts'
 const order = ['Mail', 'Passengers', 'Furniture', 'Lumber', 'Timber']
 const falls = (values) => values.every((v, i) => i === 0 || v < values[i - 1])
 
-const real = (c, year) => rate(c, 10, 10, year) / dollar(year)
+const real = (c, year) => rate(c, 10, 10, year, 1872, 4)
 
 test('distance, speed and the years matter most to mail and least to bulk', () => {
   assert.equal(new Set(order.map(payClass)).size, 5)
   // Same speed over a longer line, then the same line at twice the speed.
   assert.ok(
-    falls(order.map((c) => rate(c, 20, 20, 1872) / rate(c, 5, 5, 1872))),
+    falls(order.map((c) => rate(c, 20, 20, 1872, 1872, 4) / rate(c, 5, 5, 1872, 1872, 4))),
   )
   assert.ok(
-    falls(order.map((c) => rate(c, 10, 5, 1872) / rate(c, 10, 10, 1872))),
+    falls(order.map((c) => rate(c, 10, 5, 1872, 1872, 4) / rate(c, 10, 10, 1872, 1872, 4))),
   )
   assert.ok(
-    falls(order.map((c) => rate(c, 10, 10, 1872) / rate(c, 10, 10, 1950))),
+    falls(order.map((c) => rate(c, 10, 10, 1872, 1872, 4) / rate(c, 10, 10, 1950, 1872, 4))),
   )
   for (const c of order)
     for (let year = 1872; year < 1972; year++)
       assert.ok(
         // Leaving out prices, and what rounding can add.
-        real(c, year + 1) <= real(c, year) + 1 / dollar(year + 1),
+        real(c, year + 1) <= real(c, year) + 1,
       )
 })
 
 test('bulk leads on a short line and mail leads on a long one', () => {
-  assert.ok(rate('Timber', 7, 8, 1872) > rate('Mail', 7, 8, 1872))
-  assert.ok(rate('Mail', 20, 22, 1872) > rate('Timber', 20, 22, 1872))
+  assert.ok(rate('Timber', 7, 8, 1872, 1872, 4) > rate('Mail', 7, 8, 1872, 1872, 4))
+  assert.ok(rate('Mail', 20, 22, 1872, 1872, 4) > rate('Timber', 20, 22, 1872, 1872, 4))
 })
 
 test('a load is paid at its pickup year even when it arrives in the next', () => {
@@ -55,7 +54,7 @@ test('a load is paid at its pickup year even when it arrives in the next', () =>
   assert.equal(load.since, 8)
   const fares = s.passengers.fares
   const fare = (year) =>
-    Math.round(load.amount * rate('Passengers', Math.hypot(6, 4), 8, year))
+    Math.round(load.amount * rate('Passengers', Math.hypot(6, 4), 8, year, 1865, 4))
   sim.tick(s, 1)
   assert.equal(s.passengers.fares - fares, fare(1865))
   assert.ok(fare(1866) < fare(1865))

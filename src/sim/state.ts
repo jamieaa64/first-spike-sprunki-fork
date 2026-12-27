@@ -1,7 +1,6 @@
 // Everything that changes during a game, as plain data that can be saved, and the
 // few helpers that every other part uses.
 import type { Desk, News } from '../press.ts'
-import { dollar } from '../prices.ts'
 import {
   type Calendar,
   openBook,
@@ -34,7 +33,7 @@ import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
-export const version = 46
+export const version = 47
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 // The longest name a railroad can have.
@@ -147,8 +146,6 @@ function newGames(
     // A rate war in each town, or null.
     wars: towns.map((): War | null => null),
     climate: normalClimate,
-    // This year's prices against those of 1872.
-    dollar: dollar(scenario.year),
     // The yearly rate of each bond outstanding.
     bonds: [openingRate],
     bankruptcies: 0,

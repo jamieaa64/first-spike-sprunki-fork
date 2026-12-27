@@ -9,7 +9,7 @@ const [pine, mill] = towns.map((_, i) => i)
 const line = [towns[pine].p, towns[mill].p]
 
 // Pine Ridge to Mill Creek, with a station at the first only.
-function railway(cash = 60000) {
+function railway(cash = 6000000) {
   const s = sim.fresh(cash)
   assert.ok(sim.layTrack(s, line))
   assert.ok(sim.placeStation(s, towns[pine].p, 1))
@@ -48,7 +48,7 @@ test('a large station away from a town serves it under its name', () => {
 })
 
 test('riders and pay follow the station, not the middle of the town', () => {
-  const s = sim.fresh(60000)
+  const s = sim.fresh(6000000)
   const p = cell(7, 6)
   assert.ok(sim.layTrack(s, line))
   assert.ok(sim.placeStation(s, p, 2))
@@ -57,7 +57,7 @@ test('riders and pay follow the station, not the middle of the town', () => {
   assert.ok(sim.placeStation(s, towns[pine].p, 1))
   const pay = (state) =>
     sim.forecast(state, shuttle(pine, mill, 'Mail'), 'american').loads[0][0].pay
-  const direct = sim.fresh(60000)
+  const direct = sim.fresh(6000000)
   assert.ok(sim.build(direct, line))
   assert.ok(pay(s) < pay(direct))
   assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Passengers'), 'american'))
@@ -68,7 +68,7 @@ test('riders and pay follow the station, not the middle of the town', () => {
 })
 
 test('a country station that grows over a town takes on its people', () => {
-  const s = sim.fresh(60000)
+  const s = sim.fresh(6000000)
   assert.ok(sim.layTrack(s, line))
   assert.ok(sim.placeStation(s, cell(6, 5), 1))
   const i = towns.length
@@ -100,7 +100,7 @@ test('a works in open country takes the material it uses', () => {
 
 test('no more stations than the limit', () => {
   const big = createSimulation(territory)
-  const s = big.fresh(1e6)
+  const s = big.fresh(100000000)
   for (let row = 1; row < 40; row += 6)
     assert.ok(big.layTrack(s, [big.cell(0, row), big.cell(24, row)]))
   let built = 0
@@ -114,7 +114,7 @@ test('no more stations than the limit', () => {
 })
 
 test('names and places are used again after a station is lost', () => {
-  const s = sim.fresh(60000)
+  const s = sim.fresh(6000000)
   s.competition = 'cutthroat'
   assert.ok(sim.layTrack(s, line))
   assert.ok(sim.placeStation(s, cell(6, 5), 1))
@@ -132,7 +132,7 @@ test('names and places are used again after a station is lost', () => {
 
 test('a railroad is named for its first two places until the player renames it', () => {
   // Mill Creek opens first here, so it comes first.
-  const s = sim.fresh(60000)
+  const s = sim.fresh(6000000)
   assert.equal(s.name, '')
   assert.ok(sim.layTrack(s, line))
   assert.ok(sim.placeStation(s, towns[mill].p, 1))
@@ -153,7 +153,7 @@ test('a railroad is named for its first two places until the player renames it',
   assert.throws(() => reload({ ...s, name: 'x'.repeat(49) }))
 
   // A name chosen before the first station stays.
-  const named = sim.fresh(60000)
+  const named = sim.fresh(6000000)
   sim.nameRailroad(named, 'Great Eastern')
   assert.ok(sim.build(named, line))
   assert.equal(named.name, 'Great Eastern')

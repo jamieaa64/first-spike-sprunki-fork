@@ -9,7 +9,7 @@ import { bend, valley } from '../src/scenarios.ts'
 const cedar = createSimulation(bend)
 const [easton, larch] = [4, 5]
 function line(...bends) {
-  const s = cedar.fresh(100000)
+  const s = cedar.fresh(10000000)
   s.competition = 'off'
   const [from, to] = [easton, larch].map((i) => cedar.towns[i].p)
   assert.ok(cedar.build(s, [from, ...bends, to]))
@@ -112,7 +112,7 @@ test('trains take the quickest way, not the shortest', () => {
 })
 
 test('up is slower than down on the same track', () => {
-  const s = cedar.fresh(100000)
+  const s = cedar.fresh(10000000)
   // Coal Bluff lies in the mountains and South Farm below them.
   const [bluff, farm] = [7, 9]
   assert.ok(cedar.build(s, [cedar.towns[bluff].p, cedar.towns[farm].p]))

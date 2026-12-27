@@ -70,7 +70,7 @@ test('a region can begin in a later year with the cities, trades and prices of i
 })
 
 test('rivers can be bridged, and ferries cross open water slowly', () => {
-  const s = sim.fresh(1e6)
+  const s = sim.fresh(100000000)
   s.competition = 'off'
   const river = sim.trackQuote(s, [
     sim.towns[town('Philadelphia')].p,
@@ -150,7 +150,7 @@ test('a first line earns money and there is no last goal to reach', () => {
 
 test('rivals open on a region and none outearns a good train on a route', () => {
   assert.equal(routeIncome(60, 20), fullTrain)
-  const s = sim.fresh(1e6, 3)
+  const s = sim.fresh(100000000, 3)
   s.competition = 'friendly'
   sim.build(s, [
     sim.towns[town('Baltimore')].p,
@@ -164,7 +164,7 @@ test('rivals open on a region and none outearns a good train on a route', () => 
 })
 
 test('a city is absent until it is founded and brings its own industries', () => {
-  const s = sim.fresh(1e6, 9)
+  const s = sim.fresh(100000000, 9)
   const chicago = town('Chicago')
   assert.equal(sim.year(s), 1830)
   assert.ok(!sim.settled(s, chicago))
@@ -185,7 +185,7 @@ test('a city is absent until it is founded and brings its own industries', () =>
 })
 
 test('a station waiting where a city is founded serves it under its name', () => {
-  const s = sim.fresh(1e6, 9)
+  const s = sim.fresh(100000000, 9)
   s.competition = 'off'
   const { p } = sim.towns[town('Chicago')]
   const line = [p, p + 1, p + 2, p + 3].filter((q) => !sim.water(q))
@@ -211,7 +211,7 @@ test('cities follow history and paid deliveries take one past it', () => {
   const grown = (served) => {
     let sum = 0
     for (const seed of [1, 2, 3]) {
-      const s = sim.fresh(1e6, seed)
+      const s = sim.fresh(100000000, seed)
       s.competition = 'off'
       // An idle company would lose its president, which ends the game.
       s.shares.treasury = s.shares.total / 2 + 100

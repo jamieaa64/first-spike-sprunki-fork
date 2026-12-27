@@ -1,5 +1,4 @@
 // Industries that open and close, and cities that are founded and grow.
-import { priced } from '../prices.ts'
 import {
   type Site,
   industryType,
@@ -225,8 +224,7 @@ export function createIndustries(
   }
 
   function investQuote(s: State, town: number, kind: string) {
-    const { price: base = 0, input } = industryType(kind)
-    const price = priced(s, base)
+    const { price = 0, input } = industryType(kind)
     const p = openLand(s, s.stations[town], kind)[0] ?? -1
     const error =
       !price ||

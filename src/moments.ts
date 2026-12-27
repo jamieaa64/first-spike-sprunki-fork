@@ -1,4 +1,3 @@
-import { priced } from './prices.ts'
 import { mph } from './units.ts'
 import { bridgeType, type BridgeKind } from './bridges.ts'
 import { engineModel } from './engines.ts'
@@ -74,7 +73,7 @@ export function moments(sim: Simulation, s: State) {
               ' · ' +
               mph(m) +
               ' mph · ' +
-              sim.money(priced(s, m.price)),
+              sim.money(m.price),
             engine: m.id,
             cars: [],
           })

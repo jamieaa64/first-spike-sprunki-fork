@@ -9,7 +9,7 @@ const { cell, x, y, height, towns } = sim
 // Straight across the western mountains, where they are three squares deep.
 const row = 4
 const [west, east] = [cell(13, row), cell(23, row)]
-const rich = () => sim.fresh(200000)
+const rich = () => sim.fresh(20000000)
 const reload = (s) => sim.restore(JSON.stringify(s))
 const lay = (s, tunnel = true) =>
   assert.ok(sim.layTrack(s, [west, east], 'trestle', tunnel))
@@ -37,8 +37,7 @@ test('a tunnel replaces the climb with level track at its own price', () => {
     s.track.reduce(
       (n, [a, b, , , works]) =>
         n +
-        150 +
-        (works ? tunnelPrice : sim.hills(a) || sim.hills(b) ? 240 : 0),
+        (works ? 4 * tunnelPrice : 0) + 40000,
       0,
     ),
   )

@@ -19,7 +19,7 @@ const reloads = (s, world = fast) =>
   assert.deepEqual(plain(world.restore(JSON.stringify(s))), plain(s))
 // A game that cannot be lost to stockholders.
 function game(level = 'branch', world = fast) {
-  const s = world.fresh(100000)
+  const s = world.fresh(10000000)
   world.setLevel(s, level)
   s.competition = 'off'
   s.shares.treasury = s.shares.total / 2
@@ -107,7 +107,7 @@ test('every post can be reached', () => {
     if (i) assert.equal(postFor(post.from - 1), posts[i - 1])
     // A net worth that brings exactly this score after twenty years.
     assert.equal(
-      retirementScore(post.from * 4, 20, 0, false, 100, 100000).post,
+      retirementScore(post.from * 4, 20, 0, false, 100, 1e8).post,
       post,
       post.name,
     )

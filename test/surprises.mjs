@@ -77,7 +77,7 @@ test('the circus fills the largest served town with riders', () => {
   assert.equal(circus(1872, 5, [3, 9], [-1, -1]), -1)
   const sim = createSimulation(valley)
   const waiting = (year) => {
-    const s = sim.fresh(100000)
+    const s = sim.fresh(10000000)
     s.competition = 'off'
     s.calendar.year = year
     sim.build(s, [sim.towns[0].p, sim.towns[1].p])

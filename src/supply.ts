@@ -2,17 +2,26 @@ import { cargoNames, capacity, type Cargo, type Catchment, type Market } from '.
 import { payClass, classes, type Traffic } from './pay.ts'
 import { seats } from './passengers.ts'
 
-// How much there is to carry, in carloads for each year of normal trade. The
-// original counts it the same way, about two carloads a year for a coal mine
-// (M 58). Ours is higher, because our trains make more trips in a year.
+// How much there is to carry, in carloads for each year of normal trade, as in R
+// (tile.ml, station.ml). Four times a year half of what a place makes arrives at
+// its station, and a car holds 160.
 export const normalYear = 240
-// A farm, camp, mine or harbor. On the small drawn maps each stands alone, and
-// makes as much as a whole field of them.
-export const siteYield = 4
-export const loneYield = 15
-// For each point of a town's size, with a depot.
-export const mailYield = 0.75
-export const riderYield = 1
+const yearly = (amount: number) => (4 * amount) / 2 / 160
+// A mine or logging camp makes the least, and an oil well or salt mine a little
+// more. Farms, ranches and harbors make the most.
+const lean: Partial<Record<Cargo, number>> = {
+  Timber: 64,
+  Coal: 64,
+  Ore: 64,
+  Oil: 96,
+  Nitrates: 96,
+  Wool: 96,
+  Chemicals: 96,
+}
+export const siteYield = (cargo: Cargo) => yearly(lean[cargo] ?? 128)
+// Each point of a town's size is a block of the city.
+export const mailYield = yearly(24)
+export const riderYield = yearly(32)
 export const month = normalYear / 12
 
 // Whole loads that appear in this second, spread evenly over the year.
@@ -21,8 +30,9 @@ export const arrivals = (second: number, yearly: number) =>
   Math.floor(((second - 1) * yearly) / normalYear)
 
 // The part of what waits that is gone each month, by class. Others carry it, or
-// it spoils (M 62). Mail and riders are the least patient, and bulk the most.
-const impatience = [0.15, 0.12, 0.1, 0.07, 0.05]
+// it spoils (M 62). In R a quarter of the mail is lost every three months, and
+// less of each class after it.
+const impatience = [4, 6, 8, 10, 12].map((n) => 1 - (1 - 1 / n) ** (1 / 3))
 export const wasting = (traffic: Traffic) =>
   impatience[classes.indexOf(payClass(traffic))]
 export const wasted = (n: number, share: number, second: number) => {
@@ -36,11 +46,12 @@ export type Yield = Partial<Record<Traffic, number>>
 export function yields(
   area: Catchment,
   crowd: number,
-  each = siteYield,
+  // On a small map a site stands for as many as its square spans.
+  span = 1,
 ): Yield {
   const made: Yield = {}
   for (const { input, output } of area.sites)
-    if (!input && output) made[output] = (made[output] ?? 0) + each
+    if (!input && output) made[output] = (made[output] ?? 0) + siteYield(output) * span
   if (crowd) {
     made.Mail = crowd * mailYield
     made.Passengers = crowd * riderYield
