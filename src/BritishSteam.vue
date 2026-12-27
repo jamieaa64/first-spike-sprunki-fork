@@ -285,6 +285,12 @@ const arc = (x: number, r: number) =>
       <path d="M151.5 56V67M-1.5 56V67" stroke="#b9c0c2" stroke-width="2.6" />
     </g>
 
+    <!-- A small cowcatcher under the front buffer beam -->
+    <g v-if="spec.pilot">
+      <path d="M138 66H147L154 78H142Z" fill="#23292b" :stroke="ink" />
+      <path d="M141 69.5H148M142 73H150M143 76H152" stroke="#8d9698" />
+    </g>
+
     <!-- Small wheels, with thin spokes -->
     <g v-for="x in [...(spec.lead ?? []), ...(spec.trail ?? [])]" :key="'small' + x">
       <circle :cx="x" cy="73" r="7" :fill="ink" stroke="#aeb6b8" />

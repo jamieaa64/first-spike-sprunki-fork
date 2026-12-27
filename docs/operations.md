@@ -596,6 +596,48 @@ These are sold on the [South Africa](#south-africa) map. Prices are in pounds. E
 
 [Research](research-south-america-engines.md) has the real figures and how ours were made.
 
+#### Engines of India
+
+**Current behavior.** These engines are ready, but no map sells them yet: they wait for the India map. Electric engines run on any track, and the gauges are left out.
+
+| Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | 8 cars on a 4% climb |
+| --- | --- | ---: | ---: | ---: | ---: |
+| GIPR Vulcan 2-4-0 | 1853–1880 | 25,000 | 40 mph | 20 mph | 5 mph |
+| Fairy Queen 2-2-2 | 1855–1875 | 15,000 | 34 mph | 13 mph | 3 mph |
+| GIPR Goods 0-6-0 | 1862–1900 | 25,000 | 36 mph | 27 mph | 10 mph |
+| F class 0-6-0 | 1875–1925 | 20,000 | 36 mph | 25 mph | 9 mph |
+| Darjeeling B 0-4-0ST | 1889–1935 | 20,000 | 30 mph | 27 mph | 17 mph |
+| EIR 4-4-0 | 1893–1920 | 40,000 | 64 mph | 36 mph | 10 mph |
+| SG Goods 0-6-0 | 1903–1930 | 40,000 | 56 mph | 45 mph | 20 mph |
+| HPS 4-6-0 | 1906–1950 | 50,000 | 72 mph | 45 mph | 13 mph |
+| HG 2-8-0 | 1907–1945 | 50,000 | 58 mph | 49 mph | 24 mph |
+| XB Pacific 4-6-2 | 1927–1950 | 60,000 | 88 mph | 56 mph | 17 mph |
+| EF/1 electric | 1928–1965 | 60,000 | 70 mph | 63 mph | 38 mph |
+| EA/1 electric | 1928–1946 | 70,000 | 94 mph | 63 mph | 20 mph |
+| XD 2-8-2 | 1928–1955 | 55,000 | 74 mph | 63 mph | 32 mph |
+| N Garratt 4-8-0+0-8-4 | 1929–1955 | 60,000 | 64 mph | 60 mph | 42 mph |
+| WP Pacific 4-6-2 | 1947–1975 | 70,000 | 96 mph | 67 mph | 23 mph |
+| YP Pacific 4-6-2 | 1949–1980 | 45,000 | 74 mph | 45 mph | 13 mph |
+| WG 2-8-2 | 1950–1975 | 65,000 | 82 mph | 73 mph | 42 mph |
+| WCM-1 electric | 1955–1980 | 75,000 | 102 mph | 79 mph | 32 mph |
+| YDM-4 diesel | 1961–2080 | 60,000 | 90 mph | 65 mph | 23 mph |
+| WDM-2 diesel | 1962–2000 | 80,000 | 104 mph | 80 mph | 33 mph |
+| WAM-4 electric | 1971–2005 | 85,000 | 108 mph | 85 mph | 36 mph |
+| WAP-5 electric | 1995–2080 | 110,000 | 140 mph | 99 mph | 34 mph |
+| WAG-9 electric | 1996–2080 | 105,000 | 110 mph | 101 mph | 68 mph |
+| WAP-7 electric | 2000–2080 | 110,000 | 134 mph | 106 mph | 45 mph |
+| Vande Bharat | 2019–2080 | 150,000 | 160 mph | 103 mph | 31 mph |
+| WAG-12 electric | 2020–2080 | 135,000 | 132 mph | 124 mph | 90 mph |
+
+- **1856:** the Vulcan for riders, and the Fairy Queen where money is short. No strong engine comes before the GIPR Goods of 1862.
+- **1881:** the F class is the cheap buy. The GIPR Goods hauls freight, and the Vulcan is gone.
+- **1911:** the HPS for mail and riders, the HG for freight, the F class or the Darjeeling B where money is short.
+- **1951:** the WP for the best trains, the WG for freight and the YP as the cheap buy. The WCM-1 follows in 1955.
+- **Later:** the YDM-4 is the cheap diesel from 1961, and the WAM-4 does every job from 1971.
+- **From 1995:** the WAP-5 and WAP-7 for riders, and the WAG-9 and WAG-12 for freight. The Vande Bharat is for a few cars of riders or mail.
+
+[Research](research-india-engines.md) has the real figures and how ours were made.
+
 An engine that leaves the shop keeps running. Fast engines suit mail and passengers. Strong ones suit long freight trains.
 
 Open a train from the list to see its age, its upkeep and what it earned this year and last. **Replace engine** takes effect at once, wherever the train is. A moving train stays on the same stretch between signals. Loads stay aboard and are paid at delivery as usual. **Retire train** removes it. Loads aboard earn nothing and their buyers' orders reopen. Goods and riders still at their pickup station go back. Towns it served still count toward the goal. There is no refund for the old engine in either case.
@@ -1265,4 +1307,4 @@ Only cutthroat rivals buy your shares (M 107 and 111). A rival starts once its c
 
 A treasury with half of your shares stops it. The rival then sells 10,000 a month, as does one whose control you have taken. A rival that can no longer afford the rest keeps what it has. Its holding counts in its share price.
 
-Last updated: 2026-12-26 by Claude
+Last updated: 2026-12-27 by Claude
