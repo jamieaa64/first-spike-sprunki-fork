@@ -8,6 +8,7 @@ import {
   australianCompanies,
   southAmericanCompanies,
   southAfricanCompanies,
+  indianCompanies,
 } from './rivals.ts'
 import * as east from './regions/eastern-usa.ts'
 import * as west from './regions/western-usa.ts'
@@ -17,6 +18,7 @@ import * as nippon from './regions/japan.ts'
 import * as cape from './regions/south-africa.ts'
 import * as austral from './regions/australia.ts'
 import * as andes from './regions/south-america.ts'
+import * as bharat from './regions/india.ts'
 
 const camp: Industry = {
   id: 'camp',
@@ -629,6 +631,66 @@ const coffeeport: Industry = {
     'Yerba',
   ],
 }
+// India's own.
+const jutefarm: Industry = {
+  id: 'jutefarm',
+  late: true,
+  land: 'low',
+  price: 200000,
+  name: 'Jute farm',
+  output: 'Jute',
+  buys: ['Grain', 'Lumber', 'Mail'],
+}
+const jutemill: Industry = {
+  id: 'jutemill',
+  late: true,
+  price: 400000,
+  name: 'Jute mill',
+  output: 'Textiles',
+  input: 'Jute',
+  buys: ['Jute', 'Coal', 'Grain', 'Mail'],
+}
+// Assam grows its tea in a valley, where the other maps' tea garden cannot stand.
+const valleyteagarden: Industry = {
+  ...teagarden,
+  id: 'valleyteagarden',
+  land: undefined,
+}
+// India grows its cotton on high ground as well as low.
+const uplandcotton: Industry = {
+  ...plantation,
+  id: 'uplandcotton',
+  land: undefined,
+}
+// India's harbor. It buys what the country sends abroad.
+const juteport: Industry = {
+  id: 'juteport',
+  late: true,
+  land: 'coast',
+  name: 'Harbor',
+  output: 'Merchandise',
+  buys: [
+    'Jute',
+    'Cotton',
+    'Tea',
+    'Coffee',
+    'Grain',
+    'Rice',
+    'Sugar',
+    'Ore',
+    'Mail',
+  ],
+  takes: [
+    'Jute',
+    'Cotton',
+    'Tea',
+    'Coffee',
+    'Grain',
+    'Rice',
+    'Sugar',
+    'Ore',
+  ],
+}
 export const industries = [
   camp,
   sawmill,
@@ -693,6 +755,11 @@ export const industries = [
   yerbagrove,
   coffeeport,
   hillvineyard,
+  jutefarm,
+  jutemill,
+  valleyteagarden,
+  uplandcotton,
+  juteport,
 ]
 // The everyday industries of a map.
 export const commonKinds = ({ common }: { common?: string[] }) =>
@@ -1593,6 +1660,124 @@ export const southAmerica: Scenario = {
   places: [],
   sites: [],
 }
+// The whole subcontinent but Ceylon, north up, with no frontiers. The wars are
+// not modeled, and the gauges are left out.
+export const india: Scenario = {
+  id: 'india',
+  title: 'India',
+  starts: [1856, 1881, 1911, 1951],
+  common: [
+    'uplandcotton',
+    'jutefarm',
+    'paddy',
+    'farm',
+    'flourmill',
+    'camp',
+    'sawmill',
+    'wagonworks',
+    'valleyteagarden',
+    'coffeeestate',
+    'mine',
+    'juteport',
+  ],
+  // Cane comes with its mills, and oil with its refineries, so that nothing is
+  // grown or drilled without a buyer.
+  later: {
+    jutemill: 1856,
+    textiles: 1856,
+    goldmine: 1880,
+    canefield: 1881,
+    sugarmill: 1881,
+    well: 1901,
+    refinery: 1901,
+    orepit: 1911,
+    steelworks: 1912,
+    factory: 1912,
+    autos: 1951,
+  },
+  homes: {
+    jutefarm: [
+      'dacca', 'mymensingh', 'comilla', 'sylhet', 'barisal', 'rangpur',
+      'siliguri', 'gauhati',
+    ],
+    jutemill: ['calcutta'],
+    uplandcotton: [
+      'ahmedabad', 'baroda', 'surat', 'bhavnagar', 'rajkot', 'bhusawal',
+      'aurangabad', 'nagpur', 'indore', 'sholapur', 'bellary', 'coimbatore',
+      'lyallpur', 'sargodha', 'multan',
+    ],
+    textiles: [
+      'bombay', 'ahmedabad', 'cawnpore', 'nagpur', 'coimbatore', 'sholapur',
+      'baroda', 'madura',
+    ],
+    valleyteagarden: [
+      'dibrugarh', 'gauhati', 'silchar', 'sylhet', 'darjeeling', 'siliguri',
+      'chittagong', 'coimbatore', 'calicut',
+    ],
+    coffeeestate: [
+      'mysore', 'bangalore', 'mangalore', 'coimbatore', 'calicut', 'salem',
+    ],
+    paddy: [
+      'dacca', 'mymensingh', 'barisal', 'comilla', 'calcutta', 'patna',
+      'cuttack', 'bezwada', 'rajahmundry', 'nellore', 'trichinopoly',
+      'madura', 'mangalore', 'quilon', 'cochin', 'chittagong',
+    ],
+    canefield: [
+      'saharanpur', 'meerut', 'bareilly', 'gorakhpur', 'muzaffarpur', 'patna',
+      'poona', 'kolhapur',
+    ],
+    sugarmill: [
+      'saharanpur', 'meerut', 'bareilly', 'gorakhpur', 'muzaffarpur', 'patna',
+      'poona', 'kolhapur', 'cawnpore',
+    ],
+    mine: ['asansol', 'dhanbad', 'ranchi', 'bilaspur', 'nagpur', 'warangal'],
+    orepit: [
+      'ranchi', 'bilaspur', 'raipur', 'nagpur', 'cuttack', 'bellary',
+      'marmagao', 'vizagapatam',
+    ],
+    goldmine: ['kolar-gold-fields'],
+    well: ['dibrugarh', 'baroda', 'surat', 'ahmedabad'],
+    refinery: [
+      'dibrugarh', 'bombay', 'cochin', 'vizagapatam', 'madras', 'baroda',
+    ],
+    steelworks: ['jamshedpur', 'bhilai', 'rourkela', 'durgapur', 'asansol'],
+    factory: [
+      'calcutta', 'bombay', 'madras', 'cawnpore', 'jamshedpur', 'bangalore',
+      'lahore', 'karachi',
+    ],
+    autos: ['calcutta', 'bombay', 'madras'],
+    camp: [
+      'dehra-dun', 'gorakhpur', 'siliguri', 'gauhati', 'dibrugarh', 'silchar',
+      'chittagong', 'jubbulpore', 'bilaspur', 'raipur', 'ranchi', 'mangalore',
+      'calicut', 'belgaum', 'hubli', 'nasik', 'jammu',
+    ],
+    juteport: [
+      'bombay', 'calcutta', 'madras', 'karachi', 'cochin', 'vizagapatam',
+      'chittagong',
+    ],
+  },
+  townBuys: ['Tea', 'Sugar', 'Rice'],
+  mainland: true,
+  stock: 'india',
+  companies: indianCompanies,
+  currency: 'Rs',
+  cols: 256,
+  rows: 192,
+  seed: 1856,
+  cash: 1000000,
+  year: 1856,
+  secondsPerMonth: 20,
+  rivals: 3,
+  hint: 'Join two towns a short way apart, or take jute to a jute mill nearby.',
+  terrain: bharat.terrain,
+  milesPerSquare: 10,
+  river: () => -1,
+  hills: () => false,
+  knolls: [],
+  towns: settlements(bharat.cities, 1856),
+  places: [],
+  sites: [],
+}
 // The same map in a later year. Its cities have the size they had by then.
 // Prices never change, so the opening cash is the same.
 export function startingIn(scenario: Scenario, year: number): Scenario {
@@ -1626,6 +1811,7 @@ export const scenarios = [
   southAfrica,
   australia,
   southAmerica,
+  india,
   territory,
   valley,
   bend,

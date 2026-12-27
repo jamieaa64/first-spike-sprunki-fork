@@ -214,7 +214,7 @@ The years were checked in search results and not in the full articles. The paint
 
 ### Indian locomotives
 
-**Current behavior.** Twenty-six real types, from the first engine of Bombay in 1853 to an electric of 2020, are built and wait for the India map. No Indian map was found in the original or the rest of the series, so railway history is the source, by the same method as Japan's. [Research for Indian locomotives](research-india-engines.md) has the table, the sources, the changes made by judgment and what is unverified. Most steam engines there have no recorded top speed, and little of the paint is known.
+**Current behavior.** Twenty-six real types, from the first engine of Bombay in 1853 to an electric of 2020, are sold on the India map. No Indian map was found in the original or the rest of the series, so railway history is the source, by the same method as Japan's. [Research for Indian locomotives](research-india-engines.md) has the table, the sources, the changes made by judgment and what is unverified. Most steam engines there have no recorded top speed, and little of the paint is known.
 
 ### South African locomotives
 
@@ -430,6 +430,10 @@ First Spike caps the calculated retirement score at lifetime operating receipts.
 - **Engines.** The British ones are sold until the map has its own.
 - **News.** A line whose month we could not confirm is given November in the list, so that it is printed in December. The news and the quiet years follow the research. The tales are a rhea, capybaras and a parrot of our own. The seventh-son tale is left out.
 - **Rivals.** Cordillera Austral, Tres Ríos and Serra & Mar, and their presidents, are invented. One search for "Serra & Mar" found no such company, which is not proof.
+
+## India
+
+**Current behavior.** We know of no India map in the series. The map follows [the research](research-india.md), which lists what was built and what differs. Money, pay, supply and upkeep are the same as on every map. Jute is new, and is paid and supplied as cotton is.
 
 ## Australia
 

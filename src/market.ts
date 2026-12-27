@@ -44,6 +44,8 @@ export const goods = {
   // South America's own.
   Coffee: { car: 'Coffee van', color: '#8a5a36' },
   Yerba: { car: 'Yerba van', color: '#6f8f3f' },
+  // India's own.
+  Jute: { car: 'Jute van', color: '#a9925a' },
 }
 export type Cargo = keyof typeof goods
 export const cargoNames = Object.keys(goods) as Cargo[]

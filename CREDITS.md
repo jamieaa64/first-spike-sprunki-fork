@@ -36,6 +36,8 @@ Their notices are in [licenses.txt](public/licenses.txt), which is published wit
 | Jan Lahmeyer: [Populstat](http://www.populstat.info/) | 288 figures for cities of South Africa, mostly 1911 to 1991 | No license stated. Its [remarks](http://populstat.info/remarks.html) offer the raw data of one country free of charge. Figures only |
 | [Victorian Places](https://www.victorianplaces.com.au/) and [Queensland Places](https://www.queenslandplaces.com.au/) | Census figures for towns of Victoria and Queensland | All rights reserved. Single figures only |
 | IBGE, *Evolução da população segundo os municípios, 1872–2010*, and the 1911 Encyclopædia Britannica | Cities of Brazil, Chile, Argentina and Paraguay | Official statistics, terms not checked; public domain. Figures only |
+| [Census of India 2011](https://censusindia.gov.in/nada/index.php/catalog/42876), table A-4 | Cities of India, 1901 to 2011 | Official statistics, terms not checked. Figures only |
+| *Imperial Gazetteer of India*, 1907 to 1909, on [archive.org](https://archive.org/details/the-imperial-gazetteer-of-india-vol-05) | Cities of India before 1901 | Public domain. Figures only |
 | Colonial and Commonwealth census volumes and yearbooks, 1854 to 1954, on [archive.org](https://archive.org/details/census-1854-1) | Cities of Australia | Old government works. Figures only |
 
 Some figures are our own estimates. The [research notes](docs/research.md) say which, and where each kind came from.

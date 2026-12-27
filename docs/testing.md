@@ -21,6 +21,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | File | What to inspect when it fails |
 | --- | --- |
 | [board.mjs](../test/board.mjs) | Square contents on both maps, station reach, a delayed departure, first delivery, three bridge designs and a locomotive debut |
+| [india.mjs](../test/india.mjs) | The India map: towns and first years, terrain, industries by year, jute, rivals, news and quiet years |
 | [surprises.mjs](../test/surprises.mjs) | Embezzled money in the books, news from elsewhere, visitors, the circus, names, and how seldom the serpent appears |
 | [sim.mjs](../test/sim.mjs) | Unaffordable construction, graph reuse, disconnected stops, and delivery timing |
 | [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, and time advances |
@@ -119,6 +120,7 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B55 | Choose Japan in the map list. Look at the four islands and the mountains north of Nagoya, then plan a line from Aomori to Hakodate and one from Shimonoseki to Kokura | It opens in January 1872 with money in yen. Open water parts the islands, and both lines need a ferry. Korea and Sakhalin are not on the map |
 | B56 | Choose South Africa in the map list. Look at the mountains behind Durban and Cape Town and at the Karoo, find a diamond mine and a harbor, then start again from 1975 | It opens in January 1870 with money in pounds. Johannesburg is not there yet, and Maseru and Lourenço Marques are. Mountains part the coast from flat high plains. From 1975 the money is in rand and Johannesburg is the largest city |
 | B57 | Choose Australia in the map list. Look at the whole map, the mountains behind Sydney and Tasmania, then start again from 1955 | It opens in January 1855 with money in pounds. Broken Hill and Canberra are not there yet. Lake Torrens is land. From 1955 Canberra is there and the money is still in pounds |
+| B63 | Choose India in the map list. Look at the whole map, the climb behind Bombay and the Bengal delta, find a jute farm and a harbor, then start again from 1951 | It opens in January 1856 with money in rupees. Ceylon is not there and no borders are drawn. Jamshedpur appears only in later years. From 1951 it is there |
 | B59 | Lay a line over a trestle. On the **Build** tab choose **Second track**, start on the line and drag along it over the bridge, go back a little, then build | Only squares of the line can be chosen. Everything but the bridge gets two tracks, lamps stand at both ends of it, and trains wait there for each other |
 | B60 | On a large map, add a car the station does not make to a train, then look at the station list and open a station | The car is accepted with a note that it runs empty. The map has no freight under the names. The list shows a box for each carload waiting, and the station what it buys |
 | B61 | On Eastern USA from 1830, run at 5× until 1836 or so, once with a line half drawn | The new locomotive rolls in on a card while the date keeps moving, and the card leaves by itself. The yellow notice stays. With a line half drawn, the card is below the map |
@@ -156,4 +158,4 @@ Use a short title naming the decision that failed. Include map, starting cash, o
 
 The first calendar release needs tests for a leap across multiple closes, a tariff change during a journey, replacement on return, reserved cash during reload and a low-cash recovery path. The [modernization fixtures](modernization.md) supply the expected behavior. Keep these future tests distinct from the current release evidence.
 
-Last updated: 2026-12-26 by Claude
+Last updated: 2026-12-27 by Claude

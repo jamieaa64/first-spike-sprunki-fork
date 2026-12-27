@@ -1,6 +1,6 @@
 # Indian locomotives: research
 
-Read on 2026-12-26. **The twenty-six engines were built on 2026-12-27.** No map sells them yet. The [roster](#1-roster-twenty-six-types) and the [game values](#2-game-values) describe what is in the game. The [open questions](#open-questions-for-the-owner), [what was left out](#3-what-was-left-out) and [gauge](#4-gauge) are as they were proposed. It covers engines only, not the map. The method follows [the South American engines](research-south-america-engines.md) and [the Australian engines](research-australia-engines.md).
+Read on 2026-12-26. **The twenty-six engines were built on 2026-12-27.** The India map sells them. The [roster](#1-roster-twenty-six-types) and the [game values](#2-game-values) describe what is in the game. The [open questions](#open-questions-for-the-owner), [what was left out](#3-what-was-left-out) and [gauge](#4-gauge) are as they were proposed. It covers engines only, not the map. The method follows [the South American engines](research-south-america-engines.md) and [the Australian engines](research-australia-engines.md).
 
 Marks:
 

@@ -31,4 +31,4 @@ If the computer is busy, some of the longer test files can take over a minute. R
 ## Next
 
 1. Wait for the owner's next notes from play.
-2. The owner asked for India on 2026-12-27, built with subagents. Decided: older city names (Bombay, Calcutta, Madras), one map with today's Pakistan and Bangladesh and no borders to cross, 1947 and 1971 in the news only, and a first start in 1856. The research is on two local branches that are not pushed: `india-research-map` and `india-research-engines`. Every town needs a size for 1856, or `scripts/region.mjs` makes it a village. South America (`ec8d5b2`, engines `eb7611f` and `c0dcbb0`) is the pattern to follow. See also the [last handoff](handoff-2026-12-26-train-types-claude.md).
+2. India is built, see the [map](handoff-2026-12-27-india-map-claude.md) and the [locomotives](handoff-2026-12-27-india-locomotives-claude.md). It has not been played by hand.

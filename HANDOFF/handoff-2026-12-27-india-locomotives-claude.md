@@ -11,14 +11,8 @@
 
 ## State
 
-- No map sells the engines. They wait for the India map, whose scenario needs `stock: 'india'`.
-- Until then, choosing India on the menu's Locomotives page closes the guide, since no map sells the list. The merge of the map fixes this. South America was in the same state for a while.
+- The [India map](handoff-2026-12-27-india-map-claude.md) sells them.
 - All 26 drawings were viewed in headless Chrome, with a temporary change to `src/App.vue` that was not committed. The guide was viewed at 1280 and 375 wide. They have not been seen in a game, on a map or with coaches behind them.
-
-## To check after the merge
-
-- `docs/operations.md` and `docs/research.md` say the engines wait for the map. `docs/README.md` does too.
-- Open the Locomotives page, choose India and look at the Vande Bharat's coaches in a train.
 
 ## Open questions
 
