@@ -342,12 +342,12 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Stops and cars',
           text: [
-            `A route has two to ${number(maxStops)} stops, and a train pulls up to ${number(maxCars)} cars. Each stop lists the cars the train leaves with. An empty list means keep the same cars.`,
+            `A route has two to ${number(maxStops)} stops, and a train pulls up to ${number(maxCars)} cars. Each stop lists the cars the train leaves with. No list means keep the same cars. Choose No cars at a stop, or Remove all cars, to leave with none; loaded cars stay aboard until they are delivered.`,
             'Cars are free, but changing them takes time. Empty cars slow a train as much as full ones. Freight trains come home empty unless you list something for the way back.',
             'Each stop has a rule for leaving: At once, even if empty, With at least one load, or When every car is full.',
             ...(f.region ? [] : [`This map runs up to ${maxTrains} trains.`]),
           ],
-          words: 'cars consist wait full load buy dispatch',
+          words: 'cars consist wait full load buy dispatch remove drop empty',
         },
         {
           heading: 'Local, through, express, limited',

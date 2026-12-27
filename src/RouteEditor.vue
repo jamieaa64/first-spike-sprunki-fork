@@ -64,7 +64,15 @@ const others = (i: number) => {
   return props.cargos.filter((cargo) => !useful.includes(cargo))
 }
 const couple = (i: number, cargo: Traffic) =>
-  change(i, { cars: [...stops.value[i].cars, cargo] })
+  change(i, { cars: [...stops.value[i].cars, cargo], drop: false })
+// The train leaves every stop with no empty cars. Loaded cars stay until
+// they are delivered.
+const dropAll = () =>
+  (stops.value = stops.value.map((stop) => ({
+    ...stop,
+    cars: [],
+    drop: true,
+  })))
 function coupleOther(i: number, select: HTMLSelectElement) {
   couple(i, select.value as Traffic)
   select.value = ''
@@ -113,6 +121,15 @@ const uncouple = (i: number, k: number) =>
 </script>
 
 <template>
+  <p v-if="!stops.every((stop) => stop.drop)" class="drop-all">
+    <button
+      type="button"
+      title="Empty cars go at the next stop. Loaded cars stay until delivered."
+      @click="dropAll"
+    >
+      Remove all cars
+    </button>
+  </p>
   <label class="kind"
     >Type of train<select v-model="type">
       <option v-for="(t, id) in trainTypes" :value="id">
@@ -129,8 +146,14 @@ const uncouple = (i: number, k: number) =>
     >
       <option v-for="t in towns" :value="t.i">{{ t.name }}</option>
     </select>
-    <p v-if="!compact || !stop.cars.length">
-      {{ stop.cars.length ? 'Leaves with' : 'Leaves with the same cars' }}
+    <p v-if="stop.drop || !compact || !stop.cars.length">
+      {{
+        stop.drop
+          ? 'Leaves with no cars'
+          : stop.cars.length
+            ? 'Leaves with'
+            : 'Leaves with the same cars'
+      }}
     </p>
     <div class="buyers">
       <button
@@ -140,6 +163,20 @@ const uncouple = (i: number, k: number) =>
         @click="uncouple(i, k)"
       >
         {{ carName(cargo) }} ×
+      </button>
+      <button
+        v-if="stop.drop"
+        :aria-label="'Keep the same cars at stop ' + (i + 1)"
+        @click="change(i, { drop: false })"
+      >
+        Keep the same cars
+      </button>
+      <button
+        v-else
+        :aria-label="'Leave stop ' + (i + 1) + ' with no cars'"
+        @click="change(i, { cars: [], drop: true })"
+      >
+        No cars
       </button>
       <button
         v-if="compact"
@@ -152,7 +189,11 @@ const uncouple = (i: number, k: number) =>
     </div>
     <template v-if="!compact || opened === i">
     <p>
-      {{ stop.cars.length ? 'Add a car' : 'Or change to these cars instead' }}
+      {{
+        stop.cars.length || stop.drop
+          ? 'Add a car'
+          : 'Or change to these cars instead'
+      }}
     </p>
     <div class="buyers">
       <button

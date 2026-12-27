@@ -131,7 +131,7 @@ export function createSchedules({
           ? car
           : { ...car, load: null },
       )
-      cars = couple(emptied, stop.cars).map((car) => ({
+      cars = couple(emptied, stop.cars, stop.drop).map((car) => ({
         ...car,
         load: car.load ?? {
           from: stop.town,
@@ -165,7 +165,8 @@ export function createSchedules({
       return 'Connect every stop by track first.'
     if (!stops.every((stop) => ['none', 'any', 'full'].includes(stop.wait)))
       return 'Choose when to leave each stop.'
-    if (stops.every((stop) => !stop.cars.length)) return 'Add at least one car.'
+    if (stops.every((stop) => !stop.cars.length && !stop.drop))
+      return 'Add at least one car.'
     const known = (cargo: Traffic) =>
       cargo === 'Passengers' || cargoNames.includes(cargo)
     return stops.every(
@@ -224,7 +225,7 @@ export function createSchedules({
     const changes = cars.map((now, i) =>
       stops[i].via
         ? callTime
-        : stops[i].cars.length
+        : stops[i].cars.length || stops[i].drop
           ? changeTime(cars.at(i - 1)!, now)
           : 0,
     )
@@ -247,11 +248,13 @@ export function createSchedules({
     const loads = stops.map((stop, i) =>
       [
         ...new Set(
-          stop.cars.length
-            ? stop.cars
-            : cars[i].flatMap(({ cargo, load }) =>
-                load!.from === stop.town && load!.to >= 0 ? [cargo] : [],
-              ),
+          stop.drop
+            ? []
+            : stop.cars.length
+              ? stop.cars
+              : cars[i].flatMap(({ cargo, load }) =>
+                  load!.from === stop.town && load!.to >= 0 ? [cargo] : [],
+                ),
         ),
       ].flatMap((cargo) => {
         const to = destination(s, stops, i, cargo)
@@ -342,9 +345,9 @@ export function createSchedules({
     const found = order.find((i) => stops[i].town === town) ?? -1
     // A waiting train keeps what it loaded here if the new route takes it to
     // the same place. The rest goes back to the station.
-    const same = found >= 0 && !stops[found].cars.length
+    const same = found >= 0 && !stops[found].cars.length && !stops[found].drop
     const wanted =
-      t.moving || found < 0
+      t.moving || found < 0 || stops[found].drop
         ? []
         : same
           ? t.cars.map(({ cargo }) => cargo)

@@ -35,7 +35,7 @@ import type { CoveragePart } from './coverage.ts'
 import type { Achievements } from './achievements.ts'
 import type { History } from './history.ts'
 
-export const version = 49
+export const version = 50
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 // The longest name a railroad can have.

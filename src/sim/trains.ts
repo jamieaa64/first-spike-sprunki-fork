@@ -128,7 +128,7 @@ export function createTrains({
         stops[at]?.cars.length ?? 0,
       ),
       // A new train is built with its cars.
-      cars: at < 0 ? [] : couple([], stops[at].cars),
+      cars: at < 0 ? [] : couple([], stops[at].cars, stops[at].drop),
       revenue: 0,
       trips: 0,
       receipts: [0, 0],
@@ -171,7 +171,7 @@ export function createTrains({
       next = calls[(i + 1) % calls.length].town
       if (t.type !== 'limited') readdress(s, t, calls, i)
       // A closed buyer can leave loads aboard for longer than was planned.
-      const cars = couple(t.cars, stop.cars).slice(0, maxCars)
+      const cars = couple(t.cars, stop.cars, stop.drop).slice(0, maxCars)
       t.changing = Math.min(
         maxCars,
         Math.max(0, t.changing - 1) + changeTime(t.cars, cars),

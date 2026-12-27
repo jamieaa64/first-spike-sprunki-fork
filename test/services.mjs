@@ -606,6 +606,27 @@ test('riders bound for a town leaving the route are still delivered there', () =
   assert.equal(s.passengers.riders, 20)
 })
 
+test('a train can be ordered to leave every stop with no cars', () => {
+  const s = network()
+  s.markets[pine].stock.Timber = 4
+  const none = (town) => ({ town, cars: [], wait: 'none', drop: true })
+  const empty = (town) => ({ town, cars: [], wait: 'none' })
+  assert.match(
+    sim.service(s, [empty(pine), empty(mill)], 'american').error,
+    /at least one car/,
+  )
+  assert.equal(sim.service(s, [none(pine), none(mill)], 'american').error, '')
+  const t = start(s, [stop(pine, ['Timber', 'Timber']), stop(mill, [])])
+  assert.equal(t.cars.length, 2)
+  // Loaded cars still go to Mill Creek, then the train runs engine only.
+  assert.ok(sim.reroute(s, t.id, [none(pine), none(mill)]))
+  assert.deepEqual(sim.restore(JSON.stringify(s)), s)
+  until(s, () => t.trips > 0)
+  assert.ok(t.revenue > 0)
+  until(s, () => t.cars.length === 0)
+  assert.equal(t.cars.length, 0)
+})
+
 test('a train with a car that has no work runs on, empty', () => {
   const s = network(100000000)
   const plan = [stop(pine, ['Timber'], 'full'), stop(kingsport, ['Coal'], 'any')]

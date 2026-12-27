@@ -9,8 +9,10 @@ export const maxTrains = 32
 // When to leave a stop: at once, with anything aboard, or with every car full.
 export type Wait = 'none' | 'any' | 'full'
 // Cars lists what the train takes when it leaves this stop. Loaded cars for
-// towns further on stay coupled whether or not they are listed.
-export type Stop = { town: number; cars: Traffic[]; wait: Wait }
+// towns further on stay coupled whether or not they are listed. With drop, the
+// train leaves with no empty cars. An empty list without drop keeps the cars it
+// has.
+export type Stop = { town: number; cars: Traffic[]; wait: Wait; drop?: boolean }
 // The original's four types. All make the stops on their list. Between those they
 // call at every station from this size up: 1 is a depot and 3 a terminal, and no
 // station is a 4.
@@ -103,7 +105,8 @@ export const carSize = (cargo: Traffic) => (cargo === 'Passengers' ? seats : 1)
 
 // The cars that leave a stop. With nothing listed the train keeps the cars it
 // has. Otherwise loaded ones stay, then empties make up the list. Used both for real trains and to plan the longest one a route needs.
-export function couple(aboard: Car[], listed: Traffic[]): Car[] {
+export function couple(aboard: Car[], listed: Traffic[], drop = false): Car[] {
+  if (drop) return aboard.filter((car) => car.load)
   if (!listed.length) return aboard
   const cars = aboard.filter((car) => car.load)
   const spare = cars.map((car) => car.cargo)
@@ -150,4 +153,9 @@ export function shuttle(
 // A plain copy. The interface hands over reactive objects, which
 // structuredClone refuses.
 export const copyStops = (stops: Stop[]): Stop[] =>
-  stops.map(({ town, cars, wait }) => ({ town, cars: [...cars], wait }))
+  stops.map(({ town, cars, wait, drop }) => ({
+    town,
+    cars: [...cars],
+    wait,
+    ...(drop ? { drop: true } : {}),
+  }))
