@@ -10,7 +10,7 @@ const sim = createSimulation(valley)
 const [pine, mill, fairfield, kingsport, ironHill] = sim.towns.map((_, i) => i)
 const stop = (town, cars = [], wait = 'none') => ({ town, cars, wait })
 // Pine Ridge, Mill Creek, Kingsport and Fairfield in a chain, plus Iron Hill.
-function network(cash = 100000, world = sim) {
+function network(cash = 10000000, world = sim) {
   const s = world.fresh(cash)
   for (const [a, b] of [
     [pine, mill],
@@ -19,6 +19,8 @@ function network(cash = 100000, world = sim) {
     [pine, ironHill],
   ])
     assert.ok(world.build(s, [world.towns[a].p, world.towns[b].p]))
+  // More than a new town has, so that no car leaves empty.
+  s.passengers.waiting = s.passengers.waiting.map((n) => 6 * n)
   return settle(s)
 }
 // No new riders, so passenger counts are exactly what a test puts in.
@@ -27,8 +29,8 @@ function quiet() {
     ...valley,
     towns: valley.towns.map((t) => ({ ...t, demand: 0 })),
   })
-  const s = network(100000, world)
-  for (const row of s.passengers.waiting) row.fill(0)
+  const s = network(10000000, world)
+  s.passengers.waiting.fill(0)
   return { world, s }
 }
 function start(s, stops, engine = 'american', world = sim) {
@@ -89,7 +91,7 @@ for (const towns of [
 
 test('one train carries mixed cars to different buyers', () => {
   const s = network()
-  s.passengers.waiting[pine][mill] = 30
+  s.passengers.waiting[pine] = 30
   const t = start(s, [
     stop(pine, ['Timber', 'Mail', 'Passengers']),
     stop(mill),
@@ -103,7 +105,7 @@ test('one train carries mixed cars to different buyers', () => {
   const cash = s.cash
   sim.tick(s, t.duration)
   const seconds = s.time
-  const value = (c) => rate(c, Math.hypot(6, 4), seconds, 1872)
+  const value = (c) => rate(c, Math.hypot(6, 4), seconds, 1872, 1872, 4)
   // Mill Creek lists no cars, so all three stay on and load what it has.
   assert.deepEqual(
     t.cars.map((car) => car.cargo),
@@ -197,7 +199,7 @@ test('wait none leaves empty, any waits for a load, full for every car', () => {
 
 test('a full passenger car fills up over several seconds', () => {
   const { world, s } = quiet()
-  s.passengers.waiting[pine][mill] = 12
+  s.passengers.waiting[pine] = 12
   const t = start(
     s,
     [stop(pine, ['Passengers'], 'full'), stop(mill)],
@@ -206,10 +208,10 @@ test('a full passenger car fills up over several seconds', () => {
   )
   assert.ok(!t.moving)
   assert.deepEqual(loads(t), [['Passengers', pine, mill, 12]])
-  s.passengers.waiting[pine][mill] = 30
+  s.passengers.waiting[pine] = 30
   world.tick(s, 1)
   assert.deepEqual(loads(t), [['Passengers', pine, mill, 20]])
-  assert.equal(s.passengers.waiting[pine][mill], 22)
+  assert.equal(s.passengers.waiting[pine], 22)
   assert.ok(t.moving)
 })
 
@@ -246,7 +248,7 @@ test('pay drops while a load waits for the rest of the train', () => {
   const prompt = trip(0),
     late = trip(3)
   assert.ok(late.revenue < prompt.revenue)
-  const pay = (seconds) => rate('Timber', Math.hypot(6, 4), seconds, 1872)
+  const pay = (seconds) => rate('Timber', Math.hypot(6, 4), seconds, 1872, 1872, 4)
   // The first car waited from second 0, the second only from its own pickup.
   assert.equal(late.revenue, pay(late.seconds) + pay(late.seconds - 4))
 })
@@ -261,7 +263,7 @@ const viaFairfield = (cars = 1) => [
 
 test('a moving train keeps loads the new route serves and drops the rest', () => {
   const { world, s } = quiet()
-  s.passengers.waiting[pine][fairfield] = 20
+  s.passengers.waiting[pine] = 20
   s.markets[pine].stock.Timber = 4
   s.markets[mill].orders.Timber = 4
   const t = start(
@@ -310,7 +312,7 @@ test('a moving train keeps a load whose town is still on the route', () => {
 
 test('a waiting train gives goods and riders back only at their origin', () => {
   const { world, s } = quiet()
-  s.passengers.waiting[pine][mill] = 7
+  s.passengers.waiting[pine] = 7
   s.markets[pine].stock.Timber = 1
   const t = start(
     s,
@@ -322,7 +324,7 @@ test('a waiting train gives goods and riders back only at their origin', () => {
   const orders = s.markets[mill].orders.Timber
   assert.ok(world.reroute(s, t.id, shuttle(pine, ironHill, 'Passengers')))
   assert.deepEqual(loads(t), [])
-  assert.equal(s.passengers.waiting[pine][mill], 7)
+  assert.equal(s.passengers.waiting[pine], 7)
   assert.equal(s.markets[pine].stock.Timber, 1)
   assert.equal(s.markets[mill].orders.Timber, orders + 1)
   assert.deepEqual(world.restore(JSON.stringify(s)), s)
@@ -403,7 +405,7 @@ test('a train stands while its cars are changed, as the plan says', () => {
 })
 
 test('route, car and train limits', () => {
-  const s = network(1e6)
+  const s = network(100000000)
   const error = (stops) => sim.service(s, stops, 'american').error
   const mail = (town) => stop(town, ['Mail'])
   assert.match(error([mail(pine)]), /two to 4 stops/)
@@ -414,14 +416,14 @@ test('route, car and train limits', () => {
   assert.match(error([mail(pine), mail(pine)]), /different town/)
   assert.match(error([mail(pine), mail(mill), mail(pine)]), /different town/)
   assert.match(error([stop(pine), stop(mill)]), /at least one car/)
-  assert.match(
-    error([stop(pine, ['Grain']), stop(mill)]),
-    /does not supply Grain/,
-  )
-  assert.match(
-    error([stop(pine, ['Timber']), stop(kingsport)]),
-    /No other stop buys Timber/,
-  )
+  // Any car can go on any train. One without work runs empty.
+  const idle = (stops) => sim.idleCars(s, stops).flat().join()
+  const grain = [stop(pine, ['Grain']), stop(mill)]
+  const timber = [stop(pine, ['Timber'], 'full'), stop(kingsport)]
+  assert.match(idle(grain), /does not supply Grain/)
+  assert.match(idle(timber), /No other stop buys Timber/)
+  assert.deepEqual([error(grain), error(timber)], ['', ''])
+  assert.deepEqual(sim.forecast(s, timber, 'american').loads, [[], []])
   assert.match(
     error([stop(pine, ['Mail'], 'soon'), stop(mill)]),
     /when to leave/,
@@ -496,7 +498,7 @@ test('retiring a waiting train at the origin returns its goods', () => {
 
 function busy() {
   const s = network()
-  s.passengers.waiting[pine][mill] = 33
+  s.passengers.waiting[pine] = 33
   start(s, [
     stop(pine, ['Timber', 'Mail', 'Passengers'], 'any'),
     stop(mill, ['Lumber', 'Passengers', 'Mail'], 'any'),
@@ -556,7 +558,7 @@ test('one big tick gives the same state as many small ones', () => {
 })
 
 test('a change of route cannot send a train to unconnected track', () => {
-  const s = sim.fresh(100000)
+  const s = sim.fresh(10000000)
   for (const [a, b] of [
     [pine, mill],
     [kingsport, ironHill],
@@ -585,14 +587,26 @@ test('loads kept through a change of route stay within eight cars', () => {
 
 test('riders bound for a town leaving the route are still delivered there', () => {
   const sim = createSimulation(valley)
-  const s = sim.fresh(100000)
+  const s = sim.fresh(10000000)
   const { towns } = sim
   sim.build(s, [towns[0].p, towns[1].p])
   sim.build(s, [towns[1].p, towns[2].p])
+  s.passengers.waiting[0] = 60
   sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american')
   sim.tick(s, 2)
   assert.ok(sim.reroute(s, 1, shuttle(0, 2, 'Passengers')))
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
-  sim.tick(s, 6)
+  sim.tick(s, 21)
   assert.equal(s.passengers.riders, 20)
+})
+
+test('a train with a car that has no work runs on, empty', () => {
+  const s = network(100000000)
+  const plan = [stop(pine, ['Timber'], 'full'), stop(kingsport, ['Coal'], 'any')]
+  assert.ok(sim.dispatch(s, plan, 'american'))
+  s.markets[pine].stock.Timber = 4
+  sim.tick(s, 1000)
+  assert.ok(s.trains[0].trips === 0 && s.trains[0].run[0] + s.trains[0].run[1] > 0)
+  assert.equal(s.trains[0].revenue, 0)
+  assert.deepEqual(sim.restore(JSON.stringify(s)), s)
 })

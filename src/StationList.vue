@@ -7,7 +7,9 @@ import {
   type Depot,
   type StationSorting,
 } from './roster'
-import type { Catchment } from './market'
+import Loads from './Loads.vue'
+import { goods, townGoods, type Cargo, type Catchment } from './market'
+import { seats } from './passengers'
 import { stationSize } from './stations'
 import type { Simulation, State } from './sim'
 
@@ -36,14 +38,27 @@ const listed = computed(() =>
 const needy = computed(
   () => all.value.filter(({ troubles }) => troubles.length).length,
 )
-const amounts = ({ goods, mail, riders }: Depot) =>
-  [
-    ...goods.map(({ cargo, loads }) => loads + ' ' + cargo),
-    mail && mail + ' Mail',
-    riders && riders + (riders === 1 ? ' rider' : ' riders'),
-  ]
-    .filter(Boolean)
-    .join(', ')
+const waitingAt = ({ goods: freight, mail, riders }: Depot) => [
+  ...(riders
+    ? [{ name: 'Passengers', text: riders + (riders === 1 ? ' rider' : ' riders'), loads: riders / seats, color: '#243f5a' }]
+    : []),
+  ...[...(mail ? [{ cargo: 'Mail' as const, loads: mail }] : []), ...freight].map(
+    ({ cargo, loads }) => ({
+      name: cargo,
+      text: loads + ' ' + cargo,
+      loads,
+      color: goods[cargo].color,
+    }),
+  ),
+]
+// Every town takes mail and the town goods, so only the rest is worth a line.
+const everyday = new Set<string>([
+  'Mail',
+  ...townGoods,
+  ...(props.sim.scenario.townBuys ?? []),
+])
+const buys = (d: Depot) =>
+  d.buys.filter((c) => !everyday.has(c)).join(', ')
 </script>
 
 <template>
@@ -84,12 +99,16 @@ const amounts = ({ goods, mail, riders }: Depot) =>
       class="row line"
       @click="emit('view', d.i)"
     >
-      <span
-        ><b>{{ d.name }}</b> · {{ stationSize(state.reach[d.i])?.name }}<br />{{
-          amounts(d) ? 'Waiting: ' + amounts(d) : 'Nothing waiting'
-        }}<em v-if="d.troubles.length"
-          ><br />{{ d.troubles.join(' · ') }}</em
-        ></span
+      <span class="depot"
+        ><span
+          ><b>{{ d.name }}</b> · {{ stationSize(state.reach[d.i])?.name }}</span
+        ><span v-if="!waitingAt(d).length">Nothing waiting</span
+        ><span v-else class="board"
+          ><span v-for="w in waitingAt(d)" :key="w.name" class="pile"
+            ><Loads :loads="w.loads" :color="w.color" /> {{ w.text }}</span
+          ></span
+        ><span v-if="buys(d)">Buys {{ buys(d) }}</span
+        ><em v-if="d.troubles.length">{{ d.troubles.join(' · ') }}</em></span
       ><span>{{ d.trains }} {{ d.trains === 1 ? 'train' : 'trains' }}</span>
     </button>
     <button v-if="listed.length > most" @click="most += step">
@@ -97,3 +116,21 @@ const amounts = ({ goods, mail, riders }: Depot) =>
     </button>
   </div>
 </template>
+
+<style scoped>
+.depot {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+}
+.pile {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+</style>

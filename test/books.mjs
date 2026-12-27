@@ -12,6 +12,7 @@ function railway(secondsPerMonth = 30) {
   const s = sim.fresh()
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   settle(s, { engineShops: false })
+  s.markets[0].stock.Timber = 6
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'american'))
   return { sim, s }
 }
@@ -34,18 +35,18 @@ test('months close once, however the clock advances', () => {
 })
 
 test('a delivery on the first second of a month belongs to that month', () => {
-  // The first load arrives on second 8, which opens the second month.
-  const { sim, s } = railway(8)
+  // The first load arrives on second 23, which opens the second month.
+  const { sim, s } = railway(23)
   const before = s.cash
   // January's bills, dated before the delivery.
-  const bills = 7 + 9
-  sim.tick(s, 7)
+  const bills = 125 + 1133
+  sim.tick(s, 22)
   assert.equal(s.books.length, 1)
   sim.tick(s, 1)
   assert.equal(s.books.length, 2)
   assert.equal(s.books[0].freight, 0)
   assert.equal(s.books[1].opening, before - bills)
-  assert.equal(s.books[1].freight, 87)
+  assert.equal(s.books[1].freight, 32586)
 })
 
 test('the books explain every dollar, by year and by kind of traffic', () => {
@@ -66,8 +67,8 @@ test('the books explain every dollar, by year and by kind of traffic', () => {
   assert.equal(years[0].opening, valley.cash)
   assert.equal(total('fares'), s.passengers.fares)
   assert.equal(total('mail') + total('freight'), s.earned)
-  assert.equal(total('construction'), -2840)
-  assert.equal(total('equipment'), -4800)
+  assert.equal(total('construction'), -420000)
+  assert.equal(total('equipment'), -90000)
   // Interest needs a debt, priority fees need an offer, and bonds and shares
   // need trades, none of which this run arranges. See test/priority.mjs and
   // test/finance.mjs. Lodging needs a restaurant: test/hotels.mjs. The bonus needs a map with a frontier: test/frontier.mjs.

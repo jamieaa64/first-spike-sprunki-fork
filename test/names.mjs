@@ -6,7 +6,7 @@ import { valley } from '../src/scenarios.ts'
 
 function railway() {
   const sim = createSimulation(valley)
-  const s = sim.fresh(50000)
+  const s = sim.fresh(5000000)
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   settle(s, { engineShops: false })
   return { sim, s }

@@ -37,8 +37,8 @@ Audit date 2026-12-24. Baseline [75130bf](https://github.com/keiserjb/first-spik
 | W09 | Local news and disruptions | Partial | The news names each industry that opens, closes or changes, and towns as they grow. The last twelve reports are kept, and trains that need a new route are marked. Reports cannot be filtered by kind. | UI, M 19–28, 58 |
 | W10 | Cargo and demand | Working | Six commodities, commodity-specific buyers, finite freight orders, shipment reservations and stock limits. Mail orders refill in full, and mail supply follows town and station size. Mail works between any two towns. | MARKET, SIM, TEST |
 | W11 | Production chains | Working | Timber can become lumber and then furniture. The next train can load on the same step after delivery. | MARKET, SIM, TEST |
-| W12 | Inventory aging and storage | Partial | Finished goods have local consumption. Other stock caps out. No general loss of waiting freight or protective facilities. | MARKET, M 61–62 |
-| W13 | Passenger service | Partial | Coaches on routes of up to four stops, directional queues and fares are playable. Riders board only for the next stop. Larger stations draw more. Station amenities remain open. See the [passenger audit](#passenger-audit). | MARKET, SIM, UI, M 61–62, 69–72, 81–82 |
+| W12 | Inventory aging and storage | Working | Waiting cargo wastes away by class, and four kinds of store prevent it. | MARKET, M 61–62 |
+| W13 | Passenger service | Partial | Coaches on routes of up to four stops, one supply of riders for each station and fares are playable. Riders board for the next stop that takes them. Larger stations draw more. See the [passenger audit](#passenger-audit). | MARKET, SIM, UI, M 61–62, 69–72, 81–82 |
 | W14 | Special consignments | Partial | One priority shipment at a time, with a falling fee, withdrawal and hand-over between trains. No automatic rerouting. Cedar Bend's furniture contract is a separate cumulative count. | SIM, UI, MAP, M 77–78, 85–86 |
 | W15 | Regional economies | Partial | Each map lists its own industries and the years they arrive, Western USA starts with ranches and ore, and Central Europe has wool, wine, nitrates and arms. England has hops, beer and salt, Japan silk, tea, rice, sake and fish, South Africa sugar, diamonds, gold and wool, and Australia wool, wheat, gold and sugar. All maps share commodity rates and production rules. Western USA pays by direction, lends more cheaply and has a coast-to-coast bonus. Harbors on the six regions bring in goods and buy others for export. | WORLD, MARKET, M 149–150, S 6–8, A |
 
@@ -61,7 +61,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | ID | Capability | Status | Finding or missing decision | Evidence |
 | --- | --- | --- | --- | --- |
 | R01 | Survey and build | Working | The player lays every square by drag, tap or keyboard. Diagonals, live estimates, undo before purchase and charges only for new edges. | SIM, UI, TEST |
-| R02 | Bridges and difficult terrain | Partial | Three kinds of bridge, floods, wrecks and mountain surcharges. Heights and grades slow trains. Level tunnels through mountains. Slow ferries over open water. | SIM, MAP, M 49–54 |
+| R02 | Bridges and difficult terrain | Partial | Three kinds of bridge, floods and wrecks. Heights and grades slow trains. Level tunnels through mountains. Slow ferries over open water. | SIM, MAP, M 49–54 |
 | R03 | Removal and rebuilding | Working | Track comes up a stretch at a time and its land is sold. Track that a train needs stays. Stations cannot be removed. | SIM, UI, M 54 |
 | R04 | Station placement | Partial | Placed on the player's own track, in a chosen size. One station per town, farm, camp or mine. Depot, station and terminal reach one, two and three tiles. Areas may not overlap. | SIM, M 56–60 |
 | R05 | Station improvements | Partial | Engine and maintenance shops only. No yards, storage or passenger amenities. | SIM, UI, M 61–64 |
@@ -80,14 +80,14 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | F01 | Treasury | Partial | Opening cash is a bond and stockholders' money. Each finished period has a balance sheet that adds up to net worth. No real estate or track miles. | SIM, M 95–99 |
 | F02 | Operating profitability | Working | Yearly operating result after train, track and station upkeep and interest. Fuel and staff are not separate. | SIM, UI, M 99–101 |
 | F03 | Financial reporting | Partial | Company and train totals, and an income statement and balance sheet for each period, with the change from the last. Graphs of worth, receipts, operating result and share price. An efficiency report for this period and the last. No lifetime column, split of freight by class or annual replay. | UI, M 99–105 |
-| F04 | Bonds and refinancing | Partial | Fixed-rate $4,000 bonds, rates by debt, economy and bankruptcies, early repayment. No fees or loan calls. | M 96–98, 103 |
+| F04 | Bonds and refinancing | Partial | Fixed-rate $500,000 bonds, rates by debt, economy and bankruptcies, early repayment. No fees or loan calls. | M 96–98, 103 |
 | F05 | Financial distress | Partial | Overdraft at 12%, voluntary bankruptcy that halves unpaid bonds and stops track laying, and dismissal. | SIM, M 98, S 5 |
 | F06 | Stock and control | Partial | Share prices, trades of 100, splits, offers of new shares and a treasury holding. No shareholder ledger or votes. | M 95–97, 102, 111–112 |
 | F07 | Rival companies | Partial | Up to three computer railroads, depending on the map, with their own names, cash, stations and track. Trains are figures. No personalities or share of traffic. | SIM, M 107–108, 103 |
 | F08 | Geographic rivalry | Partial | Contested stations, half rates and council votes on carloads served. A loss removes property within three tiles. No access rights. | M 107–110 |
 | F09 | Takeovers and subsidiaries | Partial | Control above half of a rival's shares, a tender at twice the price, cash transfers, bond repayment and building orders. No mergers. Cutthroat rivals can buy the player out. | M 111–112, S 5 |
 | F10 | Shareholder confidence | Partial | Stockholders judge the price every two years, warn and replace the president. No return history. | M 32, 96 |
-| F11 | Difficulty and simulation options | Partial | Four levels, no rivals, friendly or cutthroat, and signals on or off, with a difficulty factor. Speed is independent. No market complexity setting. | M 16–18, S 14 |
+| F11 | Difficulty and simulation options | Working | Four levels, no rivals, friendly or cutthroat, signals on or off, and a basic or complex economy, with a difficulty factor. Speed is independent. | M 16–18, S 14 |
 | F12 | Winning and retirement | Partial | Served towns, optional delivery goal, dismissal by stockholders and takeover by a rival. A career of 40 to 100 years, early retirement, and a score that names a post. No leaderboard, and no raising the level to play on. | WORLD, SIM, M 32, S 14 |
 | F13 | Save continuity | Working | One local autosave for each scenario, in the current format only. No named slots, portable export or cloud sync. | UI, SIM, TEST |
 | F14 | Learning tools | Partial | Scenario hints, market screen and README walkthrough. No interactive tutorial or contextual explanation of financial changes. | UI, M 35–48 |

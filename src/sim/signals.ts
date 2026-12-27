@@ -1,5 +1,4 @@
 // Blocks, signals and towers, and which train may go next.
-import { priced } from '../prices.ts'
 import {
   blocksOf,
   type Block,
@@ -31,8 +30,32 @@ export function createSignals({
   washed,
   inTunnel,
 }: LandPart & StatePart & RoutesPart) {
+  // Where two tracks run into one, trains wait for each other, so there are
+  // signals without a tower. They hold until the track changes.
+  const ends = new WeakMap<object, { length: number; at: Set<number> }>()
+  function narrows(s: State) {
+    let known = ends.get(s.track)
+    if (known?.length !== s.track.length) {
+      const [one, two] = [false, true].map(
+        (double) =>
+          new Set(
+            s.track.flatMap(([a, b, , both]) => (both === double ? [a, b] : [])),
+          ),
+      )
+      known = {
+        length: s.track.length,
+        at: new Set([...two].filter((p) => one.has(p))),
+      }
+      ends.set(s.track, known)
+    }
+    return known.at
+  }
   const signal = (s: State, p: number) =>
-    s.stations.includes(p) || s.towers.includes(p)
+    s.stations.includes(p) || s.towers.includes(p) || narrows(s).has(p)
+  // Every square with signals.
+  const signalled = (s: State) => [
+    ...new Set([...s.stations.filter((p) => p >= 0), ...s.towers, ...narrows(s)]),
+  ]
 
   // Every train asks for the blocks every second. They hold until track or
   // signals change.
@@ -77,10 +100,16 @@ export function createSignals({
     return { from: all[i], to: all[i + 1] }
   }
 
-  // Puts a running train past every signal behind it, after signals are added.
+  // Puts a running train past every signal behind it, after signals change. One
+  // that waited at a signal that is gone runs on.
   function settle(s: State, t: Train) {
-    if (!t.moving || t.held !== null) return
-    t.last = marks(s, t)
+    if (!t.moving) return
+    const all = marks(s, t)
+    if (t.held !== null) {
+      if (all.some(({ p }) => p === t.last)) return
+      t.held = null
+    }
+    t.last = all
       .filter(({ time }) => time <= t.elapsed)
       .at(-1)!.p
   }
@@ -254,14 +283,14 @@ export function createSignals({
     if (ends.some((q) => isBridge(p, q))) return 'No towers on bridges.'
     if (ends.some((q) => isFerry(p, q))) return 'No towers on ferries.'
     if (inTunnel(s, p)) return 'No towers in tunnels.'
-    return priced(s, towerPrice) > s.cash ? 'Insufficient funds.' : ''
+    return towerPrice > s.cash ? 'Insufficient funds.' : ''
   }
 
   function buildTower(s: State, p: number) {
     if (towerError(s, p)) return false
     s.towers.push(p)
     s.queues = []
-    post(s, 'construction', -priced(s, towerPrice))
+    post(s, 'construction', -towerPrice)
     for (const t of s.trains) settle(s, t)
     return true
   }
@@ -276,6 +305,7 @@ export function createSignals({
 
   return {
     signal,
+    signalled,
     blocks,
     segment,
     settle,

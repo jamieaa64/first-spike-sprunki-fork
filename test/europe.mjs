@@ -88,7 +88,7 @@ test('the other maps neither make nor buy the goods of Europe', () => {
 })
 
 test('oil, automobiles and consumer goods arrive in their years', () => {
-  const s = sim.fresh(1e7, 2)
+  const s = sim.fresh(1000000000, 2)
   sim.shuffleIndustries(s)
   s.years = 1000
   s.competition = 'off'
@@ -131,7 +131,7 @@ test('Europe sells its own engines, with a choice in every year', () => {
   assert.ok(speed(tgv, 4) > 1.15 * speed(engineModel('re66'), 4))
   // Passengers and mail pay more for it, though not out of proportion.
   for (const cargo of ['Passengers', 'Mail']) {
-    const pay = (m) => rate(cargo, 100, 100 / m.speed, 1981)
+    const pay = (m) => rate(cargo, 100, 100 / m.speed, 1981, 1981)
     const gain = pay(tgv) / pay(engineModel('re66'))
     assert.ok(gain > 1.3 && gain < 1.45, cargo + gain)
   }

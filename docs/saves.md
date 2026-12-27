@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 44
+[Handbook](README.md) · Version 49
 
 ## Finding the correct railway
 
@@ -28,7 +28,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 44 | Any other value is rejected |
+| `version` | Save format, 49 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
@@ -38,7 +38,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `books[]` | One book per month: opening cash and the net amount for each account | Each book must close at the next one's opening cash, and the last at `cash` |
 | `sheets[]` | One balance sheet for each finished fiscal period: `track`, `facilities`, `trains`, `industries`, `treasury`, `stock` and `bonds`, in dollars. Cash comes from the books | One for every 24 finished months. Asset and bond values are nonnegative whole dollars. The sheet also stores a finite, nonnegative `sharePrice` before the meeting |
 | `work` | Efficiency figures for the open fiscal period and the one before it: carloads `carried` and `lost`, and cars times squares `run` and `loaded` | Finite and nonnegative. `loaded` is never above `run` |
-| `people[]` | New passengers for each destination every six normal seconds, by town | 0 for farms, camps and mines, and at most 20 |
+| `people[]` | The size of each town, which sets its riders and mail | 0 for farms, camps and mines, and at most 20 |
 | `sites[]` | The industries on the map: tile `p`, `kind`, and what the player `paid` for it | One for each tile, on dry land. The list is replaced when it changes, never edited |
 | `active` | The last town to receive a load this year, or null | Cleared each January |
 | `lively` | Whether each town had a paid delivery this year | One entry for each town |
@@ -67,21 +67,21 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `wars[i]` | Null, or the rival `id`, council meetings so far in `periods` and carloads for the player and rival in `service` | Present exactly where both have a station |
 | `overrides[]` | Signal tile, the neighbor it guards the way to, then `hold` or `proceed` | At a station or tower, along built track, one for each direction |
 | `queues[]` | Signal tile, the neighbor it guards the way to, then the seconds trains waited there this year and last | Emptied when track, a second track or a tower is built or lost |
-| `dollar` | This year's prices against those of 1872 | Must match the year in [prices.ts](../src/prices.ts) |
 | `climate` | Economy from 0, Panic, to 4, Boom | Sets bond rates, track prices, supply and rival income |
-| `bonds[]`, `bankruptcies`, `receivership` | Rate of each $4,000 bond, past bankruptcies and whether track laying is stopped | |
+| `bonds[]`, `bankruptcies`, `receivership` | Rate of each $500,000 bond, past bankruptcies and whether track laying is stopped | |
 | `shares` | Own `total`, `treasury` and `price` | Counts are multiples of 100 |
 | `holders` | Stockholders' `average` price and `anger` | Anger can be negative |
 | `offer` | Null, or `town` and `price` of an offer to buy new shares | The town must have a station |
 | `ending` | Null, `dismissed`, `takeover` or `retired` | Once set, time no longer advances |
 | `level` | `branch`, `main`, `trunk` or `continental` | Fixed for the game |
 | `years` | Length of the career | At least the level's. A running game has served fewer |
+| `complex` | Whether stations buy only what is needed there | True or false |
 | `points`, `unsignalled` | Difficulty points for the years served, and whether signals were off at any time this year | No more than 20 points for each year served |
 | Rival `revenue`, `bonds`, `shares`, `held`, `stake` | Receipts since the last meeting, its bonds, its stock, the shares the player holds and the player's shares it holds | `held` plus treasury cannot pass the total, nor can all stakes plus the player's treasury |
-| `news` | Null, or `second` and `text` of the latest rival, council, economy or stockholder event | Drives the on-screen message |
+| `news` | Null, or `second` and `text` of the latest event, and its `stories` if any, each with a `desk` and `text` for the newspapers | Drives the on-screen message |
 | `papers[]` | Up to 11 earlier reports in the form of `news` | Newest first |
 | `markets[i]` | Stock, orders and lifetime delivered counts keyed by commodity | New commodities need defaults in every ledger |
-| `passengers.waiting[a][b]` | People at a bound for b | Square matrix in town order, zero diagonal, range 0–120 |
+| `passengers.waiting[i]` | People waiting at a town for any train | Range 0–240 |
 | `passengers.riders`, `passengers.fares` | Completed journeys and passenger receipts | Excludes people still aboard |
 | `trains[]` | Array of services in departure priority order | Sorting the saved array can change who gets scarce stock |
 | `trains[].name`, `nameable`, `left` | The name or an empty text, whether a record has earned a name not yet given, and the second it last left a stop | At most 24 characters. `left` is never after `time` |
@@ -93,6 +93,7 @@ Each train stores the following.
 | `id`, `owner`, `engine`, `bought` | Identity, engine ID and month of purchase, counted like the books |
 | `stops[]` | Two to four entries of `town` index, `cars` list of traffic names and `wait`: `none`, `any` or `full` |
 | `at`, `moving` | The stop the train is at or last left. After a route change −1 means a station not on the list, and −2 the way to one |
+| `type`, `via` | `local`, `through`, `express` or `limited`, and the town index of the one it is at or last left since the stop in `at`, or −1 |
 | `path[]`, `elapsed`, `duration` | Tiles of the current leg and progress along it in seconds. A waiting train keeps the leg that brought it |
 | `cars[]` | Cargo and `load`, which is null or `from`, `to`, `amount` and `since`, the second of pickup. |
 | `last`, `held` | The station or tower tile a moving train last passed or stopped at, and the second it began waiting there. `held` is null while it runs | A running train must be between `last` and the next signal |

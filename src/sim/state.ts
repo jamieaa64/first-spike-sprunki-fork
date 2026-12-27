@@ -1,6 +1,6 @@
 // Everything that changes during a game, as plain data that can be saved, and the
 // few helpers that every other part uses.
-import { dollar } from '../prices.ts'
+import type { Desk, News } from '../press.ts'
 import {
   type Calendar,
   openBook,
@@ -13,6 +13,8 @@ import {
 } from '../books.ts'
 import { type Priority, nextRandom } from '../priority.ts'
 import { passengerOffice } from '../passengers.ts'
+import { noTally, queueLimit } from '../supply.ts'
+import { amenityKinds, type Amenity } from '../stations.ts'
 import { markets as makeMarkets } from '../market.ts'
 import type { Queue, Override } from '../signals.ts'
 import type { Competition, Rival, War } from '../rivals.ts'
@@ -31,10 +33,9 @@ import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
-export const version = 44
+export const version = 49
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
-export type News = { second: number; text: string }
 // The longest name a railroad can have.
 export const nameLimit = 48
 // How much old news a railway keeps.
@@ -84,8 +85,11 @@ function newGames(
     engineShops: towns.map(() => false),
     // Maintenance shops.
     shops: towns.map(() => false),
-    restaurants: towns.map(() => false),
-    hotels: towns.map(() => false),
+    ...(Object.fromEntries(
+      amenityKinds.map((kind) => [kind, towns.map(() => false)]),
+    ) as Record<Amenity, boolean[]>),
+    // What was carried away from each station and what was lost there.
+    tally: towns.map(noTally),
     // Towns with a paid delivery. This outlives the trains that made it.
     served: towns.map(() => false),
     // Passengers from each town to every other in six normal seconds.
@@ -96,7 +100,10 @@ function newGames(
     active: null as number | null,
     // The towns with a paid delivery this year.
     lively: settlements.map(() => false),
-    passengers: passengerOffice(settlements.map((t) => t.demand)),
+    passengers: passengerOffice(
+      settlements.map((t) => t.demand),
+      queueLimit,
+    ),
     scenarioId: scenario.id,
     // The year the game began in.
     start: scenario.year,
@@ -122,6 +129,11 @@ function newGames(
     // Whether signals hold trains. Off, they pass through each other.
     dispatcher: true,
     competition: 'friendly' as Competition,
+    // The most rivals at one time, chosen before the game.
+    mostRivals: scenario.rivals,
+    // In a complex economy a station buys only what its town and industries
+    // need. Fixed for the game.
+    complex: true,
     // The fastest trip so far, in squares a second between two stops.
     record: 0,
     // Both are fixed for the game. The level sets what pays and, through
@@ -136,8 +148,6 @@ function newGames(
     // A rate war in each town, or null.
     wars: towns.map((): War | null => null),
     climate: normalClimate,
-    // This year's prices against those of 1872.
-    dollar: dollar(scenario.year),
     // The yearly rate of each bond outstanding.
     bonds: [openingRate],
     bankruptcies: 0,
@@ -186,14 +196,24 @@ export function createState(
 
   const year = (s: State) => date(s.calendar, s.time).year
 
-  function report(s: State, text: string, second = Math.floor(s.time)) {
+  function report(
+    s: State,
+    text: string,
+    second = Math.floor(s.time),
+    desk: Desk = 'local',
+  ) {
+    const story = { desk, text }
     // Several towns can vote in the same second.
     if (s.news?.second === second) {
-      s.news = { second, text: s.news.text + ' ' + text }
+      s.news = {
+        second,
+        text: s.news.text + ' ' + text,
+        stories: [...(s.news.stories ?? []), story],
+      }
       return
     }
     if (s.news) s.papers = [s.news, ...s.papers].slice(0, maxPapers)
-    s.news = { second, text }
+    s.news = { second, text, stories: [story] }
   }
 
   function random(s: State) {

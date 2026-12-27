@@ -79,9 +79,6 @@ export type Industry = {
 )
 export const capacity = 12
 export const maxOrders = 6
-// A town of this many passengers per destination, with a depot, sends one load
-// of mail in each normal interval.
-export const mailTown = 5
 export type Catchment = ReturnType<typeof catchment>
 // Without a town in reach nobody travels, writes or keeps a shop. A works still
 // takes the material it uses.
@@ -125,10 +122,10 @@ export function markets(industry: Catchment[]) {
     stock: ledger((c) =>
       c === 'Mail'
         ? site.buys.includes('Mail')
-          ? 4
+          ? 1
           : 0
         : site.sites.some((f) => f.output === c && !f.input)
-          ? 6
+          ? 1
           : 0,
     ),
     orders: ledger((c) => (site.buys.includes(c) ? maxOrders : 0)),
@@ -146,47 +143,12 @@ export function validMarket(m: Market) {
       m.orders[c] <= maxOrders,
   )
 }
-export function production(
-  industry: Catchment[],
-  all: Market[],
-  second: number,
-  // How fast goods appear against normal times. Orders keep their own pace.
-  pace = 1,
-  // Loads of mail each town sends in a normal interval. One if not given.
-  mail: number[] = [],
-) {
-  // Carloads each place lost to a full warehouse or to local customers.
-  const lost = all.map(() => 0)
-  // So many in each normal interval, spread evenly over whole seconds.
-  const due = (interval: number, rate = 1) =>
-    second % interval
-      ? 0
-      : Math.floor((second / interval) * rate * pace) -
-        Math.floor((second / interval - 1) * rate * pace)
+// Buyers' orders open again. Mail demand is all or nothing, so a town that takes
+// it never runs short.
+export function reorder(industry: Catchment[], all: Market[]) {
   all.forEach((m, i) => {
-    const site = industry[i]
-    const add = (c: Cargo, n: number) => {
-      const room = capacity - m.stock[c]
-      m.stock[c] += Math.min(room, n)
-      lost[i] += Math.max(0, n - room)
-    }
-    if (second % 8 === 0) {
-      if (site.buys.includes('Mail'))
-        add('Mail', due(8, mail[i]))
-      // Mail demand is all or nothing, so a town that takes it never runs short.
-      for (const c of site.buys)
-        m.orders[c] =
-          c === 'Mail' ? maxOrders : Math.min(maxOrders, m.orders[c] + 1)
-    }
-    for (const factory of site.sites) {
-      if (!factory.input && factory.output && second % 5 === 0)
-        add(factory.output, due(5))
-      // Local customers keep mills operating even before the next line opens.
-      if (factory.input && second % 24 === 0 && m.stock[factory.output]) {
-        m.stock[factory.output]--
-        lost[i]++
-      }
-    }
+    for (const c of industry[i].buys)
+      m.orders[c] =
+        c === 'Mail' ? maxOrders : Math.min(maxOrders, m.orders[c] + 1)
   })
-  return lost
 }

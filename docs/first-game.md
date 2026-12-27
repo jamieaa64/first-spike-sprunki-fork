@@ -32,7 +32,7 @@ Every pair also supports mail. See [trains and routes](operations.md#trains-and-
 
 ## Passengers
 
-In Markets, under **Passengers by destination**, pick a connected town. The Trains tab opens with a coach at both stops. One shuttle serves both directions, and each coach seats 20. Riders who miss a train wait in their own destination queue, which grows through the year up to 120 people. Passenger trips never count toward a furniture contract.
+In Markets, under **Start a passenger train to**, pick a connected town. The Trains tab opens with a coach at both stops. One shuttle serves both directions, and each coach seats 20. Riders wait for the next train, wherever it goes, and some give up each month. Passenger trips never count toward a furniture contract.
 
 ## Station placement
 

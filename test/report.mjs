@@ -17,7 +17,7 @@ const [pine, mill] = [0, 1]
 const month = valley.secondsPerMonth
 const twoYears = periodMonths * month
 const plain = (s) => JSON.parse(JSON.stringify(s))
-function railway(cash = 100000) {
+function railway(cash = 10000000) {
   const s = settle(sim.fresh(cash))
   assert.ok(sim.build(s, [sim.towns[pine].p, sim.towns[mill].p]))
   for (const cargo of ['Timber', 'Passengers', 'Mail'])
@@ -56,14 +56,14 @@ test('a sheet is kept at the end of each period, before the new price', () => {
   const s = railway()
   sim.tick(s, twoYears - 1)
   assert.deepEqual(s.sheets, [])
-  assert.equal(s.shares.treasury, 500)
+  assert.equal(s.shares.treasury, 50000)
   const price = s.shares.price
   const held = sim.holdings(s)
   sim.tick(s, 1)
   assert.equal(s.sheets.length, 1)
   assert.deepEqual(s.sheets[0], held)
   assert.equal(held.sharePrice, price)
-  assert.equal(held.treasury, saleValue(price, 500, 500))
+  assert.equal(held.treasury, saleValue(price, 50000, 50000))
   assert.notEqual(s.shares.price, price)
   const first = plain(s.sheets[0])
   assert.ok(sim.sellBond(s))
@@ -74,9 +74,9 @@ test('a sheet is kept at the end of each period, before the new price', () => {
 })
 
 test('the parts add up to worth in a busy game', () => {
-  const s = sim.fresh(200000, 3)
+  const s = sim.fresh(20000000, 3)
   s.competition = 'cutthroat'
-  s.shares.treasury = 600
+  s.shares.treasury = 60000
   assert.ok(sim.build(s, [sim.towns[pine].p, sim.towns[mill].p]))
   for (const cargo of ['Timber', 'Passengers'])
     assert.ok(sim.dispatch(s, shuttle(pine, mill, cargo, 3), 'american'))

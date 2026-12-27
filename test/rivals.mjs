@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
-import { bend, valley } from '../src/scenarios.ts'
+import { bend, eastern, valley } from '../src/scenarios.ts'
 import { months } from '../src/books.ts'
 import {
   companies,
@@ -24,7 +24,7 @@ const row = (p, world = sim) => Math.floor(p / world.cols)
 const gap = (p, q) =>
   Math.max(Math.abs(col(p) - col(q)), Math.abs(row(p) - row(q)))
 const distance = (a, b) =>
-  Math.hypot(towns[a].x - towns[b].x, towns[a].y - towns[b].y) / 40
+  (4 * Math.hypot(towns[a].x - towns[b].x, towns[a].y - towns[b].y)) / 40
 const income = (a, b) =>
   routeIncome(distance(a, b), towns[a].demand + towns[b].demand)
 const reloads = (s, world = sim) =>
@@ -32,7 +32,7 @@ const reloads = (s, world = sim) =>
 
 // The line a railroad would survey between two towns of an empty valley.
 function lineOf(a, b) {
-  const s = sim.fresh(100000)
+  const s = sim.fresh(10000000)
   s.competition = 'off'
   assert.ok(sim.build(s, [towns[a].p, towns[b].p]))
   return s.track.map(([u, v]) => [u, v])
@@ -48,7 +48,7 @@ function rival(s, routes, cash = -1000000) {
     bonds: 0,
     held: 0,
     stake: 0,
-    shares: { total: 1000, treasury: 0, price: 5 },
+    shares: { total: 100000, treasury: 0, price: 5 },
   }
   for (const [a, b] of routes)
     for (const i of [a, b]) company.stations[i] = towns[i].p
@@ -64,14 +64,14 @@ function start(s, stops) {
   assert.ok(sim.dispatch(s, stops, 'american'), 'dispatch')
   return s.trains.at(-1)
 }
-function game(cash = 100000) {
+function game(cash = 10000000) {
   const s = sim.fresh(cash)
   s.dispatcher = false
   return s
 }
 // The player's line from Pine Ridge to Iron Hill, and a rival from Fairfield to
 // Kingsport that the player then builds into from Iron Hill.
-function contest(cash = 100000) {
+function contest(cash = 10000000) {
   const s = game(cash)
   build(s, pine, ironHill)
   rival(s, [[fairfield, kingsport]])
@@ -151,7 +151,7 @@ test('no rival appears in the first year or before the player has a station', ()
   assert.doesNotMatch(idle.news?.text ?? '', /Blackwater|Rate war/)
   const founded = []
   for (let seed = 1; seed <= 60; seed++) {
-    const s = sim.fresh(100000, seed)
+    const s = sim.fresh(10000000, seed)
     build(s, pine, mill)
     sim.tick(s, quietMonths - 1)
     assert.deepEqual(s.rivals, [])
@@ -167,7 +167,7 @@ test('no rival appears in the first year or before the player has a station', ()
     assert.match(s.news.text, /^Blackwater & Western has opened a line from /)
     assertApart(s, sim)
     reloads(s)
-    const again = sim.fresh(100000, seed)
+    const again = sim.fresh(10000000, seed)
     build(again, pine, mill)
     sim.tick(again, s.time)
     assert.deepEqual(again, s)
@@ -178,7 +178,7 @@ test('no rival appears in the first year or before the player has a station', ()
 test('Cedar Bend has room for two rivals and the valley for one', () => {
   const most = (scenario) => {
     const world = createSimulation({ ...scenario, secondsPerMonth: 1 })
-    const s = world.fresh(100000, 2)
+    const s = world.fresh(10000000, 2)
     const [a, b] = world.towns
     assert.ok(world.build(s, [a.p, b.p]))
     world.tick(s, 600)
@@ -307,6 +307,8 @@ test('deliveries in a rate war pay half, and every car counts', () => {
     const t = start(s, stops)
     const cars = t.cars.filter((c) => c.load).length
     assert.ok(cars > 1)
+    // Nearly there, so that no council meets on the way.
+    t.elapsed = t.duration - 2
     while (!s.earned) sim.tick(s, 1)
     return { s, quote, cars }
   }
@@ -320,7 +322,7 @@ test('deliveries in a rate war pay half, and every car counts', () => {
   // Carloads taken from it, riders counted by the car.
   const s = contest()
   s.engineShops[kingsport] = true
-  s.passengers.waiting[kingsport][ironHill] = 50
+  s.passengers.waiting[kingsport] = 50
   const t = start(s, shuttle(kingsport, ironHill, 'Passengers'))
   const aboard = t.cars.reduce((n, c) => n + (c.load?.amount ?? 0), 0)
   assert.ok(aboard > 0)
@@ -335,9 +337,15 @@ test('a rival brings service to a contested town every month', () => {
     [fairfield, mill],
   ])
   build(s, pine, fairfield)
-  sim.tick(s, 10)
+  // Enough wait there that some goes to waste, which the rival is credited with.
+  s.passengers.waiting[fairfield] = 100
+  sim.tick(s, 20)
   const [mine, theirs] = s.wars[fairfield].service
-  assert.ok(Math.abs(theirs - 10 * 1.05) < 1e-9)
+  const waste = Object.values(s.tally[fairfield].lost)
+    .flatMap((lost) => Object.values(lost))
+    .reduce((sum, n) => sum + n, 0)
+  assert.ok(waste > 0)
+  assert.ok(Math.abs(theirs - 20 * rivalService(2) - waste) < 1e-9)
   assert.equal(mine, 0)
 })
 
@@ -360,14 +368,14 @@ test('a cutthroat rival adds paid trains to one fight, while it can', () => {
     sim.tick(s, 6)
     return { s, it }
   }
-  const { s, it } = run('cutthroat', 100000)
+  const { s, it } = run('cutthroat', 10000000)
   assert.equal(s.wars[kingsport].extra, warTrains)
   assert.equal(s.wars[fairfield].extra, 0)
-  assert.ok(s.wars[kingsport].service[1] > s.wars[fairfield].service[1] + 12)
-  assert.ok(it.cash < 100000)
+  assert.ok(s.wars[kingsport].service[1] > s.wars[fairfield].service[1] + 2)
+  assert.ok(it.cash < 10000000)
   assert.equal(run('friendly', 100000).s.wars[kingsport].extra, 0)
   // Without money for a year of trains it adds none.
-  assert.equal(run('cutthroat', 1000).s.wars[kingsport].extra, 0)
+  assert.equal(run('cutthroat', 10000).s.wars[kingsport].extra, 0)
 })
 
 test('the first council cannot decide, and service starts again', () => {
@@ -517,7 +525,7 @@ test('a lost town takes its trains, shortens routes and frees the cargo', () => 
   s.markets[mill].stock.Lumber = 8
   s.markets[pine].stock.Timber = 8
   s.engineShops[mill] = true
-  s.passengers.waiting[mill][kingsport] = 40
+  s.passengers.waiting[mill] = 40
   vote(s, kingsport, [1, 30])
   // There is the train for Kingsport, one that also calls there, and one that
   // never goes near.
@@ -657,7 +665,7 @@ test('restore refuses rivals, wars and news that do not add up', () => {
 
 test('friendly rivals never build into the player’s stations', () => {
   for (let seed = 1; seed <= 20; seed++) {
-    const s = sim.fresh(100000, seed)
+    const s = sim.fresh(10000000, seed)
     build(s, pine, mill)
     sim.tick(s, 600)
     assert.ok(s.rivals.length)
@@ -749,7 +757,7 @@ test('a rival earns at the pace of the economy', () => {
 
 test('a controlled rival brings no service to a rate war', () => {
   const s = contest()
-  s.rivals[0].held = 600
+  s.rivals[0].held = 60000
   sim.tick(s, 30)
   assert.equal(s.wars[kingsport].service[1], 0)
 })
@@ -764,7 +772,7 @@ test('random cutthroat games stay loadable, apart and on their track', () => {
       random = (Math.imul(random, 1664525) + 1013904223) >>> 0
       return Math.floor((random / 2 ** 32) * n)
     }
-    const s = world.fresh(1000000, game + 1)
+    const s = world.fresh(100000000, game + 1)
     s.competition = 'cutthroat'
     for (let turn = 0; turn < 60; turn++) {
       const built = s.stations.flatMap((p, i) => (p >= 0 ? [i] : []))
@@ -811,4 +819,29 @@ test('random cutthroat games stay loadable, apart and on their track', () => {
     seen.war > 20 && seen.won > 5 && seen.lost > 10 && seen.trains > 50,
     JSON.stringify(seen),
   )
+})
+
+test('no more rivals open than the player chose', () => {
+  const far = createSimulation(eastern)
+  const open = (most) => {
+    const s = far.fresh(undefined, 7)
+    s.mostRivals = most
+    const i = far.towns.findIndex(({ name }) => name === 'Baltimore')
+    s.stations[i] = far.towns[i].p
+    s.opened[i] = 0
+    let seen = 0
+    for (let n = 0; n < 72; n++) {
+      far.tick(s, far.scenario.secondsPerMonth)
+      seen = Math.max(seen, s.rivals.length)
+    }
+    return seen
+  }
+  assert.deepEqual([1, 2, 3].map(open), [1, 2, 3])
+  const s = sim.fresh()
+  const kept = (n) => sim.restore(JSON.stringify({ ...s, mostRivals: n }))
+  assert.equal(kept(1).mostRivals, 1)
+  assert.throws(() => kept(0))
+  assert.throws(() => kept(sim.scenario.rivals + 1))
+  // Without the number a game runs on.
+  assert.ok(kept(undefined))
 })

@@ -371,7 +371,7 @@ mainland: true,
 - The [Australian pound](https://en.wikipedia.org/wiki/Australian_pound) ran from 1910. The colonies used British pounds before it [U]. The sign was £ throughout.
 - The [dollar](https://en.wikipedia.org/wiki/Australian_dollar) replaced it on **14 February 1966**, at two dollars to the pound [F].
 - **[S]** `currency: '£'`, `newCurrency: [1966, '$']`. All four starts open in pounds. Do not double the figures on screen, the choice already made for South Africa in 1961.
-- Keep the game's one price index.
+- Keep the game's one price index. (Overtaken on December 26, 2026: prices no longer change with the years. See [money over time](research.md#money-over-time).)
 
 ---
 

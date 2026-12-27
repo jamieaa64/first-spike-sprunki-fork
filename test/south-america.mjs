@@ -59,7 +59,7 @@ test('the Andes and the Serra do Mar are climbs, and the pampas are not', () => 
   assert.ok(height('São Paulo') - height('Santos') >= 3)
   assert.ok(crest('Buenos Aires', 'Mar del Plata') <= 2)
   const game = createSimulation(startingIn(southAmerica, 1910))
-  const s = game.fresh(1e8, 1)
+  const s = game.fresh(10000000000, 1)
   const line = (a, b) =>
     game.survey(
       s,
@@ -171,7 +171,7 @@ test('nitrates and coffee are fewer long after their great days', () => {
 })
 
 test('the towns that come later come in their years', () => {
-  const s = sim.fresh(1e7, 2)
+  const s = sim.fresh(1000000000, 2)
   sim.shuffleIndustries(s)
   s.years = 1000
   s.competition = 'off'

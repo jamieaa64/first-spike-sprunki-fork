@@ -7,7 +7,7 @@ const sim = createSimulation(valley)
 const ends = [sim.towns[0].p, sim.towns[1].p]
 
 function railway() {
-  const s = sim.fresh(60000)
+  const s = sim.fresh(6000000)
   assert.ok(sim.build(s, ends))
   return s
 }
@@ -42,8 +42,8 @@ test('cargo is lost only at stations, once there is no room for it', () => {
 
 test('riders count as a share of a coach, and full queues lose them', () => {
   const s = railway()
-  s.passengers.waiting[0][1] = 10
-  s.passengers.waiting[1][0] = 0
+  s.passengers.waiting[0] = 10
+  s.passengers.waiting[1] = 0
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american'))
   const [t] = s.trains
   while (!t.trips) sim.tick(s, 1)

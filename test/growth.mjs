@@ -12,7 +12,7 @@ const reloads = (s) =>
 const year = 12 * valley.secondsPerMonth
 const count = (s, kind) => s.sites.filter((site) => site.kind === kind).length
 // A line from Pine Ridge to Mill Creek that cannot be lost to stockholders.
-function line(seed = 1, cash = 100000) {
+function line(seed = 1, cash = 10000000) {
   const s = sim.fresh(cash, seed)
   s.competition = 'off'
   s.shares.treasury = s.shares.total / 2
@@ -39,7 +39,7 @@ test('industries open, close and change, and one of each kind always stays', () 
   for (const scenario of [valley, bend])
     for (let seed = 1; seed <= 6; seed++) {
       const world = createSimulation(scenario)
-      const s = world.fresh(100000, seed)
+      const s = world.fresh(10000000, seed)
       s.years = 1000
       s.competition = 'off'
       s.shares.treasury = s.shares.total / 2
@@ -81,21 +81,13 @@ test('a town that is served grows faster than one that is not', () => {
   assert.ok(served > idle + 24, served + ' ' + idle)
 })
 
-test('a larger town sends more passengers', () => {
-  const s = line()
-  s.people[pine] = 12
-  assert.equal(sim.riders(s)[pine], 12)
-  s.passengers.waiting[pine][mill] = 0
-  sim.tick(s, 6)
-  assert.equal(s.passengers.waiting[pine][mill], 12)
-})
-
 test('a train keeps running when its supplier closes, and does not wait', () => {
   const s = line()
   assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Timber'), 'american'))
   close(s, 'camp')
   s.markets[pine].stock.Timber = 2
-  assert.match(sim.planError(s, s.trains[0].stops), /does not supply Timber/)
+  assert.equal(sim.planError(s, s.trains[0].stops), '')
+  assert.match(sim.idleCars(s, s.trains[0].stops)[0][0], /does not supply Timber/)
   reloads(s)
   // What is left in stock is still carried away.
   const { Timber } = s.markets[mill].delivered
@@ -133,7 +125,7 @@ test('an industry can be paid for near a station', () => {
   const s = line()
   const { price, p, error } = sim.investQuote(s, pine, 'workshop')
   assert.equal(error, '')
-  assert.equal(price, 6800)
+  assert.equal(price, 600000)
   const { cash } = s
   const worth = sim.worth(s)
   assert.ok(sim.invest(s, pine, 'workshop'))
@@ -163,8 +155,8 @@ test('an industry needs a station, money and a suitable kind', () => {
   refused(fairfield, 'farm', /station first/)
   refused(pine, 'mine', /cannot be built/)
   refused(mill, 'sawmill', /too close/)
-  s.books.at(-1).construction -= s.cash - 1000
-  s.cash = 1000
+  s.books.at(-1).construction -= s.cash - 100000
+  s.cash = 100000
   refused(pine, 'camp', /Insufficient funds/)
 })
 

@@ -70,6 +70,6 @@ test('distances read in miles', () => {
 })
 
 test('a slow leg lowers the average speed', () => {
-  assert.equal(averageMph(20, 20), 40)
-  assert.equal(averageMph(20, 40), 20)
+  assert.equal(averageMph(20, 60), 40)
+  assert.equal(averageMph(20, 120), 20)
 })

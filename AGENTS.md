@@ -29,4 +29,4 @@ Start with `docs/README.md`, then `docs/design.md` for the build order and `docs
 - Label documentation as current behavior or proposal. Cite a source for any claim about the original game.
 - The game should play authentically. Prefer the original game's rule over an invented one, and record why when it differs. See `docs/research.md`.
 - Features, engines and maps may come from any version of the series, in the spirit of the original. Keep the look the game has now. See `docs/series.md`.
-- Use our own names, art and balance values, except that locomotives are real historical types under their real names. Do not copy assets or text from Railroad Tycoon.
+- Use our own names and art, except that locomotives are real historical types under their real names. Prices, pay, upkeep and supply are the original's, the same on every map, with no inflation. See `docs/operations.md#money`. When an idea would move the game away from the original, say so before building it. Do not copy assets or text from Railroad Tycoon.

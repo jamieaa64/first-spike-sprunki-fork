@@ -8,7 +8,7 @@ import { amenities } from '../src/stations.ts'
 
 function railway(...kinds) {
   const sim = createSimulation(valley)
-  const s = sim.fresh(50000)
+  const s = sim.fresh(5000000)
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   settle(s, { engineShops: false })
   for (const kind of kinds) assert.ok(sim.buildAmenity(s, 1, kind))
@@ -19,9 +19,9 @@ const lodging = (s) => s.books.reduce((n, book) => n + book.lodging, 0)
 test('arriving riders pay at a restaurant, and twice that at a hotel', () => {
   for (const [kinds, each] of [
     [[], 0],
-    [['restaurants'], 1],
-    [['hotels'], 2],
-    [['restaurants', 'hotels'], 3],
+    [['restaurants'], 250],
+    [['hotels'], 500],
+    [['restaurants', 'hotels'], 750],
   ]) {
     const { sim, s } = railway(...kinds)
     sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american')

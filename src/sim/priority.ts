@@ -15,6 +15,7 @@ export function createPriority(
   scenario: Scenario,
   {
     distance,
+    span,
     random,
     spot,
     networks,
@@ -27,7 +28,7 @@ export function createPriority(
     if (!s.priority) return 0
     const { from, to, since } = s.priority
     return priorityFee(
-      distance(spot(s, from), spot(s, to)),
+      span * distance(spot(s, from), spot(s, to)),
       (Math.floor(second) - since) / s.calendar.secondsPerMonth,
       date(s.calendar, second).year,
     )

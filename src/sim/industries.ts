@@ -1,5 +1,4 @@
 // Industries that open and close, and cities that are founded and grow.
-import { priced } from '../prices.ts'
 import {
   type Site,
   industryType,
@@ -225,8 +224,7 @@ export function createIndustries(
   }
 
   function investQuote(s: State, town: number, kind: string) {
-    const { price: base = 0, input } = industryType(kind)
-    const price = priced(s, base)
+    const { price = 0, input } = industryType(kind)
     const p = openLand(s, s.stations[town], kind)[0] ?? -1
     const error =
       !price ||
@@ -416,7 +414,7 @@ export function createIndustries(
         n + 1 <= goal ? catchUp[lively] : lively && n < goal + lead ? boom : 0
       if (n >= largestTown || random(s) >= chance) return
       s.people[i]++
-      if (s.people[i] % 5 === 0) report(s, `${name} is growing.`, second)
+      if (s.people[i] % 5 === 0) report(s, `${name} is growing.`, second, 'notes')
     })
     s.lively = s.lively.map(() => false)
   }
@@ -478,7 +476,7 @@ export function createIndustries(
       if (!n || Math.floor(random(s) * largestTown) < n) continue
       s.people[i]++
       if (s.people[i] % 5 === 0)
-        report(s, `${towns[i].name} is growing.`, second)
+        report(s, `${towns[i].name} is growing.`, second, 'notes')
     }
   }
 

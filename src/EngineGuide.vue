@@ -6,9 +6,7 @@ import {
   lastSaleYear,
   upkeep,
 } from './engines'
-import { priced } from './prices'
-import { shopRate } from './stations'
-import { maxCars, type Stop, type Train } from './trains'
+import { maxCars, type Stop, type Train, type TrainType } from './trains'
 import type { Simulation, State } from './sim'
 import { isSteam, profile } from './locomotives'
 import Locomotive from './Locomotive.vue'
@@ -19,6 +17,7 @@ const props = defineProps<{
   state: State
   initial: string
   stops?: Stop[]
+  type?: TrainType
   train?: Train
   // Opened from the menu, for every region and apart from any railway.
   regions?: { id: string; title: string }[]
@@ -38,14 +37,12 @@ const info = computed(() => profile(id.value))
 const { money, stock } = props.sim
 // Starts at the planned train's length. The slider changes it.
 const cars = ref(
-  props.stops && !props.sim.planError(props.state, props.stops)
-    ? props.sim.longest(props.state, props.stops)
+  props.stops && !props.sim.planError(props.state, props.stops, props.type)
+    ? props.sim.longest(props.state, props.stops, props.type)
     : 2,
 )
 const grade = ref(0)
-const annual = computed(() => 
-  priced(props.state, upkeep.train(model.value.price, cars.value, 0)),
-)
+const annual = computed(() => upkeep.train(cars.value, 0, true))
 // An express and a stronger engine that this map's shops sell.
 const rivals = [
   ['atlantic', 'mikado'],
@@ -174,7 +171,7 @@ const availability = computed(() => {
         <dl>
           <div>
             <dt>Engine price</dt>
-            <dd>{{ money(priced(state, model.price)) }}</dd>
+            <dd>{{ money(model.price) }}</dd>
           </div>
           <div>
             <dt>Speed · 1 car</dt>
@@ -197,9 +194,8 @@ const availability = computed(() => {
         <p>
           <b>New engine upkeep · {{ cars }} {{ cars === 1 ? 'car' : 'cars' }}</b
           ><br />
-          {{ money(annual) }} a year, or
-          {{ money(Math.round(annual * shopRate)) }} while serviced. Upkeep
-          rises with age. Old engines also break down on the line, less often
+          {{ money(annual) }} a year. Upkeep
+          rises with age, half as fast while serviced. Old engines also break down on the line, less often
           while serviced.
           <template v-if="train"
             >Train № {{ train.id }} currently costs

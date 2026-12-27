@@ -3,11 +3,11 @@
 import { carSize, shuttle } from './trains.ts'
 import { date, months, periodMonths, noWork } from './books.ts'
 import { circus, circusCrowd, oddNews, solemn } from './surprises.ts'
-import { dollar, priced } from './prices.ts'
 import { smallestFee } from './priority.ts'
-import { production } from './market.ts'
 import { pace } from './finance.ts'
-import { replenish } from './passengers.ts'
+import { count, supply } from './supply.ts'
+import { amenities, amenityKinds } from './stations.ts'
+import { reorder, type Cargo } from './market.ts'
 import type { State } from './sim/state.ts'
 import { createLand } from './sim/land.ts'
 import { createCoverage } from './sim/coverage.ts'
@@ -33,7 +33,8 @@ export { engines, shuttle }
 export { depot } from './stations.ts'
 export { landShare } from './sim/removal.ts'
 export { player, version } from './sim/state.ts'
-export type { Edge, News, State } from './sim/state.ts'
+export type { Edge, State } from './sim/state.ts'
+export type { News } from './press.ts'
 
 export function createSimulation(scenario: Scenario) {
   const land = createLand(scenario)
@@ -121,10 +122,10 @@ export function createSimulation(scenario: Scenario) {
     ...schedules,
     ...finance,
   })
-  const { networks, areasOf, mail, riders } = places
+  const { areasOf, crowd, madeAt } = places
   const { closeMonth, moveClimate, holdings, meet, serveYear, joinSides } = finance
   const { seekPriority, fee, closePriority } = priority
-  const { runRivals } = rivals
+  const { runRivals, concede } = rivals
   const { flood, breakDown, plunges, wreck, collision } = accidents
   const { develop } = industries
   const { report } = state
@@ -132,32 +133,41 @@ export function createSimulation(scenario: Scenario) {
   const { signalTrains, countWaits } = signals
   const { towns, terrain } = land
 
-  // Cargo that went to waste at the player's stations. Riders count if the
-  // track reached the town they were bound for.
-  function countLost(s: State, goods: number[], riders: number[][]) {
-    goods.forEach((n, i) => {
-      if (s.stations[i] >= 0) s.work[0].lost += n
-    })
-    if (!riders.some((row) => row.some(Boolean))) return
-    const network = networks(s)
-    riders.forEach((row, a) =>
-      row.forEach((n, b) => {
-        if (network[a] >= 0 && network[a] === network[b])
-          s.work[0].lost += n / carSize('Passengers')
-      }),
-    )
-  }
-
   const circusAt = (s: State, second: number) => {
     const { year, month } = date(s.calendar, second)
     return solemn(scenario.id, year)
       ? -1
       : circus(year, month, s.people, s.stations)
   }
-  // Riders from each place, with the circus's own crowd.
-  function crowds(s: State, second: number) {
+  // A second of supply everywhere. Only the player's own stations count what goes
+  // to waste.
+  function supplyAll(s: State, second: number) {
+    const areas = areasOf(s)
     const tent = circusAt(s, second)
-    return riders(s).map((n, i) => (i === tent ? n * circusCrowd : n))
+    areas.forEach((area, i) => {
+      const made = madeAt(area, crowd(s, i))
+      if (i === tent && made.Passengers) made.Passengers *= circusCrowd
+      const lost = supply(
+        s.markets[i],
+        s.passengers.waiting,
+        i,
+        made,
+        second,
+        pace(s.climate),
+        (traffic) =>
+          amenityKinds.some(
+            (kind) =>
+              s[kind][i] && amenities[kind].keeps?.includes(traffic as Cargo),
+          ),
+      )
+      if (s.stations[i] < 0) return
+      count(s.tally[i].lost[0], lost)
+      for (const n of Object.values(lost)) {
+        s.work[0].lost += n
+        concede(s, i, n)
+      }
+    })
+    if (second % 8 === 0) reorder(areas, s.markets)
   }
 
   function tick(s: State, seconds: number) {
@@ -172,7 +182,14 @@ export function createSimulation(scenario: Scenario) {
         seekPriority(s, i)
         runRivals(s, i)
         const month = months(s.calendar, i)
-        if (month % 12 === 0) moveClimate(s, i)
+        if (month % 12 === 0) {
+          moveClimate(s, i)
+          s.tally = s.tally.map(({ taken, lost }, i) => ({
+            taken: [{}, taken[0]],
+            lost: [{}, lost[0]],
+            crowd: crowd(s, i),
+          }))
+        }
         if (month % 12 === 0 && !s.ending) flood(s, i)
         if (month % 12 === 0 && !s.ending) develop(s, i)
         if (!s.ending) breakDown(s, i)
@@ -182,19 +199,17 @@ export function createSimulation(scenario: Scenario) {
           s.work = [noWork(), s.work[0]]
           if (!s.ending) meet(s, i, month)
         }
-        // The old year's books are closed, so prices can change.
-        s.dollar = dollar(date(s.calendar, i).year)
         if (month % 12 === 0) serveYear(s)
         if (!s.ending && month >= 12 * s.years) {
           s.ending = 'retired'
-          report(s, `Your ${s.years} years are up. You have retired.`, i)
+          report(s, `Your ${s.years} years are up. You have retired.`, i, 'notes')
         }
         const now = date(s.calendar, i)
         const served = s.stations.flatMap((p, t) =>
           p >= 0 && towns[t] ? [towns[t].name] : [],
         )
         const odd = !s.ending && oddNews(scenario.id, now.year, now.month, served)
-        if (odd) report(s, odd, i)
+        if (odd) report(s, odd, i, 'world')
         const tent = s.ending ? -1 : circusAt(s, i)
         if (tent >= 0)
           report(
@@ -208,12 +223,8 @@ export function createSimulation(scenario: Scenario) {
         }
       }
       joinSides(s, i)
-      if (s.priority && fee(s, i) < priced(s, smallestFee)) closePriority(s, 0)
-      countLost(
-        s,
-        production(areasOf(s), s.markets, i, pace(s.climate), mail(s)),
-        i % 6 === 0 ? replenish(s.passengers, crowds(s, i)) : [],
-      )
+      if (s.priority && fee(s, i) < smallestFee) closePriority(s, 0)
+      supplyAll(s, i)
       for (const t of s.trains.filter((t) => plunges(s, t)))
         wreck(s, [t], `Train ${t.id} is lost at the washed out bridge.`, i)
       for (let hit = collision(s); hit.length; hit = collision(s))

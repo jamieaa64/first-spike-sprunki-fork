@@ -39,7 +39,6 @@ Facts that add to or support [research](research.md):
 - Train types: a local stops everywhere, a through train skips depots, an express stops only at terminals, and a limited stops only where scheduled.
 - A named train earns 25% more from passengers.
 - Ferries cross wide water slowly, on single track.
-- A basic economy, where any city of some size buys everything, and a complex one.
 - The page says that harbors in England buy nothing. R has them buy manufactured goods.
 
 ## Railroad Tycoon II maps
@@ -107,9 +106,10 @@ Missing from this list although the original had them: Grasshopper, Norris, Chal
 | Deluxe, II, 3 | South America | Built as South America, from Iquique to Rio, see the [operating guide](operations.md#south-america). Peru, the north, Patagonia and track gauges are ideas. It has [its own locomotives](research-south-america-engines.md) |
 | Deluxe, II | Other parts of the world | Idea, not researched |
 | Deluxe | Europe from the 1830s or 1870s | Idea. Needs earlier continental engines |
-| Original | Local, through, express and limited trains | Idea |
+| Original | Local, through, express and limited trains | In the game since December 26, 2026 |
 | Original | Ferries over wide water, slow and on single track | Built, see the [operating guide](operations.md#ferries) |
-| Original | The switching yard and stores that keep cargo from spoiling | Idea. Changing cars now takes time, so a yard would have a use |
+| Original | Stores that keep cargo from spoiling | Built, see the [operating guide](operations.md#what-there-is-to-carry) |
+| Original | The switching yard | Idea. Changing cars now takes time, so a yard would have a use |
 | Original | The embezzlement key, a cheat that adds money | Built, see [surprises](operations.md#surprises). Remembered by the owner. [The Digital Antiquarian](https://www.filfre.net/2017/03/railroad-tycoon/) mentions it. For the Amiga, [WHDLoad's notes](https://www.whdload.de/games/RailroadTycoon.html) give Shift and 4 on the main map. Seen only in search results, and not checked for the PC. R has a cheat that adds $500,000 |
 | II | Single missions with a goal, such as a line from the Cape to Cairo | Idea |
 

@@ -1,5 +1,5 @@
-// The three kinds of river bridge. The original charges 50, 200 and 400
-// thousand dollars for them, and these prices keep that ratio.
+// The three kinds of river bridge. The prices are the original's
+// (M 52), where a crossing is two segments.
 export type BridgeKind = 'trestle' | 'girder' | 'masonry'
 type BridgeType = {
   id: BridgeKind
@@ -17,7 +17,7 @@ export const bridgeTypes: BridgeType[] = [
   {
     id: 'trestle',
     name: 'Wooden trestle',
-    price: 210,
+    price: 25000,
     year: 0,
     double: false,
     risk: 1 / 8,
@@ -25,7 +25,7 @@ export const bridgeTypes: BridgeType[] = [
   {
     id: 'girder',
     name: 'Steel girder bridge',
-    price: 840,
+    price: 100000,
     year: 1880,
     double: true,
     risk: 1 / 32,
@@ -33,7 +33,7 @@ export const bridgeTypes: BridgeType[] = [
   {
     id: 'masonry',
     name: 'Stone arch bridge',
-    price: 1680,
+    price: 200000,
     year: 0,
     double: true,
     risk: 1 / 64,

@@ -1,4 +1,3 @@
-import { priced } from './prices.ts'
 import { mph } from './units.ts'
 import { bridgeType, type BridgeKind } from './bridges.ts'
 import { engineModel } from './engines.ts'
@@ -14,6 +13,9 @@ export type Moment = {
   cars: Car[]
   bridge?: BridgeKind
 }
+
+// Seconds a scene plays. A new locomotive stands in the light for a while.
+const length = ({ kind }: Moment) => (kind === 'debut' ? 9 : 4.6)
 
 // Snapshot the consist. A train can unload or reverse while the shot plays.
 export function moments(sim: Simulation, s: State) {
@@ -74,7 +76,7 @@ export function moments(sim: Simulation, s: State) {
               ' · ' +
               mph(m) +
               ' mph · ' +
-              sim.money(priced(s, m.price)),
+              sim.money(m.price),
             engine: m.id,
             cars: [],
           })
@@ -138,9 +140,9 @@ export function moments(sim: Simulation, s: State) {
     observe()
     if (!pending.length) return null
     elapsed += dt
-    if (elapsed >= 4.6) skip()
+    if (elapsed >= length(pending[0])) skip()
     return pending.length
-      ? { scene: pending[0], progress: elapsed / 4.6 }
+      ? { scene: pending[0], progress: elapsed / length(pending[0]) }
       : null
   }
   return { advance, skip, crossing }

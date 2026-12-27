@@ -25,6 +25,11 @@ const nearby = 1
 // that only some maps have.
 const lateShare = 0.4
 const countryside = 14
+// Away from the towns, producers of one kind lie together, such as a coalfield,
+// for the player to seek out. The chance of a field in the country around each
+// city, and the most producers in one. One station can reach them all.
+const fieldShare = 0.45
+const fieldSize = 4
 // Raw producers sure to be there of each kind that keeps to one part of the map.
 const homeProducers = 4
 // The chance each year that a works or farm in a shrinking trade closes.
@@ -169,9 +174,22 @@ export function dealResources(
       const q = open((p % cols) + i, Math.floor(p / cols) + j)
       if (q < 0) continue
       const kind = only ? suited(only, q, land) && only.id : raw(q)
-      if (kind && add(q, kind)) return true
+      if (kind && add(q, kind)) return q
     }
-    return false
+    return -1
+  }
+  // From two to the most producers of one kind, side by side.
+  const field = (p: number) => {
+    const middle = scatter(p, 8, countryside)
+    if (middle < 0) return
+    const { kind } = sites.at(-1)!
+    let left = 1 + Math.floor(random() * (fieldSize - 1))
+    for (const j of [-1, 0, 1])
+      for (const i of [-1, 0, 1]) {
+        const q = open((middle % cols) + i, Math.floor(middle / cols) + j)
+        if (left && q >= 0 && random() < 0.6 && suited(industryType(kind), q, land) && add(q, kind))
+          left--
+      }
   }
   const shuffled = towns
     .map(({ p }) => ({ p, order: random() }))
@@ -185,7 +203,7 @@ export function dealResources(
     for (const { p } of shuffled.filter(({ p }) => own.includes(p))) {
       const placed = isWorks(kind)
         ? !used.has(p) && add(p, kind.id)
-        : scatter(p, 2, 7, kind)
+        : scatter(p, 2, 7, kind) >= 0
       if (placed && !--left) break
     }
   }
@@ -209,7 +227,7 @@ export function dealResources(
     if (random() < edgeShare) scatter(p, 1, 1)
     for (let i = 0; i < nearby; i++) {
       scatter(p, 2, 7)
-      scatter(p, 8, countryside)
+      if (random() < fieldShare) field(p)
     }
   }
   return sites

@@ -8,10 +8,9 @@ import {
   type Group,
   type Sorting,
 } from './roster'
-import { priced } from './prices'
 import { engineModel, type Engine } from './engines'
 import type { Simulation, State } from './sim'
-import type { Train } from './trains'
+import { trainTypes, type Train } from './trains'
 
 const props = defineProps<{
   sim: Simulation
@@ -54,7 +53,9 @@ const needy = computed(() =>
   groups.value.reduce((n, { troubles }) => n + troubles.size, 0),
 )
 const route = (t: Train) =>
-  t.stops.map(({ town }) => props.sim.nameOf(props.state, town)).join(' → ')
+  t.stops.map(({ town }) => props.sim.nameOf(props.state, town)).join(' → ') +
+  ' · ' +
+  trainTypes[t.type].name
 const load = (t: Train) =>
   [...new Set(t.stops.flatMap(({ cars }) => cars))].join(', ') || 'No cars'
 const total = (trains: Train[]) => trains.reduce((sum, t) => sum + net(t), 0)
@@ -80,7 +81,7 @@ const replaceable = (trains: Train[]) =>
   )
 const bill = (trains: Train[]) =>
   replaceable(trains).length *
-  priced(props.state, engineModel(model.value)?.price ?? 0)
+  (engineModel(model.value)?.price ?? 0)
 </script>
 
 <template>
@@ -154,7 +155,7 @@ const bill = (trains: Train[]) =>
             <select v-model="model" aria-label="New engine for these trains">
               <option value="">Replace engines with…</option>
               <option v-for="m in shop" :value="m.id">
-                {{ m.name }} · {{ money(priced(state, m.price)) }} each
+                {{ m.name }} · {{ money(m.price) }} each
               </option>
             </select>
             <button

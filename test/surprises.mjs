@@ -77,15 +77,15 @@ test('the circus fills the largest served town with riders', () => {
   assert.equal(circus(1872, 5, [3, 9], [-1, -1]), -1)
   const sim = createSimulation(valley)
   const waiting = (year) => {
-    const s = sim.fresh(100000)
+    const s = sim.fresh(10000000)
     s.competition = 'off'
     s.calendar.year = year
     sim.build(s, [sim.towns[0].p, sim.towns[1].p])
     sim.tick(s, 5 * s.calendar.secondsPerMonth + 1)
     // Empty the platforms, then wait for the crowd.
-    s.passengers.waiting.forEach((row) => row.fill(0))
+    s.passengers.waiting.fill(0)
     sim.tick(s, 12)
-    return [s, s.passengers.waiting.flat().reduce((n, m) => n + m, 0)]
+    return [s, s.passengers.waiting.reduce((n, m) => n + m, 0)]
   }
   const [s, crowd] = waiting(1872)
   assert.match([s.news, ...s.papers].map((n) => n.text).join(' '), /circus/)

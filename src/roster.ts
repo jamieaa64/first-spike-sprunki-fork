@@ -38,10 +38,12 @@ export function services(sim: Simulation, s: State): Group[] {
   const groups = new Map<string, Group>()
   const year = 12 * s.calendar.secondsPerMonth
   for (const t of s.trains) {
-    const key = JSON.stringify(t.stops)
+    const key = JSON.stringify([t.type, t.stops])
     let group = groups.get(key)
     if (!group) {
-      const error = sim.planError(s, t.stops)
+      const error =
+        sim.planError(s, t.stops, t.type) ||
+        (sim.idleCars(s, t.stops, t.type).flat()[0] ?? '')
       group = { key, trains: [], error, troubles: new Map() }
       groups.set(key, group)
     }
@@ -127,14 +129,14 @@ export type Depot = {
 // The player's stations, with what waits there and what needs attention.
 export function depots(sim: Simulation, s: State, areas: Catchment[]): Depot[] {
   const calls = new Map<number, number>()
-  for (const { stops } of s.trains)
-    for (const town of new Set(stops.map(({ town }) => town)))
+  for (const { stops, type } of s.trains)
+    for (const town of new Set(sim.callsOn(s, stops, type).map(({ town }) => town)))
       calls.set(town, (calls.get(town) ?? 0) + 1)
   const network = sim.networks(s)
   const stuck = new Set(sim.jams(s).map(({ p }) => p))
   return s.stations.flatMap((p, i) => {
     if (p < 0) return []
-    const { goods, mail, riders } = waiting(s, i, areas[i], network)
+    const { goods, mail, riders } = waiting(s, i, areas[i])
     const trains = calls.get(i) ?? 0
     const troubles = [
       // One with nothing to pick up may stand there for its signals.

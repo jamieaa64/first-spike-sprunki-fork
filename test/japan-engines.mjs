@@ -96,8 +96,8 @@ test('the bullet trains are the reward, and leave the heavy work to the EF66', (
   const year = (m, y) => {
     const seconds = 40 / levelSpeed(m, 4)
     return (
-      (240 / (seconds + 8)) * 80 * rate('Passengers', 40, seconds, y) -
-      upkeep.train(m.price, 4, 5)
+      (240 / (seconds + 8)) * 80 * rate('Passengers', 40, seconds, y, y) -
+      upkeep.train(4, 5, true)
     )
   }
   assert.ok(year(first, 1968) > 1.1 * year(ef66, 1968))

@@ -78,7 +78,7 @@ test('north is up and to the right, and the salt lakes are dry land', () => {
 test('the Blue Mountains and the Main Range are climbs, the Riverina is not', () => {
   // A later year, when the towns of the plain are there.
   const game = createSimulation(startingIn(australia, 1925))
-  const s = game.fresh(1e7)
+  const s = game.fresh(1000000000)
   const line = (a, b) => {
     const ends = [a, b].map((name) => game.towns.find((t) => t.name === name).p)
     const quote = game.survey(s, ends)
@@ -210,7 +210,7 @@ test('gold is plentiful at first and scarce long after', () => {
 })
 
 test('the towns that come later come in their years', () => {
-  const s = sim.fresh(1e7, 2)
+  const s = sim.fresh(1000000000, 2)
   sim.shuffleIndustries(s)
   s.years = 1000
   s.competition = 'off'
