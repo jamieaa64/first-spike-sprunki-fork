@@ -9,6 +9,8 @@ import { count, supply } from './supply.ts'
 import { amenities, amenityKinds } from './stations.ts'
 import { reorder, type Cargo } from './market.ts'
 import type { State } from './sim/state.ts'
+import type { Arrival } from './arrivals.ts'
+import type { Closing } from './periodcard.ts'
 import { createLand } from './sim/land.ts'
 import { createCoverage } from './sim/coverage.ts'
 import { createState } from './sim/state.ts'
@@ -35,6 +37,12 @@ export { landShare } from './sim/removal.ts'
 export { player, version } from './sim/state.ts'
 export type { Edge, State } from './sim/state.ts'
 export type { News } from './press.ts'
+
+// What the clock tells whoever is watching, as it happens. None of it is saved.
+export type Hear = {
+  arrived?: (arrival: Arrival) => void
+  closed?: (closing: Closing) => void
+}
 
 export function createSimulation(scenario: Scenario) {
   const land = createLand(scenario)
@@ -170,7 +178,7 @@ export function createSimulation(scenario: Scenario) {
     if (second % 8 === 0) reorder(areas, s.markets)
   }
 
-  function tick(s: State, seconds: number) {
+  function tick(s: State, seconds: number, hear?: Hear) {
     if (!Number.isFinite(seconds) || seconds <= 0 || s.ending) return
     const start = Math.floor(s.time)
     s.time = Math.round((s.time + seconds) * 1e9) / 1e9
@@ -178,7 +186,7 @@ export function createSimulation(scenario: Scenario) {
     for (let i = start + 1; i <= Math.floor(s.time); i++) {
       // The first second of a month closes the last one before anything else.
       if ((i - s.calendar.epoch) % s.calendar.secondsPerMonth === 0) {
-        closeMonth(s)
+        const earnings = closeMonth(s)
         seekPriority(s, i)
         runRivals(s, i)
         const month = months(s.calendar, i)
@@ -197,7 +205,11 @@ export function createSimulation(scenario: Scenario) {
           // As the stockholders see it, before they set the new price.
           s.sheets.push(holdings(s))
           s.work = [noWork(), s.work[0]]
-          if (!s.ending) meet(s, i, month)
+          if (!s.ending) {
+            // They meet whether or not anyone is listening.
+            const meeting = meet(s, i, month)
+            hear?.closed?.({ ...meeting, trains: earnings })
+          }
         }
         if (month % 12 === 0) serveYear(s)
         if (!s.ending && month >= 12 * s.years) {
@@ -235,7 +247,7 @@ export function createSimulation(scenario: Scenario) {
           i,
         )
       for (const t of s.trains)
-        if (t.moving && t.held === null) advance(s, t, i)
+        if (t.moving && t.held === null) advance(s, t, i, hear?.arrived)
       for (const t of s.trains) if (!t.moving) stand(s, t, i)
       signalTrains(s, i)
       countWaits(s)

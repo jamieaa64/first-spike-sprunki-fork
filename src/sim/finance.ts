@@ -49,6 +49,7 @@ import {
   career,
 } from '../career.ts'
 import type { Scenario } from '../scenarios.ts'
+import type { Meeting, Earnings } from '../periodcard.ts'
 import type { LandPart } from './land.ts'
 import type { PlacesPart } from './places.ts'
 import type { TrackPart } from './track.ts'
@@ -356,7 +357,7 @@ export function createFinance(
   }
 
   // The stockholders meet at the end of each fiscal period.
-  function meet(s: State, second: number, month: number) {
+  function meet(s: State, second: number, month: number): Meeting {
     for (const rival of s.rivals) {
       rival.shares.price = sharePrice(
         rivalWorth(s, rival) +
@@ -397,7 +398,8 @@ export function createFinance(
       '. Stockholders are ' +
       mood +
       '.'
-    if (split(s.shares)) {
+    const divided = split(s.shares)
+    if (divided) {
       s.holders.average = cents(average / 2)
       for (const rival of s.rivals) rival.stake *= 2
     }
@@ -412,6 +414,13 @@ export function createFinance(
             : ''),
       second, 'notes',
     )
+    return {
+      before,
+      price,
+      mood,
+      split: divided,
+      warned: anger >= warning && !safe,
+    }
   }
 
   // Bills for the open month, then a new month.
@@ -432,10 +441,16 @@ export function createFinance(
     )
     post(s, 'lineUpkeep', bill(stations + segments * upkeep.segment * span))
     const december = month % 12 === 11
+    let earnings: Earnings[] = []
     if (december && s.bonds.length) post(s, 'interest', -yearlyInterest(s))
     if (december && s.cash < 0)
       post(s, 'interest', Math.round(s.cash * overdraftRate))
     if (december) {
+      // The two years a train keeps, read before the older one is dropped.
+      earnings = s.trains.map((t) => {
+        const earned = t.receipts[0] + t.receipts[1]
+        return { id: t.id, earned, net: earned - t.upkeep[0] - t.upkeep[1] }
+      })
       for (const t of s.trains) {
         t.receipts = [0, t.receipts[0]]
         t.upkeep = [0, t.upkeep[0]]
@@ -448,6 +463,7 @@ export function createFinance(
         .map(([p, q, now]) => [p, q, 0, now])
     }
     s.books.push(openBook(s.cash))
+    return earnings
   }
 
   const controls = (rival: Rival) => rival.held > rival.shares.total / 2

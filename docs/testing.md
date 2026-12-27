@@ -40,6 +40,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [career.mjs](../test/career.mjs) | Difficulty levels, the end of a career, early retirement, the score and the posts |
 | [arrivals.mjs](../test/arrivals.mjs) | Later industries, the maps they belong to, complete supply chains and coal to merchandise |
 | [growth.mjs](../test/growth.mjs) | Growing towns, and industries that open, close, change or are paid for |
+| [notices.mjs](../test/notices.mjs) | The words and choice of arrival notices, what each arrival reports, and the figures on the card when a period closes |
 | [report.mjs](../test/report.mjs) | Period totals, stored balance sheets and net worth |
 | [efficiency.mjs](../test/efficiency.mjs) | Carloads carried and lost, loaded and empty miles, and the change of period |
 | [removal.mjs](../test/removal.mjs) | Taking up track, and trains that need it |
@@ -135,6 +136,8 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B74 | Play past a new year, choose **New game**, then **Menu**, **Earlier copies** and the newest one | The list has a copy for the year and one marked replaced. The railway comes back as it was, with its trains |
 | B75 | Open the same map in a second tab, look at the first, then choose **Play here instead** there | The first tab stopped and says why. After the button it goes on from the save, and the second tab has stopped |
 | B76 | Open **Menu**, choose **Save to file** and look at the line under it. Start a new game and look again | It tells the date in the game of the last file. A new railway has no file yet |
+| B79 | Run trains at 1×, zoom in and out, point at a notice, click one, then set **Arrival notices** to Off and reload | Each notice names train, station, cargo and money, sits clear of the overview and stays while pointed at. The click opens that train. Off shows none, and the choice is remembered |
+| B80 | Play over the end of a fiscal period with a paused train. Use the card's lines, **Full report** and **Close**, at 1280 and 375 pixels wide | The card stays while the date moves on. Each line opens its train or panel. Nothing scrolls sideways, and Close removes it |
 | B59 | Lay a line over a trestle. On the **Build** tab choose **Second track**, start on the line and drag along it over the bridge, go back a little, then build | Only squares of the line can be chosen. Everything but the bridge gets two tracks, lamps stand at both ends of it, and trains wait there for each other |
 | B60 | On a large map, add a car the station does not make to a train, then look at the station list and open a station | The car is accepted with a note that it runs empty. The map has no freight under the names. The list shows a box for each carload waiting, and the station what it buys |
 | B61 | On Eastern USA from 1830, run at 5× until 1836 or so, once with a line half drawn | The new locomotive rolls in on a card while the date keeps moving, and the card leaves by itself. The yellow notice stays. With a line half drawn, the card is below the map |

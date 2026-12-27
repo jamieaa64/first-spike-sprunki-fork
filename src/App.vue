@@ -88,6 +88,16 @@ import { scenarios, startingIn } from './scenarios'
 import { launch, rivalColors, viewSize, type MapTarget } from './map'
 import { board, lay, squareInfo, waiting } from './board'
 import { moments } from './moments'
+import Arrivals from './Arrivals.vue'
+import {
+  cargoText,
+  noticeSpeed,
+  noticeSpeeds,
+  type Arrival,
+  type NoticeSpeed,
+} from './arrivals'
+import PeriodCard from './PeriodCard.vue'
+import { periodNews, type Closing, type PeriodNews } from './periodcard'
 import RailwayMoment from './RailwayMoment.vue'
 import Newspaper from './Newspaper.vue'
 import Supply from './Supply.vue'
@@ -1009,6 +1019,38 @@ function showLoads() {
     // It still changes for this visit.
   }
 }
+// The notice of a paid train, and how long it stays.
+const arrivalsKey = 'first-spike:arrivals'
+const arrivals = ref<NoticeSpeed>('fast')
+try {
+  arrivals.value = noticeSpeed(localStorage.getItem(arrivalsKey))
+} catch {
+  // Without storage it starts fast each time.
+}
+watch(arrivals, (now) => {
+  try {
+    localStorage.setItem(arrivalsKey, now)
+  } catch {
+    // It still changes for this visit.
+  }
+})
+const notices = ref<InstanceType<typeof Arrivals>>()
+// The card for the fiscal period that closed last, until it is closed.
+const periodCard = ref<PeriodNews | null>(null)
+const hear = {
+  arrived({ train, station, delivered, paid }: Arrival) {
+    const t = railway.trains.find(({ id }) => id === train)!
+    const where = engineRoom.nameOf(railway, station)
+    notices.value?.add({
+      train,
+      paid,
+      text: `${titleOf(t)} at ${where} · ${cargoText(delivered)} · ${money(paid)}`,
+    })
+  },
+  closed(closing: Closing) {
+    periodCard.value = periodNews(railway, closing, engineRoom.age)
+  },
+}
 let reel = moments(engineRoom, railway)
 // Moves with every step of the clock, for what has to run smoothly.
 const clockTime = ref(railway.time)
@@ -1762,6 +1804,8 @@ async function reset(sure = false) {
       return true
     }
     Object.assign(state, newGame(engineRoom))
+    notices.value?.clear()
+    periodCard.value = null
     copied = sim.year(state)
     square.value = -1
     reel = moments(engineRoom, railway)
@@ -2001,7 +2045,7 @@ onMounted(() => {
       dt = Math.min(1, (now - last) / 1000)
     last = now
     if (speed.value && !elsewhere.value && !guide.value && !intro.value && !document.hidden && !state.ending) {
-      engineRoom.tick(railway, dt * speed.value)
+      engineRoom.tick(railway, dt * speed.value, hear)
       clockTime.value = railway.time
       if (now - drawn >= 250 || railway.ending) {
         drawn = now
@@ -2250,6 +2294,12 @@ onUnmounted(() => {
           :plain="solemn(scenario.id, year)"
           @close="foldPaper"
         />
+        <Arrivals
+          ref="notices"
+          :speed="arrivals"
+          :below="() => map?.underOverview() ?? 0"
+          @open="inspectTrain"
+        />
       </div>
       <div id="square-key" aria-live="polite">
         <template v-if="square >= 0"
@@ -2338,8 +2388,25 @@ onUnmounted(() => {
             <input v-model="wanted[desk]" type="checkbox" /> {{ name }}
           </label>
         </fieldset>
+        <fieldset class="desks">
+          <legend>Arrival notices</legend>
+          <label v-for="s in noticeSpeeds" :key="s">
+            <input v-model="arrivals" type="radio" :value="s" />
+            {{ s[0].toUpperCase() + s.slice(1) }}
+          </label>
+        </fieldset>
       </details>
 
+      <PeriodCard
+        v-if="periodCard && !state.ending"
+        :news="periodCard"
+        :money="money"
+        :currency="scenario.currency ?? '$'"
+        @train="inspectTrain"
+        @books="show('books'), reveal()"
+        @shares="show('shares'), reveal()"
+        @close="periodCard = null"
+      />
       <div
         v-if="novelties.length && !state.ending"
         class="novelty"

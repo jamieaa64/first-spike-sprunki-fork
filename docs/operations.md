@@ -306,6 +306,10 @@ The second table is the balance sheet at the end of the period.
 
 The sheet is taken at the end of the period, just before the stockholders set the new price. Your treasury shares are therefore valued at the old price. The running period shows the sheet as things stand today and no change, because part of a period cannot fairly be measured against a whole one. Before the first period ends, the report shows only the figures so far.
 
+### The card when a period closes
+
+**Current behavior.** When a fiscal period ends, a card appears and stays until you press **Close**. The game goes on. It gives the share price before and after the stockholders met, what they think, and the operating result beside that of the period before. It names the train that netted most over the two years, up to three trains that earned nothing and up to three engines more than ten years old. A train less than a year old is not counted as earning nothing. A line with nothing to say is left out. A line about a train opens it, the others open **Shares & bonds** or **Books**, and **Full report** opens Books. The card is not saved, so a game loaded later shows none.
+
 ### Efficiency
 
 **Books** shows how well the trains use what there is to carry, for the open fiscal period and the one before it. Everything is counted in carloads. Ten riders in a coach of twenty seats are half a carload.
@@ -1218,6 +1222,10 @@ Each year of service earns points. The level gives 2, 6, 10 or 14. Cutthroat riv
 Share prices and small growth of towns are never printed. They are in the news below the map, with everything else. Open that list to choose which kinds of news make a newspaper. A map's [quiet years](#surprises) get a paper without a flourish.
 
 The original also had small newspapers, with financial, railroad and local news that could each be turned off (M 22). There the financial news was mostly about rivals' dealings in stock. Ours is about the economy, because the owner wanted shares kept out of the papers.
+
+### Arrival notices
+
+**Current behavior.** When a train is paid at a station, a small notice in the upper right of the map says which train, where, what it delivered and what it was paid, priority fee included. It sits under the small overview when that is in the same corner. A click opens the train. While one notice shows, the best paid of those that follow waits its turn and the rest are dropped. It stays while pointed at or focused. **Fast**, **Slow** or **Off** is chosen beside the newspaper choices in the news below the map, and the browser remembers it. A newspaper covers the notice where they overlap, as on a phone. Notices are not read out by screen readers.
 
 ### Retiring
 
