@@ -133,11 +133,11 @@ The rules are in [sim/stations.ts](../src/sim/stations.ts). Sizes, shops and the
 
 `stationQuote(s, square, size)` first decides which place the station will be, using `slotFor`: the town beside it, else a town or place inside its area, else an outpost with a name made from the nearest town. It rejects squares without your track, tunnels, overlapping areas and a rival's town.
 
-`placeStation` calls `openStation`, which adds an entry to every list of places for a new outpost (`addSlot`), gives the first station a free engine shop, records the opening month, names the railroad after its first two places, starts a rate war if a rival is in the town (`startWar`), and fills the markets it reaches for the first time (`openMarkets`).
+`placeStation` calls `openStation`, which adds an entry to every list of places for a new outpost (`addSlot`), gives the first station a free engine shop, records the opening month, names the railroad after its first two places, starts a rate war if a rival is in the town (`startWar`), and fills the markets it reaches for the first time (`openMarkets`). On the large maps `opening` keeps that to a quarter of a year's supply.
 
 `enlarge`, `buildEngineShop` and `buildShop` improve a station later. `invest`, in [sim/industries.ts](../src/sim/industries.ts), pays for a new industry near one.
 
-What a station can ship and receive comes from the industries within its reach. `coverage` in [sim/coverage.ts](../src/sim/coverage.ts) works this out for any square, using [market.ts](../src/market.ts), and remembers the answer. `areaOf(s, i)` in `places.ts` gives it for one place and `areasOf(s)` for all of them.
+What a station can ship and receive comes from the industries within its reach. `coverage` in [sim/coverage.ts](../src/sim/coverage.ts) works this out for any square, using [market.ts](../src/market.ts), and remembers the answer. On the large maps the size of the town decides whether it buys passengers, mail and goods, and `sizesThatBuy` lowers those sizes where few towns are large. `areaOf(s, i)` in `places.ts` gives it for one place and `areasOf(s)` for all of them.
 
 `survey` and `build` lay a line with a depot at each end in one step. Only tests and scripts use them to build. The interface lays track and places stations separately.
 
@@ -196,9 +196,9 @@ signalTrains(s, i)
 countWaits(s)
 ```
 
-So a train that arrives in `advance` can load in the same second, and a mill can receive timber and send lumber at once. Trains earlier in `s.trains` get first claim on scarce stock.
+A train that arrives in `advance` gets its time to stand in `changing`: `stopTime` at a stop on its list and `callTime` at a station on the way, both in [trains.ts](../src/trains.ts). A mill has its lumber ready in the second the timber arrives, but the train that brought it loads only when that time is over. Trains earlier in `s.trains` get first claim on scarce stock.
 
-`stand` couples the stop's cars, loads each with `board` (limited by `available`), and checks `readyToLeave`. If the train may go, it takes the route to the next stop and sets `moving`, with `held` set to this second.
+`stand` couples the stop's cars, counts `changing` down with a second more for each car changed, and does nothing else until it reaches zero. Then it loads each car with `board` (limited by `available`), and checks `readyToLeave`. If the train may go, it takes the route to the next stop and sets `moving`, with `held` set to this second.
 
 ## Signals and blocks
 
@@ -361,4 +361,4 @@ A new function that the interface or another part calls must be in the `return` 
 - **Special stop values.** After a reroute, a train's `at` can be −1 or −2, meaning it is not at a listed stop.
 - **Named exports of `sim.ts`.** The `fresh`, `tick` and similar exports at the bottom belong to Iron Valley. They are handy in tests. App code must use the instance for the chosen scenario.
 
-Last updated: 2026-12-26 by Claude
+Last updated: 2026-12-27 by Claude

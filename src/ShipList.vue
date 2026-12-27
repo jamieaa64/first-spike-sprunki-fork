@@ -54,7 +54,7 @@ const rank = (state: State, list: Shipment[]) =>
   list
     .map((shipment) => {
       const { from, to, cargo } = shipment
-      const { legs, loads } = props.sim.forecast(
+      const { legs, changes, loads } = props.sim.forecast(
         state,
         run(shipment),
         props.engine,
@@ -78,7 +78,8 @@ const rank = (state: State, list: Shipment[]) =>
           }
         }),
       )
-      const seconds = legs[0] + legs[1]
+      // Running, and standing at both ends.
+      const seconds = legs[0] + legs[1] + changes[0] + changes[1]
       const trip = directions.reduce((sum, d) => sum + d.ready, 0)
       const worth = trip / seconds
       const waiting = directions[0].waiting

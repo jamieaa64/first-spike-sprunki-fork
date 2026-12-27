@@ -111,7 +111,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Money is in pounds. The amounts are the same as in dollars on the other maps.
 - The shops sell [British engines](research.md#british-locomotives). At the start there is only the Royal George, which is slow. The Planet follows in 1830.
 - The industries are England's own. Harbors on the coast send cotton inland and buy merchandise, textiles and coal for export, even with no town in reach. Hop gardens supply breweries. Coal feeds steel mills, and steel feeds factories. Glass works make merchandise from nothing brought in. Cotton feeds textile mills.
-- Besides the usual town goods, every town buys beer and livestock.
+- Besides the usual town goods, the [larger towns](#what-a-town-buys) buy beer and livestock.
 - Salt mines and chemical works arrive in 1840, and automobile plants in 1905.
 - Ireland, France and the Isle of Man show on the map. They have no towns, rivals or industries.
 - Towns stand close together, so most runs are short.
@@ -135,7 +135,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Of its 109 cities, 102 are there at the start. Tomakomai, Wakkanai, Obihiro, Iwamizawa, Asahikawa, Kitami and Nayoro, all in Hokkaido, appear when they are founded.
 - **The islands are apart.** Only a [ferry](#ferries) joins them. The shortest crossings are Shimonoseki to Kokura, Okayama to Takamatsu and Aomori to Hakodate, and the last is long. A ferry alone earns little, so make it part of a longer line, or build a separate railway on each island. Rivals never cross the sea.
 - **The mountains fill the middle.** The plains lie along the coasts. A line from Tokyo to Osaka by the coast is far easier than one through Matsumoto or Takayama.
-- Silk goes the longest way: silk farms send cocoons to silk mills, and those send silk to weavers, who make textiles. Rice goes to sake breweries. Harbors bring in cotton for the textile mills and buy silk, tea and coal, even with no town in reach. Besides the usual town goods, every town buys rice, sake, tea, fish and silk.
+- Silk goes the longest way: silk farms send cocoons to silk mills, and those send silk to weavers, who make textiles. Rice goes to sake breweries. Harbors bring in cotton for the textile mills and buy silk, tea and coal, even with no town in reach. Besides the usual town goods, the [larger towns](#what-a-town-buys) buy rice, sake, tea, fish and silk.
 - **Silk fades after 1930.** Each year some silk farms, silk mills and silk weavers close, and no new ones open by themselves. The last of each stays, and you can still build your own, at your own risk. A game from 1955 begins with only a few.
 - Tea and silk farms stand on high ground and rice farms on low ground. Fishing ports, harbors, shipyards and oil terminals stand by the sea.
 - Ore mines and smelters arrive in 1877, paper mills in 1889, power plants in 1895, steel mills and shipyards in 1901, factories in 1915, oil terminals and refineries in 1950, automobile plants in 1952 and electronics works in 1958.
@@ -152,7 +152,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - **Industries keep to their own country.** Vineyards stand in the south-west, sugar around Durban and to the north of it, diamonds around Kimberley and coal in the north-east. Sheep farms and cattle ranches can be anywhere.
 - **Gold** arrives with Johannesburg in 1886. A gold mine sends out metal, and buys coal, timber, grain and merchandise from the first day. The nearest harbors are hundreds of miles away, so the race is to reach it.
 - **Diamonds** go to a harbor, and from 1928 also to a diamond works. A mine digs few loads at a time, like any other, and a diamond pays as fast freight.
-- Harbors buy wool, wine, sugar, diamonds, metal, ore, coal, grain and fruit, even with no town in reach, and bring in merchandise. Besides the usual town goods, every town buys wine, sugar and fish.
+- Harbors buy wool, wine, sugar, diamonds, metal, ore, coal, grain and fruit, even with no town in reach, and bring in merchandise. Besides the usual town goods, the [larger towns](#what-a-town-buys) buy wine, sugar and fish.
 - There are no oil wells. Oil comes in by sea from 1954, and from 1955 fuel is also made from coal.
 - It has three rivals of its own. Its shops sell [its own engines](#engines-of-south-africa).
 - The wars change nothing on the railway beyond the [quiet years](#surprises).
@@ -167,7 +167,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - **Tasmania is across the sea** and can be run as a small railway of its own. A line to it is a long ferry.
 - **Industries keep to their own country**, such as wheat, wool, coal, ore, sugar, wine and fruit. An ore mine stands on any ground.
 - **Gold dwindles.** Gold mines begin to close after 1918, and woolen mills after 1975. The last of each stays.
-- Harbors buy wool, wine, sugar, metal, ore, coal, grain and fruit, even with no town in reach, and bring in merchandise. Besides the usual town goods, every town buys sugar and wine.
+- Harbors buy wool, wine, sugar, metal, ore, coal, grain and fruit, even with no town in reach, and bring in merchandise. Besides the usual town goods, the [larger towns](#what-a-town-buys) buy sugar and wine.
 - The colonies' different track gauges are left out, so a train never changes its cars at a border.
 - It has three rivals of its own. Its shops sell [its own locomotives](#engines-of-australia).
 - The wars change nothing on the railway beyond the [quiet years](#surprises). The news tells of them in a plain line when each begins and ends.
@@ -182,7 +182,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - **The lower Paraná can be bridged from the first year**, although in life it had no bridge for a century. A line across the Plata estuary is a ferry.
 - **Coffee** has buyers from the first year: every town, and the harbors. Yerba mate comes from Paraguay, Misiones and southern Brazil.
 - **Trades change.** Nitrate pits begin to close after 1920 and coffee estates after 1929. The last of each stays.
-- Harbors buy coffee, wool, wine, sugar, nitrates, metal, ore, grain and yerba, even with no town in reach, and bring in merchandise. Besides the usual town goods, every town buys coffee, wine, sugar and yerba.
+- Harbors buy coffee, wool, wine, sugar, nitrates, metal, ore, grain and yerba, even with no town in reach, and bring in merchandise. Besides the usual town goods, the [larger towns](#what-a-town-buys) buy coffee, wine, sugar and yerba.
 - The three track gauges are left out.
 - It has three rivals of its own. Its shops sell [its own locomotives](#engines-of-south-america).
 - The wars change nothing on the railway beyond the [quiet years](#surprises).
@@ -198,8 +198,8 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - **No borders.** Trains cross freely in every year. Partition and the war of 1971 appear in the news only.
 - **The Western Ghats** stand behind Bombay. The climbs to Poona and Nasik are the first problem of the map.
 - **The Himalaya** is a high wall along the north. Simla, Darjeeling and Srinagar are up in it.
-- **Jute** grows in Bengal and Assam. A jute mill near Calcutta turns it into textiles, which every town buys.
-- Harbors buy jute, cotton, tea, coffee, grain, rice, sugar and ore, even with no town in reach, and bring in merchandise. Besides the usual town goods, every town buys tea, sugar and rice.
+- **Jute** grows in Bengal and Assam. A jute mill near Calcutta turns it into textiles, which the larger towns buy.
+- Harbors buy jute, cotton, tea, coffee, grain, rice, sugar and ore, even with no town in reach, and bring in merchandise. Besides the usual town goods, the [larger towns](#what-a-town-buys) buy tea, sugar and rice.
 - Track gauges are left out.
 - It has three rivals of its own. Its shops sell [its own engines](#engines-of-india).
 - The wars change nothing on the railway beyond the [quiet years](#surprises).
@@ -286,7 +286,7 @@ The Build tab names that run. The worked examples in this handbook and the [atla
 
 ## Miles and speed
 
-The game shows distance in miles and engine speed in miles per hour. A map square is two miles across, and an engine that crosses one level square in three simulation seconds is rated at 40 mph. In a year it covers 80 level squares, close to the [original](research.md#calendar-pace). These give a feel for the railway and are not a clock. The calendar passes far faster than a real train would run, as in the [original](research.md#calendar-pace).
+The game shows distance in miles and engine speed in miles per hour. A map square is two miles across, and an engine that crosses one level square in three simulation seconds is rated at 40 mph. Running without a stop it covers 80 level squares in a year. [Standing at stations](#train-types) takes a good part of that on a short line. These give a feel for the railway and are not a clock. The calendar passes far faster than a real train would run, as in the [original](research.md#calendar-pace).
 
 No trip shows a duration, a length or a number per year. An engine shows its speed, a moving train shows its average speed for the leg and where it is bound, and miles count only track. Markets and Build describe a town's passenger traffic as light, steady or heavy. The worked examples and formulas in this handbook use squares (also called tiles) and simulation seconds, because the simulation counts in them.
 
@@ -337,6 +337,8 @@ The table below lists every train by its net over this year and last, with its s
 ### New stations
 
 Deliveries to a new station pay double from its opening until the current fiscal period ends, as in the original game (M 59, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). This covers passengers, mail and freight. Only the destination and the delivery date count. A load that arrives in the next period pays the normal rate, even if it was quoted double. A station built late in a period gets only the months left. A [rate war](#rivals-and-rate-wars) replaces the double rate with half. At the start of a new game every station you build is new.
+
+On the large maps a new station opens nearly empty, with a quarter of a year's supply, often less than one load.
 
 The Markets tab names the new stations and the last month of the bonus. A route quote marked **double rate** already includes it.
 
@@ -768,7 +770,7 @@ The map shows only names, so that it stays easy to read. **Loads** above the map
 
 **Who makes what** at the top of Markets lists each cargo, where it comes from and which industry to look for to sell it. **Inspect map** and each station say the same. They do not list cities, so finding a buyer is up to you.
 
-**What to ship** at the top of Trains lists everything your track can carry now. Each row estimates receipts for a one-car round trip with the chosen engine, ranked by receipts per second. It uses the current queue up to capacity for each direction, with the full-car quote beside it. It leaves out replenishment, competing pickups, waits and costs. A mill or workshop with nothing to send names the cargo it needs. Choosing a line plans a new train. Freight that needs more track is listed below.
+**What to ship** at the top of Trains lists everything your track can carry now. Each row estimates receipts for a one-car round trip with the chosen engine, ranked by receipts per second, with the time it stands at both ends counted. It uses the current queue up to capacity for each direction, with the full-car quote beside it. It leaves out replenishment, competing pickups, waits and costs. A mill or workshop with nothing to send names the cargo it needs. Choosing a line plans a new train. Freight that needs more track is listed below.
 
 ## Trains and routes
 

@@ -21,13 +21,13 @@
 | [growth.ts](../src/growth.ts) | Rates and limits for growing towns and changing industries | The simulation replaces the list of industries through `setSites`, so that station areas are worked out again |
 | [engines.ts](../src/engines.ts) | Engine models, sale dates, upkeep rates and breakdown chances | A model's ID never changes. Never remove one that a save could hold |
 | [pay.ts](../src/pay.ts) | Pay classes and the rate for a load or rider | Pure function of traffic, distance, time and year. Called at delivery and for quotes |
-| [trains.ts](../src/trains.ts) | Route, car and load types, limits, coupling and leaving rules | Loaded cars are never dropped by coupling |
+| [trains.ts](../src/trains.ts) | Route, car and load types, limits, coupling and leaving rules | Loaded cars are never dropped by coupling. `stopTime` and `callTime` are the seconds a train stands |
 | [stations.ts](../src/stations.ts) | Station sizes, shop prices and the shop discount | Reach is the size number, 1 to 3 |
 | [bridges.ts](../src/bridges.ts) | Kinds of bridge, their prices, years and flood risk | A trestle never carries two tracks |
 | [signals.ts](../src/signals.ts) | Blocks, tower price, second-track cost share and right of way | A switch never divides a block |
 | [career.ts](../src/career.ts) | Difficulty levels, difficulty factor, retirement score and posts | Pure functions. [CareerScore.vue](../src/CareerScore.vue) shows the sum |
 | [finance.ts](../src/finance.ts) | Bond rates, economy, share and trade prices, stockholder judgment | Pure functions. Money moves in [sim/finance.ts](../src/sim/finance.ts) |
-| [rivals.ts](../src/rivals.ts) | Rival and war types, companies, odds, incomes and council thresholds | Rivals have no simulated trains |
+| [rivals.ts](../src/rivals.ts) | Rival and war types, companies, odds, incomes and council thresholds | Rivals have no simulated trains. On the large maps they borrow to expand |
 | [priority.ts](../src/priority.ts) | Priority request type, fee, odds, carrying cars and random generator | The generator state lives in the save |
 | [passengers.ts](../src/passengers.ts) | Riders waiting at each station, and fares | One count for each station |
 | [supply.ts](../src/supply.ts) | Yearly supply, waste, stores and the record of what was carried | Carloads a year, spread evenly over whole seconds |
@@ -54,8 +54,8 @@ At 1× a second of foreground play advances one simulation second. Every scenari
 1. On the first second of a month, bill upkeep to the last book, add December interest on bonds and negative cash, then open a new book. Receipts on that second belong to the new month. If no priority shipment is open, one may appear. Then rivals act: councils vote at the start of a fiscal period, each rival earns, serves its contested towns and may expand, and a new one may open. In January the economy may change. Old engines out on the line may break down. Every second January the stockholders meet, and if they replace the president the clock stops. Rivals may also buy or sell the player's shares, and a takeover stops the clock before the meeting. Then, every second, withdraw a request whose fee is below the minimum.
 2. Add what each place sends, and waste some of what waits as a month ends. Orders open again on multiples of eight. Supply follows the economy. Orders do not.
 3. Move every running train that is not waiting at a signal by one second. On reaching a signal inside its leg it starts waiting there. Settle arrivals, halving receipts at a town in a rate war: mark a train serviced if the leg touched an engine or maintenance shop, pass on or pay a priority shipment, double receipts at a new station, credit the treasury, clear delivered loads and make any finished goods available.
-4. In train array order, each waiting train couples its stop's cars, loads what it can and leaves if the stop's rule is met. A departing train with a suitable car takes the priority shipment from a stocked station. Every departure first waits at its signal.
-5. Let waiting trains into blocks with room, best cargo class first, then longest wait, then ID, with a wait of half a year before them all. With signals off, `pullOver` sets which trains stand aside in the next second. A train that is not held up passes a signal in the same second. Paused trains stay. This lets a mill receive timber and dispatch lumber in the same second. Earlier trains have priority when several departures compete for the same stock.
+4. In train array order, each waiting train couples its stop's cars, stands for its time at the stop, then loads what it can and leaves if the stop's rule is met. A departing train with a suitable car takes the priority shipment from a stocked station. Every departure first waits at its signal.
+5. Let waiting trains into blocks with room, best cargo class first, then longest wait, then ID, with a wait of half a year before them all. With signals off, `pullOver` sets which trains stand aside in the next second. A train that is not held up passes a signal in the same second. Paused trains stay. A mill can receive timber and hand lumber to another train in the same second. Earlier trains have priority when several departures compete for the same stock.
 
 A train that stops loads again each second until it may leave. Only an arrival that delivers something increments the trip count.
 
@@ -94,4 +94,4 @@ A train that stops loads again each second until it may leave. Only an arrival t
 
 Run `npm test` and `npm run build` under Node 24. The build runs TypeScript and Vite. Play through the changed controls in a browser as well. Simulation tests do not exercise Vue bindings or canvas input.
 
-Last updated: 2026-12-26 by Claude
+Last updated: 2026-12-27 by Claude

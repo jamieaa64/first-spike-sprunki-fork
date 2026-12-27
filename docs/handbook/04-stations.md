@@ -32,4 +32,6 @@ All of them are bought on the Markets tab, and none can be added in a town at wa
 
 Passengers, mail and freight delivered to a new station pay double until the current fiscal period ends. A fiscal period is two years, so a station built early in one gets the most out of it.
 
+A new station has next to nothing waiting. Loads collect there as the months pass.
+
 [‹ Track, hills and bridges](03-track.md) · [Trains and routes ›](05-trains.md)

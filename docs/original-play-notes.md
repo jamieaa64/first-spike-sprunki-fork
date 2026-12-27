@@ -46,3 +46,5 @@ Easiest level, no collisions, basic economy, friendly rivals, played for about t
 ## Not seen yet
 
 How fast rivals grow, reports from a mine, mill or harbor over time, whether more frequent trains collect more, trips with other engines and distances, and long trains on a climb.
+
+Last updated: 2026-12-27 by Claude

@@ -168,6 +168,11 @@ export function chapters(f: Facts): Chapter[] {
           text: [
             'Pick two places close together, with flat ground and no river between them. Every square of track costs money to lay and to keep.',
             'Freight such as timber, coal or ore suits a short line. Mail and passengers pay better over long ones with a fast engine.',
+            ...(f.region
+              ? [
+                  'Small towns send little and buy no passengers, mail or goods. Look for two larger ones, or for freight and a works that uses it.',
+                ]
+              : []),
             'Read the figures on the Build tab before you place a station. They say what it would pick up each year and what it would buy. A pair that sends nothing to each other earns nothing.',
             'Leave some cash in hand. Before your first train runs, the game holds back enough for an engine and the stations you still need, but it does not hold back anything for bad luck.',
           ],
@@ -335,6 +340,9 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'New stations pay double',
           text: [
             `Passengers, mail and freight delivered to a new station pay double until the current fiscal period ends. A fiscal period is ${periodYears} years, so a station built early in one gets the most out of it.`,
+            ...(f.region
+              ? ['A new station has next to nothing waiting. Loads collect there as the months pass.']
+              : []),
           ],
           words: 'bonus fiscal',
         },

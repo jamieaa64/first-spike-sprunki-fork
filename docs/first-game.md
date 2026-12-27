@@ -55,7 +55,7 @@ Starts two years into a railroad with signals on: one single track from Pine Rid
 6. Turn signals off.
 7. Which to use.
 
-In the test the trains stand held about two thirds of the time at the start, under half with the tower and about a twentieth with the second track.
+In the test the trains stand held over half of the time at the start, about a fifth with the tower and hardly at all with the second track.
 
 ### Money trouble
 
@@ -112,3 +112,5 @@ Run track over a gold tile on the east edge of Pine Ridge and place the station 
 ## Cedar Bend
 
 On the standard layout, start with Greenbank timber bound for Alder Mill. Extend across the river to Easton, then deliver furniture to Granary. Use mail to connect towns without matching industrial demand. An eastern station at Easton reaches a mine, much as at Pine Ridge.
+
+Last updated: 2026-12-27 by Claude
