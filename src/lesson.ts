@@ -457,5 +457,100 @@ const money: Lesson = {
   ],
 }
 
-export const lessons: Lesson[] = [first, traffic, money]
+// Whether the station at Pine Ridge takes in the farm beside it.
+const reachesFarm = ({ sim, state }: Game) =>
+  state.stations[pine] >= 0 &&
+  sim
+    .coverage(state.stations[pine], state.reach[pine], state.sites, state.people, state.complex)
+    .outputs.includes('Grain')
+
+const freight: Lesson = {
+  id: 'freight',
+  title: 'Finding freight',
+  about: 'Find what there is to carry, and keep a train full both ways.',
+  // The same untouched valley as the first lesson.
+  prepare: () => first.prepare(),
+  steps: [
+    {
+      id: 'resources',
+      title: 'See who makes what',
+      what: 'Turn on Resources above the map. A plain drawing is made there, and a framed one is bought there.',
+      why: 'A train earns by taking a thing from where it is made to where it is bought.',
+      mark: ['.tools button', 'Resources'],
+      ready: () => true,
+      after: 'The same switch puts the drawings away.',
+    },
+    {
+      id: 'compare',
+      title: 'Weigh two runs',
+      what: 'On Build, draw a line from Pine Ridge to Mill Creek and read New track, then press Clear. Do the same from Fairfield to Pine Ridge.',
+      why: 'Markets shows what each town supplies a year. The timber run costs less, and the next step adds grain to it.',
+      mark: ['aside nav button', 'Build'],
+      squares: towns(pine, mill, fairfield),
+      ready: (g) => g.tab === 'build' || g.tab === 'markets',
+      after: 'Weigh the price of a line against what it can carry.',
+    },
+    {
+      id: 'station',
+      title: 'Reach the farm too',
+      what: 'Lay track to Mill Creek through the ringed square by Pine Ridge. On Station, tap that square until Grain shows under To pick up each year, and build a depot. Build one at Mill Creek too.',
+      why: 'A depot there takes grain from the farm as well as timber. One built elsewhere can be upgraded on the Station tool to reach farther.',
+      mark: ['aside nav button', 'Build'],
+      squares: (g) => [g.sim.cell(4, 4), ...towns(mill)(g)],
+      done: (g) => linked(g, pine, mill) && reachesFarm(g),
+      after: 'Pine Ridge now loads both timber and grain.',
+    },
+    {
+      id: 'both',
+      title: 'Earn both ways',
+      what: 'On Trains, choose Mail from Pine Ridge to Mill Creek under What to ship. At stop 1 add a Log flat and a Hopper, then press Buy & dispatch.',
+      why: 'Mill Creek buys timber and grain, and mail goes each way, so the train has a load on the way back.',
+      mark: ['aside button.ship', 'Mail Pine Ridge'],
+      tab: 'Trains',
+      done: (g) =>
+        runs(g, pine, mill, 'Timber').some((t) =>
+          t.stops.some((s) => s.town === mill && s.cars.length),
+        ),
+      after: 'Each car is paid for what it carries.',
+    },
+    {
+      id: 'waiting',
+      title: 'See what waits',
+      what: 'Turn on Loads, press 1× or 2×, and watch the stations until the timber is delivered.',
+      why: 'Loads draws what waits at each station. What waits too long wastes away.',
+      mark: ['.tools button', 'Loads'],
+      done: (g) => g.state.markets[mill].delivered.Timber > 0,
+      after: (g) =>
+        `Delivered. Freight and mail have earned ${g.sim.money(g.state.earned)} so far.`,
+    },
+    {
+      id: 'spare',
+      title: 'Try a second train',
+      what: 'Open your train with Inspect map and press Buy another like this.',
+      why: 'The first train already takes most of what there is. See what a second one finds.',
+      mark: ['aside button', 'Buy another like this'],
+      done: (g) => g.state.trains.length > 1,
+      after: 'Two trains now do the work of one.',
+    },
+    {
+      id: 'filled',
+      title: 'Compare the two',
+      what: 'Run the clock for a year or more. Open each train with ‹ › and compare Receipts, and the line under its name.',
+      why: 'Both want the same loads, so one may stand Waiting while the other works. Press Retire train on the spare, or give it another run.',
+      mark: ['.speeds button', '5×'],
+      ready: (g) => !!shown(g),
+      after: 'Buy a train when loads are left waiting.',
+    },
+    {
+      id: 'change',
+      title: 'When things change',
+      what: 'Industries open, close or change in some Januaries, and the economy can turn. The news under the map tells of it.',
+      why: 'Then look under Needs attention, and change cars or routes. In bad times track is cheaper and there is less to carry. A station’s page in Markets can pay for a new industry.',
+      ready: () => true,
+      after: '',
+    },
+  ],
+}
+
+export const lessons: Lesson[] = [first, freight, traffic, money]
 export const lessonOf = (id: string) => lessons.find((l) => l.id === id)

@@ -167,6 +167,64 @@ test('money trouble is real, and less after the lesson', () => {
   assert.equal(state.ending, null)
 })
 
+test('finding freight: the better station, the way back and the spare train', () => {
+  const { sim, state, game, step, read, run, over } = begin('freight')
+  const P = sim.towns.map((t) => t.p)
+  // What there is to pick up in a year at a depot on a square.
+  const offers = (p) => {
+    const area = sim.coverage(p, 1, state.sites, state.people, state.complex)
+    const made = sim.madeAt(area, sim.stationQuote(state, p, 1).people)
+    return (made.Timber ?? 0) + (made.Grain ?? 0)
+  }
+  const beside = sim.cell(4, 4)
+  read('resources')
+  read('compare', () => (game.tab = 'build'))
+  step('station', () => {
+    assert.ok(sim.layTrack(state, [P[0], beside, P[1]]))
+    assert.ok(offers(beside) > offers(P[0]) + 3, 'no more freight')
+    assert.ok(sim.placeStation(state, beside, 1))
+    assert.ok(sim.placeStation(state, P[1], 1))
+  })
+  const stops = shuttle(0, 1, 'Mail')
+  stops[0].cars.push('Timber', 'Grain')
+  step('both', () => assert.ok(sim.dispatch(state, stops, 'american')))
+  step('waiting', () => run(() => state.markets[1].delivered.Timber))
+  // What a year of each way brings, from here.
+  const year = 12 * valley.secondsPerMonth
+  const after = (extra) => {
+    const copy = sim.restore(JSON.stringify(state))
+    if (extra) assert.ok(sim.dispatch(copy, stops, 'american'))
+    const before = copy.earned
+    for (let i = 0; i < 2 * year; i++) sim.tick(copy, 1)
+    return { earned: copy.earned - before, trains: copy.trains }
+  }
+  const one = after(false),
+    two = after(true)
+  assert.ok(two.earned - one.earned < one.earned / 2, 'the spare pays too well')
+  const filled = (t) => (t.loaded[0] + t.loaded[1]) / (t.run[0] + t.run[1])
+  assert.ok(two.earned - one.earned < one.earned / 2, 'the spare pays too well')
+  const took = (t) => t.receipts[0] + t.receipts[1]
+  assert.ok(took(two.trains[1]) < took(two.trains[0]) / 2)
+  step('spare', () => assert.ok(sim.dispatch(state, stops, 'american')))
+  run(() => state.time > 3 * year)
+  read('filled', () => Object.assign(game, { tab: 'inspect', train: 2 }))
+  read('change')
+  over()
+  assert.ok(state.cash > 0)
+})
+
+test('a station in the wrong place can be upgraded to reach the farm', () => {
+  const { lesson, sim, state, game } = begin('freight')
+  const P = sim.towns.map((t) => t.p)
+  sim.layTrack(state, [P[0], P[1]])
+  sim.placeStation(state, P[0], 1)
+  sim.placeStation(state, P[1], 1)
+  const station = lesson.steps.find((s) => s.id === 'station')
+  assert.equal(stepDone(station, game), false)
+  assert.ok(sim.enlarge(state, 0))
+  assert.equal(stepDone(station, game), true)
+})
+
 test('a step done early is passed over', () => {
   const { lesson, sim, state, game } = begin('first')
   sim.layTrack(state, [sim.towns[0].p, sim.towns[1].p])

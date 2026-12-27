@@ -30,6 +30,19 @@ The towns' industries are the standard layout. There are no rivals and signals a
 
 The line to Fairfield is the cheaper one. The starting money pays for the whole lesson and leaves room for a mistake such as an extra train.
 
+### Finding freight
+
+The same untouched valley. The eight steps are:
+
+1. Turn on **Resources** and see who makes and buys what.
+2. Draw two lines, compare **New track** with what **Markets** says each town supplies, and clear them.
+3. Lay track to Mill Creek through the square south-east of Pine Ridge's middle and build a depot there, so that it takes grain from the farm as well as timber. A depot in the middle of the town can be [upgraded](#station-placement) instead.
+4. Buy a train for mail that also takes timber and grain from Pine Ridge, so it has mail to bring back.
+5. Turn on **Loads** and run the clock until the timber arrives.
+6. Buy a second train like it.
+7. Compare the two: they want the same loads, so the second earns far less.
+8. Read where changes in industry and the economy show, and what answers them.
+
 ### Trains in each other’s way
 
 Starts two years into a railroad with signals on: one single track from Pine Ridge to Mill Creek with a depot at each end, and a mail train, a passenger train and two timber trains. They hold each other up enough to raise the [stuck trains](operations.md#signals) notice. The seven steps are:
