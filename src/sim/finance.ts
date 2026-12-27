@@ -348,7 +348,7 @@ export function createFinance(
       (better ? 'Trade is better: ' : 'Trade is worse: ') +
         climates[next].toLowerCase() +
         '.',
-      second,
+      second, 'trade',
     )
   }
 
@@ -416,7 +416,7 @@ export function createFinance(
           : anger >= warning && !safe
             ? ' They may replace you if this goes on.'
             : ''),
-      second,
+      second, 'notes',
     )
   }
 
@@ -508,6 +508,8 @@ export function createFinance(
     report(
       s,
       `The books show ${money(amount)} that nobody can explain. ${excuse(Math.round(embezzled(s.books) / amount))}`,
+      undefined,
+      'notes',
     )
     return amount
   }

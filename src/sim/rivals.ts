@@ -366,7 +366,7 @@ export function createRivals(
         report(
           s,
           rival.name + ' is running extra trains to ' + towns[town].name + '.',
-          second,
+          second, 'rivals',
         )
     }
     rival.cash -= cost * war.extra
@@ -484,7 +484,7 @@ export function createRivals(
         ' to ' +
         towns[town].name +
         '.',
-      second,
+      second, 'rivals',
     )
   }
 
@@ -526,7 +526,7 @@ export function createRivals(
             ' of your ' +
             shares.total +
             ' shares.',
-      second,
+      second, 'notes',
     )
   }
 
@@ -538,7 +538,7 @@ export function createRivals(
     rival.cash += Math.round(shares.price * lot)
     rival.stake -= lot
     if (!rival.stake)
-      report(s, rival.name + ' has sold its shares in your railway.', second)
+      report(s, rival.name + ' has sold its shares in your railway.', second, 'notes')
   }
 
   // Repays its bond when it can, then buys its own shares with a large surplus
@@ -607,7 +607,7 @@ export function createRivals(
     rival.routes.push({ a: from, b: town, edges })
     if (s.stations[town] >= 0) startWar(s, town, second)
     else
-      report(s, rival.name + ' has built to ' + towns[town].name + '.', second)
+      report(s, rival.name + ' has built to ' + towns[town].name + '.', second, 'rivals')
   }
 
   // At the end of a fiscal period each contested town looks at the service it
@@ -623,14 +623,14 @@ export function createRivals(
         s.wars[town] = null
         withdraw(s, rival, town)
         s.opened[town] = months(s.calendar, second)
-        report(s, name + ' chose your railway over ' + rival.name + '.', second)
+        report(s, name + ' chose your railway over ' + rival.name + '.', second, 'rivals')
       } else if (war.periods >= votingPeriods && share <= 1 - majority) {
         s.wars[town] = null
         evict(s, town)
         report(
           s,
           name + ' chose ' + rival.name + '. Your line there is gone.',
-          second,
+          second, 'rivals',
         )
       } else {
         war.service = [0, 0]
@@ -641,7 +641,7 @@ export function createRivals(
             ' gives you ' +
             Math.round(share * 100) +
             '% of its vote. The rate war goes on.',
-          second,
+          second, 'rivals',
         )
       }
     })

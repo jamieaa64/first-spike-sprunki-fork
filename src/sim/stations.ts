@@ -298,7 +298,7 @@ export function createStations({
     report(
       s,
       'Rate war with ' + rival.name + ' in ' + towns[town].name + '.',
-      second,
+      second, 'rivals',
     )
   }
 

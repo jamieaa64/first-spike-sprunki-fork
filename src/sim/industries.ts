@@ -416,7 +416,7 @@ export function createIndustries(
         n + 1 <= goal ? catchUp[lively] : lively && n < goal + lead ? boom : 0
       if (n >= largestTown || random(s) >= chance) return
       s.people[i]++
-      if (s.people[i] % 5 === 0) report(s, `${name} is growing.`, second)
+      if (s.people[i] % 5 === 0) report(s, `${name} is growing.`, second, 'notes')
     })
     s.lively = s.lively.map(() => false)
   }
@@ -478,7 +478,7 @@ export function createIndustries(
       if (!n || Math.floor(random(s) * largestTown) < n) continue
       s.people[i]++
       if (s.people[i] % 5 === 0)
-        report(s, `${towns[i].name} is growing.`, second)
+        report(s, `${towns[i].name} is growing.`, second, 'notes')
     }
   }
 

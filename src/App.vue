@@ -84,6 +84,8 @@ import { launch, rivalColors, viewSize, type MapTarget } from './map'
 import { board, lay, squareInfo, waiting } from './board'
 import { moments } from './moments'
 import RailwayMoment from './RailwayMoment.vue'
+import Newspaper from './Newspaper.vue'
+import { desks, frontPage, type Desk, type Story } from './press'
 import {
   type Cargo,
   cargoNames,
@@ -342,7 +344,14 @@ const operatingResult = (book: Book) =>
   operating.reduce((sum, a) => sum + book[a], 0)
 const points = ref<number[]>([]),
   tab = ref<
-    'inspect' | 'build' | 'trains' | 'markets' | 'books' | 'signals' | 'rivals'
+    | 'inspect'
+    | 'build'
+    | 'trains'
+    | 'markets'
+    | 'books'
+    | 'shares'
+    | 'signals'
+    | 'rivals'
   >(state.trains.length ? 'inspect' : 'build'),
   // The tile chosen on the Signals tab, or for a second track or a tower.
   spot = ref(-1),
@@ -394,7 +403,7 @@ const hint = computed(() => {
     : start
 })
 const inspecting = computed(() =>
-  ['inspect', 'markets', 'books', 'rivals'].includes(tab.value),
+  ['inspect', 'markets', 'books', 'shares', 'rivals'].includes(tab.value),
 )
 // The opening plays once a visit. After that, Menu opens straight to its menu.
 const seen = 'first-spike:seen'
@@ -1463,10 +1472,61 @@ watch(
         : 'The priority shipment was withdrawn.'
   },
 )
+// The newspaper on the map. Several items of news can come between two looks.
+const papersKey = 'first-spike:papers'
+const wanted = reactive<Record<string, boolean>>(
+  Object.fromEntries(Object.keys(desks).map((desk) => [desk, true])),
+)
+try {
+  Object.assign(wanted, JSON.parse(localStorage.getItem(papersKey) ?? '{}'))
+} catch {
+  // Every kind of news, then.
+}
+watch(wanted, () => {
+  try {
+    localStorage.setItem(papersKey, JSON.stringify(wanted))
+  } catch {
+    // The choice lasts as long as the page.
+  }
+})
+// How long a paper lies on the map, in milliseconds.
+const reading = 7000
+const paper = shallowRef<{ second: number; stories: Story[] }>()
+let read = state.news?.second ?? -1
+let folded = 0
+function printPaper() {
+  const fresh = [state.news, ...state.papers].filter(
+    (item) => item && item.second > read,
+  )
+  read = state.news!.second
+  const stories = frontPage(
+    fresh.flatMap((item) => item!.stories),
+    (desk: Desk) => wanted[desk],
+  )
+  if (!stories.length || state.ending) return
+  clearTimeout(folded)
+  paper.value = { second: read, stories }
+  folded = window.setTimeout(foldPaper, reading)
+}
+function foldPaper() {
+  clearTimeout(folded)
+  paper.value = undefined
+}
+onUnmounted(foldPaper)
+// Named after the first town with a station.
+const paperTown = computed(
+  () =>
+    towns.value[state.stations.findIndex((p) => p >= 0)]?.name ?? 'Railroad',
+)
 watch(
   () => state.news,
   (now) => {
-    if (!now) return
+    if (!now) {
+      read = -1
+      foldPaper()
+      return
+    }
+    printPaper()
     message.value = now.text
     // Wars get no jingle.
     if (/flood has washed out|are lost|is lost/.test(now.text))
@@ -1626,6 +1686,22 @@ onUnmounted(() => {
       <small>Fares · {{ state.passengers.riders }} riders</small
       ><strong>{{ money(state.passengers.fares) }}</strong>
     </div>
+    <div>
+      <small>Economy</small
+      ><strong
+        ><button title="Shares and bonds" @click="show('shares')">
+          {{ climates[state.climate] }}
+        </button></strong
+      >
+    </div>
+    <div>
+      <small>Your shares</small
+      ><strong
+        ><button title="Shares and bonds" @click="show('shares')">
+          {{ perShare(state.shares.price) }}
+        </button></strong
+      >
+    </div>
   </header>
   <main>
     <section>
@@ -1728,20 +1804,31 @@ onUnmounted(() => {
               : 'Adding route stops'
         }}</span>
       </div>
-      <div
-        id="map"
-        tabindex="0"
-        role="application"
-        aria-label="Railway map. Use arrow keys to inspect squares."
-        aria-describedby="square-key"
-        @keydown="moveSquare"
-        @focus="square < 0 && (square = 0)"
-        :class="{ inspect: inspecting }"
-        :style="{
-          aspectRatio: display.width + '/' + display.height,
-          '--ratio': display.width / display.height,
-        }"
-      ></div>
+      <div class="sheet">
+        <div
+          id="map"
+          tabindex="0"
+          role="application"
+          aria-label="Railway map. Use arrow keys to inspect squares."
+          aria-describedby="square-key"
+          @keydown="moveSquare"
+          @focus="square < 0 && (square = 0)"
+          :class="{ inspect: inspecting }"
+          :style="{
+            aspectRatio: display.width + '/' + display.height,
+            '--ratio': display.width / display.height,
+          }"
+        ></div>
+        <Newspaper
+          v-if="paper"
+          :key="paper.second"
+          :place="paperTown"
+          :date="dated(paper.second)"
+          :stories="paper.stories"
+          :plain="solemn(scenario.id, year)"
+          @close="foldPaper"
+        />
+      </div>
       <div id="square-key" aria-live="polite">
         <template v-if="square >= 0"
           ><b>Square {{ sim.x(square) }}, {{ sim.y(square) }}</b>
@@ -1818,6 +1905,12 @@ onUnmounted(() => {
           <b>{{ dated(second) }}.</b> {{ text }}
         </p>
         <p v-if="!state.papers.length">No earlier news.</p>
+        <fieldset class="desks">
+          <legend>Newspapers on the map</legend>
+          <label v-for="(name, desk) in desks" :key="desk">
+            <input v-model="wanted[desk]" type="checkbox" /> {{ name }}
+          </label>
+        </fieldset>
       </details>
 
       <p v-if="famous && !state.ending" class="tip">
@@ -1868,13 +1961,18 @@ onUnmounted(() => {
             'signals',
             'markets',
             'rivals',
+            'shares',
             'books',
           ] as const"
           :class="{ on: tab === name }"
           :aria-pressed="tab === name"
           @click="show(name)"
         >
-          {{ name[0].toUpperCase() + name.slice(1) }}
+          {{
+            name === 'shares'
+              ? 'Shares & bonds'
+              : name[0].toUpperCase() + name.slice(1)
+          }}
           <span v-if="name === 'books' && unread">· new report</span>
         </button>
       </nav>
@@ -2722,6 +2820,10 @@ onUnmounted(() => {
         </p>
         <CareerScore :result="result" :money="money" :takings="takings" />
         <p><button @click="leave">Retire now</button></p>
+      </template>
+      <template v-else-if="tab === 'shares'">
+        <h2>The economy</h2>
+        <p>{{ economy }} It can change each January.</p>
         <h2>Shares</h2>
         <p>
           <b>{{ perShare(state.shares.price) }} a share.</b> Your treasury holds
@@ -2764,7 +2866,7 @@ onUnmounted(() => {
         </p>
         <h2>Bonds</h2>
         <p>
-          {{ economy }} {{ state.bonds.length }}
+          {{ state.bonds.length }}
           {{ state.bonds.length === 1 ? 'bond' : 'bonds' }} of
           {{ money(bondValue) }} outstanding, costing
           {{ money(sim.yearlyInterest(state)) }} a year.
@@ -3527,6 +3629,26 @@ header form {
 header small {
   color: #efc578;
 }
+header strong button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px dotted #efc578;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+.sheet {
+  position: relative;
+}
+.desks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 10px 0;
+  border: 1px solid #cab993;
+}
 strong {
   display: block;
   font-size: 23px;
@@ -3772,7 +3894,7 @@ footer select {
     padding-block: 12px;
   }
   header div:not(:first-child) {
-    flex: 1;
+    flex: 1 0 28%;
     min-width: 0;
   }
   header small {

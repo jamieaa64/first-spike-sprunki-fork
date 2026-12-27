@@ -33,7 +33,8 @@ export { engines, shuttle }
 export { depot } from './stations.ts'
 export { landShare } from './sim/removal.ts'
 export { player, version } from './sim/state.ts'
-export type { Edge, News, State } from './sim/state.ts'
+export type { Edge, State } from './sim/state.ts'
+export type { News } from './press.ts'
 
 export function createSimulation(scenario: Scenario) {
   const land = createLand(scenario)
@@ -187,14 +188,14 @@ export function createSimulation(scenario: Scenario) {
         if (month % 12 === 0) serveYear(s)
         if (!s.ending && month >= 12 * s.years) {
           s.ending = 'retired'
-          report(s, `Your ${s.years} years are up. You have retired.`, i)
+          report(s, `Your ${s.years} years are up. You have retired.`, i, 'notes')
         }
         const now = date(s.calendar, i)
         const served = s.stations.flatMap((p, t) =>
           p >= 0 && towns[t] ? [towns[t].name] : [],
         )
         const odd = !s.ending && oddNews(scenario.id, now.year, now.month, served)
-        if (odd) report(s, odd, i)
+        if (odd) report(s, odd, i, 'world')
         const tent = s.ending ? -1 : circusAt(s, i)
         if (tent >= 0)
           report(

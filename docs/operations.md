@@ -301,7 +301,7 @@ Pay rates and the engines for sale depend on the year.
 
 ### The economy
 
-The economy is in one of five states, shown on **Books**, **Markets** and **Build**. A game starts in Normal times. Each January there is a one in three chance of a change. Times usually improve a step, but can slip back, and a Boom can end in a Panic.
+The economy is in one of five states, shown at the top of the screen and on **Shares & bonds**, **Markets** and **Build**. A game starts in Normal times. Each January there is a one in three chance of a change. Times usually improve a step, but can slip back, and a Boom can end in a Panic.
 
 | State | Track price, goods, riders and rival income | Added to the bond rate |
 | --- | --- | ---: |
@@ -1055,6 +1055,14 @@ The smaller pay shows in route quotes as well. Priority shipment fees do not cha
 
 Each year of service earns points. The level gives 2, 6, 10 or 14. Cutthroat rivals add 1, 1, 2 or 2, and so do signals. The factor is five times the average, so it runs from 10% to 90%. Signals count only for a year in which they were never off. Before the first year ends, the settings of the moment stand for the average.
 
+### Newspapers
+
+**Current behavior.** When something happens, a small newspaper lands on the map for seven seconds. It is named after your first town with a station. The economy leads, then your railroad, other railroads and news from elsewhere. It holds three stories, and only the first on a phone. The map can be used through it, and its cross puts it away. It does not stop the clock.
+
+Share prices and small growth of towns are never printed. They are in the news below the map, with everything else. Open that list to choose which kinds of news make a newspaper. A map's [quiet years](#surprises) get a paper without a flourish.
+
+The original also had small newspapers, with financial, railroad and local news that could each be turned off (M 22). There the financial news was mostly about rivals' dealings in stock. Ours is about the economy, because the owner wanted shares kept out of the papers.
+
 ### Retiring
 
 The career ends when its last year does. You can also choose **Retire now** on Books at any earlier time. Either way the clock stops. Dismissal and takeover end the game as before. Books shows what retiring now would bring.
@@ -1141,7 +1149,7 @@ Holding a town and winning it are different. Before the first vote, plan for eno
 
 ## Bonds, stock and takeovers
 
-These follow the original (M 95–98 and 111–112, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). [Research](research.md) lists what is ours. The **Books** tab has **Shares** and **Bonds** below the accounts. The rules are in [finance.ts](../src/finance.ts).
+These follow the original (M 95–98 and 111–112, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). [Research](research.md) lists what is ours. The **Shares & bonds** tab has the economy, your shares and your bonds. The figures for the economy and your share price at the top of the screen open it. The rules are in [finance.ts](../src/finance.ts).
 
 ### Bonds
 
@@ -1151,7 +1159,7 @@ The next bond's rate is 4%, plus 1 for each bond outstanding (every second one o
 
 Selling a bond brings in $4,000. Repaying costs $4,000 and retires the most expensive one first. A bond keeps its rate.
 
-**Refinance** repays the most expensive bond and sells a new one in its place. Books shows it only when the new rate would be lower, with the saving in interest. It needs $4,000 in hand, because the old bond is repaid first. The original's manual advises doing this in a boom (M 103). Nothing tells you when the chance has come, and it lowers no debt.
+**Refinance** repays the most expensive bond and sells a new one in its place. **Shares & bonds** shows it only when the new rate would be lower, with the saving in interest. It needs $4,000 in hand, because the old bond is repaid first. The original's manual advises doing this in a boom (M 103). Nothing tells you when the chance has come, and it lowers no debt.
 
 ### Shares
 

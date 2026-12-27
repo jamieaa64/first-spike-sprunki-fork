@@ -1,5 +1,6 @@
 // Everything that changes during a game, as plain data that can be saved, and the
 // few helpers that every other part uses.
+import type { Desk, News } from '../press.ts'
 import { dollar } from '../prices.ts'
 import {
   type Calendar,
@@ -31,10 +32,9 @@ import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
-export const version = 44
+export const version = 45
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
-export type News = { second: number; text: string }
 // The longest name a railroad can have.
 export const nameLimit = 48
 // How much old news a railway keeps.
@@ -186,14 +186,24 @@ export function createState(
 
   const year = (s: State) => date(s.calendar, s.time).year
 
-  function report(s: State, text: string, second = Math.floor(s.time)) {
+  function report(
+    s: State,
+    text: string,
+    second = Math.floor(s.time),
+    desk: Desk = 'local',
+  ) {
+    const story = { desk, text }
     // Several towns can vote in the same second.
     if (s.news?.second === second) {
-      s.news = { second, text: s.news.text + ' ' + text }
+      s.news = {
+        second,
+        text: s.news.text + ' ' + text,
+        stories: [...s.news.stories, story],
+      }
       return
     }
     if (s.news) s.papers = [s.news, ...s.papers].slice(0, maxPapers)
-    s.news = { second, text }
+    s.news = { second, text, stories: [story] }
   }
 
   function random(s: State) {

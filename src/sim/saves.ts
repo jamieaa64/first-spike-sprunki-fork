@@ -1,4 +1,5 @@
 // Reading a saved game and refusing one that does not make sense.
+import { desks } from '../press.ts'
 import { dollar } from '../prices.ts'
 import {
   version,
@@ -380,7 +381,10 @@ export function createSaves(
       }) &&
       s.papers.length <= maxPapers &&
       [...(s.news === null ? [] : [s.news]), ...s.papers].every(
-        ({ text, second }) => typeof text === 'string' && count(second),
+        ({ text, second, stories }) =>
+          count(second) &&
+          stories.every(({ desk }) => desk === 'notes' || desk in desks) &&
+          text === stories.map((story) => story.text).join(' '),
       )
     )
   }
