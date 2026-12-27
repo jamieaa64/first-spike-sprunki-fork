@@ -287,7 +287,7 @@ Changed. Takes effect from the next station.   [Undo]
 
 Each step can be published by itself.
 
-**Current behavior:** steps 1 and 2 were built on 2026-12-27. The other steps are proposals.
+**Current behavior:** steps 1 to 3 were built on 2026-12-27. The other steps are proposals.
 
 1. Previous and next train, their keys, and the panel that stays beside the map.
 2. **Buy another like this**, and engine orders for all trains shown.

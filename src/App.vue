@@ -1043,6 +1043,7 @@ function save() {
 function show(next: typeof tab.value) {
   market.value = null
   siteTile.value = null
+  stack.value = []
   tab.value = next
   if (next === 'trains') list.value = 'trains'
   if (next === 'markets') list.value = 'stations'
@@ -1279,10 +1280,24 @@ function surveyFrom(i: number) {
   tool.value = 'track'
   startAt(i)
 }
-function mapClick({ p, train, town, cargo: product }: MapTarget) {
+// The trains that shared the spot where the map was clicked.
+const stack = ref<number[]>([])
+function openStacked(id: number, trains: number[]) {
+  inspectTrain(id)
+  stack.value = [...trains].sort((a, b) => a - b)
+}
+// Whether a click on a train opens it. Stations, signals and work under way on
+// a line or a route come first.
+const opensTrains = (p: number) =>
+  inspecting.value ||
+  (!state.stations.includes(p) &&
+    ((tab.value === 'trains' && !edited.value) ||
+      (tab.value === 'signals' && !sim.signalled(state).includes(p)) ||
+      (laying.value && !points.value.length)))
+function mapClick({ p, train, trains = [], town, cargo: product }: MapTarget) {
   if (state.ending) return
+  if (train !== undefined && opensTrains(p)) return openStacked(train, trains)
   if (!inspecting.value) return choose(p)
-  if (train !== undefined) return inspectTrain(train)
   if (town !== undefined) {
     if (product) cargo.value = product
     return inspectTown(town)
@@ -2230,6 +2245,18 @@ onUnmounted(() => {
               @click="stepTrain(1)"
             >
               ›
+            </button>
+          </div>
+          <p v-if="stack.length > 1">{{ stack.length }} trains stand here:</p>
+          <div v-if="stack.length > 1" class="buyers stack">
+            <button
+              v-for="id in stack"
+              :key="id"
+              :class="{ on: id === selected.id }"
+              :aria-pressed="id === selected.id"
+              @click="openStacked(id, stack)"
+            >
+              № {{ id }}
             </button>
           </div>
           <h2>{{ selected.name || unbroken(engineModel(selected.engine)!.name) }}</h2>
@@ -4014,6 +4041,10 @@ aside {
   padding: 20px;
   border: 1px solid #cab993;
   box-shadow: 0 4px 0 #d8cbb0;
+}
+.stack {
+  max-height: 120px;
+  overflow-y: auto;
 }
 .stepper {
   display: flex;

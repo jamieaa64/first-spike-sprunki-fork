@@ -46,6 +46,8 @@ const sheetZoom = 0.3
 export type MapTarget = {
   p: number
   train?: number
+  // Every train at this point, the one on top first.
+  trains?: number[]
   town?: number
   cargo?: Cargo
 }
@@ -502,14 +504,13 @@ export function launch(
   }
   function select({ x: a, y: b }: { x: number; y: number }) {
     const tile = { p: cell(Math.floor(a / size), Math.floor(b / size)) }
-    if (plan().inspecting) {
-      for (let i = hits.length - 1; i >= 0; i--) {
-        const h = hits[i]
-        if (a >= h.x && b >= h.y && a < h.x + h.w && b < h.y + h.h)
-          return choose(h.target)
-      }
-    }
-    choose(tile)
+    const here = hits
+      .filter((h) => a >= h.x && b >= h.y && a < h.x + h.w && b < h.y + h.h)
+      .map(({ target }) => target)
+      .reverse()
+    const trains = [...new Set(here.flatMap(({ train }) => train ?? []))]
+    if (plan().inspecting && here.length) choose({ ...here[0], trains })
+    else choose(trains.length ? { ...tile, train: trains[0], trains } : tile)
   }
   // Whether a drag from this square lays track. It goes on from the end of the
   // line, or starts one at a town or on the player's track. With the whole map
@@ -1376,7 +1377,9 @@ export function launch(
         const a = pos.x * size + 20,
           b = pos.y * size + 20
         if (underground(pos.from, pos.to, a, b)) return false
-        hit(a - 14, b - 14, 28, 28, { p: train.last, train: train.id })
+        // Easy to hit from farther away too.
+        const r = Math.max(14, 12 / camera.zoom)
+        hit(a - r, b - r, 2 * r, 2 * r, { p: train.last, train: train.id })
         ctx.save()
         ctx.translate(a, b)
         ctx.rotate(pos.angle)
