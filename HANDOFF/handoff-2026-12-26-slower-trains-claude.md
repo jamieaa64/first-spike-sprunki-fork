@@ -9,8 +9,11 @@ The owner said the trains appear to be too fast. They were. On December 25 the c
 - The three small maps have the same pace in squares. They do not slow to a quarter, though their squares stand for four.
 - Tests, the guide's worked examples, the atlas and the balance measurements follow the new pace.
 
+## Rate wars
+
+A rival's service was set when towns sent far more than they do now, so a war could hardly be won. The rival is now credited with what goes to waste at the player's station, as in R, plus a little of its own.
+
 ## Next
 
-1. Rate wars. A rival is credited `0.35 × (1 + routes)` carloads a month, set when towns sent far more than they do now. A town now sends so little that a war can hardly be won. In R (`_station_rate_war_score_result` in `backend.ml`) the rival is credited with what goes to waste at the player's station.
-2. Local and Express trains.
-3. India, after showing the owner the open questions.
+1. Local and Express trains.
+2. India, after showing the owner the open questions.

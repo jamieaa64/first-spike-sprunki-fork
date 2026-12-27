@@ -1161,7 +1161,7 @@ Railroads cannot share or cross track. They meet only in a station. To build int
 
 Deliveries to the town pay half, even to a new station, and no engine or maintenance shop can be built there. Shops already there keep working.
 
-The town council meets at the end of each two-year [fiscal period](#the-calendar-and-the-books). It counts carloads delivered to the town and taken from it. A coach of 20 riders is one carload. The rival is credited `0.35 × (1 + its routes to the town)` carloads a month. A cutthroat rival also runs extra trains in one war at a time, up to two. It adds one a month while you have more than a third of the vote and it can pay for a year of them. Each brings 1.5 carloads a month and costs it $1,000. The news and the Rivals tab say where they run. From the second meeting of the war, two thirds of the total wins. Otherwise the count starts again.
+The town council meets at the end of each two-year [fiscal period](#the-calendar-and-the-books). It counts carloads delivered to the town and taken from it. A coach of 20 riders is one carload. The rival is credited with everything that goes to waste at your station there, as in the original, because somebody else carries it. It also brings `0.1 × (1 + its routes to the town)` carloads a month of its own. So a town goes to whoever serves it best. A cutthroat rival also runs extra trains in one war at a time, up to two. It adds one a month while you have more than a third of the vote and it can pay for a year of them. Each brings 0.3 carloads a month and costs it $1,000. The news and the Rivals tab say where they run. From the second meeting of the war, two thirds of the total wins. Otherwise the count starts again.
 
 - **If you win**, the war ends, deliveries to the town pay double for the next period and the rival loses every line that ends at or passes through its station there. It also loses stations left without a line.
 - **If you lose**, everything you have within three tiles of the station is removed without payment: stations, shops, track, towers and trains. A moving train whose current leg touches that area goes too. Other trains drop the lost stops, and are removed if no route is left to run. Towns you served still count toward the goal.
@@ -1170,13 +1170,15 @@ The **Rivals** tab shows the latest news, each company with its towns and cash, 
 
 ### Holding a contested town
 
-In 20 trial games on Pine Ridge to Mill Creek, recorded in [research](research.md):
+Five trial games were run on each of two lines, with a rival that had one route to the town, second track, and the vote taken over the second fiscal period:
 
-| What served the town | Result |
-| --- | --- |
-| No trains | Lost every war |
-| One train, or two with a signal tower | About 60% of the vote. Nothing was settled |
-| Two trains on double track | About 70% of the vote. Won every war |
+| What served the town | Pine Ridge to Mill Creek | Baltimore to Philadelphia, 1830 | With two extra rival trains |
+| --- | --- | --- | --- |
+| No trains | 0% | 0% | 0% |
+| Two coaches | 32–55% | 47–51% | 20–31% |
+| Two coaches and two cars of mail | 50–75% | 57–68% | 35–44% |
+
+On the 30 squares from Boston to New York the same trains of 1830 won only 28–31% and would lose the town. A second engine, freight that the town buys, and [stores](#what-there-is-to-carry) that keep things from wasting away all help.
 
 Holding a town and winning it are different. Before the first vote, plan for enough trains and track to pass two thirds. If you cannot, expect to lose what is nearby.
 

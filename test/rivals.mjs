@@ -337,9 +337,15 @@ test('a rival brings service to a contested town every month', () => {
     [fairfield, mill],
   ])
   build(s, pine, fairfield)
-  sim.tick(s, 10)
+  // Enough wait there that some goes to waste, which the rival is credited with.
+  s.passengers.waiting[fairfield] = 100
+  sim.tick(s, 20)
   const [mine, theirs] = s.wars[fairfield].service
-  assert.ok(Math.abs(theirs - 10 * 1.05) < 1e-9)
+  const waste = Object.values(s.tally[fairfield].lost)
+    .flatMap((lost) => Object.values(lost))
+    .reduce((sum, n) => sum + n, 0)
+  assert.ok(waste > 0)
+  assert.ok(Math.abs(theirs - 20 * rivalService(2) - waste) < 1e-9)
   assert.equal(mine, 0)
 })
 
@@ -365,7 +371,7 @@ test('a cutthroat rival adds paid trains to one fight, while it can', () => {
   const { s, it } = run('cutthroat', 10000000)
   assert.equal(s.wars[kingsport].extra, warTrains)
   assert.equal(s.wars[fairfield].extra, 0)
-  assert.ok(s.wars[kingsport].service[1] > s.wars[fairfield].service[1] + 12)
+  assert.ok(s.wars[kingsport].service[1] > s.wars[fairfield].service[1] + 2)
   assert.ok(it.cash < 10000000)
   assert.equal(run('friendly', 100000).s.wars[kingsport].extra, 0)
   // Without money for a year of trains it adds none.

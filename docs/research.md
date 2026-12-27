@@ -390,6 +390,8 @@ The numbers come from R. `src/rails_lib/backend/train.ml` multiplies pay by seve
 
 Our own choices are these. The level names, posts, thresholds and words are ours. The thresholds are set for our smaller sums of money. A basic economy lets every station at a moderate city take all cargos (M 17). The manual gives no size, so size three is our own. All three options together bring the factor to 100%, as in M 18. A year counts signals only if they were on all of it, so switching them on just before January gains nothing. The manual lets a president raise the level and play on. We end the game.
 
+**Rate wars.** R scores a war by class of cargo. The player's score is what trains took from the station. The rival's is what went to waste there, and each side also scores for the kinds of goods it brings. Twice the other's score wins (`_station_rate_war_score_result` in `backend.ml`). Ours counts carloads instead of scores, with two thirds of the total to win, which is the same as twice the other's. The small service a rival brings by itself, and the extra trains of a cutthroat one, are ours.
+
 R also halves height differences on the two easier levels. We have not done this, because routes and their times are worked out without the game's level. Its other level effects concern things we do not have or model differently: slums, the opening share price, interest after bankruptcy, supplies lost in a rate war and a rival's appetite for takeovers.
 
 ## Still unverified

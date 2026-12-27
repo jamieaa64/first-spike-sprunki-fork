@@ -125,7 +125,7 @@ export function createSimulation(scenario: Scenario) {
   const { areasOf, crowd, madeAt } = places
   const { closeMonth, moveClimate, holdings, meet, serveYear, joinSides } = finance
   const { seekPriority, fee, closePriority } = priority
-  const { runRivals } = rivals
+  const { runRivals, concede } = rivals
   const { flood, breakDown, plunges, wreck, collision } = accidents
   const { develop } = industries
   const { report } = state
@@ -162,7 +162,10 @@ export function createSimulation(scenario: Scenario) {
       )
       if (s.stations[i] < 0) return
       count(s.tally[i].lost[0], lost)
-      for (const n of Object.values(lost)) s.work[0].lost += n
+      for (const n of Object.values(lost)) {
+        s.work[0].lost += n
+        concede(s, i, n)
+      }
     })
     if (second % 8 === 0) reorder(areas, s.markets)
   }

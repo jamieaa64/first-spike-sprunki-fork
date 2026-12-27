@@ -372,6 +372,13 @@ export function createRivals(
     war.service[1] += warTrainService * war.extra
   }
 
+  // What the player leaves to waste in a contested town, the rival carries.
+  function concede(s: State, town: number, carloads: number) {
+    const war = s.wars[town]
+    const rival = war && s.rivals.find(({ id }) => id === war.rival)
+    if (rival && !controls(rival)) war.service[1] += carloads
+  }
+
   function runRivals(s: State, second: number) {
     if (s.competition === 'off') return
     const month = months(s.calendar, second)
@@ -775,6 +782,6 @@ export function createRivals(
     return true
   }
 
-  return { orderQuote, orderTrack, runRivals, evict }
+  return { orderQuote, orderTrack, runRivals, concede, evict }
 }
 export type RivalsPart = ReturnType<typeof createRivals>
