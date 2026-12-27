@@ -80,6 +80,8 @@ function press() {
 }
 function key(event: KeyboardEvent) {
   if (scene.value === 'menu') {
+    // The locomotive guide may lie over the menu.
+    if (document.querySelector('dialog[open]:not(.intro)')) return
     // The arrow keys walk a menu, as they did then.
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
     if (!step || (event.target as Element).tagName === 'SELECT') return
@@ -192,7 +194,7 @@ onUnmounted(() => {
           <button @click="show('new')">New railroad</button>
           <button v-if="menuOnly" @click="emit('saveFile')">Save to file</button>
           <button @click="emit('loadFile')">Load from file</button>
-          <button @click="emit('engines')">Locomotives</button>
+          <button class="engines" @click="emit('engines')">Locomotives</button>
           <button @click="show('sound')">Sound</button>
           <button @click="show('credits')">Credits</button>
           <button v-if="menuOnly" @click="emit('close')">Back to the game</button>

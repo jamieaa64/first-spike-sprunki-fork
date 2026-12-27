@@ -20,8 +20,15 @@ const props = defineProps<{
   initial: string
   stops?: Stop[]
   train?: Train
+  // Opened from the menu, for every region and apart from any railway.
+  regions?: { id: string; title: string }[]
+  region?: string
 }>()
-const emit = defineEmits<{ close: []; choose: [id: string] }>()
+const emit = defineEmits<{
+  close: []
+  choose: [id: string]
+  region: [id: string]
+}>()
 const dialog = ref<HTMLDialogElement>()
 onMounted(() => dialog.value!.showModal())
 const year = props.sim.year(props.state)
@@ -58,6 +65,7 @@ const trial = computed(() =>
 )
 const availability = computed(() => {
   const m = model.value
+  if (props.regions) return `Sold ${m.year}–${lastSaleYear(m)}`
   if (year < m.year) return 'Arrives in ' + m.year
   if (!forSale(m, year)) return 'Out of production'
   return 'In the shop'
@@ -68,9 +76,21 @@ const availability = computed(() => {
   <dialog ref="dialog" aria-labelledby="guide-title" @close="emit('close')">
     <div class="mast">
       <div>
-        <small>{{ state.name || 'New railroad' }} · {{ year }} · Paused</small>
+        <small v-if="regions">Prices of {{ year }}</small>
+        <small v-else>{{ state.name || 'New railroad' }} · {{ year }} · Paused</small>
         <h2 id="guide-title">Locomotive guide</h2>
       </div>
+      <select
+        v-if="regions"
+        :value="region"
+        aria-label="Region"
+        autofocus
+        @change="emit('region', ($event.target as HTMLSelectElement).value)"
+      >
+        <option v-for="r in regions" :key="r.id" :value="r.id">
+          {{ r.title }}
+        </option>
+      </select>
       <button @click="dialog?.close()">Close</button>
     </div>
     <div class="spread">
@@ -106,7 +126,7 @@ const availability = computed(() => {
           <span
             ><b>{{ unbroken(m.name) }}</b
             ><br />{{ m.year }}–{{ lastSaleYear(m) }}
-            <i v-if="forSale(m, year)">Available</i></span
+            <i v-if="!regions && forSale(m, year)">Available</i></span
           >
           <b>{{ mph(m, cars, grade) }} mph</b>
         </button>
@@ -231,6 +251,15 @@ dl {
 }
 .mast small {
   color: #eabc73;
+}
+.mast {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mast select {
+  width: auto;
+  margin: 0 0 0 auto;
+  color: #163b32;
 }
 .mast button {
   border-color: #bfa872;

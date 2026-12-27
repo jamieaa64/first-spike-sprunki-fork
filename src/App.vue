@@ -49,7 +49,7 @@ import Efficiency from './Efficiency.vue'
 import PeriodReport from './PeriodReport.vue'
 import CareerScore from './CareerScore.vue'
 import { career, levels, type Level } from './career.ts'
-import { catalog, engineModel } from './engines'
+import { catalog, engineModel, type Stock } from './engines'
 import { averageMph, miles, speeds, unbroken } from './units'
 import {
   amenities,
@@ -564,6 +564,26 @@ function listen() {
 const guide = ref<{ initial: string; stops?: Stop[]; train?: Train } | null>(
   null,
 )
+// The menu shows the locomotives of every region, each at its first map's prices.
+const regionNames: Record<Stock, string> = {
+  america: 'America',
+  britain: 'Britain',
+  europe: 'Europe',
+  japan: 'Japan',
+  africa: 'South Africa',
+}
+const regions = Object.entries(regionNames).map(([id, title]) => ({ id, title }))
+const shownRegion = ref<string | null>(null)
+const showroom = computed(() => {
+  const map = scenarios.find((s) => (s.stock ?? 'america') === shownRegion.value)
+  if (!map) return null
+  const sim = createSimulation(map)
+  return { sim, state: sim.fresh(), initial: sim.stock[0].id }
+})
+function closeShowroom() {
+  shownRegion.value = null
+  nextTick(() => document.querySelector<HTMLElement>('.intro .engines')?.focus())
+}
 function compareEngines(train?: Train) {
   guide.value = train
     ? { initial: train.engine, train, stops: train.stops }
@@ -3205,10 +3225,16 @@ onUnmounted(() => {
     @save-file="saveFile"
     @load-file="picker?.click()"
     @begin="begin"
-    @engines="
-      closeMenu(),
-      (guide = { initial: engine })
-    "
+    @engines="shownRegion = scenario.stock ?? 'america'"
+  />
+  <EngineGuide
+    v-if="showroom"
+    :key="shownRegion!"
+    v-bind="showroom"
+    :regions="regions"
+    :region="shownRegion!"
+    @region="shownRegion = $event"
+    @close="closeShowroom"
   />
   <EngineGuide
     v-if="guide"

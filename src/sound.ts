@@ -280,6 +280,11 @@ export function sounds() {
     if (!ctx) {
       ctx = new AudioContext()
       play = player(ctx, () => settings.speaker)
+      // No music from a tab that nobody can see.
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) void ctx!.suspend()
+        else void ctx!.resume()
+      })
     }
     if (ctx.state === 'suspended') void ctx.resume()
   }
