@@ -32,3 +32,4 @@ If the computer is busy, some of the longer test files can take over a minute. R
 
 1. Wait for the owner's next notes from play.
 2. India is built, see the [map](handoff-2026-12-27-india-map-claude.md) and the [locomotives](handoff-2026-12-27-india-locomotives-claude.md). It has not been played by hand.
+3. The [interface study](../docs/interface-study.md) counts the clicks and proposes five steps. The owner has not chosen yet.
