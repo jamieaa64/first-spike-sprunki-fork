@@ -40,6 +40,7 @@ const emit = defineEmits<{
   receive: [data: string, code: string]
   open: [id: string]
   engines: []
+  handbook: []
   begin: [
     map: string,
     year: number,
@@ -229,6 +230,7 @@ onUnmounted(() => {
             Earlier copies
           </button>
           <button class="engines" @click="emit('engines')">Locomotives</button>
+          <button @click="emit('handbook')">Handbook</button>
           <button @click="show('sound')">Sound</button>
           <button @click="show('credits')">Credits</button>
           <button v-if="menuOnly" @click="emit('close')">Back to the game</button>

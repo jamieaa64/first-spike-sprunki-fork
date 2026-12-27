@@ -41,6 +41,8 @@ import {
 import EngineGuide from './EngineGuide.vue'
 import Achievements from './Achievements.vue'
 import History from './History.vue'
+import Handbook from './Handbook.vue'
+import { tabHelp } from './handbook.ts'
 import Intro from './Intro.vue'
 import { sounds } from './sound'
 import { fileName, largest, readFile } from './files'
@@ -827,6 +829,8 @@ const guide = ref<{
 } | null>(null)
 // The history replay, which stops the clock as the guide does.
 const replaying = ref(false)
+// The Handbook's open chapter, or '' for its contents. It stops the clock too.
+const booklet = ref<string | null>(null)
 // A station from the achievements.
 function visitStation(i: number) {
   show('markets')
@@ -1832,7 +1836,7 @@ const takings = computed(() => embezzled(state.books))
 // A key the game never mentions.
 function secretKey(event: KeyboardEvent) {
   if (!event.shiftKey || event.code !== 'Digit4' || event.repeat) return
-  if (event.ctrlKey || event.metaKey || event.altKey || guide.value || replaying.value) return
+  if (event.ctrlKey || event.metaKey || event.altKey || guide.value || replaying.value || booklet.value !== null) return
   if (intro.value) return
   if ((event.target as Element).closest?.('input, select, textarea')) return
   if (!sim.embezzle(state)) return
@@ -2142,7 +2146,7 @@ onMounted(() => {
     const now = performance.now(),
       dt = Math.min(1, (now - last) / 1000)
     last = now
-    if (elsewhere.value || guide.value || replaying.value || intro.value || document.hidden) return
+    if (elsewhere.value || guide.value || replaying.value || booklet.value !== null || intro.value || document.hidden) return
     if (speed.value && !state.ending) {
       engineRoom.tick(railway, dt * speed.value, hear)
       clockTime.value = railway.time
@@ -2316,6 +2320,7 @@ onUnmounted(() => {
         >
           Locomotives{{ novelties.length ? ' · ' + novelties.length + ' new' : '' }}
         </button>
+        <button aria-haspopup="dialog" @click="booklet = ''">Handbook</button>
         <button
           :class="{ on: inspecting }"
           :aria-pressed="inspecting"
@@ -2658,6 +2663,15 @@ onUnmounted(() => {
             : 'This browser is blocking storage, so this railway will not be saved.'
         }}
       </p>
+      <button
+        class="help"
+        aria-haspopup="dialog"
+        :aria-label="'Help on ' + tabHelp[tab].name"
+        :title="'Help on ' + tabHelp[tab].name"
+        @click="booklet = tabHelp[tab].chapter"
+      >
+        ?
+      </button>
       <template v-if="state.ending">
         <h2>
           {{
@@ -4102,6 +4116,7 @@ onUnmounted(() => {
     :filed="filed"
     @begin="begin"
     @engines="shownRegion = scenario.stock ?? 'america'"
+    @handbook="booklet = ''"
   />
   <EngineGuide
     v-if="showroom"
@@ -4125,6 +4140,13 @@ onUnmounted(() => {
     :sim="sim"
     :state="state"
     @close="replaying = false"
+  />
+  <Handbook
+    v-if="booklet !== null"
+    :sim="sim"
+    :state="state"
+    :chapter="booklet"
+    @close="booklet = null"
   />
   <footer>
     {{
@@ -4580,6 +4602,21 @@ aside nav {
 footer {
   font: 13px monospace;
   padding-top: 15px;
+}
+aside .help {
+  float: right;
+  width: 32px;
+  height: 32px;
+  margin: 0 0 6px 8px;
+  padding: 0;
+  border-radius: 50%;
+  font: bold 17px Georgia;
+}
+@media (pointer: coarse) {
+  aside .help {
+    width: 40px;
+    height: 40px;
+  }
 }
 aside {
   width: 340px;
