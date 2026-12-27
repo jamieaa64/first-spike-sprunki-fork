@@ -39,6 +39,8 @@ import {
   type Rival,
 } from './rivals'
 import EngineGuide from './EngineGuide.vue'
+import Achievements from './Achievements.vue'
+import History from './History.vue'
 import Intro from './Intro.vue'
 import { sounds } from './sound'
 import { fileName, largest, readFile } from './files'
@@ -758,6 +760,14 @@ const guide = ref<{
   type?: TrainType
   train?: Train
 } | null>(null)
+// The history replay, which stops the clock as the guide does.
+const replaying = ref(false)
+// A station from the achievements.
+function visitStation(i: number) {
+  show('markets')
+  market.value = i
+  map?.look(state.stations[i])
+}
 // The menu shows the locomotives of every region, each at its first map's prices.
 const regionNames: Record<Stock, string> = {
   america: 'America',
@@ -1709,7 +1719,7 @@ const takings = computed(() => embezzled(state.books))
 // A key the game never mentions.
 function secretKey(event: KeyboardEvent) {
   if (!event.shiftKey || event.code !== 'Digit4' || event.repeat) return
-  if (event.ctrlKey || event.metaKey || event.altKey || guide.value) return
+  if (event.ctrlKey || event.metaKey || event.altKey || guide.value || replaying.value) return
   if (intro.value) return
   if ((event.target as Element).closest?.('input, select, textarea')) return
   if (!sim.embezzle(state)) return
@@ -2000,7 +2010,7 @@ onMounted(() => {
     const now = performance.now(),
       dt = Math.min(1, (now - last) / 1000)
     last = now
-    if (speed.value && !elsewhere.value && !guide.value && !intro.value && !document.hidden && !state.ending) {
+    if (speed.value && !elsewhere.value && !guide.value && !replaying.value && !intro.value && !document.hidden && !state.ending) {
       engineRoom.tick(railway, dt * speed.value)
       clockTime.value = railway.time
       if (now - drawn >= 250 || railway.ending) {
@@ -2465,6 +2475,7 @@ onUnmounted(() => {
           shares at {{ perShare(state.shares.price) }}.
         </p>
         <CareerScore :result="result" :money="money" :takings="takings" />
+        <p><button @click="replaying = true">Replay your history</button></p>
         <button class="buy" @click="reset()">New game</button>
       </template>
       <template v-else-if="tab === 'inspect'">
@@ -3327,6 +3338,13 @@ onUnmounted(() => {
         </p>
         <Efficiency :sim="sim" :state="state" @train="inspectTrain" />
         <PeriodReport :sim="sim" :state="state" />
+        <Achievements
+          :sim="sim"
+          :state="state"
+          @town="visitStation"
+          @train="inspectTrain"
+          @replay="replaying = true"
+        />
         <h2>Retirement</h2>
         <p>
           {{ career(state.level).name }} level, a career of
@@ -3875,6 +3893,12 @@ onUnmounted(() => {
     v-bind="guide"
     @close="guide = null"
     @choose="useEngine"
+  />
+  <History
+    v-if="replaying"
+    :sim="sim"
+    :state="state"
+    @close="replaying = false"
   />
   <footer>
     {{

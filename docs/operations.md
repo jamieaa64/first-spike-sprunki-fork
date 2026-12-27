@@ -1248,6 +1248,14 @@ A railway worth $12,345,600 after 30 years, with two other railroads, a takeover
 | $3,500,000 | Senator |
 | $6,000,000 | Governor of the Territory |
 
+## Achievements and history
+
+**Current behavior.** **Books** lists the railroad's firsts and records under their years, newest first, ten until you ask for all: the first track, first paid service to each city, the first delivery of each cargo, a fiscal period with better receipts than any before, rate wars won, control of another railroad, East joined to West, named trains, and 1,000, 5,000 and 10,000 miles of track. Each is written once. A station or train named in one opens from it.
+
+**Replay your history** shows the lines and stations year by year, yours solid and rivals dashed, with that year's achievements beside them. The clock is stopped while it is open. With reduced motion it waits for **Play**. It can also be opened once the game is over.
+
+The save keeps the list, and a log with one entry for each railroad in each year its network changed. It is made by comparing what stands with what the log adds up to, so a line laid and taken up within one year is not seen. A piece of track takes about a byte. A railway saved before this starts both from the day it is opened: what stands then counts as already there.
+
 ## Surprises
 
 The game never mentions these. They are in [surprises.ts](../src/surprises.ts), except the key.

@@ -144,6 +144,7 @@ export function createLand(scenario: Scenario) {
   return {
     stock,
     money,
+    lineScale: scenario.milesPerSquare,
     // A region has no limit on trains and stations.
     // The large maps have as many squares as the original's. A square of a small
     // drawn map stands for four of those across.

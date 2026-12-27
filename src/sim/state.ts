@@ -32,6 +32,8 @@ import type { BridgeKind } from '../bridges.ts'
 import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
+import type { Achievements } from './achievements.ts'
+import type { History } from './history.ts'
 
 export const version = 49
 // The only company so far. Rivals will bring their own IDs.
@@ -174,6 +176,9 @@ function newGames(
     // The news before that, newest first.
     papers: [] as News[],
     trains: [] as Train[],
+    // Firsts and records, and when track and stations came and went.
+    achievements: { since: 0, list: [] } as Achievements,
+    history: { since: scenario.year, log: [] } as History,
   })
 
   return fresh

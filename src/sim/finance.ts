@@ -27,6 +27,7 @@ import {
   openBook,
   months,
 } from '../books.ts'
+import { achieve } from './achievements.ts'
 import { embezzled } from '../books.ts'
 import { doublingRate, towerPrice } from '../signals.ts'
 import {
@@ -98,6 +99,9 @@ export function createFinance(
           s.joined = true
           const bonus = frontier.bonus
           post(s, 'bonus', bonus)
+          achieve(s, second, `East and West joined: ${a.name} to ${b.name}.`, {
+            town: a.i,
+          })
           report(
             s,
             `Coast to coast! Your line joins ${a.name} and ${b.name}, and earns a bonus of ${money(bonus)}.`,
@@ -273,12 +277,17 @@ export function createFinance(
     if (error) return false
     const rival = s.rivals.find((r) => r.id === id)
     const change = buying ? lot : -lot
+    const had = !!rival && controls(rival)
     if (rival) rival.held += change
     else s.shares.treasury += change
+    if (rival && !had && controls(rival)) took(s, rival)
     ;(rival ?? s).shares.price = price
     post(s, 'shares', buying ? -amount : amount)
     return true
   }
+
+  const took = (s: State, rival: Rival) =>
+    achieve(s, Math.floor(s.time), `Took control of ${rival.name}.`)
 
   // With no public shares left, all of the rest can be had at twice the price.
   function tenderCost(rival: Rival) {
@@ -292,9 +301,11 @@ export function createFinance(
     const rival = s.rivals.find((r) => r.id === id)
     const cost = rival && tenderCost(rival)
     if (!rival || !cost || cost > s.cash || oneTooMany(s, rival)) return false
+    const had = controls(rival)
     post(s, 'shares', -cost)
     rival.held = rival.shares.total
     rival.shares.treasury = 0
+    if (!had) took(s, rival)
     return true
   }
 
@@ -374,6 +385,21 @@ export function createFinance(
     const received = s.books
       .slice(month - periodMonths, month)
       .reduce((sum, book) => sum + receipts(book), 0)
+    // The best fiscal period's receipts so far, once there is one to beat.
+    let best = -1
+    for (let end = periodMonths; end < month; end += periodMonths)
+      best = Math.max(
+        best,
+        s.books
+          .slice(end - periodMonths, end)
+          .reduce((sum, book) => sum + receipts(book), 0),
+      )
+    if (best >= 0 && received > best)
+      achieve(
+        s,
+        second,
+        `Best two years yet: ${money(Math.round(received))} in receipts.`,
+      )
     const before = s.shares.price
     const price = sharePrice(worth(s), received, s.shares.total)
     const { average, anger, mood } = judge(

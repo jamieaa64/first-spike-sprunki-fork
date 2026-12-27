@@ -19,6 +19,7 @@ import {
   type Load,
 } from '../trains.ts'
 import { player, type State, type StatePart } from './state.ts'
+import { achieve } from './achievements.ts'
 import { months, period, date } from '../books.ts'
 import { engineModel, upkeep, forSale } from '../engines.ts'
 import { type Traffic, rate } from '../pay.ts'
@@ -37,6 +38,7 @@ import type { PriorityPart } from './priority.ts'
 import type { LandPart } from './land.ts'
 
 export function createTrains({
+  towns,
   stock,
   firstYear,
   span,
@@ -490,6 +492,10 @@ export function createTrains({
     t.name =
       name.trim().replace(/\s+/g, ' ').slice(0, trainNameLimit).trim() || t.name
     t.nameable = false
+    if (t.name)
+      achieve(s, Math.floor(s.time), `Train № ${t.id} was named ${t.name}.`, {
+        train: t.id,
+      })
     const words = !quiet(year(s)) && quip(t.name)
     if (words) report(s, words)
     return true
@@ -521,6 +527,17 @@ export function createTrains({
         (cargo === 'Passengers' && t.name ? nameBonus : 1) *
         revenueShare(s.level),
     )
+    const first =
+      cargo === 'Passengers'
+        ? !s.passengers.riders
+        : !s.markets.some((m) => m.delivered[cargo])
+    if (first)
+      achieve(
+        s,
+        second,
+        `First ${cargo.toLowerCase()} delivered, to ${nameOf(s, to)}.`,
+        { town: to },
+      )
     if (cargo === 'Passengers') {
       s.passengers.riders += amount
       s.passengers.fares += receipt
@@ -552,6 +569,15 @@ export function createTrains({
     count(s.tally[from].taken[0], { [cargo]: amount / carSize(cargo) })
     t.revenue += receipt
     t.receipts[0] += receipt
+    for (const i of [from, to])
+      for (const city of [
+        i,
+        ...settledWithin(s, s.stations[i], s.reach[i]),
+      ])
+        if (towns[city] && !towns[city].rural && !s.served[city])
+          achieve(s, second, `First paid service to ${towns[city].name}.`, {
+            town: city,
+          })
     for (const i of [from, to]) {
       s.served[i] = true
       for (const town of settledWithin(s, s.stations[i], s.reach[i])) {

@@ -35,6 +35,8 @@ import type { SignalsPart } from './signals.ts'
 import type { RoutesPart } from './routes.ts'
 import type { SchedulesPart } from './schedules.ts'
 import type { FinancePart } from './finance.ts'
+import type { HistoryPart } from './history.ts'
+import { validAchievements } from './achievements.ts'
 
 export function createSaves(
   scenario: Scenario,
@@ -55,7 +57,10 @@ export function createSaves(
     segment,
     routeError,
     raided,
+    beginHistory,
+    validHistory,
   }: LandPart &
+    HistoryPart &
     StatePart &
     RoutesPart &
     SignalsPart &
@@ -128,6 +133,10 @@ export function createSaves(
       !validRivals(s) ||
       !validFinance(s) ||
       !validCareer(s) ||
+      // A railway saved before these began to be kept has neither.
+      (s.achievements !== undefined &&
+        !validAchievements(s.achievements, s.time, count)) ||
+      (s.history !== undefined && !validHistory(s.history)) ||
       typeof s.dispatcher !== 'boolean' ||
       typeof s.joined !== 'boolean' ||
       (s.joined && !scenario.frontier) ||
@@ -233,6 +242,8 @@ export function createSaves(
       )
     )
       throw Error('Invalid save')
+    s.achievements ??= { since: Math.floor(s.time), list: [] }
+    if (!s.history) beginHistory(s)
     return s
   }
 

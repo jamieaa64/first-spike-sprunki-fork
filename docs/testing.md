@@ -52,6 +52,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [tunnels.mjs](../test/tunnels.mjs) | Where a tunnel fits, its price and speed, and what cannot join it |
 | [shuffle.mjs](../test/shuffle.mjs) | Shuffled industries keep a playable first run on both maps |
 | [handbook.mjs](../test/handbook.mjs) | First-year paid trips, opening quote changes or a stale [atlas](atlas.md) |
+| [history.mjs](../test/history.mjs) | The log of when track and stations came and went, achievements, saves without either, bad entries and the size of both |
 | [documentation.mjs](../test/documentation.mjs) | Local file links, simple heading fragments and chapters missing from the handbook index |
 
 An atlas failure can indicate a real change to a route cost. Read the diff after regenerating. Do not blindly approve new numbers. The local link check covers inline links and the heading style in this handbook. It does not visit external references or validate their claims.
@@ -141,6 +142,8 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B62 | In the menu start Eastern USA with one cutthroat rival, then look at the lists beside **New game** and choose **No rivals** | The lists show the choice made. With no rivals the number disappears. Iron Valley never shows a number |
 | B63 | With several trains, scroll down to the list, open one, then use ‹, › and the keys **[** and **]**. Edit a route and press **]** | The panel stays in sight and the page does not jump. The next train opens each time and the map goes to it. While a route is being changed the key does nothing |
 | B58 | Join three towns in a row. Plan a coach between the two ends as a Local, then as a Limited, buy the Local and later change it | The Local names the middle town under both stops and quotes a fare to it. The Limited quotes a higher fare to the far end. The train list says which is which. A new station on the line appears in the route by itself |
+| B81 | With rivals on, play some years, open **Books** and read **Achievements**. Click a station and a named train there | Newest first under their years, ten at first and then all. The station or train opens. A railway saved before the list says from when it runs |
+| B82 | Choose **Replay your history**. Pause, drag the year, play again, then **Close**. Repeat with reduced motion and at 375 pixels | The game is stopped while it is open and then runs at its former speed. Lines appear year by year, rivals dashed and named. With reduced motion it waits for **Play**. Nothing scrolls sideways |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 
