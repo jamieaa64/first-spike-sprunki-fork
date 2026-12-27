@@ -1162,7 +1162,7 @@ The game never mentions these. They are in [surprises.ts](../src/surprises.ts), 
 
 ## Rivals and rate wars
 
-The list beside **New game** sets the next game to **No rivals**, **Friendly rivals** or **Cutthroat rivals**. Friendly is the default for a fresh browser. Iron Valley can have one rival and Cedar Bend two.
+The list beside **New game** sets the next game to **No rivals**, **Friendly rivals** or **Cutthroat rivals**. Friendly is the default for a fresh browser. A second list sets how many there may be at one time, from one up to the most the map allows. That choice is ours: the manual offers only the kind of rival (M 16–18). Iron Valley can have one rival and Cedar Bend two.
 
 ### How a rival behaves
 

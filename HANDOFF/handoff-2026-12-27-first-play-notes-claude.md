@@ -12,10 +12,11 @@ The owner played the new version, said it is much closer to what they remember, 
 - **New locomotives** stay in a yellow notice until the player looks or says not now. The list is worked out in `src/App.vue` and not saved, so a reload shows those of this year and the last again. The scene now plays for nine seconds, with a whistle, and stays over the game on the Build tab. A version that stopped the game until answered was published and withdrawn the same day as too intrusive.
 
 - **Mountains** cost no more to build on, on any map. The square readout still named a surcharge from the older prices. It now says that mountains slow trains.
+- **Number of rivals.** A new game sets the most rivals at one time, up to what the map allows. It is `mostRivals` in the state. A game without it uses the map's number, so games under way still open and the version stays at 49.
 
 ## State
 
-Everything above is on `main` at `684b90f` and live. All 478 checks pass and nothing is half done. Nothing stored has changed, so the version is still 49.
+Everything above is on `main` and live, and all checks pass.
 
 Tried in a browser at desktop and phone sizes: timber in and lumber out on one train, a second track drawn and built up to a trestle, the station lists, and the new locomotive scene. Not tried: a new locomotive arriving while a line is half drawn (B61 in [testing](../docs/testing.md)).
 
@@ -30,4 +31,4 @@ If the computer is busy, some of the longer test files can take over a minute. R
 ## Next
 
 1. Wait for the owner's next notes from play.
-2. India is approved and on hold. Start only when the owner says so. Decided: older city names (Bombay, Calcutta, Madras), one map with today's Pakistan and Bangladesh and no borders to cross, 1947 and 1971 in the news only, and a first start in 1856. The research is on two local branches that are not pushed: `india-research-map` and `india-research-engines`. Every town needs a size for 1856, or `scripts/region.mjs` makes it a village. South America (`ec8d5b2`, engines `eb7611f` and `c0dcbb0`) is the pattern to follow. See also the [last handoff](handoff-2026-12-26-train-types-claude.md).
+2. The owner asked for India on 2026-12-27, built with subagents. Decided: older city names (Bombay, Calcutta, Madras), one map with today's Pakistan and Bangladesh and no borders to cross, 1947 and 1971 in the news only, and a first start in 1856. The research is on two local branches that are not pushed: `india-research-map` and `india-research-engines`. Every town needs a size for 1856, or `scripts/region.mjs` makes it a village. South America (`ec8d5b2`, engines `eb7611f` and `c0dcbb0`) is the pattern to follow. See also the [last handoff](handoff-2026-12-26-train-types-claude.md).

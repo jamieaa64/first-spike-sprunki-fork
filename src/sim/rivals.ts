@@ -417,7 +417,7 @@ export function createRivals(
     }
     if (
       month >= quietMonths &&
-      s.rivals.length < scenario.rivals &&
+      s.rivals.length < (s.mostRivals ?? scenario.rivals) &&
       s.stations.some((p) => p >= 0) &&
       random(s) < foundingChance
     )

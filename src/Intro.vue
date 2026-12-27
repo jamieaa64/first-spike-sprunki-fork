@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { blows, landings, lengths, painter, screen, studio } from './intro'
 import { levels, type Level } from './career.ts'
-import { competitions, type Competition } from './rivals'
+import { competitions, numbers, type Competition } from './rivals'
 import type { sounds } from './sound'
 
 const props = defineProps<{
@@ -13,10 +13,11 @@ const props = defineProps<{
   current: string
   // Railways that are under way.
   saved: { id: string; title: string; year: number }[]
-  maps: { id: string; title: string; year: number; starts?: number[] }[]
+  maps: { id: string; title: string; year: number; starts?: number[]; rivals: number }[]
   names: Record<Competition, string>
   level: Level
   rivals: Competition
+  most: number
   complex: boolean
 }>()
 const emit = defineEmits<{
@@ -31,6 +32,7 @@ const emit = defineEmits<{
     year: number,
     level: Level,
     rivals: Competition,
+    most: number,
     complex: boolean,
   ]
 }>()
@@ -46,9 +48,11 @@ const chosen = computed(() => props.maps.find(({ id }) => id === map.value)!)
 const year = ref(chosen.value.year)
 function pickMap() {
   year.value = chosen.value.year
+  most.value = chosen.value.rivals
 }
 const level = ref(props.level)
 const rivals = ref(props.rivals)
+const most = ref(props.most)
 const complex = ref(props.complex)
 const settings = ref({ ...props.sound.settings })
 function change() {
@@ -216,7 +220,7 @@ onUnmounted(() => {
         </template>
         <form
           v-else-if="page === 'new'"
-          @submit.prevent="emit('begin', map, year, level, rivals, complex)"
+          @submit.prevent="emit('begin', map, year, level, rivals, most, complex)"
         >
           <h2>New railroad</h2>
           <label
@@ -244,6 +248,13 @@ onUnmounted(() => {
             >Rivals<select v-model="rivals">
               <option v-for="c in competitions" :key="c" :value="c">
                 {{ names[c] }}
+              </option>
+            </select></label
+          >
+          <label v-if="rivals !== 'off' && chosen.rivals > 1"
+            >How many<select v-model.number="most">
+              <option v-for="n in chosen.rivals" :key="n" :value="n">
+                {{ numbers[n - 1] }}
               </option>
             </select></label
           >

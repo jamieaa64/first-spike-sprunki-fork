@@ -342,6 +342,11 @@ export function createSaves(
     const count = (n: number) => Number.isFinite(n) && n >= 0
     return (
       competitions.includes(s.competition) &&
+      // Left out, it is as many as the map allows.
+      (s.mostRivals === undefined ||
+        (Number.isInteger(s.mostRivals) &&
+          s.mostRivals >= 1 &&
+          s.mostRivals <= scenario.rivals)) &&
       new Set(s.rivals.map((rival) => rival.id)).size === s.rivals.length &&
       s.rivals.every(
         (rival) =>

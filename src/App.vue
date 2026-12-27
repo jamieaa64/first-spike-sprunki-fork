@@ -31,6 +31,7 @@ import {
 import { towerPrice } from './signals'
 import {
   competitions,
+  numbers,
   playerShare,
   transfer,
   type Competition,
@@ -118,6 +119,7 @@ const competitionNames: Record<Competition, string> = {
   friendly: 'Friendly rivals',
   cutthroat: 'Cutthroat rivals',
 }
+const mostRivals = ref(scenario.rivals)
 const difficulty = ref<Level>('branch')
 const complex = ref(true)
 // The year the next new game begins in.
@@ -128,6 +130,7 @@ const newGame = (engineRoom: Simulation) => {
   // The worked examples and browser checks use the maps as they were drawn.
   if (request.get('layout') !== 'standard') engineRoom.shuffleIndustries(s)
   s.competition = rivalry.value
+  s.mostRivals = Math.min(mostRivals.value, engineRoom.scenario.rivals)
   engineRoom.setLevel(s, difficulty.value)
   return s
 }
@@ -203,6 +206,7 @@ try {
   saved.value = false
 }
 rivalry.value = state.competition
+mostRivals.value = state.mostRivals ?? scenario.rivals
 complex.value = state.complex
 difficulty.value = state.level
 const { money } = sim
@@ -563,11 +567,13 @@ function begin(
   first: number,
   level: Level,
   rivals: Competition,
+  most: number,
   needs: boolean,
 ) {
   complex.value = needs
   difficulty.value = level
   rivalry.value = rivals
+  mostRivals.value = most
   if (id === scenario.id) {
     begins.value = first
     // An untouched railway needs no question.
@@ -3435,6 +3441,7 @@ onUnmounted(() => {
     :names="competitionNames"
     :level="difficulty"
     :rivals="rivalry"
+    :most="mostRivals"
     :complex="complex"
     @close="closeMenu"
     @open="openRailway"
@@ -3479,6 +3486,14 @@ onUnmounted(() => {
       ><select v-model="rivalry" aria-label="Rivals in a new game">
         <option v-for="c in competitions" :value="c">
           {{ competitionNames[c] }}
+        </option></select
+      ><select
+        v-if="rivalry !== 'off' && scenario.rivals > 1"
+        v-model.number="mostRivals"
+        aria-label="Number of rivals in a new game"
+      >
+        <option v-for="n in scenario.rivals" :value="n">
+          {{ numbers[n - 1] }}
         </option></select
       ><select v-model="complex" aria-label="Economy in a new game">
         <option :value="false">Basic economy</option>

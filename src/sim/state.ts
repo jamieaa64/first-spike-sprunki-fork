@@ -129,6 +129,8 @@ function newGames(
     // Whether signals hold trains. Off, they pass through each other.
     dispatcher: true,
     competition: 'friendly' as Competition,
+    // The most rivals at one time, chosen before the game.
+    mostRivals: scenario.rivals,
     // In a complex economy a station buys only what its town and industries
     // need. Fixed for the game.
     complex: true,

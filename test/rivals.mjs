@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
-import { bend, valley } from '../src/scenarios.ts'
+import { bend, eastern, valley } from '../src/scenarios.ts'
 import { months } from '../src/books.ts'
 import {
   companies,
@@ -819,4 +819,29 @@ test('random cutthroat games stay loadable, apart and on their track', () => {
     seen.war > 20 && seen.won > 5 && seen.lost > 10 && seen.trains > 50,
     JSON.stringify(seen),
   )
+})
+
+test('no more rivals open than the player chose', () => {
+  const far = createSimulation(eastern)
+  const open = (most) => {
+    const s = far.fresh(undefined, 7)
+    s.mostRivals = most
+    const i = far.towns.findIndex(({ name }) => name === 'Baltimore')
+    s.stations[i] = far.towns[i].p
+    s.opened[i] = 0
+    let seen = 0
+    for (let n = 0; n < 72; n++) {
+      far.tick(s, far.scenario.secondsPerMonth)
+      seen = Math.max(seen, s.rivals.length)
+    }
+    return seen
+  }
+  assert.deepEqual([1, 2, 3].map(open), [1, 2, 3])
+  const s = sim.fresh()
+  const kept = (n) => sim.restore(JSON.stringify({ ...s, mostRivals: n }))
+  assert.equal(kept(1).mostRivals, 1)
+  assert.throws(() => kept(0))
+  assert.throws(() => kept(sim.scenario.rivals + 1))
+  // Without the number a game runs on.
+  assert.ok(kept(undefined))
 })

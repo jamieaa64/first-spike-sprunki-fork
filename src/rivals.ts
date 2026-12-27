@@ -5,6 +5,9 @@ import type { Shares } from './finance.ts'
 // also build into the player's stations.
 export const competitions = ['off', 'friendly', 'cutthroat'] as const
 export type Competition = (typeof competitions)[number]
+
+// How a new game offers the number of rivals, from one up.
+export const numbers = ['One rival', 'Two rivals', 'Three rivals']
 // A computer-run railroad. As in the original it has money, stations and track,
 // but its trains are only figures.
 export type Rival = {
