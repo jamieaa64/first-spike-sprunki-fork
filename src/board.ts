@@ -142,7 +142,7 @@ export function squareInfo(
     !sim.places(state)[sim.near(p)].hidden
   )
     parts.push('Near ' + sim.towns[sim.near(p)].name)
-  if (sim.hills(p)) parts.push('Mountain surcharge')
+  if (sim.hills(p)) parts.push('Mountain, slow for trains')
   return parts.join(' · ')
 }
 

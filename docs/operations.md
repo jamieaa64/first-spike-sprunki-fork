@@ -132,7 +132,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 
 - Of its 117 cities, 65 are there at the start. Kimberley appears in 1871, Johannesburg in 1886, and Welkom, Sasolburg and Secunda in the twentieth century. Maseru, Molepolole, Kanye, Lourenço Marques and Windhoek are there from the start and can be served like any other.
 - Money is in pounds in games that begin before 1961, and in rand in a game from 1975. It stays the same for the whole game.
-- **The coast and the high plains are far apart.** Mountains stand behind Durban and Cape Town, and a line over them costs much more than one inland. The Karoo and the high plains are flat and cheap to cross, but towns there are far apart.
+- **The coast and the high plains are far apart.** Mountains stand behind Durban and Cape Town, and trains climb far more slowly there than inland. The Karoo and the high plains are flat and easy to cross, but towns there are far apart.
 - **Industries keep to their own country.** Vineyards stand in the south-west, sugar around Durban and to the north of it, diamonds around Kimberley and coal in the north-east. Sheep farms and cattle ranches can be anywhere.
 - **Gold** arrives with Johannesburg in 1886. A gold mine sends out metal, and buys coal, timber, grain and merchandise from the first day. The nearest harbors are hundreds of miles away, so the race is to reach it.
 - **Diamonds** go to a harbor, and from 1928 also to a diamond works. A mine digs few loads at a time, like any other, and a diamond pays as fast freight.
