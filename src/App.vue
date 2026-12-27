@@ -4828,4 +4828,10 @@ footer span {
     margin: 0 auto;
   }
 }
+/* Seven figures and a sign do not fit a third of the narrowest phones. */
+@media (max-width: 360px) {
+  html:not(.large) header strong {
+    font-size: 15px;
+  }
+}
 </style>
