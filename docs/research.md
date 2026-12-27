@@ -212,6 +212,10 @@ The years were checked in search results and not in the full articles. The paint
 
 **Current behavior.** Twenty-six real types, from the first engines of Chile to a train of 2024, are in the shops of the South America map. The original has no map of South America, so railway history is the source, by the same method as Japan's. [Research for South American locomotives](research-south-america-engines.md) has the table, the sources, the changes made by judgment and what is unverified. Most steam engines there have no recorded top speed, and little of the paint is known.
 
+### Indian locomotives
+
+**Current behavior.** Twenty-six real types, from the first engine of Bombay in 1853 to an electric of 2020, are built and wait for the India map. No Indian map was found in the original or the rest of the series, so railway history is the source, by the same method as Japan's. [Research for Indian locomotives](research-india-engines.md) has the table, the sources, the changes made by judgment and what is unverified. Most steam engines there have no recorded top speed, and little of the paint is known.
+
 ### South African locomotives
 
 **Current behavior.** Twenty-one real types, from 1859 to the Gautrain, are sold on the South Africa map. The original has none, so railway history is the source. Their prices, speeds and drag come from the real figures by the same method as Japan's. [Research for South Africa](research-south-africa.md#4-locomotives) has the table, the sources, the changes made by judgment and what is unverified. Most steam engines there have no recorded top speed, so ours are estimates.
@@ -464,4 +468,4 @@ The figures are in [australia.mjs](../scripts/australia.mjs), and with a source 
 - Victorian Places and Queensland Places reserve all rights. Only single census figures were taken. Figures read from scanned census tables may have wrong digits.
 - Sizes between the years are drawn evenly and stay level after the last count.
 
-Last updated: 2026-12-26 by Claude
+Last updated: 2026-12-27 by Claude

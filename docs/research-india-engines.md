@@ -1,6 +1,6 @@
 # Indian locomotives: research
 
-Read on 2026-12-26. **This whole page is a proposal.** No Indian engine is in the game, and nothing here has been built. It covers engines only, not the map. The method follows [the South American engines](research-south-america-engines.md) and [the Australian engines](research-australia-engines.md).
+Read on 2026-12-26. **The twenty-six engines were built on 2026-12-27.** No map sells them yet. The [roster](#1-roster-twenty-six-types) and the [game values](#2-game-values) describe what is in the game. The [open questions](#open-questions-for-the-owner), [what was left out](#3-what-was-left-out) and [gauge](#4-gauge) are as they were proposed. It covers engines only, not the map. The method follows [the South American engines](research-south-america-engines.md) and [the Australian engines](research-australia-engines.md).
 
 Marks:
 
@@ -16,7 +16,7 @@ Sources are mostly articles of the English Wikipedia, read as source text, and t
 
 1. **Twenty-six types**, 1853 to 2020: fifteen steam, ten diesel and electric, one trainset.
 2. **Ignore gauge**, as on the other maps. See [gauge](#4-gauge).
-3. **First year 1870.** Every job has an engine then.
+3. **First year 1870.** Every job has an engine then. The owner chose 1856 instead, when the Vulcan and the Fairy Queen are on sale.
 4. **Keep Pakistan and Bangladesh on the same list.** Before 1947 their engines were the Indian ones. No later type of theirs is needed.
 5. **One "Garratt", one "crab"** (the EF/1 electric) and the Darjeeling tank give the map its own look.
 6. **Draw five new shapes at most.** The rest is paint and sizes.
@@ -25,7 +25,7 @@ Sources are mostly articles of the English Wikipedia, read as source text, and t
 
 | Question | Recommendation |
 | --- | --- |
-| Which first year? | 1870. An 1853 start also works, with one engine for two years |
+| Which first year? | 1870. An 1853 start also works, with one engine for two years. **Decided: 1856** |
 | Should break of gauge matter on this map? | Not now. It would be a new rule for one map |
 | Sell the trainset and the newest electrics, which are after 2000? | Yes, as the other maps do |
 | Sell an engine of which few were built (N Garratt, 16; WCM-1, 7)? | Yes. It is the same liberty as Japan's No. 1 |
@@ -74,7 +74,7 @@ Notes on the names and figures:
 
 ### Use, look and paint
 
-"Drawing" names what exists in `src/`. "New" is what would have to be made.
+"Drawing" names what was proposed. [What was drawn](#what-was-drawn) says where it differs.
 
 | Type | Use | Paint | Drawing |
 | --- | --- | --- | --- |
@@ -105,13 +105,27 @@ Notes on the names and figures:
 | Vande Bharat | Day trains between cities F | White and blue from 2019, saffron and gray from 2023 F | `highspeed` with coaches. **New:** its nose |
 | WAG-12 | The heaviest goods G | Blue and white G | **New:** two short box bodies coupled, or `box` drawn long |
 
-**New shapes, at most five:** the WP's nose, the EA/1's wheels, the two-part WAG-12, the Vande Bharat nose and, if wanted, sloped electric cabs.
+### What was drawn
+
+**Current behavior.** Four shapes are new: the bullet nose, the EA/1's uneven wheels, the two-part WAG-12 and the Vande Bharat's nose. The last three are in [IndianModern.vue](../src/IndianModern.vue). Sloped electric cabs were not made.
+
+| Drawing | Difference from the table above |
+| --- | --- |
+| All steam | No tender is drawn, as for every engine in the game |
+| Fairy Queen | A tall brass dome. The well tank is left out |
+| F class | [AfricanSteam.vue](../src/AfricanSteam.vue), for the cowcatcher |
+| HPS | [BritishSteam.vue](../src/BritishSteam.vue) gained a small cowcatcher |
+| WP | A silver bullet nose without a star, and a silver band |
+| WG | The same nose in black. That it had one rests on general knowledge (G) |
+| EF/1 | The `crocodile` shape with three pairs of wheels at each end, as a C-C |
+| WCM-1, YDM-4, WDM-2, WAM-4, WAP-5, WAP-7, WAG-9 | The shared shapes, each with its own band color. The WAP-5 has two axles a truck |
+| Vande Bharat | White and blue, the scheme of 2019 |
 
 ### Cover by period
 
 | Start | Quick | Strong | Cheap |
 | --- | --- | --- | --- |
-| 1855 | GIPR Vulcan | none until 1862 | Fairy Queen |
+| 1856 | GIPR Vulcan | none until 1862 | Fairy Queen |
 | 1870 | GIPR Vulcan | GIPR goods | Fairy Queen |
 | 1895 | EIR 4-4-0 | GIPR goods, B on hills | F class |
 | 1912 | HPS | HG | F class, B |
@@ -123,42 +137,64 @@ Notes on the names and figures:
 
 ## 2. Game values
 
-**All values here are ours, and proposed.** They come from the [method fitted for Japan](research-japan.md#how-the-values-were-made): speed from top speed and year, drag from pull (0.40 times for a freight engine), price from both and the year, and 1.27 times the price for a set. Brackets hold what the method gives. Where its top speed or pull above is marked E, so is the value. mph is speed times 40. The set's drag comes from the line of the TGV and Eurostar, at 6,720 kW. Prices are in money of 1872, and the price index applies as everywhere.
+**All values here are ours.** They come from the [method fitted for Japan](research-japan.md#how-the-values-were-made): speed from top speed and year, drag from pull (0.40 times for a freight engine), price from both and the year, and 1.27 times the price for a set. Brackets hold what the method gives. Where its top speed or pull above is marked E, so is the value. mph is speed times 40. The set's drag comes from the line of the TGV and Eurostar, at 6,720 kW.
+
+### From old money to new
+
+The method gives prices in money of 1872. On 2026-12-26 every price in the game changed to [the original's scale](research.md#money-over-time), with no inflation. That change set each engine by judgment and has no fixed factor. To follow it, each Indian price is what engines of about the same old price cost on the other maps now (C):
+
+1. Pair every other engine's old price with its new one, from the history of `src/engines.ts`.
+2. For each Indian price in the old money, take the nine engines nearest to it, and any that are just as near.
+3. Take the middle one of their new prices, to the nearest 5,000.
+
+So 1,600 became 20,000, 3,100 became 40,000 and 5,100 became 70,000. The column "Price" shows the new price, with the old proposal in brackets.
 
 Freight engines: GIPR goods, F, SG, HG, EF/1, XD, N, WG, WAG-9 and WAG-12.
 
 | Type | mph | Speed | Drag | Price | On sale |
 | --- | ---: | --- | --- | --- | --- |
-| GIPR Vulcan 2-4-0 | 40 | 1.0 (0.98) | 0.15 (0.152) | 1,700 (1,700) | 1853–1880 |
-| Fairy Queen | 34 | 0.85 (0.88) | 0.22 (0.249) | 1,300 (1,450) | 1855–1875 |
-| GIPR goods | 36 | 0.9 (0.91) | 0.048 (0.048) | 1,900 (1,850) | 1862–1900 |
-| F class | 36 | 0.9 (0.97) | 0.06 (0.055) | 1,600 (2,000) | 1875–1925 |
-| Darjeeling B | 30 | 0.75 (0.88) | 0.015 (0.174) | 1,500 (1,650) | 1889–1935 |
-| EIR 4-4-0 | 64 | 1.6 (1.62) | 0.11 (0.116) | 3,000 (3,050) | 1893–1920 |
-| BESA SG | 56 | 1.4 (1.43) | 0.035 (0.035) | 3,100 (3,200) | 1903–1930 |
-| BESA HPS | 72 | 1.8 (1.77) | 0.085 (0.086) | 3,500 (3,500) | 1906–1950 |
-| BESA HG | 58 | 1.45 (1.45) | 0.027 (0.027) | 3,400 (3,400) | 1907–1945 |
-| XB | 88 | 2.2 (2.17) | 0.08 (0.077) | 4,400 (4,500) | 1927–1950 |
-| EF/1 | 70 | 1.75 (1.79) | 0.016 (0.017) | 4,600 (4,550) | 1928–1965 |
-| EA/1 | 94 | 2.35 (2.38) | 0.07 (0.066) | 5,200 (5,000) | 1928–1947 |
-| XD | 74 | 1.85 (1.79) | 0.025 (0.025) | 3,900 (4,350) | 1928–1955 |
-| N Garratt | 64 | 1.6 (1.70) | 0.01 (0.017) | 4,700 (4,350) | 1929–1955 |
-| WP | 96 | 2.4 (2.37) | 0.062 (0.071) | 5,100 (5,100) | 1947–1975 |
-| YP | 74 | 1.85 (1.91) | 0.09 (0.099) | 3,600 (4,000) | 1949–1980 |
-| WG | 82 | 2.05 (1.98) | 0.018 (0.024) | 4,900 (5,000) | 1950–1975 |
-| WCM-1 | 102 | 2.55 (2.53) | 0.042 (0.042) | 5,900 (5,850) | 1955–1980 |
-| YDM-4 | 90 | 2.25 (2.30) | 0.055 (0.058) | 4,800 (5,200) | 1961–2080 |
-| WDM-2 | 104 | 2.6 (2.60) | 0.042 (0.042) | 6,100 (6,100) | 1962–2000 |
-| WAM-4 | 108 | 2.7 (2.71) | 0.038 (0.040) | 6,500 (6,500) | 1971–2005 |
-| WAP-5 | 140 | 3.5 (3.54) | 0.06 (0.047) | 8,500 (8,550) | 1995–2080 |
-| WAG-9 | 110 | 2.75 (2.77) | 0.012 (0.012) | 8,000 (8,050) | 1996–2080 |
-| WAP-7 | 134 | 3.35 (3.37) | 0.038 (0.040) | 8,400 (8,400) | 2000–2080 |
-| Vande Bharat | 160 | 4.0 (3.96) | 0.08 (0.079) | 11,800 (11,750) | 2019–2080 |
-| WAG-12 | 132 | 3.3 (3.41) | 0.009 (0.010) | 10,500 (10,550) | 2020–2080 |
+| GIPR Vulcan 2-4-0 | 40 | 1.0 (0.98) | 0.15 (0.152) | 25,000 (1,700) | 1853–1880 |
+| Fairy Queen | 34 | 0.85 (0.88) | 0.22 (0.249) | 15,000 (1,300) | 1855–1875 |
+| GIPR goods | 36 | 0.9 (0.91) | 0.048 (0.048) | 25,000 (1,900) | 1862–1900 |
+| F class | 36 | 0.9 (0.97) | 0.06 (0.055) | 20,000 (1,600) | 1875–1925 |
+| Darjeeling B | 30 | 0.75 (0.88) | 0.015 (0.174) | 20,000 (1,500) | 1889–1935 |
+| EIR 4-4-0 | 64 | 1.6 (1.62) | 0.11 (0.116) | 40,000 (3,000) | 1893–1920 |
+| BESA SG | 56 | 1.4 (1.43) | 0.035 (0.035) | 40,000 (3,100) | 1903–1930 |
+| BESA HPS | 72 | 1.8 (1.77) | 0.085 (0.086) | 50,000 (3,500) | 1906–1950 |
+| BESA HG | 58 | 1.45 (1.45) | 0.027 (0.027) | 50,000 (3,400) | 1907–1945 |
+| XB | 88 | 2.2 (2.17) | 0.08 (0.077) | 60,000 (4,400) | 1927–1950 |
+| EF/1 | 70 | 1.75 (1.79) | 0.016 (0.017) | 60,000 (4,600) | 1928–1965 |
+| EA/1 | 94 | 2.35 (2.38) | 0.07 (0.066) | 70,000 (5,200) | 1928–1946 |
+| XD | 74 | 1.85 (1.79) | 0.025 (0.025) | 55,000 (3,900) | 1928–1955 |
+| N Garratt | 64 | 1.6 (1.70) | 0.01 (0.017) | 60,000 (4,700) | 1929–1955 |
+| WP | 96 | 2.4 (2.37) | 0.062 (0.071) | 70,000 (5,100) | 1947–1975 |
+| YP | 74 | 1.85 (1.91) | 0.09 (0.099) | 45,000 (3,600) | 1949–1980 |
+| WG | 82 | 2.05 (1.98) | 0.018 (0.024) | 65,000 (4,900) | 1950–1975 |
+| WCM-1 | 102 | 2.55 (2.53) | 0.042 (0.042) | 75,000 (5,900) | 1955–1980 |
+| YDM-4 | 90 | 2.25 (2.30) | 0.055 (0.058) | 60,000 (4,800) | 1961–2080 |
+| WDM-2 | 104 | 2.6 (2.60) | 0.042 (0.042) | 80,000 (6,100) | 1962–2000 |
+| WAM-4 | 108 | 2.7 (2.71) | 0.038 (0.040) | 85,000 (6,500) | 1971–2005 |
+| WAP-5 | 140 | 3.5 (3.54) | 0.06 (0.047) | 110,000 (8,500) | 1995–2080 |
+| WAG-9 | 110 | 2.75 (2.77) | 0.012 (0.012) | 105,000 (8,000) | 1996–2080 |
+| WAP-7 | 134 | 3.35 (3.37) | 0.038 (0.040) | 110,000 (8,400) | 2000–2080 |
+| Vande Bharat | 160 | 4.0 (3.96) | 0.08 (0.079) | 150,000 (11,800) | 2019–2080 |
+| WAG-12 | 132 | 3.3 (3.41) | 0.009 (0.010) | 135,000 (10,500) | 2020–2080 |
 
 The last years are ours.
 
-Moved by judgment:
+Moved after the change of money, so that no engine is matched on price, speed and drag by another on sale:
+
+| Engine | Change | Why |
+| --- | --- | --- |
+| Fairy Queen | 15,000 in place of 20,000 | The F class matched it in 1875 |
+| XD | 55,000 in place of 50,000 | It beat the HPS at the same price |
+| YP | 45,000 in place of 50,000 | It stays the cheaper Pacific |
+| WCM-1 | 75,000 in place of 80,000 | The WDM-2 matched it in 1962 |
+| EA/1 | Off sale after 1946, not 1947 | The WP beat it on all three in 1947 |
+
+[The test](../test/india-engines.mjs) checks this, that there is something to buy from 1856 to 2080, and that the prices are near those of like engines elsewhere. In 2025 the WAG-12 earns about a fifth more with four cars of riders on a steep line than the best engine of any other map.
+
+Moved by judgment before the change of money. Prices named here are in the old money:
 
 | Engine | Change | Why |
 | --- | --- | --- |
@@ -171,6 +207,8 @@ Moved by judgment:
 | WAP-5 | More drag (0.06) | A light engine for short fast trains. It stands apart from the WAP-7 |
 
 ### Which engine earns the most
+
+**Worked out before the change of money**, with the pay and upkeep of that day and the proposed prices. It has not been worked out again.
 
 A year's income of one train, after upkeep at ten years of age and a twentieth of the price, in money of 1872. It uses the game's own `rate`, `travelSeconds`, `strain`, `climb` and `upkeep`. The lines are 20 squares for 2 cars of riders, 60 for 6 cars of riders and 40 for 8 cars of coal. On the uphill one, half the way climbs 4% going out. Riders pay both ways, and coal one way. Station stops, supply and breakdowns are left out, so read it as a guide only (C).
 
@@ -191,7 +229,6 @@ Read each column downward. The rows do not line up by year.
 | | WAP-5 1995–1999, WAP-7 2000–2018, Vande Bharat 2019 | WAG-9 1996–2019 | |
 | | WAG-12 from 2020 | WAG-12 from 2020 | |
 
-- No engine is matched or beaten on price, speed and drag at once by another on sale at the same time.
 - The Fairy Queen, YP and YDM-4 never earn the most. They are the cheaper buys.
 
 ### Engines that lead a long time
@@ -263,4 +300,4 @@ No Indian map was found in the Railroad Tycoon series, and [the series notes](se
 - **Pakistan and Bangladesh** were checked only from their fleet lists.
 - The **XB and XC pull** may differ between builds. The XC's boiler pressure is assumed.
 
-Last updated: 2026-12-26 by claude
+Last updated: 2026-12-27 by Claude

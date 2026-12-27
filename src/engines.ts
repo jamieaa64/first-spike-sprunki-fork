@@ -197,7 +197,7 @@ const india = [
   engine('in-ea1', 'EA/1 electric', 1928, 70000, 2.35, 0.07, 1946),
   engine('in-xd', 'XD 2-8-2', 1928, 55000, 1.85, 0.025, 1955),
   engine('in-n', 'N Garratt 4-8-0+0-8-4', 1929, 60000, 1.6, 0.01, 1955),
-  engine('in-wp', 'WP Pacific 4-6-2', 1947, 65000, 2.4, 0.062, 1975),
+  engine('in-wp', 'WP Pacific 4-6-2', 1947, 70000, 2.4, 0.062, 1975),
   engine('in-yp', 'YP Pacific 4-6-2', 1949, 45000, 1.85, 0.09, 1980),
   engine('in-wg', 'WG 2-8-2', 1950, 65000, 2.05, 0.018, 1975),
   engine('in-wcm1', 'WCM-1 electric', 1955, 75000, 2.55, 0.042, 1980),

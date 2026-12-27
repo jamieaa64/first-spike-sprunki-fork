@@ -2364,7 +2364,7 @@ const profiles: Record<Engine['id'], Profile> = {
       boiler: [30, 132, 28, 21],
       smokebox: 14,
       chimney: [118, 4, 9, '#d9a93f'],
-      firebox: 'haycock',
+      dome: [42, 15, '#d9a93f'],
       bands: [66, 90],
       cab: 'rail',
       splashers: 'each',

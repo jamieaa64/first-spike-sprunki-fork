@@ -53,7 +53,7 @@ The [first game walkthrough](docs/first-game.md) takes you through all of Iron V
 ## Features
 
 - Track with bridges, tunnels, hills, second tracks and [signals](docs/operations.md#signals). Japan has ferries.
-- 142 [locomotives](docs/operations.md#engines) of real types, sold by their years in the United States, Britain, Europe, Japan, South Africa, Australia and South America.
+- 168 [locomotives](docs/operations.md#engines) of real types, sold by their years in the United States, Britain, Europe, Japan, South Africa, Australia, South America and India.
 - [Local, Through, Express and Limited trains](docs/operations.md#train-types). A Local calls at every station on its line.
 - Passengers, mail and freight, with [production chains](docs/operations.md#new-industries) that grow as the years pass.
 - [Rival railroads and rate wars](docs/operations.md#rivals-and-rate-wars).
