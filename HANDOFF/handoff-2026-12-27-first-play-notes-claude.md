@@ -31,4 +31,3 @@ If the computer is busy, some of the longer test files can take over a minute. R
 
 1. Wait for the owner's next notes from play.
 2. India is approved and on hold. Start only when the owner says so. Decided: older city names (Bombay, Calcutta, Madras), one map with today's Pakistan and Bangladesh and no borders to cross, 1947 and 1971 in the news only, and a first start in 1856. The research is on two local branches that are not pushed: `india-research-map` and `india-research-engines`. Every town needs a size for 1856, or `scripts/region.mjs` makes it a village. South America (`ec8d5b2`, engines `eb7611f` and `c0dcbb0`) is the pattern to follow. See also the [last handoff](handoff-2026-12-26-train-types-claude.md).
-3. Offer to remove the finished local branches and worktrees: `economy-choice`, `newspapers`, `rails-numbers`, `supply`, `south-america-research-engines` and `south-america-research-map`. Keep the two for India.
