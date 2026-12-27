@@ -20,7 +20,7 @@ All tests, the type check and the build pass. Markets was looked at in headless 
 
 ## Open
 
-- **Is supply too low?** The first station report read in the original showed several times what ours sends, and its card is higher too. See the [play notes](../docs/original-play-notes.md). A helper was still playing the original when this was written.
+- Supply was checked against the original at one depot and is close, so it was left alone. A mine or harbor has not been watched. See the [play notes](../docs/original-play-notes.md).
 - Whether the second level should be the default. Held back until the owner has played.
 - Whether each car should cost $5,000, as it seems to in the original. The owner chose free cars earlier.
 - [balance.md](../docs/balance.md) has figures from before these changes.

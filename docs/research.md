@@ -387,7 +387,7 @@ These points differ or are our own:
 - Whether a town buys passengers, mail and goods depends on its size, as the original's reference card and R (`station.ml`) have it, and as [play confirmed](original-play-notes.md) for a village. A station there must want 64 of a cargo. A village wants 16 of passengers and 8 of mail, a city block 32 of each. Our sizes are not blocks on the map, so sizes three and four stand for these limits. Lowering them on thinly settled maps is ours, as is asking the same size for mail and all goods.
 - A new station opens with a quarter of a year's supply, as in R (`station.ml`), rounded to whole loads.
 - Rivals on a large map borrow to expand, as in R (`ai.ml`). How often they build and the limit of three bonds are ours. R's rivals try far more often.
-- **Supply may be too low.** Ours is R's. The reference card and the one station report we have read are higher, see the [play notes](original-play-notes.md).
+- Supply is R's. The reference card and the station reports of the original state several times as much, but what arrived at the one depot we watched was close to ours. See the [play notes](original-play-notes.md).
 - A town that makes something still buys it, as in R (`station.ml`). Until December 27, 2026 ours did not, so a harbor city would not take another harbor's goods.
 - Our trains do not gather speed or slow for curves, so a trip takes less of the year than in R, though the speeds on level track are alike.
 - The three small maps have few squares, so each stands for four of the original's.

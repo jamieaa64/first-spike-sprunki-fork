@@ -13,7 +13,10 @@ Easiest level, no collisions, complex economy, friendly rivals. The game offers 
 - **Towns are scattered blocks.** Each game deals them anew around fixed places. The finished world map shows one color for each square, which gave 578 village squares, 182 city squares and 12 harbors. R's city list has 100 places, so a town averages about eight blocks, two of them city blocks.
 - **A famous city can start as a hamlet.** In this game Chicago had two or three village blocks and a harbor. Gary, nine squares away by our count, had several city blocks.
 - **A village buys neither passengers, mail nor goods.** The report of a depot at Chicago listed as supply 1 carload of passengers and 6 of manufactured goods a year, and as demand grain and coal, which the harbor takes. This agrees with R's rule that a station must want 64 of a cargo, where a village wants 16 of passengers, 8 of mail and 16 of goods.
-- **Supply is higher than R's.** R gives that harbor 1.6 carloads a year, as ours does. The card says 4 and the screen said 6. The card is also higher for most other sources. This is one station, and not yet settled.
+- **A station states far more than arrives.** A depot at St. Louis, with two city blocks and a village in reach, stated 3 carloads of mail and 4 of passengers a year. A train that called about twice a year found a quarter of a carload of mail and three eighths of one of passengers each time, so about 0.5 and 0.8 a year. R and ours give 0.65 and 0.95 for the same blocks. After five years without a train under 2 carloads waited. The harbor's stated 6 against our 1.6 is a gap of the same kind, so the stated figures and the card are no reason to raise supply. These are readings from one depot, judged from pictures of part-filled cars.
+- **St. Louis bought** mail, passengers, food and paper, but not manufactured goods, which villages want.
+- **Pace.** An American with one mail and two passenger cars ran nine squares, two of them diagonal, with two bends and a slope of 1.5%. A round trip took nearly six months with the stops, so about 38 squares a year. The game gave its speed as 19 mph. It stood about a month at the station watched. In ours the same engine and cars made 3 round trips a year on a line of nine squares, about 59 squares a year, against about 2.1 trips here. The two lines are not alike in slopes and bends.
+- **Pay.** That train brought in $11,000 in a year, from first loads of $5,000 and later ones of $2,000.
 - **How many places can buy.** By R's amounts, and with each station put where it reaches most, about 80 to 90 places on that map could buy passengers, 55 to 60 mail, and 46 to 50 food. Passenger buyers were 10 to 14 squares from the next one, in the middle case. This is worked out from the map and not read on screen.
 - Prices: signal tower $25,000, depot $50,000, station $100,000, terminal $200,000.
 
@@ -42,4 +45,4 @@ Easiest level, no collisions, basic economy, friendly rivals, played for about t
 
 ## Not seen yet
 
-How fast rivals grow, carloads waiting against the yearly figure, reports from towns of several sizes, and long trains on a climb.
+How fast rivals grow, reports from a mine, mill or harbor over time, whether more frequent trains collect more, trips with other engines and distances, and long trains on a climb.
