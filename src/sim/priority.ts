@@ -70,10 +70,13 @@ export function createPriority(
             i !== from &&
             network[i] === network[from] &&
             isTown(s, i) &&
-            (cargo === 'Passengers' || areaOf(s, i).buys.includes(cargo)),
+            (cargo === 'Passengers'
+              ? areaOf(s, i).riders
+              : areaOf(s, i).buys.includes(cargo)),
         ),
       )
       .map(payClass)
+    if (!kinds.length) return
     s.priority = {
       kind: pick([...new Set(kinds)]),
       from,

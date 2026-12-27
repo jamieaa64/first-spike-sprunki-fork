@@ -6,6 +6,7 @@ import { months } from '../src/books.ts'
 import {
   companies,
   quietMonths,
+  rivalBonds,
   rivalCash,
   rivalService,
   routeIncome,
@@ -844,4 +845,17 @@ test('no more rivals open than the player chose', () => {
   assert.throws(() => kept(sim.scenario.rivals + 1))
   // Without the number a game runs on.
   assert.ok(kept(undefined))
+})
+test('on a large map a rival sells a bond to reach a town, up to three', () => {
+  const world = createSimulation(eastern)
+  const s = world.fresh(10000000, 1)
+  s.shares.treasury = s.shares.total / 2
+  const at = (name) => world.towns.find((t) => t.name === name).p
+  assert.ok(world.build(s, [at('New York'), at('Philadelphia')]))
+  let most = 0
+  for (let n = 0; n < 12 * 12; n++) {
+    world.tick(s, 20)
+    for (const { bonds } of s.rivals) most = Math.max(most, bonds)
+  }
+  assert.ok(most > 1 && most <= rivalBonds, String(most))
 })

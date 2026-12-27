@@ -7,7 +7,9 @@ import { goods, type Cargo, type Industry } from './market.ts'
 const props = defineProps<{
   sites: Industry[]
   buys: Cargo[]
-  // Whether a town is in reach, and so passengers.
+  // Whether it buys passengers.
+  riders: boolean
+  // Whether a town is in reach.
   town: boolean
   // Carloads wanted now, once there is a station.
   orders?: Partial<Record<Cargo, number>>
@@ -21,9 +23,9 @@ const works = computed(() => {
 
 <template>
   <div class="trade">
-    <p v-if="buys.length || town" class="chips">
+    <p v-if="buys.length || riders" class="chips">
       <b>Buys</b>
-      <span v-if="town"><i style="background: #243f5a"></i>Passengers</span>
+      <span v-if="riders"><i style="background: #243f5a"></i>Passengers</span>
       <span v-for="c in buys" :key="c"
         ><i :style="{ background: goods[c].color }"></i>{{ c
         }}<template v-if="orders">
@@ -32,6 +34,7 @@ const works = computed(() => {
       >
     </p>
     <p v-else><b>Buys</b> nothing that anybody here makes.</p>
+    <p v-if="town && !riders">The town is too small to buy passengers, mail or goods.</p>
     <p v-if="works.length">
       <template v-for="([site, n], k) in works" :key="site.id"
         ><br v-if="k" /><b>{{ site.name }}{{ n > 1 ? ' × ' + n : '' }}</b

@@ -5,6 +5,7 @@ import type { Traffic } from '../pay.ts'
 import { period, months, periodMonths } from '../books.ts'
 import { type Catchment, markets as makeMarkets } from '../market.ts'
 import type { Track, State } from './state.ts'
+import { seats } from '../passengers.ts'
 import { stationSize } from '../stations.ts'
 import { pace } from '../finance.ts'
 import type { LandPart } from './land.ts'
@@ -12,6 +13,7 @@ import type { CoveragePart } from './coverage.ts'
 
 export function createPlaces({
   span,
+  terrain,
   gap,
   towns,
   x,
@@ -114,13 +116,26 @@ export function createPlaces({
     return { year: s.calendar.year + Math.floor(last / 12), month: last % 12 }
   }
 
+  // What waits at a new station of a large map: what comes in a quarter of a year,
+  // as in R, in whole loads.
+  const opening = (s: State, i: number, traffic: Traffic, carload = 1) =>
+    Math.round(((makes(s, i)[traffic] ?? 0) * carload) / 4)
+
+  // The people of a town start coming when its station opens.
+  function openDoors(s: State, i: number) {
+    if (!terrain) return
+    s.markets[i].stock.Mail = opening(s, i, 'Mail')
+    s.passengers.waiting[i] = opening(s, i, 'Passengers', seats)
+  }
+
   // Cargo that a new or larger station reaches for the first time.
   function openMarkets(s: State, i: number, before: Catchment) {
     const area = areaOf(s, i)
     const m = s.markets[i]
     const [initial] = makeMarkets([area])
     for (const c of area.outputs)
-      if (!before.outputs.includes(c)) m.stock[c] = initial.stock[c]
+      if (!before.outputs.includes(c))
+        m.stock[c] = terrain ? opening(s, i, c) : initial.stock[c]
     for (const c of area.buys)
       if (!before.buys.includes(c)) m.orders[c] = initial.orders[c]
   }
@@ -189,6 +204,7 @@ export function createPlaces({
     doubled,
     periodEnd,
     openMarkets,
+    openDoors,
     networks,
     nearest,
     crowd,

@@ -68,7 +68,8 @@ const rows = computed(() => {
     <Trade
       :sites="area.sites"
       :buys="buys"
-      :town="area.buys.includes('Mail')"
+      :riders="area.riders"
+      :town="area.town"
       :orders="built ? state.markets[i].orders : undefined"
     />
     <h3>Supplies</h3>

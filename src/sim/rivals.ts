@@ -8,6 +8,7 @@ import {
   rivalTrains,
   rivalService,
   regionExpansion,
+  rivalBonds,
   expansionChance,
   quietMonths,
   foundingChance,
@@ -608,7 +609,19 @@ export function createRivals(
       (attack && search(targets)) ||
       (!fighting && search(unserved(s))) ||
       (s.competition === 'cutthroat' && search(targets))
-    if (!plan || plan.price + rivalReserve > rival.cash) return
+    if (!plan) return
+    const short = () => plan.price + rivalReserve > rival.cash
+    // Worth a bond only if the line earns more than its interest.
+    if (
+      terrain &&
+      short() &&
+      rival.bonds < rivalBonds &&
+      12 * plan.income > (bondValue * openingRate) / 100
+    ) {
+      rival.bonds++
+      rival.cash += bondValue
+    }
+    if (short()) return
     extend(s, rival, plan, second)
   }
 

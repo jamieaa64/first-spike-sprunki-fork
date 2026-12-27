@@ -86,7 +86,7 @@ export function waiting(
   area: Catchment,
 ) {
   const { stock } = state.markets[i]
-  const mail = area.buys.includes('Mail')
+  const mail = area.town
   return {
     goods: cargoNames
       .filter((c) => c !== 'Mail' && (area.outputs.includes(c) || stock[c]))

@@ -1,5 +1,7 @@
 # Balance study • the first ten minutes
 
+**Older than the present rules.** The figures below were measured before December 27, 2026, when towns, land, freight, new stations and rivals on the large maps [changed](operations.md#what-a-town-buys).
+
 [Handbook](README.md) · Measurements from [190970d](https://github.com/keiserjb/first-spike/tree/190970d0c9960dab48849e4ff95991c96afda2bb)
 
 **Current behavior.** Since December 26, 2026 the game uses the original's prices, pay, upkeep and supply on every map, as listed under [money](operations.md#money). Only the first section below was measured with them. Everything after it is a record of earlier rules, and its amounts no longer apply.

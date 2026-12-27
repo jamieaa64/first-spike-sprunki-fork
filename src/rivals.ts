@@ -126,9 +126,12 @@ export const transfer = 100000
 export const quietMonths = 12
 export const foundingChance = 1 / 6
 export const expansionChance = 1 / 3
-// On a region they build more slowly, so that the west is still open when its
-// cities appear.
-export const regionExpansion = 1 / 18
+// On a region they build more slowly, so that some of the west is still open when
+// its cities appear.
+export const regionExpansion = 1 / 12
+// The most bonds a rival owes on a region. It sells one when a line it wants
+// costs more than it has, as the rivals in R do (ai.ml).
+export const rivalBonds = 3
 // How often a cutthroat rival prefers a fight to an empty town.
 export const attackChance = 1 / 4
 // Dollars a month from one route. Halved by a rate war at either end. However

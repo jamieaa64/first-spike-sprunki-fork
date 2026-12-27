@@ -12,7 +12,7 @@ Every month you pay upkeep for track, stations and trains. Interest on bonds is 
 
 On Shares & bonds, selling a bond brings in $500,000, and repaying one costs the same, the dearest first. Each new bond costs more interest, more again after a bankruptcy, and less in good times. No one lends at 9% or more.
 
-A new line often costs more than you have in hand. Borrow for one that should earn more than the interest, and build it before a rival does.
+A new line often costs more than you have in hand. Borrow for one that should earn more than the interest, and build it before a rival does. Rivals borrow too.
 
 Refinance swaps your dearest bond for a cheaper one when rates have fallen.
 

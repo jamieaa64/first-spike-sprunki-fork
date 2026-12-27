@@ -423,13 +423,15 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'What a town buys',
           text: [
-            'Every town with a station takes and sends passengers and mail.',
+            f.region
+              ? 'Every town with a station sends passengers and mail, but only larger ones buy them. As a rule a town of size three buys passengers, and one of size four also buys mail and goods. A smaller one buys only what its own works use. The towns a station serves count together.'
+              : 'Every town with a station takes and sends passengers and mail.',
             ...(f.region
               ? [
                   'A city sends far more than a village. A place of size three sends a load of mail once in years, and one twice as large sends several times as much. Markets tells what a town sends before you build there.',
                 ]
               : []),
-            `Towns also buy ${lower([...townGoods.filter((c) => [...f.raws, ...f.works].some((k) => k.makes === c)), ...f.local]) || 'goods'} once somebody makes them, and what their own works use. A town that makes a thing still buys it from another.`,
+            `${f.region ? 'Larger towns' : 'Towns'} also buy ${lower([...townGoods.filter((c) => [...f.raws, ...f.works].some((k) => k.makes === c)), ...f.local]) || 'goods'} once somebody makes them, and what their own works use. A town that makes a thing still buys it from another.`,
             f.complex
               ? 'You are playing a complex economy: a station buys only what its town and industries need.'
               : `You are playing a basic economy: a station that serves a town of size ${number(moderateCity)} or more buys every kind of freight on the map.`,
@@ -569,7 +571,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Bonds',
           text: [
             `On Shares & bonds, selling a bond brings in ${money(bondValue)}, and repaying one costs the same, the dearest first. ${f.frontier ? 'Every second' : 'Each'} new bond costs more interest, more again after a bankruptcy, and less in good times. No one lends at ${rateLimit}% or more.`,
-            'A new line often costs more than you have in hand. Borrow for one that should earn more than the interest, and build it before a rival does.',
+            'A new line often costs more than you have in hand. Borrow for one that should earn more than the interest, and build it before a rival does. Rivals borrow too.',
             'Refinance swaps your dearest bond for a cheaper one when rates have fallen.',
           ],
           words: 'loan borrow debt rate refinance',

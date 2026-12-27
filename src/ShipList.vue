@@ -31,16 +31,24 @@ function listShipments(state: State) {
     for (let to = 0; to < towns.length; to++) {
       if (from === to || towns[from].hidden || towns[to].hidden) continue
       if (!listed(from, to)) continue
-      if (from < to && !towns[from].rural && !towns[to].rural)
+      if (areas[from].town && areas[to].riders)
         all.push({ from, to, cargo: 'Passengers' })
       for (const cargo of options(areas[from], areas[to]))
-        if (cargo !== 'Mail' || from < to) all.push({ from, to, cargo })
+        all.push({ from, to, cargo })
     }
-  return all
+  // A line that takes the same both ways is listed once.
+  return all.filter((s) => s.from < s.to || !twoWay(s.cargo) || !goesBack(s))
 }
-const connected = (state: State, { from, to, cargo }: Shipment) =>
-  !props.sim.planError(state, shuttle(from, to, cargo)) &&
-  !props.sim.idleCars(state, shuttle(from, to, cargo)).flat().length
+// Whether the first place buys what the second one sends in return.
+const goesBack = ({ from, to, cargo }: Shipment) =>
+  props.areas[to].town &&
+  (cargo === 'Passengers'
+    ? props.areas[from].riders
+    : cargo === 'Mail' && props.areas[from].buys.includes('Mail'))
+const run = (s: Shipment) => shuttle(s.from, s.to, s.cargo, 1, goesBack(s))
+const connected = (state: State, s: Shipment) =>
+  !props.sim.planError(state, run(s)) &&
+  !props.sim.idleCars(state, run(s)).flat().length
 // Best earners first, for a one-car train that runs back and forth.
 const rank = (state: State, list: Shipment[]) =>
   list
@@ -48,7 +56,7 @@ const rank = (state: State, list: Shipment[]) =>
       const { from, to, cargo } = shipment
       const { legs, loads } = props.sim.forecast(
         state,
-        shuttle(from, to, cargo),
+        run(shipment),
         props.engine,
       )
       const directions = loads.flatMap((list, i) =>

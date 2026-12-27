@@ -49,7 +49,7 @@ export const goods = {
 }
 export type Cargo = keyof typeof goods
 export const cargoNames = Object.keys(goods) as Cargo[]
-// Every town buys these, once somebody makes them.
+// Every town that buys goods buys these, once somebody makes them.
 export const townGoods: Cargo[] = [
   'Food',
   'Merchandise',
@@ -83,17 +83,19 @@ export const capacity = 12
 export const maxOrders = 6
 export type Catchment = ReturnType<typeof catchment>
 // Without a town in reach nobody travels, writes or keeps a shop. A works still
-// takes the material it uses.
+// takes the material it uses. So does one in a town too small to buy anything else.
 export function catchment(
   sites: Industry[],
   rural = false,
   // What the towns of one map buy, beside the town goods.
   local: Cargo[] = [],
+  // Whether the towns are large enough to buy passengers, and mail and goods.
+  { riders, goods } = { riders: true, goods: true },
 ) {
   const outputs = Array.from(new Set(sites.flatMap(({ output }) => output ?? [])))
   const buys = Array.from(
     new Set<Cargo>(
-      rural
+      rural || !goods
         ? sites.flatMap(({ input, takes = [] }) =>
           input ? [input, ...takes] : takes,
         )
@@ -106,10 +108,11 @@ export function catchment(
           ],
     ),
   )
-  return { sites, buys, outputs }
+  // Every town sends passengers and mail.
+  return { sites, buys, outputs, town: !rural, riders: !rural && riders }
 }
 export function options(source: Catchment, buyer: Catchment): Cargo[] {
-  const mail = [source, buyer].every(({ buys }) => buys.includes('Mail'))
+  const mail = source.town && buyer.buys.includes('Mail')
   return [
     ...source.outputs.filter((c) => buyer.buys.includes(c)),
     ...(mail ? (['Mail'] as const) : []),
@@ -125,7 +128,7 @@ export function markets(industry: Catchment[]) {
   return industry.map((site) => ({
     stock: ledger((c) =>
       c === 'Mail'
-        ? site.buys.includes('Mail')
+        ? site.town
           ? 1
           : 0
         : site.sites.some((f) => f.output === c && !f.input)

@@ -452,7 +452,7 @@ const traded = computed(() =>
     (c) => c !== 'Mail' && present.value.some(({ output }) => output === c),
   ),
 )
-// What every town here buys.
+// What towns here buy, if they are large enough.
 const localGoods = [...townGoods, ...(scenario.townBuys ?? [])]
 // Who buys a cargo, as places to look for and not as a list of cities.
 const names = (list: { name: string }[], word = 'or') => {
@@ -471,11 +471,12 @@ function lookFor(c: Cargo) {
   const anywhere = localGoods.includes(c)
   const said = [
     works.length && `Look for ${a(names(works))}.`,
-    anywhere && (works.length ? 'Every town buys it too.' : 'Every town buys it.'),
+    anywhere &&
+      `${region ? 'Larger towns buy' : 'Every town buys'} it${works.length ? ' too' : ''}.`,
     !anywhere && !state.complex && 'Larger towns buy it.',
     !anywhere &&
       towns.length &&
-      `${works.length ? 'It also sells' : 'It sells'} in towns with ${a(names(towns))}.`,
+      `${works.length ? 'It also sells' : 'It sells'} in ${region ? 'larger ' : ''}towns with ${a(names(towns))}.`,
   ].filter(Boolean)
   return said.join(' ') || 'Nobody here buys it yet.'
 }
@@ -1073,7 +1074,12 @@ function propose(a: number, b: number, cargo?: Traffic) {
   // A farm or mine only sends goods, so the train loads there first.
   const back = !cargo && !goods(a, b) && goods(b, a)
   const load = back || cargo || goods(a, b) || 'Mail'
-  plan.value = back ? shuttle(b, a, load) : shuttle(a, b, load)
+  const [from, to] = back ? [b, a] : [a, b]
+  const { riders, buys } = industry.value[from]
+  const returns =
+    industry.value[to].town &&
+    (load === 'Passengers' ? riders : load === 'Mail' && buys.includes('Mail'))
+  plan.value = shuttle(from, to, load, 1, returns)
   // New trains are Locals, as in the original, but freight goes to its buyer.
   planType.value =
     load === 'Passengers' || load === 'Mail' ? 'local' : 'limited'
@@ -1641,13 +1647,13 @@ function mapClick({ p, train, trains = [], town, cargo: product }: MapTarget) {
 const few = 10
 function destinations(i: number, cargo?: Cargo) {
   const all = towns.value
-    .map(({ name, hidden, rural, p }, j) => ({ name, hidden, rural, p, j }))
+    .map(({ name, hidden, p }, j) => ({ name, hidden, p, j }))
     .filter(
-      ({ hidden, rural, j }) =>
+      ({ hidden, j }) =>
         i !== j &&
         !hidden &&
         listed(i, j) &&
-        (cargo ? industry.value[j].buys.includes(cargo) : !rural),
+        (cargo ? industry.value[j].buys.includes(cargo) : industry.value[j].riders),
     )
   if (!region) return all
   const { p } = towns.value[i]
@@ -3792,7 +3798,8 @@ onUnmounted(() => {
               v-if="stationPlan.serves.length || stationArea.sites.length"
               :sites="stationArea.sites"
               :buys="stationArea.buys.filter(orderly)"
-              :town="stationArea.buys.includes('Mail')"
+              :riders="stationArea.riders"
+              :town="stationArea.town"
             />
             <p
               v-if="

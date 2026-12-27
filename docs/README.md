@@ -23,6 +23,7 @@ First Spike is a single-player browser game about building a railroad company. T
 | How do I check a release? | [Release and playtest guide](testing.md) | Tests, browser checks and defect reports |
 | What was documented in the historical reference? | [Feature inventory](inventory.md) | Evidence, gaps and book leads |
 | How does our plan compare with the original game? | [Original game research](research.md) | Evidence, agreed pay direction and recommended build order |
+| What was seen when playing the original? | [Play notes](original-play-notes.md) | Observations of the 1990 game, in a browser |
 | What did the other versions of the series have? | [Series notes](series.md) | Direction, facts from a fan wiki, and what we plan to use |
 | What is behind the Japan map? | [Research for Japan](research-japan.md) | What was used, corrected or left for later |
 | What is behind the South Africa map? | [Research for South Africa](research-south-africa.md) | What was used, corrected or left for later |

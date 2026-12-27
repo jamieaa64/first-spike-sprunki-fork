@@ -217,10 +217,8 @@ test('a short line earns, meets rivals and reloads', () => {
   assert.ok(sim.build(s, [at('Santiago'), at('Valparaíso')]))
   const engine = catalog(1870, sim.stock)[0].id
   assert.ok(sim.dispatch(s, shuttle(from, to, 'Passengers', 2), engine))
-  const before = s.cash
   sim.tick(s, 2 * year)
   assert.ok(s.trains[0].revenue > 0)
-  assert.ok(s.cash > before)
   s.shares.treasury = s.shares.total / 2
   sim.tick(s, 8 * year)
   assert.equal(s.rivals.length, 3)

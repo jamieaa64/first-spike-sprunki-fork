@@ -49,7 +49,7 @@ export function createSchedules({
       if (town === stops[i].town) continue
       if (
         cargo === 'Passengers'
-          ? isTown(s, town)
+          ? areaOf(s, town).riders
           : areaOf(s, town).buys.includes(cargo)
       )
         return town

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { capacity, cargoNames } from '../src/market.ts'
-import { valley, scenarios } from '../src/scenarios.ts'
+import { startingIn, valley, western, scenarios } from '../src/scenarios.ts'
 import { pace } from '../src/finance.ts'
 import {
   arrivals,
@@ -185,4 +185,56 @@ test('large maps have fields of one kind that a single station can reach', () =>
     assert.ok(beside.length < homes.length / 4, id + ' ' + beside.length)
     assert.ok(raw.length > 150 && raw.length < 230, id + ' ' + raw.length)
   }
+})
+test('on a large map only larger towns buy passengers, and larger ones still mail and goods', () => {
+  const sim = createSimulation(western)
+  const s = sim.fresh(undefined, 3)
+  const i = sim.towns.findIndex(({ name }) => name === 'Peoria')
+  s.sites = []
+  const at = (size) => {
+    s.people[i] = size
+    const { town, riders, buys } = sim.areaOf(s, i)
+    return [town, riders, buys.includes('Mail'), buys.includes('Merchandise')]
+  }
+  assert.deepEqual(at(2), [true, false, false, false])
+  assert.deepEqual(at(3), [true, true, false, false])
+  assert.deepEqual(at(4), [true, true, true, true])
+  // A works in a small town still takes what it uses.
+  s.people[i] = 1
+  s.sites = [{ p: sim.towns[i].p, kind: 'steelworks', paid: 0 }]
+  const { input } = sim.areaOf(s, i).sites[0]
+  assert.deepEqual(sim.areaOf(s, i).buys, [input])
+})
+test('every start has towns to run passengers between that the opening cash can join', () => {
+  for (const scenario of scenarios.filter(({ terrain }) => terrain))
+    for (const year of scenario.starts) {
+      const sim = createSimulation(startingIn(scenario, year))
+      const s = sim.fresh()
+      const buyers = sim.towns.flatMap(({ p, rural }, i) =>
+        !rural && sim.areaOf(s, i).riders ? [p] : [],
+      )
+      const joined = buyers.some((a, n) =>
+        buyers
+          .slice(n + 1)
+          .some(
+            (b) =>
+              sim.distance(a, b) <= 20 &&
+              !sim.survey(s, [a, b]).error &&
+              sim.survey(s, [a, b]).cost < 0.6 * s.cash,
+          ),
+      )
+      assert.ok(joined, `${scenario.id} ${year}`)
+    }
+})
+test('a new station on a large map opens nearly empty', () => {
+  const sim = createSimulation(western)
+  const s = sim.fresh(100000000, 3)
+  const i = sim.towns.findIndex(({ name }) => name === 'Chicago')
+  const j = sim.towns.findIndex(({ name }) => name === 'Milwaukee')
+  sim.tick(s, 480)
+  const [a, b] = [sim.towns[i].p, sim.towns[j].p]
+  assert.ok(sim.build(s, [a, b]))
+  const made = sim.yearly(s, i)
+  assert.equal(s.markets[i].stock.Mail, Math.round(made.Mail / 4))
+  assert.ok(s.passengers.waiting[i] <= Math.ceil((made.Passengers * 20) / 4))
 })

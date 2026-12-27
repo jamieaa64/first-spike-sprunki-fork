@@ -204,7 +204,7 @@ test('a station waiting where a city is founded serves it under its name', () =>
   sim.tick(s, 240 * 3 + 1)
   assert.equal(sim.nameOf(s, slot), 'Chicago')
   assert.ok(sim.crowd(s, slot) > 0)
-  assert.ok(sim.areasOf(s)[slot].buys.includes('Mail'))
+  assert.ok(sim.areasOf(s)[slot].town)
   // The label is drawn once.
   assert.equal(
     sim.places(s).filter((q) => q.name === 'Chicago' && !q.absent).length,

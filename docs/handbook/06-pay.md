@@ -18,11 +18,11 @@ A new station pays double until the current fiscal period ends. A town at war pa
 
 ## What a town buys
 
-Every town with a station takes and sends passengers and mail.
+Every town with a station sends passengers and mail, but only larger ones buy them. As a rule a town of size three buys passengers, and one of size four also buys mail and goods. A smaller one buys only what its own works use. The towns a station serves count together.
 
 A city sends far more than a village. A place of size three sends a load of mail once in years, and one twice as large sends several times as much. Markets tells what a town sends before you build there.
 
-Towns also buy merchandise once somebody makes them, and what their own works use. A town that makes a thing still buys it from another.
+Larger towns also buy merchandise once somebody makes them, and what their own works use. A town that makes a thing still buys it from another.
 
 You are playing a complex economy: a station buys only what its town and industries need.
 

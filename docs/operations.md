@@ -361,6 +361,7 @@ Track price covers new segments, bridges, tunnels and second track, so it is che
 - Costs stay the same for the whole game. Pay for the same trip falls a little each year, because customers expect faster trains, so old engines earn less and less.
 - One square on the small maps stands for four of the original's, for the price and upkeep of track and for pay. On the large maps a square is a square.
 - On the large maps land in a town costs more, as in the original (M 52, and R `tilemap.ml`). A piece of track pays $2,000 for each open square it joins, five times that for a village block and ten times for a city block. The middle of a town is its best block, and its other blocks are spread over the eight squares around it. A line to the middle of a town of size three costs about $12,000 more than open country, of size four $24,000, and of size nine $46,000. One that stops at its edge costs much less, and a depot there still serves the town. Build says how much of a price is land in towns.
+- A new station on a large map opens with a quarter of a year's supply, in whole loads, which is often nothing. On a small map a carload of mail and of each raw good waits there.
 - A line chosen without care often loses money. Where to build, what to carry and when to borrow decide whether the railway lives.
 
 ### Running costs
@@ -690,9 +691,9 @@ Under the name of each of your stations, the map lists what is waiting to be pic
 
 | Size | Price | Reach in tiles | Upkeep a year | New passengers |
 | --- | ---: | ---: | ---: | --- |
-| Depot | $50,000 | 1 | $200,000 | Town demand |
+| Depot | $50,000 | 1 | $2,000 | Town demand |
 | Station | $100,000 | 2 | $3,000 | 1.5 times |
-| Terminal | $200,000 | 3 | $400,000 | 2 times |
+| Terminal | $200,000 | 3 | $4,000 | 2 times |
 
 The sizes and prices are the original's (M 56–58, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)), and the upkeep is R's. The passenger scale is ours. A wider reach can add industries, which bring their stock and orders with them. The figures on Build and Markets show what each size would draw. Enlarging does not restart the [new station](#new-stations) bonus.
 
@@ -862,8 +863,8 @@ Every kind of traffic belongs to one of five classes, as in the original game. T
 
 | Class | Traffic | Supply |
 | --- | --- | --- |
-| Mail | Mail | Every town |
-| Passengers | Passengers | Every town |
+| Mail | Mail | Every town of a small map, [larger towns](#what-a-town-buys) of a large one |
+| Passengers | Passengers | Every town of a small map, [larger towns](#what-a-town-buys) of a large one |
 | Fast freight | Furniture, livestock, food, merchandise, textiles, automobiles | Workshop receiving lumber, and [later industries](#new-industries) |
 | Slow freight | Lumber, grain | Sawmill receiving timber, farm |
 | Bulk freight | Timber, coal, oil | Logging camp, coal mine, oil well |
@@ -1004,7 +1005,19 @@ England has its own set. It opens with coal mines, steel mills, factories, harbo
 | Chemical works | Chemicals | Merchandise | 1840 |
 | Automobile plant | Steel | Automobiles | 1905 |
 
-Every town buys food, fruit, merchandise, metal, fuel, textiles, paper and automobiles, unless it makes them. The map label leaves these out unless you choose the cargo in **All freight**. Coal has buyers from the start: any town with a workshop.
+### What a town buys
+
+On a small map every town buys passengers, mail and the town goods. On a large one it depends on the size of the towns a station serves, added together:
+
+| Size | Buys |
+| --- | --- |
+| Under 3 | Only what its own works and harbors use |
+| 3 | Passengers too |
+| 4 or more | Passengers, mail, the town goods and what its works ask for |
+
+Every town still sends passengers and mail, so a village can fill a train to a city, which comes back empty. Trade says what a place buys before you build there. On a map with few large towns at the start these sizes are lower, so that at least eight pairs of towns within 20 squares buy passengers and at least five towns buy goods. That concerns South Africa, and the first years of Australia and South America. In a basic economy a town of size three buys everything.
+
+The town goods are food, fruit, merchandise, metal, fuel, textiles, paper and automobiles. A town that makes one still buys it. The map label leaves these out unless you choose the cargo in **All freight**. Coal has buyers from the start: any town with a workshop.
 
 On a region about three industries open, close or change each year. Half of the time the new one is a kind from this table, and such a kind does not turn back into an early one. So the old economy slowly gives way to the new.
 
@@ -1309,7 +1322,8 @@ As in the original (M 107–110, see the [inventory sources](inventory.md#source
 
 - None appears in the first year. After that, once you have a station, one opens with $900,000 in one month in six, if it can find and afford a line between two towns nobody serves.
 - Each month it earns `20 × distance × the two towns' demand`, up to $5,000, for each route in normal [times](#the-economy), halved if either end is in a rate war. It pays no upkeep.
-- In one month in three it looks to expand. It needs the price of the line, a depot and $40,000 for trains, and keeps $100,000 back.
+- In one month in three it looks to expand, or one in twelve on a large map. It needs the price of the line, a depot and $40,000 for trains, and keeps $100,000 back.
+- On a large map it sells a bond when it is short of the money for a line that would earn more than the interest. It owes three at most. So a good town may be gone if you wait until you have saved for it.
 - Friendly rivals build only to towns without a station. Cutthroat ones also build into yours, preferring a fight one time in four or when no empty town will do.
 - A cutthroat rival leaves a town alone for the first two years after your station opens there, and for two years after you win it.
 - A cutthroat rival picks its fights among the half of your towns where the fewest of your trains call. On the large maps it also looks for one about once in four years, beside its other building.

@@ -135,12 +135,14 @@ export function readyToLeave(wait: Wait, hopeful: Car[]) {
     ? hopeful.some((car) => car.load)
     : hopeful.every((car) => car.load?.amount === carSize(car.cargo))
 }
-// Passengers and mail run both ways. Freight comes home empty.
+// Passengers and mail run both ways between towns that buy them. Freight comes home empty.
 export function shuttle(
   a: number,
   b: number,
   cargo: Traffic,
   cars = 1,
+  // Whether the first place takes them too.
+  back = cargo === 'Passengers' || cargo === 'Mail',
 ): Stop[] {
   const list = (): Traffic[] => Array.from({ length: cars }, () => cargo)
   // Mail and riders come both ways, so the train takes what there is and goes on.
@@ -149,7 +151,7 @@ export function shuttle(
   const wait: Wait = both ? 'none' : 'any'
   return [
     { town: a, cars: list(), wait },
-    { town: b, cars: both ? list() : [], wait: both ? wait : 'none' },
+    { town: b, cars: back ? list() : [], wait: both ? wait : 'none' },
   ]
 }
 // A plain copy. The interface hands over reactive objects, which

@@ -32,6 +32,7 @@ export function createStations({
   water,
   townsWithin,
   nowhere,
+  terrain,
   post,
   report,
   year,
@@ -43,6 +44,7 @@ export function createStations({
   nameOf,
   areaOf,
   openMarkets,
+  openDoors,
   clearQueues,
   isTown,
   inTunnel,
@@ -208,13 +210,15 @@ export function createStations({
       s.outposts[i - towns.length] = name
     }
     if (s.stations.every((p) => p < 0)) s.engineShops[i] = true
-    const before = areaOf(s, i)
+    // Nothing was collected here for a railroad until now.
+    const before = terrain ? nowhere : areaOf(s, i)
     s.stations[i] = p
     s.reach[i] = reach
     s.stationOwners[i] = player
     s.opened[i] = months(s.calendar, s.time)
     startWar(s, i)
     openMarkets(s, i, before)
+    openDoors(s, i)
     clearQueues(s)
     // It takes over from a tower on its tile.
     s.towers = s.towers.filter((tower) => tower !== p)
@@ -318,11 +322,12 @@ export function createStations({
     return true
   }
 
-  // Lodging needs a town in reach, and a store something to keep.
+  // Lodging needs a town where passengers arrive, and a store something to keep.
   function amenitySuits(s: State, town: number, kind: Amenity) {
     const { keeps } = amenities[kind]
     const people = settledWithin(s, s.stations[town], s.reach[town]).length > 0
-    if (!keeps || keeps.includes('Mail')) return people
+    if (!keeps) return areaOf(s, town).riders
+    if (keeps.includes('Mail')) return people
     return areaOf(s, town).outputs.some((c) => keeps.includes(c))
   }
 

@@ -66,14 +66,20 @@ const waitingAt = ({ goods: freight, mail, riders }: Depot) => [
     }),
   ),
 ]
-// Every town takes mail and the town goods, so only the rest is worth a line.
+// On a small map every town takes mail and the town goods, so only the rest is
+// worth a line. On a large one it matters which towns do.
 const everyday = new Set<string>([
   'Mail',
   ...townGoods,
   ...(props.sim.scenario.townBuys ?? []),
 ])
 const buys = (d: Depot) =>
-  d.buys.filter((c) => !everyday.has(c)).join(', ')
+  [
+    ...(region && props.areas[d.i].riders ? ['Passengers'] : []),
+    ...(region && d.buys.includes('Mail') ? ['Mail', 'town goods'] : []),
+    ...d.buys.filter((c) => !everyday.has(c)),
+  ].join(', ')
+const region = !!props.sim.scenario.terrain
 </script>
 
 <template>
