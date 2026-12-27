@@ -17,6 +17,7 @@ const props = defineProps<{
   names: Record<Competition, string>
   level: Level
   rivals: Competition
+  complex: boolean
 }>()
 const emit = defineEmits<{
   close: []
@@ -25,7 +26,13 @@ const emit = defineEmits<{
   loadFile: []
   open: [id: string]
   engines: []
-  begin: [map: string, year: number, level: Level, rivals: Competition]
+  begin: [
+    map: string,
+    year: number,
+    level: Level,
+    rivals: Competition,
+    complex: boolean,
+  ]
 }>()
 type Scene = 'wait' | 'card' | 'title' | 'spike' | 'menu'
 const scene = ref<Scene>(props.menuOnly ? 'menu' : 'wait')
@@ -42,6 +49,7 @@ function pickMap() {
 }
 const level = ref(props.level)
 const rivals = ref(props.rivals)
+const complex = ref(props.complex)
 const settings = ref({ ...props.sound.settings })
 function change() {
   props.sound.wake()
@@ -208,7 +216,7 @@ onUnmounted(() => {
         </template>
         <form
           v-else-if="page === 'new'"
-          @submit.prevent="emit('begin', map, year, level, rivals)"
+          @submit.prevent="emit('begin', map, year, level, rivals, complex)"
         >
           <h2>New railroad</h2>
           <label
@@ -239,6 +247,19 @@ onUnmounted(() => {
               </option>
             </select></label
           >
+          <label
+            >Economy<select v-model="complex">
+              <option :value="false">Basic economy</option>
+              <option :value="true">Complex economy</option>
+            </select></label
+          >
+          <p>
+            {{
+              complex
+                ? 'Towns buy only what they and their industries need.'
+                : 'Larger towns buy every kind of cargo.'
+            }}
+          </p>
           <button>Lay the first rail</button>
           <button type="button" @click="show('main')">Back</button>
         </form>

@@ -14,6 +14,9 @@ import type { Traffic } from '../pay.ts'
 import { commonKinds, industries, type Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 
+// The least size of a city that buys everything in a basic economy.
+export const moderateCity = 3
+
 export function createCoverage(
   scenario: Scenario,
   {
@@ -45,15 +48,23 @@ export function createCoverage(
     [
       ...commonKinds(scenario),
       ...industries.filter(({ id }) => id in scenario.later),
-    ].map(({ output }) => output),
+    ].flatMap(({ output }) => output ?? []),
   )
   const wanted = (cargo: Cargo) =>
     cargo === 'Mail' ||
     made.has(cargo) ||
     !scenario.common
-  const offered = (sites: Parameters<typeof catchment>[0], rural: boolean) => {
+  const offered = (
+    sites: Parameters<typeof catchment>[0],
+    rural: boolean,
+    everything = false,
+  ) => {
     const area = catchment(sites, rural, scenario.townBuys)
-    return { ...area, buys: area.buys.filter(wanted) }
+    const buys = area.buys.filter(wanted)
+    return {
+      ...area,
+      buys: everything ? [...new Set<Cargo>([...buys, 'Mail', ...made])] : buys,
+    }
   }
 
   const centers = towns.map(({ p }) => p)
@@ -142,11 +153,18 @@ export function createCoverage(
     reach = 1,
     sites = startingSites,
     people = scenario.towns.map(({ demand }) => demand),
+    complex = true,
   ) {
-    const rural = !townsWithin(p, reach).some((i) => inhabited(people, i))
+    const near = townsWithin(p, reach)
+    const rural = !near.some((i) => inhabited(people, i))
+    // In a basic economy a station at a moderate city buys everything.
+    const everything =
+      !complex && near.reduce((sum, i) => sum + people[i], 0) >= moderateCity
     if (!caches.has(sites)) caches.set(sites, new Map())
     const cache = caches.get(sites)!
-    const id = 2 * (p * (stationSizes.length + 1) + reach) + (rural ? 1 : 0)
+    const id =
+      3 * (p * (stationSizes.length + 1) + reach) +
+      (everything ? 2 : rural ? 1 : 0)
     if (!cache.has(id))
       cache.set(
         id,
@@ -155,6 +173,7 @@ export function createCoverage(
             .filter((site) => gap(p, site.p) <= reach)
             .map((site) => industryType(site.kind)),
           rural,
+          everything,
         ),
       )
     return cache.get(id)!
@@ -166,11 +185,12 @@ export function createCoverage(
     reach: number[],
     sites: Site[],
     people?: number[],
+    complex?: boolean,
   ) =>
     stations[i] >= 0
-      ? coverage(stations[i], reach[i], sites, people)
+      ? coverage(stations[i], reach[i], sites, people, complex)
       : towns[i]
-        ? coverage(towns[i].p, 1, sites, people)
+        ? coverage(towns[i].p, 1, sites, people, complex)
         : nowhere
 
   const profiles = (
@@ -178,9 +198,10 @@ export function createCoverage(
     reach: number[] = [],
     sites = startingSites,
     people?: number[],
+    complex?: boolean,
   ) =>
     Array.from({ length: Math.max(towns.length, stations.length) }, (_, i) =>
-      profile(i, stations, reach, sites, people),
+      profile(i, stations, reach, sites, people, complex),
     )
 
   const nowhere = offered([], true)
@@ -200,8 +221,10 @@ export function createCoverage(
     stations: number[] = [],
     reach: number[] = [],
     sites = startingSites,
+    people?: number[],
+    complex?: boolean,
   ): Traffic[] {
-    const areas = profiles(stations, reach, sites)
+    const areas = profiles(stations, reach, sites, people, complex)
     if (!areas[a] || !areas[b] || a === b) return []
     const goods = marketOptions(areas[a], areas[b])
     return [a, b].every((i) => populated(stations, reach, i))

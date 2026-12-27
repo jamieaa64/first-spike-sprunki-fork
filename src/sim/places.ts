@@ -85,9 +85,10 @@ export function createPlaces({
 
   // Much quicker than all of them on a large map.
   const areaOf = (s: State, i: number) =>
-    profile(i, s.stations, s.reach, s.sites, s.people)
+    profile(i, s.stations, s.reach, s.sites, s.people, s.complex)
 
-  const areasOf = (s: State) => profiles(s.stations, s.reach, s.sites, s.people)
+  const areasOf = (s: State) =>
+    profiles(s.stations, s.reach, s.sites, s.people, s.complex)
 
   const rivalAt = (s: State, town: number) =>
     s.rivals.find((rival) => rival.stations[town] >= 0)

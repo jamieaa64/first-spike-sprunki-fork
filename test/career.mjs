@@ -114,26 +114,28 @@ test('every post can be reached', () => {
   })
 })
 
-test('the difficulty factor runs from 10% to 90%', () => {
-  const factor = (level, cutthroat, signalled) =>
-    difficultyFactor(0, 0, yearPoints(level, cutthroat, signalled))
+test('the difficulty factor runs from 10% to 100%', () => {
+  const factor = (level, ...options) =>
+    difficultyFactor(0, 0, yearPoints(level, ...options))
   assert.deepEqual(
     levels.map(({ id }) => [
-      factor(id, false, false),
-      factor(id, false, true),
-      factor(id, true, true),
+      factor(id, false, false, false),
+      factor(id, false, true, false),
+      factor(id, true, true, false),
+      factor(id, true, true, true),
     ]),
     [
-      [10, 15, 20],
-      [30, 35, 40],
-      [50, 60, 70],
-      [70, 80, 90],
+      [10, 15, 20, 25],
+      [30, 35, 40, 45],
+      [50, 60, 70, 80],
+      [70, 80, 90, 100],
     ],
   )
 })
 
 test('a year counts signals only if they were on all of it', () => {
   const s = game('trunk')
+  s.complex = false
   const factor = () => fast.retirement(s).factor
   assert.equal(factor(), 60)
   fast.setDispatcher(s, false)
@@ -200,4 +202,18 @@ test('a new company earns retirement credit only as it carries traffic', () => {
   sim.tick(s, 8)
   assert.ok(s.passengers.fares > 0)
   assert.equal(sim.retirement(s).score, s.passengers.fares)
+})
+
+test('in a basic economy a moderate city buys everything', () => {
+  const s = sim.fresh()
+  const kingsport = sim.towns.findIndex(({ name }) => name === 'Kingsport')
+  const wants = () => sim.areasOf(s)[kingsport].buys
+  const needs = wants()
+  assert.ok(!needs.includes('Timber'))
+  s.complex = false
+  for (const cargo of ['Timber', 'Lumber', 'Furniture', 'Mail'])
+    assert.ok(wants().includes(cargo), cargo)
+  s.people[kingsport] = 2
+  assert.deepEqual(wants(), needs)
+  assert.deepEqual(plain(sim.restore(JSON.stringify(s))), plain(s))
 })

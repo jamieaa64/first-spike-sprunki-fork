@@ -974,7 +974,7 @@ export function launch(
             py(p) - 20,
             size,
             size,
-            coverage(p, siting ? reach : 1, state.sites, state.people).sites.length > 1
+            coverage(p, siting ? reach : 1, state.sites, state.people, state.complex).sites.length > 1
               ? '#ffae21bb'
               : '#fff09c66',
           )

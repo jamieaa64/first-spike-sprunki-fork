@@ -34,7 +34,7 @@ import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
-export const version = 45
+export const version = 46
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 // The longest name a railroad can have.
@@ -130,6 +130,9 @@ function newGames(
     // Whether signals hold trains. Off, they pass through each other.
     dispatcher: true,
     competition: 'friendly' as Competition,
+    // In a complex economy a station buys only what its town and industries
+    // need. Fixed for the game.
+    complex: true,
     // The fastest trip so far, in squares a second between two stops.
     record: 0,
     // Both are fixed for the game. The level sets what pays and, through

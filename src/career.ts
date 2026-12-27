@@ -20,19 +20,19 @@ export const stakeLimit = (level: Level) =>
 export const floodsStrike = (level: Level) => rank(level) > 0
 
 // Each year of service earns points for the level, and more for each harder
-// option in force. Five times the average is the difficulty factor. The
-// original has a third option, a complex economy, so our factor stops at 90%.
+// option in force. Five times the average is the difficulty factor.
 export function yearPoints(
   level: Level,
   cutthroat: boolean,
   signalled: boolean,
+  complex: boolean,
 ) {
   const n = rank(level)
   const option = Math.floor(n / 2) + 1
-  return 4 * n + 2 + (Number(cutthroat) + Number(signalled)) * option
+  return 4 * n + 2 + [cutthroat, signalled, complex].filter(Boolean).length * option
 }
 // The most one year can earn.
-export const mostPoints = yearPoints('continental', true, true)
+export const mostPoints = yearPoints('continental', true, true, true)
 // Before the first year ends, this year's settings stand for the average.
 export const difficultyFactor = (
   points: number,

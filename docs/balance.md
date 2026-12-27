@@ -177,6 +177,21 @@ A script opened simple lines with one two-car train in the Eastern USA of 1830 a
 
 About 3% of the new lines would earn back their cost within ten years, against 34% to 69% before. Pay for each carload was left alone. Two richer settings were tried first. On the milder of them a scripted player with no real strategy still lasted 15 years on all five starts tried, which was taken as a sign that they were too easy. Long games have not been tried on the final setting.
 
+The same check on the first start of every large map, with the new supply. Each figure is the share of lines that lost money.
+
+| Map | Riders, nearest | Riders, fifth nearest | Freight, nearest | Freight, fifth nearest |
+| --- | ---: | ---: | ---: | ---: |
+| Eastern USA 1830 | 44% | 25% | 59% | 41% |
+| Western USA 1866 | 38% | 0% | 75% | 38% |
+| England 1828 | 6% | 0% | 61% | 53% |
+| Central Europe 1900 | 11% | 0% | 53% | 58% |
+| Japan 1872 | 38% | 21% | 76% | 62% |
+| South Africa 1870 | 95% | 68% | 95% | 77% |
+| Australia 1855 | 85% | 35% | 92% | 77% |
+| South America 1870 | 70% | 57% | 67% | 63% |
+
+Riders are still easy money in England and Central Europe. The three southern maps begin with small towns and may be too hard. Nothing has been changed for either yet.
+
 **What to judge by.** The owner's rule is that staying solvent takes strategy and never happens by itself. Careless building should go broke, and a well-chosen route should pay. A script that survives is no proof of a good game: the scripts passed while a person found the traffic impossible to keep up with. Play it, and ask whether there is a next load worth looking for.
 
 ## Implications for the next build

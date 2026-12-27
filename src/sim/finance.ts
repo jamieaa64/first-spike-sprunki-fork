@@ -466,6 +466,7 @@ export function createFinance(
       s.level,
       s.competition === 'cutthroat',
       s.dispatcher && !s.unsignalled,
+      s.complex,
     )
 
   function serveYear(s: State) {

@@ -39,7 +39,6 @@ Facts that add to or support [research](research.md):
 - Train types: a local stops everywhere, a through train skips depots, an express stops only at terminals, and a limited stops only where scheduled.
 - A named train earns 25% more from passengers.
 - Ferries cross wide water slowly, on single track.
-- A basic economy, where any city of some size buys everything, and a complex one.
 - The page says that harbors in England buy nothing. R has them buy manufactured goods.
 
 ## Railroad Tycoon II maps

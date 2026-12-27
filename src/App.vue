@@ -118,10 +118,12 @@ const competitionNames: Record<Competition, string> = {
   cutthroat: 'Cutthroat rivals',
 }
 const difficulty = ref<Level>('branch')
+const complex = ref(true)
 // The year the next new game begins in.
 const begins = ref(scenario.year)
 const newGame = (engineRoom: Simulation) => {
   const s = engineRoom.fresh(undefined, Math.floor(Math.random() * 2 ** 32))
+  s.complex = complex.value
   // The worked examples and browser checks use the maps as they were drawn.
   if (request.get('layout') !== 'standard') engineRoom.shuffleIndustries(s)
   s.competition = rivalry.value
@@ -199,6 +201,7 @@ try {
   saved.value = false
 }
 rivalry.value = state.competition
+complex.value = state.complex
 difficulty.value = state.level
 const { money } = sim
 const year = computed(() => sim.year(state))
@@ -518,7 +521,14 @@ async function loadFile() {
   visit(id)
 }
 // A new game from the menu, on this map or another.
-function begin(id: string, first: number, level: Level, rivals: Competition) {
+function begin(
+  id: string,
+  first: number,
+  level: Level,
+  rivals: Competition,
+  needs: boolean,
+) {
+  complex.value = needs
   difficulty.value = level
   rivalry.value = rivals
   if (id === scenario.id) {
@@ -692,7 +702,13 @@ const prospect = computed(() =>
   ).map(([kind, n]) => [kind, Math.max(1, Math.round(n * pace(state.climate)))]),
 )
 const stationArea = computed(() =>
-  coverage(stationSpot.value, stationReach.value, state.sites, state.people),
+  coverage(
+    stationSpot.value,
+    stationReach.value,
+    state.sites,
+    state.people,
+    state.complex,
+  ),
 )
 const spotBridges = computed(() =>
   tab.value === 'signals' && spot.value >= 0
@@ -742,7 +758,15 @@ function propose(a: number, b: number, cargo?: Traffic) {
   others.value = []
   engine.value = shop.value[0].id
   const goods = (from: number, to: number) =>
-    options(from, to, state.stations, state.reach, state.sites)[0]
+    options(
+      from,
+      to,
+      state.stations,
+      state.reach,
+      state.sites,
+      state.people,
+      state.complex,
+    )[0]
   // A farm or mine only sends goods, so the train loads there first.
   const back = !cargo && !goods(a, b) && goods(b, a)
   plan.value = back
@@ -3299,6 +3323,7 @@ onUnmounted(() => {
     :names="competitionNames"
     :level="difficulty"
     :rivals="rivalry"
+    :complex="complex"
     @close="closeMenu"
     @open="openRailway"
     @save-file="saveFile"
@@ -3343,6 +3368,9 @@ onUnmounted(() => {
         <option v-for="c in competitions" :value="c">
           {{ competitionNames[c] }}
         </option></select
+      ><select v-model="complex" aria-label="Economy in a new game">
+        <option :value="false">Basic economy</option>
+        <option :value="true">Complex economy</option></select
       ><button @click="reset()">New game</button
       ><button @click="saveFile">Save to file</button
       ><button @click="picker?.click()">Load from file</button></span

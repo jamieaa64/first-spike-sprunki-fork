@@ -258,6 +258,7 @@ export function createSaves(
 
   function validCareer(s: State) {
     if (!levels.some(({ id }) => id === s.level)) return false
+    if (typeof s.complex !== 'boolean') return false
     const served = months(s.calendar, s.time)
     return (
       Number.isSafeInteger(s.points) &&

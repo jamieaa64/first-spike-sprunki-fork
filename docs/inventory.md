@@ -87,7 +87,7 @@ The manual supports these distinctions. Individual rider queues, seat counts and
 | F08 | Geographic rivalry | Partial | Contested stations, half rates and council votes on carloads served. A loss removes property within three tiles. No access rights. | M 107–110 |
 | F09 | Takeovers and subsidiaries | Partial | Control above half of a rival's shares, a tender at twice the price, cash transfers, bond repayment and building orders. No mergers. Cutthroat rivals can buy the player out. | M 111–112, S 5 |
 | F10 | Shareholder confidence | Partial | Stockholders judge the price every two years, warn and replace the president. No return history. | M 32, 96 |
-| F11 | Difficulty and simulation options | Partial | Four levels, no rivals, friendly or cutthroat, and signals on or off, with a difficulty factor. Speed is independent. No market complexity setting. | M 16–18, S 14 |
+| F11 | Difficulty and simulation options | Working | Four levels, no rivals, friendly or cutthroat, signals on or off, and a basic or complex economy, with a difficulty factor. Speed is independent. | M 16–18, S 14 |
 | F12 | Winning and retirement | Partial | Served towns, optional delivery goal, dismissal by stockholders and takeover by a rival. A career of 40 to 100 years, early retirement, and a score that names a post. No leaderboard, and no raising the level to play on. | WORLD, SIM, M 32, S 14 |
 | F13 | Save continuity | Working | One local autosave for each scenario, in the current format only. No named slots, portable export or cloud sync. | UI, SIM, TEST |
 | F14 | Learning tools | Partial | Scenario hints, market screen and README walkthrough. No interactive tutorial or contextual explanation of financial changes. | UI, M 35–48 |

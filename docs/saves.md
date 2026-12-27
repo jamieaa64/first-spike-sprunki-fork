@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 45
+[Handbook](README.md) · Version 46
 
 ## Finding the correct railway
 
@@ -28,7 +28,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 45 | Any other value is rejected |
+| `version` | Save format, 46 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
@@ -76,6 +76,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `ending` | Null, `dismissed`, `takeover` or `retired` | Once set, time no longer advances |
 | `level` | `branch`, `main`, `trunk` or `continental` | Fixed for the game |
 | `years` | Length of the career | At least the level's. A running game has served fewer |
+| `complex` | Whether stations buy only what is needed there | True or false |
 | `points`, `unsignalled` | Difficulty points for the years served, and whether signals were off at any time this year | No more than 20 points for each year served |
 | Rival `revenue`, `bonds`, `shares`, `held`, `stake` | Receipts since the last meeting, its bonds, its stock, the shares the player holds and the player's shares it holds | `held` plus treasury cannot pass the total, nor can all stakes plus the player's treasury |
 | `news` | Null, or `second` and `text` of the latest event, and its `stories` if any, each with a `desk` and `text` for the newspapers | Drives the on-screen message |

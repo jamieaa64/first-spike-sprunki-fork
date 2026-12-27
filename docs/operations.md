@@ -1078,9 +1078,16 @@ Choose a level beside New game. It is fixed for that game.
 
 The smaller pay shows in route quotes as well. Priority shipment fees do not change. A rival you control earns the normal amount.
 
+### Basic and complex economy
+
+**Current behavior.** Choose one before a new game, on the opening menu or at the foot of the page. It cannot be changed later.
+
+- **Basic.** A station that serves a city of size three or more buys every kind of freight on its map, and mail. Smaller towns buy as in a complex economy.
+- **Complex.** A station buys only what its town and industries need. A new game starts this way unless you change it.
+
 ### The difficulty factor
 
-Each year of service earns points. The level gives 2, 6, 10 or 14. Cutthroat rivals add 1, 1, 2 or 2, and so do signals. The factor is five times the average, so it runs from 10% to 90%. Signals count only for a year in which they were never off. Before the first year ends, the settings of the moment stand for the average.
+Each year of service earns points. The level gives 2, 6, 10 or 14. Cutthroat rivals add 1, 1, 2 or 2, and so do signals and a [complex economy](#basic-and-complex-economy). The factor is five times the average, so it runs from 10% to 100%. Signals count only for a year in which they were never off. Before the first year ends, the settings of the moment stand for the average.
 
 ### Newspapers
 
