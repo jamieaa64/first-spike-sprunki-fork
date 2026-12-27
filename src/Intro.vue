@@ -266,7 +266,8 @@ onUnmounted(() => {
             much of the code, art and music.
           </p>
           <p>
-            Maps from Natural Earth and NOAA. Made with Vue and Phaser. Free
+            Maps from Natural Earth and NOAA. City figures from census offices
+            and citypopulation.de. Made with Vue and Phaser. Free
             software under the GNU GPL, with no warranty.
             <a href="./licenses.txt" target="_blank">Licenses</a>
           </p>

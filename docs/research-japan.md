@@ -67,7 +67,7 @@ Computed from the city coordinates with the project's Albers projection (paralle
 | Shimonoseki-Busan, Wakkanai-Sakhalin | Off the map | - |
 
 - 1954: the ferry Toya Maru sank in the Tsugaru Strait [V] ([JSME page / search](https://www.jsme.or.jp/kikaiisan/heritage_044_en.html)). Do not make it a joke.
-- Land barriers: Usui Pass, up to 6.7%, rack railway 1893, electrified 1912, closed 1997 [V] ([Wikipedia](https://en.wikipedia.org/wiki/Usui_Pass)). Itaya Pass, electrified 1949 [V] ([ja.wikipedia 4110](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%844110%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A)). Tanna Tunnel 1934 [V, year only] ([list of tunnels](https://shadowwiki.duckdns.org/content/wikipedia_en_all_maxi_2024-01/A/List_of_tunnels_in_Japan)).
+- Land barriers: Usui Pass, up to 6.7%, rack railway 1893, electrified 1912, closed 1997 [V] ([Wikipedia](https://en.wikipedia.org/wiki/Usui_Pass)). Itaya Pass, electrified 1949 [V] ([ja.wikipedia 4110](https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%89%844110%E5%BD%A2%E8%92%B8%E6%B0%97%E6%A9%9F%E9%96%A2%E8%BB%8A)). Tanna Tunnel 1934 [V, year only] ([list of tunnels](https://en.wikipedia.org/wiki/List_of_tunnels_in_Japan)).
 - Game note [S]: a 16-square ferry at about 10 mph is very slow, which is right for Hokkaido: it rewards a separate local network there until 1988. The game has no undersea tunnel; it would be new. Bridges are river-only, so the Seto bridge would be new too.
 
 ## 2. Cities

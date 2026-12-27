@@ -25,14 +25,14 @@ Their notices are in [licenses.txt](public/licenses.txt), which is published wit
 | Source | Used for | Terms |
 | --- | --- | --- |
 | [Natural Earth](https://www.naturalearthdata.com) | Coasts, lakes, rivers and city positions | Public domain |
-| [NOAA ETOPO1](https://www.ncei.noaa.gov/products/etopo-global-relief-model) | Heights | Public domain |
-| [United States Historical City Populations](https://github.com/cestastanford/historical-us-city-populations), by the Census Bureau and Erik Steiner, Spatial History Project, Stanford | Cities of the United States | Its README says the data is public domain |
+| [NOAA ETOPO1](https://www.ncei.noaa.gov/products/etopo-global-relief-model), Amante and Eakins, 2009, doi:10.7289/V5C8276M | Heights | A work of the United States government. Its page states no license |
+| [United States Historical City Populations](https://github.com/cestastanford/historical-us-city-populations), by the Census Bureau and Erik Steiner, Spatial History Project, Stanford | Cities of the United States | Its README says the data is public domain, and asks to be cited as U.S. Census Bureau and Erik Steiner, Spatial History Project, Center for Spatial and Textual Analysis, Stanford University |
 | [Federal Reserve Bank of Minneapolis](https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator/consumer-price-index-1800-) | Prices by year | Figures only |
-| [Cabinet Office of Japan](https://www5.cao.go.jp/keizai-shimon/kaigi/special/future/keizai-jinkou_data/csv/file01.csv), census figures | Cities of Japan | CC BY |
+| [Cabinet Office of Japan](https://www5.cao.go.jp/keizai-shimon/kaigi/special/future/keizai-jinkou_data/csv/file01.csv), census figures | Cities of Japan, adapted | Listed as CC BY on [e-Gov](https://data.e-gov.go.jp/data/en/dataset/cao_20150109_0014) |
 | [Wikidata](https://www.wikidata.org) | Positions and populations | CC0 |
 | [Wikipedia](https://www.wikipedia.org), in several languages | Populations, positions, dates and locomotive data | Text is CC BY-SA. We took facts |
 | [Cape census of 1891](https://archive.org/details/cu31924030434561), 1911 Encyclopædia Britannica, United Nations yearbooks | Cities of South Africa | Figures only |
-| Thomas Brinkhoff: [City Population](https://www.citypopulation.de/en/southafrica/) | Cities of South Africa, mostly 2001 and 2011 | [CC BY 3.0](https://www.citypopulation.de/en/help/termsofuse/) |
+| Thomas Brinkhoff: [City Population](https://www.citypopulation.de/en/southafrica/) | Cities of South Africa, mostly 2001 and 2011, selected and combined | [CC BY 3.0](https://www.citypopulation.de/en/help/termsofuse/) |
 | Jan Lahmeyer: [Populstat](http://www.populstat.info/) | 288 figures for cities of South Africa, mostly 1911 to 1991 | No license stated. Its [remarks](http://populstat.info/remarks.html) offer the raw data of one country free of charge. Figures only |
 | [Victorian Places](https://www.victorianplaces.com.au/) and [Queensland Places](https://www.queenslandplaces.com.au/) | Census figures for towns of Victoria and Queensland | All rights reserved. Single figures only |
 | Colonial and Commonwealth census volumes and yearbooks, 1854 to 1954, on [archive.org](https://archive.org/details/census-1854-1) | Cities of Australia | Old government works. Figures only |

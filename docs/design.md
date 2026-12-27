@@ -2,7 +2,7 @@
 
 **Decision under review** — Make time matter before enlarging the map. The next playable milestone should let a player explain why a once-profitable line is struggling and choose whether to modernize it.
 
-This is a proposal for an original single-player browser game. The [feature inventory](inventory.md) records the shipped baseline, historical evidence and unresolved questions. Only the existing behavior described below is in the audited build. The proposed sequence and balancing decisions are open for playtesting. Amounts in this brief predate the tenfold price cut.
+This is a proposal for an original single-player browser game. It was written before most of the game was built, and much of it now exists in some form. The [operating guide](operations.md) describes current behavior. The [feature inventory](inventory.md) records the shipped baseline, historical evidence and unresolved questions. Only the existing behavior described below is in the audited build. The proposed sequence and balancing decisions are open for playtesting. Amounts in this brief predate the tenfold price cut.
 
 For detailed examples see [calendar and accounts](modernization.md), [local industry](world.md), [train orders and signals](dispatch.md) and [companies and capital](companies.md). The [handbook](README.md) identifies which systems are playable.
 
