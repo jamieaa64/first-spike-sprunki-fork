@@ -175,9 +175,11 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 
 ### Railway scenes
 
-When the first train moves, watch it pull away from the station. The first crossing of each bridge design in a session shows a timber trestle, masonry arches or steel girders. New engines roll into the light when they enter the shop. After that a yellow notice under the map names each one, and the **Locomotives** button above it counts them, until you look at one or choose **Not now**. Fireworks mark the first paid delivery, 100 freight and mail loads, 1,000 passengers, service to every town and completion of the scenario. A simultaneous win takes priority.
+When the first train moves, watch it pull away from the station. The first crossing of each bridge design in a session shows a timber trestle, masonry arches or steel girders. Fireworks mark the first paid delivery, 100 freight and mail loads, 1,000 passengers, service to every town and completion of the scenario. A simultaneous win takes priority.
 
 Each scene lasts about 4.6 seconds of active play at any speed. Use × to dismiss it. Pause or open the locomotive guide to freeze it. Reduced motion leaves the caption visible.
+
+A new locomotive has a larger scene of its own. It whistles and rolls into the light, and the railway waits until you choose **Have a look** or **Back to the railway**. If you are drawing a line at the time, the scene waits until the line is built or cleared. Meanwhile a yellow notice under the map names the locomotive and the **Locomotives** button counts it. The notice also returns after a reload for locomotives of this year and the last. With reduced motion the locomotive is already standing in the light.
 
 In **Build**, scenes appear below the square readout so you can keep placing track. On a short screen, scroll down to see the whole scene. Switching back to **Inspect map** returns it to the bottom of the screen without restarting it.
 

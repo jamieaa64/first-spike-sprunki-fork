@@ -36,6 +36,7 @@ import {
   type Competition,
   type Rival,
 } from './rivals'
+import EngineDebut from './EngineDebut.vue'
 import EngineGuide from './EngineGuide.vue'
 import Intro from './Intro.vue'
 import { sounds } from './sound'
@@ -84,7 +85,7 @@ import {
 import { scenarios, startingIn } from './scenarios'
 import { launch, rivalColors, viewSize, type MapTarget } from './map'
 import { board, lay, squareInfo, waiting } from './board'
-import { moments } from './moments'
+import { moments, type Moment } from './moments'
 import RailwayMoment from './RailwayMoment.vue'
 import Newspaper from './Newspaper.vue'
 import Supply from './Supply.vue'
@@ -866,6 +867,18 @@ function skipMoment() {
   reel.skip()
   frame.value = null
 }
+// The scenes of new locomotives. One waits while a line is being drawn, and is
+// dropped if the player looks at the locomotive first.
+const debuts = shallowRef<Moment[]>([])
+const debut = computed(() =>
+  points.value.length > 1 || guide.value || state.ending
+    ? undefined
+    : debuts.value.find(({ engine }) => !met.value.includes(engine)),
+)
+function endDebut(id: string, look = false) {
+  met.value = [...met.value, id]
+  if (look) guide.value = { initial: id }
+}
 // The ground takes long to draw, so it stays until a town or industry changes.
 const ground = computed(() =>
   [
@@ -1505,6 +1518,7 @@ function reset(sure = false) {
     square.value = -1
     reel = moments(engineRoom, railway)
     frame.value = null
+    debuts.value = []
     for (const id in order) delete order[id]
     spot.value = -1
     selectedId.value = undefined
@@ -1738,7 +1752,7 @@ onMounted(() => {
     const now = performance.now(),
       dt = Math.min(1, (now - last) / 1000)
     last = now
-    if (speed.value && !guide.value && !intro.value && !document.hidden && !state.ending) {
+    if (speed.value && !guide.value && !debut.value && !intro.value && !document.hidden && !state.ending) {
       engineRoom.tick(railway, dt * speed.value)
       clockTime.value = railway.time
       if (now - drawn >= 250 || railway.ending) {
@@ -1747,6 +1761,11 @@ onMounted(() => {
         listen()
       }
       frame.value = state.ending ? null : reel.advance(dt)
+      if (frame.value?.scene.kind === 'debut') {
+        debuts.value = [...debuts.value, frame.value.scene]
+        skipMoment()
+        sound.effect(whistle(debuts.value.at(-1)!.engine), 9, 'whistle')
+      }
     }
   }, 40)
   timer = window.setInterval(save, 2000)
@@ -3445,6 +3464,13 @@ onUnmounted(() => {
     :region="shownRegion!"
     @region="shownRegion = $event"
     @close="closeShowroom"
+  />
+  <EngineDebut
+    v-if="debut"
+    :key="debut.engine"
+    :scene="debut"
+    @close="endDebut(debut.engine)"
+    @look="endDebut(debut.engine, true)"
   />
   <EngineGuide
     v-if="guide"

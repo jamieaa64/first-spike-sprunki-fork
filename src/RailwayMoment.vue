@@ -390,6 +390,20 @@ button {
 .docked .progress {
   width: 100%;
 }
+/* A new locomotive has a window of its own. */
+.moment.debut {
+  display: block;
+  margin: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+.debut svg {
+  max-height: 60vh;
+}
+.debut figcaption {
+  padding: 12px 18px;
+}
 @media (max-width: 620px) {
   .docked figcaption {
     order: -1;
@@ -402,6 +416,9 @@ button {
   }
   figcaption {
     padding-right: 46px;
+  }
+  .debut svg {
+    display: block;
   }
 }
 </style>
