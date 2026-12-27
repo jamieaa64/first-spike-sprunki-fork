@@ -1,6 +1,6 @@
 # First Spike: accessibility and mobile check
 
-Commit 6d0ad4a, checked 2026-12-26. Production build, headless Chrome with touch, pixel ratio and phone size emulated. This is a record of that commit. The next section says what has changed since.
+Commit 08d95cd, checked 2026-12-26. Production build, headless Chrome with touch, pixel ratio and phone size emulated. This is a record of that commit. The next section says what has changed since.
 
 ## Fixed since
 

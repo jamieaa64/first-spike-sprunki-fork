@@ -12,7 +12,7 @@ See [research](../docs/research.md#calendar-pace) and the [manual reference](../
 
 ## Checks and open questions
 
-On calendar-and-books at cd54b4c with local edits, Node 24.19.0 passed 265 tests, vue-tsc, npm run build and git diff --check. Vite warned about bundle size. Five tests initially assumed an earlier month end or a specific seeded economic sequence. Updated the worked balances and year boundaries, keeping short months explicit for the unserviced upkeep and seeded raid cases.
+On calendar-and-books at c5085bf with local edits, Node 24.19.0 passed 265 tests, vue-tsc, npm run build and git diff --check. Vite warned about bundle size. Five tests initially assumed an earlier month end or a specific seeded economic sequence. Updated the worked balances and year boundaries, keeping short months explicit for the unserviced upkeep and seeded raid cases.
 
 Isolated Playwright in headless Chrome on Iron Valley measured February at 20.001 simulation seconds, verified four speed buttons, pause, reset, eight profiles, the two- and six-car comparison, the plan estimate, selection, dispatch, train inspection and mobile layout. Viewports were 1300 × 900, 1350 × 960 and 390 × 844. Temporary tooling stayed outside the repository. Server stopped.
 

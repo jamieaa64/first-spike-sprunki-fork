@@ -12,7 +12,7 @@ This follows [the review](handoff-2026-12-25-game-review-codex.md) and [the firs
 
 ## Verification and limits
 
-On calendar-and-books, based on cd54b4c, Node 24.19.0 passed all 263 tests, vue-tsc and the production build. Vite still warns about bundle size. Playwright with headless Chrome 159 in a disposable profile verified dispatch, motion and pausing, train and market selection, freight highlights, track upgrades, editing, a paid arrival, reload, the expiring bonus, history and reduced motion. Tested both maps at 1360 × 940 and Iron Valley at 390 × 844. The server was stopped. Playwright and test scripts were temporary, outside the project.
+On calendar-and-books, based on c5085bf, Node 24.19.0 passed all 263 tests, vue-tsc and the production build. Vite still warns about bundle size. Playwright with headless Chrome 159 in a disposable profile verified dispatch, motion and pausing, train and market selection, freight highlights, track upgrades, editing, a paid arrival, reload, the expiring bonus, history and reduced motion. Tested both maps at 1360 × 940 and Iron Valley at 390 × 844. The server was stopped. Playwright and test scripts were temporary, outside the project.
 
 The first scripted reload replaced a prepared fixture with the page's autosave. Seed from a different page on the same origin before loading the game. Wait for Phaser to resize after a viewport change. Use four coaches to reproduce a jam reliably.
 
