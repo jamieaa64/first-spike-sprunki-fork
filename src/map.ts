@@ -159,6 +159,29 @@ export function launch(
     b > camera.y - margin &&
     a < camera.x + view.width / camera.zoom + margin &&
     b < camera.y + view.height / camera.zoom + margin
+  // Where the square of an industry in the middle of a town goes: a side with no
+  // track, away from the name below.
+  function beside(p: number) {
+    const i = towns.findIndex((town) => town.p === p)
+    if (towns[i].rural && state.stations[i] !== p) return null
+    const [a, b] = [px(p), py(p)]
+    const taken = state.track.flatMap(([from, to]) =>
+      from === p ? [to] : to === p ? [from] : [],
+    )
+    const free = [
+      [1, 0],
+      [-1, 0],
+      [1, -1],
+      [-1, -1],
+      [0, -1],
+    ].filter(([u, v]) => !taken.some((q) => x(q) - x(p) === u && y(q) - y(p) === v))
+    const open = ([u, v]: number[]) => {
+      const q = cell(x(p) + u, y(p) + v)
+      return !water(q) && !state.sites.some((site) => site.p === q)
+    }
+    const [u, v] = free.find(open) ?? free[0] ?? [1, 0]
+    return { a: a + 32 * u, b: b + 30 * v }
+  }
   // Whether any of a path could be in sight. A path never changes.
   const bounds = new WeakMap<number[], [number, number, number, number]>()
   function onScreen(path: number[]) {
@@ -1000,11 +1023,23 @@ export function launch(
         rect(0, b, width, 1, '#1e352f55')
     }
     for (const { p, kind } of state.sites) {
-      // The first industry of a town or place stands among its buildings.
-      if (centers.has(p)) continue
       if (!seen(px(p), py(p)) || (region && zoom < sheetZoom && !cargo))
         continue
       const industry = industryType(kind)
+      // The first industry of a town stands among its buildings, where the
+      // town's marker hides it. Its square goes beside the marker, without a
+      // name. The marker of a place in the country is an industry's already.
+      if (centers.has(p)) {
+        const at = beside(p)
+        if (!at) continue
+        // A roof and a chimney tell it from the marker, whose color is close.
+        if (industry.input) rect(at.a + 4, at.b - 17, 5, 8, '#433d34')
+        rect(at.a - 9, at.b - 9, 18, 18, '#28382d')
+        rect(at.a - 6, at.b - 5, 12, 11, industryColor(industry))
+        rect(at.a - 12, at.b - 11, 24, 6, '#573b30')
+        hit(at.a - 11, at.b - 11, 22, 22, { p, cargo: industry.output })
+        continue
+      }
       const a = px(p),
         b = py(p)
       rect(a - 12, b - 12, 24, 24, '#28382d')

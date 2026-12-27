@@ -92,6 +92,7 @@ import RailwayMoment from './RailwayMoment.vue'
 import Newspaper from './Newspaper.vue'
 import Supply from './Supply.vue'
 import Trade from './Trade.vue'
+import Chain from './Chain.vue'
 import { desks, frontPage, type Desk, type Story } from './press'
 import {
   type Cargo,
@@ -2470,6 +2471,15 @@ onUnmounted(() => {
               Find {{ selectedSite.input }}
             </button>
           </p>
+          <Chain
+            v-if="selectedSite && siteTile !== null"
+            :sim="sim"
+            :state="state"
+            :site="selectedSite"
+            :from="siteTile"
+            :areas="industry"
+            @view="inspectTown"
+          />
           <p v-if="!cargo">
             Choose a place to see its industry, orders and trains. Select track
             for capacity and upgrades.
@@ -2772,7 +2782,15 @@ onUnmounted(() => {
                 <span v-if="site.input">{{ site.input }} → </span
                 >{{ site.output ?? 'Buys ' + site.takes?.join(', ') }}
               </p>
-              <p v-if="site.output">{{ lookFor(site.output) }}</p>
+              <Chain
+                :sim="sim"
+                :state="state"
+                :site="site"
+                :from="state.stations[i] >= 0 ? state.stations[i] : towns[i].p"
+                :here="i"
+                :areas="industry"
+                @view="inspectTown"
+              />
               <div v-if="site.output" class="buyers">
                 <button @click="inspectCargo(site.output)">
                   Show buyers on the map

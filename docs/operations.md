@@ -702,6 +702,8 @@ On the small maps each farm, camp and mine stands for four, and sends four times
 - **Fields.** On the large maps some farms, camps and mines lie together, two to four of a kind. One station can reach them all, so a coalfield is worth looking for.
 - **Riders and mail** wait in one pile at each station and go wherever the next train goes.
 - **Before you build,** the Build tab lists what a station on the chosen square would have to pick up each year, what it would buy and which industries are in its area.
+- **Works in a town** stand beside the town's marker on the map as a small building with a chimney, in the color of what they make. Click it to see what it does.
+- **The next step.** A station's page and an industry's page name the three nearest places that send what a works needs, and the three nearest that buy what it makes. The distance is in a straight line, so hills and water can make the railway longer. A click opens that place, with its own next step.
 - **Markets** shows for each cargo the yearly supply, a bar for the share you carry, what waits and what was wasted. Riders and mail show whether they are growing.
 - **Waste.** What waits is slowly lost, as in the original (M 62). Over three months a quarter of the mail goes, a sixth of the riders, an eighth of fast freight, a tenth of slow freight and a twelfth of bulk freight, as in R. Anything past 12 carloads goes too.
 
