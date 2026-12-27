@@ -2,7 +2,7 @@
 
 A railroad company game that runs in your browser. Lay track, place stations, buy real locomotives, haul passengers and goods, and fight rival railroads for the towns. It is inspired by Sid Meier's Railroad Tycoon (1990), with our own code, art and sound.
 
-**[Play it at first-spike.vercel.app](https://first-spike.vercel.app)**
+**[Play it at first-spike.vercel.app](https://first-spike.vercel.app)** · **[Read the Handbook](docs/handbook/README.md)**
 
 ![The title picture of First Spike: a steam train with lit coaches crosses a trestle at sunset, under the game's name in large pixel letters.](public/share.png)
 

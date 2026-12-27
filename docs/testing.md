@@ -155,6 +155,7 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B85 | On a phone, upright and on its side, choose **Large map**. Pinch, drag, tap a square twice in **Build**, then drag a line from it. Turn the phone | The map takes about two thirds of the screen and leaves some to scroll the page by. It starts close to the railway. The line follows the finger, and the map keeps its place when the phone turns |
 | B86 | Pause while a new locomotive is on its card | The card leaves by itself. One yellow notice stays, and no other message covers the map |
 | B87 | On the published game choose **Menu**, **Continue on another device**, **Send this railway**. Scan the picture with a phone and choose **Open it here**. Then try the same code again | The phone names the map, date and trains before it opens them. The second try finds nothing. The first device says that the railway was sent, until **Go on here** |
+| B88 | Start the clock, open **Handbook** above the map, find a word, open a result, then **Close**. Use **?** on each side panel. Repeat from the menu and at 390 pixels wide | The clock stands still while it is open. Each **?** opens the chapter for its panel. On the phone the contents and the chapter take turns. Closing returns to the button |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 

@@ -1399,4 +1399,12 @@ Only cutthroat rivals buy your shares (M 107 and 111). A rival starts once its c
 
 A treasury with half of your shares stops it. The rival then sells 10,000 a month, as does one whose control you have taken. A rival that can no longer afford the rest keeps what it has. Its holding counts in its share price.
 
+## The Handbook
+
+**Current behavior.** **Handbook** is a reference in the style of a booklet, opened from the main menu or from the button above the map. The **?** at the top of each side panel opens the chapter about that panel. The clock is stopped while it is open, and closing it returns to where you were.
+
+It has fourteen chapters, from getting going to saving. Find a word lists the sections that have every word typed. On a narrow screen the list of chapters and the chapter are separate views.
+
+The text follows the map and the game in progress: its first year, money, freight, economy, difficulty and rivals. The words are in [handbook.ts](../src/handbook.ts), where prices and limits come from the same constants as the rules, and [a test](../test/handbook-pages.mjs) checks the rest. Change it when a rule changes, then run `node scripts/handbook.mjs`, which writes the same words to [docs/handbook](handbook/README.md) for reading on GitHub. The test fails when the two differ.
+
 Last updated: 2026-12-27 by Claude
