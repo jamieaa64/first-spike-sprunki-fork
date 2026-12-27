@@ -2336,24 +2336,6 @@ onUnmounted(() => {
                 : 'Adding route stops'
           }}</span>
         </span>
-        <span v-if="inspecting && cargo"
-          ><b class="makes">Makes</b> <b class="takes">Buys</b>
-          {{ cargo }}</span
-        >
-        <span v-else-if="inspecting"
-          >Select a train, town, industry or track.</span
-        >
-        <span v-else>{{
-          surveying
-            ? drawing
-              ? 'Laying track'
-              : siting
-                ? 'Placing or upgrading a station'
-                : 'Choosing your own track'
-            : tab === 'signals'
-              ? 'Choosing track or signals'
-              : 'Adding route stops'
-        }}</span>
         <ResourceLegend
           v-if="resources"
           :cargos="traded"

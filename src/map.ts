@@ -1081,8 +1081,10 @@ export function launch(
       }
       const a = px(p),
         b = py(p)
-      rect(a - 12, b - 12, 24, 24, '#28382d')
-      rect(a - 9, b - 9, 18, 18, industryColor(industry))
+      // Pale under a mark, since a dark edge would look like the frame of what
+      // is bought.
+      rect(a - 12, b - 12, 24, 24, resources ? '#f4ead0' : '#28382d')
+      if (!resources) rect(a - 9, b - 9, 18, 18, industryColor(industry))
       ctx.font = 'bold 15px Georgia'
       ctx.textAlign = 'center'
       const labelWidth = ctx.measureText(industry.name).width + 10
