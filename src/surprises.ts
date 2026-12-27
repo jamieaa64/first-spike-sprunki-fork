@@ -185,12 +185,43 @@ const australia: Headline[] = [
   [2000, 9, 'The Olympic Games have opened in Sydney.'],
   [2008, 2, 'Parliament has apologized to the Stolen Generations.'],
 ]
+// Plain lines too. A line whose month is not known is given November, so that it
+// is printed in December.
+const southAmerica: Headline[] = [
+  [1870, 3, 'The war against Paraguay is over. A great part of its people are dead.'],
+  [1876, 10, 'The railway has reached Tucumán.'],
+  [1877, 11, 'One line now joins Rio de Janeiro and São Paulo.'],
+  [1879, 2, 'Chile has taken Antofagasta. War follows with Bolivia and Peru.'],
+  [1884, 11, 'Chile and Bolivia have signed a truce.'],
+  [1885, 11, 'The line from Buenos Aires has reached Mendoza.'],
+  [1888, 5, 'Slavery has been abolished in Brazil.'],
+  [1889, 11, 'Brazil has become a republic.'],
+  [1890, 11, 'A great London bank is failing on its Argentine loans.'],
+  [1906, 2, 'The coffee states will buy up the crop to hold the price.'],
+  [1907, 11, 'Soldiers have killed striking nitrate workers and their families in Iquique.'],
+  [1910, 11, 'Trains now cross the Andes.'],
+  [1919, 1, 'Police, soldiers and armed bands have killed hundreds during a strike in Buenos Aires.'],
+  [1929, 10, 'Coffee prices have collapsed.'],
+  [1930, 11, 'Armed revolts have changed the government in Argentina and Brazil.'],
+  [1932, 11, 'Paraguay and Bolivia are at war in the Chaco.'],
+  [1935, 11, 'The war in the Chaco is over.'],
+  [1946, 11, 'Argentina is buying its foreign railways.'],
+  [1948, 11, 'Uruguay is buying the British railways.'],
+  [1957, 11, "Brazil's railways have been joined in one state company."],
+  [1964, 4, 'The army has seized power in Brazil.'],
+  [1973, 6, 'The army has taken power in Uruguay.'],
+  [1973, 9, 'The army has seized power in Chile.'],
+  [1976, 3, 'The army has seized power in Argentina. People are disappearing.'],
+  [1979, 11, 'The last passenger train has crossed the Andes.'],
+  [1984, 11, 'The Andes tunnel is closed to trains.'],
+]
 const wires: Record<string, Headline[]> = {
   england,
   europe,
   japan,
   'south-africa': southAfrica,
   australia,
+  'south-america': southAmerica,
 }
 
 // Years without any fun on a map: those of its great wars, and in Japan 1954,
@@ -208,6 +239,17 @@ const quiet: Record<string, [from: number, to: number][]> = {
   england: european,
   europe: european,
   australia: european,
+  // War in the south and on the coast, the two years of killing named in the
+  // news, the Chaco war and the years of two coups.
+  'south-america': [
+    [1864, 1870],
+    [1879, 1884],
+    [1907, 1907],
+    [1919, 1919],
+    [1932, 1935],
+    [1973, 1973],
+    [1976, 1976],
+  ],
   japan: [
     [1937, 1945],
     [1954, 1954],
@@ -233,6 +275,11 @@ const tales = [
 ]
 
 const localTales: Record<string, string[]> = {
+  'south-america': [
+    'A rhea raced the train into @ and would not say who won.',
+    'Capybaras held up the train to @. They would not be hurried.',
+    'A parrot at @ has learned the guard\'s call. Two trains have left early.',
+  ],
   australia: [
     'A drop bear warning has been posted at @. Passengers are looking up.',
     'A platypus was seen near @. A visiting expert says somebody stitched it together.',

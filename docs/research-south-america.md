@@ -1,6 +1,6 @@
 # South America map research
 
-**Proposal.** Gathered on 2026-12-26. Nothing here is built. The town figures are in [south-america-cities.csv](data/south-america-cities.csv). Locomotives are researched separately and are not covered.
+**Background.** Gathered on 2026-12-26, before the map was built. What was built and changed is in [the research notes](research.md#south-america). The CSV now holds the figures the map uses. The town figures are in [south-america-cities.csv](data/south-america-cities.csv). Locomotives are researched separately and are not covered.
 
 **How to read this.** **[F]** = fact with a source. **[E]** = my estimate or measurement. **[S]** = my suggestion. **[U]** = unchecked, from general knowledge. "Search" beside a link means that I read a search summary, not the page.
 

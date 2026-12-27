@@ -89,6 +89,16 @@ export const australianCompanies = [
   },
   { id: 'bass-coral', name: 'Bass & Coral', president: 'Edith Marrable' },
 ]
+// The railroads of South America.
+export const southAmericanCompanies = [
+  {
+    id: 'cordillera-austral',
+    name: 'Cordillera Austral',
+    president: 'Ernestina Valdemoro',
+  },
+  { id: 'tres-rios', name: 'Tres Ríos', president: 'Casimiro Echevarne' },
+  { id: 'serra-mar', name: 'Serra & Mar', president: 'Baltasar Quintanilha' },
+]
 export const rivalCash = 8500
 // What a rival pays for the trains on a new route, and keeps in hand.
 export const rivalTrains = 1600

@@ -526,6 +526,26 @@ R also halves height differences on the two easier levels. We have not done this
 
 First Spike caps the calculated retirement score at lifetime operating receipts. This is our own balance rule. The first playtest review found that a president could earn a substantial post simply by retiring with the opening treasury. The cap leaves the previous calculation intact once receipts cover the score.
 
+## South America
+
+**Current behavior.** [Later versions of the series](series.md) have South America. The map follows [the research](research-south-america.md), which is now background. Its town figures, as the map uses them, are in [south-america-cities.csv](data/south-america-cities.csv) and [south-america.mjs](../scripts/south-america.mjs).
+
+**Choices and departures.**
+
+- **Frame and scale** are as proposed: 7.45 miles a square, center 56.9 W 30.8 S, parallels 23 and 38 S.
+- **Heights** use uneven steps, fine near the sea and wide above 900 m. With even steps the whole Andes came out as 9 and there was no pass.
+- **Rivers.** The Iguaçu and Jacuí are not in Natural Earth and are drawn by hand, roughly. The Paraguay River is there under the name Paraná. Two lagoons of the south coast are widened by hand.
+- **Towns.** 111 of the research's 129. One of each close pair is left out: Tafí Viejo, Campana, Mercedes in both countries, Talcahuano, Quillota, San Felipe, La Serena, Niterói, Jundiaí, São Carlos, São José dos Campos, Barra Mansa, Santana do Livramento, Gualeguaychú, San Fernando, Linares and Necochea.
+- **Figures.** 284 are counts, 28 cover a wider area and 387 are estimates of ours. 111 of those estimates are a 1990 size for every town, so that a game begun in 1950 still grows. Most towns simply got their last figure times 2.2; fifteen large cities got a rounded guess of their own. None is a count.
+- **Brazil's municipal counts** of 1872 to 1920 took in the country around a town. For 23 towns they are replaced by estimates, worked back from the town count of 1940.
+- **Towns with no count.** 21 still have none, mostly Argentine. A short search on 2026-12-26 found no town figures to replace the guesses.
+- **Cargo.** Coffee is new, and yerba mate as one small producer. Nitrates, copper as "ore", quebracho as timber and soy as grain use what the game has.
+- **Vineyards** of this map may stand on high ground, since Mendoza is too high for the other maps' kind.
+- **Dates.** Cars wait until 1946, not 1919, because a car plant here needs steel. Coffee estates close after 1929, which the research did not propose. Nitrates fade after 1920.
+- **Engines.** The British ones are sold until the map has its own.
+- **News.** A line whose month we could not confirm is given November in the list, so that it is printed in December. The news and the quiet years follow the research. The tales are a rhea, capybaras and a parrot of our own. The seventh-son tale is left out.
+- **Rivals.** Cordillera Austral, Tres Ríos and Serra & Mar, and their presidents, are invented. One search for "Serra & Mar" found no such company, which is not proof.
+
 ## Australia
 
 **Current behavior.** The original has no map of Australia. [Later games of the series](series.md) go there. What we read beforehand is in [the research for Australia](research-australia.md). The map is the south-east with Tasmania, by the owner's choice, and not the continent.

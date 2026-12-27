@@ -69,6 +69,10 @@ The large maps can also begin later. Choose the first year beside **New game** a
 | | 1885 | £11,600 | 116 |
 | | 1925 | £22,600 | 126 |
 | | 1955 | £34,500 | 126 |
+| South America | 1870 | $12,000 | 90 |
+| | 1890 | $8,500 | 103 |
+| | 1910 | $8,800 | 108 |
+| | 1950 | $22,800 | 111 |
 
 A later game opens with the cities at their size for that year, the industries that have arrived by then, and the engines and prices of the day. The opening cash differs because prices do. It buys about as much in every year of the same map. The career is as long as the difficulty says, counted from the first year.
 
@@ -151,6 +155,23 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - The colonies' different track gauges are left out, so a train never changes its cars at a border.
 - It has three rivals of its own. Its shops sell [its own locomotives](#engines-of-australia).
 - The wars change nothing on the railway beyond the [quiet years](#surprises). The news tells of them in a plain line when each begins and ends.
+
+### South America
+
+**Current behavior.** This map covers southern South America from Iquique to Rio de Janeiro, and south to Valdivia and Bahía Blanca, with north up. It begins in 1870. A square is about seven and a half miles across. It works like Eastern USA, with these differences:
+
+- Of its 111 towns, 90 are there at the start. La Plata appears in 1882, Londrina in 1929 and Volta Redonda in 1941.
+- Money is in dollars. They are the game's own and not any country's.
+- **The Andes are a wall.** Crossing them is a long, slow climb through dear mountain track. The way by Uspallata, between Los Andes and Mendoza, is lower than the peaks beside it. The line from Santos to São Paulo is a stiff climb.
+- **The lower Paraná can be bridged from the first year**, although in life it had no bridge for a century. A line across the Plata estuary is a ferry.
+- **Coffee** has buyers from the first year: every town, and the harbors. Yerba mate comes from Paraguay, Misiones and southern Brazil.
+- **Trades change.** Nitrate pits begin to close after 1920 and coffee estates after 1929. The last of each stays.
+- Harbors buy coffee, wool, wine, sugar, nitrates, metal, ore, grain and yerba, even with no town in reach, and bring in merchandise. Besides the usual town goods, every town buys coffee, wine, sugar and yerba.
+- The three track gauges are left out.
+- It has three rivals of its own. For now its shops sell the British engines.
+- The wars change nothing on the railway beyond the [quiet years](#surprises).
+
+**What the news tells plainly.** Both Argentina and Chile took Indigenous land by force inside the years of this map, and the railways followed. Argentina's campaigns in the southern pampas and Patagonia ran from 1878 to 1885, and Chile's occupation of Mapuche land from 1861 to 1883. Brazil kept slavery until 1888, and much of the coffee of the first start was grown by enslaved people. Antofagasta, Iquique and Tarapacá were Bolivian or Peruvian before the war of 1879; each town has one name, and the game takes no side on Bolivia's claim to the coast. Sources are in the [research](research-south-america.md#8-telling-it-honestly). People are only ever passengers here.
 
 ### Railway scenes
 
@@ -806,6 +827,28 @@ Japan starts with logging camps, coal mines, rice farms, sake breweries, silk fa
 
 A shipyard buys steel, timber and coal, and sends nothing by rail.
 
+South America starts with coffee estates, cattle ranches, sheep farms, farms, logging camps, sawmills, wagon works, vineyards, wineries, coal mines and harbors. These come later:
+
+| Industry | Takes | Makes | Arrives |
+| --- | --- | --- | ---: |
+| Nitrate pit | | Nitrates | 1870 |
+| Ore mine | | Ore | 1870 |
+| Smelter | Ore | Metal | 1870 |
+| Yerba grove | | Yerba | 1870 |
+| River landing | | | 1870 |
+| Sugar farm | | Cane | 1877 |
+| Sugar mill | Cane | Sugar | 1877 |
+| Flour mill | Grain | Food | 1878 |
+| Packing plant | Livestock | Food | 1883 |
+| Woolen mill | Wool | Textiles | 1885 |
+| Cotton farm | | Cotton | 1885 |
+| Textile mill | Cotton | Textiles | 1885 |
+| Oil well | | Oil | 1918 |
+| Refinery | Oil | Fuel | 1925 |
+| Steel mill | Coal | Steel | 1946 |
+| Factory | Steel | Merchandise | 1946 |
+| Automobile plant | Steel | Automobiles | 1946 |
+
 Australia starts with sheep farms, farms, flour mills, logging camps, sawmills, wagon works, gold mines, coal mines, vineyards, wineries and harbors. These come later:
 
 | Industry | Takes | Makes | Arrives |
@@ -1012,7 +1055,7 @@ The game never mentions these. They are in [surprises.ts](../src/surprises.ts), 
 - **Names.** Some names of trains and railroads get an answer, among them Casey Jones, Old 97, Little Engine and Rainbow. Rainbow also paints its coaches.
 - **The auditor.** The story changes each time the key is used.
 - **The serpent.** On about one trip in thirteen, something swims beside a train on a ferry, where the water is wide enough.
-- **Quiet years.** There are no tales, circus, visitors or serpent in a map's own years of war. Those are 1861 to 1865, 1917 to 1918 and 1941 to 1945 in the United States, 1914 to 1918 and 1939 to 1945 in England and Central Europe, and 1937 to 1945 in Japan. In South Africa they are 1899 to 1902, 1914 to 1918 and 1939 to 1945, and in Australia 1914 to 1918 and 1939 to 1945. South Africa is also quiet in 1960 and 1976, the years of the killings at Sharpeville and Soweto, and Japan in 1954, when the railway ferry Toya Maru was lost. The news has one plain line when a war begins and one when it ends, and one for the end of slavery in the United States. Trains, prices and cargo do not change. Disasters are left out.
+- **Quiet years.** There are no tales, circus, visitors or serpent in a map's own years of war. Those are 1861 to 1865, 1917 to 1918 and 1941 to 1945 in the United States, 1914 to 1918 and 1939 to 1945 in England and Central Europe, and 1937 to 1945 in Japan. In South Africa they are 1899 to 1902, 1914 to 1918 and 1939 to 1945, in Australia 1914 to 1918 and 1939 to 1945, and in South America 1864 to 1870, 1879 to 1884, 1907, 1919, 1932 to 1935, 1973 and 1976. South Africa is also quiet in 1960 and 1976, the years of the killings at Sharpeville and Soweto, and Japan in 1954, when the railway ferry Toya Maru was lost. The news has one plain line when a war begins and one when it ends, and one for the end of slavery in the United States. Trains, prices and cargo do not change. Disasters are left out.
 
 ## Rivals and rate wars
 

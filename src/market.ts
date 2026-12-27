@@ -41,6 +41,9 @@ export const goods = {
   Cane: { car: 'Cane truck', color: '#9cb04a' },
   Sugar: { car: 'Sugar van', color: '#f3efe6' },
   Diamonds: { car: 'Strongroom van', color: '#9fd3e6' },
+  // South America's own.
+  Coffee: { car: 'Coffee van', color: '#8a5a36' },
+  Yerba: { car: 'Yerba van', color: '#6f8f3f' },
 }
 export type Cargo = keyof typeof goods
 export const cargoNames = Object.keys(goods) as Cargo[]

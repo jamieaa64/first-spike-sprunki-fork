@@ -30,11 +30,12 @@ First Spike is in active development. Rules and balance still change, and a game
 | Japan | 1872 | ¥10,000 | 256 × 192 | The same |
 | South Africa | 1870 | £12,000 | 256 × 192 | The same |
 | Australia | 1855 | £12,000 | 256 × 192 | The same |
+| South America | 1870 | $12,000 | 256 × 192 | The same |
 | Great Divide | 1872 | $9,500 | 64 × 40 | Serve twenty towns |
 | Cedar Bend | 1872 | $9,500 | 28 × 17 | Serve eight towns and deliver ten carloads of furniture |
 | Iron Valley | 1872 | $8,500 | 22 × 14 | Serve five towns |
 
-The seven large maps use real coasts, rivers, heights and cities. They can also begin in [later years](docs/operations.md#starting-years). The three small maps suit a short game. The [operating guide](docs/operations.md#eastern-usa) describes each large map.
+The eight large maps use real coasts, rivers, heights and cities. They can also begin in [later years](docs/operations.md#starting-years). The three small maps suit a short game. The [operating guide](docs/operations.md#eastern-usa) describes each large map.
 
 ![The map of Japan in 1975. The player's railway is in the north, and three rivals hold the towns around Tokyo, Osaka and Matsue.](docs/images/rivals.png)
 

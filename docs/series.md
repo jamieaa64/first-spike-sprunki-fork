@@ -104,7 +104,7 @@ Missing from this list although the original had them: Grasshopper, Norris, Chal
 | II, 3 | Japan | Built, see the [operating guide](operations.md#japan), with [its own locomotives](research-japan.md#4-locomotives-and-trainsets). A tunnel under the Tsugaru Strait, the bridges to Shikoku and a separate high-speed line are ideas, listed in [the research](research-japan.md#not-built) |
 | Deluxe, II | Southern Africa | Built as South Africa, see the [operating guide](operations.md#south-africa), with [its own locomotives](research-south-africa.md#4-locomotives), Garratts included. A second map from the Cape to Victoria Falls and the Copperbelt, track gauges and electric wires are ideas, listed in [the research](research-south-africa.md#not-built) |
 | Deluxe, II | Australia | Built as Australia, the south-east with Tasmania, see the [operating guide](operations.md#australia), with [its own locomotives](research-australia-engines.md). The west and the track gauges are ideas, listed in [the research](research-australia.md) |
-| Deluxe, II | South America and others | Idea, not researched |
+| Deluxe, II, 3 | South America | Built as South America, from Iquique to Rio, see the [operating guide](operations.md#south-america). Peru, the north, Patagonia and track gauges are ideas. It has no engines of its own yet |
 | Deluxe | Europe from the 1830s or 1870s | Idea. Needs earlier continental engines |
 | Original | Local, through, express and limited trains | Idea |
 | Original | Ferries over wide water, slow and on single track | Built, see the [operating guide](operations.md#ferries) |

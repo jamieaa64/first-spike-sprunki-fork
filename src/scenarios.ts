@@ -7,6 +7,7 @@ import {
   europeanCompanies,
   japaneseCompanies,
   australianCompanies,
+  southAmericanCompanies,
   southAfricanCompanies,
 } from './rivals.ts'
 import * as east from './regions/eastern-usa.ts'
@@ -16,6 +17,7 @@ import * as centre from './regions/europe.ts'
 import * as nippon from './regions/japan.ts'
 import * as cape from './regions/south-africa.ts'
 import * as austral from './regions/australia.ts'
+import * as andes from './regions/south-america.ts'
 
 const camp: Industry = {
   id: 'camp',
@@ -577,6 +579,57 @@ const woolport: Industry = {
   ],
   takes: ['Wool', 'Wine', 'Sugar', 'Metal', 'Ore', 'Coal', 'Grain', 'Fruit'],
 }
+// South America's own. Everything else is shared with the other maps.
+const coffeeestate: Industry = {
+  id: 'coffeeestate',
+  late: true,
+  price: 3400,
+  name: 'Coffee estate',
+  output: 'Coffee',
+  buys: ['Grain', 'Lumber', 'Mail'],
+}
+const yerbagrove: Industry = {
+  id: 'yerbagrove',
+  late: true,
+  price: 3400,
+  name: 'Yerba grove',
+  output: 'Yerba',
+  buys: ['Grain', 'Mail'],
+}
+// Cuyo and central Chile grow vines on high ground, where the other maps' vineyard
+// cannot stand.
+const hillvineyard: Industry = { ...vineyard, id: 'hillvineyard', land: undefined }
+// South America's harbor. It buys what those countries send abroad.
+const coffeeport: Industry = {
+  id: 'coffeeport',
+  late: true,
+  land: 'coast',
+  name: 'Harbor',
+  output: 'Merchandise',
+  buys: [
+    'Coffee',
+    'Wool',
+    'Wine',
+    'Sugar',
+    'Nitrates',
+    'Metal',
+    'Ore',
+    'Grain',
+    'Yerba',
+    'Mail',
+  ],
+  takes: [
+    'Coffee',
+    'Wool',
+    'Wine',
+    'Sugar',
+    'Nitrates',
+    'Metal',
+    'Ore',
+    'Grain',
+    'Yerba',
+  ],
+}
 export const industries = [
   camp,
   sawmill,
@@ -637,6 +690,10 @@ export const industries = [
   coalfuel,
   exportharbor,
   woolport,
+  coffeeestate,
+  yerbagrove,
+  coffeeport,
+  hillvineyard,
 ]
 // The everyday industries of a map.
 export const commonKinds = ({ common }: { common?: string[] }) =>
@@ -1409,6 +1466,135 @@ export const australia: Scenario = {
   places: [],
   sites: [],
 }
+// Southern South America from Iquique to Rio de Janeiro, north up. The wars are
+// not modeled, and the gauges are left out.
+export const southAmerica: Scenario = {
+  id: 'south-america',
+  title: 'South America',
+  starts: [1870, 1890, 1910, 1950],
+  common: [
+    'coffeeestate',
+    'ranch',
+    'sheepfarm',
+    'farm',
+    'camp',
+    'sawmill',
+    'wagonworks',
+    'hillvineyard',
+    'winery',
+    'mine',
+    'coffeeport',
+  ],
+  later: {
+    nitratepit: 1870,
+    orepit: 1870,
+    smelter: 1870,
+    yerbagrove: 1870,
+    landing: 1870,
+    canefield: 1877,
+    sugarmill: 1877,
+    flourmill: 1878,
+    packer: 1883,
+    woolmill: 1885,
+    plantation: 1885,
+    textiles: 1885,
+    well: 1918,
+    refinery: 1925,
+    // Cars need steel, so both wait for the mill at Volta Redonda.
+    steelworks: 1946,
+    factory: 1946,
+    autos: 1946,
+  },
+  // Nitrate pits close after the synthetic kind, and coffee estates after the
+  // price fell.
+  fades: { nitratepit: 1920, coffeeestate: 1929 },
+  homes: {
+    coffeeestate: [
+      'vassouras', 'volta-redonda', 'taubate', 'campinas', 'ribeirao-preto',
+      'araraquara', 'bauru', 'botucatu', 'londrina', 'presidente-prudente',
+    ],
+    yerbagrove: [
+      'villarrica', 'villa-concepcion', 'encarnacion', 'posadas',
+      'ponta-grossa', 'passo-fundo', 'lages',
+    ],
+    ranch: [
+      'azul', 'olavarria', 'tandil', 'dolores', 'santa-rosa', 'general-pico',
+      'bage', 'uruguaiana', 'salto', 'paysandu', 'melo', 'concordia',
+      'corrientes', 'santa-maria', 'villarrica',
+    ],
+    sheepfarm: [
+      'azul', 'tandil', 'dolores', 'tres-arroyos', 'pehuajo', 'bahia-blanca',
+      'salto', 'paysandu', 'melo', 'concordia', 'bage', 'neuquen', 'san-rafael',
+    ],
+    farm: [
+      'pergamino', 'junin', 'venado-tuerto', 'rafaela', 'san-francisco',
+      'villa-maria', 'rio-cuarto', 'santa-fe', 'parana', 'tres-arroyos',
+      'pehuajo', 'passo-fundo', 'talca', 'chillan', 'los-angeles', 'temuco',
+    ],
+    camp: [
+      'resistencia', 'reconquista', 'formosa', 'santiago-del-estero', 'posadas',
+      'encarnacion', 'ponta-grossa', 'lages', 'passo-fundo', 'joinville',
+      'temuco', 'valdivia', 'angol',
+    ],
+    hillvineyard: [
+      'mendoza', 'san-juan', 'san-rafael', 'talca', 'curico', 'rancagua',
+      'chillan', 'caxias-do-sul',
+    ],
+    winery: [
+      'mendoza', 'san-juan', 'san-rafael', 'santiago', 'talca', 'curico',
+      'caxias-do-sul',
+    ],
+    canefield: ['tucuman', 'salta', 'jujuy', 'ribeirao-preto', 'campinas'],
+    sugarmill: ['tucuman', 'salta', 'jujuy', 'ribeirao-preto', 'campinas'],
+    nitratepit: ['iquique', 'antofagasta', 'taltal', 'tocopilla'],
+    orepit: [
+      'calama', 'copiapo', 'vallenar', 'ovalle', 'coquimbo', 'rancagua',
+      'los-andes', 'la-rioja',
+    ],
+    smelter: [
+      'antofagasta', 'calama', 'copiapo', 'coquimbo', 'rancagua', 'los-andes',
+    ],
+    mine: ['lota', 'concepcion', 'criciuma'],
+    packer: [
+      'fray-bentos', 'montevideo', 'buenos-aires', 'rosario', 'zarate',
+      'bahia-blanca', 'pelotas',
+    ],
+    woolmill: ['buenos-aires', 'montevideo', 'caxias-do-sul', 'pelotas'],
+    plantation: [
+      'resistencia', 'reconquista', 'santiago-del-estero', 'sorocaba',
+      'londrina', 'presidente-prudente',
+    ],
+    textiles: [
+      'sao-paulo', 'sorocaba', 'rio-de-janeiro', 'petropolis', 'joinville',
+      'buenos-aires',
+    ],
+    well: ['neuquen', 'salta', 'mendoza'],
+    refinery: ['la-plata', 'buenos-aires', 'santos', 'mendoza', 'salta'],
+    steelworks: ['volta-redonda', 'concepcion', 'san-nicolas'],
+    autos: ['sao-paulo', 'cordoba', 'buenos-aires'],
+  },
+  townBuys: ['Coffee', 'Wine', 'Sugar', 'Yerba'],
+  mainland: true,
+  // MERGE: change to stock: 'southamerica'
+  stock: 'britain',
+  companies: southAmericanCompanies,
+  cols: 256,
+  rows: 192,
+  seed: 1870,
+  cash: 12000,
+  year: 1870,
+  secondsPerMonth: 20,
+  rivals: 3,
+  hint: 'Join two towns a short way apart, or take timber to a sawmill nearby.',
+  terrain: andes.terrain,
+  milesPerSquare: 7.45,
+  river: () => -1,
+  hills: () => false,
+  knolls: [],
+  towns: settlements(andes.cities, 1870),
+  places: [],
+  sites: [],
+}
 // The same map in a later year. Its cities have the size they had by then, and
 // the opening cash buys as much as in the first year.
 export function startingIn(scenario: Scenario, year: number): Scenario {
@@ -1444,6 +1630,7 @@ export const scenarios = [
   japan,
   southAfrica,
   australia,
+  southAmerica,
   territory,
   valley,
   bend,

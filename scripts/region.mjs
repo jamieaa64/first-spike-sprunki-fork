@@ -14,7 +14,7 @@
 // (ne_10m_rivers_europe), from Natural Earth. It can turn the map (`rotate`),
 // keep only some of the land (`islands`), hold a strait open (`straits`), add
 // rivers and lakes that Natural Earth lacks (`courses`, `lakes`), leave out a
-// class of lake (`skipLakes`) and list more decades of cities (`decades`).
+// class of lake (`skipLakes`), give uneven height steps (`levels`) and list more decades of cities (`decades`).
 // United States Historical City Populations, 1790-2010 (public domain), from
 // the Census Bureau and Erik Steiner, Spatial History Project, Stanford:
 //   https://github.com/cestastanford/historical-us-city-populations
@@ -169,10 +169,14 @@ raised.forEach((row, y) =>
     const near = region.relief ? window(x, y, 5, lows) : [0]
     const base = near.reduce((a, b) => a + b, 0) / near.length
     map[y][x] = String(
-      Math.min(
-        9,
-        Math.max(0, Math.round((square.height - base) / (region.step ?? 140))),
-      ),
+      region.levels
+        ? // Heights that each step begins at, for a map whose mountains would
+          // all come out as 9 with even steps.
+          region.levels.filter((from) => square.height >= from).length
+        : Math.min(
+            9,
+            Math.max(0, Math.round((square.height - base) / (region.step ?? 140))),
+          ),
     )
   }),
 )

@@ -34,7 +34,8 @@ Cabinet Office of Japan, listed as CC BY.
 https://www5.cao.go.jp/keizai-shimon/kaigi/special/future/keizai-jinkou_data/csv/file01.csv
 
 Other positions and figures come from Wikidata (CC0), Wikipedia (facts only),
-official censuses and yearbooks, Victorian Places and Queensland Places (single
+official censuses and yearbooks, among them those of Brazil's IBGE, the 1911
+Encyclopaedia Britannica, Victorian Places and Queensland Places (single
 figures), and Jan Lahmeyer's Populstat (South Africa).
 http://www.populstat.info/
 
