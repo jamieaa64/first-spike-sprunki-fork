@@ -536,7 +536,7 @@ const freight: Lesson = {
       id: 'filled',
       title: 'Compare the two',
       what: 'Run the clock for a year or more. Open each train with ‹ › and compare Receipts, and the line under its name.',
-      why: 'Both want the same loads, so one may stand Waiting while the other works. Press Retire train on the spare, or give it another run.',
+      why: 'Both want the same loads, so their cars run empty more often. Press Retire train on the spare, or give it another run.',
       mark: ['.speeds button', '5×'],
       ready: (g) => !!shown(g),
       after: 'Buy a train when loads are left waiting.',

@@ -281,7 +281,9 @@ export function createIndustries(
         for (const { p: center } of order) {
           if (placed === wanted) break
           // Goods have to travel between a works and its suppliers and buyers.
+          // Farms and mines stand off from the town.
           const p = openLand(s, center, kind.id).find((p) =>
+            (!terrain || isWorks(kind) || gap(p, center) >= 2) &&
             s.sites.every((site) => {
               const other = industryType(site.kind)
               return (

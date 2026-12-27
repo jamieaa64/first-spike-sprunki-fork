@@ -173,7 +173,7 @@ test('finding freight: the better station, the way back and the spare train', ()
   // What there is to pick up in a year at a depot on a square.
   const offers = (p) => {
     const area = sim.coverage(p, 1, state.sites, state.people, state.complex)
-    const made = sim.madeAt(area, sim.stationQuote(state, p, 1).people)
+    const made = sim.madeAt(area, sim.stationQuote(state, p, 1).serves.map((i) => state.people[i]))
     return (made.Timber ?? 0) + (made.Grain ?? 0)
   }
   const beside = sim.cell(4, 4)
@@ -204,7 +204,7 @@ test('finding freight: the better station, the way back and the spare train', ()
   const filled = (t) => (t.loaded[0] + t.loaded[1]) / (t.run[0] + t.run[1])
   assert.ok(two.earned - one.earned < one.earned / 2, 'the spare pays too well')
   const took = (t) => t.receipts[0] + t.receipts[1]
-  assert.ok(took(two.trains[1]) < took(two.trains[0]) / 2)
+  assert.ok(two.trains.every((t) => took(t) < took(one.trains[0])))
   step('spare', () => assert.ok(sim.dispatch(state, stops, 'american')))
   run(() => state.time > 3 * year)
   read('filled', () => Object.assign(game, { tab: 'inspect', train: 2 }))

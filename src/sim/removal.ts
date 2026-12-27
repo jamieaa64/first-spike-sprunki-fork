@@ -21,6 +21,7 @@ export function createRemoval({
   signal,
   settle,
   plainCost,
+  landCost,
   routeError,
 }: LandPart &
   StatePart &
@@ -67,7 +68,7 @@ export function createRemoval({
     const gone = new Set(lines.map(([a, b]) => key(a, b)))
     const price = lines.reduce(
       (sum, [a, b]) =>
-        sum + Math.round(plainCost(a, b) * landShare * pace(s.climate)),
+        sum + Math.round((plainCost(a, b) + landCost(s, a, b)) * landShare * pace(s.climate)),
       0,
     )
     const rest = {

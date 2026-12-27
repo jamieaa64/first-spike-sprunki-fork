@@ -100,7 +100,9 @@ export function catchment(
         : [
             'Mail',
             ...sites.flatMap((site) => site.buys),
-            ...[...townGoods, ...local].filter((c) => !outputs.includes(c)),
+            // Also what is made here. A harbor city buys goods from another.
+            ...townGoods,
+            ...local,
           ],
     ),
   )

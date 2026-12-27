@@ -6,6 +6,8 @@
 
 Some places make goods from the land. Build a station that reaches them and they collect there.
 
+Few lie beside a town. Most are out in open country, some of them several together, so look for them with Resources before you lay a line.
+
 | Place | Makes |
 | --- | --- |
 | Logging camp | Timber |

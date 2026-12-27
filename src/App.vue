@@ -58,7 +58,7 @@ import PeriodReport from './PeriodReport.vue'
 import CareerScore from './CareerScore.vue'
 import { career, levels, type Level } from './career.ts'
 import { catalog, engineModel, type Stock } from './engines'
-import { averageMph, miles, speeds, unbroken, whole } from './units'
+import { averageMph, miles, perYear, speeds, unbroken, whole } from './units'
 import {
   amenities,
   amenityKinds,
@@ -996,9 +996,10 @@ const prospect = computed(() =>
   Object.entries(
     sim.madeAt(
       stationArea.value,
-      stationPlan.value.people * stationSize(stationReach.value)!.riders,
+      stationPlan.value.serves.map((i) => state.people[i]),
+      stationReach.value,
     ),
-  ).map(([kind, n]) => [kind, Math.max(1, Math.round(n * pace(state.climate)))]),
+  ).map(([kind, n]) => [kind, perYear(n * pace(state.climate))]),
 )
 const stationArea = computed(() =>
   coverage(
@@ -3784,9 +3785,8 @@ onUnmounted(() => {
               </template>
             </p>
             <p v-if="prospect.length && upgrading < 0">
-              <b>To pick up each year:</b>
-              {{ prospect.map(([kind, n]) => `${n} ${kind}`).join(' · ') }}, in
-              carloads.
+              <b>To pick up each year, in carloads:</b>
+              {{ prospect.map(([kind, n]) => `${kind} ${n}`).join(' · ') }}.
             </p>
             <Trade
               v-if="stationPlan.serves.length || stationArea.sites.length"
@@ -3924,6 +3924,10 @@ onUnmounted(() => {
           {{ quote.bridges === 1 ? 'section' : 'sections' }} ·
           {{ quote.grades }} mountain
           {{ quote.grades === 1 ? 'section' : 'sections' }}
+        </p>
+        <p v-if="quote.land" class="tip">
+          Land in towns adds {{ money(quote.land) }}. The middle of a large town
+          costs the most.
         </p>
         <p v-if="quote.steep.length" class="tip warning" role="status">
           <b

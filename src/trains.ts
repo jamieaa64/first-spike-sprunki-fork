@@ -143,8 +143,10 @@ export function shuttle(
   cars = 1,
 ): Stop[] {
   const list = (): Traffic[] => Array.from({ length: cars }, () => cargo)
-  const wait: Wait = cargo === 'Passengers' ? 'none' : 'any'
+  // Mail and riders come both ways, so the train takes what there is and goes on.
+  // At a village a load of mail can take years.
   const both = cargo === 'Passengers' || cargo === 'Mail'
+  const wait: Wait = both ? 'none' : 'any'
   return [
     { town: a, cars: list(), wait },
     { town: b, cars: both ? list() : [], wait: both ? wait : 'none' },

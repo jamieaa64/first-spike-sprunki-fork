@@ -15,22 +15,26 @@ type Land = {
   // that have been founded. Other kinds can go anywhere.
   homes?: Record<string, number[]>
 }
-// The share of cities that begin with a works, and with a farm, camp or mine
-// on their edge.
+// The share of cities that begin with a works, with a farm, camp or mine on their
+// edge, and with one a short way off.
 const worksShare = 0.75
-const edgeShare = 0.6
-// Raw producers near each city, and as many again in the country around it.
-const nearby = 1
+const edgeShare = 0.1
+const nearShare = 0.3
+// Farms, camps and mines on a whole region, about as many as the original's
+// maps have. Most lie in open country, wherever the land suits them.
+const producers = 200
+// How far from any town the open country begins.
+const openCountry = 4
 // The share of works, and of raw producers, that go to the late kinds, those
 // that only some maps have.
 const lateShare = 0.4
 const countryside = 14
-// Away from the towns, producers of one kind lie together, such as a coalfield,
-// for the player to seek out. The chance of a field in the country around each
-// city, and the most producers in one. One station can reach them all.
-const fieldShare = 0.45
+// Some producers of one kind lie together, such as a coalfield, for the player to
+// seek out. The share of places in open country that are fields, and the most
+// producers in one. One station can reach them all.
+const fieldShare = 0.3
 const fieldSize = 4
-// Raw producers sure to be there of each kind that keeps to one part of the map.
+// Raw producers sure to be there of each kind, as far as the land allows.
 const homeProducers = 4
 // The chance each year that a works or farm in a shrinking trade closes.
 export const fadeChance = 0.08
@@ -43,6 +47,7 @@ export const highGround = 3
 // Harbors stand this close to the sea, and landings to a river.
 const shore = { coast: 2, river: 1 }
 
+const commonRaws = () => ['farm', 'camp', 'mine'].map(industryType)
 // Works stand in the towns: those with an input, and power plants and shipyards,
 // which only buy. The others lie around them.
 export const isWorks = ({ input, output, land, city }: Industry) =>
@@ -178,10 +183,8 @@ export function dealResources(
     }
     return -1
   }
-  // From two to the most producers of one kind, side by side.
-  const field = (p: number) => {
-    const middle = scatter(p, 8, countryside)
-    if (middle < 0) return
+  // More producers of the kind just placed, side by side with it.
+  const field = (middle: number) => {
     const { kind } = sites.at(-1)!
     let left = 1 + Math.floor(random() * (fieldSize - 1))
     for (const j of [-1, 0, 1])
@@ -225,10 +228,30 @@ export function dealResources(
   for (const { p } of towns) used.add(p)
   for (const { p } of shuffled) {
     if (random() < edgeShare) scatter(p, 1, 1)
-    for (let i = 0; i < nearby; i++) {
-      scatter(p, 2, 7)
-      if (random() < fieldShare) field(p)
+    if (random() < nearShare) scatter(p, 2, 7)
+  }
+  // A city founded later brings only what is around it.
+  if (before.length) return sites
+  // A few of every kind are sure to be there, near towns where the land suits
+  // them. Harbors and landings would seldom turn up in open country.
+  const raws = [...(common ?? commonRaws()), ...late].filter((kind) => !isWorks(kind))
+  for (const kind of raws) {
+    let left = homeProducers - sites.filter((site) => site.kind === kind.id).length
+    for (const { p } of shuffled) {
+      if (left <= 0) break
+      if (scatter(p, 2, 7, kind) >= 0) left--
     }
+  }
+  const settled = towns.map(({ p }) => p)
+  let count = sites.filter(({ kind }) => !isWorks(industryType(kind))).length
+  for (let attempt = 0; attempt < 100 * producers && count < producers; attempt++) {
+    const p = open(Math.floor(random() * cols), Math.floor(random() * rows))
+    if (p < 0 || settled.some((q) => gap(p, q) < openCountry)) continue
+    const kind = raw(p)
+    if (!kind || !add(p, kind)) continue
+    const from = sites.length
+    if (random() < fieldShare) field(p)
+    count += 1 + sites.length - from
   }
   return sites
 }

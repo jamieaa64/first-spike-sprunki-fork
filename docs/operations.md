@@ -360,6 +360,7 @@ Track price covers new segments, bridges, tunnels and second track, so it is che
 
 - Costs stay the same for the whole game. Pay for the same trip falls a little each year, because customers expect faster trains, so old engines earn less and less.
 - One square on the small maps stands for four of the original's, for the price and upkeep of track and for pay. On the large maps a square is a square.
+- On the large maps land in a town costs more, as in the original (M 52, and R `tilemap.ml`). A piece of track pays $2,000 for each open square it joins, five times that for a village block and ten times for a city block. The middle of a town is its best block, and its other blocks are spread over the eight squares around it. A line to the middle of a town of size three costs about $12,000 more than open country, of size four $24,000, and of size nine $46,000. One that stops at its edge costs much less, and a depot there still serves the town. Build says how much of a price is land in towns.
 - A line chosen without care often loses money. Where to build, what to carry and when to borrow decide whether the railway lives.
 
 ### Running costs
@@ -710,8 +711,12 @@ So a restaurant pays for itself after 100 riders, or five full coaches, and a ho
 | Coal mine, logging camp or ore mine | 0.8 |
 | Oil well, sheep farm, nitrate pit or salt mine | 1.2 |
 | Other farms, ranches, mines and harbors | 1.6 |
-| Riders, for each point of a town's size | 0.4 |
-| Mail, for each point of a town's size | 0.3 |
+| Riders, for each city block | 0.4 |
+| Riders, for each village block | 0.15 |
+| Mail, for each city block | 0.3 |
+| Mail, for each village block | 0.05 |
+
+Each point of a town's size is a block. On the large maps the first three are village blocks and the rest city blocks, so a town of size three sends 0.15 of mail and 0.45 of riders a year, one of size four 0.45 and 0.85, and one of size nine 1.95 and 2.85. Before December 27, 2026 every block counted as a city block. On the small maps every block still does, because a square there stands for several.
 
 On the small maps each farm, camp and mine stands for four, and sends four times as much.
 
@@ -737,7 +742,7 @@ These are R's amounts, a car holding 160 units. The manual's example gives a coa
 
 ### Mail
 
-A town sends three tenths of a load of mail a year for each point of its size, with a depot. A station draws 1.5 times as much and a terminal twice as much, as with passengers. The [economy](#the-economy) scales the result. A town holds up to 12 loads, and **Markets** shows its yearly figure.
+The [table above](#what-there-is-to-carry) gives the mail a town sends in a year, with a depot. A station draws 1.5 times as much and a terminal twice as much, as with passengers. The [economy](#the-economy) scales the result. A town holds up to 12 loads, and **Markets** shows its yearly figure.
 
 A town that takes mail has its mail orders filled to six every eight seconds, so demand does not hold back a busy line. Farms, camps and mines send and take none. A post office keeps mail from [wasting away](#what-there-is-to-carry).
 
@@ -959,7 +964,7 @@ A collision has the same price as a lost bridge: the engines, cars and cargo are
 
 From the third year on, towns grow and industries come and go. All of it happens in January.
 
-- **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds a carload of riders a year, and three quarters of one of mail. The larger the town, the less often it grows, and 20 is the most. The map adds a house for every two steps.
+- **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds 0.4 of a carload of riders a year and 0.3 of one of mail, once the town is past its [village blocks](#what-there-is-to-carry). The larger the town, the less often it grows, and 20 is the most. The map adds a house for every two steps.
 - **Industries.** On the small maps, in at most one January out of six an industry opens near a town, closes, or becomes another kind. The last of each kind stays, and so do the farms, camps and mines with a name of their own. The news under the map says what happened. Open it to read the last twelve reports.
 
 A route stays as it is when a supplier or buyer on it closes. Loads already under way are still paid for, and what is left in stock can be hauled away. After that the cars run empty, without waiting, until you change the route. The train list says which trains need it.
@@ -1156,7 +1161,7 @@ Mountains are the steepest ground. They cost no more to build on, but trains los
 
 ### Taking up track
 
-Choose a piece of track on the **Signals** tab to remove it. A whole stretch goes at once, up to the next station, tower, switch or end of the line. As in the original (M 54), you get back only the value of the land: a third of what plain track costs [today](#the-economy). Bridges, tunnels and second tracks bring nothing.
+Choose a piece of track on the **Signals** tab to remove it. A whole stretch goes at once, up to the next station, tower, switch or end of the line. As in the original (M 54), you get back only the value of the land: a third of what plain track costs there [today](#the-economy). Bridges, tunnels and second tracks bring nothing.
 
 Track stays while a train is on its way over it, while a train's route has no other way, or while its bridge is washed out. The panel names the train. Stations stay when their track goes. A tower goes with the last of its track.
 

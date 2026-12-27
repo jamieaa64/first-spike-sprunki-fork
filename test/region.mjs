@@ -92,7 +92,10 @@ test('rivers can be bridged, and ferries cross open water slowly', () => {
   // It costs what plain track does, carries one track and takes no tower.
   const [a, b] = boats[0]
   const wet = [a, b].find(sim.sea)
-  assert.equal(sim.edgeCost(a, b, 'ferry'), sim.plainCost(a, b))
+  assert.equal(
+    sim.edgeCost(s, a, b, 'ferry'),
+    sim.plainCost(a, b) + sim.landCost(s, a, b),
+  )
   assert.ok(sim.blocksAt(s, wet).every(({ room }) =>
     room.every(([, , , , works]) => works !== 'ferry'),
   ))

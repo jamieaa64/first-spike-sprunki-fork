@@ -231,6 +231,11 @@ export function chapters(f: Facts): Chapter[] {
           text: [
             'On the Build tab, drag from the end of your line or tap the next square. Go back over it to take it up. Nothing is paid until you press Build track.',
             'A line can start and end on any land and can branch off your own track. Running over your own track again is free. You cannot share or cross a rival’s track.',
+            ...(f.region
+              ? [
+                  'Land in towns costs more than open country, and the middle of a large town costs the most. A line that stops at the edge of a town is cheaper, and a depot there still serves it.',
+                ]
+              : []),
           ],
           words: 'build rail line undo clear branch switch',
         },
@@ -280,7 +285,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Taking track up',
           text: [
-            'Choose a piece of track on the Signals tab to remove a stretch. You get back only the value of the land, about a third of the price of plain track.',
+            'Choose a piece of track on the Signals tab to remove a stretch. You get back only the value of the land, about a third of the price of plain track there.',
             'Track stays while a train needs it.',
           ],
           words: 'remove delete demolish refund',
@@ -419,7 +424,12 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'What a town buys',
           text: [
             'Every town with a station takes and sends passengers and mail.',
-            `Towns also buy ${lower([...townGoods.filter((c) => [...f.raws, ...f.works].some((k) => k.makes === c)), ...f.local]) || 'goods'} once somebody makes them, and what their own works use.`,
+            ...(f.region
+              ? [
+                  'A city sends far more than a village. A place of size three sends a load of mail once in years, and one twice as large sends several times as much. Markets tells what a town sends before you build there.',
+                ]
+              : []),
+            `Towns also buy ${lower([...townGoods.filter((c) => [...f.raws, ...f.works].some((k) => k.makes === c)), ...f.local]) || 'goods'} once somebody makes them, and what their own works use. A town that makes a thing still buys it from another.`,
             f.complex
               ? 'You are playing a complex economy: a station buys only what its town and industries need.'
               : `You are playing a basic economy: a station that serves a town of size ${number(moderateCity)} or more buys every kind of freight on the map.`,
@@ -444,6 +454,11 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Raw goods',
           text: [
             'Some places make goods from the land. Build a station that reaches them and they collect there.',
+            ...(f.region
+              ? [
+                  'Few lie beside a town. Most are out in open country, some of them several together, so look for them with Resources before you lay a line.',
+                ]
+              : []),
           ],
           table: {
             head: ['Place', 'Makes'],
@@ -554,6 +569,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Bonds',
           text: [
             `On Shares & bonds, selling a bond brings in ${money(bondValue)}, and repaying one costs the same, the dearest first. ${f.frontier ? 'Every second' : 'Each'} new bond costs more interest, more again after a bankruptcy, and less in good times. No one lends at ${rateLimit}% or more.`,
+            'A new line often costs more than you have in hand. Borrow for one that should earn more than the interest, and build it before a rival does.',
             'Refinance swaps your dearest bond for a cheaper one when rates have fallen.',
           ],
           words: 'loan borrow debt rate refinance',

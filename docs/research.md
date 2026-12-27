@@ -380,7 +380,11 @@ These points differ or are our own:
 
 - Engines that R has cost what they cost there. The others are priced to match them.
 - Cars are [free](#changing-cars). R charges $5,000 each.
-- Track costs $10,000 a square, or $15,000 on a diagonal. That is R's track with a usual price for its land.
+- Track costs $10,000 a square, or $15,000 on a diagonal. That is R's track with open land under it.
+- Land in towns costs more, as the manual says (M 49) and by R's shares: 1 for open land, 5 for a village and 10 for a city (`tile.ml`, `tilemap.ml`). R prices each square by what stands on it. Ours has only a size for each town, so its blocks are spread evenly over the squares around the middle. R's prices for farmland, industries and water are left out. So are towns on the small maps.
+- A town's blocks are part village and part city, which send what they do in R (`tile.ml`). The original's reference card agrees that a city block sends far more than a village, and the manual says that a village alone is not worth a railway (M 83). Taking the first three blocks as village is ours.
+- A large map has about 200 farms, camps, mines and harbors, most of them away from towns. R (`mapgen.ml`) scatters 160 coal mines, lumber mills and oil wells over each American map, beside the ranches, grain elevators and harbors of its own land.
+- A town that makes something still buys it, as in R (`station.ml`). Until December 27, 2026 ours did not, so a harbor city would not take another harbor's goods.
 - Our trains do not gather speed or slow for curves, so a trip takes less of the year than in R, though the speeds on level track are alike.
 - The three small maps have few squares, so each stands for four of the original's.
 - A rival's income, and what it keeps in hand, are scaled to these amounts by us.

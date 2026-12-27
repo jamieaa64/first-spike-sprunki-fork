@@ -11,6 +11,7 @@ import { tunnelPrice, longestTunnel, tunnelDepth } from '../tunnels.ts'
 import { bridgeType, bridgeTypes, type BridgeKind } from '../bridges.ts'
 import { pace } from '../finance.ts'
 import { doublingRate, type Block } from '../signals.ts'
+import { villageBlocks } from '../supply.ts'
 import { catalog } from '../engines.ts'
 import { depot } from '../stations.ts'
 import { achieve } from './achievements.ts'
@@ -19,6 +20,10 @@ import type { LandPart } from './land.ts'
 import type { RoutesPart } from './routes.ts'
 import type { SignalsPart } from './signals.ts'
 
+// The price of land in a town, against open country (R, tile.ml). In open country
+// land is a fifth of the price of track for each of the two squares it joins.
+const villageLand = 5
+const cityLand = 10
 // Round lengths of line worth writing down.
 const marks = [1000, 5000, 10000]
 
@@ -39,6 +44,9 @@ export function createTrack({
   heights,
   sea,
   valid,
+  near,
+  towns,
+  terrain,
   year,
   post,
   washed,
@@ -65,12 +73,39 @@ export function createTrack({
   const rivalLines = (s: State) =>
     s.rivals.flatMap((rival) => rival.routes.flatMap((route) => route.edges))
 
-  // Track and the land under it (R, tilemap.ml).
+  // Track and open land under it (R, tilemap.ml).
   const plainCost = (u: number, v: number) =>
     (distance(u, v) > 1 ? 15000 : 10000) * span
 
-  const edgeCost = (u: number, v: number, works: Track[4] = 'trestle') =>
+  // What the land of a square costs above open country, against it. On a large map
+  // the middle of a town is its best block, and its other blocks are spread over
+  // the squares around it. On the small ones the plain price covers towns too.
+  function townLand(s: State, p: number) {
+    const i = near(p)
+    const size = terrain && i >= 0 && !towns[i].rural ? s.people[i] : 0
+    if (!size) return 0
+    const city = Math.max(0, size - villageBlocks)
+    if (p === towns[i].p) return (city ? cityLand : villageLand) - 1
+    const [villages, others] = [size - city - (city ? 0 : 1), Math.max(0, city - 1)]
+    const share = Math.min(1, 8 / (villages + others || 1))
+    return (
+      (share * (villages * (villageLand - 1) + others * (cityLand - 1))) / 8
+    )
+  }
+  // A tunnel passes under it.
+  const landCost = (s: State, u: number, v: number) =>
+    Math.round(
+      (plainCost(u, v) / 5) * (townLand(s, u) + townLand(s, v)),
+    )
+
+  const edgeCost = (
+    s: State,
+    u: number,
+    v: number,
+    works: Track[4] = 'trestle',
+  ) =>
     plainCost(u, v) +
+    (works === 'tunnel' ? 0 : landCost(s, u, v)) +
     (works === 'tunnel'
       ? Math.round(tunnelPrice * span * distance(u, v))
       : isBridge(u, v)
@@ -80,7 +115,7 @@ export function createTrack({
   // A ferry costs the same as plain track, as in the original.
   // What it costs today. The books of worth leave the economy out.
   const priceOfTrack = (s: State, u: number, v: number, works?: Track[4]) =>
-    Math.round(edgeCost(u, v, works) * pace(s.climate))
+    Math.round(edgeCost(s, u, v, works) * pace(s.climate))
 
   const bridgesForSale = (s: State) =>
     bridgeTypes.filter((type) => type.year <= year(s))
@@ -237,6 +272,7 @@ export function createTrack({
     // The steep pieces, each from its lower end to its upper one.
     const steep: { from: number; to: number; percent: number }[] = []
     let cost = 0,
+      land = 0,
       bridges = 0,
       ferries = 0,
       grades = 0,
@@ -249,6 +285,7 @@ export function createTrack({
       const bore = under.has(key(u, v))
       cost += priceOfTrack(s, u, v, bore ? 'tunnel' : bridge)
       if (bore) continue
+      land += Math.round(landCost(s, u, v) * pace(s.climate))
       const rise = grade(u, v)
       const percent = Math.abs(rise)
       steepest = Math.max(steepest, percent)
@@ -260,7 +297,7 @@ export function createTrack({
       if (isFerry(u, v)) ferries++
       if (hills(u) || hills(v)) grades++
     }
-    return { edges, cost, bridges, ferries, grades, steepest, steep, tunnels }
+    return { edges, cost, land, bridges, ferries, grades, steepest, steep, tunnels }
   }
 
   // Rules for the track itself, wherever it runs.
@@ -472,6 +509,7 @@ export function createTrack({
   return {
     trespass,
     plainCost,
+    landCost,
     edgeCost,
     priceOfTrack,
     bridgesForSale,

@@ -6,14 +6,15 @@ import { valley, scenarios } from '../src/scenarios.ts'
 import { pace } from '../src/finance.ts'
 import {
   arrivals,
-  mailYield,
   normalYear,
   queueLimit,
-  riderYield,
   siteYield,
+  townMail,
+  townRiders,
   wasted,
   wasting,
 } from '../src/supply.ts'
+import { industryType } from '../src/growth.ts'
 import { seats } from '../src/passengers.ts'
 import { settle } from './support/settle.mjs'
 
@@ -57,13 +58,26 @@ test('a place sends what its yearly figures say, in any state of trade', () => {
       s.reach[pine] = reach
       s.climate = climate
       const yearly = still.yearly(s, pine)
-      const drawn = size * [1, 1.5, 2][reach - 1] * pace(climate)
-      near(yearly.Mail, drawn * mailYield)
-      near(yearly.Passengers, drawn * riderYield)
+      const drawn = [1, 1.5, 2][reach - 1] * pace(climate)
+      near(yearly.Mail, drawn * townMail(size, 4))
+      near(yearly.Passengers, drawn * townRiders(size, 4))
       const sent = made(s, pine, 4 * normalYear)
       for (const kind of Object.keys(yearly))
         near(sent[kind] / 4, yearly[kind])
     }
+})
+
+test('small places send little, and a city of six far more than two of three', () => {
+  assert.equal(townMail(0), 0)
+  assert.ok(townMail(3) < 0.2 && townRiders(3) < 0.5)
+  assert.ok(townMail(6) > 3 * 2 * townMail(3))
+  assert.ok(townRiders(6) > 1.5 * 2 * townRiders(3))
+  // Towns that share a station are counted one by one.
+  const west = createSimulation(scenarios.find((s) => s.id === 'western-usa'))
+  const area = west.coverage(west.towns[0].p, 1)
+  assert.equal(west.madeAt(area, [3, 3]).Mail, 2 * townMail(3))
+  // A square of a small map stands for several, so its towns are all city.
+  assert.ok(still.madeAt(still.coverage(still.towns[pine].p, 1), [3]).Mail > 0.8)
 })
 
 test('one more camp gives as much again', () => {
@@ -164,5 +178,11 @@ test('large maps have fields of one kind that a single station can reach', () =>
       ),
     )
     assert.ok(best >= 3, id)
+    // Few towns have one at the door. The rest is to be looked for.
+    const raw = s.sites.filter(({ kind }) => !industryType(kind).input)
+    const homes = sim.towns.filter((_, i) => s.people[i])
+    const beside = homes.filter((t) => raw.some(({ p }) => sim.gap(p, t.p) <= 1))
+    assert.ok(beside.length < homes.length / 4, id + ' ' + beside.length)
+    assert.ok(raw.length > 150 && raw.length < 230, id + ' ' + raw.length)
   }
 })

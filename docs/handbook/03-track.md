@@ -8,6 +8,8 @@ On the Build tab, drag from the end of your line or tap the next square. Go back
 
 A line can start and end on any land and can branch off your own track. Running over your own track again is free. You cannot share or cross a rival’s track.
 
+Land in towns costs more than open country, and the middle of a large town costs the most. A line that stops at the edge of a town is cheaper, and a depot there still serves it.
+
 ## Hills and grades
 
 Trains slow down on every climb. They lose nothing on the level or going down. From 1.5% the Build tab warns you and marks the steep pieces in red.
@@ -42,7 +44,7 @@ With signals on, double track lets two trains into a block, and lets trains meet
 
 ## Taking track up
 
-Choose a piece of track on the Signals tab to remove a stretch. You get back only the value of the land, about a third of the price of plain track.
+Choose a piece of track on the Signals tab to remove a stretch. You get back only the value of the land, about a third of the price of plain track there.
 
 Track stays while a train needs it.
 

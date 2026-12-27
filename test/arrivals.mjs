@@ -13,7 +13,7 @@ import {
   startingIn,
 } from '../src/scenarios.ts'
 import { industryType } from '../src/growth.ts'
-import { cargoNames, catchment, townGoods } from '../src/market.ts'
+import { cargoNames, catchment, options, townGoods } from '../src/market.ts'
 import { shuttle } from '../src/trains.ts'
 
 const year = 12 * valley.secondsPerMonth
@@ -51,10 +51,10 @@ test('every cargo has a maker and a buyer, and each works its own supplier', () 
   for (const c of cargoNames)
     assert.ok(c === 'Mail' || industries.some(({ output }) => output === c), c)
 })
-test('a town buys finished goods, but not those it makes', () => {
+test('a town buys finished goods, also those it makes', () => {
   assert.ok(catchment([]).buys.includes('Merchandise'))
   const { buys } = catchment([industryType('factory')])
-  assert.ok(!buys.includes('Merchandise') && buys.includes('Steel'))
+  assert.ok(buys.includes('Merchandise') && buys.includes('Steel'))
   assert.deepEqual(catchment([], true).buys, [])
 })
 test('small maps gain only their own industries, in time', () => {
@@ -201,4 +201,14 @@ test('harbors, river landings and power plants serve the big American maps', () 
   assert.deepEqual(alone('landing').buys, ['Grain', 'Coal'])
   assert.deepEqual(alone('landing').outputs, [])
   assert.deepEqual(alone('powerplant').buys, ['Coal', 'Oil', 'Timber'])
+})
+
+test('a harbor city buys goods from another, and a works town what it makes', () => {
+  const port = catchment([industryType('seaport')])
+  assert.deepEqual(port.outputs, ['Merchandise'])
+  assert.ok(options(port, port).includes('Merchandise'))
+  const packer = catchment([industryType('packer')])
+  assert.ok(packer.outputs.includes('Food') && packer.buys.includes('Food'))
+  // Without a town a harbor still only takes grain and coal.
+  assert.ok(!catchment([industryType('seaport')], true).buys.includes('Merchandise'))
 })

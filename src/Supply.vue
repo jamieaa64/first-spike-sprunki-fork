@@ -4,6 +4,7 @@ import { cargoNames, goods, type Cargo, type Catchment } from './market.ts'
 import Loads from './Loads.vue'
 import Trade from './Trade.vue'
 import type { Traffic } from './pay.ts'
+import { perYear } from './units.ts'
 import { seats } from './passengers.ts'
 import type { Simulation, State } from './sim'
 
@@ -42,7 +43,7 @@ const rows = computed(() => {
         kind,
         color: people ? '#243f5a' : goods[kind].color,
         supply: yearly
-          ? `${whole(yearly)} a year`
+          ? perYear(yearly)
           : works
             ? `made here from ${works.input}`
             : 'no longer made here',

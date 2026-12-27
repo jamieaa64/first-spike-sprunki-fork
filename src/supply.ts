@@ -19,9 +19,26 @@ const lean: Partial<Record<Cargo, number>> = {
   Chemicals: 96,
 }
 export const siteYield = (cargo: Cargo) => yearly(lean[cargo] ?? 128)
-// Each point of a town's size is a block of the city.
+// Each point of a town's size is a block. On a large map the first three are
+// village blocks and the rest city blocks, which send far more, as in R. A square
+// of a small map stands for several, so its towns are all city.
+export const villageBlocks = 3
+const villages = (span: number) => (span > 1 ? 0 : villageBlocks)
 export const mailYield = yearly(24)
 export const riderYield = yearly(32)
+export const villageMail = yearly(4)
+export const villageRiders = yearly(12)
+const blocks = (size: number, span: number, village: number, city: number) =>
+  Math.min(size, villages(span)) * village +
+  Math.max(0, size - villages(span)) * city
+// A town's riders, counted in city blocks.
+export const cityBlocks = (size: number, span = 1) =>
+  blocks(size, span, villageRiders / riderYield, 1)
+// What the people of one town send, in carloads for each year.
+export const townMail = (size: number, span = 1) =>
+  blocks(size, span, villageMail, mailYield)
+export const townRiders = (size: number, span = 1) =>
+  blocks(size, span, villageRiders, riderYield)
 export const month = normalYear / 12
 
 // Whole loads that appear in this second, spread evenly over the year.
@@ -45,16 +62,21 @@ export const wasted = (n: number, share: number, second: number) => {
 export type Yield = Partial<Record<Traffic, number>>
 export function yields(
   area: Catchment,
-  crowd: number,
+  // The size of each town served.
+  sizes: number[],
+  // How much of it a station of this size draws.
+  draw = 1,
   // On a small map a site stands for as many as its square spans.
   span = 1,
 ): Yield {
   const made: Yield = {}
   for (const { input, output } of area.sites)
     if (!input && output) made[output] = (made[output] ?? 0) + siteYield(output) * span
-  if (crowd) {
-    made.Mail = crowd * mailYield
-    made.Passengers = crowd * riderYield
+  if (sizes.some(Boolean)) {
+    const sum = (send: typeof townMail) =>
+      draw * sizes.reduce((total, size) => total + send(size, span), 0)
+    made.Mail = sum(townMail)
+    made.Passengers = sum(townRiders)
   }
   return made
 }

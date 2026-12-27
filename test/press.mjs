@@ -43,7 +43,7 @@ test('the economy leads, and share prices are never printed', () => {
 
 test('a running game sorts its news, and a save keeps it', () => {
   const sim = createSimulation(scenarios[0])
-  const s = sim.fresh()
+  const s = sim.fresh(undefined, 3)
   const seen = []
   for (let i = 0; i < 240 * 12; i++) {
     sim.tick(s, 1)

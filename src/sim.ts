@@ -133,7 +133,7 @@ export function createSimulation(scenario: Scenario) {
     ...schedules,
     ...finance,
   })
-  const { areasOf, crowd, madeAt } = places
+  const { areasOf, crowd, makes } = places
   const { closeMonth, moveClimate, holdings, meet, serveYear, joinSides } = finance
   const { seekPriority, fee, closePriority } = priority
   const { runRivals, concede } = rivals
@@ -156,7 +156,7 @@ export function createSimulation(scenario: Scenario) {
     const areas = areasOf(s)
     const tent = circusAt(s, second)
     areas.forEach((area, i) => {
-      const made = madeAt(area, crowd(s, i))
+      const made = makes(s, i, area)
       if (i === tent && made.Passengers) made.Passengers *= circusCrowd
       const lost = supply(
         s.markets[i],

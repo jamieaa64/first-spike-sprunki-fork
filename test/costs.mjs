@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { rate } from '../src/pay.ts'
-import { valley } from '../src/scenarios.ts'
+import { scenarios, valley } from '../src/scenarios.ts'
 import { catalog, engines, engineModel, stocks, travelSeconds } from '../src/engines.ts'
 import { accounts, closing } from '../src/books.ts'
 
@@ -212,4 +212,27 @@ test('the British shops always have an engine, from 1828 past 1970', () => {
   for (let year = 1830; year <= 1965; year++)
     assert.ok(british(year).length > 1, String(year))
   assert.ok(british(1950).every((id) => !catalog(1950).some((e) => e.id === id)))
+})
+
+test('land in a town costs more than open country, on the large maps', () => {
+  const west = createSimulation(scenarios.find(({ id }) => id === 'western-usa'))
+  const s = west.fresh()
+  const p = west.towns.findIndex(({ name }) => name === 'Chicago')
+  const { p: center } = west.towns[p]
+  const beside = center - 1
+  const into = () => west.edgeCost(s, beside, center) - west.plainCost(beside, center)
+  const large = into()
+  assert.ok(large > 20000)
+  // A line past the middle costs less, and a village less than a city.
+  assert.ok(west.landCost(s, beside - 1, beside) < large / 2)
+  s.people[p] = 2
+  assert.ok(into() < large && into() > 0)
+  s.people[p] = 0
+  assert.equal(into(), 0)
+  // The quote says what of its price is land.
+  s.people[p] = 9
+  const quote = west.trackQuote(s, [center - 4, center])
+  assert.equal(quote.cost - quote.land, 4 * west.plainCost(0, 1))
+  const small = createSimulation(scenarios.find(({ id }) => id === 'iron-valley'))
+  assert.equal(small.landCost(small.fresh(), small.towns[0].p, small.towns[0].p + 1), 0)
 })

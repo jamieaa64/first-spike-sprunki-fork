@@ -174,7 +174,7 @@ export function createFinance(
   }
 
   const trackValue = (s: State, edges: Edge[]) =>
-    edges.reduce((sum, [a, b]) => sum + edgeCost(a, b), 0)
+    edges.reduce((sum, [a, b]) => sum + edgeCost(s, a, b), 0)
 
   // Everything on the balance sheet but cash. Every part is whole dollars.
   function holdings(s: State): Holdings {
@@ -183,7 +183,7 @@ export function createFinance(
       sharePrice: price,
       track: (s.track.reduce(
           (n, [a, b, , two, bridge]) =>
-            n + edgeCost(a, b, bridge) * (two ? 1 + doublingRate : 1),
+            n + edgeCost(s, a, b, bridge) * (two ? 1 + doublingRate : 1),
           0,
         )),
       facilities:

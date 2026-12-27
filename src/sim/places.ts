@@ -49,16 +49,13 @@ export function createPlaces({
   const spot = (s: State, i: number) =>
     s.stations[i] >= 0 ? s.stations[i] : towns[i].p
 
-  // New passengers for each destination before station size and the economy.
-  const peopleAt = (s: State, i: number) =>
+  // The sizes of the towns that send their people here.
+  const sizesAt = (s: State, i: number) =>
     s.stations[i] >= 0
-      ? townsWithin(s.stations[i], s.reach[i]).reduce(
-          (sum, town) => sum + s.people[town],
-          0,
-        )
+      ? townsWithin(s.stations[i], s.reach[i]).map((town) => s.people[town])
       : towns[i] && !taken(s, i)
-        ? s.people[i]
-        : 0
+        ? [s.people[i]]
+        : []
 
   // Everything a train can stop at or a station could serve, for display. The
   // towns and places come first, then the stations away from all of them.
@@ -156,16 +153,20 @@ export function createPlaces({
       .reduce((t, u) => (distance(u.p, p) < distance(t.p, p) ? u : t)).name
 
   // How many people a station draws. Larger stations draw more.
+  const draw = (reach: number) => stationSize(reach)?.riders ?? 1
   const crowd = (s: State, i: number) =>
-    peopleAt(s, i) * (stationSize(s.reach[i])?.riders ?? 1)
+    sizesAt(s, i).reduce((sum, size) => sum + size, 0) * draw(s.reach[i])
 
-  // What a place makes for each year of normal trade.
-  const madeAt = (area: Catchment, people: number) =>
-    yields(area, people, span)
+  // What a station of some size makes for each year of normal trade, by the
+  // sizes of the towns it serves.
+  const madeAt = (area: Catchment, sizes: number[], reach = 1) =>
+    yields(area, sizes, draw(reach), span)
+  const makes = (s: State, i: number, area = areaOf(s, i)) =>
+    madeAt(area, sizesAt(s, i), s.reach[i])
 
   // Carloads for each year at the present pace of trade.
   const yearly = (s: State, i: number) => {
-    const made = madeAt(areaOf(s, i), crowd(s, i))
+    const made = makes(s, i)
     for (const traffic of Object.keys(made) as Traffic[])
       made[traffic]! *= pace(s.climate)
     return made
@@ -192,6 +193,7 @@ export function createPlaces({
     nearest,
     crowd,
     madeAt,
+    makes,
     yearly,
   }
 }

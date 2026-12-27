@@ -34,3 +34,10 @@ export const averageMph = (squares: number, seconds: number) =>
 export const unbroken = (name: string) => name.replaceAll('-', '\u2011')
 export const speeds = (model: Engine) =>
   `${mph(model)} mph · ${mph(model, maxCars)} mph with ${maxCars} cars`
+// Carloads for each year in words, down to a village that sends one now and then.
+export const perYear = (n: number) =>
+  n >= 0.75
+    ? `${Math.round(n)} a year`
+    : n > 0
+      ? `1 every ${Math.max(2, Math.round(1 / n))} years`
+      : 'none'

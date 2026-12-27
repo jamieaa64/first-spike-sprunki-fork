@@ -1,4 +1,5 @@
 // The other railroads: where they build, rate wars and raids on shares.
+import { cityBlocks } from '../supply.ts'
 import { noTally } from '../supply.ts'
 import { amenityKinds } from '../stations.ts'
 import {
@@ -268,6 +269,10 @@ export function createRivals(
           .slice(0, surveyTowns)
       : to
 
+  // What two towns send, counted in city blocks.
+  const demand = (s: State, a: number, b: number) =>
+    cityBlocks(s.people[a], span) + cityBlocks(s.people[b], span)
+
   // The distance between two towns as pay counts it.
   const worth = (a: number, b: number) =>
     span *
@@ -286,7 +291,7 @@ export function createRivals(
           const [a, b] = [towns[home].p, towns[town].p]
           const far = distance(a, b)
           return (
-            Math.round(routeIncome(span * far * favor(a, b), s.people[home] + s.people[town])) /
+            Math.round(routeIncome(span * far * favor(a, b), demand(s, home, town))) /
             (far * plainCost(0, 1) + depot + rivalTrains)
           )
         }),
@@ -321,7 +326,7 @@ export function createRivals(
           : rivalLine(s, rival, start, tile)
         if (!line) return []
         const price = line.cost + depot + rivalTrains
-        const income = Math.round(routeIncome(worth(from, town), s.people[from] + s.people[town]))
+        const income = Math.round(routeIncome(worth(from, town), demand(s, from, town)))
         return [{ from, town, tile, edges: line.edges, price, income }]
       })
       .sort((a, b) => b.income / b.price - a.income / a.price)
@@ -333,7 +338,7 @@ export function createRivals(
       (sum, { a, b }) =>
         sum +
         Math.round(
-          (routeIncome(worth(a, b), s.people[a] + s.people[b]) *
+          (routeIncome(worth(a, b), demand(s, a, b)) *
             pace(s.climate) *
             (controls(rival) ? 1 : rivalShare(s.level))) /
             (s.wars[a] || s.wars[b] ? 2 : 1),
