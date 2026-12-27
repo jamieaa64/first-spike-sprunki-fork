@@ -106,6 +106,8 @@ test('a breakdown is saved, and impossible ones are refused', () => {
 })
 test('split time advances give the same breakdowns', () => {
   const s = railway(40)
+  // Without a shop its engine is never serviced, so it breaks down more.
+  s.engineShops.fill(false)
   const whole = plain(s)
   const split = plain(s)
   let told = false
