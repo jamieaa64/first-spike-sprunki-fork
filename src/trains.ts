@@ -11,6 +11,11 @@ export type Wait = 'none' | 'any' | 'full'
 // Cars lists what the train takes when it leaves this stop. Loaded cars for
 // towns further on stay coupled whether or not they are listed.
 export type Stop = { town: number; cars: Traffic[]; wait: Wait }
+// A stop the train makes: one on its list, or a station on the way to the next
+// one, where only a Local calls. Then "at" is the listed stop before it.
+export type Call = Stop & { at: number; via: boolean }
+// Seconds a Local stands at a station that is not on its list.
+export const callTime = 3
 export type Load = {
   from: number
   to: number
@@ -41,6 +46,11 @@ export type Train = {
   // Carrying the priority shipment.
   priority: boolean
   stops: Stop[]
+  // A Local also calls at every station on its way. An Express only makes the
+  // stops on its list.
+  local: boolean
+  // The station a Local is at, or last left, since the stop below. Otherwise -1.
+  via: number
   // The stop the train is at, or last left while moving. After a change of
   // route it can be nowhere on the list. Then it is -1 at a station, or -2 on
   // the way to one, and stop 0 comes next.
@@ -108,8 +118,7 @@ export function changeTime(before: Pick<Car, 'cargo'>[], after: Pick<Car, 'cargo
   }
   return Math.max(added, spare.length)
 }
-export function readyToLeave(train: Train, hopeful = train.cars) {
-  const { wait } = train.stops[train.at]
+export function readyToLeave(wait: Wait, hopeful: Car[]) {
   if (wait === 'none' || !hopeful.length) return true
   return wait === 'any'
     ? hopeful.some((car) => car.load)

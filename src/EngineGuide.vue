@@ -17,6 +17,7 @@ const props = defineProps<{
   state: State
   initial: string
   stops?: Stop[]
+  local?: boolean
   train?: Train
   // Opened from the menu, for every region and apart from any railway.
   regions?: { id: string; title: string }[]
@@ -36,8 +37,8 @@ const info = computed(() => profile(id.value))
 const { money, stock } = props.sim
 // Starts at the planned train's length. The slider changes it.
 const cars = ref(
-  props.stops && !props.sim.planError(props.state, props.stops)
-    ? props.sim.longest(props.state, props.stops)
+  props.stops && !props.sim.planError(props.state, props.stops, props.local)
+    ? props.sim.longest(props.state, props.stops, props.local)
     : 2,
 )
 const grade = ref(0)

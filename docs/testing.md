@@ -26,6 +26,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, and time advances |
 | [supply.mjs](../test/supply.mjs) | Mail from towns of different sizes, station sizes, mail orders and split time advances |
 | [passengers.mjs](../test/passengers.mjs) | Payment timing, trip direction, catchment and save continuity |
+| [locals.mjs](../test/locals.mjs) | Where Locals and Expresses stop, what they carry there, new stations on the line and changing from one to the other |
 | [services.mjs](../test/services.mjs) | Multi-stop routes, mixed cars, leaving rules and route changes |
 | [stations.mjs](../test/stations.mjs) | New station double rates, station sizes, shops and fiscal period boundaries |
 | [finance.mjs](../test/finance.mjs) | Bonds, bankruptcy, share trades, stockholder meetings and control of a rival |
@@ -118,6 +119,7 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B55 | Choose Japan in the map list. Look at the four islands and the mountains north of Nagoya, then plan a line from Aomori to Hakodate and one from Shimonoseki to Kokura | It opens in January 1872 with money in yen. Open water parts the islands, and both lines need a ferry. Korea and Sakhalin are not on the map |
 | B56 | Choose South Africa in the map list. Look at the mountains behind Durban and Cape Town and at the Karoo, find a diamond mine and a harbor, then start again from 1975 | It opens in January 1870 with money in pounds. Johannesburg is not there yet, and Maseru and Lourenço Marques are. Mountains part the coast from flat high plains. From 1975 the money is in rand and Johannesburg is the largest city |
 | B57 | Choose Australia in the map list. Look at the whole map, the mountains behind Sydney and Tasmania, then start again from 1955 | It opens in January 1855 with money in pounds. Broken Hill and Canberra are not there yet. Lake Torrens is land. From 1955 Canberra is there and the money is still in pounds |
+| B58 | Join three towns in a row. Plan a coach between the two ends as a Local, then as an Express, buy the Local and later change it | The Local names the middle town under both stops and quotes a fare to it. The Express quotes a higher fare to the far end. The train list says which is which. A new station on the line appears in the route by itself |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 

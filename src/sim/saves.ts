@@ -400,6 +400,9 @@ export function createSaves(
     const station = (i: number) => s.stations[t.stops[i].town]
     return (
       typeof t.moving === 'boolean' &&
+      typeof t.local === 'boolean' &&
+      Number.isInteger(t.via) &&
+      (t.via === -1 || (t.local && t.at >= 0 && s.stations[t.via] >= 0)) &&
       Number.isInteger(t.at) &&
       t.at < n &&
       t.at >= (t.moving ? -2 : -1) &&
@@ -433,9 +436,11 @@ export function createSaves(
       (t.moving
         ? t.elapsed < t.duration &&
           validLeg(s, t) &&
-          (t.at === -2 || t.path.at(-1) === station((t.at + 1) % n))
+          // A Local can be bound for any station on the way.
+          (t.at === -2 || t.local || t.path.at(-1) === station((t.at + 1) % n))
         : (t.elapsed === 0 || t.elapsed === t.duration) &&
-          (t.at === -1 || here(t) === station(t.at)))
+          (t.at === -1 ||
+            here(t) === (t.via < 0 ? station(t.at) : s.stations[t.via])))
     )
   }
 
@@ -456,7 +461,8 @@ export function createSaves(
       load === null ||
       ([load.from, load.to].every((i) => s.stations[i] >= 0) &&
         load.from !== load.to &&
-        (t.stops.some((stop) => stop.town === load.to) ||
+        (t.local ||
+          t.stops.some((stop) => stop.town === load.to) ||
           (t.at === -2 && s.stations[load.to] === t.path.at(-1))) &&
         Number.isInteger(load.amount) &&
         load.amount > 0 &&

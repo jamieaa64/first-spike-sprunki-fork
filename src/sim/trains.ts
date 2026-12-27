@@ -2,6 +2,8 @@
 import {
   type Stop,
   type Train,
+  type Call,
+  callTime,
   copyStops,
   couple,
   changeTime,
@@ -61,6 +63,7 @@ export function createTrains({
   startingShop,
   supplies,
   destination,
+  itinerary,
   longest,
   planError,
   transfer,
@@ -81,8 +84,8 @@ export function createTrains({
     return true
   }
 
-  function dispatch(s: State, stops: Stop[], engine: string) {
-    const { error, price } = service(s, stops, engine)
+  function dispatch(s: State, stops: Stop[], engine: string, local = false) {
+    const { error, price } = service(s, stops, engine, local)
     if (error) return false
     post(s, 'equipment', -price)
     const shop = startingShop(s, stops)
@@ -100,6 +103,8 @@ export function createTrains({
       serviced: -1,
       priority: false,
       stops: copyStops(stops),
+      local,
+      via: -1,
       at,
       moving: false,
       last: s.stations[shop],
@@ -154,8 +159,12 @@ export function createTrains({
   // One second at a station: change cars, load what there is, leave if ready.
   // Loading waits until the cars are changed.
   function stand(s: State, t: Train, second: number) {
+    let next = t.stops[0].town
     if (t.at >= 0) {
-      const stop = t.stops[t.at]
+      const { calls, i } = itinerary(s, t)
+      const stop = calls[i]
+      next = calls[(i + 1) % calls.length].town
+      if (t.local) readdress(s, t, calls, i)
       // A closed buyer can leave loads aboard for longer than was planned.
       const cars = couple(t.cars, stop.cars).slice(0, maxCars)
       t.changing = Math.min(
@@ -164,15 +173,15 @@ export function createTrains({
       )
       t.cars = cars
       if (t.changing) return
-      for (const car of t.cars) board(s, t, car, second)
+      for (const car of t.cars) board(s, calls, i, car, second)
       // Nor does a train wait for goods that nobody makes or buys any more.
       const hopeful = t.cars.filter(
         ({ cargo, load }) =>
           load ||
           (supplies(s, stop.town).includes(cargo) &&
-            destination(s, t.stops, t.at, cargo) >= 0),
+            destination(s, calls, i, cargo) >= 0),
       )
-      if (t.paused || !readyToLeave(t, hopeful)) return
+      if (t.paused || !readyToLeave(stop.wait, hopeful)) return
     } else {
       t.changing = 0
       t.cars = t.cars.filter((car) => car.load)
@@ -186,7 +195,6 @@ export function createTrains({
       for (const { cargo, load } of t.cars)
         if (load?.from === town)
           s.wars[town].service[0] += load.amount / carSize(cargo)
-    const next = t.stops[(t.at + 1) % t.stops.length].town
     t.path = route(s, here(t), s.stations[next])
     t.duration = tripTime(s, t.path, engineModel(t.engine)!, t.cars.length)
     t.elapsed = 0
@@ -197,11 +205,37 @@ export function createTrains({
     t.held = second
   }
 
-  function board(s: State, t: Train, car: Car, second: number) {
-    const from = t.stops[t.at].town
+  // New track can take a Local past the station a load is for. It then goes to
+  // the next one that takes it.
+  function readdress(s: State, t: Train, calls: Call[], i: number) {
+    for (const car of t.cars) {
+      const { load, cargo } = car
+      if (!load || calls.some(({ town }) => town === load.to)) continue
+      const to = destination(s, calls, i, cargo)
+      if (to < 0 || to === load.from) {
+        unload(s, t, car)
+        continue
+      }
+      if (cargo !== 'Passengers') {
+        const [old, now] = [s.markets[load.to].orders, s.markets[to].orders]
+        old[cargo] = Math.min(maxOrders, old[cargo] + load.amount)
+        now[cargo] = Math.max(0, now[cargo] - load.amount)
+      }
+      load.to = to
+    }
+  }
+
+  function board(
+    s: State,
+    calls: Call[],
+    i: number,
+    car: Car,
+    second: number,
+  ) {
+    const from = calls[i].town
     const { cargo, load } = car
     if (load && load.from !== from) return
-    const to = load?.to ?? destination(s, t.stops, t.at, cargo)
+    const to = load?.to ?? destination(s, calls, i, cargo)
     if (to < 0) return
     const amount = Math.min(
       carSize(cargo) - (load?.amount ?? 0),
@@ -245,10 +279,15 @@ export function createTrains({
   // A new route takes effect at the next station. Loads the new route can
   // still deliver stay aboard. Cars are free.
 
-  function rerouteError(s: State, t: Train, stops: Stop[]) {
-    const error = planError(s, stops)
+  function rerouteError(
+    s: State,
+    t: Train,
+    stops: Stop[],
+    local = t.local,
+  ) {
+    const error = planError(s, stops, local)
     if (error) return error
-    const { town, found, keeps } = transfer(s, t, stops)
+    const { town, stops: calls, found, keeps } = transfer(s, t, stops, local)
     if (found < 0 && !pathBetween(s, town, stops[0].town).length)
       return 'No track leads from this train to the first stop.'
     let most = 0
@@ -256,7 +295,7 @@ export function createTrains({
     const kept = t.cars
       .map((car) => (keeps(car) ? car : { ...car, load: null }))
       .filter((car) => found >= 0 || (car.load && car.load.to !== town))
-    consists(s, stops, kept, Math.max(0, found), (cars) => {
+    consists(s, calls, kept, Math.max(0, found), (cars) => {
       most = Math.max(most, cars.length)
     })
     if (most > maxCars)
@@ -268,14 +307,20 @@ export function createTrains({
     return ''
   }
 
-  function reroute(s: State, id: number, stops: Stop[]) {
+  function reroute(s: State, id: number, stops: Stop[], as?: boolean) {
     const t = s.trains.find((t) => t.id === id)
-    if (!t || rerouteError(s, t, stops)) return false
-    const { found, keeps } = transfer(s, t, stops)
+    if (!t) return false
+    const local = as ?? t.local
+    if (rerouteError(s, t, stops, local)) return false
+    const { stops: calls, found, keeps } = transfer(s, t, stops, local)
     for (const car of t.cars) if (!keeps(car)) unload(s, t, car)
-    const n = stops.length
     t.stops = copyStops(stops)
-    t.at = t.moving ? (found < 0 ? -2 : (found + n - 1) % n) : found
+    t.local = local
+    // The stop it is at, or the one before the station ahead.
+    const n = calls.length
+    const place = found < 0 ? null : calls[(found + (t.moving ? n - 1 : 0)) % n]
+    t.at = place?.at ?? (t.moving ? -2 : -1)
+    t.via = place?.via ? place.town : -1
     return true
   }
 
@@ -287,7 +332,7 @@ export function createTrains({
     t.serviced >= 0 && period(t.serviced) === period(month)
 
   const yearlyUpkeep = (s: State, t: Train, month?: number) =>
-    upkeep.train(longest(s, t.stops), age(s, t, month), serviced(s, t, month))
+    upkeep.train(longest(s, t.stops, t.local), age(s, t, month), serviced(s, t, month))
 
   // The new engine takes over at once, as in the original. The train keeps its
   // place on the line and its load.
@@ -361,8 +406,17 @@ export function createTrains({
     countRun(s, t)
     t.moving = false
     t.forced = false
-    t.at = t.at === -2 ? -1 : (t.at + 1) % t.stops.length
     const town = s.stations.indexOf(here(t))
+    const next = (t.at + 1) % t.stops.length
+    if (t.at === -2) t.at = -1
+    else if (t.local && t.stops[next].town !== town) {
+      t.via = town
+      // One more than it stands, as this second counts.
+      t.changing = callTime + 1
+    } else {
+      t.at = next
+      t.via = -1
+    }
     if (
       s.shops.some(
         (shop, i) =>

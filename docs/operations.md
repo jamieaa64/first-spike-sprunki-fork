@@ -680,7 +680,26 @@ A route has two to four stops. Each stop has a list of cars and a rule for leavi
 
 A stop with a list swaps empty cars for the listed ones. Loaded cars for later stops stay coupled, listed or not. A train can pull eight cars. A railroad can run 32 trains on the small maps, and any number on the large ones. Passengers and mail start out listed at both ends. Freight cars come back empty unless you list others at the far stop, and empty cars slow a train as much as full ones. A new route can offer only goods the station supplies and a later stop buys. Each train is bought separately, so two trains may run the same service.
 
-One car carries one load, or 20 riders in a coach. A load goes to the next stop on the route that takes it. Riders and mail therefore always go to the next town on the route. Cars are free.
+One car carries one load, or 20 riders in a coach. A load goes to the next stop that takes it. Riders and mail therefore always go to the next town where the train stops. Cars are free.
+
+### Local and Express
+
+Each train is a Local or an Express, chosen at the top of its route.
+
+- A **Local** makes the stops on its list and also calls at every station of yours that its track runs through. At each one it sets down what that station buys and fills the empty cars with what it can. It keeps its cars and does not wait for a load there. A new station on the line joins the run by itself, from the train's next trip past it.
+- An **Express** stops only where its list says.
+
+| | Local | Express |
+| --- | --- | --- |
+| Riders and mail go | To the next station | To the next stop on the list |
+| Pay for each | Lower, for the shorter distance | Higher |
+| Cars | Filled again at every station | Can run part empty between large towns |
+| Time | A few days more at each station | None lost |
+| New stations | Join by themselves | Must be added to the list |
+
+So one line from end to end needs only its two ends on the list of a Local. An Express suits large towns far apart, where the long trip is worth more than the traffic between.
+
+New passenger and mail trains are planned as Locals. Freight is planned as an Express, straight to its buyer. A Local that carries freight sells it to the first station on the way that takes it. Under each stop the route lists the stations where a Local calls, and the quote counts the time it stands there. If new track takes a Local past the station a load was for, the load goes to the next one that takes it, and is lost if none does.
 
 Changing cars takes time: a day and a half, one second of play, for each car swapped, added or left behind. A train that brings two mail cars and leaves with three coal cars stands for three seconds before it loads. Loaded cars that stay aboard take none, and neither do cars that go back empty for the same cargo. The route quote counts this time.
 

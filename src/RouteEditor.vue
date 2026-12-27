@@ -13,6 +13,7 @@ const props = defineProps<{
 }>()
 // The parent owns the list. Every change replaces it.
 const stops = defineModel<Stop[]>({ required: true })
+const local = defineModel<boolean>('local', { required: true })
 
 const towns = computed(() =>
   props.sim
@@ -25,10 +26,25 @@ const towns = computed(() =>
     ),
 )
 const forecast = computed(() =>
-  props.sim.planError(props.state, stops.value)
+  props.sim.planError(props.state, stops.value, local.value)
     ? null
-    : props.sim.forecast(props.state, stops.value, props.engine, props.train),
+    : props.sim.forecast(
+        props.state,
+        stops.value,
+        props.engine,
+        props.train,
+        local.value,
+      ),
 )
+// Every stop on a lap, with the stations where only a Local calls.
+const calls = computed(() =>
+  props.sim.callsOn(props.state, stops.value, local.value),
+)
+const between = (i: number) =>
+  calls.value
+    .filter(({ at, via }) => via && at === i)
+    .map(({ town }) => props.sim.nameOf(props.state, town))
+    .join(', ')
 const carName = (cargo: Traffic) =>
   cargo === 'Passengers' ? 'Coach' : goods[cargo].car + ' · ' + cargo
 const money = (n: number) =>
@@ -41,7 +57,13 @@ const choices = (i: number) =>
   props.sim
     .supplies(props.state, stops.value[i].town)
     .filter(
-      (cargo) => props.sim.destination(props.state, stops.value, i, cargo) >= 0,
+      (cargo) =>
+        props.sim.destination(
+          props.state,
+          calls.value,
+          calls.value.findIndex(({ at, via }) => at === i && !via),
+          cargo,
+        ) >= 0,
     )
 function change(i: number, stop: Partial<Stop>) {
   stops.value = stops.value.map((old, j) =>
@@ -71,6 +93,15 @@ const uncouple = (i: number, k: number) =>
 </script>
 
 <template>
+  <label class="kind"
+    >Type of train<select
+      :value="local ? 'local' : 'express'"
+      @change="local = ($event.target as HTMLSelectElement).value === 'local'"
+    >
+      <option value="local">Local · calls at every station on its way</option>
+      <option value="express">Express · stops only where listed</option>
+    </select></label
+  >
   <fieldset v-for="(stop, i) in stops" :key="i">
     <legend>Stop {{ i + 1 }}</legend>
     <select
@@ -133,13 +164,19 @@ const uncouple = (i: number, k: number) =>
       </template>
       {{ sim.available(state, stop.town, load.to, load.cargo) }} ready
     </p>
+    <p v-if="between(i)" class="between">Then calls at {{ between(i) }}</p>
     <button v-if="stops.length > 2" @click="remove(i)">Remove stop</button>
   </fieldset>
   <p>
     <button v-if="stops.length < maxStops" @click="add">Add a stop</button>
   </p>
   <p v-if="forecast">
-    Pay falls while a load waits or travels.
+    Pay falls while a load waits or travels, and rises with the distance.
+    {{
+      local
+        ? 'New stations on the line join by themselves.'
+        : 'An Express passes other stations by, so its loads go further.'
+    }}
   </p>
 </template>
 
@@ -155,6 +192,13 @@ legend {
 }
 select {
   margin-bottom: 8px;
+  max-width: 100%;
+}
+.kind {
+  margin: 0 0 12px;
+}
+.between {
+  margin: 10px 0;
 }
 label {
   display: block;

@@ -135,6 +135,7 @@ export function createRivals(
     destination,
     supplies,
     planError,
+    callsOn,
     closePriority,
     unload,
     controls,
@@ -580,7 +581,9 @@ export function createRivals(
         .sort((a, b) => b.income / b.price - a.income / a.price)[0]
     // It picks its fights where few of the player's trains call.
     const calls = (town: number) =>
-      s.trains.filter((t) => t.stops.some((stop) => stop.town === town)).length
+      s.trains.filter((t) =>
+        callsOn(s, t.stops, t.local).some((stop) => stop.town === town),
+      ).length
     const open = towns
       .flatMap(({ rural }, i) =>
         !rural &&
@@ -758,13 +761,14 @@ export function createRivals(
           supplies(s, stop.town).includes(cargo),
       ),
     }))
-    if (planError(s, stops)) return false
+    if (planError(s, stops, t.local)) return false
     const town = s.stations.indexOf(t.moving ? t.path.at(-1)! : here(t))
     if (!pathBetween(s, town, stops[0].town).length && town !== stops[0].town)
       return false
     const at = stops.findIndex((stop) => stop.town === town)
     const n = stops.length
     t.stops = stops
+    t.via = -1
     t.at = t.moving ? (at < 0 ? -2 : (at + n - 1) % n) : at
     if (!t.moving) {
       // The line that brought it here may be gone.
@@ -772,11 +776,12 @@ export function createRivals(
       t.elapsed = 0
       t.duration = tripTime(s, t.path, engineModel(t.engine)!, t.cars.length)
     }
+    const calls = callsOn(s, stops, t.local)
     for (const car of t.cars)
       if (
         car.load &&
         car.load.to !== town &&
-        !stops.some((stop) => stop.town === car.load!.to)
+        !calls.some((stop) => stop.town === car.load!.to)
       )
         unload(s, t, car)
     return true

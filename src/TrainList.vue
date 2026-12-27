@@ -53,7 +53,8 @@ const needy = computed(() =>
   groups.value.reduce((n, { troubles }) => n + troubles.size, 0),
 )
 const route = (t: Train) =>
-  t.stops.map(({ town }) => props.sim.nameOf(props.state, town)).join(' → ')
+  t.stops.map(({ town }) => props.sim.nameOf(props.state, town)).join(' → ') +
+  (t.local ? ' · Local' : ' · Express')
 const load = (t: Train) =>
   [...new Set(t.stops.flatMap(({ cars }) => cars))].join(', ') || 'No cars'
 const total = (trains: Train[]) => trains.reduce((sum, t) => sum + net(t), 0)
