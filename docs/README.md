@@ -27,6 +27,7 @@ First Spike is a single-player browser game about building a railroad company. T
 | What is behind the South Africa map? | [Research for South Africa](research-south-africa.md) | What was used, corrected or left for later |
 | What is behind the Australia map? | [Research for Australia](research-australia.md), [town figures](data/australia-cities.csv) | What was used, changed or left for later |
 | Which engines does Australia have? | [Research for Australian locomotives](research-australia-engines.md) | 23 real types built, and five in reserve |
+| Which engines could South America have? | [Research for South American locomotives](research-south-america-engines.md) | Proposal: 23 real types and reserves, none built |
 | How are the opening, sound and logos made? | [Opening, sound and logos](opening.md) | Current behavior, and how to change them |
 | How accessible is the game, and does it work on a phone? | [Accessibility and mobile check](accessibility.md) | Findings of 2026-12-26 and a suggested order of work |
 | What should a century of play feel like? | [Design brief](design.md) | Proposed progression and acceptance cases |
