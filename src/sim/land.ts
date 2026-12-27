@@ -5,6 +5,7 @@ import { relief } from '../grades.ts'
 import { stocks, type Engine } from '../engines.ts'
 import { cash } from '../units.ts'
 import type { Scenario } from '../scenarios.ts'
+import { solemn } from '../surprises.ts'
 
 // On a region, the height at which hills become mountains.
 const mountainHeight = 5
@@ -148,6 +149,8 @@ export function createLand(scenario: Scenario) {
     // drawn map stands for four of those across.
     span: scenario.terrain ? 1 : 4,
     firstYear: scenario.year,
+    // Whether no jokes are made in this year here.
+    quiet: (year: number) => solemn(scenario.id, year),
     limited: !scenario.terrain,
     cols,
     rows,

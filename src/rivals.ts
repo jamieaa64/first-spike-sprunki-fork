@@ -102,6 +102,16 @@ export const southAmericanCompanies = [
   { id: 'tres-rios', name: 'Tres Ríos', president: 'Casimiro Echevarne' },
   { id: 'serra-mar', name: 'Serra & Mar', president: 'Baltasar Quintanilha' },
 ]
+// The railroads of India.
+export const indianCompanies = [
+  {
+    id: 'five-rivers',
+    name: 'Five Rivers & Frontier',
+    president: 'Ambrose Tillotson',
+  },
+  { id: 'banyan-delta', name: 'Banyan & Delta', president: 'Nirmala Sengar' },
+  { id: 'monsoon-coast', name: 'Monsoon Coast', president: 'Jehan Murzello' },
+]
 export const rivalCash = 900000
 // What a rival pays for the trains on a new route, and keeps in hand.
 export const rivalTrains = 40000

@@ -57,6 +57,8 @@ const classOf: Record<Traffic, number> = {
   // South America's own.
   Coffee: 3,
   Yerba: 3,
+  // India's own. It goes by the load, as cotton does.
+  Jute: 3,
 }
 export const payClass = (traffic: Traffic) => classes[classOf[traffic]]
 // The original's formula in whole dollars (R, train.ml). A full car of 160 units,

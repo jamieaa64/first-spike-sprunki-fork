@@ -215,7 +215,43 @@ const southAmerica: Headline[] = [
   [1979, 11, 'The last passenger train has crossed the Andes.'],
   [1984, 11, 'The Andes tunnel is closed to trains.'],
 ]
+// Plain lines, with who ruled and what was done. A line whose month is not known
+// is given November, so that it is printed in December. Earthquakes are left out.
+const india: Headline[] = [
+  [1857, 5, 'Soldiers at Meerut have risen against the East India Company. There is war across the north.'],
+  [1858, 11, 'The British Crown now rules India. Fighting goes on in places.'],
+  [1870, 3, 'Trains now run from Bombay to Calcutta.'],
+  [1877, 11, 'Famine in the Deccan and the south. Millions are dying.'],
+  [1881, 7, 'The little railway has reached Darjeeling.'],
+  [1889, 11, 'A bridge spans the Indus at Sukkur.'],
+  [1899, 11, 'The rains have failed. Famine across the west and the center.'],
+  [1905, 10, 'The government has divided Bengal. Many refuse British goods in protest.'],
+  [1911, 12, 'The capital is to move from Calcutta to Delhi. Bengal is to be one province again.'],
+  [1919, 4, 'British troops have fired on an unarmed crowd in Amritsar. Hundreds are dead.'],
+  [1925, 2, 'The first electric train has run out of Bombay.'],
+  [1930, 4, 'Gandhi has walked to the sea and made salt, against the salt law.'],
+  [1943, 11, 'Famine in Bengal. Well over half a million have died, perhaps far more.'],
+  [1947, 8, 'India and Pakistan are independent. The land is divided. Millions are leaving their homes, and very many have been killed.'],
+  [1947, 10, 'War has begun over Kashmir.'],
+  [1948, 1, 'Mahatma Gandhi has been shot dead in Delhi.'],
+  [1950, 1, 'India is a republic.'],
+  [1951, 11, "India's railways are joined as one."],
+  [1961, 12, 'Indian troops have taken Goa from Portugal.'],
+  [1962, 10, 'War with China has begun in the mountains.'],
+  [1962, 11, 'The fighting with China has stopped.'],
+  [1965, 9, 'India and Pakistan are at war. A ceasefire follows.'],
+  [1971, 3, 'The army of Pakistan has turned on the people of East Bengal. Millions are fleeing.'],
+  [1971, 12, 'The war is over. Bangladesh is free.'],
+  [1975, 4, "India's first satellite is in orbit."],
+  [1975, 6, 'A state of emergency has been declared, and opponents jailed.'],
+  [1977, 3, 'The emergency has ended.'],
+  [1983, 6, 'India has won the cricket World Cup.'],
+  [1984, 12, 'Poison gas from a factory in Bhopal has killed thousands.'],
+  [1992, 4, 'The narrow and meter lines are to be made broad.'],
+  [2002, 12, 'Delhi has its Metro.'],
+]
 const wires: Record<string, Headline[]> = {
+  india,
   england,
   europe,
   japan,
@@ -239,6 +275,20 @@ const quiet: Record<string, [from: number, to: number][]> = {
   england: european,
   europe: european,
   australia: european,
+  // The rising, the famines, the two world wars, the killing at Amritsar,
+  // partition, the later wars and 1984.
+  india: [
+    [1857, 1859],
+    [1876, 1878],
+    [1896, 1900],
+    [1914, 1919],
+    [1939, 1945],
+    [1947, 1948],
+    [1962, 1962],
+    [1965, 1965],
+    [1971, 1971],
+    [1984, 1984],
+  ],
   // War in the south and on the coast, the two years of killing named in the
   // news, the Chaco war and the years of two coups.
   'south-america': [
@@ -266,8 +316,9 @@ const quiet: Record<string, [from: number, to: number][]> = {
 export const solemn = (map: string, year: number) =>
   (quiet[map] ?? american).some(([from, to]) => year >= from && year <= to)
 
+const cow = 'A cow boarded the mail train at @. It had no ticket.'
 const tales = [
-  'A cow boarded the mail train at @. It had no ticket.',
+  cow,
   'The stationmaster at @ reports a train that arrived before it left.',
   'Passengers at @ swear that a headlight went by with no engine behind it.',
   'The clock at @ has struck thirteen. The noon train was on time.',
@@ -275,6 +326,15 @@ const tales = [
 ]
 
 const localTales: Record<string, string[]> = {
+  india: [
+    'The stationmaster at @ reports that a monkey has taken his cap and will not discuss terms.',
+    'A peacock stood on the line outside @ and showed the driver the whole of its tail. The mail ran late.',
+    'The first rain of the year reached @. The guard stepped out to stand in it, and nobody complained.',
+    'A lunch box from @ traveled three hundred miles and came home still warm, or so the porter says.',
+    'A cricket match beside the line at @ held the train until the over was finished.',
+    "The tea seller at @ knows every driver's sugar by heart.",
+    'So many mangoes were loaded at @ that the whole train smelled of them for a week.',
+  ],
   'south-america': [
     'A rhea raced the train into @ and would not say who won.',
     'Capybaras held up the train to @. They would not be hurried.',
@@ -308,7 +368,10 @@ export function oddNews(
   if (solemn(map, year)) return ''
   if (month !== 3 || year % 3 || !served.length) return ''
   const turn = Math.floor(year / 3)
-  const told = [...tales, ...(localTales[map] ?? [])]
+  // The cow of the shared tales stays off the map of India, where no joke is
+  // made of a sacred animal.
+  const shared = map === 'india' ? tales.filter((tale) => tale !== cow) : tales
+  const told = [...shared, ...(localTales[map] ?? [])]
   return told[turn % told.length].replace('@', served[turn % served.length])
 }
 

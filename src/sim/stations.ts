@@ -34,6 +34,8 @@ export function createStations({
   nowhere,
   post,
   report,
+  year,
+  quiet,
   rivalAt,
   settled,
   settledWithin,
@@ -195,7 +197,7 @@ export function createStations({
     s.name =
       name.trim().replace(/\s+/g, ' ').slice(0, nameLimit).trim() ||
       suggestedName(s)
-    const words = quip(s.name)
+    const words = !quiet(year(s)) && quip(s.name)
     if (words) report(s, words)
   }
 

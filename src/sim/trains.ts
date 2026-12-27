@@ -48,6 +48,7 @@ export function createTrains({
   report,
   nameOf,
   year,
+  quiet,
   areaOf,
   spot,
   premium,
@@ -475,7 +476,7 @@ export function createTrains({
     t.name =
       name.trim().replace(/\s+/g, ' ').slice(0, trainNameLimit).trim() || t.name
     t.nameable = false
-    const words = quip(t.name)
+    const words = !quiet(year(s)) && quip(t.name)
     if (words) report(s, words)
     return true
   }

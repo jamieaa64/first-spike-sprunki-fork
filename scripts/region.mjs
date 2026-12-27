@@ -130,8 +130,15 @@ for (const line of readFileSync(join(folder, region.heights ?? 'elev.csv'), 'utf
   if (!Number.isFinite(meters)) continue
   heights.set(Math.round(lat * per) * 100000 + Math.round(lon * per), meters)
 }
+// A map wider than its file of heights can take the last column of it for what
+// lies beyond (`sides`, the first and last longitude in the file).
+const beside = (lon) =>
+  region.sides
+    ? Math.min(region.sides[1], Math.max(region.sides[0], lon))
+    : lon
 const meters = (lon, lat) =>
-  heights.get(Math.round(lat * per) * 100000 + Math.round(lon * per)) ?? 0
+  heights.get(Math.round(lat * per) * 100000 + Math.round(beside(lon) * per)) ??
+  0
 
 const map = Array.from({ length: rows }, () => Array(cols).fill('~'))
 const raised = map.map((row) => row.map(() => null))
