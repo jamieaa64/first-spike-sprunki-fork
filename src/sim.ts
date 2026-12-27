@@ -28,6 +28,7 @@ import { createFinance } from './sim/finance.ts'
 import { createRivals } from './sim/rivals.ts'
 import { createAccidents } from './sim/accidents.ts'
 import { createSaves } from './sim/saves.ts'
+import { createHistory } from './sim/history.ts'
 import { engines } from './engines.ts'
 import { valley, type Scenario } from './scenarios.ts'
 
@@ -122,8 +123,10 @@ export function createSimulation(scenario: Scenario) {
     ...track,
     ...trains,
   })
+  const history = createHistory(land)
   const saves = createSaves(scenario, {
     ...land,
+    ...history,
     ...state,
     ...routes,
     ...signals,
@@ -187,6 +190,9 @@ export function createSimulation(scenario: Scenario) {
       // The first second of a month closes the last one before anything else.
       if ((i - s.calendar.epoch) % s.calendar.secondsPerMonth === 0) {
         const earnings = closeMonth(s)
+        // Before the new year's building, so that the old year's is its own.
+        if (months(s.calendar, i) % 12 === 0)
+          history.recordHistory(s, date(s.calendar, i).year - 1)
         seekPriority(s, i)
         runRivals(s, i)
         const month = months(s.calendar, i)
@@ -292,6 +298,7 @@ export function createSimulation(scenario: Scenario) {
     ...rivals,
     ...accidents,
     ...saves,
+    ...history,
     tick,
     objective,
   }

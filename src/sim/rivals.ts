@@ -30,6 +30,7 @@ import {
 import type { Edge, State, StatePart } from './state.ts'
 import { depot } from '../stations.ts'
 import { months, periodMonths } from '../books.ts'
+import { achieve } from './achievements.ts'
 import {
   pace,
   bondValue,
@@ -634,6 +635,9 @@ export function createRivals(
         withdraw(s, rival, town)
         s.opened[town] = months(s.calendar, second)
         report(s, name + ' chose your railway over ' + rival.name + '.', second, 'rivals')
+        achieve(s, second, `Won the rate war with ${rival.name} in ${name}.`, {
+          town,
+        })
       } else if (war.periods >= votingPeriods && share <= 1 - majority) {
         s.wars[town] = null
         evict(s, town)

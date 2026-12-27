@@ -13,13 +13,19 @@ import { pace } from '../finance.ts'
 import { doublingRate, type Block } from '../signals.ts'
 import { catalog } from '../engines.ts'
 import { depot } from '../stations.ts'
+import { achieve } from './achievements.ts'
+import { milesPerSquare, whole } from '../units.ts'
 import type { LandPart } from './land.ts'
 import type { RoutesPart } from './routes.ts'
 import type { SignalsPart } from './signals.ts'
 
+// Round lengths of line worth writing down.
+const marks = [1000, 5000, 10000]
+
 export function createTrack({
   stock,
   span,
+  lineScale,
   money,
   key,
   distance,
@@ -44,6 +50,7 @@ export function createTrack({
   occupants,
   clear,
 }: LandPart & StatePart & RoutesPart & SignalsPart) {
+  const each = lineScale ?? milesPerSquare
   // Railroads may not share or cross each other's track. They can only meet in
   // a station.
   function trespass(lines: Edge[]) {
@@ -319,6 +326,9 @@ export function createTrack({
     return { ...line, error }
   }
 
+  const lineMiles = (s: State) =>
+    s.track.reduce((sum, [a, b]) => sum + distance(a, b), 0) * each
+
   function addTrack(
     s: State,
     { edges, tunnels }: ReturnType<typeof measure>,
@@ -327,6 +337,10 @@ export function createTrack({
     const under = new Set(
       tunnels.flatMap((bore) => bore.slice(1).map((p, i) => key(bore[i], p))),
     )
+    const second = Math.floor(s.time)
+    if (!s.track.length && edges.length)
+      achieve(s, second, 'The first track was laid. The railroad is founded.')
+    const before = lineMiles(s)
     s.queues = []
     s.track.push(
       ...edges.map(([a, b]): Track => [
@@ -344,6 +358,10 @@ export function createTrack({
       ]),
     )
     for (const t of s.trains) settle(s, t)
+    const after = lineMiles(s)
+    for (const mark of marks)
+      if (before < mark && after >= mark)
+        achieve(s, second, `${whole(mark)} miles of track.`)
   }
 
   function layTrack(
