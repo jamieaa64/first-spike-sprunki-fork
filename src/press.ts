@@ -10,7 +10,8 @@ export const desks = {
 } as const
 export type Desk = keyof typeof desks | 'notes'
 export type Story = { desk: Desk; text: string }
-export type News = { second: number; text: string; stories: Story[] }
+// News without stories makes no newspaper.
+export type News = { second: number; text: string; stories?: Story[] }
 
 // What the papers make of the economy, coming up to it and going down to it.
 const trade: [up: string, down: string, body: string][] = [

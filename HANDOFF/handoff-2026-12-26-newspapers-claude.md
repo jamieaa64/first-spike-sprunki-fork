@@ -5,7 +5,7 @@
 ## Done
 
 - Small newspapers land on the map when something happens. See [the guide](../docs/operations.md#newspapers). `src/press.ts` sorts and words them, `src/Newspaper.vue` draws them.
-- Every report in the simulation now names its desk: trade, rivals, local, world, or notes for what is never printed. Save version 45.
+- Every report in the simulation now names its desk: trade, rivals, local, world, or notes for what is never printed. The save version stays 44, since news without a desk still opens.
 - Shares and bonds moved from Books to a tab of their own, and the economy and share price stand at the top of the screen.
 - South America is published with its own engines. News dated December now appears on every map.
 

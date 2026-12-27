@@ -383,8 +383,12 @@ export function createSaves(
       [...(s.news === null ? [] : [s.news]), ...s.papers].every(
         ({ text, second, stories }) =>
           count(second) &&
-          stories.every(({ desk }) => desk === 'notes' || desk in desks) &&
-          text === stories.map((story) => story.text).join(' '),
+          typeof text === 'string' &&
+          (stories === undefined ||
+            stories.every(
+              ({ desk, text }) =>
+                (desk === 'notes' || desk in desks) && typeof text === 'string',
+            )),
       )
     )
   }

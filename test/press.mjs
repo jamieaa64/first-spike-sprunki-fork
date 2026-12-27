@@ -54,6 +54,9 @@ test('a running game sorts its news, and a save keeps it', () => {
     seen.every(({ desk, text }) => !/^Shares went/.test(text) || desk === 'notes'),
   )
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
+  const older = structuredClone(s)
+  for (const item of [older.news, ...older.papers]) delete item.stories
+  assert.deepEqual(sim.restore(JSON.stringify(older)), older)
   s.news.stories[0].desk = 'gossip'
   assert.throws(() => sim.restore(JSON.stringify(s)))
 })

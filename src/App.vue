@@ -1500,7 +1500,7 @@ function printPaper() {
   )
   read = state.news!.second
   const stories = frontPage(
-    fresh.flatMap((item) => item!.stories),
+    fresh.flatMap((item) => item!.stories ?? []),
     (desk: Desk) => wanted[desk],
   )
   if (!stories.length || state.ending) return

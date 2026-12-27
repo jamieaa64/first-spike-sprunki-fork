@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 45
+[Handbook](README.md) · Version 44
 
 ## Finding the correct railway
 
@@ -28,7 +28,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 45 | Any other value is rejected |
+| `version` | Save format, 44 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
@@ -78,7 +78,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `years` | Length of the career | At least the level's. A running game has served fewer |
 | `points`, `unsignalled` | Difficulty points for the years served, and whether signals were off at any time this year | No more than 20 points for each year served |
 | Rival `revenue`, `bonds`, `shares`, `held`, `stake` | Receipts since the last meeting, its bonds, its stock, the shares the player holds and the player's shares it holds | `held` plus treasury cannot pass the total, nor can all stakes plus the player's treasury |
-| `news` | Null, or `second` and `text` of the latest rival, council, economy or stockholder event | Drives the on-screen message |
+| `news` | Null, or `second` and `text` of the latest event, and its `stories` if any, each with a `desk` and `text` for the newspapers | Drives the on-screen message |
 | `papers[]` | Up to 11 earlier reports in the form of `news` | Newest first |
 | `markets[i]` | Stock, orders and lifetime delivered counts keyed by commodity | New commodities need defaults in every ledger |
 | `passengers.waiting[a][b]` | People at a bound for b | Square matrix in town order, zero diagonal, range 0–120 |

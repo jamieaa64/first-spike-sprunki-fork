@@ -32,7 +32,7 @@ import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
-export const version = 45
+export const version = 44
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 // The longest name a railroad can have.
@@ -198,7 +198,7 @@ export function createState(
       s.news = {
         second,
         text: s.news.text + ' ' + text,
-        stories: [...s.news.stories, story],
+        stories: [...(s.news.stories ?? []), story],
       }
       return
     }
