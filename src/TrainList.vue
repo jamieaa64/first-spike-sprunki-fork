@@ -1,3 +1,10 @@
+<script lang="ts">
+// Kept while the other list is shown.
+const search = ref('')
+const sorting = ref<Sorting>('number')
+const attention = ref(false)
+</script>
+
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import {
@@ -27,9 +34,6 @@ const emit = defineEmits<{
   replace: [ids: number[], engine: string]
 }>()
 
-const search = ref('')
-const sorting = ref<Sorting>('number')
-const attention = ref(false)
 const open = ref(new Set<string>())
 const model = ref('')
 // Rows at first, and added by each press of the button.

@@ -2,7 +2,8 @@
 // which need attention, and in what order to show them.
 import { waiting } from './board.ts'
 import { engineModel } from './engines.ts'
-import { capacity, type Catchment } from './market.ts'
+import { capacity, cargoNames, type Cargo, type Catchment } from './market.ts'
+import type { Traffic } from './pay.ts'
 import type { Simulation, State } from './sim.ts'
 import type { Train } from './trains.ts'
 
@@ -111,8 +112,10 @@ export const stationOrders = {
   waiting: 'Most waiting',
   busy: 'Most trains',
   quiet: 'Fewest trains',
+  wasted: 'Most wasted',
 } as const
-export type StationSorting = keyof typeof stationOrders
+// By one of these, or by how much of one cargo waits.
+export type StationSorting = keyof typeof stationOrders | Traffic
 
 export type Depot = {
   i: number
@@ -123,8 +126,22 @@ export type Depot = {
   mail: number
   riders: number
   buys: string[]
+  // Carloads of mail and freight that wasted away, in this year or the last,
+  // whichever was worse.
+  wasted: { cargo: Cargo; loads: number }[]
   troubles: string[]
 }
+
+// Carloads of freight wasted in a year that are worth a look. Nearly every
+// station loses one now and then.
+const wasteful = 2
+
+const loadsOf = (d: Depot, cargo: Traffic) =>
+  cargo === 'Passengers'
+    ? d.riders
+    : cargo === 'Mail'
+      ? d.mail
+      : (d.goods.find((g) => g.cargo === cargo)?.loads ?? 0)
 
 // The player's stations, with what waits there and what needs attention.
 export function depots(sim: Simulation, s: State, areas: Catchment[]): Depot[] {
@@ -138,6 +155,13 @@ export function depots(sim: Simulation, s: State, areas: Catchment[]): Depot[] {
     if (p < 0) return []
     const { goods, mail, riders } = waiting(s, i, areas[i])
     const trains = calls.get(i) ?? 0
+    const [now, before] = s.tally[i].lost
+    const wasted = cargoNames
+      .map((cargo) => ({
+        cargo,
+        loads: Math.round(Math.max(now[cargo] ?? 0, before[cargo] ?? 0)),
+      }))
+      .filter(({ loads }) => loads)
     const troubles = [
       // One with nothing to pick up may stand there for its signals.
       !trains &&
@@ -146,6 +170,8 @@ export function depots(sim: Simulation, s: State, areas: Catchment[]): Depot[] {
       trains &&
         goods.some(({ loads }) => loads >= capacity) &&
         'Freight is piling up',
+      wasted.some(({ cargo, loads }) => cargo !== 'Mail' && loads >= wasteful) &&
+        'Freight is wasting',
       stuck.has(p) && 'Trains are stuck here',
       s.wars[i] && 'Rate war',
     ].filter((text) => typeof text === 'string') as string[]
@@ -158,6 +184,7 @@ export function depots(sim: Simulation, s: State, areas: Catchment[]): Depot[] {
         mail: mail ?? 0,
         riders: riders ?? 0,
         buys: areas[i].buys,
+        wasted,
         troubles,
       },
     ]
@@ -173,12 +200,19 @@ export function findDepots(
   // A coach carries twenty riders, and a car one load.
   const amount = (d: Depot) =>
     d.goods.reduce((n, { loads }) => n + loads, d.mail) + d.riders / 20
-  const order: Record<StationSorting, (a: Depot, b: Depot) => number> = {
+  const lost = (d: Depot) => d.wasted.reduce((n, { loads }) => n + loads, 0)
+  const order: Record<keyof typeof stationOrders, (a: Depot, b: Depot) => number> = {
     name: () => 0,
     waiting: (a, b) => amount(b) - amount(a),
     busy: (a, b) => b.trains - a.trains,
     quiet: (a, b) => a.trains - b.trains,
+    wasted: (a, b) => lost(b) - lost(a),
   }
+  const inOrder =
+    sorting in order
+      ? order[sorting as keyof typeof order]
+      : (a: Depot, b: Depot) =>
+          loadsOf(b, sorting as Traffic) - loadsOf(a, sorting as Traffic)
   return all
     .filter((d) => {
       if (attention && !d.troubles.length) return false
@@ -187,5 +221,5 @@ export function findDepots(
         .toLowerCase()
       return words.every((word) => text.includes(word))
     })
-    .sort((a, b) => order[sorting](a, b) || a.name.localeCompare(b.name))
+    .sort((a, b) => inOrder(a, b) || a.name.localeCompare(b.name))
 }

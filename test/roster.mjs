@@ -133,6 +133,16 @@ test('the station list tells what waits, who calls and what needs attention', ()
   const [first, second] = look()
   assert.deepEqual([first.trains, first.troubles], [2, ['Freight is piling up']])
   assert.deepEqual([second.trains, second.troubles], [2, []])
+  // The worse of two years counts. One lost load, or lost mail, is no trouble.
+  s.tally[mill].lost = [{ Timber: 1, Mail: 5 }, { Timber: 0.2 }]
+  assert.deepEqual(look()[1].wasted, [
+    { cargo: 'Timber', loads: 1 },
+    { cargo: 'Mail', loads: 5 },
+  ])
+  assert.deepEqual(look()[1].troubles, [])
+  s.tally[mill].lost = [{}, { Timber: 2 }]
+  assert.deepEqual(look()[1].troubles, ['Freight is wasting'])
+  s.tally[mill].lost = [{}, {}]
   s.queues = [[s.stations[mill], s.trains[0].path.at(-2), 240, 0]]
   assert.deepEqual(look()[1].troubles, ['Trains are stuck here'])
   s.wars[mill] = {}
@@ -148,6 +158,7 @@ test('stations are found by name and cargo, and sorted', () => {
     mail: 0,
     riders: 0,
     buys: ['Mail'],
+    wasted: i === 2 ? [{ cargo: 'Coal', loads: 3 }] : [],
     troubles,
   })
   const all = [
@@ -162,5 +173,7 @@ test('stations are found by name and cargo, and sorted', () => {
   assert.equal(names({ sorting: 'waiting' }), 'ACB')
   assert.equal(names({ sorting: 'busy' }), 'CBA')
   assert.equal(names({ sorting: 'quiet' }), 'ABC')
+  assert.equal(names({ sorting: 'Coal' }), 'ACB')
+  assert.equal(names({ sorting: 'wasted' }), 'CAB')
   assert.equal(names({ attention: true }), 'C')
 })

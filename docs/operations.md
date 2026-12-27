@@ -809,6 +809,8 @@ The buttons above the list switch between trains and stations. The **Markets** t
 
 On the large maps, Markets no longer repeats every station. A place's page first shows ten destinations, those on your lines first, and **Show every destination** lists the rest.
 
+The order can also be **Most wasted** or the most of one cargo waiting. A line says what wasted away in a year, the worse of this one and the last. Two loads of freight or more need attention. The order and the search stay when you look at the trains and come back.
+
 ### The whole map
 
 On the large maps, trains are not drawn one by one when the map is zoomed far out. The lines show the traffic instead, by the trains now on a trip that uses them:

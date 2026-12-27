@@ -1,5 +1,13 @@
+<script lang="ts">
+import { ref } from 'vue'
+// Kept while the other list is shown.
+const search = ref('')
+const sorting = ref<StationSorting>('name')
+const attention = ref(false)
+</script>
+
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import {
   depots,
   findDepots,
@@ -8,7 +16,7 @@ import {
   type StationSorting,
 } from './roster'
 import Loads from './Loads.vue'
-import { goods, townGoods, type Cargo, type Catchment } from './market'
+import { cargoNames, goods, townGoods, type Cargo, type Catchment } from './market'
 import { seats } from './passengers'
 import { stationSize } from './stations'
 import type { Simulation, State } from './sim'
@@ -20,9 +28,6 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ view: [i: number] }>()
 
-const search = ref('')
-const sorting = ref<StationSorting>('name')
-const attention = ref(false)
 const step = 25
 const most = ref(step)
 watch([search, sorting, attention], () => (most.value = step))
@@ -35,6 +40,16 @@ const listed = computed(() =>
     attention: attention.value,
   }),
 )
+// What waits at any station, or could.
+const kinds = computed(() => {
+  const made = new Set([
+    ...props.areas.flatMap(({ outputs }, i) =>
+      props.state.stations[i] >= 0 ? outputs : [],
+    ),
+    ...all.value.flatMap((d) => d.goods.map(({ cargo }) => cargo)),
+  ])
+  return ['Passengers', 'Mail', ...cargoNames.filter((c) => c !== 'Mail' && made.has(c))]
+})
 const needy = computed(
   () => all.value.filter(({ troubles }) => troubles.length).length,
 )
@@ -74,6 +89,9 @@ const buys = (d: Depot) =>
         <option v-for="(text, id) in stationOrders" :value="id">
           {{ text }}
         </option>
+        <optgroup label="Most waiting of one kind">
+          <option v-for="c in kinds" :value="c">Most {{ c }}</option>
+        </optgroup>
       </select>
       <button
         :class="{ on: attention }"
@@ -108,6 +126,9 @@ const buys = (d: Depot) =>
             ><Loads :loads="w.loads" :color="w.color" /> {{ w.text }}</span
           ></span
         ><span v-if="buys(d)">Buys {{ buys(d) }}</span
+        ><span v-if="d.wasted.length"
+          >Wasted in a year:
+          {{ d.wasted.map((w) => w.loads + ' ' + w.cargo).join(', ') }}</span
         ><em v-if="d.troubles.length">{{ d.troubles.join(' · ') }}</em></span
       ><span>{{ d.trains }} {{ d.trains === 1 ? 'train' : 'trains' }}</span>
     </button>

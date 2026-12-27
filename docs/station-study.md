@@ -156,7 +156,7 @@ Other findings:
 
 The owner approved all five on 2026-12-27.
 
-**Current behavior:** proposals 1 and 2 are built. The others are still proposals. Each step can be published alone. Code names are where we would expect the work to be.
+**Current behavior:** proposals 1 to 3 are built. Two wasted loads of freight in a year count as trouble. The others are still proposals. Each step can be published alone. Code names are where we would expect the work to be.
 
 ### 1. Buys and makes, before and after (small)
 
