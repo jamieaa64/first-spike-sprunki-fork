@@ -320,7 +320,7 @@ test('deliveries in a rate war pay half, and every car counts', () => {
   // Carloads taken from it, riders counted by the car.
   const s = contest()
   s.engineShops[kingsport] = true
-  s.passengers.waiting[kingsport][ironHill] = 50
+  s.passengers.waiting[kingsport] = 50
   const t = start(s, shuttle(kingsport, ironHill, 'Passengers'))
   const aboard = t.cars.reduce((n, c) => n + (c.load?.amount ?? 0), 0)
   assert.ok(aboard > 0)
@@ -517,7 +517,7 @@ test('a lost town takes its trains, shortens routes and frees the cargo', () => 
   s.markets[mill].stock.Lumber = 8
   s.markets[pine].stock.Timber = 8
   s.engineShops[mill] = true
-  s.passengers.waiting[mill][kingsport] = 40
+  s.passengers.waiting[mill] = 40
   vote(s, kingsport, [1, 30])
   // There is the train for Kingsport, one that also calls there, and one that
   // never goes near.

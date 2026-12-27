@@ -1,4 +1,5 @@
 // Reading a saved game and refusing one that does not make sense.
+import { queueLimit, validTally } from '../supply.ts'
 import { desks } from '../press.ts'
 import { dollar } from '../prices.ts'
 import {
@@ -67,7 +68,9 @@ export function createSaves(
     if (
       typeof s.name !== 'string' ||
       s.name.length > nameLimit ||
-      !validOffice(s.passengers, count) ||
+      !validOffice(s.passengers, count, queueLimit) ||
+      s.tally?.length !== count ||
+      !s.tally.every(validTally) ||
       !Number.isFinite(s.cash) ||
       ![s.earned, s.loads, s.time, s.record].every((v) => Number.isFinite(v) && v >= 0) ||
       !validBooks(s.calendar, s.books, s.time, s.cash) ||

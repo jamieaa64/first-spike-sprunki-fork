@@ -32,15 +32,15 @@ test('handbook opening quotes and live passenger queues', () => {
     )
     if (east) continue
     for (const expected of [
-      [0, 10, 20, 20, 0, 0, 4060],
-      [8, 16, 4, 20, 20, 123, 4183],
-      [16, 2, 8, 20, 40, 246, 4306],
+      [0, 52, 48, 20, 0, 0, 4060],
+      [8, 58, 32, 20, 20, 123, 4183],
+      [16, 44, 36, 20, 40, 246, 4306],
     ]) {
       sim.tick(s, expected[0] - s.time)
       const { waiting, riders, fares } = s.passengers
       const aboard = t.cars[0].load.amount
       assert.deepEqual(
-        [s.time, waiting[0][1], waiting[1][0], aboard, riders, fares, s.cash],
+        [s.time, waiting[0], waiting[1], aboard, riders, fares, s.cash],
         expected,
       )
     }

@@ -1,3 +1,5 @@
+import type { Cargo } from './market.ts'
+
 // The three station sizes of the original, with its cost ratios. Reach is in
 // tiles, and larger stations draw passengers from farther away.
 export const stationSizes = [
@@ -15,9 +17,44 @@ export const shopPrice = 400
 export const shopRate = 0.25
 // What riders who arrive spend at a station, whatever they came for. As in the
 // original a hotel costs four times as much and takes twice as much.
-export const amenities = {
+export const amenities: Record<
+  'restaurants' | 'hotels' | 'postoffices' | 'coldstores' | 'pens' | 'warehouses',
+  { name: string; price: number; spend: number; keeps?: Cargo[] }
+> = {
   restaurants: { name: 'Restaurant', price: 400, spend: 1 },
   hotels: { name: 'Hotel', price: 1600, spend: 2 },
+  // Each keeps some kinds of cargo from going to waste, at the original's
+  // prices against a maintenance shop (M 61-62).
+  postoffices: { name: 'Post office', price: 1600, spend: 0, keeps: ['Mail'] },
+  coldstores: {
+    name: 'Cold store',
+    price: 400,
+    spend: 0,
+    keeps: ['Food', 'Fruit', 'Fish', 'Grapes', 'Wine', 'Beer', 'Sake'],
+  },
+  pens: {
+    name: 'Livestock pens',
+    price: 400,
+    spend: 0,
+    keeps: ['Livestock'],
+  },
+  warehouses: {
+    name: 'Goods warehouse',
+    price: 400,
+    spend: 0,
+    keeps: [
+      'Merchandise',
+      'Furniture',
+      'Textiles',
+      'Automobiles',
+      'Paper',
+      'Armaments',
+      'Silk',
+      'Tea',
+      'Diamonds',
+      'Coffee',
+    ],
+  },
 }
 export type Amenity = keyof typeof amenities
 export const amenityKinds = Object.keys(amenities) as Amenity[]

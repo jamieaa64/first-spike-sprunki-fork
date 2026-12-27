@@ -80,12 +80,10 @@ export type Board = ReturnType<typeof board>
 
 // What a train could pick up at a town or place now. Goods made here are listed
 // even when none are ready, and so are leftovers of an industry that closed.
-// Riders count only if the player's track reaches where they are going.
 export function waiting(
   state: State,
   i: number,
   area: Catchment,
-  network: number[],
 ) {
   const { stock } = state.markets[i]
   const mail = area.buys.includes('Mail')
@@ -95,13 +93,7 @@ export function waiting(
       .map((cargo) => ({ cargo, loads: stock[cargo] })),
     mail: mail || stock.Mail ? stock.Mail : null,
     // Farms, camps and mines have no passengers.
-    riders: mail
-      ? state.passengers.waiting[i].reduce(
-          (sum, n, j) =>
-            network[i] >= 0 && network[j] === network[i] ? sum + n : sum,
-          0,
-        )
-      : null,
+    riders: mail ? state.passengers.waiting[i] : null,
   }
 }
 

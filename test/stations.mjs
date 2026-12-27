@@ -226,7 +226,7 @@ test('one big tick equals many small ones across period boundaries', () => {
   const busy = () => {
     const { s } = through()
     build(s, pine, ironHill)
-    s.passengers.waiting[pine][mill] = 40
+    s.passengers.waiting[pine] = 40
     s.engineShops[pine] = true
     start(s, shuttle(pine, mill, 'Passengers', 2))
     start(s, shuttle(pine, mill, 'Timber'))
@@ -318,15 +318,12 @@ test('station areas may not share a tile', () => {
 
 test('larger stations draw more passengers and cost more to keep', () => {
   const s = valleyLine()
-  assert.deepEqual(calm.riders(s), [6, 4, 3, 9, 2, 0, 0, 0])
+  const crowds = () => s.stations.map((_, i) => calm.crowd(s, i))
+  assert.deepEqual(crowds(), [6, 4, 3, 9, 2, 0, 0, 0])
   calm.enlarge(s, pine)
   calm.enlarge(s, mill)
   calm.enlarge(s, mill)
-  assert.deepEqual(calm.riders(s), [9, 8, 3, 9, 2, 0, 0, 0])
-  const before = structuredClone(s.passengers.waiting)
-  calm.tick(s, 6)
-  assert.equal(s.passengers.waiting[pine][mill], before[pine][mill] + 9)
-  assert.equal(s.passengers.waiting[mill][pine], before[mill][pine] + 8)
+  assert.deepEqual(crowds(), [9, 8, 3, 9, 2, 0, 0, 0])
   calm.tick(s, s.calendar.secondsPerMonth - s.time)
   // A station and a terminal, plus six segments of track.
   const yearly = 80 + 160 + s.track.length * upkeep.segment

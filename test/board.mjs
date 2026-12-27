@@ -37,12 +37,9 @@ test('a station lists what is waiting to be picked up', () => {
       s,
       i,
       sim.profiles(s.stations, s.reach, s.sites)[i],
-      sim.networks(s),
     )
-  assert.equal(list(0).riders, 0)
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
-  // Only riders bound for a town on the line count.
-  assert.equal(list(0).riders, s.passengers.waiting[0][1])
+  assert.equal(list(0).riders, s.passengers.waiting[0])
   assert.equal(list(0).mail, s.markets[0].stock.Mail)
   s.markets[0].stock.Timber = 0
   assert.deepEqual(
@@ -64,7 +61,7 @@ test('the departure waits for movement and the delivery plays after it', () => {
   s.markets[0].stock.Timber = 0
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'american'))
   assert.equal(reel.advance(1), null)
-  sim.tick(s, 5)
+  sim.tick(s, 16)
   const first = reel.advance(0.1)
   assert.equal(first.scene.kind, 'departure')
   assert.match(first.scene.caption, /Pine Ridge → Mill Creek/)

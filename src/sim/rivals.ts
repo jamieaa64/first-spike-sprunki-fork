@@ -1,4 +1,6 @@
 // The other railroads: where they build, rate wars and raids on shares.
+import { noTally } from '../supply.ts'
+import { amenityKinds } from '../stations.ts'
 import { priced } from '../prices.ts'
 import {
   type Rival,
@@ -724,7 +726,8 @@ export function createRivals(
       s.opened[i] = null
       s.reach[i] = 0
       s.shops[i] = s.engineShops[i] = false
-      s.restaurants[i] = s.hotels[i] = false
+      for (const kind of amenityKinds) s[kind][i] = false
+      s.tally[i] = noTally()
       s.wars[i] = null
       if (!towns[i]) [s.markets[i]] = makeMarkets([nowhere])
       if (s.offer?.town === i) s.offer = null

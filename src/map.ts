@@ -1160,7 +1160,7 @@ export function launch(
             !(townGoods.includes(c) || sim.scenario.townBuys?.includes(c))),
       )
       // At the player's stations, what is ready to load replaces what is made.
-      const ready = built ? waiting(state, i, areas[i], network) : null
+      const ready = built ? waiting(state, i, areas[i]) : null
       const lines = [
         {
           label: ready ? 'Waiting' : 'Makes',

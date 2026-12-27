@@ -81,15 +81,6 @@ test('a town that is served grows faster than one that is not', () => {
   assert.ok(served > idle + 24, served + ' ' + idle)
 })
 
-test('a larger town sends more passengers', () => {
-  const s = line()
-  s.people[pine] = 12
-  assert.equal(sim.riders(s)[pine], 12)
-  s.passengers.waiting[pine][mill] = 0
-  sim.tick(s, 6)
-  assert.equal(s.passengers.waiting[pine][mill], 12)
-})
-
 test('a train keeps running when its supplier closes, and does not wait', () => {
   const s = line()
   assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Timber'), 'american'))

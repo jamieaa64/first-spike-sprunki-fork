@@ -54,6 +54,7 @@ import { averageMph, miles, speeds, unbroken } from './units'
 import {
   amenities,
   amenityKinds,
+  type Amenity,
   engineShopPrice,
   shopPrice,
   stationSize,
@@ -85,6 +86,7 @@ import { board, lay, squareInfo, waiting } from './board'
 import { moments } from './moments'
 import RailwayMoment from './RailwayMoment.vue'
 import Newspaper from './Newspaper.vue'
+import Supply from './Supply.vue'
 import { desks, frontPage, type Desk, type Story } from './press'
 import {
   type Cargo,
@@ -680,6 +682,15 @@ const outlineReach = computed(() => {
   if (stationSpot.value < 0 || i < 0) return stationReach.value
   return state.reach[i] + (larger(i) ? 1 : 0)
 })
+// What a station here would have to pick up, in carloads for each year.
+const prospect = computed(() =>
+  Object.entries(
+    sim.madeAt(
+      stationArea.value,
+      stationPlan.value.people * stationSize(stationReach.value)!.riders,
+    ),
+  ).map(([kind, n]) => [kind, Math.max(1, Math.round(n * pace(state.climate)))]),
+)
 const stationArea = computed(() =>
   coverage(stationSpot.value, stationReach.value, state.sites, state.people),
 )
@@ -701,40 +712,12 @@ function replaceBridge(a: number, b: number, kind: BridgeKind) {
   save()
 }
 const network = computed(() => networks(state))
-const riders = computed(() => sim.riders(state))
-const loads = (n: number) => n + (n === 1 ? ' carload' : ' carloads')
-// What is ready to be picked up at a town or place, in words.
-function pickups(i: number) {
-  const { goods: made, mail, riders } = waiting(
-    state,
-    i,
-    industry.value[i],
-    network.value,
-  )
-  const rows = made.map(({ cargo, loads: n }) => ({
-    name: cargo as string,
-    color: goods[cargo].color,
-    n,
-    words: n ? loads(n) + (n === capacity ? ', warehouse full' : '') : 'None',
-  }))
-  if (mail !== null)
-    rows.push({
-      name: 'Mail',
-      color: goods.Mail.color,
-      n: mail,
-      words: mail ? loads(mail) : 'None',
-    })
-  if (riders !== null && network.value[i] >= 0)
-    rows.push({
-      name: 'Passengers',
-      color: '#243f5a',
-      n: riders,
-      words: riders
-        ? `${riders} ${riders === 1 ? 'rider' : 'riders'}`
-        : 'None bound for a town on your line',
-    })
-  return rows
-}
+// What a store keeps of the goods here.
+const keptAt = (i: number, kind: Amenity) =>
+  (amenities[kind].keeps ?? [])
+    .filter((c) => c === 'Mail' || industry.value[i].outputs.includes(c))
+    .join(' and ')
+    .toLowerCase() || 'goods'
 const connected = (a: number, b: number) =>
   network.value[a] >= 0 && network.value[a] === network.value[b]
 const edited = computed(() => state.trains.find((t) => t.id === editing.value))
@@ -1181,12 +1164,11 @@ function destinations(i: number, cargo?: Cargo) {
         (cargo ? industry.value[j].buys.includes(cargo) : !rural),
     )
   if (!region) return all
-  const waiting = state.passengers.waiting[i]
   const { p } = towns.value[i]
   return all.sort(
     (a, b) =>
       +connected(i, b.j) - +connected(i, a.j) ||
-      (cargo ? 0 : waiting[b.j] - waiting[a.j]) ||
+      (cargo ? 0 : state.people[b.j] - state.people[a.j]) ||
       sim.distance(p, a.p) - sim.distance(p, b.p),
   )
 }
@@ -2340,9 +2322,8 @@ onUnmounted(() => {
           <p>{{ economy }}</p>
           <p>
             Choose a connected destination to schedule service. Unbuilt towns
-            show center estimates. Passenger queues grow all year. A station
-            reaches two squares and a terminal three, and both draw more
-            passengers.
+            show center estimates. A station reaches two squares and a terminal
+            three, and both draw more passengers and mail.
           </p>
           <details open>
             <summary>Who makes what</summary>
@@ -2391,26 +2372,7 @@ onUnmounted(() => {
           >
             <b>{{ towns[i].name }}</b> ·
             {{ stationSize(state.reach[i])?.name ?? 'Estimate' }}
-            <template v-if="pickups(i).length">
-              <p>
-                {{
-                  state.stations[i] >= 0
-                    ? 'Waiting to be picked up'
-                    : 'Ready once you have a station here'
-                }}
-              </p>
-              <ul class="waiting">
-                <li
-                  v-for="{ name, color, n, words } in pickups(i)"
-                  :key="name"
-                  :class="{ none: !n }"
-                >
-                  <i :style="{ background: color }"></i>
-                  <span>{{ name }}</span>
-                  <strong>{{ words }}</strong>
-                </li>
-              </ul>
-            </template>
+            <Supply :sim="sim" :state="state" :i="i" :area="area" />
             <p v-if="state.wars[i]">
               <b>Rate war.</b> Deliveries here pay half, and no shops can be
               built.
@@ -2431,7 +2393,17 @@ onUnmounted(() => {
                   .map((kind) => amenities[kind].name + '.')
                   .join(' ')
               }}
-              Every rider who arrives here spends a little more.
+              <template v-if="state.restaurants[i] || state.hotels[i]">
+                Every rider who arrives here spends a little more.
+              </template>
+              <template
+                v-for="kind in amenityKinds.filter(
+                  (k) => state[k][i] && amenities[k].keeps,
+                )"
+              >
+                The {{ amenities[kind].name.toLowerCase() }} keeps
+                {{ keptAt(i, kind) }} from wasting away.
+              </template>
             </p>
             <div v-if="state.stations[i] >= 0" class="buyers">
               <button
@@ -2459,9 +2431,11 @@ onUnmounted(() => {
               >
                 Maintenance shop · {{ money(priced(state, shopPrice)) }}
               </button>
-              <template v-if="!towns[i].rural">
+              <template v-if="state.stations[i] >= 0">
                 <button
-                  v-for="kind in amenityKinds.filter((k) => !state[k][i])"
+                  v-for="kind in amenityKinds.filter(
+                    (k) => !state[k][i] && sim.amenitySuits(state, i, k),
+                  )"
                   :key="kind"
                   :disabled="
                     !!state.wars[i] ||
@@ -2489,8 +2463,7 @@ onUnmounted(() => {
               No town in reach, so no passengers or mail.
             </p>
             <p v-else>
-              Passengers by destination · {{ traffic(riders[i]) }}
-              traffic
+              Start a passenger train to
             </p>
             <div v-if="!towns[i].rural" class="buyers">
               <button
@@ -2499,7 +2472,7 @@ onUnmounted(() => {
                 :disabled="!connected(i, j)"
                 @click="trade(i, j, 'Passengers')"
               >
-                {{ name }} · {{ state.passengers.waiting[i][j] }}
+                {{ name }}
               </button>
             </div>
             <template v-for="site in new Set(area.sites)">
@@ -2988,13 +2961,15 @@ onUnmounted(() => {
                 · Serves
                 {{ stationPlan.serves.map((i) => towns[i].name).join(' and ') }}
               </template>
-              <template v-if="stationPlan.serves.length">
-                · {{ traffic(stationPlan.people) }} passenger
-                traffic · Mail</template
-              >
-              <span v-for="site in stationArea.sites">
-                · {{ site.name }} {{ site.output ? '(' + site.output + ')' : '' }}</span
-              >
+            </p>
+            <p v-if="prospect.length && upgrading < 0">
+              <b>To pick up each year:</b>
+              {{ prospect.map(([kind, n]) => `${n} ${kind}`).join(' · ') }}, in
+              carloads.
+            </p>
+            <p v-if="stationArea.sites.length">
+              In reach:
+              {{ stationArea.sites.map((site) => site.name).join(', ') }}
             </p>
             <p
               v-if="

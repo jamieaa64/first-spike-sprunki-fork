@@ -32,7 +32,7 @@ test('a station in open country gets a name and a place of its own', () => {
   assert.ok(sim.pathBetween(s, pine, i).length)
   assert.equal(sim.objective(s).total, 5)
   sim.tick(s, 60)
-  assert.equal(sim.riders(s)[i], 0)
+  assert.equal(sim.crowd(s, i), 0)
   assert.doesNotThrow(() => reload(s))
 })
 
@@ -53,7 +53,7 @@ test('riders and pay follow the station, not the middle of the town', () => {
   assert.ok(sim.layTrack(s, line))
   assert.ok(sim.placeStation(s, p, 2))
   assert.equal(s.stations[mill], p)
-  assert.equal(sim.riders(s)[mill], 6)
+  assert.equal(sim.crowd(s, mill), 6)
   assert.ok(sim.placeStation(s, towns[pine].p, 1))
   const pay = (state) =>
     sim.forecast(state, shuttle(pine, mill, 'Mail'), 'american').loads[0][0].pay
@@ -77,11 +77,10 @@ test('a country station that grows over a town takes on its people', () => {
   assert.deepEqual(sim.townsWithin(s.stations[i], 3), [pine, mill])
   assert.ok(sim.places(s)[pine].hidden && sim.places(s)[mill].hidden)
   assert.ok(!sim.places(s)[i].rural)
-  assert.equal(sim.riders(s)[i], 2 * (s.people[pine] + s.people[mill]))
+  assert.equal(sim.crowd(s, i), 2 * (s.people[pine] + s.people[mill]))
   // Nobody waits at the towns themselves any more.
-  assert.ok(s.passengers.waiting[pine].every((n) => !n))
+  assert.ok(!s.passengers.waiting[pine])
   sim.tick(s, 60)
-  assert.ok(s.passengers.waiting.every((row) => !row[mill]))
   assert.match(sim.stationQuote(s, towns[mill].p, 1).error, /Too close/)
   assert.doesNotThrow(() => reload(s))
 })

@@ -22,7 +22,7 @@ import { engineModel, upkeep, forSale } from '../engines.ts'
 import { type Traffic, rate } from '../pay.ts'
 import { capacity, maxOrders } from '../market.ts'
 import { carries } from '../priority.ts'
-import { queueLimit } from '../passengers.ts'
+import { count, queueLimit } from '../supply.ts'
 import { amenities, amenityKinds, shopRate } from '../stations.ts'
 import { averageMph } from '../units.ts'
 import { revenueShare } from '../career.ts'
@@ -135,7 +135,7 @@ export function createTrains({
   // Loads that can still be picked up for a buyer. Inbound materials reserve
   // warehouse space until they are converted into finished goods.
   function available(s: State, from: number, to: number, cargo: Traffic) {
-    if (cargo === 'Passengers') return s.passengers.waiting[from][to]
+    if (cargo === 'Passengers') return s.passengers.waiting[from]
     const buyer = s.markets[to],
       made = areaOf(s, to).sites.find((f) => f.input === cargo)?.output
     const inTransit = s.trains
@@ -209,7 +209,7 @@ export function createTrains({
     if (!amount) return
     if (load) load.amount += amount
     else car.load = { from, to, amount, since: second }
-    if (cargo === 'Passengers') s.passengers.waiting[from][to] -= amount
+    if (cargo === 'Passengers') s.passengers.waiting[from] -= amount
     else {
       s.markets[from].stock[cargo] -= amount
       s.markets[to].orders[cargo] -= amount
@@ -229,8 +229,8 @@ export function createTrains({
     if (saved && t.moving && war)
       war.service[0] = Math.max(0, war.service[0] - amount / carSize(car.cargo))
     if (car.cargo === 'Passengers') {
-      const queue = s.passengers.waiting[from]
-      if (saved) queue[to] = Math.min(queueLimit, queue[to] + amount)
+      const { waiting } = s.passengers
+      if (saved) waiting[from] = Math.min(queueLimit, waiting[from] + amount)
     } else {
       const { orders } = s.markets[to]
       const { stock } = s.markets[from]
@@ -486,6 +486,7 @@ export function createTrains({
       receipt,
     )
     s.work[0].carried += amount / carSize(cargo)
+    count(s.tally[from].taken[0], { [cargo]: amount / carSize(cargo) })
     t.revenue += receipt
     t.receipts[0] += receipt
     for (const i of [from, to]) {

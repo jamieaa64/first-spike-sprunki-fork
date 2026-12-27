@@ -24,8 +24,8 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [surprises.mjs](../test/surprises.mjs) | Embezzled money in the books, news from elsewhere, visitors, the circus, names, and how seldom the serpent appears |
 | [sim.mjs](../test/sim.mjs) | Unaffordable construction, graph reuse, disconnected stops, and delivery timing |
 | [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, and time advances |
-| [mail.mjs](../test/mail.mjs) | Mail from towns of different sizes, station sizes, mail orders and split time advances |
-| [passengers.mjs](../test/passengers.mjs) | Independent queues, payment timing, trip direction, catchment and save continuity |
+| [supply.mjs](../test/supply.mjs) | Mail from towns of different sizes, station sizes, mail orders and split time advances |
+| [passengers.mjs](../test/passengers.mjs) | Payment timing, trip direction, catchment and save continuity |
 | [services.mjs](../test/services.mjs) | Multi-stop routes, mixed cars, leaving rules and route changes |
 | [stations.mjs](../test/stations.mjs) | New station double rates, station sizes, shops and fiscal period boundaries |
 | [finance.mjs](../test/finance.mjs) | Bonds, bankruptcy, share trades, stockholder meetings and control of a rival |
@@ -69,7 +69,7 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B06 | Open Markets and schedule timber on the same line | Timber deliveries add lumber at Mill Creek. The passenger ledger stays separate |
 | B07 | Pause and compare the account and roster after a wait | No new trips or receipts. A reload opens paused |
 | B08 | Hide the tab during a trip, then return | No continuous background simulation or full wall-clock catch-up. The browser driver caps one update at one real second before scaling |
-| B09 | Switch to fresh Cedar Bend and survey Easton to Westfield | 10 and 3 riders per destination. $5,550 survey. No construction cost until confirmation |
+| B09 | Switch to fresh Cedar Bend and survey Easton to Westfield | The yearly riders, mail and freight are listed. $5,550 survey. No construction cost until confirmation |
 | B10 | Return to Iron Valley | Both previously bought trains are present. Cedar Bend survey points have been discarded |
 | B11 | With a disposable save only, cancel New game and then try a confirmed reset | Cancel leaves the railway intact. Confirmation resets only the selected map |
 | B12 | Try a narrow touch viewport and a desktop keyboard | Inspect map alignment at the edges, clipped prices, wrapping, focus order and whether controls remain reachable |

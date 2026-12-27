@@ -47,8 +47,7 @@ test('a rural station sends raw goods and nothing else', () => {
   sim.tick(s, 600)
   assert.equal(s.markets[camp].stock.Mail, 0)
   assert.ok(Object.values(s.markets[camp].orders).every((n) => n === 0))
-  assert.ok(s.passengers.waiting[camp].every((n) => n === 0))
-  assert.ok(s.passengers.waiting.every((row) => row[camp] === 0))
+  assert.ok(s.passengers.waiting[camp] === 0)
   assert.deepEqual(copy(sim.restore(JSON.stringify(s))), copy(s))
 })
 

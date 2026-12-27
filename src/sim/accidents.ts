@@ -182,7 +182,7 @@ export function createAccidents({
     s.stations.forEach((p, i) => {
       if (p < 0) return
       for (const cargo of lost)
-        if (cargo === 'Passengers') s.passengers.waiting[i].fill(0)
+        if (cargo === 'Passengers') s.passengers.waiting[i] = 0
         else s.markets[i].stock[cargo] = 0
     })
     report(

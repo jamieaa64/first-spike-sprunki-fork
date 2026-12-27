@@ -169,7 +169,7 @@ test('a city is absent until it is founded and brings its own industries', () =>
   assert.equal(sim.year(s), 1830)
   assert.ok(!sim.settled(s, chicago))
   assert.ok(sim.places(s)[chicago].absent)
-  assert.equal(sim.riders(s)[chicago], 0)
+  assert.equal(sim.crowd(s, chicago), 0)
   assert.match(
     sim.survey(s, [sim.towns[chicago].p, sim.towns[town('Milwaukee')].p]).error,
     /beside a town/,
@@ -195,10 +195,10 @@ test('a station waiting where a city is founded serves it under its name', () =>
   const slot = s.stations.indexOf(p)
   assert.ok(slot >= sim.towns.length)
   assert.notEqual(sim.nameOf(s, slot), 'Chicago')
-  assert.equal(sim.riders(s)[slot], 0)
+  assert.equal(sim.crowd(s, slot), 0)
   sim.tick(s, 240 * 3 + 1)
   assert.equal(sim.nameOf(s, slot), 'Chicago')
-  assert.ok(sim.riders(s)[slot] > 0)
+  assert.ok(sim.crowd(s, slot) > 0)
   assert.ok(sim.areasOf(s)[slot].buys.includes('Mail'))
   // The label is drawn once.
   assert.equal(

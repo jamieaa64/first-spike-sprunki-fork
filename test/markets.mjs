@@ -87,9 +87,14 @@ test('orders recover and warehouse capacity throttles an upstream train', () => 
   s.markets[1].stock.Lumber = 12
   s.markets[1].orders.Timber = 0
   run(s, 0, 1, 'american', 'Timber', 4)
-  tick(s, 23)
+  tick(s, 7)
   assert.equal(loads(s.trains[0]), 0)
-  assert.equal(s.markets[1].orders.Timber, 2)
+  assert.equal(s.markets[1].orders.Timber, 0)
+  // An order opens again, but the full warehouse still takes nothing.
+  tick(s, 1)
+  assert.equal(s.markets[1].orders.Timber, 1)
+  assert.equal(loads(s.trains[0]), 0)
+  s.markets[1].stock.Lumber = 11
   tick(s, 1)
   assert.equal(loads(s.trains[0]), 1)
   tick(s, 1000)

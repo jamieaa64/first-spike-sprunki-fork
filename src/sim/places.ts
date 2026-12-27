@@ -1,7 +1,9 @@
 // Towns, farms and stations as they stand now: names, people, markets and who
 // serves them.
+import { loneYield, siteYield, yields } from '../supply.ts'
+import type { Traffic } from '../pay.ts'
 import { period, months, periodMonths } from '../books.ts'
-import { type Catchment, markets as makeMarkets, mailTown } from '../market.ts'
+import { type Catchment, markets as makeMarkets } from '../market.ts'
 import type { Track, State } from './state.ts'
 import { stationSize } from '../stations.ts'
 import { pace } from '../finance.ts'
@@ -9,6 +11,8 @@ import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
 export function createPlaces({
+  // Ground of its own, on the large maps.
+  terrain,
   gap,
   towns,
   x,
@@ -92,8 +96,7 @@ export function createPlaces({
   function clearQueues(s: State) {
     s.stations.forEach((p, i) => {
       if (!taken(s, i) && (towns[i] || p >= 0)) return
-      s.passengers.waiting[i].fill(0)
-      for (const row of s.passengers.waiting) row[i] = 0
+      s.passengers.waiting[i] = 0
     })
   }
 
@@ -152,23 +155,21 @@ export function createPlaces({
       .filter((_, i) => settled(s, i))
       .reduce((t, u) => (distance(u.p, p) < distance(t.p, p) ? u : t)).name
 
-  // New passengers per destination. Larger stations draw more.
-  const riders = (s: State) =>
-    s.stations.map((_, i) =>
-      Math.round(
-        peopleAt(s, i) *
-          (stationSize(s.reach[i])?.riders ?? 1) *
-          pace(s.climate),
-      ),
-    )
+  // How many people a station draws. Larger stations draw more.
+  const crowd = (s: State, i: number) =>
+    peopleAt(s, i) * (stationSize(s.reach[i])?.riders ?? 1)
 
-  // Loads of mail each town sends in eight normal seconds. It grows with the
-  // town and the station, as passengers do.
-  const mail = (s: State) =>
-    s.stations.map(
-      (_, i) =>
-        (peopleAt(s, i) * (stationSize(s.reach[i])?.riders ?? 1)) / mailTown,
-    )
+  // What a place makes for each year of normal trade.
+  const madeAt = (area: Catchment, people: number) =>
+    yields(area, people, terrain ? siteYield : loneYield)
+
+  // Carloads for each year at the present pace of trade.
+  const yearly = (s: State, i: number) => {
+    const made = madeAt(areaOf(s, i), crowd(s, i))
+    for (const traffic of Object.keys(made) as Traffic[])
+      made[traffic]! *= pace(s.climate)
+    return made
+  }
 
   return {
     inReach,
@@ -189,8 +190,9 @@ export function createPlaces({
     openMarkets,
     networks,
     nearest,
-    riders,
-    mail,
+    crowd,
+    madeAt,
+    yearly,
   }
 }
 export type PlacesPart = ReturnType<typeof createPlaces>

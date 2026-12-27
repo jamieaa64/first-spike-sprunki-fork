@@ -103,7 +103,7 @@ test('a train on its way to the gap is lost with all cargo of its kind', () => {
   s.trains[0].elapsed = 0
   wash(s)
   s.stations.forEach(
-    (p, i) => p >= 0 && s.passengers.waiting[i].fill(9).splice(i, 1, 0),
+    (p, i) => p >= 0 && (s.passengers.waiting[i] = 9),
   )
   const twin = JSON.parse(JSON.stringify(s))
   sim.tick(s, 30)

@@ -40,10 +40,12 @@ test('a month bills trains, stations and track, with nothing before it ends', ()
 
 test('upkeep climbs with age and a new engine resets it', () => {
   const { sim, s } = railway({}, 50000)
-  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
+  // Riders, so that the train passes the shop in every period.
+  sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american')
   const t = s.trains[0]
   const costs = [0, 1, 10, 20].map((years) => {
-    sim.tick(s, years * 12 * month - s.time)
+    // Late enough in the month to have passed the shop.
+    sim.tick(s, years * 12 * month + (years && 19) - s.time)
     assert.equal(sim.age(s, t), years)
     // The free engine shop at Pine Ridge services the train as it passes.
     assert.equal(sim.serviced(s, t), years > 0)

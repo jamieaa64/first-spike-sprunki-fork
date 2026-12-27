@@ -6,7 +6,7 @@
 
 **Grid** above the map shows or hides square boundaries in every mode. Point at a square, tap it in **Inspect map**, or focus the map and use the arrow keys. The strip below the map identifies the square by column and row, starting at zero in the upper left as in the [atlas](atlas.md). The square cursor works with the lines off. Survey clicks still place points.
 
-The strip shows ground, height, houses, active industries, nearby stations and track. A forest or field is scenery. Look for a logging camp or farm to get timber or grain. A town’s passenger and mail supply depends on its size. Houses illustrate that size. They do not add separate queues. A station can collect goods from sites within its reach.
+The strip shows ground, height, houses, active industries, nearby stations and track. A forest or field is scenery. Look for a logging camp or farm to get timber or grain. A town’s passenger and mail supply depends on its size. Houses illustrate that size. A station can collect goods from sites within its reach.
 
 ### Naming your railroad
 
@@ -210,15 +210,15 @@ The eastern site reaches the outlying farm. It also costs less track. The trip i
 
 ## Follow the first coach
 
-Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's waiting passengers. The **Trains** tab opens with one coach at each stop. Keep the American. The following trace starts at simulation time zero. Each row shows the state after boarding the next leg.
+Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's **Start a passenger train to**. The **Trains** tab opens with one coach at each stop. Keep the American. The following trace starts at simulation time zero. Each row shows the state after boarding the next leg.
 
-| Second | Waiting at Pine Ridge for Mill Creek | Waiting at Mill Creek for Pine Ridge | Aboard and heading to | Riders delivered | Total fares | Cash |
+| Second | Waiting at Pine Ridge | Waiting at Mill Creek | Aboard and heading to | Riders delivered | Total fares | Cash |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
-| 0 | 10 | 20 | 20 to Mill Creek | 0 | $0 | $4,060 |
-| 8 | 16 | 4 | 20 to Pine Ridge | 20 | $123 | $4,183 |
-| 16 | 2 | 8 | 20 to Mill Creek | 40 | $246 | $4,306 |
+| 0 | 52 | 48 | 20 to Mill Creek | 0 | $0 | $4,060 |
+| 8 | 58 | 32 | 20 to Pine Ridge | 20 | $123 | $4,183 |
+| 16 | 44 | 36 | 20 to Mill Creek | 40 | $246 | $4,306 |
 
-Both stations are new, so these receipts are double the normal fare. Pine Ridge initially has 30 people bound for Mill Creek. Mill Creek has 20 headed back. Every six seconds those queues gain six and four people respectively. At second eight the coach finds 24 people, boards 20 and leaves four behind. At second sixteen the original ten left behind have been joined by twelve more. The next departure leaves two behind.
+Both stations are new, so these receipts are double the normal fare. Riders wait at a station for the next train, wherever it goes. Pine Ridge begins with 72 and Mill Creek with 48. In a year of normal trade Pine Ridge sends nine carloads of riders and Mill Creek six, so one coach can carry them all.
 
 The first upkeep bill arrives at second 20. It takes $9 for track and depots and $2 for the train, leaving $4,295. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 8 marks it serviced and cuts its bill from $7 a month to $2. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
 
@@ -233,7 +233,7 @@ Let D be the straight-line distance in tiles between town centers. Let L be the 
 
 A Ten-Wheeler costs $2,900 against the American's $1,600. On the centered route its normal 1872 fare is $4.45 per rider, at five seconds each way. At 20 riders the fare advantage is about $28 per paid leg, and $55 while the destination pays double. At normal rates, 47 equally full legs would cover the $1,300 purchase premium from the fare difference alone. At double rates it takes 24. That comparison ignores time saved and higher upkeep, and assumes full coaches. Check the actual queues before buying.
 
-In the long run, Pine Ridge sends 60 people per minute toward Mill Creek and Mill Creek sends 40 back. A single American coach can offer 75 seats per minute each way on this route. Even the slower train can eventually drain both initial queues. Adding coaches can reduce income by stretching the timetable and lowering the fare.
+The first months empty the platforms, and after that the coach carries what the two towns send in a year. A second coach on this line would find little to do. Look for freight, or for another town.
 
 ## A new map each game
 
@@ -285,7 +285,7 @@ The sheet is taken at the end of the period, just before the stockholders set th
 
 **Books** shows how well the trains use what there is to carry, for the open fiscal period and the one before it. Everything is counted in carloads. Ten riders in a coach of twenty seats are half a carload.
 
-- **Carloads available** are those delivered and those lost. Cargo is lost when a warehouse or a queue at your station is full, or when local customers take a mill's goods. Riders count only if your track reached their town. What is still waiting is not counted yet.
+- **Carloads available** are those delivered and those lost. Cargo is lost when your station is full, and each month as it [wastes away](#what-there-is-to-carry). What is still waiting is not counted yet.
 - **Share of cars filled** compares the miles that cars ran with a load to all the miles they ran. Freight that comes home empty fills half.
 - **Revenue for each loaded car-mile** divides all receipts by the miles run with a load.
 
@@ -616,7 +616,7 @@ Under the name of each of your stations, the map lists what is waiting to be pic
 | Station | $1,700 | 2 | $80 | 1.5 times |
 | Terminal | $3,400 | 3 | $160 | 2 times |
 
-The sizes and price ratios follow the original game (M 56–58, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). The passenger and upkeep scales are ours. A wider reach can add industries, which bring their stock and orders with them. Passenger numbers are rounded for each destination. Pine Ridge's 6 new riders become 9 or 12, and Fairfield's 3 become 5 or 6. Enlarging does not restart the [new station](#new-stations) bonus.
+The sizes and price ratios follow the original game (M 56–58, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). The passenger and upkeep scales are ours. A wider reach can add industries, which bring their stock and orders with them. The figures on Build and Markets show what each size would draw. Enlarging does not restart the [new station](#new-stations) bonus.
 
 ### Restaurants and hotels
 
@@ -624,13 +624,40 @@ A station with a town in reach can have a restaurant, a hotel or both. Buy them 
 
 So a restaurant pays for itself after 400 riders, or twenty full coaches, and a hotel after 800. A restaurant suits most towns with passenger trains. Keep hotels for the busy ones. The money has its own line in the books, **Restaurants and hotels**. It is not counted in a train's own receipts, and the difficulty level does not lower it.
 
+### What there is to carry
+
+**Current behavior.** Everything is counted in carloads for each year of normal trade, as in the original (M 58). A carload is 20 riders, or one car of anything else. The [economy](#the-economy) scales it.
+
+| Source | Carloads a year |
+| --- | ---: |
+| Farm, camp, mine or harbor on a large map | 5 |
+| Farm, camp or mine on a small map, where each stands alone | 15 |
+| Riders, for each point of a town's size | 1.5 |
+| Mail, for each point of a town's size | 1 |
+
+- **Fields.** On the large maps some farms, camps and mines lie together, two to four of a kind. One station can reach them all, so a coalfield is worth looking for.
+- **Riders and mail** wait in one pile at each station and go wherever the next train goes.
+- **Before you build,** the Build tab lists what a station on the chosen square would have to pick up each year.
+- **Markets** shows for each cargo the yearly supply, a bar for the share you carry, what waits and what was wasted. Riders and mail show whether they are growing.
+- **Waste.** What waits is slowly lost, as in the original (M 62). Each month 15% of the mail goes, 12% of the riders, 10% of fast freight, 7% of slow freight and 5% of bulk freight, and anything past 12 carloads.
+
+These buildings keep cargo from wasting away. The names, the cargo and the prices against each other follow the manual (M 61–62).
+
+| Building | Price in 1872 | Keeps |
+| --- | ---: | --- |
+| Post office | $1,600 | Mail |
+| Cold store | $400 | Food, fruit, fish, grapes, wine, beer and sake |
+| Livestock pens | $400 | Livestock |
+| Goods warehouse | $400 | Manufactured goods, textiles, paper, silk, tea, coffee and the like |
+
+A carload count from the original would leave our trains empty, since a mine there gives about two a year. Ours are higher, and the amounts are our own.
+
 ### Mail
 
-A town sends more mail as it grows. In every eight seconds it adds one load for each five people, counted as passengers per destination. A depot at Mill Creek, size 4, gets four loads every five intervals. A town of size 20 gets four loads each time. A station draws 1.5 times as much and a terminal twice as much, as with passengers. The [economy](#the-economy) scales the result. A town holds up to 12 loads, and **Markets** shows its current rate.
+A town sends one load of mail a year for each point of its size, with a depot. A station draws 1.5 times as much and a terminal twice as much, as with passengers. The [economy](#the-economy) scales the result. A town holds up to 12 loads, and **Markets** shows its yearly figure.
 
-A town that takes mail has its mail orders filled to six every eight seconds, so demand does not hold back a busy line. Farms, camps and mines send and take none.
+A town that takes mail has its mail orders filled to six every eight seconds, so demand does not hold back a busy line. Farms, camps and mines send and take none. A post office keeps mail from [wasting away](#what-there-is-to-carry).
 
-One train carries only so much. A larger town pays off when the waiting mail fills longer trains or more of them.
 
 The areas of two stations may not share a tile. The Build tab reports **Too close to another station**. Both tabs say when there is no room to upgrade.
 
@@ -730,8 +757,8 @@ Pay is worked out at delivery. It uses the rates of the pickup year and the time
 
 | Roster message or symptom | What to inspect | Action |
 | --- | --- | --- |
-| Waiting for Timber, Grain or Ore | A raw producer adds one load every five seconds in normal [times](#the-economy), up to 12 | Check whether other trains took the stock first, or change the stop's leaving rule |
-| Waiting for Lumber or Furniture | The processor needs an incoming delivery. Local customers remove one finished load every 24 seconds when available | Check the upstream train and its destination |
+| Waiting for Timber, Grain or Ore | A site makes only so many loads [a year](#what-there-is-to-carry) | Check whether other trains took the stock first, change the stop's leaving rule, or look for a place with more sites |
+| Waiting for Lumber or Furniture | The processor needs an incoming delivery. What waits too long wastes away | Check the upstream train and its destination |
 | Waiting for orders from a town | Each freight gets one new order every eight seconds, up to six. Mail orders fill up each time | Look for a second buyer |
 | Waiting for warehouse space at a town | Finished goods and inbound raw loads can already account for all 12 spaces | Move the finished product to another town |
 | Held at a town or a signal tower | Another train is in the block ahead | Add a tower, lay a second track or retire a train |
@@ -804,7 +831,7 @@ A collision has the same price as a lost bridge: the engines, cars and cargo are
 
 From the third year on, towns grow and industries come and go. All of it happens in January.
 
-- **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds one passenger for each destination every six seconds, and a fifth of a load of [mail](#mail) every eight. The larger the town, the less often it grows, and 20 is the most. The map adds a house for every two steps.
+- **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds one and a half carloads of riders a year, and one of mail. The larger the town, the less often it grows, and 20 is the most. The map adds a house for every two steps.
 - **Industries.** On the small maps, in at most one January out of six an industry opens near a town, closes, or becomes another kind. The last of each kind stays, and so do the farms, camps and mines with a name of their own. The news under the map says what happened. Open it to read the last twelve reports.
 
 A route stays as it is when a supplier or buyer on it closes. Loads already under way are still paid for, and what is left in stock can be hauled away. After that the cars run empty, without waiting, until you change the route. The train list says which trains need it.

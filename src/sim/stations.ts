@@ -1,4 +1,5 @@
 // Placing and enlarging stations, and the shops in them.
+import { noTally } from '../supply.ts'
 import { priced } from '../prices.ts'
 import {
   stationSize,
@@ -167,8 +168,8 @@ export function createStations({
     s.served.push(false)
     s.wars.push(null)
     s.markets.push(...makeMarkets([nowhere]))
-    for (const row of s.passengers.waiting) row.push(0)
-    s.passengers.waiting.push(s.stations.map(() => 0))
+    s.passengers.waiting.push(0)
+    s.tally.push(noTally())
     s.priority?.stocked.push(false)
   }
 
@@ -316,12 +317,19 @@ export function createStations({
     return true
   }
 
-  // Only towns send riders anywhere, so there are none to serve without one.
+  // Lodging needs a town in reach, and a store something to keep.
+  function amenitySuits(s: State, town: number, kind: Amenity) {
+    const { keeps } = amenities[kind]
+    const people = settledWithin(s, s.stations[town], s.reach[town]).length > 0
+    if (!keeps || keeps.includes('Mail')) return people
+    return areaOf(s, town).outputs.some((c) => keeps.includes(c))
+  }
+
   function buildAmenity(s: State, town: number, kind: Amenity) {
     const price = priced(s, amenities[kind].price)
     if (
       !(s.stations[town] >= 0) ||
-      !settledWithin(s, s.stations[town], s.reach[town]).length ||
+      !amenitySuits(s, town, kind) ||
       s[kind][town] ||
       s.wars[town] !== null ||
       s.cash < price
@@ -367,6 +375,7 @@ export function createStations({
   }
 
   return {
+    amenitySuits,
     nameRailroad,
     stakes,
     stationQuote,

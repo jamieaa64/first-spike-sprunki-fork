@@ -83,9 +83,9 @@ test('the circus fills the largest served town with riders', () => {
     sim.build(s, [sim.towns[0].p, sim.towns[1].p])
     sim.tick(s, 5 * s.calendar.secondsPerMonth + 1)
     // Empty the platforms, then wait for the crowd.
-    s.passengers.waiting.forEach((row) => row.fill(0))
+    s.passengers.waiting.fill(0)
     sim.tick(s, 12)
-    return [s, s.passengers.waiting.flat().reduce((n, m) => n + m, 0)]
+    return [s, s.passengers.waiting.reduce((n, m) => n + m, 0)]
   }
   const [s, crowd] = waiting(1872)
   assert.match([s.news, ...s.papers].map((n) => n.text).join(' '), /circus/)

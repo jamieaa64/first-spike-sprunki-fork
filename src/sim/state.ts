@@ -14,6 +14,8 @@ import {
 } from '../books.ts'
 import { type Priority, nextRandom } from '../priority.ts'
 import { passengerOffice } from '../passengers.ts'
+import { noTally, queueLimit } from '../supply.ts'
+import { amenityKinds, type Amenity } from '../stations.ts'
 import { markets as makeMarkets } from '../market.ts'
 import type { Queue, Override } from '../signals.ts'
 import type { Competition, Rival, War } from '../rivals.ts'
@@ -32,7 +34,7 @@ import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
-export const version = 44
+export const version = 45
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 // The longest name a railroad can have.
@@ -84,8 +86,11 @@ function newGames(
     engineShops: towns.map(() => false),
     // Maintenance shops.
     shops: towns.map(() => false),
-    restaurants: towns.map(() => false),
-    hotels: towns.map(() => false),
+    ...(Object.fromEntries(
+      amenityKinds.map((kind) => [kind, towns.map(() => false)]),
+    ) as Record<Amenity, boolean[]>),
+    // What was carried away from each station and what was lost there.
+    tally: towns.map(noTally),
     // Towns with a paid delivery. This outlives the trains that made it.
     served: towns.map(() => false),
     // Passengers from each town to every other in six normal seconds.
@@ -96,7 +101,10 @@ function newGames(
     active: null as number | null,
     // The towns with a paid delivery this year.
     lively: settlements.map(() => false),
-    passengers: passengerOffice(settlements.map((t) => t.demand)),
+    passengers: passengerOffice(
+      settlements.map((t) => t.demand),
+      queueLimit,
+    ),
     scenarioId: scenario.id,
     // The year the game began in.
     start: scenario.year,

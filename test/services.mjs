@@ -28,7 +28,7 @@ function quiet() {
     towns: valley.towns.map((t) => ({ ...t, demand: 0 })),
   })
   const s = network(100000, world)
-  for (const row of s.passengers.waiting) row.fill(0)
+  s.passengers.waiting.fill(0)
   return { world, s }
 }
 function start(s, stops, engine = 'american', world = sim) {
@@ -89,7 +89,7 @@ for (const towns of [
 
 test('one train carries mixed cars to different buyers', () => {
   const s = network()
-  s.passengers.waiting[pine][mill] = 30
+  s.passengers.waiting[pine] = 30
   const t = start(s, [
     stop(pine, ['Timber', 'Mail', 'Passengers']),
     stop(mill),
@@ -197,7 +197,7 @@ test('wait none leaves empty, any waits for a load, full for every car', () => {
 
 test('a full passenger car fills up over several seconds', () => {
   const { world, s } = quiet()
-  s.passengers.waiting[pine][mill] = 12
+  s.passengers.waiting[pine] = 12
   const t = start(
     s,
     [stop(pine, ['Passengers'], 'full'), stop(mill)],
@@ -206,10 +206,10 @@ test('a full passenger car fills up over several seconds', () => {
   )
   assert.ok(!t.moving)
   assert.deepEqual(loads(t), [['Passengers', pine, mill, 12]])
-  s.passengers.waiting[pine][mill] = 30
+  s.passengers.waiting[pine] = 30
   world.tick(s, 1)
   assert.deepEqual(loads(t), [['Passengers', pine, mill, 20]])
-  assert.equal(s.passengers.waiting[pine][mill], 22)
+  assert.equal(s.passengers.waiting[pine], 22)
   assert.ok(t.moving)
 })
 
@@ -261,7 +261,7 @@ const viaFairfield = (cars = 1) => [
 
 test('a moving train keeps loads the new route serves and drops the rest', () => {
   const { world, s } = quiet()
-  s.passengers.waiting[pine][fairfield] = 20
+  s.passengers.waiting[pine] = 20
   s.markets[pine].stock.Timber = 4
   s.markets[mill].orders.Timber = 4
   const t = start(
@@ -310,7 +310,7 @@ test('a moving train keeps a load whose town is still on the route', () => {
 
 test('a waiting train gives goods and riders back only at their origin', () => {
   const { world, s } = quiet()
-  s.passengers.waiting[pine][mill] = 7
+  s.passengers.waiting[pine] = 7
   s.markets[pine].stock.Timber = 1
   const t = start(
     s,
@@ -322,7 +322,7 @@ test('a waiting train gives goods and riders back only at their origin', () => {
   const orders = s.markets[mill].orders.Timber
   assert.ok(world.reroute(s, t.id, shuttle(pine, ironHill, 'Passengers')))
   assert.deepEqual(loads(t), [])
-  assert.equal(s.passengers.waiting[pine][mill], 7)
+  assert.equal(s.passengers.waiting[pine], 7)
   assert.equal(s.markets[pine].stock.Timber, 1)
   assert.equal(s.markets[mill].orders.Timber, orders + 1)
   assert.deepEqual(world.restore(JSON.stringify(s)), s)
@@ -496,7 +496,7 @@ test('retiring a waiting train at the origin returns its goods', () => {
 
 function busy() {
   const s = network()
-  s.passengers.waiting[pine][mill] = 33
+  s.passengers.waiting[pine] = 33
   start(s, [
     stop(pine, ['Timber', 'Mail', 'Passengers'], 'any'),
     stop(mill, ['Lumber', 'Passengers', 'Mail'], 'any'),

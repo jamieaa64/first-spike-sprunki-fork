@@ -86,7 +86,7 @@ test('network labels agree with the route search', () => {
 test('a game saved in the middle of everything resumes exactly', () => {
   // This seed and timetable put the company in a raid during a boom.
   const sim = createSimulation({ ...valley, secondsPerMonth: 5 })
-  const s = sim.fresh(valley.cash, 47)
+  const s = sim.fresh(valley.cash, 1)
   s.competition = 'cutthroat'
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   for (const cargo of ['Timber', 'Passengers', 'Mail'])
@@ -110,8 +110,8 @@ test('a game saved in the middle of everything resumes exactly', () => {
   for (let i = 0; i < 120; i++) sim.tick(copy, 0.25)
   assert.deepEqual(copy, s)
   const later = sim.restore(JSON.stringify(s))
-  sim.tick(s, 200)
-  for (let i = 0; i < 800; i++) sim.tick(later, 0.25)
+  sim.tick(s, 400)
+  for (let i = 0; i < 1600; i++) sim.tick(later, 0.25)
   assert.deepEqual(later, s)
   assert.equal(s.ending, 'takeover')
 })

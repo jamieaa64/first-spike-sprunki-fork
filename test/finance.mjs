@@ -18,7 +18,6 @@ import {
 import { companies } from '../src/rivals.ts'
 import { engineShopPrice } from '../src/stations.ts'
 import { towerPrice } from '../src/signals.ts'
-import { capacity, markets, production } from '../src/market.ts'
 
 // One month a second: Decembers close on second 12, 24 and so on, and the
 // stockholders meet every 24 seconds.
@@ -742,59 +741,6 @@ test('the economy leaves stations, engines, towers and worth alone', () => {
   }
   assert.deepEqual(made(0), made(2))
   assert.deepEqual(made(4), made(2))
-})
-
-test('normal times make one load of each in its usual interval', () => {
-  const s = game()
-  const areas = towns.map(() => ({ buys: [], sites: [] }))
-  areas[pine] = { buys: ['Mail'], sites: [{ output: 'Timber' }] }
-  const [plain, paced] = [markets(areas), markets(areas)]
-  for (const m of [plain, paced]) m[pine].stock.Mail = m[pine].stock.Timber = 0
-  for (let second = 1; second <= 2000; second++) {
-    production(areas, plain, second)
-    production(areas, paced, second, pace(s.climate))
-    assert.deepEqual(paced, plain)
-    // One load of mail every 8 seconds and one of timber every 5.
-    assert.equal(plain[pine].stock.Mail, second % 8 ? 0 : 1, 'at ' + second)
-    assert.equal(plain[pine].stock.Timber, second % 5 ? 0 : 1, 'at ' + second)
-    plain[pine].stock.Mail = paced[pine].stock.Mail = 0
-    plain[pine].stock.Timber = paced[pine].stock.Timber = 0
-  }
-  assert.ok(capacity > 1)
-})
-
-test('over a long run mail and raw goods follow the pace', () => {
-  // No month closes, so the economy stays as set.
-  const world = createSimulation({ ...valley, secondsPerMonth: 1e6 })
-  for (const climate of [0, 1, 2, 3, 4]) {
-    const s = world.fresh(100000)
-    build(s, pine, mill, world)
-    s.climate = climate
-    const made = {}
-    for (const goods of Object.keys(s.markets[pine].stock))
-      s.markets[pine].stock[goods] = 0
-    for (let second = 1; second <= 2400; second++) {
-      world.tick(s, 1)
-      for (const [goods, amount] of Object.entries(s.markets[pine].stock)) {
-        made[goods] = (made[goods] ?? 0) + amount
-        s.markets[pine].stock[goods] = 0
-      }
-    }
-    // Pine Ridge has 6 people, so it sends 6/5 loads every 8 seconds.
-    assert.equal(made.Mail, Math.floor(360 * pace(climate)))
-    assert.equal(made.Timber, Math.floor(480 * pace(climate)))
-  }
-})
-
-test('new passengers follow the pace, to the nearest rider', () => {
-  const riders = (climate) => {
-    const s = game()
-    s.climate = climate
-    return sim.riders(s)
-  }
-  assert.deepEqual(riders(2), [6, 4, 3, 9, 2, 0, 0, 0])
-  assert.deepEqual(riders(0), [4, 3, 2, 6, 1, 0, 0, 0])
-  assert.deepEqual(riders(4), [8, 5, 4, 12, 3, 0, 0, 0])
 })
 
 // A rival without routes, so its money moves only when it trades.

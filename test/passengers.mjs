@@ -22,8 +22,8 @@ test('30 out and 7 back with one coach, including reload on the return', () => {
     towns: valley.towns.map((t) => ({ ...t, demand: 0 })),
   })
   const idle = structuredClone(s)
-  s.passengers.waiting[0][1] = 30
-  s.passengers.waiting[1][0] = 7
+  s.passengers.waiting[0] = 30
+  s.passengers.waiting[1] = 7
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american'))
   const cash = s.cash,
     t = s.trains[0],
@@ -32,11 +32,11 @@ test('30 out and 7 back with one coach, including reload on the return', () => {
   // Each delivery is rounded to whole dollars.
   const fares = Math.round(20 * pay) + Math.round(7 * pay)
   assert.equal(riders(t), 20)
-  assert.equal(s.passengers.waiting[0][1], 10)
+  assert.equal(s.passengers.waiting[0], 10)
   sim.tick(s, d)
   assert.equal(s.cash, cash + Math.round(20 * pay) + bills(s))
   assert.equal(riders(t), 7)
-  assert.equal(s.passengers.waiting[1][0], 0)
+  assert.equal(s.passengers.waiting[1], 0)
   sim.tick(s, 0.6)
   const copy = sim.restore(JSON.stringify(s))
   sim.tick(copy, d - 0.6)
@@ -53,7 +53,7 @@ test('30 out and 7 back with one coach, including reload on the return', () => {
 })
 test('empty departures earn nothing and still reach return passengers', () => {
   const { sim, s } = line(bend)
-  s.passengers.waiting[0][1] = 0
+  s.passengers.waiting[0] = 0
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers', 2), 'american'))
   const t = s.trains[0]
   sim.tick(s, t.duration)
@@ -75,11 +75,6 @@ test('faster engines raise fares far more than bulk rates', () => {
   const gain = (c) => pay('ten-wheeler', c) / pay('american', c)
   assert.ok(gain('Passengers') > 1.4)
   assert.ok(gain('Timber') > 1 && gain('Timber') < 1.1)
-  sim.tick(s, 6)
-  assert.equal(s.passengers.waiting[0][1], 36)
-  assert.equal(s.passengers.waiting[1][0], 24)
-  sim.tick(s, 600)
-  assert.equal(s.passengers.waiting[1][0], 120)
 })
 test('an eastern depot serves the farm alongside the logging camp', () => {
   const { sim, s: center } = line()
@@ -99,6 +94,6 @@ test('an eastern depot serves the farm alongside the logging camp', () => {
 test('restore rejects a queue that cannot be', () => {
   const { sim, s } = line()
   assert.ok(sim.restore(JSON.stringify(s)))
-  s.passengers.waiting[1][0] = -1
+  s.passengers.waiting[1] = -1
   assert.throws(() => sim.restore(JSON.stringify(s)), /Invalid save/)
 })

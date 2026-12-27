@@ -134,7 +134,7 @@ export function depots(sim: Simulation, s: State, areas: Catchment[]): Depot[] {
   const stuck = new Set(sim.jams(s).map(({ p }) => p))
   return s.stations.flatMap((p, i) => {
     if (p < 0) return []
-    const { goods, mail, riders } = waiting(s, i, areas[i], network)
+    const { goods, mail, riders } = waiting(s, i, areas[i])
     const trains = calls.get(i) ?? 0
     const troubles = [
       // One with nothing to pick up may stand there for its signals.
