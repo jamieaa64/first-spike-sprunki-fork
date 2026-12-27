@@ -287,6 +287,8 @@ Changed. Takes effect from the next station.   [Undo]
 
 Each step can be published by itself.
 
+**Current behavior:** step 1 was built on 2026-12-27. The other steps are proposals.
+
 1. Previous and next train, their keys, and the panel that stays beside the map.
 2. **Buy another like this**, and engine orders for all trains shown.
 3. Click a train on the map from more panels, with the list for stacked trains.

@@ -766,6 +766,14 @@ New passenger and mail trains are planned as Locals. Freight is planned as a Lim
 
 Changing cars takes time: a day and a half, one second of play, for each car swapped, added or left behind. A train that brings two mail cars and leaves with three coal cars stands for three seconds before it loads. Loaded cars that stay aboard take none, and neither do cars that go back empty for the same cargo. The route quote counts this time.
 
+### Working through your trains
+
+The panel stays beside the map while you scroll the page, and scrolls by itself when it is longer than the window. On a narrow screen it is below the map.
+
+A train's page has **‹** and **›** for the previous and the next train by number, around the end. The keys **[** and **]** do the same from any panel, except while you type or change a route. **Edit route and cars** is near the top of the page, and while you edit, the button that applies the change stays in sight.
+
+[The interface study](interface-study.md) has the reasons and what is still to come.
+
 ### Named trains
 
 The first loaded trip sets a speed record. After that a trip must be a tenth faster than the record to beat it. Speed here is the straight distance between the two stops over the whole time under way, so waiting at signals, climbs and a roundabout line all lower it. Trips without a load for the stop do not count.

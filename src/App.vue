@@ -1186,6 +1186,7 @@ function reveal() {
   nextTick(() => {
     const nav = document.querySelector('aside nav')
     if (!nav) return
+    nav.closest('aside')!.scrollTop = 0
     const top = nav.getBoundingClientRect().top
     if (top < 0 || top > window.innerHeight / 2)
       nav.scrollIntoView({ block: 'start' })
@@ -1225,6 +1226,28 @@ function inspectTrain(id: number) {
     map?.look(from)
   }
   reveal()
+}
+// The train before or after the one shown, by number and around the end. The
+// panel stays where it is scrolled, so that the same button is at hand.
+function stepTrain(step: number) {
+  const { trains } = state
+  if (!trains.length) return
+  const at = trains.findIndex(({ id }) => id === selectedId.value)
+  const shown = tab.value === 'inspect' && at >= 0
+  const next = shown ? (at + step + trains.length) % trains.length : Math.max(at, 0)
+  show('inspect')
+  selectedId.value = trains[next].id
+  map?.look(sim.position(state, trains[next]).from)
+}
+// The keys [ and ] do the same.
+function trainKey(event: KeyboardEvent) {
+  const step = { '[': -1, ']': 1 }[event.key]
+  if (!step || event.ctrlKey || event.metaKey) return
+  if (intro.value || document.querySelector('dialog[open]')) return
+  // A route being changed would be lost.
+  if (tab.value === 'trains' && edited.value) return
+  if ((event.target as Element).closest?.('input, select, textarea')) return
+  stepTrain(step)
 }
 function inspectTown(i: number) {
   show('markets')
@@ -1767,6 +1790,7 @@ onMounted(() => {
   window.addEventListener('pointerdown', sound.wake)
   window.addEventListener('keydown', sound.wake)
   window.addEventListener('keydown', muteKey)
+  window.addEventListener('keydown', trainKey)
 })
 onUnmounted(() => {
   mapLayout.disconnect()
@@ -1778,6 +1802,7 @@ onUnmounted(() => {
   window.removeEventListener('pointerdown', sound.wake)
   window.removeEventListener('keydown', sound.wake)
   window.removeEventListener('keydown', muteKey)
+  window.removeEventListener('keydown', trainKey)
 })
 </script>
 
@@ -2168,7 +2193,31 @@ onUnmounted(() => {
       </template>
       <template v-else-if="tab === 'inspect'">
         <template v-if="selected">
-          <small>Train № {{ selected.id }}</small>
+          <div class="stepper">
+            <button
+              aria-label="Previous train"
+              aria-keyshortcuts="["
+              title="Previous train, key ["
+              :disabled="state.trains.length < 2"
+              @click="stepTrain(-1)"
+            >
+              ‹
+            </button>
+            <small role="status"
+              >Train № {{ selected.id }} ·
+              {{ state.trains.indexOf(selected) + 1 }} of
+              {{ state.trains.length }}</small
+            >
+            <button
+              aria-label="Next train"
+              aria-keyshortcuts="]"
+              title="Next train, key ]"
+              :disabled="state.trains.length < 2"
+              @click="stepTrain(1)"
+            >
+              ›
+            </button>
+          </div>
           <h2>{{ selected.name || unbroken(engineModel(selected.engine)!.name) }}</h2>
           <p v-if="selected.name">{{ unbroken(engineModel(selected.engine)!.name) }}</p>
           <form
@@ -2207,6 +2256,9 @@ onUnmounted(() => {
           <p v-if="routeTrouble(selected)" class="tip">
             {{ routeTrouble(selected) }}
           </p>
+          <button class="buy" @click="edit(selected)">
+            Edit route and cars
+          </button>
           <table class="ledger">
             <thead>
               <tr>
@@ -2243,9 +2295,6 @@ onUnmounted(() => {
             </tbody>
           </table>
           <p>Net excludes shared track, stations and financing.</p>
-          <button class="buy" @click="edit(selected)">
-            Edit route and cars
-          </button>
           <p>
             <button @click="sim.pause(state, selected.id, !selected.paused)">
               {{ selected.paused ? 'Resume' : 'Pause at next signal' }}
@@ -3370,7 +3419,11 @@ onUnmounted(() => {
             shop.
           </p>
           <p v-if="offer.error" role="alert">{{ offer.error }}</p>
-          <button class="buy" :disabled="!!offer.error" @click="buy">
+          <button
+            class="buy dispatching"
+            :disabled="!!offer.error"
+            @click="buy"
+          >
             {{
               edited
                 ? 'Change route'
@@ -3938,6 +3991,33 @@ aside {
   padding: 20px;
   border: 1px solid #cab993;
   box-shadow: 0 4px 0 #d8cbb0;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.buyers + .buy {
+  margin-top: 14px;
+}
+.stepper button {
+  padding: 4px 16px;
+  font-size: 22px;
+}
+/* Beside the map the panel stays in sight and scrolls by itself. The line for
+   messages is below it. */
+@media (min-width: 901px) {
+  aside {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .dispatching {
+    position: sticky;
+    bottom: -20px;
+  }
 }
 .fresh {
   background: #f0c04a;
