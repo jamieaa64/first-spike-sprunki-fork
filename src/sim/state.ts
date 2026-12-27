@@ -127,7 +127,7 @@ function newGames(
     // Signals the player has set by hand.
     overrides: [] as Override[],
     // Whether signals hold trains. Off, they pass through each other.
-    dispatcher: true,
+    dispatcher: false,
     competition: 'friendly' as Competition,
     // The most rivals at one time, chosen before the game.
     mostRivals: scenario.rivals,
@@ -143,7 +143,7 @@ function newGames(
     // Difficulty points for each year served, and whether signals have been
     // off at any time in this one.
     points: 0,
-    unsignalled: false,
+    unsignalled: true,
     rivals: [] as Rival[],
     // A rate war in each town, or null.
     wars: towns.map((): War | null => null),

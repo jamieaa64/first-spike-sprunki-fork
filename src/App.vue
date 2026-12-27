@@ -1052,6 +1052,13 @@ function show(next: typeof tab.value) {
   message.value = ''
 }
 const mode = (build: boolean) => show(build ? 'build' : 'trains')
+function useSignals(on: boolean) {
+  sim.setDispatcher(state, on)
+  message.value = on
+    ? 'Signals are on. One train at a time on each stretch of single track.'
+    : 'Signals are off. Trains pull over for each other instead.'
+  save()
+}
 function buildTower() {
   if (!sim.buildTower(state, spot.value)) return
   message.value = 'Signal tower built.'
@@ -1938,6 +1945,20 @@ onUnmounted(() => {
           {{ quiet ? 'Sound off' : 'Sound on' }}
         </button>
         <button
+          v-if="!state.ending"
+          class="signals"
+          :class="{ lit: state.dispatcher }"
+          :title="
+            state.dispatcher
+              ? 'Trains wait at red signals. Choose to turn signals off'
+              : 'Trains pass without signals. Choose to turn signals on'
+          "
+          @click="useSignals(!state.dispatcher)"
+        >
+          <i aria-hidden="true"></i
+          >{{ state.dispatcher ? 'Signals on' : 'Signals off' }}
+        </button>
+        <button
           :class="{ fresh: novelties.length }"
           aria-haspopup="dialog"
           @click="
@@ -2466,21 +2487,16 @@ onUnmounted(() => {
           time may enter a block, or two if it has two tracks throughout. The
           rest wait at the signal.
         </p>
-        <p>
-          <label
-            ><input
-              type="checkbox"
-              :checked="state.dispatcher"
-              @change="
-                sim.setDispatcher(
-                  state,
-                  ($event.target as HTMLInputElement).checked,
-                )
-              "
-            />
-            Use signals</label
+        <div class="buyers" role="group" aria-label="Signals">
+          <button
+            v-for="on in [true, false]"
+            :class="{ on: state.dispatcher === on }"
+            :aria-pressed="state.dispatcher === on"
+            @click="useSignals(on)"
           >
-        </p>
+            Signals {{ on ? 'on' : 'off' }}
+          </button>
+        </div>
         <p v-if="!state.dispatcher" class="tip">
           Signals are off. Trains cannot collide, but one that meets a train of
           a higher class pulls over and waits. Mail comes first, then
@@ -4065,6 +4081,17 @@ aside {
   padding: 20px;
   border: 1px solid #cab993;
   box-shadow: 0 4px 0 #d8cbb0;
+}
+.signals i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border: 2px solid #28382d;
+  border-radius: 50%;
+}
+.signals.lit i {
+  background: #4fc06a;
 }
 .stack {
   max-height: 120px;

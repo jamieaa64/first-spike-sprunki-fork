@@ -20,6 +20,7 @@ const mail = (a, b) => [stop(a, ['Mail']), stop(b)]
 
 function line(b = mill, world = sim) {
   const s = world.fresh(10000000)
+  world.setDispatcher(s, true)
   // A trestle could not carry a second track.
   assert.ok(world.build(s, [world.towns[pine].p, world.towns[b].p], 'masonry'))
   s.engineShops = s.stations.map((p) => p >= 0)
@@ -81,7 +82,11 @@ function crowding(s) {
 const reloads = (s) =>
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
 
-test('a new game has signals on and every station divides the track', () => {
+test('a new game starts with signals off', () => {
+  assert.equal(sim.fresh(0).dispatcher, false)
+})
+
+test('every station divides the track', () => {
   const s = line()
   assert.equal(s.dispatcher, true)
   assert.deepEqual(s.towers, [])
@@ -362,6 +367,7 @@ for (const [side, tower] of [
 
 test('a station built under a running train does not move it back', () => {
   const s = sim.fresh(10000000)
+  sim.setDispatcher(s, true)
   const via = at(9, 6)
   assert.ok(sim.build(s, [sim.towns[pine].p, via, sim.towns[kingsport].p]))
   const t = start(s, mail(pine, kingsport))
@@ -490,6 +496,7 @@ function random(seed) {
     return Math.floor((n / 2 ** 32) * limit)
   }
   const s = wide.fresh(1000000000)
+  wide.setDispatcher(s, true)
   // Half of the shares, so the stockholders keep the president.
   s.shares.treasury = s.shares.total / 2
   const towns = wide.towns.map((t) => t.p)
@@ -618,6 +625,7 @@ test('restore rejects bad signals, track and train states', () => {
 
 test('waiting for other trains is counted, and a second track ends the jam', () => {
   const s = sim.fresh(10000000)
+  sim.setDispatcher(s, true)
   s.competition = 'off'
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   for (let i = 0; i < 4; i++)

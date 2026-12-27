@@ -137,7 +137,12 @@ test('a year counts signals only if they were on all of it', () => {
   const s = game('trunk')
   s.complex = false
   const factor = () => fast.retirement(s).factor
+  // They start off. Turned on before the first train, the year counts.
+  assert.equal(factor(), 50)
+  fast.setDispatcher(s, true)
   assert.equal(factor(), 60)
+  assert.ok(fast.build(s, [fast.towns[0].p, fast.towns[1].p]))
+  assert.ok(fast.dispatch(s, shuttle(0, 1, 'Passengers'), 'american'))
   fast.setDispatcher(s, false)
   fast.setDispatcher(s, true)
   assert.equal(factor(), 50)

@@ -8,6 +8,7 @@ const [pine, kingsport] = [0, 3]
 const nearPine = sim.cell(5, 4)
 function line(b = kingsport) {
   const s = sim.fresh(10000000)
+  sim.setDispatcher(s, true)
   s.competition = 'off'
   s.shares.treasury = s.shares.total / 2
   const ends = [sim.towns[pine].p, sim.towns[b].p]

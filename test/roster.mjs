@@ -118,6 +118,7 @@ test('only trains with a problem need attention', () => {
 
 test('the station list tells what waits, who calls and what needs attention', () => {
   const { sim, s, buy } = line()
+  sim.setDispatcher(s, true)
   const look = () => depots(sim, s, sim.areasOf(s))
   assert.deepEqual(
     look().map(({ trains, troubles }) => [trains, troubles]),

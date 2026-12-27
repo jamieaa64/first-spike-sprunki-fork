@@ -9,6 +9,8 @@ The owner and a second player found the game heavy on clicks, most of all when c
 3. A click on a train opens it from any panel. `select()` in `src/map.ts` reports every train at the point, and `opensTrains()` in `src/App.vue` says when a train wins over the square.
 4. A strip of trains at the top of the panel with their cars drawn, `src/TrainStrip.vue`. `App.vue` works out the groups and troubles once, for the strip and the list below the map.
 
+The owner also asked to see plainly whether signals are on, and suggested that games begin with them off. Both are done: a button above the map with a lamp, and `dispatcher: false` in a new game. Tests that need signals turn them on.
+
 ## Next
 
 5. Changing cars and stops right on the train, at once, with **Undo**.

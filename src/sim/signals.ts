@@ -297,7 +297,9 @@ export function createSignals({
 
   function setDispatcher(s: State, on: boolean) {
     s.dispatcher = on
+    // A year counts as signalled if they are on before the first train runs.
     if (!on) s.unsignalled = true
+    else if (!s.trains.length) s.unsignalled = false
     // Trains pass through each other without signals, so none is at risk.
     if (!on) for (const t of s.trains) t.forced = false
     signalTrains(s, Math.floor(s.time))

@@ -912,7 +912,7 @@ The **Signals** tab offers both as well. There, choose a piece of track or a sta
 
 A station built on a tower's tile replaces the tower.
 
-Lamps on the map are green where another train may enter and red where it may not. **Use signals** can be switched off, like the original's No Collision option. Trains then never collide. When two meet or pass on single track, the one of the lower class pulls over until the other is by, as in the original (M 93). The train list says so. Two tracks have room for both. New games start with signals on.
+Lamps on the map are green where another train may enter and red where it may not. **Signals on** and **Signals off** are a button above the map, with a lit or a dark lamp, and a choice on the **Signals** panel. With signals off there are no lamps on the map. Off is like the original's No Collision option (M 16–18). Trains then never collide. When two meet or pass on single track, the one of the lower class pulls over until the other is by, as in the original (M 93). The train list says so. Two tracks have room for both. New games start with signals off, because one or two trains on a first line do not need them. They count in the difficulty factor for a year in which they were never off, or in which they were turned on before the first train ran.
 
 ### Hold, Proceed and collisions
 

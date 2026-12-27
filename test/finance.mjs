@@ -618,6 +618,7 @@ test('the rest can be had at twice the price once none are public', () => {
 test('cargo taken back at the departure signal leaves the war count', () => {
   for (const act of ['retire', 'reroute']) {
     const s = game()
+    sim.setDispatcher(s, true)
     s.competition = 'friendly'
     build(s, pine, ironHill)
     rival(s)
