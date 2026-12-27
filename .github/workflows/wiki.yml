@@ -1,0 +1,32 @@
+# Copies the game's Handbook to the wiki when its words change.
+name: Wiki
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'scripts/handbook.mjs', '.github/workflows/wiki.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: wiki
+jobs:
+  handbook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Write the pages
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.wiki.git" wiki
+          node scripts/handbook.mjs wiki
+          cd wiki
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Update from the game'
+          git push

@@ -177,3 +177,11 @@ test('the pictures and the words use what the game draws and says', () => {
   ])
     assert.ok(screen.includes(name), name)
 })
+
+test('every link on the wiki reaches a page', () => {
+  const made = pages(true)
+  assert.ok(made['Home.md'] && made['_Sidebar.md'])
+  for (const text of Object.values(made))
+    for (const [, to] of text.matchAll(/\]\(([^)]+)\)/g))
+      assert.ok(/^https:/.test(to) || made[to + '.md'], to)
+})
