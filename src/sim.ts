@@ -136,7 +136,7 @@ export function createSimulation(scenario: Scenario) {
   const { areasOf, crowd, makes } = places
   const { closeMonth, moveClimate, holdings, meet, serveYear, joinSides } = finance
   const { seekPriority, fee, closePriority } = priority
-  const { runRivals, concede } = rivals
+  const { runRivals, windUp, concede } = rivals
   const { flood, breakDown, plunges, wreck, collision } = accidents
   const { develop } = industries
   const { report } = state
@@ -214,6 +214,7 @@ export function createSimulation(scenario: Scenario) {
           if (!s.ending) {
             // They meet whether or not anyone is listening.
             const meeting = meet(s, i, month)
+            windUp(s, i)
             hear?.closed?.({ ...meeting, trains: earnings })
           }
         }

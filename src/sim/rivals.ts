@@ -6,6 +6,7 @@ import {
   type Rival,
   routeIncome,
   rivalTrains,
+  rivalTrainUpkeep,
   rivalService,
   regionExpansion,
   rivalBonds,
@@ -30,23 +31,26 @@ import {
   settleMonths,
 } from '../rivals.ts'
 import type { Edge, State, StatePart } from './state.ts'
-import { depot } from '../stations.ts'
+import { depot, stationSize } from '../stations.ts'
 import { months, periodMonths } from '../books.ts'
 import { achieve } from './achievements.ts'
 import {
   pace,
   bondValue,
   openingRate,
+  bondRate,
+  rateLimit,
   sharesIssued,
   sharePrice,
   lot,
+  patience,
   buyingPrice,
   sellingPrice,
 } from '../finance.ts'
 import { rivalShare } from '../career.ts'
 import { markets as makeMarkets } from '../market.ts'
 import type { Train } from '../trains.ts'
-import { engineModel } from '../engines.ts'
+import { engineModel, overdraftRate, upkeep } from '../engines.ts'
 import type { Scenario } from '../scenarios.ts'
 import type { FinancePart } from './finance.ts'
 import type { PlacesPart } from './places.ts'
@@ -117,6 +121,7 @@ export function createRivals(
     distance,
     span,
     favor,
+    buyingSize,
     gap,
     nowhere,
     random,
@@ -136,6 +141,9 @@ export function createRivals(
     priceOfTrack,
     plainCost,
     startWar,
+    post,
+    rivalWorth,
+    rivalInterest,
     destination,
     supplies,
     planError,
@@ -270,9 +278,27 @@ export function createRivals(
           .slice(0, surveyTowns)
       : to
 
-  // What two towns send, counted in city blocks.
-  const demand = (s: State, a: number, b: number) =>
-    cityBlocks(s.people[a], span) + cityBlocks(s.people[b], span)
+  // What two towns send each other, counted in city blocks. As for the player,
+  // a town sends nothing to one that is too small to buy.
+  const demand = (s: State, a: number, b: number) => {
+    const sends = (from: number, to: number) =>
+      s.people[to] >= buyingSize.riders ? cityBlocks(s.people[from], span) : 0
+    return sends(a, b) + sends(b, a)
+  }
+
+  // What track, depots and trains cost a rival in a year, at the player's rates.
+  const keep = (segments: number, depots: number, trains: number) =>
+    segments * upkeep.segment * span +
+    depots * stationSize(1).upkeep +
+    trains * rivalTrainUpkeep
+  const laidBy = ({ routes }: Rival) =>
+    new Set(routes.flatMap(({ edges }) => edges.map(([a, b]) => key(a, b))))
+  const yearlyBill = (rival: Rival) =>
+    keep(
+      laidBy(rival).size,
+      rival.stations.filter((p) => p >= 0).length,
+      rival.routes.length,
+    )
 
   // The distance between two towns as pay counts it.
   const worth = (a: number, b: number) =>
@@ -292,7 +318,9 @@ export function createRivals(
           const [a, b] = [towns[home].p, towns[town].p]
           const far = distance(a, b)
           return (
-            Math.round(routeIncome(span * far * favor(a, b), demand(s, home, town))) /
+            (12 *
+              routeIncome(span * far * favor(a, b), demand(s, home, town), !!terrain) -
+              keep(Math.round(far), 1, 1)) /
             (far * plainCost(0, 1) + depot + rivalTrains)
           )
         }),
@@ -312,6 +340,7 @@ export function createRivals(
   ) {
     const to = closest(from, all)
     const start = rival?.stations[from] ?? towns[from].p
+    const laid = rival ? laidBy(rival) : new Set()
     const tiles = to.map((town) =>
       s.stations[town] >= 0 ? s.stations[town] : towns[town].p,
     )
@@ -327,10 +356,14 @@ export function createRivals(
           : rivalLine(s, rival, start, tile)
         if (!line) return []
         const price = line.cost + depot + rivalTrains
-        const income = Math.round(routeIncome(worth(from, town), demand(s, from, town)))
-        return [{ from, town, tile, edges: line.edges, price, income }]
+        const added = line.edges.filter(([a, b]) => !laid.has(key(a, b))).length
+        // What it should bring in a year, after its upkeep.
+        const net =
+          12 * routeIncome(worth(from, town), demand(s, from, town), !!terrain) -
+          keep(added, 1, 1)
+        return [{ from, town, tile, edges: line.edges, price, net }]
       })
-      .sort((a, b) => b.income / b.price - a.income / a.price)
+      .sort((a, b) => b.net / b.price - a.net / a.price)
   }
 
   // What a rival's lines bring in this month.
@@ -339,7 +372,7 @@ export function createRivals(
       (sum, { a, b }) =>
         sum +
         Math.round(
-          (routeIncome(worth(a, b), demand(s, a, b)) *
+          (routeIncome(worth(a, b), demand(s, a, b), !!terrain) *
             pace(s.climate) *
             (controls(rival) ? 1 : rivalShare(s.level))) /
             (s.wars[a] || s.wars[b] ? 2 : 1),
@@ -394,10 +427,12 @@ export function createRivals(
     if (month && month % periodMonths === 0) councils(s, second)
     for (const rival of s.rivals) {
       const income = monthly(s, rival)
-      rival.cash += income
+      rival.cash += income - Math.round(yearlyBill(rival) / 12)
       rival.revenue += income
-      if (month % 12 === 0)
-        rival.cash -= (rival.bonds * bondValue * openingRate) / 100
+      if (month % 12 === 0) {
+        rival.cash -= rivalInterest(rival)
+        if (rival.cash < 0) rival.cash += Math.round(rival.cash * overdraftRate)
+      }
       s.wars.forEach((war, town) => {
         // One the player controls does not compete for the town.
         if (war?.rival === rival.id && !controls(rival))
@@ -468,28 +503,30 @@ export function createRivals(
           home,
           free.filter((town) => town !== home),
         )
-          .filter(({ price }) => price + depot + rivalReserve <= rivalCash)
+          .filter(
+            ({ price, net }) =>
+              net > 0 && price + depot + rivalReserve <= rivalCash,
+          )
           .slice(0, 1),
       )
-      .sort((a, b) => b.income / b.price - a.income / a.price)
+      .sort((a, b) => b.net / b.price - a.net / a.price)
     if (!best) return
-    const { from, town, tile, edges, price } = best
+    const { from, town, tile, edges } = best
+    const price = sharePrice(rivalCash - bondValue, 0, sharesIssued)
     s.rivals.push({
       ...company,
-      cash: rivalCash - price - depot,
+      cash: rivalCash - best.price - depot,
       stations: towns.map((t, i) =>
         i === from ? t.p : i === town ? tile : -1,
       ),
       routes: [{ a: from, b: town, edges }],
       revenue: 0,
-      bonds: 1,
+      bonds: [openingRate],
       held: 0,
       stake: 0,
-      shares: {
-        total: sharesIssued,
-        treasury: 0,
-        price: sharePrice(rivalCash - bondValue, 0, sharesIssued),
-      },
+      shares: { total: sharesIssued, treasury: 0, price },
+      founded: months(s.calendar, second),
+      holders: { average: price, anger: 0 },
     })
     report(
       s,
@@ -560,8 +597,9 @@ export function createRivals(
   // or to keep ahead of the player's holding.
   function manage(s: State, rival: Rival) {
     const { shares } = rival
-    if (rival.bonds && rival.cash >= rivalSurplus[0]) {
-      rival.bonds--
+    if (rival.bonds.length && rival.cash >= rivalSurplus[0]) {
+      // The dearest first.
+      rival.bonds.sort((a, b) => a - b).pop()
       rival.cash -= bondValue
     }
     const open = publicShares(rival)
@@ -586,7 +624,7 @@ export function createRivals(
     const search = (to: number[]) =>
       (terrain ? promising(s, own, to).slice(0, surveyHomes) : own)
         .flatMap((from) => prospects(s, rival, from, to).slice(0, 1))
-        .sort((a, b) => b.income / b.price - a.income / a.price)[0]
+        .sort((a, b) => b.net / b.price - a.net / a.price)[0]
     // It picks its fights where few of the player's trains call.
     const calls = (town: number) =>
       s.trains.filter((t) =>
@@ -610,18 +648,24 @@ export function createRivals(
       (!fighting && search(unserved(s))) ||
       (s.competition === 'cutthroat' && search(targets))
     if (!plan) return
-    const short = () => plan.price + rivalReserve > rival.cash
-    // Worth a bond only if the line earns more than its interest.
-    if (
-      terrain &&
-      short() &&
-      rival.bonds < rivalBonds &&
-      12 * plan.income > (bondValue * openingRate) / 100
-    ) {
-      rival.bonds++
+    // A fight may cost more than it brings, but no other line is worth a loss.
+    if (plan.net <= 0 && s.stations[plan.town] < 0) return
+    const short = plan.price + rivalReserve - rival.cash
+    if (short > 0) {
+      // Bonds cost it what they cost the player. One is worth it only if the
+      // line earns more than the interest.
+      const rate = bondRate(rival.bonds.length, s.climate, 0, !!scenario.frontier)
+      if (
+        !terrain ||
+        short > bondValue ||
+        rival.bonds.length >= rivalBonds ||
+        rate >= rateLimit ||
+        plan.net <= (bondValue * rate) / 100
+      )
+        return
+      rival.bonds.push(rate)
       rival.cash += bondValue
     }
-    if (short()) return
     extend(s, rival, plan, second)
   }
 
@@ -696,6 +740,29 @@ export function createRivals(
       if (war?.rival === rival.id && rival.stations[i] < 0) s.wars[i] = null
     })
     if (!rival.routes.length) s.rivals = s.rivals.filter((r) => r !== rival)
+  }
+
+  // Stockholders who have lost patience wind the company up. Its towns are free
+  // again, and the player is paid for any shares of what is left.
+  function windUp(s: State, second: number) {
+    for (const rival of s.rivals.filter(
+      ({ holders, shares, held }) =>
+        holders.anger >= patience &&
+        shares.treasury < shares.total / 2 &&
+        held <= shares.total / 2,
+    )) {
+      const left = Math.max(0, rivalWorth(s, rival)) / rival.shares.total
+      if (rival.held) post(s, 'shares', Math.round(left * rival.held))
+      s.wars.forEach((war, i) => {
+        if (war?.rival === rival.id) s.wars[i] = null
+      })
+      s.rivals = s.rivals.filter((r) => r !== rival)
+      report(
+        s,
+        `The stockholders of ${rival.name} have closed the company. Its towns are without a railroad.`,
+        second, 'rivals',
+      )
+    }
   }
 
   // The player loses everything within three tiles of the station, including
@@ -811,6 +878,6 @@ export function createRivals(
     return true
   }
 
-  return { orderQuote, orderTrack, runRivals, concede, evict }
+  return { orderQuote, orderTrack, runRivals, windUp, concede, evict }
 }
 export type RivalsPart = ReturnType<typeof createRivals>

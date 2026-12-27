@@ -342,8 +342,12 @@ export function createSaves(
       s.rivals.every(
         (rival) =>
           validShares(rival.shares, rival.held) &&
-          Number.isSafeInteger(rival.bonds) &&
-          rival.bonds >= 0 &&
+          Array.isArray(rival.bonds) &&
+          rival.bonds.every((rate) => Number.isInteger(rate) && rate > 0) &&
+          Number.isSafeInteger(rival.founded) &&
+          Number.isFinite(rival.holders?.average) &&
+          rival.holders.average > 0 &&
+          Number.isSafeInteger(rival.holders.anger) &&
           Number.isSafeInteger(rival.revenue) &&
           rival.revenue >= 0,
       )

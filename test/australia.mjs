@@ -257,8 +257,9 @@ test('a short line earns pounds, meets rivals and reloads', () => {
   sim.tick(s, 2 * year)
   assert.ok(s.trains[0].revenue > 0)
   s.shares.treasury = s.shares.total / 2
-  sim.tick(s, 8 * year)
-  assert.equal(s.rivals.length, 3)
+  // No line between two towns pays for its upkeep at first, so rivals wait.
+  for (let n = 0; n < 40 && !s.rivals.length; n++) sim.tick(s, year)
+  assert.ok(s.rivals.length)
   for (const { id, routes } of s.rivals) {
     assert.ok(australia.companies.some((c) => c.id === id))
     for (const { edges } of routes)

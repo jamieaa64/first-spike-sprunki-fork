@@ -8,6 +8,8 @@ Your rivals are friendly: they build only to towns without a station. None appea
 
 A rival has money, track and stations. Its trains are not shown and take no cargo from you. The Rivals tab lists each company.
 
+A rival pays for track, depots, upkeep and interest as you do, and has stockholders who may close it if it does badly. Its towns are then free.
+
 You cannot share or cross a rival’s track. You meet only in a station: to build into a town it serves, end your line on its station and put yours there.
 
 ## Rate wars

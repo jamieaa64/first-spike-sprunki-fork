@@ -1,5 +1,6 @@
 import type { Edge } from './sim.ts'
-import type { Shares } from './finance.ts'
+import type { Holders, Shares } from './finance.ts'
+import { upkeep } from './engines.ts'
 
 // How rivals behave. Friendly ones keep to towns nobody serves. Cutthroat ones
 // also build into the player's stations.
@@ -20,9 +21,12 @@ export type Rival = {
   routes: { a: number; b: number; edges: Edge[] }[]
   // Receipts since the last fiscal period ended.
   revenue: number
-  // Bonds outstanding, all at the opening rate.
-  bonds: number
+  // The rate of each bond outstanding.
+  bonds: number[]
   shares: Shares
+  // The month it opened, and what its stockholders make of it since.
+  founded: number
+  holders: Holders
   // Shares the player holds. More than half gives control.
   held: number
   // Shares of the player's railway it holds. More than half ends the game.
@@ -116,6 +120,9 @@ export const rivalCash = 900000
 // What a rival pays for the trains on a new route, and keeps in hand.
 export const rivalTrains = 40000
 export const rivalReserve = 100000
+// What the train on a route costs to keep in a year: two cars, and an engine
+// halfway through the twenty years it serves.
+export const rivalTrainUpkeep = upkeep.train(2, 10, false)
 // A rival with this much cash repays its bond, or buys its own shares.
 export const rivalSurplus = [1400000, 4000000] as const
 // How often a cutthroat rival that could win control buys the player's shares.
@@ -137,8 +144,9 @@ export const attackChance = 1 / 4
 // Dollars a month from one route. Halved by a rate war at either end. However
 // long the line or large the towns, it is no more than a good train brings in.
 export const fullTrain = 5000
-export const routeIncome = (distance: number, demand: number) =>
-  Math.min(fullTrain, Math.round(20 * distance * demand))
+// On a region only demand that the other town buys counts, so it is worth more.
+export const routeIncome = (distance: number, demand: number, region = false) =>
+  Math.min(fullTrain, Math.round((region ? 30 : 20) * distance * demand))
 // Carloads a month that a rival brings to a contested town. It is also credited
 // with whatever goes to waste at the player's station there, as in the original
 // (R, backend.ml), so the player wins a town by serving it well.

@@ -1327,12 +1327,16 @@ The game never mentions these. They are in [surprises.ts](../src/surprises.ts), 
 As in the original (M 107–110, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)), a rival has money, stations and track, but its trains are only figures. It takes no cargo or riders from you. The numbers below are ours.
 
 - None appears in the first year. After that, once you have a station, one opens with $900,000 in one month in six, if it can find and afford a line between two towns nobody serves.
-- Each month it earns `20 × distance × the two towns' demand`, up to $5,000, for each route in normal [times](#the-economy), halved if either end is in a rate war. It pays no upkeep.
+- Each month it earns `20 × distance × the two towns' demand`, up to $5,000, for each route in normal [times](#the-economy), halved if either end is in a rate war. On a large map the 20 is 30, but what one town sends counts only if the other is [large enough to buy](#what-a-town-buys) passengers. There a rival's line earns about what a passenger and a mail train would.
+- It pays the upkeep you pay: for each piece of track, each depot and a train on each route, taken as two cars behind an engine ten years old. Interest on its bonds is due each December, and 12% of any overdraft.
+- It opens and builds only lines that should earn more than their upkeep, except in a fight. So where towns are small, as in South Africa in 1870, no rival may appear for years.
+- Its bonds cost it what [yours cost you](#bonds-stock-and-takeovers): each new one more than the last.
 - In one month in three it looks to expand, or one in twelve on a large map. It needs the price of the line, a depot and $40,000 for trains, and keeps $100,000 back.
-- On a large map it sells a bond when it is short of the money for a line that would earn more than the interest. It owes three at most. So a good town may be gone if you wait until you have saved for it.
+- On a large map it sells a bond when one would make up the money for a line that earns more than the interest. It owes three at most. So a good town may be gone if you wait until you have saved for it.
 - Friendly rivals build only to towns without a station. Cutthroat ones also build into yours, preferring a fight one time in four or when no empty town will do.
 - A cutthroat rival leaves a town alone for the first two years after your station opens there, and for two years after you win it.
 - A cutthroat rival picks its fights among the half of your towns where the fewest of your trains call. On the large maps it also looks for one about once in four years, beside its other building.
+- It has [stockholders](#the-stockholders), who judge it at each meeting by the same rule as yours, once it has had a whole fiscal period. After five net bad meetings they close it. Its towns are then free, a rate war with it ends, and you are paid for your shares from what is left. The Rivals tab warns from the third. They have no say while the company holds half of its own shares or you control it.
 - Rivals do not fight each other. A company that has closed can open again.
 
 Railroads cannot share or cross track. They meet only in a station. To build into a town a rival serves, end your line on its station tile and place your station there. The Build tab warns that this starts a rate war, even against a friendly rival.

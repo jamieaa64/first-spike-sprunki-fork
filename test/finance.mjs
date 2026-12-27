@@ -16,8 +16,9 @@ import {
   sellingPrice,
   sharePrice,
 } from '../src/finance.ts'
-import { companies, rivalTrains } from '../src/rivals.ts'
-import { engineShopPrice } from '../src/stations.ts'
+import { companies, rivalTrains, rivalTrainUpkeep } from '../src/rivals.ts'
+import { engineShopPrice, stationSize } from '../src/stations.ts'
+import { upkeep } from '../src/engines.ts'
 import { towerPrice } from '../src/signals.ts'
 
 // One month a second: Decembers close on second 12, 24 and so on, and the
@@ -51,7 +52,7 @@ function lineOf(a, b) {
   return s.track.map(([u, v]) => [u, v])
 }
 // A rival from Fairfield to Kingsport that does nothing by chance.
-function rival(s, { cash = 0, bonds = 0, held = 0, treasury = 0 } = {}) {
+function rival(s, { cash = 0, bonds = [], held = 0, treasury = 0 } = {}) {
   s.competition = 'friendly'
   const stations = towns.map((t, i) =>
     i === fairfield || i === kingsport ? t.p : -1,
@@ -65,6 +66,8 @@ function rival(s, { cash = 0, bonds = 0, held = 0, treasury = 0 } = {}) {
     ],
     revenue: 0,
     bonds,
+    founded: 0,
+    holders: { average: 10, anger: 0 },
     held,
     stake: 0,
     shares: { total: 100000, treasury, price: 10 },
@@ -347,14 +350,20 @@ test('worth counts what was built and owed', () => {
 test('a rival is priced on its assets, debt and receipts', () => {
   const s = game()
   // The player controls it, so it spends nothing by itself.
-  const it = rival(s, { cash: 500000, bonds: 1, held: 60000 })
+  const it = rival(s, { cash: 500000, bonds: [4], held: 60000 })
   const quote = game()
   const cost = sim.survey(quote, [towns[fairfield].p, towns[kingsport].p]).cost
   sim.tick(s, 23)
   const revenue = it.revenue
   assert.ok(revenue > 0)
-  // A year's interest on one bond.
-  assert.equal(it.cash, 500000 + revenue - 20000)
+  // A year's interest on one bond, and 23 months of upkeep at the player's rates.
+  const bill = Math.round(
+    (it.routes[0].edges.length * 4 * upkeep.segment +
+      2 * stationSize(1).upkeep +
+      rivalTrainUpkeep) /
+      12,
+  )
+  assert.equal(it.cash, 500000 + revenue - 20000 - 23 * bill)
   sim.tick(s, 1)
   const income = revenue / 23
   const worth = it.cash + cost + rivalTrains - bondValue
@@ -517,7 +526,7 @@ test('in receivership there is no lending and no new track', () => {
 
 test('more than half the shares gives control', () => {
   const s = game()
-  const it = rival(s, { cash: 900000, bonds: 1, held: 50000 })
+  const it = rival(s, { cash: 900000, bonds: [4], held: 50000 })
   assert.ok(!sim.controls(it))
   refused(s, () => sim.takeCash(s, id))
   refused(s, () => sim.repayRivalBond(s, id))
@@ -538,9 +547,9 @@ test('more than half the shares gives control', () => {
   refused(s, () => sim.takeCash(s, id, 0.5))
   refused(s, () => sim.takeCash(s, 'acme'))
   assert.ok(sim.repayRivalBond(s, id))
-  assert.deepEqual([it.bonds, it.cash, s.cash], [0, 350000, cash + 50000])
+  assert.deepEqual([it.bonds.length, it.cash, s.cash], [0, 350000, cash + 50000])
   refused(s, () => sim.repayRivalBond(s, id))
-  it.bonds = 1
+  it.bonds = [4]
   it.cash = 399900
   refused(s, () => sim.repayRivalBond(s, id))
   balanced(s)
@@ -571,9 +580,9 @@ test('a controlled railroad builds where it is ordered to', () => {
 
 test('a controlled railroad does nothing by itself', () => {
   const s = game()
-  const it = rival(s, { cash: 10000000, bonds: 1, held: 60000 })
+  const it = rival(s, { cash: 10000000, bonds: [4], held: 60000 })
   sim.tick(s, 200)
-  assert.deepEqual([it.routes.length, it.bonds, it.shares.treasury], [1, 1, 0])
+  assert.deepEqual([it.routes.length, it.bonds.length, it.shares.treasury], [1, 1, 0])
 })
 
 test('a free rival repays its bond and buys its own shares', () => {
@@ -584,10 +593,10 @@ test('a free rival repays its bond and buys its own shares', () => {
     build(s, pine, ironHill)
     const it = rival(s, options)
     sim.tick(s, 1)
-    return [it.bonds, it.shares.treasury]
+    return [it.bonds.length, it.shares.treasury]
   }
-  assert.deepEqual(month({ cash: 1390000, bonds: 1 }), [1, 0])
-  assert.deepEqual(month({ cash: 1400000, bonds: 1 }), [0, 0])
+  assert.deepEqual(month({ cash: 1390000, bonds: [4] }), [1, 0])
+  assert.deepEqual(month({ cash: 1400000, bonds: [4] }), [0, 0])
   // With a large surplus, or to keep ahead of the player.
   assert.deepEqual(month({ cash: 4000000 }), [0, lot])
   assert.deepEqual(month({ cash: 3900000 }), [0, 0])
@@ -684,8 +693,8 @@ test('restore refuses finances that do not add up', () => {
     (b) => (b.rivals[0].held = 100000),
     (b) => delete b.rivals[0].shares,
     (b) => (b.rivals[0].shares.price = -1),
-    (b) => (b.rivals[0].bonds = -1),
-    (b) => (b.rivals[0].bonds = 0.5),
+    (b) => (b.rivals[0].bonds = [-1]),
+    (b) => (b.rivals[0].bonds = [0.5]),
     (b) => (b.rivals[0].revenue = -1),
     (b) => delete b.rivals[0].revenue,
     (b) => (b.books[0].bonds = bondValue + 1),
@@ -752,7 +761,9 @@ function raider(s, { cash = 3000000, stake = 0, held = 0, company = 0 } = {}) {
     stations: towns.map(() => -1),
     routes: [],
     revenue: 0,
-    bonds: 0,
+    bonds: [],
+    founded: 0,
+    holders: { average: 10, anger: 0 },
     held,
     stake,
     shares: { total: 100000, treasury: 0, price: 10 },

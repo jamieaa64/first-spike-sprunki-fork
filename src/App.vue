@@ -3379,7 +3379,11 @@ onUnmounted(() => {
           <b>{{ rival.name }}</b>
           <p>
             President {{ rival.president }} · {{ money(rival.cash) }} in hand ·
-            {{ rival.bonds }} {{ rival.bonds === 1 ? 'bond' : 'bonds' }}
+            {{ rival.bonds.length }}
+            {{ rival.bonds.length === 1 ? 'bond' : 'bonds' }}
+          </p>
+          <p v-if="rival.holders.anger >= warning && !sim.controls(rival)">
+            Its stockholders are losing patience and may close it.
           </p>
           <p>
             Serves
@@ -3453,7 +3457,7 @@ onUnmounted(() => {
                 Give {{ money(transfer) }}
               </button>
               <button
-                v-if="rival.bonds"
+                v-if="rival.bonds.length"
                 :disabled="rival.cash < bondValue"
                 @click="
                   deal(

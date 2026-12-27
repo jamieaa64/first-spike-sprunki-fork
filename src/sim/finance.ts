@@ -229,9 +229,12 @@ export function createFinance(
         rival.stations.filter((p) => p >= 0).length * depot +
         rival.routes.length * rivalTrains +
         saleValue(shares.price, publicShares(rival), shares.treasury) -
-        rival.bonds * bondValue,
+        rival.bonds.length * bondValue,
     )
   }
+
+  const rivalInterest = ({ bonds }: Rival) =>
+    (bonds.reduce((sum, rate) => sum + rate, 0) * bondValue) / 100
 
   // The player's trades in its own stock, or in a rival's. Own shares go to the
   // treasury.
@@ -337,9 +340,9 @@ export function createFinance(
 
   function repayRivalBond(s: State, id: string) {
     const rival = s.rivals.find((r) => r.id === id)
-    if (!rival || !controls(rival) || !rival.bonds || rival.cash < bondValue)
+    if (!rival || !controls(rival) || !rival.bonds.length || rival.cash < bondValue)
       return false
-    rival.bonds--
+    rival.bonds.sort((a, b) => a - b).pop()
     rival.cash -= bondValue
     return true
   }
@@ -370,6 +373,7 @@ export function createFinance(
   // The stockholders meet at the end of each fiscal period.
   function meet(s: State, second: number, month: number): Meeting {
     for (const rival of s.rivals) {
+      const last = rival.shares.price
       rival.shares.price = sharePrice(
         rivalWorth(s, rival) +
           saleValue(
@@ -381,7 +385,22 @@ export function createFinance(
         rival.shares.total,
       )
       rival.revenue = 0
-      if (split(rival.shares)) rival.held *= 2
+      // Its stockholders judge it as the player's do, once it has had a whole
+      // fiscal period.
+      const age = month - rival.founded
+      if (age >= periodMonths) {
+        const { average, anger } = judge(
+          rival.holders,
+          rival.shares.price,
+          Math.floor(age / periodMonths),
+          last,
+        )
+        rival.holders = { average, anger }
+      }
+      if (split(rival.shares)) {
+        rival.held *= 2
+        rival.holders.average = cents(rival.holders.average / 2)
+      }
     }
     const received = s.books
       .slice(month - periodMonths, month)
@@ -558,6 +577,8 @@ export function createFinance(
 
   return {
     yearlyInterest,
+    rivalWorth,
+    rivalInterest,
     nextRate,
     joinSides,
     bondError,

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
-import { bend, eastern, valley } from '../src/scenarios.ts'
+import { bend, eastern, southAfrica, valley } from '../src/scenarios.ts'
 import { months } from '../src/books.ts'
 import {
   companies,
@@ -9,11 +9,14 @@ import {
   rivalBonds,
   rivalCash,
   rivalService,
+  rivalTrainUpkeep,
   routeIncome,
   warTrains,
   settleMonths,
 } from '../src/rivals.ts'
 import { stationSize } from '../src/stations.ts'
+import { overdraftRate, upkeep } from '../src/engines.ts'
+import { patience } from '../src/finance.ts'
 
 // One month a second, so councils meet every 24 seconds.
 const sim = createSimulation({ ...valley, secondsPerMonth: 1 })
@@ -28,6 +31,16 @@ const distance = (a, b) =>
   (4 * Math.hypot(towns[a].x - towns[b].x, towns[a].y - towns[b].y)) / 40
 const income = (a, b) =>
   routeIncome(distance(a, b), towns[a].demand + towns[b].demand)
+// What a rival pays for a month of track, depots and trains.
+const bill = ({ routes, stations }) =>
+  Math.round(
+    (new Set(routes.flatMap(({ edges }) => edges.map((e) => e.toSorted().join()))).size *
+      4 *
+      upkeep.segment +
+      stations.filter((p) => p >= 0).length * stationSize(1).upkeep +
+      routes.length * rivalTrainUpkeep) /
+      12,
+  )
 const reloads = (s, world = sim) =>
   assert.deepEqual(world.restore(JSON.stringify(s)), s)
 
@@ -46,7 +59,9 @@ function rival(s, routes, cash = -1000000) {
     stations: towns.map(() => -1),
     routes: routes.map(([a, b]) => ({ a, b, edges: lineOf(a, b) })),
     revenue: 0,
-    bonds: 0,
+    bonds: [],
+    founded: 0,
+    holders: { average: 5, anger: 0 },
     held: 0,
     stake: 0,
     shares: { total: 100000, treasury: 0, price: 5 },
@@ -200,13 +215,15 @@ test('a rival earns from each route once a month, and half in a rate war', () =>
   ])
   const before = it.cash
   sim.tick(s, 1)
-  const full = income(fairfield, kingsport) + income(kingsport, ironHill)
+  const full = income(fairfield, kingsport) + income(kingsport, ironHill) - bill(it)
   assert.equal(it.cash - before, full)
   build(s, pine, fairfield)
   sim.tick(s, 1)
   assert.equal(
     it.cash - before - full,
-    Math.round(income(fairfield, kingsport) / 2) + income(kingsport, ironHill),
+    Math.round(income(fairfield, kingsport) / 2) +
+      income(kingsport, ironHill) -
+      bill(it),
   )
 })
 
@@ -751,7 +768,7 @@ test('a rival earns at the pace of the economy', () => {
     sim.tick(s, 1)
     assert.equal(
       it.cash - before,
-      Math.round(income(fairfield, kingsport) * share),
+      Math.round(income(fairfield, kingsport) * share) - bill(it),
     )
   }
 })
@@ -855,7 +872,63 @@ test('on a large map a rival sells a bond to reach a town, up to three', () => {
   let most = 0
   for (let n = 0; n < 12 * 12; n++) {
     world.tick(s, 20)
-    for (const { bonds } of s.rivals) most = Math.max(most, bonds)
+    for (const { bonds } of s.rivals) most = Math.max(most, bonds.length)
   }
   assert.ok(most > 1 && most <= rivalBonds, String(most))
+})
+
+test('each bond costs a rival its own rate, and so does an overdraft', () => {
+  const year = (cash, bonds) => {
+    const s = game()
+    build(s, pine, mill)
+    const it = rival(s, [[fairfield, kingsport]], cash)
+    it.bonds = bonds
+    // One the player controls spends nothing by itself.
+    it.held = 60000
+    sim.tick(s, 11)
+    const before = it.cash
+    const month = income(fairfield, kingsport) - bill(it)
+    sim.tick(s, 1)
+    return it.cash - before - month
+  }
+  assert.equal(year(800000, []), 0)
+  assert.equal(year(800000, [4, 5, 6]), -75000)
+  assert.ok(Math.abs(year(-1000000, []) / (1000000 * overdraftRate) + 1) < 0.1)
+})
+
+test('stockholders who lose patience close a rival, and pay out its shares', () => {
+  const run = (change) => {
+    const s = contest()
+    const it = rival(s, [[fairfield, kingsport]], 100000)
+    s.rivals = [it]
+    it.held = 20000
+    // Its shares have fallen far.
+    it.shares.price = 60
+    it.holders = { average: 60, anger: patience - 1 }
+    change(it)
+    s.competition = 'friendly'
+    sim.tick(s, 24)
+    return s
+  }
+  const s = run(() => {})
+  assert.deepEqual(s.rivals, [])
+  assert.ok(s.wars.every((war) => !war))
+  assert.ok(s.books.reduce((n, b) => n + b.shares, 0) > 0)
+  assert.ok(
+    [s.news, ...s.papers].some((n) => /have closed the company/.test(n?.text)),
+  )
+  reloads(s)
+  // They have no say once the player, or the company itself, holds enough.
+  assert.equal(run((it) => (it.held = 60000)).rivals.length, 1)
+  assert.equal(run((it) => (it.shares.treasury = 50000)).rivals.length, 1)
+})
+
+test('on a large map no rival opens or builds a line that loses money', () => {
+  const world = createSimulation(southAfrica)
+  const s = world.fresh(20000000, 1)
+  s.shares.treasury = s.shares.total / 2
+  const at = (name) => world.towns.find((t) => t.name === name).p
+  assert.ok(world.build(s, [at('Cape Town'), at('Paarl')]))
+  world.tick(s, 6 * 240)
+  assert.deepEqual(s.rivals, [])
 })
