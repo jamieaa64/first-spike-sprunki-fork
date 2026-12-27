@@ -34,6 +34,7 @@ First Spike is a single-player browser game about building a railroad company. T
 | How are the opening, sound and logos made? | [Opening, sound and logos](opening.md) | Current behavior, and how to change them |
 | How accessible is the game, and does it work on a phone? | [Accessibility and mobile check](accessibility.md) | Findings of 2026-12-26 and a suggested order of work |
 | Why is there so much clicking, and what would cut it? | [Interface study](interface-study.md) | Research of 2026-12-27 and proposals |
+| What does a station tell you, and how could it tell it better? | [Station study](station-study.md) | Research of 2026-12-27 and proposals |
 | What should a century of play feel like? | [Design brief](design.md) | Proposed progression and acceptance cases |
 
 ## Proposed systems

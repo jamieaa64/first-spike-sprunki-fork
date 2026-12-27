@@ -1,6 +1,6 @@
 # Interface study: fewer clicks
 
-[Handbook](README.md) · Research and proposals. Nothing here is built.
+[Handbook](README.md) · Research and proposals. Nothing here is built. Stations have their own [station study](station-study.md).
 
 ## Summary
 
