@@ -1,6 +1,6 @@
 # Australian locomotives: research
 
-**Proposal.** Read on 2026-12-26. None of these engines is in the game yet. The map is in [the research for Australia](research-australia.md).
+Read on 2026-12-26. **Current behavior:** the 22 types of the first table and the SAR Y are in the game, and no map sells them yet. The rest of this page is the research, and what it lists as reserves or ideas is **proposal**. The map is in [the research for Australia](research-australia.md).
 
 Marks: **F** fact in the linked source, **C** worked out by us, **E** our estimate, **S** suggestion, **U** unchecked.
 
@@ -66,6 +66,16 @@ A start in 1856 or later has a real choice from the first day. A start in 1854 w
 - **SAR Y** is the first to add. From 1862 to 1896 the O is the only freight engine, and the Y would break that gap in 1885. Near-twins ran on the Silverton line to Broken Hill, in Tasmania and in Western Australia [F, same article].
 - **WAGR X** is second. The core has no Western Australian government engine, only the Pilbara's private ore railways. It is also the only light diesel for branch lines.
 - **Left out:** the diesel S and B of Victoria and the NSW 42 (all near-copies of the GM), the 81 (between the CL and the NR), the 85 and 86 (between the 46 and the 3100), B18¼ (a C17 for passengers), V and W of Western Australia, and Heavy Harry. H220 was one engine with great pull (55,000 lbf, 245 kN) that fits between the 500 and the AD60 ([H class](https://en.wikipedia.org/wiki/Victorian_Railways_H_class)). It would do well as a prize or surprise.
+
+### What was built
+
+**Current behavior.** The stock `australia` has 23 types, with the figures in the tables above. None was changed. The income check was run again with the SAR Y added: no engine is better than or equal to another on price, speed and drag at once, and there is always an engine on sale from 1855. From 1970 to 1981 the CL still leads every job. No small change of price or drag altered that, so it was left.
+
+- **SAR Y** was added from the reserves, so that the O is not the only freight engine from 1862 to 1896.
+- **XPT** pulls the usual coaches. It is a diesel, and the game gives matching coaches only to electric trainsets.
+- **Drawings** are our own, in [AustralianSteam.vue](../src/AustralianSteam.vue), [AustralianModern.vue](../src/AustralianModern.vue) and the shapes already in use. There is no tender, and no badge or lettering. The S wears its blue and gold of 1937 and the 500 its casing from the start of their sale.
+- **Paint that is our estimate:** SAR B, O, Z12, P, D50, C17's lining, the SAR Y, the 520, and the shapes and fittings of the smallest engines. The NR is shown blue and yellow only.
+- **Shape of the SAR Y** is an estimate. No figures of its size or wheels were read.
 
 ## 2. How the game figures were made
 

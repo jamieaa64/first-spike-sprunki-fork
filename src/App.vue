@@ -571,6 +571,7 @@ const regionNames: Record<Stock, string> = {
   europe: 'Europe',
   japan: 'Japan',
   africa: 'South Africa',
+  australia: 'Australia',
 }
 const regions = Object.entries(regionNames).map(([id, title]) => ({ id, title }))
 const shownRegion = ref<string | null>(null)

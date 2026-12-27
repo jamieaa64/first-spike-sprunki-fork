@@ -149,7 +149,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - **Gold dwindles.** Gold mines begin to close after 1918, and woolen mills after 1975. The last of each stays.
 - Harbors buy wool, wine, sugar, metal, ore, coal, grain and fruit, even with no town in reach, and bring in merchandise. Besides the usual town goods, every town buys sugar and wine.
 - The colonies' different track gauges are left out, so a train never changes its cars at a border.
-- It has three rivals of its own. Its shops sell the [British engines](research.md#british-locomotives) until it has its own.
+- It has three rivals of its own. Its shops sell [its own locomotives](#engines-of-australia).
 - The wars change nothing on the railway beyond the [quiet years](#surprises). The news tells of them in a plain line when each begins and ends.
 
 ### Railway scenes
@@ -495,6 +495,46 @@ These are sold on the [South Africa](#south-africa) map. Prices are in pounds of
 - **From 2010:** the Gautrain for a few cars of riders or mail between cities, with coaches to match. The Class 19E costs less, and passes it with a long train or on a climb.
 
 [Research](research-south-africa.md#4-locomotives) has the real figures and how ours were made.
+
+#### Engines of Australia
+
+**Current behavior.** The shops of the Australia map sell these. Prices are in money of 1872 and follow the [same index](#what-a-dollar-buys). Electric engines run on any track, and the three gauges are left out.
+
+| Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | 8 cars on a 4% climb |
+| --- | --- | ---: | ---: | ---: | ---: |
+| NSW No. 1 0-4-2 | 1855–1872 | 1,950 | 42 mph | 27 mph | 8 mph |
+| SAR B 2-4-0 | 1856–1878 | 1,950 | 48 mph | 22 mph | 5 mph |
+| Victorian O 0-6-0 | 1862–1896 | 2,000 | 40 mph | 30 mph | 11 mph |
+| NSW Z12 4-4-0 | 1877–1897 | 2,600 | 60 mph | 33 mph | 8 mph |
+| SAR Y 2-6-0 | 1885–1910 | 2,200 | 48 mph | 37 mph | 14 mph |
+| NSW P 4-6-0 | 1892–1915 | 3,200 | 66 mph | 41 mph | 12 mph |
+| NSW D50 2-8-0 | 1896–1930 | 3,000 | 52 mph | 43 mph | 21 mph |
+| Victorian A2 4-6-0 | 1907–1935 | 3,900 | 78 mph | 51 mph | 16 mph |
+| K Garratt 0-4-0+0-4-0 | 1909–1930 | 2,100 | 36 mph | 34 mph | 26 mph |
+| Queensland C17 4-8-0 | 1920–1953 | 2,700 | 60 mph | 44 mph | 17 mph |
+| SAR 500 4-8-4 | 1926–1953 | 4,600 | 74 mph | 65 mph | 36 mph |
+| Victorian S 4-6-2 | 1928–1950 | 4,700 | 88 mph | 62 mph | 21 mph |
+| NSW C38 4-6-2 | 1943–1962 | 5,100 | 96 mph | 67 mph | 22 mph |
+| SAR 520 4-8-4 | 1943–1960 | 4,500 | 92 mph | 60 mph | 19 mph |
+| GM class | 1951–1972 | 5,900 | 106 mph | 83 mph | 34 mph |
+| NSW AD60 Garratt 4-8-4+4-8-4 | 1952–1970 | 5,200 | 76 mph | 71 mph | 50 mph |
+| NSW 46 class | 1956–1986 | 5,700 | 96 mph | 82 mph | 43 mph |
+| CL class | 1970–2000 | 7,300 | 112 mph | 99 mph | 58 mph |
+| XPT | 1982–2010 | 9,100 | 140 mph | 86 mph | 25 mph |
+| Queensland 3100 | 1986–2012 | 6,200 | 88 mph | 84 mph | 65 mph |
+| NR class | 1996–2080 | 8,300 | 120 mph | 109 mph | 67 mph |
+| Electric Tilt Train | 1998–2080 | 10,200 | 150 mph | 90 mph | 25 mph |
+| Pilbara SD70ACe | 2005–2080 | 8,900 | 108 mph | 103 mph | 79 mph |
+
+- **1855:** No. 1 is the only engine. The SAR B follows in 1856 for riders, and the Victorian O in 1862 for goods.
+- **1885:** the Z12 for riders and mail, and the SAR Y for goods. The NSW P arrives in 1892 and the D50 in 1896.
+- **1925:** the Victorian A2 is the express, with the D50 and the C17 for freight and the K Garratt for mountains. The SAR 500 follows in 1926 and the Victorian S in 1928.
+- **1955:** the GM diesel for speed, the AD60 Garratt for the hills, and the 46 class from 1956. The C38 and the 520 are still on sale.
+- **From 1970 to 1981** the CL does every job best. The 46 is the cheaper buy.
+- **Fast trains:** the XPT from 1982 and the Electric Tilt Train from 1998, for a few cars of riders or mail. A long train or a hill robs them of their speed.
+- **From 1998:** the NR for interstate trains, and from 2005 the Pilbara SD70ACe for the heaviest ore.
+
+[Research](research-australia-engines.md) has the real figures and how ours were made.
 
 An engine that leaves the shop keeps running. Fast engines suit mail and passengers. Strong ones suit long freight trains.
 

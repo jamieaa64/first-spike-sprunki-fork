@@ -4,6 +4,8 @@ import { profile } from './locomotives'
 import BritishSteam from './BritishSteam.vue'
 import AfricanModern from './AfricanModern.vue'
 import AfricanSteam from './AfricanSteam.vue'
+import AustralianModern from './AustralianModern.vue'
+import AustralianSteam from './AustralianSteam.vue'
 import Garratt from './Garratt.vue'
 import JapaneseSteam from './JapaneseSteam.vue'
 import JapaneseModern from './JapaneseModern.vue'
@@ -134,6 +136,12 @@ const smooth = computed(() =>
       <JapaneseSteam v-else-if="model.japanese" :spec="model.japanese" />
       <AfricanSteam v-else-if="model.african" :spec="model.african" />
       <Garratt v-else-if="model.garratt" :spec="model.garratt" />
+      <AustralianSteam
+        v-else-if="model.cased"
+        :id="id"
+        :paint="model.paint"
+        layer="body"
+      />
       <!-- A continental engine: buffer beam and buffers, a plain chimney, rounded
            domes, a running plate and a cab with deep side sheets. -->
       <g v-else-if="model.buffers" stroke="#111718" stroke-width="1.6">
@@ -408,9 +416,22 @@ const smooth = computed(() =>
           fill="#4e3d33"
         />
       </g>
+      <AustralianSteam
+        v-if="model.cased"
+        :id="id"
+        :paint="model.paint"
+        layer="front"
+        :wheels="drivers.wheels"
+        :radius="drivers.radius"
+      />
     </g>
     <AfricanModern
       v-else-if="model.modern === 'africa'"
+      :id="id"
+      :paint="model.paint"
+    />
+    <AustralianModern
+      v-else-if="model.modern === 'australia'"
       :id="id"
       :paint="model.paint"
     />

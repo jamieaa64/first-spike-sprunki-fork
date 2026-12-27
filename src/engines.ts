@@ -116,8 +116,38 @@ const africa = [
   engine('sar-19e', 'Class 19E', 2009, 8300, 3, 0.014, 2080),
   engine('gautrain', 'Gautrain', 2010, 10800, 3.8, 0.09, 2080),
 ]
+// Types that ran in Australia, from the first engines of Sydney to the Pilbara ore
+// trains. Their figures come from the real engines by the same method as Japan's,
+// in docs/research-australia-engines.md. The three gauges and the wires are left
+// out here too.
+const australia = [
+  engine('nsw-no1', 'NSW No. 1 0-4-2', 1855, 1950, 1.05, 0.08, 1872),
+  engine('sar-b', 'SAR B 2-4-0', 1856, 1950, 1.2, 0.17, 1878),
+  engine('vr-o', 'Victorian O 0-6-0', 1862, 2000, 1, 0.05, 1896),
+  engine('nsw-z12', 'NSW Z12 4-4-0', 1877, 2600, 1.5, 0.12, 1897),
+  engine('sar-y', 'SAR Y 2-6-0', 1885, 2200, 1.2, 0.045, 1910),
+  engine('nsw-p', 'NSW P 4-6-0', 1892, 3200, 1.65, 0.085, 1915),
+  engine('nsw-d50', 'NSW D50 2-8-0', 1896, 3000, 1.3, 0.028, 1930),
+  engine('vr-a2', 'Victorian A2 4-6-0', 1907, 3900, 1.95, 0.075, 1935),
+  engine('tgr-k', 'K Garratt 0-4-0+0-4-0', 1909, 2100, 0.9, 0.007, 1930),
+  engine('qr-c17', 'Queensland C17 4-8-0', 1920, 2700, 1.5, 0.05, 1953),
+  engine('sar-500', 'SAR 500 4-8-4', 1926, 4600, 1.85, 0.02, 1953),
+  engine('vr-s', 'Victorian S 4-6-2', 1928, 4700, 2.2, 0.06, 1950),
+  engine('nsw-c38', 'NSW C38 4-6-2', 1943, 5100, 2.4, 0.063, 1962),
+  engine('sar-520', 'SAR 520 4-8-4', 1943, 4500, 2.3, 0.075, 1960),
+  engine('cr-gm', 'GM class', 1951, 5900, 2.65, 0.04, 1972),
+  engine('nsw-ad60', 'NSW AD60 Garratt 4-8-4+4-8-4', 1952, 5200, 1.9, 0.01, 1970),
+  engine('nsw-46', 'NSW 46 class', 1956, 5700, 2.4, 0.024, 1986),
+  engine('cr-cl', 'CL class', 1970, 7300, 2.8, 0.018, 2000),
+  engine('xpt', 'XPT', 1982, 9100, 3.5, 0.09, 2010),
+  engine('qr-3100', 'Queensland 3100', 1986, 6200, 2.2, 0.007, 2012),
+  // The last three stay on sale to the end, as the EF66 does.
+  engine('nr', 'NR class', 1996, 8300, 3, 0.015, 2080),
+  engine('ett', 'Electric Tilt Train', 1998, 10200, 3.75, 0.095, 2080),
+  engine('pilbara-sd70', 'Pilbara SD70ACe', 2005, 8900, 2.7, 0.007, 2080),
+]
 // What the shops of each part of the world sell.
-export const stocks = { africa, america, britain, europe, japan }
+export const stocks = { africa, america, australia, britain, europe, japan }
 export type Stock = keyof typeof stocks
 // Every type once, though two parts of the world can share one.
 export const engines = [...new Set(Object.values(stocks).flat())]
