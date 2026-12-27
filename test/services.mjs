@@ -282,6 +282,10 @@ test('a moving train keeps loads the new route serves and drops the rest', () =>
   const stock = s.markets[pine].stock.Timber,
     orders = s.markets[mill].orders.Timber
   // Fairfield stays, Mill Creek goes.
+  assert.deepEqual(
+    world.losses(s, t, shuttle(fairfield, pine, 'Mail')).map((c) => c.cargo),
+    ['Timber'],
+  )
   assert.ok(world.reroute(s, t.id, shuttle(fairfield, pine, 'Mail')))
   assert.deepEqual([t.path, t.elapsed, t.duration], [path, elapsed, duration])
   assert.deepEqual(loads(t), [['Passengers', pine, fairfield, 20]])
@@ -322,6 +326,8 @@ test('a waiting train gives goods and riders back only at their origin', () => {
   )
   assert.ok(!t.moving)
   const orders = s.markets[mill].orders.Timber
+  // Nothing is lost, since it all goes back.
+  assert.deepEqual(world.losses(s, t, shuttle(pine, ironHill, 'Passengers')), [])
   assert.ok(world.reroute(s, t.id, shuttle(pine, ironHill, 'Passengers')))
   assert.deepEqual(loads(t), [])
   assert.equal(s.passengers.waiting[pine], 7)

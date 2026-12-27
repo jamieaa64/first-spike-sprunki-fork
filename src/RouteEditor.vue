@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { Simulation, State } from './sim'
 import { goods } from './market'
 import { payClass, type Traffic } from './pay'
@@ -12,7 +12,10 @@ const props = defineProps<{
   train?: Train
   // What a car can carry on this map.
   cargos: Traffic[]
+  // Shows a stop's choices of cars only when asked, for a train's own page.
+  compact?: boolean
 }>()
+const opened = ref(-1)
 // The parent owns the list. Every change replaces it.
 const stops = defineModel<Stop[]>({ required: true })
 const type = defineModel<TrainType>('type', { required: true })
@@ -79,6 +82,21 @@ function change(i: number, stop: Partial<Stop>) {
 function move(i: number, town: number) {
   change(i, { town })
 }
+// The cars of the stop before, or null if this one has them.
+function same(i: number) {
+  const cars = stops.value[i - 1]?.cars
+  return cars?.length && cars.join() !== stops.value[i].cars.join() ? cars : null
+}
+// Neither end of the list, since a train cannot call twice running.
+const further = computed(() =>
+  towns.value.filter(
+    ({ i }) => i !== stops.value.at(-1)?.town && i !== stops.value[0]?.town,
+  ),
+)
+function addTown(select: HTMLSelectElement) {
+  stops.value = [...stops.value, { town: +select.value, cars: [], wait: 'none' }]
+  select.value = ''
+}
 function add() {
   const last = stops.value.at(-1)?.town
   const first = stops.value[0]?.town
@@ -102,7 +120,7 @@ const uncouple = (i: number, k: number) =>
       </option>
     </select></label
   >
-  <fieldset v-for="(stop, i) in stops" :key="i">
+  <fieldset v-for="(stop, i) in stops" :key="i" :class="{ compact }">
     <legend>Stop {{ i + 1 }}</legend>
     <select
       :aria-label="'Town for stop ' + (i + 1)"
@@ -111,7 +129,7 @@ const uncouple = (i: number, k: number) =>
     >
       <option v-for="t in towns" :value="t.i">{{ t.name }}</option>
     </select>
-    <p>
+    <p v-if="!compact || !stop.cars.length">
       {{ stop.cars.length ? 'Leaves with' : 'Leaves with the same cars' }}
     </p>
     <div class="buyers">
@@ -123,11 +141,26 @@ const uncouple = (i: number, k: number) =>
       >
         {{ carName(cargo) }} ×
       </button>
+      <button
+        v-if="compact"
+        :aria-expanded="opened === i"
+        :aria-label="'Cars to add at stop ' + (i + 1)"
+        @click="opened = opened === i ? -1 : i"
+      >
+        {{ opened === i ? 'Done' : '+ Car' }}
+      </button>
     </div>
+    <template v-if="!compact || opened === i">
     <p>
       {{ stop.cars.length ? 'Add a car' : 'Or change to these cars instead' }}
     </p>
     <div class="buyers">
+      <button
+        v-if="compact && same(i)"
+        @click="change(i, { cars: [...same(i)!] })"
+      >
+        Same as stop {{ i }}
+      </button>
       <button
         v-for="cargo in choices(i)"
         :aria-label="'Add ' + carName(cargo) + ' at stop ' + (i + 1)"
@@ -147,9 +180,11 @@ const uncouple = (i: number, k: number) =>
         {{ carName(cargo) }}
       </option>
     </select>
+    </template>
     <p v-for="text in idle[i]" class="tip">{{ text }} The car runs empty.</p>
     <label
-      >Leave<select
+      ><span :class="{ unseen: compact }">Leave</span
+      ><select
         :value="stop.wait"
         @change="
           change(i, {
@@ -162,7 +197,10 @@ const uncouple = (i: number, k: number) =>
         <option value="full">When every car is full</option>
       </select></label
     >
-    <p v-for="load in forecast?.loads[i]" class="tip">
+    <p
+      v-for="load in !compact || opened === i ? forecast?.loads[i] : []"
+      class="tip"
+    >
       {{ load.cargo }} to {{ sim.nameOf(state, load.to) }} ·
       {{ money(load.pay) }}
       {{ load.cargo === 'Passengers' ? 'a rider' : 'a car' }} ·
@@ -180,9 +218,19 @@ const uncouple = (i: number, k: number) =>
     <button v-if="stops.length > 2" @click="remove(i)">Remove stop</button>
   </fieldset>
   <p>
-    <button v-if="stops.length < maxStops" @click="add">Add a stop</button>
+    <select
+      v-if="compact && stops.length < maxStops && further.length"
+      aria-label="Add a stop"
+      @change="addTown($event.target as HTMLSelectElement)"
+    >
+      <option value="">Add a stop at…</option>
+      <option v-for="t in further" :value="t.i">{{ t.name }}</option>
+    </select>
+    <button v-else-if="!compact && stops.length < maxStops" @click="add">
+      Add a stop
+    </button>
   </p>
-  <p v-if="forecast">
+  <p v-if="forecast && !compact">
     Pay falls while a load waits or travels, and rises with the distance.
     {{
       {
@@ -214,6 +262,30 @@ select {
 }
 .other {
   margin-top: 8px;
+}
+.compact {
+  padding: 4px 10px 6px;
+  margin-bottom: 8px;
+}
+.compact select {
+  margin: 0;
+  padding-block: 6px;
+}
+.compact p {
+  margin: 6px 0;
+}
+.compact .buyers {
+  margin: 6px 0;
+}
+.compact label {
+  margin-top: 6px;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .between {
   margin: 10px 0;

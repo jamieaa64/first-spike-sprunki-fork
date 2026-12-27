@@ -287,7 +287,7 @@ Changed. Takes effect from the next station.   [Undo]
 
 Each step can be published by itself.
 
-**Current behavior:** steps 1 to 4 were built on 2026-12-27. Step 5 is a proposal.
+**Current behavior:** all five steps were built on 2026-12-27. The strip shows six trains instead of eight, to leave room for the train's page. The smaller proposals are still proposals.
 
 1. Previous and next train, their keys, and the panel that stays beside the map.
 2. **Buy another like this**, and engine orders for all trains shown.

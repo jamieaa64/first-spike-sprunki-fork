@@ -255,12 +255,17 @@ export function createTrains({
 
   // Takes a load off without delivering it. A buyer's order opens again. Goods
   // and riders are saved only if the train has not left their station.
+  // Whether a load taken off now goes back where it came from.
+  function returns(s: State, t: Train, { from }: Load) {
+    // A train held at its departure signal is still in the station.
+    const place = !t.moving ? here(t) : t.held === null ? -1 : t.last
+    return place === s.stations[from]
+  }
+
   function unload(s: State, t: Train, car: Car) {
     if (!car.load) return
     const { from, to, amount } = car.load
-    // A train held at its departure signal is still in the station.
-    const place = !t.moving ? here(t) : t.held === null ? -1 : t.last
-    const saved = place === s.stations[from]
+    const saved = returns(s, t, car.load)
     // It was counted as taken away when the train set out.
     const war = s.wars[from]
     if (saved && t.moving && war)
@@ -307,6 +312,15 @@ export function createTrains({
         ' cars.'
       )
     return ''
+  }
+
+  // The cars whose loads a new route would lose. Loads taken on where the train
+  // still stands go back to the station instead.
+  function losses(s: State, t: Train, stops: Stop[], type = t.type) {
+    const { keeps } = transfer(s, t, stops, type)
+    return t.cars.filter(
+      (car) => car.load && !keeps(car) && !returns(s, t, car.load),
+    )
   }
 
   function reroute(s: State, id: number, stops: Stop[], as?: TrainType) {
@@ -580,6 +594,7 @@ export function createTrains({
     stand,
     unload,
     rerouteError,
+    losses,
     reroute,
     age,
     serviced,

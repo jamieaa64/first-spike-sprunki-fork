@@ -770,9 +770,9 @@ Changing cars takes time: a day and a half, one second of play, for each car swa
 
 The panel stays beside the map while you scroll the page, and scrolls by itself when it is longer than the window. On a narrow screen it is below the map.
 
-**The strip of trains** is at the top of the panel, whichever panel is open. It has a line for each train in order of number: the number, an exclamation mark if it needs attention, its engine and cars, and the town it goes to. A car is filled with the color of its cargo as far as it is loaded, and an empty one has only a stripe of it. A click opens the train. With the keyboard in the strip, the arrow keys, Home and End go from train to train. It shows eight at a time and scrolls. The heading folds it away, and on a narrow screen it starts folded. The list under the map stays for searching, sorting and groups.
+**The strip of trains** is at the top of the panel, whichever panel is open. It has a line for each train in order of number: the number, an exclamation mark if it needs attention, its engine and cars, and the town it goes to. A car is filled with the color of its cargo as far as it is loaded, and an empty one has only a stripe of it. A click opens the train. With the keyboard in the strip, the arrow keys, Home and End go from train to train. It shows six at a time and scrolls. The heading folds it away, and on a narrow screen it starts folded. The list under the map stays for searching, sorting and groups.
 
-A train's page has **‹** and **›** for the previous and the next train by number, around the end. The keys **[** and **]** do the same from any panel, except while you type or change a route. **Edit route and cars** is near the top of the page, and while you edit, the button that applies the change stays in sight.
+A train's page has **‹** and **›** for the previous and the next train by number, around the end. The keys **[** and **]** do the same from any panel, except while you type or change a route. The route and cars are changed [right on the page](#changing-a-route).
 
 **Click a train on the map** to open it, from any panel. While you build, plan a route or set signals, a click on a station, a signal or a line you are drawing keeps its usual meaning. Trains show once you are close enough to see them. Where several stand together, the page lists them all by number.
 
@@ -820,7 +820,11 @@ A train you have chosen is still ringed. Names of stations in open country appea
 
 ### Changing a route
 
-Choose **Edit route and cars** on a train's page. The change applies from the next station. It costs nothing, but new cars take [time](#trains-and-routes) to couple. Loads the new route still carries stay aboard and keep their pickup time. A moving train also delivers at the station ahead, even if the new route drops it. Loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train keeps what it loaded at this station only if the new route keeps a car for it here and takes it to the same town. The rest goes back to the station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
+A train's page shows its type, its stops and their cars, and each can be changed there. Click a car to take it off. **+ Car** opens the cars to add, with **Same as stop 1** to copy the stop before. **Add a stop at…** adds one. Each change counts at once and applies from the next station.
+
+A bar at the foot of the window says what happened. **Undo** takes back the last change, then the one before it, for as long as you stay on that train's page. It does not bring back a load that is gone. If the new route does not work yet, such as the same town twice in a row, the bar says why and the train keeps its old route until it does. If a load aboard would be lost, the bar says which, and nothing changes until you choose **Change anyway**.
+
+To change several trains at once, use **Change route of all** in the list. It costs nothing, but new cars take [time](#trains-and-routes) to couple. Loads the new route still carries stay aboard and keep their pickup time. A moving train also delivers at the station ahead, even if the new route drops it. Loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train keeps what it loaded at this station only if the new route keeps a car for it here and takes it to the same town. The rest goes back to the station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
 
 ### How pay is set
 

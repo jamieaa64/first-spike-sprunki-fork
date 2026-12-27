@@ -22,7 +22,6 @@ import { nameLimit } from './sim/state.ts'
 import {
   carSize,
   copyStops,
-  trainTypes,
   type TrainType,
   maxStops,
   titleOf,
@@ -48,6 +47,7 @@ import Locomotive from './Locomotive.vue'
 import { isSteam, profile } from './locomotives'
 import TrainScene from './TrainScene.vue'
 import RouteEditor from './RouteEditor.vue'
+import TrainRoute from './TrainRoute.vue'
 import ShipList from './ShipList.vue'
 import Efficiency from './Efficiency.vue'
 import PeriodReport from './PeriodReport.vue'
@@ -2322,14 +2322,22 @@ onUnmounted(() => {
             <button :disabled="!trainName.trim()">Name train</button>
           </form>
           <TrainScene :key="selected.id" :train="selected" :time="clockTime" />
-          <button class="guide-link" @click="compareEngines(selected)">
-            {{ profile(selected.engine).role }} · Compare locomotives
-          </button>
           <p>
-            <b>{{ status(selected) }}</b><br />{{ consist(selected) }}<br />{{
-              trainTypes[selected.type].name + ' · ' + trainTypes[selected.type].about
-            }}
+            <b>{{ status(selected) }}</b><br />{{ consist(selected) }}
           </p>
+          <p v-if="routeTrouble(selected)" class="tip">
+            {{ routeTrouble(selected) }}
+          </p>
+          <TrainRoute
+            v-if="!state.ending"
+            :key="selected.id"
+            :sim="sim"
+            :state="state"
+            :train="selected"
+            :cargos="['Passengers', 'Mail', ...traded]"
+            @changed="save"
+          />
+          <p>Open a station</p>
           <div class="buyers">
             <button
               v-for="(stop, i) in selected.stops"
@@ -2338,11 +2346,8 @@ onUnmounted(() => {
               {{ i + 1 }} · {{ towns[stop.town].name }}
             </button>
           </div>
-          <p v-if="routeTrouble(selected)" class="tip">
-            {{ routeTrouble(selected) }}
-          </p>
-          <button class="buy" @click="edit(selected)">
-            Edit route and cars
+          <button class="guide-link" @click="compareEngines(selected)">
+            {{ profile(selected.engine).role }} · Compare locomotives
           </button>
           <p v-if="!state.ending">
             <button v-if="twin" :disabled="!!twin.error" @click="buyTwin(selected)">

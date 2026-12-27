@@ -16,7 +16,7 @@ const props = defineProps<{
 const emit = defineEmits<{ view: [id: number] }>()
 
 const line = 26
-const shown = 8
+const shown = 6
 const open = ref(matchMedia('(min-width: 901px)').matches)
 const box = ref<HTMLElement>()
 const scrolled = ref(0)
