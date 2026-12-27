@@ -154,7 +154,9 @@ Other findings:
 
 ## Part 3: proposals
 
-All of these are proposals. Each step can be published alone. Code names are where we would expect the work to be.
+The owner approved all five on 2026-12-27.
+
+**Current behavior:** proposal 1 is built. The others are still proposals. Each step can be published alone. Code names are where we would expect the work to be.
 
 ### 1. Buys and makes, before and after (small)
 

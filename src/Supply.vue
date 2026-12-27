@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { cargoNames, goods, type Cargo, type Catchment } from './market.ts'
 import Loads from './Loads.vue'
+import Trade from './Trade.vue'
 import type { Traffic } from './pay.ts'
 import { seats } from './passengers.ts'
 import type { Simulation, State } from './sim'
@@ -60,12 +61,15 @@ const rows = computed(() => {
     ]
   })
 })
-// What the works here turn it into.
-const madeInto = (c: Cargo) =>
-  [...new Set(props.area.sites.filter((s) => s.input === c).map((s) => s.output))].join(' and ')
 </script>
 <template>
   <div class="supply">
+    <Trade
+      :sites="area.sites"
+      :buys="buys"
+      :town="area.buys.includes('Mail')"
+      :orders="built ? state.markets[i].orders : undefined"
+    />
     <h3>Supplies</h3>
     <p>
       {{ built ? 'Carloads to pick up here' : 'With a station here' }}. A
@@ -106,24 +110,6 @@ const madeInto = (c: Cargo) =>
       What waits too long wastes away. The bar shows the better of this year so
       far and last year.
     </p>
-    <h3>Buys</h3>
-    <p v-if="!buys.length">Nothing that anybody here makes.</p>
-    <p v-else-if="!area.buys.includes('Mail')">Freight only.</p>
-    <p v-else>Passengers, and carloads of the freight below.</p>
-    <div v-for="c in buys" :key="c" class="line wants">
-      <i :style="{ background: goods[c].color }"></i>
-      <b>{{ c }}</b>
-      <span
-        ><template v-if="madeInto(c)">makes {{ madeInto(c) }}</template
-        ><template v-if="built"
-          >{{ madeInto(c) ? ' · ' : '' }}{{
-            state.markets[i].orders[c]
-              ? 'wants ' + state.markets[i].orders[c] + ' now'
-              : 'has enough for now'
-          }}</template
-        ></span
-      >
-    </div>
   </div>
 </template>
 <style scoped>
@@ -132,9 +118,6 @@ const madeInto = (c: Cargo) =>
   align-items: center;
   gap: 8px;
   margin: 5px 0;
-}
-.wants {
-  margin: 6px 0;
 }
 .kind {
   margin: 10px 0;

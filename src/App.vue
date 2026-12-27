@@ -91,6 +91,7 @@ import { moments } from './moments'
 import RailwayMoment from './RailwayMoment.vue'
 import Newspaper from './Newspaper.vue'
 import Supply from './Supply.vue'
+import Trade from './Trade.vue'
 import { desks, frontPage, type Desk, type Story } from './press'
 import {
   type Cargo,
@@ -2615,16 +2616,6 @@ onUnmounted(() => {
           >
             Signals
           </button>
-          <p v-if="state.stations[market] >= 0">
-            <b>Incoming trains · {{ incoming(market).length }}</b>
-          </p>
-          <button
-            v-for="t in incoming(market).slice(0, 8)"
-            class="row"
-            @click="inspectTrain(t.id)"
-          >
-            {{ t.name || '№ ' + t.id }} · {{ status(t) }}
-          </button>
           <p v-if="cargo">
             Gold marks suppliers of {{ cargo }} and blue marks buyers.
           </p>
@@ -2834,6 +2825,18 @@ onUnmounted(() => {
               </template>
             </details>
           </section>
+        </template>
+        <template v-if="market !== null">
+          <p v-if="state.stations[market] >= 0">
+            <b>Incoming trains · {{ incoming(market).length }}</b>
+          </p>
+          <button
+            v-for="t in incoming(market).slice(0, 8)"
+            class="row"
+            @click="inspectTrain(t.id)"
+          >
+            {{ t.name || '№ ' + t.id }} · {{ status(t) }}
+          </button>
         </template>
         <p>
           Farms, mines and logging camps keep producing, and towns keep ordering. Larger towns and stations send more
@@ -3258,10 +3261,12 @@ onUnmounted(() => {
               {{ prospect.map(([kind, n]) => `${n} ${kind}`).join(' · ') }}, in
               carloads.
             </p>
-            <p v-if="stationArea.sites.length">
-              In reach:
-              {{ stationArea.sites.map((site) => site.name).join(', ') }}
-            </p>
+            <Trade
+              v-if="stationPlan.serves.length || stationArea.sites.length"
+              :sites="stationArea.sites"
+              :buys="stationArea.buys.filter(orderly)"
+              :town="stationArea.buys.includes('Mail')"
+            />
             <p
               v-if="
                 !stationPlan.error &&
