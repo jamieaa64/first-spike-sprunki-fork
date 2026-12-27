@@ -1,0 +1,678 @@
+name,longitude,latitude,founded_after_1870,year,people,kind,source
+Buenos Aires,-58.381,-34.604,,1869,177787,counted,https://es.wikipedia.org/wiki/Buenos_Aires
+Buenos Aires,-58.381,-34.604,,1895,663854,counted,https://es.wikipedia.org/wiki/Buenos_Aires
+Buenos Aires,-58.381,-34.604,,1914,1575814,counted,https://es.wikipedia.org/wiki/Buenos_Aires
+Buenos Aires,-58.381,-34.604,,1947,2981043,counted,https://es.wikipedia.org/wiki/Buenos_Aires
+Buenos Aires,-58.381,-34.604,,1960,2966634,counted,https://es.wikipedia.org/wiki/Buenos_Aires
+La Plata,-57.954,-34.921,1882,1890,65610,other bounds,https://es.wikipedia.org/wiki/La_Plata
+La Plata,-57.954,-34.921,1882,1895,60991,counted,https://es.wikipedia.org/wiki/La_Plata
+La Plata,-57.954,-34.921,1882,1914,137413,counted,https://es.wikipedia.org/wiki/La_Plata
+La Plata,-57.954,-34.921,1882,1947,302073,counted,https://es.wikipedia.org/wiki/La_Plata
+Mar del Plata,-57.55,-38,1874,1881,4030,counted,https://es.wikipedia.org/wiki/Mar_del_Plata
+Mar del Plata,-57.55,-38,1874,1895,8175,counted,https://es.wikipedia.org/wiki/Mar_del_Plata
+Mar del Plata,-57.55,-38,1874,1914,32940,counted,https://es.wikipedia.org/wiki/Mar_del_Plata
+Mar del Plata,-57.55,-38,1874,1947,123811,counted,https://es.wikipedia.org/wiki/Mar_del_Plata
+Mar del Plata,-57.55,-38,1874,1960,224824,counted,https://es.wikipedia.org/wiki/Mar_del_Plata
+Bahía Blanca,-62.267,-38.717,,1869,1468,counted,https://es.wikipedia.org/wiki/Bah%C3%ADa_Blanca
+Bahía Blanca,-62.267,-38.717,,1895,14238,counted,https://es.wikipedia.org/wiki/Bah%C3%ADa_Blanca
+Bahía Blanca,-62.267,-38.717,,1914,70269,counted,https://es.wikipedia.org/wiki/Bah%C3%ADa_Blanca
+Bahía Blanca,-62.267,-38.717,,1947,122059,counted,https://es.wikipedia.org/wiki/Bah%C3%ADa_Blanca
+Tandil,-59.133,-37.317,,1870,2000,estimated,ours
+Tandil,-59.133,-37.317,,1890,7000,estimated,ours
+Tandil,-59.133,-37.317,,1910,15000,estimated,ours
+Tandil,-59.133,-37.317,,1950,35000,estimated,ours
+Tandil,-59.133,-37.317,,1960,45703,counted,https://es.wikipedia.org/wiki/Tandil
+Azul,-59.85,-36.783,,1869,2114,counted,https://es.wikipedia.org/wiki/Azul_(Argentina)
+Azul,-59.85,-36.783,,1895,9494,counted,https://es.wikipedia.org/wiki/Azul_(Argentina)
+Azul,-59.85,-36.783,,1914,19602,counted,https://es.wikipedia.org/wiki/Azul_(Argentina)
+Azul,-59.85,-36.783,,1947,28609,counted,https://es.wikipedia.org/wiki/Azul_(Argentina)
+Azul,-59.85,-36.783,,1960,33535,counted,https://es.wikipedia.org/wiki/Azul_(Argentina)
+Olavarría,-60.333,-36.9,,1870,2000,estimated,ours
+Olavarría,-60.333,-36.9,,1895,3681,counted,https://es.wikipedia.org/wiki/Olavarr%C3%ADa
+Olavarría,-60.333,-36.9,,1914,7893,counted,https://es.wikipedia.org/wiki/Olavarr%C3%ADa
+Olavarría,-60.333,-36.9,,1947,24204,counted,https://es.wikipedia.org/wiki/Olavarr%C3%ADa
+Olavarría,-60.333,-36.9,,1960,35107,counted,https://es.wikipedia.org/wiki/Olavarr%C3%ADa
+Junín,-60.95,-34.583,,1869,886,counted,https://es.wikipedia.org/wiki/Jun%C3%ADn_(Buenos_Aires)
+Junín,-60.95,-34.583,,1895,4869,counted,https://es.wikipedia.org/wiki/Jun%C3%ADn_(Buenos_Aires)
+Junín,-60.95,-34.583,,1914,21172,counted,https://es.wikipedia.org/wiki/Jun%C3%ADn_(Buenos_Aires)
+Junín,-60.95,-34.583,,1947,36149,counted,https://es.wikipedia.org/wiki/Jun%C3%ADn_(Buenos_Aires)
+Junín,-60.95,-34.583,,1960,53489,counted,https://es.wikipedia.org/wiki/Jun%C3%ADn_(Buenos_Aires)
+Pergamino,-60.567,-33.883,,1870,3000,estimated,ours
+Pergamino,-60.567,-33.883,,1890,9000,estimated,ours
+Pergamino,-60.567,-33.883,,1910,17000,estimated,ours
+Pergamino,-60.567,-33.883,,1950,32000,estimated,ours
+San Nicolás de los Arroyos,-60.217,-33.333,,1870,8000,estimated,ours
+San Nicolás de los Arroyos,-60.217,-33.333,,1890,12000,estimated,ours
+San Nicolás de los Arroyos,-60.217,-33.333,,1905,13000,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Argentina
+San Nicolás de los Arroyos,-60.217,-33.333,,1950,30000,estimated,ours
+Chivilcoy,-60.017,-34.9,,1870,8000,estimated,ours
+Chivilcoy,-60.017,-34.9,,1890,13000,estimated,ours
+Chivilcoy,-60.017,-34.9,,1905,15000,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Argentina
+Chivilcoy,-60.017,-34.9,,1950,28000,estimated,ours
+Mercedes,-59.433,-34.65,,1869,4080,counted,https://es.wikipedia.org/wiki/Mercedes_(Buenos_Aires)
+Mercedes,-59.433,-34.65,,1895,9269,counted,https://es.wikipedia.org/wiki/Mercedes_(Buenos_Aires)
+Mercedes,-59.433,-34.65,,1914,22078,counted,https://es.wikipedia.org/wiki/Mercedes_(Buenos_Aires)
+Mercedes,-59.433,-34.65,,1947,21714,counted,https://es.wikipedia.org/wiki/Mercedes_(Buenos_Aires)
+Mercedes,-59.433,-34.65,,1960,25778,counted,https://es.wikipedia.org/wiki/Mercedes_(Buenos_Aires)
+Pehuajó,-61.9,-35.8,1883,1895,3139,counted,https://es.wikipedia.org/wiki/Pehuaj%C3%B3
+Pehuajó,-61.9,-35.8,1883,1914,8826,counted,https://es.wikipedia.org/wiki/Pehuaj%C3%B3
+Pehuajó,-61.9,-35.8,1883,1947,13537,counted,https://es.wikipedia.org/wiki/Pehuaj%C3%B3
+Pehuajó,-61.9,-35.8,1883,1960,16947,counted,https://es.wikipedia.org/wiki/Pehuaj%C3%B3
+Tres Arroyos,-60.267,-38.367,1884,1895,3725,counted,https://es.wikipedia.org/wiki/Tres_Arroyos
+Tres Arroyos,-60.267,-38.367,1884,1914,16923,counted,https://es.wikipedia.org/wiki/Tres_Arroyos
+Tres Arroyos,-60.267,-38.367,1884,1947,29996,counted,https://es.wikipedia.org/wiki/Tres_Arroyos
+Tres Arroyos,-60.267,-38.367,1884,1960,34139,counted,https://es.wikipedia.org/wiki/Tres_Arroyos
+Necochea,-58.733,-38.55,1881,1890,2000,estimated,ours
+Necochea,-58.733,-38.55,1881,1910,6000,estimated,ours
+Necochea,-58.733,-38.55,1881,1950,20000,estimated,ours
+Dolores,-57.667,-36.317,,1869,3123,counted,https://es.wikipedia.org/wiki/Dolores_(Buenos_Aires)
+Dolores,-57.667,-36.317,,1895,6716,counted,https://es.wikipedia.org/wiki/Dolores_(Buenos_Aires)
+Dolores,-57.667,-36.317,,1914,12732,counted,https://es.wikipedia.org/wiki/Dolores_(Buenos_Aires)
+Dolores,-57.667,-36.317,,1947,14438,counted,https://es.wikipedia.org/wiki/Dolores_(Buenos_Aires)
+Dolores,-57.667,-36.317,,1960,18702,counted,https://es.wikipedia.org/wiki/Dolores_(Buenos_Aires)
+Santa Rosa,-64.283,-36.617,1892,1914,5487,counted,https://es.wikipedia.org/wiki/Santa_Rosa_(La_Pampa)
+Santa Rosa,-64.283,-36.617,1892,1920,6383,counted,https://es.wikipedia.org/wiki/Santa_Rosa_(La_Pampa)
+Santa Rosa,-64.283,-36.617,1892,1947,14623,counted,https://es.wikipedia.org/wiki/Santa_Rosa_(La_Pampa)
+Santa Rosa,-64.283,-36.617,1892,1960,25273,counted,https://es.wikipedia.org/wiki/Santa_Rosa_(La_Pampa)
+General Pico,-63.733,-35.667,1905,1910,3000,estimated,ours
+General Pico,-63.733,-35.667,1905,1950,14000,estimated,ours
+General Pico,-63.733,-35.667,1905,1960,18133,counted,https://es.wikipedia.org/wiki/General_Pico
+Rosario,-60.639,-32.958,,1858,9785,counted,https://es.wikipedia.org/wiki/Rosario_(Argentina)
+Rosario,-60.639,-32.958,,1869,23169,counted,https://es.wikipedia.org/wiki/Rosario_(Argentina)
+Rosario,-60.639,-32.958,,1887,50914,counted,https://es.wikipedia.org/wiki/Rosario_(Argentina)
+Rosario,-60.639,-32.958,,1895,91669,counted,https://es.wikipedia.org/wiki/Rosario_(Argentina)
+Rosario,-60.639,-32.958,,1900,112461,counted,https://es.wikipedia.org/wiki/Rosario_(Argentina)
+Rosario,-60.639,-32.958,,1906,150686,counted,https://es.wikipedia.org/wiki/Rosario_(Argentina)
+Rosario,-60.639,-32.958,,1910,192278,counted,"https://en.wikipedia.org/wiki/Rosario,_Santa_Fe"
+Rosario,-60.639,-32.958,,1914,222592,counted,https://es.wikipedia.org/wiki/Rosario_(Argentina)
+Rosario,-60.639,-32.958,,1947,467937,counted,https://es.wikipedia.org/wiki/Rosario_(Argentina)
+Rosario,-60.639,-32.958,,1960,591428,counted,https://es.wikipedia.org/wiki/Rosario_(Argentina)
+Santa Fe,-60.7,-31.633,,1869,10670,counted,https://es.wikipedia.org/wiki/Santa_Fe_(Argentina)
+Santa Fe,-60.7,-31.633,,1887,14206,counted,https://es.wikipedia.org/wiki/Santa_Fe_(Argentina)
+Santa Fe,-60.7,-31.633,,1895,22244,counted,https://es.wikipedia.org/wiki/Santa_Fe_(Argentina)
+Santa Fe,-60.7,-31.633,,1905,33200,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Argentina
+Santa Fe,-60.7,-31.633,,1914,59574,counted,https://es.wikipedia.org/wiki/Santa_Fe_(Argentina)
+Santa Fe,-60.7,-31.633,,1947,168791,counted,https://es.wikipedia.org/wiki/Santa_Fe_(Argentina)
+Santa Fe,-60.7,-31.633,,1960,208900,counted,https://es.wikipedia.org/wiki/Santa_Fe_(Argentina)
+Rafaela,-61.483,-31.267,1881,1890,2000,estimated,ours
+Rafaela,-61.483,-31.267,1881,1910,8000,estimated,ours
+Rafaela,-61.483,-31.267,1881,1950,25000,estimated,ours
+Venado Tuerto,-61.967,-33.75,1884,1895,853,counted,https://es.wikipedia.org/wiki/Venado_Tuerto
+Venado Tuerto,-61.967,-33.75,1884,1914,5153,counted,https://es.wikipedia.org/wiki/Venado_Tuerto
+Venado Tuerto,-61.967,-33.75,1884,1947,15900,counted,https://es.wikipedia.org/wiki/Venado_Tuerto
+Venado Tuerto,-61.967,-33.75,1884,1960,26200,counted,https://es.wikipedia.org/wiki/Venado_Tuerto
+Córdoba,-64.183,-31.417,,1869,34458,counted,https://es.wikipedia.org/wiki/C%C3%B3rdoba_(Argentina)
+Córdoba,-64.183,-31.417,,1895,54763,counted,https://es.wikipedia.org/wiki/C%C3%B3rdoba_(Argentina)
+Córdoba,-64.183,-31.417,,1914,134935,counted,https://es.wikipedia.org/wiki/C%C3%B3rdoba_(Argentina)
+Córdoba,-64.183,-31.417,,1947,386828,counted,https://es.wikipedia.org/wiki/C%C3%B3rdoba_(Argentina)
+Córdoba,-64.183,-31.417,,1960,589153,counted,https://es.wikipedia.org/wiki/C%C3%B3rdoba_(Argentina)
+Villa María,-63.24,-32.41,,1870,1500,estimated,ours
+Villa María,-63.24,-32.41,,1890,4000,estimated,ours
+Villa María,-63.24,-32.41,,1910,9000,estimated,ours
+Villa María,-63.24,-32.41,,1950,32000,estimated,ours
+Río Cuarto,-64.35,-33.133,,1870,5000,estimated,ours
+Río Cuarto,-64.35,-33.133,,1890,10000,estimated,ours
+Río Cuarto,-64.35,-33.133,,1905,10800,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Argentina
+Río Cuarto,-64.35,-33.133,,1950,52000,estimated,ours
+San Francisco,-62.083,-31.43,1886,1890,1000,estimated,ours
+San Francisco,-62.083,-31.43,1886,1910,6000,estimated,ours
+San Francisco,-62.083,-31.43,1886,1950,26000,estimated,ours
+Paraná,-60.53,-31.733,,1870,10000,estimated,ours
+Paraná,-60.53,-31.733,,1890,21000,estimated,ours
+Paraná,-60.53,-31.733,,1905,27000,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Argentina
+Paraná,-60.53,-31.733,,1950,90000,estimated,ours
+Concordia,-58.033,-31.4,,1870,6000,estimated,ours
+Concordia,-58.033,-31.4,,1890,9000,estimated,ours
+Concordia,-58.033,-31.4,,1905,11700,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Argentina
+Concordia,-58.033,-31.4,,1950,55000,estimated,ours
+Gualeguaychú,-58.517,-33.01,,1870,10000,estimated,ours
+Gualeguaychú,-58.517,-33.01,,1890,12000,estimated,ours
+Gualeguaychú,-58.517,-33.01,,1905,13300,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Argentina
+Gualeguaychú,-58.517,-33.01,,1950,35000,estimated,ours
+Corrientes,-58.817,-27.483,,1870,11000,estimated,ours
+Corrientes,-58.817,-27.483,,1890,16000,estimated,ours
+Corrientes,-58.817,-27.483,,1905,18000,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Argentina
+Corrientes,-58.817,-27.483,,1950,60000,estimated,ours
+Resistencia,-58.987,-27.451,1878,1890,1500,estimated,ours
+Resistencia,-58.987,-27.451,1878,1910,8000,estimated,ours
+Resistencia,-58.987,-27.451,1878,1950,55000,estimated,ours
+Posadas,-55.9,-27.367,,1870,2000,estimated,ours
+Posadas,-55.9,-27.367,,1890,4000,estimated,ours
+Posadas,-55.9,-27.367,,1910,10000,estimated,ours
+Posadas,-55.9,-27.367,,1950,40000,estimated,ours
+Formosa,-58.183,-26.183,1879,1890,1000,estimated,ours
+Formosa,-58.183,-26.183,1879,1910,3000,estimated,ours
+Formosa,-58.183,-26.183,1879,1950,18000,estimated,ours
+Santiago del Estero,-64.267,-27.783,,1870,8000,estimated,ours
+Santiago del Estero,-64.267,-27.783,,1890,10000,estimated,ours
+Santiago del Estero,-64.267,-27.783,,1910,18000,estimated,ours
+Santiago del Estero,-64.267,-27.783,,1950,65000,estimated,ours
+San Miguel de Tucumán,-65.217,-26.817,,1869,17438,counted,https://es.wikipedia.org/wiki/Censo_argentino_de_1869
+San Miguel de Tucumán,-65.217,-26.817,,1895,34305,counted,https://es.wikipedia.org/wiki/Censo_argentino_de_1895
+San Miguel de Tucumán,-65.217,-26.817,,1905,55000,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Argentina
+San Miguel de Tucumán,-65.217,-26.817,,1950,200000,estimated,ours
+Salta,-65.417,-24.783,,1869,11716,counted,https://es.wikipedia.org/wiki/Salta
+Salta,-65.417,-24.783,,1895,16672,counted,https://es.wikipedia.org/wiki/Salta
+Salta,-65.417,-24.783,,1914,28436,counted,https://es.wikipedia.org/wiki/Salta
+Salta,-65.417,-24.783,,1947,67403,counted,https://es.wikipedia.org/wiki/Salta
+San Salvador de Jujuy,-65.3,-24.183,,1869,7629,counted,https://es.wikipedia.org/wiki/San_Salvador_de_Jujuy
+San Salvador de Jujuy,-65.3,-24.183,,1895,10165,counted,https://es.wikipedia.org/wiki/San_Salvador_de_Jujuy
+San Salvador de Jujuy,-65.3,-24.183,,1914,14117,counted,https://es.wikipedia.org/wiki/San_Salvador_de_Jujuy
+San Salvador de Jujuy,-65.3,-24.183,,1947,41155,counted,https://es.wikipedia.org/wiki/San_Salvador_de_Jujuy
+San Fernando del Valle de Catamarca,-65.783,-28.467,,1869,5718,counted,https://es.wikipedia.org/wiki/San_Fernando_del_Valle_de_Catamarca
+San Fernando del Valle de Catamarca,-65.783,-28.467,,1895,9727,counted,https://es.wikipedia.org/wiki/San_Fernando_del_Valle_de_Catamarca
+San Fernando del Valle de Catamarca,-65.783,-28.467,,1914,14973,counted,https://es.wikipedia.org/wiki/San_Fernando_del_Valle_de_Catamarca
+San Fernando del Valle de Catamarca,-65.783,-28.467,,1947,32536,counted,https://es.wikipedia.org/wiki/San_Fernando_del_Valle_de_Catamarca
+San Fernando del Valle de Catamarca,-65.783,-28.467,,1960,49066,counted,https://es.wikipedia.org/wiki/San_Fernando_del_Valle_de_Catamarca
+La Rioja,-66.854,-29.413,,1869,4489,counted,https://es.wikipedia.org/wiki/La_Rioja_(Argentina)
+La Rioja,-66.854,-29.413,,1895,5931,counted,https://es.wikipedia.org/wiki/La_Rioja_(Argentina)
+La Rioja,-66.854,-29.413,,1914,8245,counted,https://es.wikipedia.org/wiki/La_Rioja_(Argentina)
+La Rioja,-66.854,-29.413,,1947,23809,counted,https://es.wikipedia.org/wiki/La_Rioja_(Argentina)
+La Rioja,-66.854,-29.413,,1960,35431,counted,https://es.wikipedia.org/wiki/La_Rioja_(Argentina)
+San Juan,-68.526,-31.534,,1870,8000,estimated,ours
+San Juan,-68.526,-31.534,,1890,10000,estimated,ours
+San Juan,-68.526,-31.534,,1905,11500,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Argentina
+San Juan,-68.526,-31.534,,1950,85000,estimated,ours
+Mendoza,-68.844,-32.89,,1869,8124,counted,https://es.wikipedia.org/wiki/Censo_argentino_de_1869
+Mendoza,-68.844,-32.89,,1895,28302,counted,https://es.wikipedia.org/wiki/Gran_Mendoza
+Mendoza,-68.844,-32.89,,1914,58790,counted,https://es.wikipedia.org/wiki/Gran_Mendoza
+Mendoza,-68.844,-32.89,,1947,97496,counted,https://es.wikipedia.org/wiki/Gran_Mendoza
+San Rafael,-68.333,-34.6,,1870,1000,estimated,ours
+San Rafael,-68.333,-34.6,,1890,3000,estimated,ours
+San Rafael,-68.333,-34.6,,1910,8000,estimated,ours
+San Rafael,-68.333,-34.6,,1950,40000,estimated,ours
+San Luis,-66.333,-33.3,,1870,4000,estimated,ours
+San Luis,-66.333,-33.3,,1890,8000,estimated,ours
+San Luis,-66.333,-33.3,,1905,10500,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Argentina
+San Luis,-66.333,-33.3,,1950,30000,estimated,ours
+Villa Mercedes,-65.467,-33.667,,1869,1596,counted,https://es.wikipedia.org/wiki/Villa_Mercedes_(San_Luis)
+Villa Mercedes,-65.467,-33.667,,1895,5541,counted,https://es.wikipedia.org/wiki/Villa_Mercedes_(San_Luis)
+Villa Mercedes,-65.467,-33.667,,1910,8600,estimated,ours
+Villa Mercedes,-65.467,-33.667,,1947,25912,counted,https://es.wikipedia.org/wiki/Villa_Mercedes_(San_Luis)
+Villa Mercedes,-65.467,-33.667,,1960,35449,counted,https://es.wikipedia.org/wiki/Villa_Mercedes_(San_Luis)
+Neuquén,-68.064,-38.953,1904,1914,2152,counted,https://es.wikipedia.org/wiki/Neuqu%C3%A9n_(ciudad)
+Neuquén,-68.064,-38.953,1904,1947,7498,counted,https://es.wikipedia.org/wiki/Neuqu%C3%A9n_(ciudad)
+Neuquén,-68.064,-38.953,1904,1960,16738,counted,https://es.wikipedia.org/wiki/Neuqu%C3%A9n_(ciudad)
+Zárate,-59.033,-34.083,,1870,2000,estimated,ours
+Zárate,-59.033,-34.083,,1890,5000,estimated,ours
+Zárate,-59.033,-34.083,,1910,11000,estimated,ours
+Zárate,-59.033,-34.083,,1950,32000,estimated,ours
+Zárate,-59.033,-34.083,,1960,46460,counted,https://es.wikipedia.org/wiki/Z%C3%A1rate
+Campana,-58.917,-34.167,,1870,1000,estimated,ours
+Campana,-58.917,-34.167,,1895,5419,counted,https://es.wikipedia.org/wiki/Campana_(Argentina)
+Campana,-58.917,-34.167,,1914,9876,counted,https://es.wikipedia.org/wiki/Campana_(Argentina)
+Campana,-58.917,-34.167,,1947,14452,counted,https://es.wikipedia.org/wiki/Campana_(Argentina)
+Campana,-58.917,-34.167,,1960,24781,counted,https://es.wikipedia.org/wiki/Campana_(Argentina)
+Reconquista,-59.933,-29.233,,1870,1000,estimated,ours
+Reconquista,-59.933,-29.233,,1890,2500,estimated,ours
+Reconquista,-59.933,-29.233,,1914,7899,other bounds,https://es.wikipedia.org/wiki/Reconquista_(Santa_Fe)
+Reconquista,-59.933,-29.233,,1950,15000,estimated,ours
+La Quiaca,-65.597,-22.104,1907,1910,1000,estimated,ours
+La Quiaca,-65.597,-22.104,1907,1950,6000,estimated,ours
+Tafí Viejo,-65.267,-26.733,1900,1910,4000,estimated,ours
+Tafí Viejo,-65.267,-26.733,1900,1950,17000,estimated,ours
+Montevideo,-56.184,-34.906,,1852,33994,counted,https://es.wikipedia.org/wiki/Montevideo
+Montevideo,-56.184,-34.906,,1860,57916,counted,https://es.wikipedia.org/wiki/Montevideo
+Montevideo,-56.184,-34.906,,1870,89000,estimated,ours
+Montevideo,-56.184,-34.906,,1884,164028,counted,https://en.wikipedia.org/wiki/Montevideo
+Montevideo,-56.184,-34.906,,1908,309231,counted,https://es.wikipedia.org/wiki/Montevideo
+Montevideo,-56.184,-34.906,,1930,655389,counted,https://es.wikipedia.org/wiki/Montevideo
+Montevideo,-56.184,-34.906,,1941,747665,counted,https://es.wikipedia.org/wiki/Montevideo
+Montevideo,-56.184,-34.906,,1950,910000,estimated,ours
+Montevideo,-56.184,-34.906,,1963,1202757,counted,https://es.wikipedia.org/wiki/Montevideo
+Salto,-57.95,-31.383,,1852,2882,counted,https://es.wikipedia.org/wiki/Salto_(Uruguay)
+Salto,-57.95,-31.383,,1870,5400,estimated,ours
+Salto,-57.95,-31.383,,1890,11000,estimated,ours
+Salto,-57.95,-31.383,,1908,19788,counted,https://es.wikipedia.org/wiki/Salto_(Uruguay)
+Salto,-57.95,-31.383,,1950,45000,estimated,ours
+Salto,-57.95,-31.383,,1963,57975,counted,https://es.wikipedia.org/wiki/Salto_(Uruguay)
+Paysandú,-58.076,-32.321,,1870,8000,estimated,ours
+Paysandú,-58.076,-32.321,,1890,16000,estimated,ours
+Paysandú,-58.076,-32.321,,1908,20953,counted,https://es.wikipedia.org/wiki/Paysand%C3%BA
+Paysandú,-58.076,-32.321,,1950,42000,estimated,ours
+Paysandú,-58.076,-32.321,,1963,51645,counted,https://es.wikipedia.org/wiki/Paysand%C3%BA
+Fray Bentos,-58.3,-33.133,,1870,1500,estimated,ours
+Fray Bentos,-58.3,-33.133,,1890,4000,estimated,ours
+Fray Bentos,-58.3,-33.133,,1908,7359,counted,https://es.wikipedia.org/wiki/Fray_Bentos
+Fray Bentos,-58.3,-33.133,,1950,14000,estimated,ours
+Fray Bentos,-58.3,-33.133,,1963,17094,counted,https://es.wikipedia.org/wiki/Fray_Bentos
+Colonia del Sacramento,-57.844,-34.471,,1870,2000,estimated,ours
+Colonia del Sacramento,-57.844,-34.471,,1890,3000,estimated,ours
+Colonia del Sacramento,-57.844,-34.471,,1910,4000,estimated,ours
+Colonia del Sacramento,-57.844,-34.471,,1950,11000,estimated,ours
+Rivera,-55.551,-30.902,,1870,1000,estimated,ours
+Rivera,-55.551,-30.902,,1890,2000,estimated,ours
+Rivera,-55.551,-30.902,,1908,8986,counted,https://es.wikipedia.org/wiki/Rivera_(Uruguay)
+Rivera,-55.551,-30.902,,1950,29000,estimated,ours
+Rivera,-55.551,-30.902,,1963,41266,counted,https://es.wikipedia.org/wiki/Rivera_(Uruguay)
+Melo,-54.183,-32.367,,1870,4000,estimated,ours
+Melo,-54.183,-32.367,,1890,8000,estimated,ours
+Melo,-54.183,-32.367,,1908,12355,counted,https://es.wikipedia.org/wiki/Melo
+Melo,-54.183,-32.367,,1950,27000,estimated,ours
+Melo,-54.183,-32.367,,1963,33741,counted,https://es.wikipedia.org/wiki/Melo
+Mercedes (Uruguay),-58.033,-33.25,,1870,6000,estimated,ours
+Mercedes (Uruguay),-58.033,-33.25,,1890,8000,estimated,ours
+Mercedes (Uruguay),-58.033,-33.25,,1910,15000,estimated,ours
+Mercedes (Uruguay),-58.033,-33.25,,1950,30000,estimated,ours
+Asunción,-57.634,-25.28,,1870,20000,estimated,ours
+Asunción,-57.634,-25.28,,1890,45000,estimated,ours
+Asunción,-57.634,-25.28,,1905,60259,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Paraguay
+Asunción,-57.634,-25.28,,1950,206634,counted,https://es.wikipedia.org/wiki/Asunci%C3%B3n
+Asunción,-57.634,-25.28,,1962,288882,counted,https://es.wikipedia.org/wiki/Asunci%C3%B3n
+Villarrica,-56.433,-25.75,,1870,8000,estimated,ours
+Villarrica,-56.433,-25.75,,1890,18000,estimated,ours
+Villarrica,-56.433,-25.75,,1905,25000,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Paraguay
+Villarrica,-56.433,-25.75,,1950,25982,counted,https://es.wikipedia.org/wiki/Villarrica_(Paraguay)
+Villarrica,-56.433,-25.75,,1962,30914,counted,https://es.wikipedia.org/wiki/Villarrica_(Paraguay)
+Encarnación,-55.88,-27.33,,1870,2000,estimated,ours
+Encarnación,-55.88,-27.33,,1890,4000,estimated,ours
+Encarnación,-55.88,-27.33,,1910,8000,estimated,ours
+Encarnación,-55.88,-27.33,,1950,33660,counted,https://es.wikipedia.org/wiki/Encarnaci%C3%B3n_(Paraguay)
+Encarnación,-55.88,-27.33,,1962,34819,counted,https://es.wikipedia.org/wiki/Encarnaci%C3%B3n_(Paraguay)
+Concepción (Paraguay),-57.43,-23.4,,1870,3000,estimated,ours
+Concepción (Paraguay),-57.43,-23.4,,1890,8000,estimated,ours
+Concepción (Paraguay),-57.43,-23.4,,1905,15000,estimated,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Paraguay
+Concepción (Paraguay),-57.43,-23.4,,1950,15000,estimated,ours
+Santiago,-70.65,-33.438,,1870,140000,estimated,ours
+Santiago,-70.65,-33.438,,1895,256403,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Santiago,-70.65,-33.438,,1907,383587,other bounds,https://es.wikipedia.org/wiki/Anexo%3ACiudades_de_Chile
+Santiago,-70.65,-33.438,,1920,549292,other bounds,https://es.wikipedia.org/wiki/Anexo%3ACiudades_de_Chile
+Santiago,-70.65,-33.438,,1950,1300000,estimated,ours
+Valparaíso,-71.62,-33.046,,1875,98994,counted,https://en.wikipedia.org/wiki/Valpara%C3%ADso
+Valparaíso,-71.62,-33.046,,1885,109584,counted,https://en.wikipedia.org/wiki/Valpara%C3%ADso
+Valparaíso,-71.62,-33.046,,1895,127271,counted,https://en.wikipedia.org/wiki/Valpara%C3%ADso
+Valparaíso,-71.62,-33.046,,1907,164689,counted,https://en.wikipedia.org/wiki/Valpara%C3%ADso
+Valparaíso,-71.62,-33.046,,1920,184430,counted,https://en.wikipedia.org/wiki/Valpara%C3%ADso
+Valparaíso,-71.62,-33.046,,1930,196025,counted,https://en.wikipedia.org/wiki/Valpara%C3%ADso
+Valparaíso,-71.62,-33.046,,1940,209945,counted,https://en.wikipedia.org/wiki/Valpara%C3%ADso
+Valparaíso,-71.62,-33.046,,1952,218829,counted,https://en.wikipedia.org/wiki/Valpara%C3%ADso
+Valparaíso,-71.62,-33.046,,1960,252865,counted,https://en.wikipedia.org/wiki/Valpara%C3%ADso
+Concepción,-73.051,-36.828,,1870,17000,estimated,ours
+Concepción,-73.051,-36.828,,1895,39837,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Concepción,-73.051,-36.828,,1910,58000,estimated,ours
+Concepción,-73.051,-36.828,,1950,120000,estimated,ours
+Talcahuano,-73.122,-36.717,,1870,3000,estimated,ours
+Talcahuano,-73.122,-36.717,,1895,10431,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Talcahuano,-73.122,-36.717,,1910,18000,estimated,ours
+Talcahuano,-73.122,-36.717,,1950,50000,estimated,ours
+Lota,-73.167,-37.083,,1870,5000,estimated,ours
+Lota,-73.167,-37.083,,1895,9797,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Lota,-73.167,-37.083,,1910,13000,estimated,ours
+Lota,-73.167,-37.083,,1950,28000,estimated,ours
+Chillán,-72.117,-36.6,,1870,18000,estimated,ours
+Chillán,-72.117,-36.6,,1895,28738,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Chillán,-72.117,-36.6,,1910,32000,estimated,ours
+Chillán,-72.117,-36.6,,1950,55000,estimated,ours
+Talca,-71.666,-35.427,,1875,24336,counted,https://en.wikipedia.org/wiki/Talca
+Talca,-71.666,-35.427,,1885,28184,counted,https://en.wikipedia.org/wiki/Talca
+Talca,-71.666,-35.427,,1895,37642,counted,https://en.wikipedia.org/wiki/Talca
+Talca,-71.666,-35.427,,1907,42374,counted,https://en.wikipedia.org/wiki/Talca
+Talca,-71.666,-35.427,,1920,43052,counted,https://en.wikipedia.org/wiki/Talca
+Talca,-71.666,-35.427,,1930,54956,counted,https://en.wikipedia.org/wiki/Talca
+Talca,-71.666,-35.427,,1940,56735,counted,https://en.wikipedia.org/wiki/Talca
+Talca,-71.666,-35.427,,1952,63533,counted,https://en.wikipedia.org/wiki/Talca
+Curicó,-71.233,-34.983,,1870,9000,estimated,ours
+Curicó,-71.233,-34.983,,1895,12669,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Curicó,-71.233,-34.983,,1910,17000,estimated,ours
+Curicó,-71.233,-34.983,,1950,28000,estimated,ours
+Rancagua,-70.75,-34.167,,1870,5000,estimated,ours
+Rancagua,-70.75,-34.167,,1895,6665,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Rancagua,-70.75,-34.167,,1907,16616,counted,https://es.wikipedia.org/wiki/Rancagua
+Rancagua,-70.75,-34.167,,1920,25200,counted,https://es.wikipedia.org/wiki/Rancagua
+Rancagua,-70.75,-34.167,,1930,30371,counted,https://es.wikipedia.org/wiki/Rancagua
+Rancagua,-70.75,-34.167,,1940,38423,counted,https://es.wikipedia.org/wiki/Rancagua
+Rancagua,-70.75,-34.167,,1955,39928,counted,https://es.wikipedia.org/wiki/Rancagua
+San Fernando,-70.983,-34.583,,1870,5000,estimated,ours
+San Fernando,-70.983,-34.583,,1895,7447,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+San Fernando,-70.983,-34.583,,1910,9000,estimated,ours
+San Fernando,-70.983,-34.583,,1950,16000,estimated,ours
+Linares,-71.6,-35.85,,1870,5000,estimated,ours
+Linares,-71.6,-35.85,,1895,7331,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Linares,-71.6,-35.85,,1910,10000,estimated,ours
+Linares,-71.6,-35.85,,1950,20000,estimated,ours
+Los Andes,-70.617,-32.833,,1870,4000,estimated,ours
+Los Andes,-70.617,-32.833,,1895,5504,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Los Andes,-70.617,-32.833,,1910,7000,estimated,ours
+Los Andes,-70.617,-32.833,,1950,14000,estimated,ours
+San Felipe,-70.724,-32.75,,1870,9000,estimated,ours
+San Felipe,-70.724,-32.75,,1895,11313,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+San Felipe,-70.724,-32.75,,1910,11000,estimated,ours
+San Felipe,-70.724,-32.75,,1950,17000,estimated,ours
+Quillota,-71.25,-32.867,,1870,10000,estimated,ours
+Quillota,-71.25,-32.867,,1895,9621,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Quillota,-71.25,-32.867,,1910,11000,estimated,ours
+Quillota,-71.25,-32.867,,1950,22000,estimated,ours
+La Serena,-71.252,-29.903,,1870,12000,estimated,ours
+La Serena,-71.252,-29.903,,1895,15712,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+La Serena,-71.252,-29.903,,1910,16000,estimated,ours
+La Serena,-71.252,-29.903,,1950,37000,estimated,ours
+Coquimbo,-71.343,-29.953,,1875,11150,counted,https://en.wikipedia.org/wiki/Coquimbo
+Coquimbo,-71.343,-29.953,,1885,14100,counted,https://en.wikipedia.org/wiki/Coquimbo
+Coquimbo,-71.343,-29.953,,1895,13416,counted,https://en.wikipedia.org/wiki/Coquimbo
+Coquimbo,-71.343,-29.953,,1907,18137,counted,https://en.wikipedia.org/wiki/Coquimbo
+Coquimbo,-71.343,-29.953,,1920,19634,counted,https://en.wikipedia.org/wiki/Coquimbo
+Coquimbo,-71.343,-29.953,,1930,22646,counted,https://en.wikipedia.org/wiki/Coquimbo
+Coquimbo,-71.343,-29.953,,1940,24359,counted,https://en.wikipedia.org/wiki/Coquimbo
+Coquimbo,-71.343,-29.953,,1952,32132,counted,https://en.wikipedia.org/wiki/Coquimbo
+Ovalle,-71.2,-30.6,,1870,5000,estimated,ours
+Ovalle,-71.2,-30.6,,1895,5565,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Ovalle,-71.2,-30.6,,1910,6000,estimated,ours
+Ovalle,-71.2,-30.6,,1950,17000,estimated,ours
+Copiapó,-70.333,-27.366,,1875,21871,counted,https://en.wikipedia.org/wiki/Copiap%C3%B3
+Copiapó,-70.333,-27.366,,1885,15428,counted,https://en.wikipedia.org/wiki/Copiap%C3%B3
+Copiapó,-70.333,-27.366,,1895,15141,counted,https://en.wikipedia.org/wiki/Copiap%C3%B3
+Copiapó,-70.333,-27.366,,1907,17025,counted,https://en.wikipedia.org/wiki/Copiap%C3%B3
+Copiapó,-70.333,-27.366,,1920,13842,counted,https://en.wikipedia.org/wiki/Copiap%C3%B3
+Copiapó,-70.333,-27.366,,1930,14962,counted,https://en.wikipedia.org/wiki/Copiap%C3%B3
+Copiapó,-70.333,-27.366,,1940,21731,counted,https://en.wikipedia.org/wiki/Copiap%C3%B3
+Copiapó,-70.333,-27.366,,1952,26138,counted,https://en.wikipedia.org/wiki/Copiap%C3%B3
+Vallenar,-70.758,-28.571,,1870,5000,estimated,ours
+Vallenar,-70.758,-28.571,,1895,5052,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Vallenar,-70.758,-28.571,,1910,5000,estimated,ours
+Vallenar,-70.758,-28.571,,1950,11000,estimated,ours
+Taltal,-70.483,-25.4,1877,1895,5834,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Taltal,-70.483,-25.4,1877,1910,12000,estimated,ours
+Taltal,-70.483,-25.4,1877,1950,7000,estimated,ours
+Antofagasta,-70.4,-23.65,,1870,400,estimated,ours
+Antofagasta,-70.4,-23.65,,1885,7588,counted,https://en.wikipedia.org/wiki/Antofagasta
+Antofagasta,-70.4,-23.65,,1895,13530,counted,https://en.wikipedia.org/wiki/Antofagasta
+Antofagasta,-70.4,-23.65,,1907,32496,counted,https://en.wikipedia.org/wiki/Antofagasta
+Antofagasta,-70.4,-23.65,,1920,53531,counted,https://en.wikipedia.org/wiki/Antofagasta
+Antofagasta,-70.4,-23.65,,1930,53591,counted,https://en.wikipedia.org/wiki/Antofagasta
+Antofagasta,-70.4,-23.65,,1940,49106,counted,https://en.wikipedia.org/wiki/Antofagasta
+Antofagasta,-70.4,-23.65,,1952,62272,counted,https://en.wikipedia.org/wiki/Antofagasta
+Antofagasta,-70.4,-23.65,,1960,88597,counted,https://en.wikipedia.org/wiki/Antofagasta
+Calama,-68.933,-22.467,,1870,600,estimated,ours
+Calama,-68.933,-22.467,,1885,3083,counted,"https://en.wikipedia.org/wiki/Calama,_Chile"
+Calama,-68.933,-22.467,,1895,5061,counted,"https://en.wikipedia.org/wiki/Calama,_Chile"
+Calama,-68.933,-22.467,,1907,9525,counted,"https://en.wikipedia.org/wiki/Calama,_Chile"
+Calama,-68.933,-22.467,,1920,19403,counted,"https://en.wikipedia.org/wiki/Calama,_Chile"
+Calama,-68.933,-22.467,,1930,24257,counted,"https://en.wikipedia.org/wiki/Calama,_Chile"
+Calama,-68.933,-22.467,,1940,30300,counted,"https://en.wikipedia.org/wiki/Calama,_Chile"
+Calama,-68.933,-22.467,,1952,44563,counted,"https://en.wikipedia.org/wiki/Calama,_Chile"
+Tocopilla,-70.196,-22.089,,1870,1000,estimated,ours
+Tocopilla,-70.196,-22.089,,1895,3383,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Tocopilla,-70.196,-22.089,,1910,5000,estimated,ours
+Tocopilla,-70.196,-22.089,,1950,20000,estimated,ours
+Iquique,-70.15,-20.217,,1870,9000,estimated,ours
+Iquique,-70.15,-20.217,,1885,18013,counted,https://en.wikipedia.org/wiki/Iquique
+Iquique,-70.15,-20.217,,1895,35007,counted,https://en.wikipedia.org/wiki/Iquique
+Iquique,-70.15,-20.217,,1907,41681,counted,https://en.wikipedia.org/wiki/Iquique
+Iquique,-70.15,-20.217,,1920,38375,counted,https://en.wikipedia.org/wiki/Iquique
+Iquique,-70.15,-20.217,,1930,48186,counted,https://en.wikipedia.org/wiki/Iquique
+Iquique,-70.15,-20.217,,1940,39282,counted,https://en.wikipedia.org/wiki/Iquique
+Iquique,-70.15,-20.217,,1952,40934,counted,https://en.wikipedia.org/wiki/Iquique
+Los Ángeles,-72.35,-37.467,,1870,6000,estimated,ours
+Los Ángeles,-72.35,-37.467,,1895,7868,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Los Ángeles,-72.35,-37.467,,1910,10000,estimated,ours
+Los Ángeles,-72.35,-37.467,,1950,28000,estimated,ours
+Angol,-72.717,-37.8,,1875,7969,counted,https://en.wikipedia.org/wiki/Angol
+Angol,-72.717,-37.8,,1885,10960,counted,https://en.wikipedia.org/wiki/Angol
+Angol,-72.717,-37.8,,1895,12647,counted,https://en.wikipedia.org/wiki/Angol
+Angol,-72.717,-37.8,,1907,14219,counted,https://en.wikipedia.org/wiki/Angol
+Angol,-72.717,-37.8,,1920,16790,counted,https://en.wikipedia.org/wiki/Angol
+Angol,-72.717,-37.8,,1930,21034,counted,https://en.wikipedia.org/wiki/Angol
+Angol,-72.717,-37.8,,1940,25452,counted,https://en.wikipedia.org/wiki/Angol
+Angol,-72.717,-37.8,,1952,27551,counted,https://en.wikipedia.org/wiki/Angol
+Temuco,-72.667,-38.733,1881,1895,7078,counted,https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chile
+Temuco,-72.667,-38.733,1881,1910,25000,estimated,ours
+Temuco,-72.667,-38.733,1881,1950,85000,estimated,ours
+Valdivia,-73.246,-39.814,,1875,8711,counted,https://en.wikipedia.org/wiki/Valdivia
+Valdivia,-73.246,-39.814,,1885,10340,counted,https://en.wikipedia.org/wiki/Valdivia
+Valdivia,-73.246,-39.814,,1895,16360,counted,https://en.wikipedia.org/wiki/Valdivia
+Valdivia,-73.246,-39.814,,1907,24703,counted,https://en.wikipedia.org/wiki/Valdivia
+Valdivia,-73.246,-39.814,,1920,38440,counted,https://en.wikipedia.org/wiki/Valdivia
+Valdivia,-73.246,-39.814,,1930,48018,counted,https://en.wikipedia.org/wiki/Valdivia
+Valdivia,-73.246,-39.814,,1940,49481,counted,https://en.wikipedia.org/wiki/Valdivia
+Valdivia,-73.246,-39.814,,1952,62363,counted,https://en.wikipedia.org/wiki/Valdivia
+Rio de Janeiro,-43.206,-22.911,,1872,274972,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Rio de Janeiro,-43.206,-22.911,,1890,520000,estimated,ours
+Rio de Janeiro,-43.206,-22.911,,1900,746749,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Rio de Janeiro,-43.206,-22.911,,1910,930000,estimated,ours
+Rio de Janeiro,-43.206,-22.911,,1920,1157873,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Rio de Janeiro,-43.206,-22.911,,1940,1519010,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Rio de Janeiro,-43.206,-22.911,,1950,2303063,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São Paulo,-46.633,-23.55,,1872,31385,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São Paulo,-46.633,-23.55,,1890,120000,estimated,ours
+São Paulo,-46.633,-23.55,,1900,239820,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São Paulo,-46.633,-23.55,,1910,370000,estimated,ours
+São Paulo,-46.633,-23.55,,1920,579033,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São Paulo,-46.633,-23.55,,1940,1258482,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São Paulo,-46.633,-23.55,,1950,2052142,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Santos,-46.325,-23.937,,1872,9191,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Santos,-46.325,-23.937,,1890,27000,estimated,ours
+Santos,-46.325,-23.937,,1900,50389,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Santos,-46.325,-23.937,,1910,72000,estimated,ours
+Santos,-46.325,-23.937,,1920,102589,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Santos,-46.325,-23.937,,1940,157781,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Santos,-46.325,-23.937,,1950,198981,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Campinas,-47.061,-22.906,,1872,31397,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Campinas,-47.061,-22.906,,1890,51000,estimated,ours
+Campinas,-47.061,-22.906,,1900,67694,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Campinas,-47.061,-22.906,,1910,88000,estimated,ours
+Campinas,-47.061,-22.906,,1920,115602,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Campinas,-47.061,-22.906,,1940,84055,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Campinas,-47.061,-22.906,,1950,106834,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Jundiaí,-46.884,-23.186,,1872,7805,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Jundiaí,-46.884,-23.186,,1890,12000,estimated,ours
+Jundiaí,-46.884,-23.186,,1900,14990,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Jundiaí,-46.884,-23.186,,1910,26000,estimated,ours
+Jundiaí,-46.884,-23.186,,1920,44437,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Jundiaí,-46.884,-23.186,,1940,31087,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Jundiaí,-46.884,-23.186,,1950,39014,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Sorocaba,-47.458,-23.502,,1872,13999,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Sorocaba,-47.458,-23.502,,1890,17000,estimated,ours
+Sorocaba,-47.458,-23.502,,1900,18562,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Sorocaba,-47.458,-23.502,,1910,28000,estimated,ours
+Sorocaba,-47.458,-23.502,,1920,43323,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Sorocaba,-47.458,-23.502,,1940,55039,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Sorocaba,-47.458,-23.502,,1950,77049,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Ribeirão Preto,-47.807,-21.178,,1872,5552,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Ribeirão Preto,-47.807,-21.178,,1890,25000,estimated,ours
+Ribeirão Preto,-47.807,-21.178,,1900,59195,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Ribeirão Preto,-47.807,-21.178,,1910,64000,estimated,ours
+Ribeirão Preto,-47.807,-21.178,,1920,68838,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Ribeirão Preto,-47.807,-21.178,,1940,48017,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Ribeirão Preto,-47.807,-21.178,,1950,65334,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São Carlos,-47.89,-22.017,,1872,6897,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São Carlos,-47.89,-22.017,,1890,26000,estimated,ours
+São Carlos,-47.89,-22.017,,1900,55729,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São Carlos,-47.89,-22.017,,1910,55000,estimated,ours
+São Carlos,-47.89,-22.017,,1920,54225,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São Carlos,-47.89,-22.017,,1940,25746,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São Carlos,-47.89,-22.017,,1950,32703,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Araraquara,-48.176,-21.794,,1872,9767,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Araraquara,-48.176,-21.794,,1890,20000,estimated,ours
+Araraquara,-48.176,-21.794,,1900,28900,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Araraquara,-48.176,-21.794,,1910,37000,estimated,ours
+Araraquara,-48.176,-21.794,,1920,48119,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Araraquara,-48.176,-21.794,,1940,33172,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Araraquara,-48.176,-21.794,,1950,36476,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Bauru,-49.061,-22.315,1896,1900,7815,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Bauru,-49.061,-22.315,1896,1910,13000,estimated,ours
+Bauru,-49.061,-22.315,1896,1920,20386,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Bauru,-49.061,-22.315,1896,1940,33891,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Bauru,-49.061,-22.315,1896,1950,52557,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Taubaté,-45.556,-23.025,,1872,20847,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Taubaté,-45.556,-23.025,,1890,30000,estimated,ours
+Taubaté,-45.556,-23.025,,1900,36723,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Taubaté,-45.556,-23.025,,1910,41000,estimated,ours
+Taubaté,-45.556,-23.025,,1920,45445,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Taubaté,-45.556,-23.025,,1940,28309,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Taubaté,-45.556,-23.025,,1950,35960,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São José dos Campos,-45.887,-23.179,,1872,15154,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São José dos Campos,-45.887,-23.179,,1890,17000,estimated,ours
+São José dos Campos,-45.887,-23.179,,1900,18122,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São José dos Campos,-45.887,-23.179,,1910,24000,estimated,ours
+São José dos Campos,-45.887,-23.179,,1920,30681,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São José dos Campos,-45.887,-23.179,,1940,14474,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+São José dos Campos,-45.887,-23.179,,1950,26600,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Petrópolis,-43.179,-22.505,,1872,7219,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Petrópolis,-43.179,-22.505,,1890,22000,estimated,ours
+Petrópolis,-43.179,-22.505,,1900,39695,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Petrópolis,-43.179,-22.505,,1910,52000,estimated,ours
+Petrópolis,-43.179,-22.505,,1920,67574,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Petrópolis,-43.179,-22.505,,1940,55006,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Petrópolis,-43.179,-22.505,,1950,75957,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Niterói,-43.104,-22.883,,1872,47548,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Niterói,-43.104,-22.883,,1890,36000,estimated,ours
+Niterói,-43.104,-22.883,,1900,30869,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Niterói,-43.104,-22.883,,1910,52000,estimated,ours
+Niterói,-43.104,-22.883,,1920,86238,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Niterói,-43.104,-22.883,,1940,124507,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Niterói,-43.104,-22.883,,1950,170868,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Juiz de Fora,-43.349,-21.762,,1872,38336,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Juiz de Fora,-43.349,-21.762,,1890,67000,estimated,ours
+Juiz de Fora,-43.349,-21.762,,1900,91119,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Juiz de Fora,-43.349,-21.762,,1910,100000,estimated,ours
+Juiz de Fora,-43.349,-21.762,,1920,118166,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Juiz de Fora,-43.349,-21.762,,1940,73537,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Juiz de Fora,-43.349,-21.762,,1950,87936,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Volta Redonda,-44.104,-22.523,1941,1950,25000,estimated,ours
+Barra Mansa,-44.171,-22.544,,1872,25766,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Barra Mansa,-44.171,-22.544,,1890,23000,estimated,ours
+Barra Mansa,-44.171,-22.544,,1900,21926,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Barra Mansa,-44.171,-22.544,,1910,24000,estimated,ours
+Barra Mansa,-44.171,-22.544,,1920,26622,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Barra Mansa,-44.171,-22.544,,1940,12460,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Barra Mansa,-44.171,-22.544,,1950,56221,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Vassouras,-43.663,-22.404,,1872,39253,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Vassouras,-43.663,-22.404,,1890,37000,estimated,ours
+Vassouras,-43.663,-22.404,,1900,35786,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Vassouras,-43.663,-22.404,,1910,46000,estimated,ours
+Vassouras,-43.663,-22.404,,1920,59551,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Vassouras,-43.663,-22.404,,1940,17661,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Vassouras,-43.663,-22.404,,1950,18520,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Curitiba,-49.271,-25.43,,1872,12651,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Curitiba,-49.271,-25.43,,1890,31000,estimated,ours
+Curitiba,-49.271,-25.43,,1900,49755,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Curitiba,-49.271,-25.43,,1910,63000,estimated,ours
+Curitiba,-49.271,-25.43,,1920,78986,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Curitiba,-49.271,-25.43,,1940,102898,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Curitiba,-49.271,-25.43,,1950,138178,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Paranaguá,-48.509,-25.521,,1872,12140,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Paranaguá,-48.509,-25.521,,1890,11000,estimated,ours
+Paranaguá,-48.509,-25.521,,1900,10075,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Paranaguá,-48.509,-25.521,,1910,14000,estimated,ours
+Paranaguá,-48.509,-25.521,,1920,18998,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Paranaguá,-48.509,-25.521,,1940,14317,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Paranaguá,-48.509,-25.521,,1950,16376,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Ponta Grossa,-50.158,-25.099,,1872,8603,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Ponta Grossa,-50.158,-25.099,,1890,8400,estimated,ours
+Ponta Grossa,-50.158,-25.099,,1900,8335,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Ponta Grossa,-50.158,-25.099,,1910,13000,estimated,ours
+Ponta Grossa,-50.158,-25.099,,1920,20171,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Ponta Grossa,-50.158,-25.099,,1940,29587,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Ponta Grossa,-50.158,-25.099,,1950,43094,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Londrina,-51.163,-23.31,1929,1940,19100,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Londrina,-51.163,-23.31,1929,1950,34230,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Joinville,-48.844,-26.32,,1872,7650,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Joinville,-48.844,-26.32,,1890,14000,estimated,ours
+Joinville,-48.844,-26.32,,1900,18587,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Joinville,-48.844,-26.32,,1910,28000,estimated,ours
+Joinville,-48.844,-26.32,,1920,42854,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Joinville,-48.844,-26.32,,1940,17569,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Joinville,-48.844,-26.32,,1950,21390,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Blumenau,-49.05,-26.933,,1870,6000,estimated,ours
+Blumenau,-49.05,-26.933,,1890,18000,estimated,ours
+Blumenau,-49.05,-26.933,,1900,35421,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Blumenau,-49.05,-26.933,,1910,51000,estimated,ours
+Blumenau,-49.05,-26.933,,1920,72213,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Blumenau,-49.05,-26.933,,1940,14640,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Blumenau,-49.05,-26.933,,1950,24443,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Florianópolis,-48.558,-27.593,,1872,25709,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Florianópolis,-48.558,-27.593,,1890,30000,estimated,ours
+Florianópolis,-48.558,-27.593,,1900,32229,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Florianópolis,-48.558,-27.593,,1910,37000,estimated,ours
+Florianópolis,-48.558,-27.593,,1920,41338,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Florianópolis,-48.558,-27.593,,1940,29764,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Florianópolis,-48.558,-27.593,,1950,48264,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Lages,-50.326,-27.816,,1872,8488,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Lages,-50.326,-27.816,,1890,14000,estimated,ours
+Lages,-50.326,-27.816,,1900,18875,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Lages,-50.326,-27.816,,1910,27000,estimated,ours
+Lages,-50.326,-27.816,,1920,37314,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Lages,-50.326,-27.816,,1940,9279,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Lages,-50.326,-27.816,,1950,17337,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Porto Alegre,-51.23,-30.033,,1872,43998,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Porto Alegre,-51.23,-30.033,,1890,61000,estimated,ours
+Porto Alegre,-51.23,-30.033,,1900,73674,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Porto Alegre,-51.23,-30.033,,1910,110000,estimated,ours
+Porto Alegre,-51.23,-30.033,,1920,179263,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Porto Alegre,-51.23,-30.033,,1940,263012,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Porto Alegre,-51.23,-30.033,,1950,375049,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Pelotas,-52.343,-31.772,,1872,21258,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Pelotas,-52.343,-31.772,,1890,34000,estimated,ours
+Pelotas,-52.343,-31.772,,1900,44881,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Pelotas,-52.343,-31.772,,1910,61000,estimated,ours
+Pelotas,-52.343,-31.772,,1920,82294,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Pelotas,-52.343,-31.772,,1940,66293,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Pelotas,-52.343,-31.772,,1950,81863,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Rio Grande,-52.099,-32.035,,1872,21062,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Rio Grande,-52.099,-32.035,,1890,26000,estimated,ours
+Rio Grande,-52.099,-32.035,,1900,29492,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Rio Grande,-52.099,-32.035,,1910,40000,estimated,ours
+Rio Grande,-52.099,-32.035,,1920,53607,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Rio Grande,-52.099,-32.035,,1940,51331,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Rio Grande,-52.099,-32.035,,1950,65950,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Santa Maria,-53.8,-29.683,,1872,8258,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Santa Maria,-53.8,-29.683,,1890,19000,estimated,ours
+Santa Maria,-53.8,-29.683,,1900,30185,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Santa Maria,-53.8,-29.683,,1910,42000,estimated,ours
+Santa Maria,-53.8,-29.683,,1920,57469,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Santa Maria,-53.8,-29.683,,1940,41688,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Santa Maria,-53.8,-29.683,,1950,47904,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Passo Fundo,-52.4,-28.25,,1872,17444,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Passo Fundo,-52.4,-28.25,,1890,20000,estimated,ours
+Passo Fundo,-52.4,-28.25,,1900,21374,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Passo Fundo,-52.4,-28.25,,1910,40000,estimated,ours
+Passo Fundo,-52.4,-28.25,,1920,74646,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Passo Fundo,-52.4,-28.25,,1940,20584,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Passo Fundo,-52.4,-28.25,,1950,31229,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Caxias do Sul,-51.179,-29.168,1875,1890,13000,estimated,ours
+Caxias do Sul,-51.179,-29.168,1875,1900,24997,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Caxias do Sul,-51.179,-29.168,1875,1910,29000,estimated,ours
+Caxias do Sul,-51.179,-29.168,1875,1920,33773,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Caxias do Sul,-51.179,-29.168,1875,1940,20123,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Caxias do Sul,-51.179,-29.168,1875,1950,35803,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Bagé,-54.107,-31.331,,1872,21768,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Bagé,-54.107,-31.331,,1890,26000,estimated,ours
+Bagé,-54.107,-31.331,,1900,28956,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Bagé,-54.107,-31.331,,1910,37000,estimated,ours
+Bagé,-54.107,-31.331,,1920,46298,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Bagé,-54.107,-31.331,,1940,33125,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Bagé,-54.107,-31.331,,1950,36325,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Uruguaiana,-57.088,-29.755,,1872,7366,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Uruguaiana,-57.088,-29.755,,1890,15000,estimated,ours
+Uruguaiana,-57.088,-29.755,,1900,23194,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Uruguaiana,-57.088,-29.755,,1910,28000,estimated,ours
+Uruguaiana,-57.088,-29.755,,1920,32642,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Uruguaiana,-57.088,-29.755,,1940,22176,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Uruguaiana,-57.088,-29.755,,1950,33326,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Sant'Ana do Livramento,-55.533,-30.89,,1872,10075,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Sant'Ana do Livramento,-55.533,-30.89,,1890,17000,estimated,ours
+Sant'Ana do Livramento,-55.533,-30.89,,1900,21843,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Sant'Ana do Livramento,-55.533,-30.89,,1910,29000,estimated,ours
+Sant'Ana do Livramento,-55.533,-30.89,,1920,37451,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Sant'Ana do Livramento,-55.533,-30.89,,1940,26995,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Sant'Ana do Livramento,-55.533,-30.89,,1950,30113,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Criciúma,-49.37,-28.677,1880,1890,600,estimated,ours
+Criciúma,-49.37,-28.677,1880,1910,2000,estimated,ours
+Criciúma,-49.37,-28.677,1880,1940,4845,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Criciúma,-49.37,-28.677,1880,1950,9298,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Itararé,-49.332,-24.113,,1870,2000,estimated,ours
+Itararé,-49.332,-24.113,,1890,4000,estimated,ours
+Itararé,-49.332,-24.113,,1900,6994,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Itararé,-49.332,-24.113,,1910,7400,estimated,ours
+Itararé,-49.332,-24.113,,1920,7820,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Itararé,-49.332,-24.113,,1940,5033,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Itararé,-49.332,-24.113,,1950,9177,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Botucatu,-48.445,-22.886,,1872,16979,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Botucatu,-48.445,-22.886,,1890,22000,estimated,ours
+Botucatu,-48.445,-22.886,,1900,26047,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Botucatu,-48.445,-22.886,,1910,29000,estimated,ours
+Botucatu,-48.445,-22.886,,1920,33405,other bounds,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Botucatu,-48.445,-22.886,,1940,20305,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Botucatu,-48.445,-22.886,,1950,24309,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Presidente Prudente,-51.389,-22.126,1917,1940,17927,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
+Presidente Prudente,-51.389,-22.126,1917,1950,28352,counted,https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/evolucao_da_divisao_territorial_do_brasil/evolucao_da_divisao_territorial_do_brasil_1872_2010/evolucao_da_populacao_segundo_os_municipios.pdf
