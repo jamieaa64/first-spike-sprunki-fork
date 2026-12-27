@@ -91,16 +91,16 @@ No game went under. The lowest cash in any of them was £623. With the British e
 
 ### Forty years in South America
 
-**Measured 2026-12-26**, with **borrowed engines**: the map sold the British ones, having none of its own yet. An automatic player, the one that buys whichever line or service promises most, ran **one game** from each first year, with friendly rivals. One game shows little about the spread. Money is in dollars.
+**Measured 2026-12-26**, with the map's own locomotives. An automatic player, the one that buys whichever line or service promises most, ran **one game** from each first year, with friendly rivals. One game shows little about the spread. Money is in dollars.
 
 | First year | Trains after 10, 20 and 30 years | Worth after 10 years | Worth after 30 years | Worth after 40 years | After 40, in money of 1872 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 1870 | 20, 23, 30 | 247,533 | 1,017,335 | 1,503,096 | 1,933,000 |
-| 1890 | 11, 12, 15 | 114,494 | 608,956 | 856,720 | 614,000 |
-| 1910 | 12, 12, 15 | 236,175 | 764,781 | 1,267,856 | 631,000 |
-| 1950 | 11, 26, 27 | 246,756 | 5,401,604 | 8,413,624 | 1,771,000 |
+| 1870 | 14, 17, 18 | 93,256 | 307,634 | 447,492 | 575,000 |
+| 1890 | 8, 9, 13 | 81,283 | 374,055 | 571,240 | 410,000 |
+| 1910 | 18, 29, 30 | 361,352 | 1,816,339 | 2,477,027 | 1,233,000 |
+| 1950 | 11, 13, 25 | 292,457 | 3,501,117 | 6,495,609 | 1,367,000 |
 
-No game went under. The lowest cash in any of them was $331, from 1910. The starts of 1890 and 1910 are the hardest. After five years they had eight and five trains, against fifteen from 1870, and 1950 had three. The games were played before the two lagoons of the south coast were widened by a few squares. The figures should be measured again with the map's own engines.
+No game went under. The lowest cash in any of them was $836, from 1890, which is the hardest start: seven trains after five years. With the British engines the map first borrowed, the starts of 1870, 1890 and 1950 ended richer, at 1,503,096, 856,720 and 8,413,624, and 1910 ended poorer, at 1,267,856. Nothing was tuned to match.
 
 ### Before the later additions
 
