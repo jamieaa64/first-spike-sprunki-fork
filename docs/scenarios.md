@@ -26,7 +26,7 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 
 ## A region
 
-**Current behavior.** Eastern USA, Western USA, England, Central Europe, Japan and South Africa are regions: large maps of real places. They set these fields, and leave `river`, `hills`, `knolls`, `places` and `sites` empty.
+**Current behavior.** Eastern USA, Western USA, England, Central Europe, Japan, South Africa and Australia are regions: large maps of real places. They set these fields, and leave `river`, `hills`, `knolls`, `places` and `sites` empty.
 
 | Field | What it holds |
 | --- | --- |
@@ -78,6 +78,16 @@ South Africa's cities, rivers and founding years are in [south-africa.mjs](../sc
 - **Homes.** Gold, diamonds, coal, ore, sugar, wine, fruit, fish, timber, farms, steel, cars and coal fuel stand only within 14 squares of the towns listed for them. At the start of a game, and when a town is founded, those kinds are placed first: raw producers at up to four of their towns, and one works of each kind. So Johannesburg brings gold when it is founded in 1886.
 
 [Research](research.md#south-africa) describes its city figures.
+
+Australia's towns, rivers and founding years are in [australia.mjs](../scripts/australia.mjs), which writes [australia.ts](../src/regions/australia.ts). These points are its own:
+
+- **Frame.** A square is 5.2 miles. The center is 34.55 south and 149.3 east, the parallels 25 and 42 south, and the map is turned 30 degrees clockwise. It reads Natural Earth's 10 m land.
+- **Rivers.** The Murray, Murrumbidgee, Darling, Goulburn, Hunter, Hawkesbury, Clarence, Brisbane, Burnett, Fitzroy, Derwent, Tamar, Shoalhaven and Snowy, with Natural Earth's `ne_10m_rivers_australia`. Other inland streams are left out.
+- **Salt lakes.** `skipLakes` leaves out Natural Earth's `Alkaline Lake` class here, so Lakes Torrens, Frome and Gairdner are land. They are dry in most years. Other regions keep the class, since Great Salt Lake carries it too.
+- **Heights.** NOAA's ETOPO1 every two minutes, latitude −45 to −9 and longitude 112 to 155, as `latitude,longitude,meters` lines saved as `etopo-australia.csv`. A step of height is 110 meters, measured from the low ground around each square.
+- **Decades.** 16, so a game from 1955 follows its towns to 2005.
+
+[Research](research.md#australia) describes its town figures.
 
 A new layout of industries is dealt again until every kind due by the first year is on the map. An industry with `city` stands in a city even though it needs a certain kind of land, such as a shipyard by the sea.
 

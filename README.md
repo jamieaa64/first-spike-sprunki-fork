@@ -27,6 +27,7 @@ See the [scenario atlas](docs/atlas.md) for town demand, depot locations, freigh
 | Central Europe | 256 × 192 | £9,000 | Build the best railway you can before you retire |
 | Japan | 256 × 192 | ¥10,000 | Build the best railway you can before you retire |
 | South Africa | 256 × 192 | £12,000 | Build the best railway you can before you retire |
+| Australia | 256 × 192 | £12,000 | Build the best railway you can before you retire |
 | Great Divide | 64 × 40 | $9,500 | Serve twenty towns |
 | Iron Valley | 22 × 14 | $8,500 | Serve five towns |
 | Cedar Bend | 28 × 17 | $9,500 | Serve eight towns and deliver ten carloads of furniture |

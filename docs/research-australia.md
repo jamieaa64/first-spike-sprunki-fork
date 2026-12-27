@@ -1,8 +1,8 @@
 # Australia map research
 
-**Proposal.** Gathered on 2026-12-26. The game has no map of Australia yet. The engines are in [the research for Australian locomotives](research-australia-engines.md).
+**Background and proposals.** Gathered on 2026-12-26, before the map was built. What the game now does is in the [operating guide](operations.md#australia), and the choices and departures are in [research](research.md#australia). The engines are in [the research for Australian locomotives](research-australia-engines.md).
 
-The table of 126 towns is not in the project yet. It joins `docs/data/` when the map is built, once the terms of its sources are settled.
+The table of towns is now [australia-cities.csv](data/australia-cities.csv). It drops every populstat figure described below, so the counts of section 3 are of the research table, not of the game's.
 
 **How to read this.** **[F]** = fact with a source. **[E]** = my estimate or measurement. **[S]** = my suggestion. **[U]** = unchecked, from general knowledge. Most [F] links are Wikipedia articles, read as saved text. "Search" beside a link means that I read a search summary of the page, not the page.
 

@@ -76,6 +76,19 @@ An automatic player ran the map for forty years with friendly rivals, before sil
 
 The start of 1886 is the hardest of any map tried. It opens with less cash than 1870, and the player often stayed at four to six trains for decades. It never went under.
 
+### Forty years in Australia
+
+**Measured 2026-12-26**, with the British engines the map borrows for now. An automatic player, the one that buys whichever line or service promises most, ran **one game** from each first year, with friendly rivals. One game shows little about the spread, and the figures should be measured again with the Australian engines. Money is in pounds.
+
+| First year | Trains after 10, 20 and 30 years | Worth after 10 years | Worth after 30 years | Worth after 40 years | After 40, in money of 1872 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1855 | 11, 15, 20 | 104,058 | 431,506 | 627,016 | 903,000 |
+| 1885 | 13, 16, 22 | 176,860 | 809,254 | 1,469,209 | 1,004,000 |
+| 1925 | 7, 9, 12 | 115,599 | 825,653 | 1,434,651 | 545,000 |
+| 1955 | 10, 15, 18 | 260,479 | 2,434,871 | 3,898,773 | 821,000 |
+
+No game went under. The lowest cash in any of them was £688. The start of 1925 ended poorest after prices are allowed for. Nothing was tuned to match another map.
+
 ### Before the later additions
 
 **Measured 2026-12-26**, when pay and costs began to follow what a dollar bought. An automatic player ran each map twice, with friendly rivals and up to 30 trains. Twice a year it tried its likeliest lines and services on a copy of the game and bought the best, if it promised at least 12% a year. It replaced engines at twenty years. It was never dismissed and never went broke. Net worth is in dollars of the day.

@@ -75,6 +75,20 @@ export const southAfricanCompanies = [
     president: 'Hassan Davids',
   },
 ]
+// The railroads of Australia. There the real ones mostly belonged to governments.
+export const australianCompanies = [
+  {
+    id: 'murray-pacific',
+    name: 'Murray & Pacific',
+    president: 'Harriet Penhallow',
+  },
+  {
+    id: 'great-dividing',
+    name: 'Great Dividing',
+    president: 'Angus Quillfeather',
+  },
+  { id: 'bass-coral', name: 'Bass & Coral', president: 'Edith Marrable' },
+]
 export const rivalCash = 8500
 // What a rival pays for the trains on a new route, and keeps in hand.
 export const rivalTrains = 1600

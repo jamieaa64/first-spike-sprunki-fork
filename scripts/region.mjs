@@ -13,8 +13,8 @@
 // A region may also name its own coast (ne_10m_land) and more rivers
 // (ne_10m_rivers_europe), from Natural Earth. It can turn the map (`rotate`),
 // keep only some of the land (`islands`), hold a strait open (`straits`), add
-// rivers and lakes that Natural Earth lacks (`courses`, `lakes`) and list more
-// decades of cities (`decades`).
+// rivers and lakes that Natural Earth lacks (`courses`, `lakes`), leave out a
+// class of lake (`skipLakes`) and list more decades of cities (`decades`).
 // United States Historical City Populations, 1790-2010 (public domain), from
 // the Census Bureau and Erik Steiner, Spatial History Project, Stanford:
 //   https://github.com/cestastanford/historical-us-city-populations
@@ -106,7 +106,9 @@ const kept = (features) =>
 // A small country needs a finer coast.
 const land = fill(kept(json(region.coast ?? 'ne_50m_land')))
 const lakes = fill([
-  ...json('ne_50m_lakes'),
+  ...json('ne_50m_lakes').filter(
+    ({ properties }) => !region.skipLakes?.includes(properties.featurecla),
+  ),
   ...(region.lakes ?? []).map((ring) => ({
     geometry: { type: 'Polygon', coordinates: [ring] },
   })),
