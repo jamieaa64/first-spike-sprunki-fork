@@ -15,5 +15,4 @@ The owner also asked to see plainly whether signals are on, and suggested that g
 ## Next
 
 - The owner and a second player try it.
-- The station study has five proposals of its own. The owner has not chosen yet.
 - Undo is forgotten when another train is opened.

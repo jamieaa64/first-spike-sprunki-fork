@@ -1,6 +1,7 @@
 import { waiting, type Board } from './board'
 import { industryType } from './growth.ts'
-import { goods, type Cargo, type Industry } from './market'
+import { goods, type Cargo, type Catchment, type Industry } from './market'
+import { seats } from './passengers'
 import type { Block } from './signals'
 import { isSteam, profile } from './locomotives'
 import Phaser from 'phaser'
@@ -60,6 +61,8 @@ export function launch(
   state: State,
   plan: () => {
     grid: boolean
+    // Whether to draw what waits at every station.
+    loads: boolean
     tiles: Board
     square: number
     points: number[]
@@ -934,6 +937,21 @@ export function launch(
     }
     ctx.restore()
   }
+  const row = 11
+  // What waits at a station, in carloads. Only one cargo if one is given.
+  function pilesAt(i: number, area: Catchment, only: Cargo | null) {
+    const { goods: freight, mail, riders } = waiting(state, i, area)
+    return [
+      ...(only ? [] : [{ cargo: null, amount: (riders ?? 0) / seats }]),
+      { cargo: 'Mail' as const, amount: mail ?? 0 },
+      ...freight.map(({ cargo, loads }) => ({ cargo, amount: loads })),
+    ]
+      .filter(({ cargo, amount }) => amount && (!only || cargo === only))
+      .map(({ cargo, amount }) => ({
+        amount,
+        color: cargo ? goods[cargo].color : '#243f5a',
+      }))
+  }
   // Whether a spot between two squares is past a tunnel's portal.
   function underground(from: number, to: number, a: number, b: number) {
     if (!isTunnel(state, from, to)) return false
@@ -946,6 +964,7 @@ export function launch(
   function update() {
     const {
       grid,
+      loads: everyLoad,
       tiles,
       square,
       points,
@@ -1124,7 +1143,7 @@ export function launch(
     const ranked = region
       ? [...all].sort((a, b) => weight(b.i) - weight(a.i))
       : all
-    const names: { left: number; top: number; w: number }[] = []
+    const names: { left: number; top: number; w: number; h: number }[] = []
     // The markers first, so that none covers a name.
     const marked = ranked.flatMap((place) => {
       const { x, y, p: center, rural, hidden, absent, i } = place
@@ -1195,20 +1214,15 @@ export function launch(
       // stations and in Markets.
       const made = !!cargo && outputs.includes(cargo)
       const wanted = !!cargo && buys.includes(cargo)
-      const loads = built
-        ? waiting(state, i, areas[i]).goods.find((g) => g.cargo === cargo)?.loads
-        : undefined
+      // A row for each cargo that waits at a station, with a box for each
+      // carload, four at most, as in the original.
+      const piles = built && (everyLoad || cargo) ? pilesAt(i, areas[i], everyLoad ? null : cargo) : []
+      const wide = 13 * Math.max(1, ...piles.map(({ amount }) => Math.min(4, Math.ceil(amount)))) + 5
       const lines =
         far || hidden
           ? []
           : [
-              (made || loads) && {
-                text:
-                  loads === undefined
-                    ? 'Makes ' + cargo
-                    : 'Waiting ' + loads + ' ' + cargo,
-                color: '#ffdc65',
-              },
+              made && !built && { text: 'Makes ' + cargo, color: '#ffdc65' },
               wanted && { text: 'Buys ' + cargo, color: '#b8f5ff' },
             ].filter((line) => !!line)
       if (made || wanted) {
@@ -1220,18 +1234,26 @@ export function launch(
       }
       const top = Math.min(
         (region || narrow > 1) && far ? y / letters + 9 : (y + (far ? 30 : 62)) / letters,
-        height / letters - 28 - 16 * print * lines.length,
+        height / letters - 28 - 16 * print * lines.length - row * piles.length,
       )
       if ((region || narrow > 1) && far) {
-        const box = { left: mid - w / 2, top, w }
-        const covers = names.some(
-          (other) =>
-            other.left < box.left + box.w &&
-            box.left < other.left + other.w &&
-            Math.abs(other.top - box.top) < 26,
+        const boxes = [
+          { left: mid - w / 2, top, w, h: 26 },
+          ...(piles.length
+            ? [{ left: mid - wide / 2, top: top + 26, w: wide, h: row * piles.length }]
+            : []),
+        ]
+        const covers = names.some((other) =>
+          boxes.some(
+            (box) =>
+              other.left < box.left + box.w &&
+              box.left < other.left + other.w &&
+              box.top < other.top + other.h &&
+              other.top < box.top + box.h,
+          ),
         )
         if (covers) return ctx.restore()
-        names.push(box)
+        names.push(...boxes)
       }
       tag(mid - w / 2, top, w, 26, target)
       rect(
@@ -1243,6 +1265,28 @@ export function launch(
       )
       ctx.fillStyle = '#fff4cf'
       ctx.fillText(name, mid, top + 19)
+      if (piles.length) {
+        const left = mid - wide / 2
+        const under = top + 26
+        tag(left, under, wide, row * piles.length + 2, target)
+        // The edge tells of double rates, or of half rates in a rate war.
+        rect(
+          left - 2,
+          under,
+          wide + 4,
+          row * piles.length + 4,
+          state.wars[i] ? '#a3150d' : sim.doubled(state, i) ? '#f0c04a' : '#28382d',
+        )
+        rect(left, under, wide, row * piles.length + 2, '#fffaf0')
+        piles.forEach(({ color, amount }, k) => {
+          for (let n = 0; n < Math.min(4, Math.ceil(amount)); n++) {
+            const [a, b] = [left + 3 + 13 * n, under + 2 + row * k]
+            rect(a, b, 12, 9, '#28382d')
+            rect(a + 1, b + 1, 10, 7, '#fffaf0')
+            rect(a + 1, b + 1, 10 * Math.min(1, amount - n), 7, color)
+          }
+        })
+      }
       // What there is to ship, and what sells here.
       ctx.font = `bold ${12 * print}px Arial`
       lines.forEach(({ text, color }, k) => {
@@ -1251,7 +1295,7 @@ export function launch(
           wide / 2,
           Math.min(width / letters - wide / 2, mid),
         )
-        const y = top + 26 + 16 * print * k
+        const y = top + 26 + (piles.length ? row * piles.length + 4 : 0) + 16 * print * k
         tag(at - wide / 2, y, wide, 16 * print, { ...target, cargo: cargo! })
         rect(at - wide / 2, y, wide, 16 * print, color)
         ctx.fillStyle = '#28382d'

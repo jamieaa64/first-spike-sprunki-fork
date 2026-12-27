@@ -869,6 +869,23 @@ const stops = computed(() =>
   towns.value.map((t, i) => ({ ...t, i })).filter((t) => state.stations[t.i] >= 0),
 )
 const grid = ref(true)
+// Whether the map draws what waits at each station. Remembered, but off at
+// first, since the map should be easy to read.
+const loadsKey = 'first-spike:loads'
+const loads = ref(false)
+try {
+  loads.value = localStorage.getItem(loadsKey) === 'on'
+} catch {
+  // Without storage it is off each time.
+}
+function showLoads() {
+  loads.value = !loads.value
+  try {
+    localStorage.setItem(loadsKey, loads.value ? 'on' : 'off')
+  } catch {
+    // It still changes for this visit.
+  }
+}
 let reel = moments(engineRoom, railway)
 // Moves with every step of the clock, for what has to run smoothly.
 const clockTime = ref(railway.time)
@@ -1807,6 +1824,7 @@ onMounted(() => {
     railway,
     () => ({
       grid: grid.value,
+      loads: loads.value,
       tiles: tiles.value,
       square: square.value,
       points: drawing.value
@@ -2018,6 +2036,14 @@ onUnmounted(() => {
           @click="grid = !grid"
         >
           Grid
+        </button>
+        <button
+          :class="{ on: loads }"
+          :aria-pressed="loads"
+          title="Draw what waits at each of your stations"
+          @click="showLoads"
+        >
+          Loads
         </button>
         <span class="zoom" role="group" aria-label="Map zoom">
           <button aria-label="Zoom out" title="Zoom out" @click="map?.zoomOut()">
