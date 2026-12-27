@@ -113,9 +113,12 @@ test('each map is quiet in its own wars, with a line at each end', () => {
     ['europe', [1939, 9], [1945, 5]],
     ['japan', [1937, 7], [1945, 8]],
   ]
+  // Printed the month after, with months counted from 0.
+  const wire = (map, year, month) =>
+    oddNews(map, year + (month === 12 ? 1 : 0), month % 12, [])
   for (const [map, from, to] of wars) {
-    assert.match(oddNews(map, ...from, []), /war/i)
-    assert.match(oddNews(map, ...to, []), /war/i)
+    assert.match(wire(map, ...from), /war/i)
+    assert.match(wire(map, ...to), /war/i)
     for (let year = from[0]; year <= to[0]; year++)
       for (let month = 0; month < 12; month++) {
         assert.equal(visitor(map, year, month), null)
@@ -124,5 +127,5 @@ test('each map is quiet in its own wars, with a line at each end', () => {
   }
   // Another country's war is not this one's.
   assert.ok(!solemn('england', 1863) && !solemn('western-usa', 1915))
-  assert.match(oddNews('eastern-usa', 1865, 12, []), /Slavery/)
+  assert.match(wire('eastern-usa', 1865, 12), /Slavery/)
 })

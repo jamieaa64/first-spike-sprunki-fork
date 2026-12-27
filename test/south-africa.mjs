@@ -288,7 +288,8 @@ test('the news is plain, and the quiet years have no fun', () => {
     for (let y = from; y <= to; y++) {
       assert.ok(solemn('south-africa', y))
       for (let month = 0; month < 12; month++) {
-        if (news(y, month, ['Paarl'])) lines++
+        // The first January may still bring last December's news.
+        if ((y > from || month) && news(y, month, ['Paarl'])) lines++
         assert.equal(visitor('south-africa', y, month), null)
       }
     }

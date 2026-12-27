@@ -158,7 +158,7 @@ const australia: Headline[] = [
     12,
     'Women have won the vote for the federal parliament, though most who are not white are still shut out.',
   ],
-  [1906, 12, "Pacific Islanders who cut Queensland's cane now face deportation."],
+  [1906, 11, "Pacific Islanders who cut Queensland's cane now face deportation."],
   [1910, 10, 'Ten tunnels have replaced the Lithgow Zig Zag.'],
   [1913, 3, 'The new capital has been named Canberra.'],
   [1925, 7, 'Cars are now built at Geelong.'],
@@ -181,7 +181,7 @@ const australia: Headline[] = [
   [1973, 10, 'The Sydney Opera House has opened.'],
   [1983, 9, "Australia II has won the America's Cup."],
   [1992, 6, "The High Court has found that Eddie Mabo's people held their land all along."],
-  [1995, 12, 'One gauge now joins the mainland capitals.'],
+  [1995, 11, 'One gauge now joins the mainland capitals.'],
   [2000, 9, 'The Olympic Games have opened in Sydney.'],
   [2008, 2, 'Parliament has apologized to the Stolen Generations.'],
 ]
@@ -254,7 +254,8 @@ export function oddNews(
   served: string[],
 ) {
   const wire = (wires[map] ?? america).find(
-    ([y, m]) => y === year && m === month,
+    // December's news comes out as the next year begins.
+    ([y, m]) => y + (m === 12 ? 1 : 0) === year && m % 12 === month,
   )
   if (wire) return wire[2]
   if (solemn(map, year)) return ''
