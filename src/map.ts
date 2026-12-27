@@ -89,6 +89,8 @@ export function launch(
   point: (p: number) => void,
   drag: (p: number) => void,
   crossing: (train: State['trains'][number], a: number, b: number) => void,
+  // The size of the view, if it is not the usual one.
+  sized?: { width: number; height: number },
 ) {
   const {
     towns,
@@ -122,8 +124,9 @@ export function launch(
   const centers = new Set(towns.map(({ p }) => p))
   const width = cols * size,
     height = rows * size
-  const view = viewSize(sim)
-  const farthest = Math.min(view.width / width, view.height / height)
+  const view = sized ?? viewSize(sim)
+  const fitted = () => Math.min(view.width / width, view.height / height)
+  let farthest = fitted()
   // The upper left corner of the view and the scale. Neither is saved.
   const camera = { x: 0, y: 0, zoom: farthest }
   // How many pixels of the view go into one of a narrow screen, and 1 elsewhere.
@@ -152,6 +155,9 @@ export function launch(
     return camera.zoom !== before
   }
   const wholeMap = () => camera.zoom < farthest * 1.01
+  // A view of another shape than the map has a margin, with no squares.
+  const onMap = ({ x, y }: { x: number; y: number }) =>
+    x >= 0 && y >= 0 && x < width && y < height
   const inMap = (a: number, b: number) => ({
     x: camera.x + a / camera.zoom,
     y: camera.y + b / camera.zoom,
@@ -211,7 +217,7 @@ export function launch(
   }
   // The small overview, away from the edge of the map so it never hides one.
   function overview() {
-    const w = view.width * 0.2,
+    const w = Math.min(224, view.width * 0.2),
       h = (w * height) / width
     const right = camera.x + view.width / camera.zoom < width - 1
     return { x: right ? view.width - w - 10 : 10, y: 10, w, h }
@@ -556,6 +562,8 @@ export function launch(
   const finger = ({ event }: Phaser.Input.Pointer) =>
     'touches' in event ? (event.touches[0]?.clientY ?? null) : null
   function create(this: Phaser.Scene) {
+    // It may have been resized while the game started.
+    this.scale.setGameSize(view.width, view.height)
     texture = this.textures.createCanvas('valley', view.width, view.height)!
     this.input.addPointer(1)
     this.game.canvas.addEventListener(
@@ -624,6 +632,7 @@ export function launch(
       if (p.x < 0 || p.x >= view.width || p.y < 0 || p.y >= view.height) return
       if (inOverview(p.x, p.y) && !dragged) return
       const at = inMap(p.x, p.y)
+      if (!onMap(at)) return
       point(cell(Math.floor(at.x / size), Math.floor(at.y / size)))
       if (!dragged) return
       // Visit every square on the way, since a quick drag can skip some.
@@ -649,8 +658,10 @@ export function launch(
       else {
         const at = inMap(p.x, p.y)
         const tile = cell(Math.floor(at.x / size), Math.floor(at.y / size))
-        point(tile)
-        if (lays(tile, p.wasTouch)) lay = tile
+        if (onMap(at)) {
+          point(tile)
+          if (lays(tile, p.wasTouch)) lay = tile
+        }
       }
       press = { x: p.x, y: p.y, moved: small, small, lay, finger: finger(p) }
     })
@@ -658,7 +669,7 @@ export function launch(
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
       const clicked = press && !press.moved
       press = dragged = null
-      if (!clicked) return
+      if (!clicked || !onMap(inMap(p.x, p.y))) return
       // From far away a square is too small to choose for building, so the
       // first click comes closer.
       if (
@@ -1643,6 +1654,33 @@ export function launch(
     zoomIn: () => zoomTo(camera.zoom * zoomStep),
     zoomOut: () => zoomTo(camera.zoom / zoomStep),
     showAll: () => zoomTo(farthest),
+    // Draws at a new size of view, about the same middle. The whole map stays
+    // whole.
+    resize(wide: number, tall: number) {
+      if (wide !== view.width || tall !== view.height) {
+        const whole = wholeMap()
+        const a = camera.x + view.width / camera.zoom / 2
+        const b = camera.y + view.height / camera.zoom / 2
+        view.width = wide
+        view.height = tall
+        farthest = fitted()
+        if (whole) camera.zoom = farthest
+        camera.zoom = Math.min(nearest(), Math.max(farthest, camera.zoom))
+        camera.x = a - view.width / camera.zoom / 2
+        camera.y = b - view.height / camera.zoom / 2
+        clampCamera()
+        // Before the game starts, the new size is simply what it starts at.
+        if (texture) {
+          texture.setSize(wide, tall)
+          game.scale.setGameSize(wide, tall)
+        }
+      }
+      // The page around it may have moved or changed shape.
+      if (game.isBooted) {
+        game.scale.getParentBounds()
+        game.scale.refresh()
+      }
+    },
     // Moves the map to a square that is out of sight or near the edge. Closer
     // work also brings the map up to full size.
     look(p: number, close = false) {

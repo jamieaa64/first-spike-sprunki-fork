@@ -45,7 +45,7 @@ const falling = computed(() => lead.value.text.includes('worse'))
       {{ story.text }}
     </p>
     <p v-if="stories.length > 1 + small" class="small">
-      More in the news below the map.
+      More in the news.
     </p>
   </figure>
 </template>
