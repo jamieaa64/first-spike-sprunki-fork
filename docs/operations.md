@@ -671,7 +671,7 @@ They do not count toward the towns you must serve. Rivals, rate wars, priority s
 
 ## What to ship
 
-The map shows what each place makes and buys. Every town also sends and takes passengers and mail. **Who makes what** at the top of Markets explains each industry.
+The map shows what each place makes and buys. Every town also sends and takes passengers and mail. **Who makes what** at the top of Markets lists each cargo, where it comes from and which industry to look for to sell it. **Inspect map** and each station say the same. They do not list cities, so finding a buyer is up to you.
 
 **What to ship** at the top of Trains lists everything your track can carry now. Each row estimates receipts for a one-car round trip with the chosen engine, ranked by receipts per second. It uses the current queue up to capacity for each direction, with the full-car quote beside it. It leaves out replenishment, competing pickups, waits and costs. A mill or workshop with nothing to send names the cargo it needs. Choosing a line plans a new train. Freight that needs more track is listed below.
 

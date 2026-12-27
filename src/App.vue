@@ -390,6 +390,37 @@ const traded = computed(() =>
 )
 // What every town here buys.
 const localGoods = [...townGoods, ...(scenario.townBuys ?? [])]
+// Who buys a cargo, as places to look for and not as a list of cities.
+const names = (list: { name: string }[], word = 'or') => {
+  const all = [...new Set(list.map(({ name }) => name.toLowerCase()))]
+  const last = all.pop()
+  return all.length ? `${all.join(', ')} ${word} ${last}` : (last ?? '')
+}
+const a = (text: string) => (/^[aeiou]/.test(text) ? 'an ' : 'a ') + text
+function lookFor(c: Cargo) {
+  const works = present.value.filter(
+    ({ input, takes }) => input === c || takes?.includes(c),
+  )
+  const towns = present.value.filter(
+    (kind) => kind.buys.includes(c) && !works.includes(kind),
+  )
+  const anywhere = localGoods.includes(c)
+  const said = [
+    works.length && `Look for ${a(names(works))}.`,
+    anywhere && (works.length ? 'Every town buys it too.' : 'Every town buys it.'),
+    !anywhere && !state.complex && 'Larger towns buy it.',
+    !anywhere &&
+      towns.length &&
+      `${works.length ? 'It also sells' : 'It sells'} in towns with ${a(names(towns))}.`,
+  ].filter(Boolean)
+  return said.join(' ') || 'Nobody here buys it yet.'
+}
+const madeBy = (c: Cargo) =>
+  present.value.filter(({ output }) => output === c)
+const madeFrom = (c: Cargo) => {
+  const inputs = madeBy(c).flatMap(({ input }) => input ?? [])
+  return inputs.length ? ', out of ' + names(inputs.map((name) => ({ name }))) : ''
+}
 const orderly = (c: Cargo) => c === 'Mail' || traded.value.includes(c)
 const cargo = ref<Cargo | null>(null)
 const siteTile = ref<number | null>(null)
@@ -2140,8 +2171,10 @@ onUnmounted(() => {
                 {{
                   state.markets[i].stock[site.output] === 1 ? 'load' : 'loads'
                 }}
-                of {{ site.output }}.
-                <button @click="inspectCargo(site.output)">Find buyers</button>
+                of {{ site.output }}. {{ lookFor(site.output) }}
+                <button @click="inspectCargo(site.output)">
+                  Show buyers on the map
+                </button>
               </p>
             </template>
           </template>
@@ -2169,27 +2202,13 @@ onUnmounted(() => {
             for capacity and upgrades.
           </p>
           <p v-else>
-            Choose a supplier or buyer. Unbuilt towns show what a depot at the
-            center could reach.
+            Comes from {{ a(names(madeBy(cargo))) }}{{ madeFrom(cargo) }}.
+            {{ lookFor(cargo) }} Gold marks suppliers on the map and blue marks
+            buyers.
           </p>
-          <template v-for="(area, i) in industry">
-            <button
-              class="row"
-              v-if="
-                !cargo ||
-                area.outputs.includes(cargo) ||
-                area.buys.includes(cargo)
-              "
-              @click="inspectTown(i)"
-            >
-              {{ towns[i].name }}
-              <span v-if="cargo && area.outputs.includes(cargo)" class="makes"
-                >Makes</span
-              >
-              <span v-if="cargo && area.buys.includes(cargo)" class="takes"
-                >Buys</span
-              >
-              <span v-if="!cargo">{{ area.outputs.join(', ') }}</span>
+          <template v-for="c in traded">
+            <button v-if="c !== cargo" class="row" @click="inspectCargo(c)">
+              {{ c }} <span>{{ names(madeBy(c)) }}</span>
             </button>
           </template>
         </template>
@@ -2351,30 +2370,13 @@ onUnmounted(() => {
           </p>
           <details open>
             <summary>Who makes what</summary>
-            <p v-for="{ name, input, output, buys } in present">
-              <b>{{ name }}</b> ·
-              {{
-                input
-                  ? 'turns ' + input + ' into ' + output
-                  : output
-                    ? 'makes ' + output
-                    : 'sends nothing by rail'
-              }}.<template v-if="buys.some((c) => traded.includes(c))">
-                Its town buys
-                {{ buys.filter((c) => traded.includes(c)).join(', ') }}.</template
-              >
+            <p v-for="c in traded">
+              <b>{{ c }}</b> · from {{ a(names(madeBy(c))) }}{{ madeFrom(c) }}.
+              {{ lookFor(c) }}
             </p>
             <p>
-              Every town also sends and takes passengers and mail<template
-                v-if="localGoods.some((c) => traded.includes(c))"
-                >, and buys
-                {{
-                  localGoods
-                    .filter((c) => traded.includes(c))
-                    .join(', ')
-                    .toLowerCase()
-                }}</template
-              >. Carry goods to any place that buys them. An industry that
+              Every town also sends and takes passengers and mail.
+              An industry that
               turns one thing into another makes nothing until you bring what
               it needs.
             </p>
@@ -2511,18 +2513,24 @@ onUnmounted(() => {
                 <span v-if="site.input">{{ site.input }} → </span
                 >{{ site.output ?? 'Buys ' + site.takes?.join(', ') }}
               </p>
+              <p v-if="site.output">{{ lookFor(site.output) }}</p>
               <div v-if="site.output" class="buyers">
-                <button @click="inspectCargo(site.output)">Find buyers</button>
+                <button @click="inspectCargo(site.output)">
+                  Show buyers on the map
+                </button>
                 <button v-if="site.input" @click="inspectCargo(site.input)">
                   Find {{ site.input }}
                 </button>
                 <button
-                  v-for="{ name, j } in shownOf(destinations(i, site.output))"
+                  v-for="{ name, j } in shownOf(
+                    destinations(i, site.output).filter(({ j }) =>
+                      connected(i, j),
+                    ),
+                  )"
                   :key="j"
-                  :disabled="!connected(i, j)"
                   @click="trade(i, j, site.output!)"
                 >
-                  → {{ name }}
+                  Start a train to {{ name }}
                 </button>
               </div>
             </template>

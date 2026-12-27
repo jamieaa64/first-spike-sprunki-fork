@@ -87,7 +87,7 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B24 | Run until the economy changes and survey the same line | Books, Markets and Build name the new state, and the track price differs while station prices do not |
 | B25 | Run past December 1875 from another tab, then open Books at 390 px width | The Books button read **new report**. The report shows 1874–75 beside 1872–73 with the change, nothing runs off the side, and the list reaches the earlier and the running period |
 | B26 | Dispatch timber from Pine Ridge, pause mid-trip and inspect the engine, Mill Creek and track | The close-up freezes, the station lists the approaching train and the block offers a second track |
-| B27 | Resume through delivery, choose Find buyers for lumber, then inspect the map with reduced motion | Mill Creek supplies lumber, Kingsport buys it and train details remain available without animation |
+| B27 | Resume through delivery, choose Show buyers on the map for lumber, then inspect the map with reduced motion | Mill Creek supplies lumber, Kingsport buys it and train details remain available without animation |
 | B28 | Open Books after two complete periods | History switches between net worth, revenue, operating result and share price. The fiscal period selector highlights the chosen period |
 | B29 | Start at 1×, then try Pause, 2× and 5× | February starts after 20 seconds of active play at 1×. Pause stops the clock. At 2× and 5× a full month takes 10 and 4 seconds respectively |
 | B30 | Open Locomotives, compare two and six cars, then close the guide | Time stops in the guide and the prior speed resumes on close. The Atlantic is faster than the Mikado with two cars and slower with six |
