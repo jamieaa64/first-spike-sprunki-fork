@@ -8,3 +8,5 @@ The owner asked for a reference guide in the game, and for the same text on GitH
 - The text was read against the code. The cost of a train's age was wrong and is now tested. Sentences without a figure have no test, so read the chapter when a rule changes.
 
 Lessons that the player does by hand are being built on another branch.
+
+The owner has since turned on the wiki. `.github/workflows/wiki.yml` writes the same pages there after each change on `main`, and replaces anything edited on the wiki.

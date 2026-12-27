@@ -1405,6 +1405,6 @@ A treasury with half of your shares stops it. The rival then sells 10,000 a mont
 
 It has fourteen chapters, from getting going to saving. Find a word lists the sections that have every word typed. On a narrow screen the list of chapters and the chapter are separate views.
 
-The text follows the map and the game in progress: its first year, money, freight, economy, difficulty and rivals. The words are in [handbook.ts](../src/handbook.ts), where prices and limits come from the same constants as the rules, and [a test](../test/handbook-pages.mjs) checks the rest. Change it when a rule changes, then run `node scripts/handbook.mjs`, which writes the same words to [docs/handbook](handbook/README.md) for reading on GitHub. The test fails when the two differ.
+The text follows the map and the game in progress: its first year, money, freight, economy, difficulty and rivals. The words are in [handbook.ts](../src/handbook.ts), where prices and limits come from the same constants as the rules, and [a test](../test/handbook-pages.mjs) checks the rest. Change it when a rule changes, then run `node scripts/handbook.mjs`, which writes the same words to [docs/handbook](handbook/README.md) for reading on GitHub. The test fails when the two differ. The [wiki](https://github.com/keiserjb/first-spike/wiki) has the words too, put there by [a workflow](../.github/workflows/wiki.yml) after each change on `main`. Changes made on the wiki itself are replaced.
 
 Last updated: 2026-12-27 by Claude
