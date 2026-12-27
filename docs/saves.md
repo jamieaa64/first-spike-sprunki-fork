@@ -8,6 +8,10 @@
 
 The game writes after purchases, about every two seconds, on page hide and before switching scenarios. Running two tabs on the same scenario can overwrite the other tab's progress.
 
+## Files
+
+**Save to file** below the map and in the menu downloads the railway as JSON. **Load from file** opens one, on any device, and goes to its map. [files.ts](../src/files.ts) reads it through the same `restore` as a stored save, so a file from another version, for another map or with damage is refused and nothing changes. Loading asks before it replaces a railway that is under way, or a stored save that cannot be read. It makes no backup of what it replaces. Files above 20 MB are refused.
+
 ## One format
 
 [restore](../src/sim/saves.ts) reads the current format only. The version number goes up whenever the format changes, without a converter, so a save from before the change no longer loads. Nobody has played the game yet. Converters can be added when the game has players.
@@ -18,7 +22,7 @@ This covers another version, another scenario, damaged JSON and a failed check. 
 
 ## Validation
 
-Restore checks the version and scenario, town order, books, efficiency figures, finite and whole numbers, stations, track, rivals, finance fields, balance sheets, trains, routes and loads. A train's engine must be known and its path must follow built track. Books must each close at the next one's opening cash, and the last at `cash`. It does not reconcile every receipt. Do not treat restore as a complete validator for arbitrary user uploads.
+Restore checks the version and scenario, town order, books, efficiency figures, finite and whole numbers, stations, track, rivals, finance fields, balance sheets, trains, routes and loads. A train's engine must be known and its path must follow built track. Books must each close at the next one's opening cash, and the last at `cash`. It does not reconcile every receipt. A file is opened only in the browser of the player who picked it, and the page shows its text as text. Restore is not a complete validator, so do not rely on it for files that reach other players.
 
 ## Snapshot fields
 

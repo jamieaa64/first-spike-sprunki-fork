@@ -21,6 +21,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: []
   mute: []
+  saveFile: []
+  loadFile: []
   open: [id: string]
   engines: []
   begin: [map: string, year: number, level: Level, rivals: Competition]
@@ -188,6 +190,8 @@ onUnmounted(() => {
         <template v-if="page === 'main'">
           <button v-if="saved.length" @click="go">Continue</button>
           <button @click="show('new')">New railroad</button>
+          <button v-if="menuOnly" @click="emit('saveFile')">Save to file</button>
+          <button @click="emit('loadFile')">Load from file</button>
           <button @click="emit('engines')">Locomotives</button>
           <button @click="show('sound')">Sound</button>
           <button @click="show('credits')">Credits</button>

@@ -38,6 +38,7 @@ import { priced } from './prices'
 import EngineGuide from './EngineGuide.vue'
 import Intro from './Intro.vue'
 import { sounds } from './sound'
+import { fileName, largest, readFile } from './files'
 import { solemn } from './surprises'
 import Locomotive from './Locomotive.vue'
 import { isSteam, profile } from './locomotives'
@@ -458,6 +459,52 @@ function visit(id: string, start?: number) {
   if (start) url.searchParams.set('start', String(start))
   else url.searchParams.delete('start')
   location.assign(url)
+}
+// Keeps a copy of this railway as a file.
+function saveFile() {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(railway)], { type: 'application/json' }),
+  )
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName(railway)
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+const picker = ref<HTMLInputElement>()
+async function loadFile() {
+  const input = picker.value!
+  const file = input.files?.[0]
+  if (!file) return
+  let found: ReturnType<typeof readFile>
+  try {
+    if (file.size > largest) throw Error('The file is too large')
+    found = readFile(await file.text())
+  } catch {
+    alert('This file is not a railway that this game can open. Nothing has changed.')
+    return
+  } finally {
+    // So that the same file can be picked again.
+    input.value = ''
+  }
+  const { id, title, data } = found
+  save()
+  const damaged = id === scenario.id && unreadable && blocked.value
+  if (
+    (damaged || underWay().some((s) => s.id === id)) &&
+    !confirm(`Replace your railway in ${title} with the one in the file?`)
+  )
+    return
+  try {
+    localStorage.setItem(id + ':save', data)
+  } catch {
+    alert('This browser has no room to keep the railway. Nothing has changed.')
+    return
+  }
+  // Nothing may save the old railway over it on the way out.
+  blocked.value = true
+  closeMenu()
+  visit(id)
 }
 // A new game from the menu, on this map or another.
 function begin(id: string, first: number, level: Level, rivals: Competition) {
@@ -3155,6 +3202,8 @@ onUnmounted(() => {
     :rivals="rivalry"
     @close="closeMenu"
     @open="openRailway"
+    @save-file="saveFile"
+    @load-file="picker?.click()"
     @begin="begin"
     @engines="
       closeMenu(),
@@ -3189,8 +3238,17 @@ onUnmounted(() => {
         <option v-for="c in competitions" :value="c">
           {{ competitionNames[c] }}
         </option></select
-      ><button @click="reset()">New game</button></span
+      ><button @click="reset()">New game</button
+      ><button @click="saveFile">Save to file</button
+      ><button @click="picker?.click()">Load from file</button></span
     >
+    <input
+      ref="picker"
+      type="file"
+      accept=".json,application/json"
+      hidden
+      @change="loadFile"
+    />
   </footer>
 </template>
 <style>

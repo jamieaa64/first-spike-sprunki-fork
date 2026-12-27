@@ -6,7 +6,7 @@
 
 It plays once a visit, on any map: a prompt to press a key, the card of Slow Freight Software (a studio we made up), a night express crossing a trestle as the title lands, and a spike driven in three blows. Any key or click goes to the menu. A device that asks for less motion gets the menu over a still picture.
 
-[intro.ts](../src/intro.ts) paints it on a canvas of 320 by 200, and [Intro.vue](../src/Intro.vue) runs the scenes and the menu. **Menu** above the map opens the menu again and pauses the railway. The menu continues a railway on any map, starts a new one, and has the sound settings and credits. Starting on a map whose railway is under way asks first.
+[intro.ts](../src/intro.ts) paints it on a canvas of 320 by 200, and [Intro.vue](../src/Intro.vue) runs the scenes and the menu. **Menu** above the map opens the menu again and pauses the railway. The menu continues a railway on any map, starts a new one, saves and loads files, and has the sound settings and credits. Starting on a map whose railway is under way asks first.
 
 ## Sound
 
