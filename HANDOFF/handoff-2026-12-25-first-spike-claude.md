@@ -40,9 +40,9 @@ All 312 tests and the build pass. Naming was tried in headless Chrome: the autom
 Claude Code ties its memory to the folder's path. Quit it and stop any development server first, then run:
 
 ```sh
-mkdir -p ~/.claude/projects/-Volumes-Workspace-Sites-first-spike
-cp -Rn ~/.claude/projects/-Volumes-Workspace-Sites-iron-valley/memory ~/.claude/projects/-Volumes-Workspace-Sites-first-spike/
-mv iron-valley first-spike
+mkdir -p ~/.claude/projects/<path-to>-first-spike
+cp -Rn ~/.claude/projects/<path-to>-iron-valley/memory ~/.claude/projects/<path-to>-first-spike/
+mv <path-to>/iron-valley <path-to>/first-spike
 ```
 
 ## Next

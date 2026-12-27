@@ -6,7 +6,8 @@ First Spike is a single-player browser game about building a railroad company. T
 
 | Question | Read | Scope |
 | --- | --- | --- |
-| How do I run the game? | [Project setup and first run](../README.md) | Current |
+| How do I run the game? | [Project setup](../README.md#running-it) | Current |
+| How do I play my first game? | [First game](first-game.md) | Current walkthrough |
 | Why did that train earn so much? | [Operating guide](operations.md) | Current rules and worked examples |
 | Which improvements actually pay off? | [Ten-minute balance study](balance.md) | 21 reproducible simulation runs |
 | Why is my train held? | [Signals](operations.md#signals) | Current rules and a measured comparison |
@@ -34,8 +35,8 @@ First Spike is a single-player browser game about building a railroad company. T
 
 | Player decision | Specification | First check |
 | --- | --- | --- |
-| Keep or replace an engine? | [Modernization](modernization.md) | Cross a tariff boundary and reconcile cash |
-| Reroute after a mill closes? | [Changing world](world.md) | Preserve reserved loads, passengers and the scenario goal |
+| Keep or replace an engine? | [Modernization](modernization.md), built in some form | Cross a tariff boundary and reconcile cash |
+| Reroute after a mill closes? | [Changing world](world.md), partly built | Preserve reserved loads, passengers and the scenario goal |
 | Add another train or a passing track? | [Dispatch](dispatch.md), partly built | Hold opposing traffic until the last coach clears |
 | Lose the company or merge another? | [Companies](companies.md), mostly built | What is still proposed |
 

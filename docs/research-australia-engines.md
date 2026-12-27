@@ -69,7 +69,7 @@ A start in 1856 or later has a real choice from the first day. A start in 1854 w
 
 ## 2. How the game figures were made
 
-The [method fitted for Japan](first-spike/docs/research-japan.md) was used unchanged:
+The [method fitted for Japan](research-japan.md) was used unchanged:
 
 - speed = 0.152 × (km/h)^0.533 × e^(0.466 × (year − 1900)/100)
 - drag = 1.77 × (kN)^−0.655, and 0.40 times that for freight engines

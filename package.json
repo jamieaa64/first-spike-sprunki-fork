@@ -1,13 +1,19 @@
 {
   "name": "first-spike",
-  "description": "",
+  "description": "A railroad company game for the browser, inspired by Sid Meier's Railroad Tycoon (1990). Not affiliated with its owners.",
+  "homepage": "https://first-spike.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/keiserjb/first-spike.git"
+  },
+  "bugs": "https://github.com/keiserjb/first-spike/issues",
   "scripts": {
     "test": "node --test test/*.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build"
   },
   "keywords": [],
-  "author": "",
+  "author": "keiserjb",
   "type": "module",
   "dependencies": {
     "phaser": "^3.90.0",

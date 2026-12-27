@@ -27,7 +27,7 @@ From far away the map shows only names, track, trains and terrain. Goods, height
 This map covers the country from the Atlantic to Kansas City and from Montréal to the Gulf, with its real coasts, rivers and mountains. It begins in 1830 with two small engines on sale. A square is about six miles across.
 
 - Nothing can be built on the sea or the lakes. Rivers take a bridge.
-- There is no goal of serving every city. A railway can have 32 stations, so choose where to build.
+- There is no goal of serving every city. There is no limit on stations or trains.
 - The map fills in as the country was settled. In 1830 the large cities are on the coast and a few rivers, and most places inland are villages. Chicago, Atlanta, Kansas City and fifteen others are not there yet. The news reports each one when it is founded.
 - Cities follow their size in history. One with paid deliveries every year grows faster and can pass it. One without a railway tends to lag.
 - You can lay track and place a station where a city will be. When it is founded, your station serves it and takes its name.
@@ -485,7 +485,7 @@ Open a train from the list to see its age, its upkeep and what it earned this ye
 
 Choose **Station** on the **Build** tab, pick a size, then any square of your own track. The map outlines what the station would reach.
 
-A station serves what is in its area. It needs the middle of a town there to draw that town's passengers and mail, and a large one can serve two towns. Industries in the area sell and buy there. A station with no town in reach still sends raw goods, and a works in its area still takes the material it uses. It can also be a stop for changing cars, a signal or a place for a shop. A station takes the name of the town or place it serves. One in open country is named after the nearest, such as Pine Ridge Junction. You can have 32 stations, or any number on Eastern and Western USA. To upgrade one, choose it with the same tool, or use **Markets**. It grows one size at a time, and the larger size costs its full price on top of the old one.
+A station serves what is in its area. It needs the middle of a town there to draw that town's passengers and mail, and a large one can serve two towns. Industries in the area sell and buy there. A station with no town in reach still sends raw goods, and a works in its area still takes the material it uses. It can also be a stop for changing cars, a signal or a place for a shop. A station takes the name of the town or place it serves. One in open country is named after the nearest, such as Pine Ridge Junction. The small maps allow 32 stations. The large maps have no limit. To upgrade one, choose it with the same tool, or use **Markets**. It grows one size at a time, and the larger size costs its full price on top of the old one.
 
 Under the name of each of your stations, the map lists what is waiting to be picked up: carloads of goods and mail, and riders. **Markets** gives the same list for every place. Riders count only if your track reaches the town they are bound for.
 
@@ -531,7 +531,7 @@ The map shows what each place makes and buys. Every town also sends and takes pa
 
 A route has two to four stops. Each stop has a list of cars and a rule for leaving: **At once, even if empty**, **With at least one load** or **When every car is full**. Leaving a stop's list empty means no change: the train keeps the cars it has, and loads any that this station can fill. The **Trains** tab builds the route. Choosing a station on the map adds a stop. A stop can repeat a town, but not twice in a row.
 
-A stop with a list swaps empty cars for the listed ones. Loaded cars for later stops stay coupled, listed or not. A train can pull eight cars. A railroad can run 32 trains, or any number on Eastern and Western USA. Passengers and mail start out listed at both ends. Freight cars come back empty unless you list others at the far stop, and empty cars slow a train as much as full ones. A new route can offer only goods the station supplies and a later stop buys. Each train is bought separately, so two trains may run the same service.
+A stop with a list swaps empty cars for the listed ones. Loaded cars for later stops stay coupled, listed or not. A train can pull eight cars. A railroad can run 32 trains on the small maps, and any number on the large ones. Passengers and mail start out listed at both ends. Freight cars come back empty unless you list others at the far stop, and empty cars slow a train as much as full ones. A new route can offer only goods the station supplies and a later stop buys. Each train is bought separately, so two trains may run the same service.
 
 One car carries one load, or 20 riders in a coach. A load goes to the next stop on the route that takes it. Riders and mail therefore always go to the next town on the route. Cars are free.
 
@@ -560,11 +560,11 @@ The buttons above the list switch between trains and stations. The **Markets** t
 - The list sorts by name, by what waits, or by the number of trains.
 - **Needs attention** shows stations where something waits but no train stops, where a full warehouse of freight is piling up, where trains are stuck, or where there is a rate war.
 
-On Eastern and Western USA, Markets no longer repeats every station. A place's page first shows ten destinations, those on your lines first, and **Show every destination** lists the rest.
+On the large maps, Markets no longer repeats every station. A place's page first shows ten destinations, those on your lines first, and **Show every destination** lists the rest.
 
 ### The whole map
 
-On Eastern and Western USA, trains are not drawn one by one when the map is zoomed far out. The lines show the traffic instead, by the trains now on a trip that uses them:
+On the large maps, trains are not drawn one by one when the map is zoomed far out. The lines show the traffic instead, by the trains now on a trip that uses them:
 
 - Gray: no trains.
 - Cream: one to five.
