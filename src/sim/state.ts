@@ -17,7 +17,7 @@ import { noTally, queueLimit } from '../supply.ts'
 import { amenityKinds, type Amenity } from '../stations.ts'
 import { markets as makeMarkets } from '../market.ts'
 import type { Queue, Override } from '../signals.ts'
-import type { Competition, Rival, War } from '../rivals.ts'
+import type { Competition, Rival, War, Feud } from '../rivals.ts'
 import { type Level, career } from '../career.ts'
 import {
   normalClimate,
@@ -35,7 +35,7 @@ import type { CoveragePart } from './coverage.ts'
 import type { Achievements } from './achievements.ts'
 import type { History } from './history.ts'
 
-export const version = 52
+export const version = 53
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 // The longest name a railroad can have.
@@ -149,6 +149,8 @@ function newGames(
     rivals: [] as Rival[],
     // A rate war in each town, or null.
     wars: towns.map((): War | null => null),
+    // Towns that two rivals fight over.
+    feuds: [] as Feud[],
     climate: normalClimate,
     // The yearly rate of each bond outstanding.
     bonds: [openingRate],

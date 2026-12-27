@@ -409,6 +409,29 @@ export function createSaves(
               war.extra >= 0 &&
               war.extra <= warTrains
       }) &&
+      Array.isArray(s.feuds) &&
+      // Two rivals share a town only while they fight over it.
+      towns.every((_, i) => {
+        const here = s.rivals.filter(({ stations }) => stations[i] >= 0)
+        const feuds = s.feuds.filter(({ town }) => town === i)
+        return feuds.length
+          ? feuds.length === 1 &&
+              here.length === 2 &&
+              s.stations[i] < 0 &&
+              here[0].stations[i] === here[1].stations[i] &&
+              here.every(({ id }) => feuds[0].sides.includes(id))
+          : here.length <= 1
+      }) &&
+      s.feuds.every(
+        ({ town, periods, sides, service }) =>
+          !!towns[town] &&
+          sides.length === 2 &&
+          sides[0] !== sides[1] &&
+          Number.isSafeInteger(periods) &&
+          periods >= 0 &&
+          service.length === 2 &&
+          service.every(count),
+      ) &&
       s.papers.length <= maxPapers &&
       [...(s.news === null ? [] : [s.news]), ...s.papers].every(
         ({ text, second, stories }) =>

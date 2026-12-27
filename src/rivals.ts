@@ -41,6 +41,13 @@ export type War = {
   // Extra trains a cutthroat rival is running to win it.
   extra: number
 }
+// Two rivals in one town, by id. Service is counted as in a war with the player.
+export type Feud = {
+  town: number
+  sides: [attacker: string, defender: string]
+  periods: number
+  service: [attacker: number, defender: number]
+}
 export const companies = [
   {
     id: 'blackwater',
@@ -158,6 +165,14 @@ export const warTrainService = 0.3
 export const warTrainCost = 1000
 // How often one looks for a fight on a region, beside its other building.
 export const regionAttack = 1 / 48
+// How often a rival that builds looks first at another rival's towns. If no
+// council has settled it by the fourth, the side with more service has the town.
+export const feudChance = 1 / 4
+export const feudPeriods = 4
+// How often, each month, one that can afford it buys up another, and how long a
+// new company is left alone.
+export const mergerChance = 1 / 12
+export const mergerMonths = 48
 // A cutthroat rival leaves a new station alone for this many months.
 export const settleMonths = 24
 // A cutthroat rival starts buying the player's shares when its cash and this

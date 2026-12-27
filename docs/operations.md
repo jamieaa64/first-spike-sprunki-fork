@@ -1333,11 +1333,13 @@ As in the original (M 107–110, see the [inventory sources](inventory.md#source
 - Its bonds cost it what [yours cost you](#bonds-stock-and-takeovers): each new one more than the last.
 - In one month in three it looks to expand, or one in twelve on a large map. It needs the price of the line, a depot and $40,000 for trains, and keeps $100,000 back.
 - On a large map it sells a bond when one would make up the money for a line that earns more than the interest. It owes three at most. So a good town may be gone if you wait until you have saved for it.
-- Friendly rivals build only to towns without a station. Cutthroat ones also build into yours, preferring a fight one time in four or when no empty town will do.
+- Friendly rivals leave your towns alone. Cutthroat ones also build into yours, preferring a fight one time in four or when no empty town will do.
 - A cutthroat rival leaves a town alone for the first two years after your station opens there, and for two years after you win it.
 - A cutthroat rival picks its fights among the half of your towns where the fewest of your trains call. On the large maps it also looks for one about once in four years, beside its other building.
 - It has [stockholders](#the-stockholders), who judge it at each meeting by the same rule as yours, once it has had a whole fiscal period. After five net bad meetings they close it. Its towns are then free, a rate war with it ends, and you are paid for your shares from what is left. The Rivals tab warns from the third. They have no say while the company holds half of its own shares or you control it.
-- Rivals do not fight each other. A company that has closed can open again.
+- Rivals of both kinds fight each other. One time in four, one that is building looks first at the towns of another that is two years old or more. Lines into the town then earn half for both. Each side's service counts by its lines there, and by one extra train at $1,000 a month while it can afford a year of it. The council decides as in [a rate war](#a-rate-war), and at the latest at its fourth meeting, for the side with more service. The loser leaves the town, and closes if it has no line left. You cannot build in the town meanwhile.
+- A rival may buy up another that is at least four years old and that you do not control. It must have the money for more than half of the shares, at the prices you would pay, and the company must be worth it. It takes over the towns, track, money, bonds and fights. You are paid for your shares at the last price, and other holders get new shares in the buyer.
+- A company that has closed or been bought can open again.
 
 Railroads cannot share or cross track. They meet only in a station. To build into a town a rival serves, end your line on its station tile and place your station there. The Build tab warns that this starts a rate war, even against a friendly rival.
 

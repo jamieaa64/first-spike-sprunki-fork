@@ -621,10 +621,11 @@ export function chapters(f: Facts): Chapter[] {
             f.rivals === 'off'
               ? `This game has no rivals. You choose them when you start a new game.`
               : f.rivals === 'friendly'
-                ? 'Your rivals are friendly: they build only to towns without a station. None appears in the first year.'
+                ? 'Your rivals are friendly: they leave your towns alone. None appears in the first year.'
                 : 'Your rivals are cutthroat: they also build into your towns. None appears in the first year.',
             'A rival has money, track and stations. Its trains are not shown and take no cargo from you. The Rivals tab lists each company.',
             'A rival pays for track, depots, upkeep and interest as you do, and has stockholders who may close it if it does badly. Its towns are then free.',
+            'Rivals also fight each other over a town, and you cannot build there until one has it. A rich one may buy up a weaker one, and you are paid for any shares you hold in it.',
             'You cannot share or cross a rival’s track. You meet only in a station: to build into a town it serves, end your line on its station and put yours there.',
           ],
           words: 'competitor company',

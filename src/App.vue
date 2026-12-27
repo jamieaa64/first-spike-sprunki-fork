@@ -3513,6 +3513,18 @@ onUnmounted(() => {
             </template>
           </template>
         </div>
+        <div v-for="feud in state.feuds" class="market">
+          <b>{{ towns[feud.town].name }}</b>
+          <p>
+            {{
+              feud.sides
+                .map((id) => state.rivals.find((r) => r.id === id)?.name)
+                .join(' and ')
+            }}
+            are fighting over this town. You can build there once one of them has
+            it.
+          </p>
+        </div>
         <template v-for="(war, i) in state.wars">
           <div v-if="war" class="market">
             <b>Rate war in {{ towns[i].name }}</b>

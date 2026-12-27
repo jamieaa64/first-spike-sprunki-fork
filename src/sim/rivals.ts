@@ -3,6 +3,7 @@ import { cityBlocks } from '../supply.ts'
 import { noTally } from '../supply.ts'
 import { amenityKinds } from '../stations.ts'
 import {
+  type Feud,
   type Rival,
   routeIncome,
   rivalTrains,
@@ -27,6 +28,10 @@ import {
   warTrainService,
   warTrainCost,
   regionAttack,
+  feudChance,
+  feudPeriods,
+  mergerChance,
+  mergerMonths,
   raidMonths,
   settleMonths,
 } from '../rivals.ts'
@@ -214,9 +219,12 @@ export function createRivals(
         .flatMap((r) => r.routes.flatMap(({ edges }) => edges)),
     ]
     const blocked = trespass(others)
-    // It may enter or leave a station shared with the player, but not touch
+    // It may enter or leave a station shared with another railroad, but not touch
     // other track in a town.
-    const ends = [from, ...to].filter((p) => s.stations.includes(p))
+    const shared = (p: number) =>
+      s.stations.includes(p) ||
+      s.rivals.some((r) => r !== rival && r.stations.includes(p))
+    const ends = [from, ...to].filter(shared)
     // On a region only the country around the places in question is searched.
     const margin = terrain ? surveyMargin : Infinity
     const [west, north] = [x, y].map(
@@ -342,11 +350,13 @@ export function createRivals(
     const start = rival?.stations[from] ?? towns[from].p
     const laid = rival ? laidBy(rival) : new Set()
     const tiles = to.map((town) =>
-      s.stations[town] >= 0 ? s.stations[town] : towns[town].p,
+      s.stations[town] >= 0
+        ? s.stations[town]
+        : (rivalAt(s, town)?.stations[town] ?? towns[town].p),
     )
-    // A line may enter only the player's station that it is bound for, so those
-    // need a search each.
-    const open = tiles.filter((p) => !s.stations.includes(p))
+    // A line may enter only the other railroad's station that it is bound for, so
+    // those need a search each.
+    const open = tiles.filter((p, i) => !s.stations.includes(p) && !rivalAt(s, to[i]))
     const shared = rivalLinesTo(s, rival, start, open)
     return to
       .flatMap((town, i) => {
@@ -366,6 +376,9 @@ export function createRivals(
       .sort((a, b) => b.net / b.price - a.net / a.price)
   }
 
+  const feudIn = (s: State, town: number) =>
+    s.feuds.find((feud) => feud.town === town)
+
   // What a rival's lines bring in this month.
   const monthly = (s: State, rival: Rival) =>
     rival.routes.reduce(
@@ -375,7 +388,7 @@ export function createRivals(
           (routeIncome(worth(a, b), demand(s, a, b), !!terrain) *
             pace(s.climate) *
             (controls(rival) ? 1 : rivalShare(s.level))) /
-            (s.wars[a] || s.wars[b] ? 2 : 1),
+            (s.wars[a] || s.wars[b] || feudIn(s, a) || feudIn(s, b) ? 2 : 1),
         ),
       0,
     )
@@ -424,8 +437,13 @@ export function createRivals(
   function runRivals(s: State, second: number) {
     if (s.competition === 'off') return
     const month = months(s.calendar, second)
-    if (month && month % periodMonths === 0) councils(s, second)
-    for (const rival of s.rivals) {
+    if (month && month % periodMonths === 0) {
+      councils(s, second)
+      settleFeuds(s, second)
+    }
+    for (const rival of [...s.rivals]) {
+      // Another has bought it this month.
+      if (!s.rivals.includes(rival)) continue
       const income = monthly(s, rival)
       rival.cash += income - Math.round(yearlyBill(rival) / 12)
       rival.revenue += income
@@ -440,6 +458,7 @@ export function createRivals(
             rival.routes.filter(({ a, b }) => a === town || b === town).length,
           )
       })
+      compete(s, rival)
       if (rival.stake && (controls(rival) || secure(s)))
         sellStake(s, rival, second)
       // One the player controls waits for orders.
@@ -454,6 +473,7 @@ export function createRivals(
       )
         expand(s, rival, second, true)
       manage(s, rival)
+      merge(s, rival, second)
       if (s.competition === 'cutthroat') raid(s, rival, second)
       if (s.ending) return
     }
@@ -464,6 +484,129 @@ export function createRivals(
       random(s) < foundingChance
     )
       found(s, second)
+  }
+
+  // Service a rival gives in its fights with others. With money to spare it also
+  // runs an extra train in each, at the usual cost.
+  function compete(s: State, rival: Rival) {
+    for (const { town, sides, service } of s.feuds) {
+      const side = sides.indexOf(rival.id)
+      if (side < 0) continue
+      service[side] += rivalService(
+        rival.routes.filter(({ a, b }) => a === town || b === town).length,
+      )
+      if (rival.cash - rivalReserve < 12 * warTrainCost) continue
+      rival.cash -= warTrainCost
+      service[side] += warTrainService
+    }
+  }
+
+  // The councils of towns that two rivals fight over.
+  function settleFeuds(s: State, second: number) {
+    for (const feud of [...s.feuds]) {
+      // One settled before it may have closed a company.
+      if (!s.feuds.includes(feud)) continue
+      const { town, sides, service } = feud
+      feud.periods++
+      const total = service[0] + service[1]
+      const share = total ? service[0] / total : 0.5
+      const clear = share >= majority || share <= 1 - majority
+      if (
+        feud.periods < votingPeriods ||
+        (!clear && feud.periods < feudPeriods)
+      ) {
+        feud.service = [0, 0]
+        continue
+      }
+      const [winner, loser] = (share > 0.5 ? sides : [sides[1], sides[0]]).map(
+        (id) => s.rivals.find((r) => r.id === id)!,
+      )
+      withdraw(s, loser, town)
+      report(
+        s,
+        `${towns[town].name} chose ${winner.name} over ${loser.name}.` +
+          (s.rivals.includes(loser) ? '' : ` ${loser.name} has closed.`),
+        second, 'rivals',
+      )
+    }
+  }
+
+  // Fights in which one side has left the town are over.
+  const endFeuds = (s: State) => {
+    s.feuds = s.feuds.filter(({ town, sides }) =>
+      sides.every((id) =>
+        s.rivals.some((r) => r.id === id && r.stations[town] >= 0),
+      ),
+    )
+  }
+
+  // What control of a company costs, or Infinity if there is no way to get more
+  // than half. Orders move the price as they do for the player, whose own shares
+  // are paid for at the last price. The rest of the public is left with its own.
+  function priceOfCompany({ shares, held }: Rival) {
+    let price = shares.price
+    let cost = 0
+    let bought = 0
+    let open = publicShares({ shares, held })
+    while (bought <= shares.total / 2) {
+      if (open <= 0) return { cost: Infinity, price, rest: 0 }
+      price = buyingPrice(price, open)
+      cost += Math.round(price * lot)
+      bought += lot
+      open -= lot
+    }
+    return { cost: cost + Math.round(price * held), price, rest: Math.max(0, open) }
+  }
+
+  // Buys control of a weaker rival that is worth its price. Its towns, track,
+  // money and debts go to the buyer, and holders of the rest get new shares in it.
+  function merge(s: State, rival: Rival, second: number) {
+    const month = months(s.calendar, second)
+    const [target] = s.rivals
+      .filter(
+        (r) =>
+          r !== rival && !controls(r) && month - r.founded >= mergerMonths,
+      )
+      .map((r) => ({ company: r, ...priceOfCompany(r) }))
+      .filter(
+        ({ company, cost }) =>
+          cost <= rival.cash &&
+          cost + rivalReserve <= rival.cash + company.cash &&
+          cost <=
+            rivalWorth(s, company) +
+              20 * (12 * monthly(s, company) - yearlyBill(company)),
+      )
+      .sort((a, b) => a.cost - b.cost)
+    if (!target || random(s) >= mergerChance) return
+    const { company, cost, price, rest } = target
+    rival.shares.total +=
+      Math.round((rest * price) / rival.shares.price / lot) * lot
+    rival.cash += company.cash - cost
+    rival.revenue += company.revenue
+    rival.bonds.push(...company.bonds)
+    rival.routes.push(...company.routes)
+    rival.stake += company.stake
+    rival.stations = rival.stations.map((p, i) =>
+      p >= 0 ? p : company.stations[i],
+    )
+    if (company.held) post(s, 'shares', Math.round(price * company.held))
+    for (const war of s.wars) if (war?.rival === company.id) war.rival = rival.id
+    s.feuds = s.feuds
+      .filter(
+        ({ sides }) => !(sides.includes(rival.id) && sides.includes(company.id)),
+      )
+      .map((feud) => ({
+        ...feud,
+        sides: feud.sides.map((id) =>
+          id === company.id ? rival.id : id,
+        ) as Feud['sides'],
+      }))
+    s.rivals = s.rivals.filter((r) => r !== company)
+    report(
+      s,
+      `${rival.name} has bought ${company.name}, with its track and stations.`,
+      second, 'rivals',
+    )
   }
 
   const unserved = (s: State) =>
@@ -643,8 +786,25 @@ export function createRivals(
     const targets = open.slice(0, Math.ceil(open.length / 2))
     const attack =
       fighting || (s.competition === 'cutthroat' && random(s) < attackChance)
+    // Towns of another rival, once that has had time to settle.
+    const others = () =>
+      towns.flatMap((_, i) => {
+        const other = rivalAt(s, i)
+        return other &&
+          other !== rival &&
+          s.stations[i] < 0 &&
+          !feudIn(s, i) &&
+          rival.stations[i] < 0 &&
+          months(s.calendar, second) - other.founded >= settleMonths
+          ? [i]
+          : []
+      })
     const plan =
       (attack && search(targets)) ||
+      (!fighting &&
+        s.rivals.length > 1 &&
+        random(s) < feudChance &&
+        search(others())) ||
       (!fighting && search(unserved(s))) ||
       (s.competition === 'cutthroat' && search(targets))
     if (!plan) return
@@ -678,8 +838,21 @@ export function createRivals(
     rival.cash -= price
     rival.stations[town] = tile
     rival.routes.push({ a: from, b: town, edges })
+    const other = s.rivals.find((r) => r !== rival && r.stations[town] >= 0)
     if (s.stations[town] >= 0) startWar(s, town, second)
-    else
+    else if (other) {
+      s.feuds.push({
+        town,
+        sides: [rival.id, other.id],
+        periods: 0,
+        service: [0, 0],
+      })
+      report(
+        s,
+        `${rival.name} has built into ${towns[town].name} to fight ${other.name} for it.`,
+        second, 'rivals',
+      )
+    } else
       report(s, rival.name + ' has built to ' + towns[town].name + '.', second, 'rivals')
   }
 
@@ -740,6 +913,7 @@ export function createRivals(
       if (war?.rival === rival.id && rival.stations[i] < 0) s.wars[i] = null
     })
     if (!rival.routes.length) s.rivals = s.rivals.filter((r) => r !== rival)
+    endFeuds(s)
   }
 
   // Stockholders who have lost patience wind the company up. Its towns are free
@@ -757,6 +931,7 @@ export function createRivals(
         if (war?.rival === rival.id) s.wars[i] = null
       })
       s.rivals = s.rivals.filter((r) => r !== rival)
+      endFeuds(s)
       report(
         s,
         `The stockholders of ${rival.name} have closed the company. Its towns are without a railroad.`,

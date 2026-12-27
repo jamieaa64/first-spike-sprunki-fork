@@ -2,7 +2,7 @@
 
 [Handbook](README.md)
 
-**Current behavior, measured 2026-12-27** with the rules of that day: [what a town buys](operations.md#what-a-town-buys), nearly empty new stations, longer stops and rivals that borrow. Amounts are in the money of each map. Run it again with Node 24 from the project root:
+**Current behavior, measured 2026-12-27** with the rules of that day: [what a town buys](operations.md#what-a-town-buys), nearly empty new stations, longer stops, and rivals that pay your costs, borrow, fight and merge. Amounts are in the money of each map. Run it again with Node 24 from the project root:
 
 ```sh
 node scripts/balance.mjs
@@ -78,17 +78,17 @@ Friendly rivals, while the player owns one line and does nothing else. The figur
 
 | Map | Towns at the start | After 5 years | After 10 years | After 20 years |
 | --- | ---: | ---: | ---: | ---: |
-| Eastern USA | 91 | 9, 15, 12 | 21, 28, 25 | 50, 56, 51 |
-| Western USA | 68 | 18, 18, 13 | 33, 36, 23 | 67, 73, 52 |
-| England | 106 | 12, 16, 13 | 27, 30, 30 | 54, 69, 64 |
-| Central Europe | 109 | 14, 13, 19 | 27, 24, 33 | 53, 62, 60 |
-| Japan | 102 | 16, 17, 11 | 30, 29, 18 | 54, 42, 36 |
-| South Africa | 65 | 8, 8, 9 | 8, 8, 9 | 9, 8, 9 |
-| Australia | 73 | 10, 12, 10 | 13, 15, 15 | 26, 27, 23 |
-| South America | 90 | 11, 14, 11 | 24, 23, 17 | 56, 44, 30 |
-| India | 109 | 11, 14, 15 | 24, 26, 30 | 56, 59, 67 |
+| Eastern USA | 91 | 12, 14, 15 | 23, 21, 16 | 37, 42, 19 |
+| Western USA | 68 | 12, 17, 12 | 20, 27, 18 | 39, 46, 28 |
+| England | 106 | 11, 13, 11 | 23, 24, 22 | 51, 33, 44 |
+| Central Europe | 109 | 16, 13, 14 | 23, 22, 23 | 34, 34, 36 |
+| Japan | 102 | 10, 9, 9 | 17, 14, 17 | 23, 13, 15 |
+| South Africa | 65 | 0, 0, 0 | 0, 0, 0 | 0, 5, 0 |
+| Australia | 73 | 4, 4, 4 | 4, 4, 4 | 5, 5, 5 |
+| South America | 90 | 5, 9, 7 | 12, 11, 11 | 10, 18, 17 |
+| India | 109 | 16, 12, 16 | 23, 22, 26 | 41, 44, 44 |
 
-Towns founded later are not in the first column, so rivals can serve more. In South Africa they stop after a few towns, because so few pairs there earn enough.
+Towns founded later are not in the first column, so rivals can serve more. A town that two of them fight over counts twice. Rivals pay the costs you pay, fight each other and buy each other up. In South Africa hardly any appears in the first twenty years, because no line between two towns there pays for its upkeep.
 
 ## One line on Iron Valley
 

@@ -871,8 +871,13 @@ test('on a large map a rival sells a bond to reach a town, up to three', () => {
   assert.ok(world.build(s, [at('New York'), at('Philadelphia')]))
   let most = 0
   for (let n = 0; n < 12 * 12; n++) {
+    const before = new Map(s.rivals.map((r) => [r.id, r.bonds.length]))
+    const count = s.rivals.length
     world.tick(s, 20)
-    for (const { bonds } of s.rivals) most = Math.max(most, bonds.length)
+    // One that buys another takes on its bonds as well.
+    if (s.rivals.length < count) continue
+    for (const { id, bonds } of s.rivals)
+      if (bonds.length > (before.get(id) ?? 0)) most = Math.max(most, bonds.length)
   }
   assert.ok(most > 1 && most <= rivalBonds, String(most))
 })
@@ -931,4 +936,55 @@ test('on a large map no rival opens or builds a line that loses money', () => {
   assert.ok(world.build(s, [at('Cape Town'), at('Paarl')]))
   world.tick(s, 6 * 240)
   assert.deepEqual(s.rivals, [])
+})
+
+test('two rivals fight over a town, and the loser leaves it', () => {
+  const s = game()
+  s.competition = 'friendly'
+  build(s, pine, mill)
+  const strong = rival(s, [[fairfield, kingsport]])
+  rival(s, [[ironHill, kingsport]])
+  const weak = s.rivals[1]
+  Object.assign(weak, { id: companies[1].id, name: companies[1].name })
+  const feud = {
+    town: kingsport,
+    sides: [weak.id, strong.id],
+    periods: 0,
+    service: [0, 0],
+  }
+  s.feuds.push(feud)
+  reloads(s)
+  // Both earn half there, and the player has to wait.
+  assert.match(
+    sim.survey(s, [towns[pine].p, towns[kingsport].p]).error,
+    /fighting over this town/,
+  )
+  sim.tick(s, 47)
+  assert.equal(s.feuds.length, 1)
+  s.feuds[0].service = [1, 9]
+  sim.tick(s, 1)
+  assert.deepEqual(s.feuds, [])
+  assert.ok(!s.rivals.some(({ id }) => id === weak.id))
+  assert.ok(s.rivals.some(({ id }) => id === strong.id))
+  reloads(s)
+})
+
+test('a rival with the money for a majority takes a weaker one over', () => {
+  const s = game()
+  s.competition = 'friendly'
+  const buyer = rival(s, [[fairfield, kingsport]], 3000000)
+  const it = rival(s, [[ironHill, mill]], 400000)
+  Object.assign(it, { id: companies[1].id, name: companies[1].name, held: 10000 })
+  it.bonds = [4]
+  // The player keeps the job meanwhile.
+  s.shares.treasury = s.shares.total / 2
+  for (let n = 0; n < 400 && s.rivals.length > 1; n++) {
+    buyer.cash = Math.max(buyer.cash, 3000000)
+    sim.tick(s, 1)
+  }
+  assert.equal(s.rivals.length, 1)
+  assert.ok(buyer.routes.length >= 2)
+  assert.ok(buyer.stations[ironHill] >= 0 && buyer.stations[mill] >= 0)
+  assert.ok(s.books.reduce((n, b) => n + b.shares, 0) > 0)
+  reloads(s)
 })

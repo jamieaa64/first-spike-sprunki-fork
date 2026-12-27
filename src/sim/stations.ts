@@ -120,6 +120,10 @@ export function createStations({
     townsWithin(p, reach)
       .map((town) => ({ town, rival: rivalAt(s, town) }))
       .find(({ town, rival }) => rival && rival.stations[town] !== p)
+  // While two rivals fight over a town there is no room for a third railroad.
+  const contested = (s: State, town: number) =>
+    s.feuds.some((feud) => feud.town === town)
+  const crowdedOut = 'Two railroads are fighting over this town. Wait until one has it.'
 
   function stationQuote(s: State, p: number, reach: number) {
     const cost = (stationSize(reach)?.price ?? 0)
@@ -132,6 +136,8 @@ export function createStations({
         ? 'Stations go on your own track.'
         : inTunnel(s, p)
           ? 'No stations in tunnels.'
+          : townsWithin(p, reach).some((t) => contested(s, t))
+            ? crowdedOut
           : s.stations[town] >= 0
             ? nameOf(s, town) + ' already has a station.'
             : foreign
@@ -267,6 +273,7 @@ export function createStations({
       if (rival && rival.stations[town] !== p)
         error =
           'Use the ' + rival.name + ' station in ' + towns[town].name + '.'
+      if (contested(s, town)) error = crowdedOut
       if (s.stations[town] < 0 && !stops.some(([i]) => i === town))
         stops.push([town, p])
     }
