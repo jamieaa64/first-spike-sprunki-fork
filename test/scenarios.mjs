@@ -48,10 +48,10 @@ test('Cedar Bend can be won from starting cash through freight operations alone'
     assert.ok(sim.dispatch(s, shuttle(a, b, cargo), 'american'))
   }
   route(1, 2, 'Timber')
-  sim.tick(s, 600)
+  sim.tick(s, 900)
   route(2, 4, 'Lumber')
   route(4, 6, 'Furniture')
-  sim.tick(s, 900)
+  sim.tick(s, 1500)
   assert.ok(sim.objective(s).delivered >= 10)
   assert.ok(!sim.objective(s).won)
   for (const [a, b] of [

@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { stopTime } from '../src/trains.ts'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
 import { rate } from '../src/pay.ts'
@@ -420,10 +421,9 @@ test('otherwise it runs out from the nearest shop to its first stop', () => {
   assert.equal(t.path[0], s.stations[mill])
   assert.equal(t.path.at(-1), s.stations[kingsport])
   assert.deepEqual(calm.restore(JSON.stringify(s)), s)
-  // It takes a second to couple the car.
   calm.tick(s, t.duration)
-  assert.deepEqual([t.at, t.moving, t.changing], [0, false, 1])
-  calm.tick(s, 1)
+  assert.deepEqual([t.at, t.moving, t.changing], [0, false, stopTime + 1])
+  calm.tick(s, stopTime + 1)
   assert.equal(t.at, 0)
   assert.deepEqual(
     t.cars.map((car) => car.load?.to),
@@ -516,7 +516,7 @@ test('a change of route keeps a train’s place when a town comes twice', () => 
   while (t.at !== 1 || !t.moving) calm.tick(s, 1)
   assert.ok(calm.reroute(s, t.id, stops))
   assert.equal(t.at, 1)
-  calm.tick(s, t.duration - t.elapsed)
+  calm.tick(s, t.duration - t.elapsed + stopTime)
   assert.equal(t.at, 2)
   assert.equal(t.path.at(-1), s.stations[fairfield])
 })
@@ -569,6 +569,6 @@ test('a quote uses pickup year and the bonus left at each arrival', () => {
   const train = start(s, stops)
   sim.tick(s, 23)
   assert.equal(train.revenue, loads[0][0].pay)
-  sim.tick(s, 23)
+  sim.tick(s, stopTime + 23)
   assert.equal(train.revenue, loads[0][0].pay + loads[1][0].pay)
 })

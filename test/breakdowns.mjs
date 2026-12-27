@@ -108,10 +108,12 @@ test('split time advances give the same breakdowns', () => {
   const s = railway(40)
   const whole = plain(s)
   const split = plain(s)
-  sim.tick(whole, 60 * month)
-  for (let i = 0; i < 120 * month; i++) sim.tick(split, 0.5)
+  let told = false
+  sim.tick(whole, 240 * month)
+  for (let i = 0; i < 480 * month; i++) {
+    sim.tick(split, 0.5)
+    told ||= [split.news, ...split.papers].some((n) => /broken down/.test(n?.text))
+  }
   assert.deepEqual(plain(split), plain(whole))
-  assert.ok(
-    [whole.news, ...whole.papers].some((n) => /broken down/.test(n?.text)),
-  )
+  assert.ok(told)
 })

@@ -26,8 +26,11 @@ export type TrainType = keyof typeof trainTypes
 // A stop the train makes: one on its list, or a station on the way to the next
 // one. Then "at" is the listed stop before it.
 export type Call = Stop & { at: number; via: boolean }
-// Seconds a train stands at a station that is not on its list.
-export const callTime = 3
+// Seconds a train stands at a stop on its list, to unload and load, before any
+// time to change cars. And at a station it only calls at on the way.
+export const stopTime = 15
+export const callTime = 8
+export const longestStand = stopTime + 1 + maxCars
 export type Load = {
   from: number
   to: number

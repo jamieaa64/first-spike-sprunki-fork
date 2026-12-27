@@ -143,7 +143,7 @@ test('retiring a train loses its load, frees its order and keeps the town served
   sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
   sim.tick(s, 26)
   assert.equal(sim.objective(s).served, 2)
-  sim.tick(s, 36)
+  while (!s.trains[0].cars.some((car) => car.load)) sim.tick(s, 1)
   const { cash } = s
   const orders = s.markets[1].orders.Timber
   const loaded = s.trains[0].cars.filter((car) => car.load).length

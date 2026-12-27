@@ -334,6 +334,10 @@ One shop means only the engine shop that comes with the first station. Three add
 
 With one shop, replacing engines about every 20 years leaves the most cash. With three, 20 to 30 years does best. A railway that never modernizes loses money in the last decade, and ends with much less money or none. Earnings are well below those measured before signals, because nine trains now wait for each other.
 
+### Standing at stations
+
+**Current behavior.** Until 2026-12-27 our trains left a stop at once unless their cars changed. In the original an American on nine squares made about 2.1 round trips a year and stood about a month at the station we watched, see the [play notes](original-play-notes.md). The same train in ours made 3. With 15 seconds, three quarters of a month, at each stop it makes 2.2. This is one train on one line, and the lines are not alike in slopes and bends. R (`backend_low.ml`) lets the time grow with the amount unloaded and loaded. We use one time for every stop, which is easier to plan with. The 8 seconds at stations on the way of a Local are our own value, so that calling often still makes sense.
+
 ### Changing cars
 
 Cars are free, and changing them takes time. The owner remembers the original this way. The manual agrees as far as it goes: it speaks of the time needed to change cars, which a switching yard cuts by 75% (M 61–62), and names no price. R does charge, $5,000 a car, returned when a car is dropped (`constants.ml` and `train_station.ml`), and its time also grows with each car added or removed. We follow the owner and the manual. A second for each car is our own value. Until 2026-12-26 an extra car cost $240. The figures in [balance](balance.md) were measured with that price.

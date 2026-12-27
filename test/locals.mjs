@@ -74,6 +74,7 @@ test('a train notices when a station on its way is enlarged', () => {
   s.reach[mill] = 1
   const t = start(s, 'through')
   assert.equal(arrival(s, t), kingsport)
+  while (!t.moving) sim.tick(s, 1)
   s.reach[mill] = 2
   // It has already left for the far end.
   assert.deepEqual([arrival(s, t), arrival(s, t)], [pine, mill])

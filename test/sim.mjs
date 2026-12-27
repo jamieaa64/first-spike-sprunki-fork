@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { stopTime } from '../src/trains.ts'
 import { settle } from './support/settle.mjs'
 import {
   fresh,
@@ -88,10 +89,10 @@ test('deliver once, return empty, resume from save', () => {
   assert.equal(s.cash, cash + pay + bills(s))
   assert.equal(position(s, train).x, x(b))
   assert.equal(position(s, train).y, y(b))
-  tick(s, d)
+  tick(s, d + stopTime)
   assert.equal(s.loads, 1)
   const copy = restore(JSON.stringify(s))
-  tick(copy, 5 * d)
+  tick(copy, 5 * (d + stopTime))
   assert.equal(copy.loads, 4)
 })
 test('all five towns reachable and payments independent of frame rate', () => {

@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 50
+[Handbook](README.md) · Version 51
 
 ## Finding the correct railway
 
@@ -54,7 +54,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 50 | Any other value is rejected |
+| `version` | Save format, 51 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |

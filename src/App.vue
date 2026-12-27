@@ -1283,7 +1283,7 @@ function status(t: Train) {
     ({ cargo, load }) => (load?.amount ?? 0) < carSize(cargo),
   )
   if (t.changing)
-    return towns.value[town].name + (via ? ' · Calling' : ' · Changing cars')
+    return towns.value[town].name + (via ? ' · Calling' : ' · At the platform')
   if (!short) return 'Leaving ' + towns.value[town].name
   const { cargo } = short
   const to = short.load?.to ?? sim.destination(state, calls, i, cargo)
@@ -4047,8 +4047,8 @@ onUnmounted(() => {
             :cargos="['Passengers', 'Mail', ...traded]"
           />
           <p>
-            Cars are free, but each one slows the train. Changing cars at a stop
-            takes time. You can also add a stop by choosing a station on the
+            Cars are free, but each one slows the train. Trains stand at every
+            stop, and longer when their cars change. You can also add a stop by choosing a station on the
             map.
           </p>
           <p v-if="!edited && !offer.error">

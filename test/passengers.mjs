@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { stopTime } from '../src/trains.ts'
 import { settle } from './support/settle.mjs'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { rate } from '../src/pay.ts'
@@ -35,6 +36,8 @@ test('30 out and 7 back with one coach, including reload on the return', () => {
   assert.equal(s.passengers.waiting[0], 10)
   sim.tick(s, d)
   assert.equal(s.cash, cash + Math.round(20 * pay) + bills(s))
+  assert.equal(riders(t), 0)
+  sim.tick(s, stopTime)
   assert.equal(riders(t), 7)
   assert.equal(s.passengers.waiting[1], 0)
   sim.tick(s, 0.6)
@@ -45,10 +48,11 @@ test('30 out and 7 back with one coach, including reload on the return', () => {
   assert.equal(s.passengers.riders, 27)
   assert.equal(s.passengers.fares, fares)
   assert.equal(s.cash, cash + fares + bills(s))
-  // One of the ten left behind has given up waiting.
-  assert.equal(riders(t), 9)
+  sim.tick(s, stopTime)
+  // Two of the ten left behind have given up waiting.
+  assert.equal(riders(t), 8)
   assert.equal(t.trips, 2)
-  sim.tick(idle, d * 2)
+  sim.tick(idle, s.time)
   assert.deepEqual(s.markets, idle.markets)
   assert.equal(s.loads + s.earned, 0)
 })
@@ -60,6 +64,7 @@ test('empty departures earn nothing and still reach return passengers', () => {
   sim.tick(s, t.duration)
   assert.equal(t.revenue, 0)
   assert.equal(sim.objective(s).served, 0)
+  sim.tick(s, stopTime)
   assert.ok(riders(t) > 0)
   sim.tick(s, t.duration)
   assert.deepEqual(sim.objective(s), {

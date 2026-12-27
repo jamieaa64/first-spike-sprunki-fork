@@ -6,7 +6,9 @@
 
 A route has two to four stops, and a train pulls up to eight cars. Each stop lists the cars the train leaves with. No list means keep the same cars. Choose No cars at a stop, or Remove all cars, to leave with none; loaded cars stay aboard until they are delivered.
 
-Cars are free, but changing them takes time. Empty cars slow a train as much as full ones. Freight trains come home empty unless you list something for the way back.
+A train stands at each stop to unload and load, so short lines spend much of their time at stations. Longer lines get more running out of each train.
+
+Cars are free, but changing them takes more time. Empty cars slow a train as much as full ones. Freight trains come home empty unless you list something for the way back.
 
 Each stop has a rule for leaving: At once, even if empty, With at least one load, or When every car is full.
 

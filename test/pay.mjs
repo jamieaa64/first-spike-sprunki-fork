@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { stopTime } from '../src/trains.ts'
 import { settle } from './support/settle.mjs'
 import { rate, payClass } from '../src/pay.ts'
 import { createSimulation, shuttle } from '../src/sim.ts'
@@ -40,7 +41,7 @@ test('a load is paid at its pickup year even when it arrives in the next', () =>
   const sim = createSimulation({
     ...valley,
     year: 1865,
-    secondsPerMonth: 3,
+    secondsPerMonth: 4,
   })
   const s = sim.fresh()
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
@@ -48,10 +49,10 @@ test('a load is paid at its pickup year even when it arrives in the next', () =>
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american'))
   const t = s.trains[0]
   const jump = structuredClone(s)
-  // The second load boards on second 23 (1865) and arrives on 46 (1866).
-  sim.tick(s, 45)
+  // The second load boards on second 38 (1865) and arrives on 61 (1866).
+  sim.tick(s, 60)
   const [{ load }] = t.cars
-  assert.equal(load.since, 23)
+  assert.equal(load.since, 23 + stopTime)
   const fares = s.passengers.fares
   const fare = (year) =>
     Math.round(load.amount * rate('Passengers', Math.hypot(6, 4), 23, year, 1865, 4))
@@ -59,7 +60,7 @@ test('a load is paid at its pickup year even when it arrives in the next', () =>
   assert.equal(s.passengers.fares - fares, fare(1865))
   assert.ok(fare(1866) < fare(1865))
   // Rates follow the second of each pickup, not the end of the jump.
-  sim.tick(s, 134)
+  sim.tick(s, 119)
   sim.tick(jump, 180)
   assert.deepEqual(jump, s)
 })

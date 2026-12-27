@@ -4,7 +4,7 @@ import { settle } from './support/settle.mjs'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
 import { rate } from '../src/pay.ts'
-import { changeTime } from '../src/trains.ts'
+import { changeTime, stopTime } from '../src/trains.ts'
 
 const sim = createSimulation(valley)
 const [pine, mill, fairfield, kingsport, ironHill] = sim.towns.map((_, i) => i)
@@ -76,7 +76,7 @@ for (const towns of [
     )
     const visited = []
     let leg = t.path.join()
-    for (let i = 0; i < 400; i++) {
+    for (let i = 0; i < 700; i++) {
       sim.tick(s, 1)
       if (t.path.join() === leg) continue
       leg = t.path.join()
@@ -106,6 +106,7 @@ test('one train carries mixed cars to different buyers', () => {
   sim.tick(s, t.duration)
   const seconds = s.time
   const value = (c) => rate(c, Math.hypot(6, 4), seconds, 1872, 1872, 4)
+  sim.tick(s, stopTime)
   // Mill Creek lists no cars, so all three stay on and load what it has.
   assert.deepEqual(
     t.cars.map((car) => car.cargo),
@@ -296,8 +297,8 @@ test('a moving train keeps loads the new route serves and drops the rest', () =>
   world.tick(s, duration - elapsed)
   assert.equal(s.passengers.riders, 20)
   // Two cars come off and a mail car goes on.
-  assert.equal(t.changing, 2)
-  world.tick(s, 2)
+  assert.equal(t.changing, stopTime + 2)
+  world.tick(s, stopTime + 2)
   assert.ok(t.moving)
   assert.equal(stationOf(s, t.path.at(-1)), pine)
 })
@@ -392,19 +393,19 @@ test('cars are free, and changing them takes a second each', () => {
   assert.equal(changeTime([], cars('Coal', 'Coal', 'Mail')), 3)
 })
 
-test('a train stands while its cars are changed, as the plan says', () => {
+test('a train stands to unload, load and change cars, as the plan says', () => {
   const s = network()
   const stops = [
     stop(pine, ['Timber']),
     stop(mill, ['Mail', 'Mail', 'Mail']),
   ]
   const { legs, changes } = sim.forecast(s, stops, 'american')
-  assert.deepEqual(changes, [3, 3])
+  assert.deepEqual(changes, [stopTime + 3, stopTime + 3])
   const t = start(s, stops)
   sim.tick(s, legs[0])
-  assert.deepEqual([t.at, t.moving, t.changing], [1, false, 3])
+  assert.deepEqual([t.at, t.moving, t.changing], [1, false, stopTime + 3])
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
-  sim.tick(s, 2)
+  sim.tick(s, stopTime + 2)
   assert.ok(!t.moving && t.changing === 1)
   sim.tick(s, 1)
   assert.ok(t.moving && !t.changing)

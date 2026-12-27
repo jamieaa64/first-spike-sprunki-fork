@@ -91,12 +91,12 @@ test('a train keeps running when its supplier closes, and does not wait', () => 
   reloads(s)
   // What is left in stock is still carried away.
   const { Timber } = s.markets[mill].delivered
-  sim.tick(s, 100)
+  sim.tick(s, 160)
   assert.ok(s.markets[mill].delivered.Timber >= Timber + 2)
   assert.equal(s.markets[pine].stock.Timber, 0)
   const was = s.trains[0].at
   let moved = 0
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 90; i++) {
     sim.tick(s, 1)
     if (s.trains[0].at !== was) moved++
   }

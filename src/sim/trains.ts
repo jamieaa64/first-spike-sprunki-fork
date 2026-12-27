@@ -4,6 +4,8 @@ import {
   type Train,
   type Call,
   callTime,
+  longestStand,
+  stopTime,
   type TrainType,
   copyStops,
   couple,
@@ -173,7 +175,7 @@ export function createTrains({
       // A closed buyer can leave loads aboard for longer than was planned.
       const cars = couple(t.cars, stop.cars, stop.drop).slice(0, maxCars)
       t.changing = Math.min(
-        maxCars,
+        longestStand,
         Math.max(0, t.changing - 1) + changeTime(t.cars, cars),
       )
       t.cars = cars
@@ -439,10 +441,11 @@ export function createTrains({
     t.forced = false
     const town = s.stations.indexOf(here(t))
     const next = (t.at + 1) % t.stops.length
+    // One more than it stands, as this second counts.
+    t.changing = stopTime + 1
     if (t.at === -2) t.at = -1
     else if (t.type !== 'limited' && t.stops[next].town !== town) {
       t.via = town
-      // One more than it stands, as this second counts.
       t.changing = callTime + 1
     } else {
       t.at = next

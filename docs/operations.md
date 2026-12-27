@@ -245,15 +245,17 @@ The eastern site reaches the outlying farm. It also costs less track. The trip i
 
 ## Follow the first coach
 
-Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's **Start a passenger train to**. The **Trains** tab opens with one coach at each stop. Keep the American. The following trace starts at simulation time zero. Each row shows the state after boarding the next leg.
+Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's **Start a passenger train to**. The **Trains** tab opens with one coach at each stop. Keep the American. The following trace starts at simulation time zero. The coach stands at each platform for 15 seconds.
 
 | Second | Waiting at Pine Ridge | Waiting at Mill Creek | Aboard and heading to | Riders delivered | Total fares | Cash |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 0 | 0 | 8 | 12 to Mill Creek | 0 | $0 | $550,000 |
 | 20 | 4 | 9 | 12 to Mill Creek | 0 | $0 | $548,742 |
-| 23 | 4 | 0 | 10 to Pine Ridge | 12 | $28,434 | $577,176 |
-| 46 | 0 | 3 | 8 to Mill Creek | 22 | $52,129 | $599,613 |
-| 69 | 4 | 0 | 6 to Pine Ridge | 30 | $71,085 | $617,311 |
+| 23 | 4 | 10 | At Mill Creek | 12 | $28,434 | $577,176 |
+| 38 | 7 | 0 | 12 to Pine Ridge | 12 | $28,434 | $577,176 |
+| 61 | 10 | 3 | At Pine Ridge | 24 | $56,868 | $603,094 |
+| 76 | 0 | 5 | 13 to Mill Creek | 24 | $56,868 | $603,094 |
+| 99 | 4 | 8 | At Mill Creek | 37 | $87,672 | $632,640 |
 
 Both stations are new, so these receipts are double the normal fare. Riders wait at a station for the next train, wherever it goes. Pine Ridge begins with 12 and Mill Creek with 8. In a year of normal trade Pine Ridge sends 2.4 carloads of riders and Mill Creek 1.6, so one coach can carry them all and often runs nearly empty.
 
@@ -793,7 +795,9 @@ The more a train stops, the better its cars are filled. But riders and mail get 
 
 New passenger and mail trains are planned as Locals. Freight is planned as a Limited, straight to its buyer. A train that calls on the way sells its freight to the first station that takes it. Under each stop the route lists the stations where the train calls before the next, and the quote counts the time it stands there. If new track takes a train past the station a load was for, the load goes to the next one that takes it, and is lost if none does.
 
-Changing cars takes time: a day and a half, one second of play, for each car swapped, added or left behind. A train that brings two mail cars and leaves with three coal cars stands for three seconds before it loads. Loaded cars that stay aboard take none, and neither do cars that go back empty for the same cargo. The route quote counts this time.
+A train stands at each stop on its list for 15 seconds, about three weeks, to unload and load. At a station where it only calls on the way it stands for 8. What arrives at the platform in that time can still board. So a short line spends most of its time at stations, and a long one most of it running. A new train leaves its first stop at once. The times are ours, set so that a train on a line of nine squares makes about as many trips a year as one did in the original. See [research](research.md#standing-at-stations).
+
+Changing cars takes more time: a day and a half, one second of play, for each car swapped, added or left behind. A train that brings two mail cars and leaves with three coal cars stands for three seconds longer. Loaded cars that stay aboard take none, and neither do cars that go back empty for the same cargo. The route quote counts this time.
 
 ### Working through your trains
 

@@ -63,7 +63,8 @@ test('the card tells the closed period', () => {
     valley.year + '–' + String((valley.year + 1) % 100).padStart(2, '0'),
   )
   assert.equal(card.before, s.sheets[0].sharePrice)
-  assert.equal(card.price, s.shares.price * (card.split ? 2 : 1))
+  // A split rounds the price to the cent.
+  assert.ok(Math.abs(card.price - s.shares.price * (card.split ? 2 : 1)) < 0.02)
   const book = periods(s.calendar, s.books)[0]
   assert.equal(card.result, operating.reduce((n, a) => n + book[a], 0))
   assert.equal(card.last, null)

@@ -26,6 +26,7 @@ import {
   type Car,
   carSize,
   maxCars,
+  longestStand,
   trainNameLimit,
   trainTypes,
 } from '../trains.ts'
@@ -443,7 +444,7 @@ export function createSaves(
       (!t.forced || (t.moving && t.held === null)) &&
       Number.isInteger(t.changing) &&
       t.changing >= 0 &&
-      t.changing <= maxCars &&
+      t.changing <= longestStand &&
       (!t.changing || !t.moving) &&
       Number.isSafeInteger(t.broken) &&
       t.broken >= 0 &&

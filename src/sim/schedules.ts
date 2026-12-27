@@ -3,6 +3,7 @@ import {
   type Stop,
   type Call,
   callTime,
+  stopTime,
   trainTypes,
   type TrainType,
   type Car,
@@ -221,13 +222,14 @@ export function createSchedules({
         cars[i].length,
       ),
     )
-    // Time to change cars at each stop, coming from the one before.
+    // Time standing at each stop, coming from the one before.
     const changes = cars.map((now, i) =>
       stops[i].via
         ? callTime
-        : stops[i].cars.length || stops[i].drop
-          ? changeTime(cars.at(i - 1)!, now)
-          : 0,
+        : stopTime +
+          (stops[i].cars.length || stops[i].drop
+            ? changeTime(cars.at(i - 1)!, now)
+            : 0),
     )
     const change = train && transfer(s, train, route, type)
     const start = change?.town ?? startingShop(s, route)
@@ -283,7 +285,7 @@ export function createSchedules({
       }),
     )
     // For each stop on the list: the way to the next one, with the stations a
-    // train calls at, then the time to change cars and what it loads.
+    // train calls at, then the time it stands and what it loads.
     return {
       legs: route.map((_, i) =>
         stops.reduce(
