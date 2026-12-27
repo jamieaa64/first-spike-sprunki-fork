@@ -1441,6 +1441,20 @@ function another(t: Train) {
   mode(false)
   reveal()
 }
+// One more train just like the one shown, unless its engine is no longer sold.
+const twin = computed(() => {
+  const t = tab.value === 'inspect' ? selected.value : undefined
+  return t && shop.value.some(({ id }) => id === t.engine)
+    ? service(state, t.stops, t.engine, t.type)
+    : null
+})
+function buyTwin(t: Train) {
+  if (!dispatch(state, copyStops(t.stops), t.engine, t.type)) return
+  const bought = state.trains.at(-1)!.id
+  inspectTrain(bought)
+  message.value = 'Train ' + bought + ' is a copy of train ' + t.id + '.'
+  save()
+}
 function replaceAll(ids: number[], model: string) {
   const done = ids.filter((id) => replaceEngine(state, id, model)).length
   message.value =
@@ -2259,6 +2273,15 @@ onUnmounted(() => {
           <button class="buy" @click="edit(selected)">
             Edit route and cars
           </button>
+          <p v-if="!state.ending">
+            <button v-if="twin" :disabled="!!twin.error" @click="buyTwin(selected)">
+              Buy another like this · {{ money(twin.price) }}
+            </button>
+            <button v-else @click="another(selected)">
+              Plan one like this with a newer engine
+            </button>
+          </p>
+          <p v-if="twin?.error">{{ twin.error }}</p>
           <table class="ledger">
             <thead>
               <tr>

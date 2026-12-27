@@ -772,6 +772,10 @@ The panel stays beside the map while you scroll the page, and scrolls by itself 
 
 A train's page has **‹** and **›** for the previous and the next train by number, around the end. The keys **[** and **]** do the same from any panel, except while you type or change a route. **Edit route and cars** is near the top of the page, and while you edit, the button that applies the change stays in sight.
 
+**Buy another like this** on a train's page buys a copy at once: the same engine, route, cars and type. When that engine is no longer sold, it opens the same plan with a newer one.
+
+**New engines for these trains**, above the list of trains, replaces the engine of every train the list shows. Search for a town, a cargo or an engine first to choose fewer. Trains that got the same engine within the year are left out.
+
 [The interface study](interface-study.md) has the reasons and what is still to come.
 
 ### Named trains

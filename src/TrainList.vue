@@ -58,6 +58,9 @@ const route = (t: Train) =>
   trainTypes[t.type].name
 const load = (t: Train) =>
   [...new Set(t.stops.flatMap(({ cars }) => cars))].join(', ') || 'No cars'
+// Every train that the search and the switch leave in the list.
+const shown = computed(() => listed.value.flatMap(({ trains }) => trains))
+const fleet = ref('')
 const total = (trains: Train[]) => trains.reduce((sum, t) => sum + net(t), 0)
 // Such as "3 old engine, 1 paused".
 function summary({ trains, troubles }: Group) {
@@ -75,13 +78,16 @@ function toggle(key: string) {
 }
 const ids = (trains: Train[]) => trains.map(({ id }) => id)
 // An engine of the chosen kind is new enough already if bought this year.
-const replaceable = (trains: Train[]) =>
+const replaceable = (trains: Train[], engine: string) =>
   trains.filter(
-    (t) => t.engine !== model.value || props.sim.age(props.state, t) >= 1,
+    (t) => t.engine !== engine || props.sim.age(props.state, t) >= 1,
   )
-const bill = (trains: Train[]) =>
-  replaceable(trains).length *
-  (engineModel(model.value)?.price ?? 0)
+const bill = (trains: Train[], engine: string) =>
+  replaceable(trains, engine).length * (engineModel(engine)?.price ?? 0)
+function replaceShown() {
+  emit('replace', ids(replaceable(shown.value, fleet.value)), fleet.value)
+  fleet.value = ''
+}
 </script>
 
 <template>
@@ -114,6 +120,35 @@ const bill = (trains: Train[]) =>
     <p v-else-if="matching < state.trains.length">
       {{ matching }} of {{ state.trains.length }} trains
     </p>
+    <details v-if="shown.length > 1 && !state.ending" class="fleet">
+      <summary>New engines for these {{ shown.length }} trains</summary>
+      <p>Search for a town, a cargo or an engine first to choose fewer trains.</p>
+      <div class="orders">
+        <select v-model="fleet" aria-label="New engine for every train shown">
+          <option value="">Replace engines with…</option>
+          <option v-for="m in shop" :value="m.id">
+            {{ m.name }} · {{ money(m.price) }} each
+          </option>
+        </select>
+        <button
+          v-if="fleet"
+          :disabled="
+            !replaceable(shown, fleet).length ||
+            bill(shown, fleet) > state.cash
+          "
+          @click="replaceShown"
+        >
+          Replace {{ replaceable(shown, fleet).length }} ·
+          {{ money(bill(shown, fleet)) }}
+        </button>
+      </div>
+      <p v-if="fleet && !replaceable(shown, fleet).length">
+        These engines are all of that kind and new.
+      </p>
+      <p v-else-if="fleet && bill(shown, fleet) > state.cash">
+        That costs more than your cash.
+      </p>
+    </details>
     <template v-for="g in listed.slice(0, most)" :key="g.key">
       <button
         v-if="g.trains.length === 1"
@@ -161,12 +196,12 @@ const bill = (trains: Train[]) =>
             <button
               v-if="model"
               :disabled="
-                !replaceable(g.trains).length || bill(g.trains) > state.cash
+                !replaceable(g.trains, model).length || bill(g.trains, model) > state.cash
               "
-              @click="emit('replace', ids(replaceable(g.trains)), model)"
+              @click="emit('replace', ids(replaceable(g.trains, model)), model)"
             >
-              Replace {{ replaceable(g.trains).length }} ·
-              {{ money(bill(g.trains)) }}
+              Replace {{ replaceable(g.trains, model).length }} ·
+              {{ money(bill(g.trains, model)) }}
             </button>
           </div>
           <button
