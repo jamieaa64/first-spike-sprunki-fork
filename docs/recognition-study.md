@@ -110,7 +110,7 @@ Browsers use F1, F3, F5 and others, so the original's own keys would misfire. A 
 
 **Current behavior:** rival presidents have invented names and no picture. The post at the end is a line of text. There are no offers and no list of best scores.
 
-**Proposal.** Job offers as newspaper stories, since the posts exist. A list of your best five retirements, kept in this browser. Then our own drawings: one for each post, and a portrait for each invented president. No likeness of a real person.
+**Proposal.** Job offers as newspaper stories, since the posts exist. A hall of fame with the best five retirements, each with a name typed in, kept in this browser and shared by all who play in it. The owner agreed to this on 2026-12-27, for later. One shared between computers would need accounts or a server, and is not planned. Then our own drawings: one for each post, and a portrait for each invented president. No likeness of a real person.
 
 ## Smaller differences
 
