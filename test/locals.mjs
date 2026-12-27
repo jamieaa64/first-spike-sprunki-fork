@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
+import { trainTypes } from '../src/trains.ts'
 import { services, depots } from '../src/roster.ts'
 
 const sim = createSimulation(valley)
@@ -21,8 +22,8 @@ function line() {
   for (const i of [pine, mill, kingsport]) s.passengers.waiting[i] = 100
   return s
 }
-function start(s, local, cargo = 'Passengers', cars = 1) {
-  assert.ok(sim.dispatch(s, shuttle(pine, kingsport, cargo, cars), 'american', local))
+function start(s, type, cargo = 'Passengers', cars = 1) {
+  assert.ok(sim.dispatch(s, shuttle(pine, kingsport, cargo, cars), 'american', type))
   return s.trains.at(-1)
 }
 // Runs until the train has arrived somewhere, and tells where.
@@ -34,9 +35,9 @@ function arrival(s, t) {
   return s.stations.indexOf(end)
 }
 
-test('a Local calls at every station, and an Express only where listed', () => {
+test('a Local calls at every station, and a Limited only where listed', () => {
   const s = line()
-  const local = start(s, true)
+  const local = start(s, 'local')
   assert.deepEqual([1, 2, 3, 4, 5].map(() => arrival(s, local)), [
     mill,
     kingsport,
@@ -45,17 +46,42 @@ test('a Local calls at every station, and an Express only where listed', () => {
     mill,
   ])
   const u = line()
-  const express = start(u, false)
-  assert.deepEqual([1, 2, 3].map(() => arrival(u, express)), [
+  const limited = start(u, 'limited')
+  assert.deepEqual([1, 2, 3].map(() => arrival(u, limited)), [
     kingsport,
     pine,
     kingsport,
   ])
 })
 
+test('each type calls from its own size of station up', () => {
+  for (const [reach, callers] of [
+    [1, ['local']],
+    [2, ['local', 'through']],
+    [3, ['local', 'through', 'express']],
+  ])
+    for (const type of Object.keys(trainTypes)) {
+      const s = line()
+      s.reach[mill] = reach
+      const t = start(s, type)
+      assert.equal(arrival(s, t), callers.includes(type) ? mill : kingsport, type)
+      reloads(s)
+    }
+})
+
+test('a train notices when a station on its way is enlarged', () => {
+  const s = line()
+  s.reach[mill] = 1
+  const t = start(s, 'through')
+  assert.equal(arrival(s, t), kingsport)
+  s.reach[mill] = 2
+  // It has already left for the far end.
+  assert.deepEqual([arrival(s, t), arrival(s, t)], [pine, mill])
+})
+
 test('riders of a Local get off at each station, and others get on', () => {
   const s = line()
-  const t = start(s, true)
+  const t = start(s, 'local')
   assert.equal(t.cars[0].load.to, mill)
   arrival(s, t)
   assert.equal(s.passengers.riders, 20)
@@ -70,11 +96,11 @@ test('riders of a Local get off at each station, and others get on', () => {
   assert.deepEqual([t.at, t.via], [1, -1])
 })
 
-test('an Express is quicker and earns more for each rider', () => {
+test('a Limited is quicker and earns more for each rider', () => {
   const s = line()
   const stops = shuttle(pine, kingsport, 'Passengers')
-  const [slow, fast] = [true, false].map((local) =>
-    sim.forecast(s, stops, 'american', undefined, local),
+  const [slow, fast] = ['local', 'limited'].map((type) =>
+    sim.forecast(s, stops, 'american', undefined, type),
   )
   assert.ok(slow.legs[0] > fast.legs[0])
   assert.equal(slow.loads[0][0].to, mill)
@@ -89,9 +115,9 @@ test('the plan of a Local matches what it earns', () => {
     shuttle(pine, kingsport, 'Passengers'),
     'american',
     undefined,
-    true,
+    'local',
   ).loads
-  const t = start(s, true)
+  const t = start(s, 'local')
   arrival(s, t)
   assert.ok(Math.abs(t.revenue - 20 * quote.pay) <= 1)
 })
@@ -101,7 +127,7 @@ test('a new station on the line joins the run of a Local by itself', () => {
   s.competition = 'off'
   assert.ok(sim.build(s, [spot(pine), sim.cell(9, 6), spot(kingsport)]))
   assert.equal(s.stations[mill], -1)
-  const t = start(s, true)
+  const t = start(s, 'local')
   sim.tick(s, 3)
   // The train goes on to where it was bound, and calls from the next trip.
   assert.ok(sim.placeStation(s, sim.cell(9, 6), 1))
@@ -117,36 +143,36 @@ test('freight stays aboard a Local until a station buys it', () => {
   const stops = shuttle(pine, kingsport, 'Timber')
   // Only Mill Creek on the way buys timber, so only a Local can carry it.
   assert.match(sim.planError(s, stops), /No other stop buys Timber/)
-  assert.equal(sim.planError(s, stops, true), '')
-  const t = start(s, true, 'Timber')
+  assert.equal(sim.planError(s, stops, 'local'), '')
+  const t = start(s, 'local', 'Timber')
   assert.equal(t.cars[0].load.to, mill)
   arrival(s, t)
   assert.equal(s.markets[mill].delivered.Timber, 1)
 })
 
-test('changing between Local and Express keeps the train and what still fits', () => {
+test('changing between Local and Limited keeps the train and what still fits', () => {
   const s = line()
-  const t = start(s, true)
+  const t = start(s, 'local')
   sim.tick(s, 3)
   const { path } = t
-  // Bound for Mill Creek, which an Express does not serve. Those riders are
+  // Bound for Mill Creek, which a Limited does not serve. Those riders are
   // still taken there.
-  assert.ok(sim.reroute(s, t.id, t.stops, false))
-  assert.deepEqual([t.local, t.at, t.via], [false, -2, -1])
+  assert.ok(sim.reroute(s, t.id, t.stops, 'limited'))
+  assert.deepEqual([t.type, t.at, t.via], ['limited', -2, -1])
   reloads(s)
   assert.equal(arrival(s, t), mill)
   assert.equal(s.passengers.riders, 20)
   assert.ok(path.length)
   assert.equal(arrival(s, t), pine)
-  assert.ok(sim.reroute(s, t.id, t.stops, true))
-  assert.ok(t.local)
+  assert.ok(sim.reroute(s, t.id, t.stops, 'local'))
+  assert.equal(t.type, 'local')
   assert.deepEqual([arrival(s, t), arrival(s, t)].at(-1), kingsport)
   reloads(s)
 })
 
 test('a changed list keeps the place of a Local between two stops', () => {
   const s = line()
-  const t = start(s, true)
+  const t = start(s, 'local')
   arrival(s, t)
   assert.equal(t.via, mill)
   assert.ok(sim.reroute(s, t.id, shuttle(pine, kingsport, 'Passengers', 2)))
@@ -157,7 +183,7 @@ test('a changed list keeps the place of a Local between two stops', () => {
 
 test('a load whose station is no longer on the way goes to another', () => {
   const s = line()
-  const t = start(s, true)
+  const t = start(s, 'local')
   arrival(s, t)
   while (!t.moving) sim.tick(s, 1)
   // As if new track had gone around the station it was for.
@@ -169,9 +195,9 @@ test('a load whose station is no longer on the way goes to another', () => {
 
 test('any second of a run reloads, and steps do not matter', () => {
   const s = line()
-  start(s, true, 'Passengers', 2)
-  start(s, true, 'Mail')
-  start(s, false)
+  start(s, 'local', 'Passengers', 2)
+  start(s, 'local', 'Mail')
+  start(s, 'limited')
   const jump = structuredClone(s)
   for (let i = 0; i < 300; i++) {
     sim.tick(s, 1)
@@ -183,16 +209,17 @@ test('any second of a run reloads, and steps do not matter', () => {
 
 test('restore refuses a place on the way that makes no sense', () => {
   const s = line()
-  const t = start(s, true)
+  const t = start(s, 'local')
   arrival(s, t)
   reloads(s)
   for (const change of [
-    (t) => delete t.local,
+    (t) => delete t.type,
     (t) => delete t.via,
     (t) => (t.via = 0.5),
     (t) => (t.via = 99),
     (t) => (t.via = pine),
-    (t) => (t.local = false),
+    (t) => (t.type = 'limited'),
+    (t) => (t.type = 'toString'),
   ]) {
     const bad = structuredClone(s)
     change(bad.trains[0])
@@ -202,8 +229,8 @@ test('restore refuses a place on the way that makes no sense', () => {
 
 test('the lists count the stations where a Local calls', () => {
   const s = line()
-  start(s, true)
-  start(s, false)
+  start(s, 'local')
+  start(s, 'limited')
   assert.equal(services(sim, s).length, 2)
   const at = (i) => depots(sim, s, sim.areasOf(s)).find((d) => d.i === i).trains
   assert.deepEqual([at(pine), at(mill), at(kingsport)], [2, 1, 2])

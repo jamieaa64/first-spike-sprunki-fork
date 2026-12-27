@@ -10,7 +10,7 @@ import {
 } from './roster'
 import { engineModel, type Engine } from './engines'
 import type { Simulation, State } from './sim'
-import type { Train } from './trains'
+import { trainTypes, type Train } from './trains'
 
 const props = defineProps<{
   sim: Simulation
@@ -54,7 +54,8 @@ const needy = computed(() =>
 )
 const route = (t: Train) =>
   t.stops.map(({ town }) => props.sim.nameOf(props.state, town)).join(' → ') +
-  (t.local ? ' · Local' : ' · Express')
+  ' · ' +
+  trainTypes[t.type].name
 const load = (t: Train) =>
   [...new Set(t.stops.flatMap(({ cars }) => cars))].join(', ') || 'No cars'
 const total = (trains: Train[]) => trains.reduce((sum, t) => sum + net(t), 0)

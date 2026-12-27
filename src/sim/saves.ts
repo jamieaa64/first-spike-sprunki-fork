@@ -21,7 +21,14 @@ import { levels, mostPoints, career } from '../career.ts'
 import { classes } from '../pay.ts'
 import { type Shares, lot, climates } from '../finance.ts'
 import { warTrains, competitions, companies } from '../rivals.ts'
-import { type Train, type Car, carSize, maxCars, trainNameLimit } from '../trains.ts'
+import {
+  type Train,
+  type Car,
+  carSize,
+  maxCars,
+  trainNameLimit,
+  trainTypes,
+} from '../trains.ts'
 import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { SignalsPart } from './signals.ts'
@@ -400,9 +407,9 @@ export function createSaves(
     const station = (i: number) => s.stations[t.stops[i].town]
     return (
       typeof t.moving === 'boolean' &&
-      typeof t.local === 'boolean' &&
+      Object.hasOwn(trainTypes, t.type) &&
       Number.isInteger(t.via) &&
-      (t.via === -1 || (t.local && t.at >= 0 && s.stations[t.via] >= 0)) &&
+      (t.via === -1 || (t.type !== 'limited' && t.at >= 0 && s.stations[t.via] >= 0)) &&
       Number.isInteger(t.at) &&
       t.at < n &&
       t.at >= (t.moving ? -2 : -1) &&
@@ -436,8 +443,8 @@ export function createSaves(
       (t.moving
         ? t.elapsed < t.duration &&
           validLeg(s, t) &&
-          // A Local can be bound for any station on the way.
-          (t.at === -2 || t.local || t.path.at(-1) === station((t.at + 1) % n))
+          // It can be bound for any station on the way.
+          (t.at === -2 || t.type !== 'limited' || t.path.at(-1) === station((t.at + 1) % n))
         : (t.elapsed === 0 || t.elapsed === t.duration) &&
           (t.at === -1 ||
             here(t) === (t.via < 0 ? station(t.at) : s.stations[t.via])))
@@ -461,7 +468,7 @@ export function createSaves(
       load === null ||
       ([load.from, load.to].every((i) => s.stations[i] >= 0) &&
         load.from !== load.to &&
-        (t.local ||
+        (t.type !== 'limited' ||
           t.stops.some((stop) => stop.town === load.to) ||
           (t.at === -2 && s.stations[load.to] === t.path.at(-1))) &&
         Number.isInteger(load.amount) &&

@@ -582,7 +582,7 @@ export function createRivals(
     // It picks its fights where few of the player's trains call.
     const calls = (town: number) =>
       s.trains.filter((t) =>
-        callsOn(s, t.stops, t.local).some((stop) => stop.town === town),
+        callsOn(s, t.stops, t.type).some((stop) => stop.town === town),
       ).length
     const open = towns
       .flatMap(({ rural }, i) =>
@@ -761,7 +761,7 @@ export function createRivals(
           supplies(s, stop.town).includes(cargo),
       ),
     }))
-    if (planError(s, stops, t.local)) return false
+    if (planError(s, stops, t.type)) return false
     const town = s.stations.indexOf(t.moving ? t.path.at(-1)! : here(t))
     if (!pathBetween(s, town, stops[0].town).length && town !== stops[0].town)
       return false
@@ -776,7 +776,7 @@ export function createRivals(
       t.elapsed = 0
       t.duration = tripTime(s, t.path, engineModel(t.engine)!, t.cars.length)
     }
-    const calls = callsOn(s, stops, t.local)
+    const calls = callsOn(s, stops, t.type)
     for (const car of t.cars)
       if (
         car.load &&

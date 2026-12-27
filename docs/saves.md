@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 48
+[Handbook](README.md) · Version 49
 
 ## Finding the correct railway
 
@@ -28,7 +28,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 48 | Any other value is rejected |
+| `version` | Save format, 49 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
@@ -93,7 +93,7 @@ Each train stores the following.
 | `id`, `owner`, `engine`, `bought` | Identity, engine ID and month of purchase, counted like the books |
 | `stops[]` | Two to four entries of `town` index, `cars` list of traffic names and `wait`: `none`, `any` or `full` |
 | `at`, `moving` | The stop the train is at or last left. After a route change −1 means a station not on the list, and −2 the way to one |
-| `local`, `via` | Whether the train calls at every station on its way, and the town index of the one it is at or last left since the stop in `at`, or −1 |
+| `type`, `via` | `local`, `through`, `express` or `limited`, and the town index of the one it is at or last left since the stop in `at`, or −1 |
 | `path[]`, `elapsed`, `duration` | Tiles of the current leg and progress along it in seconds. A waiting train keeps the leg that brought it |
 | `cars[]` | Cargo and `load`, which is null or `from`, `to`, `amount` and `since`, the second of pickup. |
 | `last`, `held` | The station or tower tile a moving train last passed or stopped at, and the second it began waiting there. `held` is null while it runs | A running train must be between `last` and the next signal |

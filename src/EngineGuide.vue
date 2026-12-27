@@ -6,7 +6,7 @@ import {
   lastSaleYear,
   upkeep,
 } from './engines'
-import { maxCars, type Stop, type Train } from './trains'
+import { maxCars, type Stop, type Train, type TrainType } from './trains'
 import type { Simulation, State } from './sim'
 import { isSteam, profile } from './locomotives'
 import Locomotive from './Locomotive.vue'
@@ -17,7 +17,7 @@ const props = defineProps<{
   state: State
   initial: string
   stops?: Stop[]
-  local?: boolean
+  type?: TrainType
   train?: Train
   // Opened from the menu, for every region and apart from any railway.
   regions?: { id: string; title: string }[]
@@ -37,8 +37,8 @@ const info = computed(() => profile(id.value))
 const { money, stock } = props.sim
 // Starts at the planned train's length. The slider changes it.
 const cars = ref(
-  props.stops && !props.sim.planError(props.state, props.stops, props.local)
-    ? props.sim.longest(props.state, props.stops, props.local)
+  props.stops && !props.sim.planError(props.state, props.stops, props.type)
+    ? props.sim.longest(props.state, props.stops, props.type)
     : 2,
 )
 const grade = ref(0)

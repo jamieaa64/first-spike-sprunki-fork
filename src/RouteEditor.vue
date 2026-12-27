@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { Simulation, State } from './sim'
 import { goods } from './market'
 import { payClass, type Traffic } from './pay'
-import { maxStops, type Stop, type Train } from './trains'
+import { maxStops, trainTypes, type Stop, type Train, type TrainType } from './trains'
 
 const props = defineProps<{
   sim: Simulation
@@ -13,7 +13,7 @@ const props = defineProps<{
 }>()
 // The parent owns the list. Every change replaces it.
 const stops = defineModel<Stop[]>({ required: true })
-const local = defineModel<boolean>('local', { required: true })
+const type = defineModel<TrainType>('type', { required: true })
 
 const towns = computed(() =>
   props.sim
@@ -26,19 +26,19 @@ const towns = computed(() =>
     ),
 )
 const forecast = computed(() =>
-  props.sim.planError(props.state, stops.value, local.value)
+  props.sim.planError(props.state, stops.value, type.value)
     ? null
     : props.sim.forecast(
         props.state,
         stops.value,
         props.engine,
         props.train,
-        local.value,
+        type.value,
       ),
 )
-// Every stop on a lap, with the stations where only a Local calls.
+// Every stop on a lap, with the stations where this type calls.
 const calls = computed(() =>
-  props.sim.callsOn(props.state, stops.value, local.value),
+  props.sim.callsOn(props.state, stops.value, type.value),
 )
 const between = (i: number) =>
   calls.value
@@ -94,12 +94,10 @@ const uncouple = (i: number, k: number) =>
 
 <template>
   <label class="kind"
-    >Type of train<select
-      :value="local ? 'local' : 'express'"
-      @change="local = ($event.target as HTMLSelectElement).value === 'local'"
-    >
-      <option value="local">Local · calls at every station on its way</option>
-      <option value="express">Express · stops only where listed</option>
+    >Type of train<select v-model="type">
+      <option v-for="(t, id) in trainTypes" :value="id">
+        {{ t.name }} · {{ t.about }}
+      </option>
     </select></label
   >
   <fieldset v-for="(stop, i) in stops" :key="i">
@@ -173,9 +171,12 @@ const uncouple = (i: number, k: number) =>
   <p v-if="forecast">
     Pay falls while a load waits or travels, and rises with the distance.
     {{
-      local
-        ? 'New stations on the line join by themselves.'
-        : 'An Express passes other stations by, so its loads go further.'
+      {
+        local: 'New stations on the line join by themselves.',
+        through: 'New stations on the line join by themselves, except depots.',
+        express: 'New terminals on the line join by themselves.',
+        limited: 'Loads go all the way to a stop on the list.',
+      }[type]
     }}
   </p>
 </template>

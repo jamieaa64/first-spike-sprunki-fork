@@ -20,6 +20,8 @@ import { nameLimit } from './sim/state.ts'
 import {
   carSize,
   copyStops,
+  trainTypes,
+  type TrainType,
   maxStops,
   titleOf,
   trainNameLimit,
@@ -361,8 +363,7 @@ const points = ref<number[]>([]),
   spot = ref(-1),
   message = ref('')
 // The route on the Trains tab: a new train's, or the one being changed.
-// Whether the planned train calls at every station on its way.
-const planLocal = ref(true)
+const planType = ref<TrainType>('local')
 const plan = ref<Stop[]>([]),
   editing = ref<number | null>(null),
   // The other trains that will change with it.
@@ -617,7 +618,7 @@ function listen() {
 const guide = ref<{
   initial: string
   stops?: Stop[]
-  local?: boolean
+  type?: TrainType
   train?: Train
 } | null>(null)
 // The menu shows the locomotives of every region, each at its first map's prices.
@@ -644,8 +645,8 @@ function closeShowroom() {
 }
 function compareEngines(train?: Train) {
   guide.value = train
-    ? { initial: train.engine, train, stops: train.stops, local: train.local }
-    : { initial: engine.value, stops: plan.value, local: planLocal.value }
+    ? { initial: train.engine, train, stops: train.stops, type: train.type }
+    : { initial: engine.value, stops: plan.value, type: planType.value }
 }
 function useEngine(id: string) {
   engine.value = id
@@ -778,17 +779,17 @@ const changing = computed(() => {
 })
 const offer = computed(() => {
   const train = edited.value
-  if (!train) return service(state, plan.value, engine.value, planLocal.value)
+  if (!train) return service(state, plan.value, engine.value, planType.value)
   if (changing.value.length > 1) {
     // Those that cannot change now keep their route.
     const errors = changing.value.map((t) =>
-      sim.rerouteError(state, t, plan.value, planLocal.value),
+      sim.rerouteError(state, t, plan.value, planType.value),
     )
     return { price: 0, error: errors.every(Boolean) ? errors[0] : '' }
   }
   return {
     price: 0,
-    error: sim.rerouteError(state, train, plan.value, planLocal.value),
+    error: sim.rerouteError(state, train, plan.value, planType.value),
   }
 })
 function propose(a: number, b: number, cargo?: Traffic) {
@@ -810,7 +811,8 @@ function propose(a: number, b: number, cargo?: Traffic) {
   const load = back || cargo || goods(a, b) || 'Mail'
   plan.value = back ? shuttle(b, a, load) : shuttle(a, b, load)
   // New trains are Locals, as in the original, but freight goes to its buyer.
-  planLocal.value = load === 'Passengers' || load === 'Mail'
+  planType.value =
+    load === 'Passengers' || load === 'Mail' ? 'local' : 'limited'
 }
 function proposeFirst() {
   const n = state.stations.length
@@ -976,7 +978,7 @@ function edit(t: Train, all: number[] = []) {
   editing.value = t.id
   others.value = all.filter((id) => id !== t.id)
   plan.value = copyStops(t.stops)
-  planLocal.value = t.local
+  planType.value = t.type
   mode(false)
   reveal()
 }
@@ -1333,7 +1335,7 @@ function startService(a: number, b: number) {
 }
 function changeAll() {
   const all = changing.value.map(({ id }) => id)
-  const failed = all.filter((id) => !sim.reroute(state, id, plan.value, planLocal.value))
+  const failed = all.filter((id) => !sim.reroute(state, id, plan.value, planType.value))
   proposeFirst()
   message.value =
     all.length -
@@ -1352,7 +1354,7 @@ function editTrains(ids: number[]) {
 function another(t: Train) {
   proposeFirst()
   plan.value = copyStops(t.stops)
-  planLocal.value = t.local
+  planType.value = t.type
   if (shop.value.some(({ id }) => id === t.engine)) engine.value = t.engine
   mode(false)
   reveal()
@@ -1367,13 +1369,13 @@ function buy() {
   const train = edited.value
   if (train) {
     if (changing.value.length > 1) return changeAll()
-    if (!sim.reroute(state, train.id, plan.value, planLocal.value)) return
+    if (!sim.reroute(state, train.id, plan.value, planType.value)) return
     proposeFirst()
     inspectTrain(train.id)
     message.value =
       'Train ' + train.id + ' takes its new route from the next station.'
   } else {
-    if (!dispatch(state, plan.value, engine.value, planLocal.value)) return
+    if (!dispatch(state, plan.value, engine.value, planType.value)) return
     inspectTrain(state.trains.at(-1)!.id)
     cargo.value = null
   }
@@ -2087,9 +2089,7 @@ onUnmounted(() => {
           </button>
           <p>
             <b>{{ status(selected) }}</b><br />{{ consist(selected) }}<br />{{
-              selected.local
-                ? 'Local · calls at every station on its way'
-                : 'Express · stops only here'
+              trainTypes[selected.type].name + ' · ' + trainTypes[selected.type].about
             }}
           </p>
           <div class="buyers">
@@ -2100,8 +2100,8 @@ onUnmounted(() => {
               {{ i + 1 }} · {{ towns[stop.town].name }}
             </button>
           </div>
-          <p v-if="sim.planError(state, selected.stops, selected.local)" class="tip">
-            {{ sim.planError(state, selected.stops, selected.local) }}
+          <p v-if="sim.planError(state, selected.stops, selected.type)" class="tip">
+            {{ sim.planError(state, selected.stops, selected.type) }}
           </p>
           <table class="ledger">
             <thead>
@@ -2178,7 +2178,7 @@ onUnmounted(() => {
           </p>
           <template v-for="i in new Set(
               sim
-                .callsOn(state, selected.stops, selected.local)
+                .callsOn(state, selected.stops, selected.type)
                 .map((s) => s.town),
             )">
             <template v-for="site in industry[i].sites">
@@ -3264,7 +3264,7 @@ onUnmounted(() => {
           </template>
           <RouteEditor
             v-model="plan"
-            v-model:local="planLocal"
+            v-model:type="planType"
             :sim="sim"
             :state="state"
             :engine="edited?.engine ?? engine"

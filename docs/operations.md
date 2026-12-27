@@ -682,24 +682,22 @@ A stop with a list swaps empty cars for the listed ones. Loaded cars for later s
 
 One car carries one load, or 20 riders in a coach. A load goes to the next stop that takes it. Riders and mail therefore always go to the next town where the train stops. Cars are free.
 
-### Local and Express
+### Train types
 
-Each train is a Local or an Express, chosen at the top of its route.
+Each train has one of the original's four types (M 70), chosen at the top of its route. All of them make the stops on their list. They differ in where else they call on the way.
 
-- A **Local** makes the stops on its list and also calls at every station of yours that its track runs through. At each one it sets down what that station buys and fills the empty cars with what it can. It keeps its cars and does not wait for a load there. A new station on the line joins the run by itself, from the train's next trip past it.
-- An **Express** stops only where its list says.
+| Type | Also calls on the way at |
+| --- | --- |
+| **Local** | Every station of yours that its track runs through |
+| **Through** | Stations and terminals, but not depots |
+| **Express** | Terminals only |
+| **Limited** | Nowhere |
 
-| | Local | Express |
-| --- | --- | --- |
-| Riders and mail go | To the next station | To the next stop on the list |
-| Pay for each | Lower, for the shorter distance | Higher |
-| Cars | Filled again at every station | Can run part empty between large towns |
-| Time | A few days more at each station | None lost |
-| New stations | Join by themselves | Must be added to the list |
+At such a call the train sets down what the station buys and fills its empty cars with what it can. It keeps its cars and does not wait for a load there. A new station that its type calls at joins the run by itself, from the train's next trip past it. So does one that is enlarged enough. One line from end to end therefore needs only its two ends on the list of a Local.
 
-So one line from end to end needs only its two ends on the list of a Local. An Express suits large towns far apart, where the long trip is worth more than the traffic between.
+The more a train stops, the better its cars are filled. But riders and mail get off at the next town where it calls, so each pays for a shorter trip, and each call takes a few days. A Limited suits large towns far apart, where the long trip is worth more than the traffic between. The size you give a station decides which trains call there, so a long line can have small depots for the Locals and a few terminals for the Expresses.
 
-New passenger and mail trains are planned as Locals. Freight is planned as an Express, straight to its buyer. A Local that carries freight sells it to the first station on the way that takes it. Under each stop the route lists the stations where a Local calls, and the quote counts the time it stands there. If new track takes a Local past the station a load was for, the load goes to the next one that takes it, and is lost if none does.
+New passenger and mail trains are planned as Locals. Freight is planned as a Limited, straight to its buyer. A train that calls on the way sells its freight to the first station that takes it. Under each stop the route lists the stations where the train calls before the next, and the quote counts the time it stands there. If new track takes a train past the station a load was for, the load goes to the next one that takes it, and is lost if none does.
 
 Changing cars takes time: a day and a half, one second of play, for each car swapped, added or left behind. A train that brings two mail cars and leaves with three coal cars stands for three seconds before it loads. Loaded cars that stay aboard take none, and neither do cars that go back empty for the same cargo. The route quote counts this time.
 

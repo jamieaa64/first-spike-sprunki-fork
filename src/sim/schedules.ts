@@ -3,6 +3,8 @@ import {
   type Stop,
   type Call,
   callTime,
+  trainTypes,
+  type TrainType,
   type Car,
   couple,
   changeTime,
@@ -55,22 +57,24 @@ export function createSchedules({
     return -1
   }
 
-  // The stations between two towns, in order.
-  function between(s: State, a: number, b: number) {
+  // The stations between two towns where this type of train calls, in order.
+  function between(s: State, a: number, b: number, type: TrainType) {
+    const { from } = trainTypes[type]
+    if (from > 3) return []
     const at = new Map(s.stations.map((p, i) => [p, i]))
     return pathBetween(s, a, b)
       .slice(1, -1)
       .flatMap((p) => at.get(p) ?? [])
+      .filter((town) => s.reach[town] >= from)
   }
 
   // Every stop a train makes on one lap.
-  const callsOn = (s: State, stops: Stop[], local: boolean): Call[] =>
+  const callsOn = (s: State, stops: Stop[], type: TrainType): Call[] =>
     stops.flatMap((stop, i) => [
       { ...stop, at: i, via: false },
-      ...(local
-        ? between(s, stop.town, stops[(i + 1) % stops.length].town)
-        : []
-      ).map((town) => pass(town, i)),
+      ...between(s, stop.town, stops[(i + 1) % stops.length].town, type).map(
+        (town) => pass(town, i),
+      ),
     ])
   const pass = (town: number, at: number): Call => ({
     town,
@@ -84,19 +88,19 @@ export function createSchedules({
 
   // The stops of a train on its route, and which of them it is at or last left.
   function itinerary(s: State, t: Train) {
-    const calls = callsOn(s, t.stops, t.local)
+    const calls = callsOn(s, t.stops, t.type)
     const from = listed(calls, t.at)
     if (t.via < 0) return { calls, i: from }
     const i = calls.findIndex(
       ({ at, via, town }) => via && at === t.at && town === t.via,
     )
     if (i >= 0) return { calls, i }
-    // New track goes around the station it is at. The way on starts here.
+    // New track goes around the station it is at, or it passes such a one now. The way on starts here.
     const next = t.stops[(t.at + 1) % t.stops.length].town
     calls.splice(
       from + 1,
       calls.filter(({ at, via }) => via && at === t.at).length,
-      ...[t.via, ...between(s, t.via, next)].map((town) => pass(town, t.at)),
+      ...[t.via, ...between(s, t.via, next, t.type)].map((town) => pass(town, t.at)),
     )
     return { calls, i: from + 1 }
   }
@@ -145,8 +149,8 @@ export function createSchedules({
     return result
   }
 
-  const longest = (s: State, stops: Stop[], local = false) =>
-    Math.max(1, ...consists(s, callsOn(s, stops, local)).map((cars) => cars.length))
+  const longest = (s: State, stops: Stop[], type: TrainType = 'limited') =>
+    Math.max(1, ...consists(s, callsOn(s, stops, type)).map((cars) => cars.length))
 
   // What a route needs even after a supplier or buyer on it has closed.
   function routeError(s: State, stops: Stop[]) {
@@ -171,10 +175,10 @@ export function createSchedules({
       : 'A train can pull ' + maxCars + ' cars at most.'
   }
 
-  function planError(s: State, stops: Stop[], local = false) {
+  function planError(s: State, stops: Stop[], type: TrainType = 'limited') {
     const error = routeError(s, stops)
     if (error) return error
-    const calls = callsOn(s, stops, local)
+    const calls = callsOn(s, stops, type)
     for (const [i, { town, cars }] of stops.entries())
       for (const cargo of cars) {
         if (!supplies(s, town).includes(cargo))
@@ -182,7 +186,7 @@ export function createSchedules({
         if (destination(s, calls, listed(calls, i), cargo) < 0)
           return 'No other stop buys ' + cargo + '.'
       }
-    if (longest(s, stops, local) > maxCars)
+    if (longest(s, stops, type) > maxCars)
       return 'A train can pull ' + maxCars + ' cars at most.'
     return ''
   }
@@ -193,9 +197,9 @@ export function createSchedules({
     route: Stop[],
     engine: string,
     train?: Train,
-    local = false,
+    type: TrainType = 'limited',
   ) {
-    const stops = callsOn(s, route, local)
+    const stops = callsOn(s, route, type)
     const model = engineModel(engine)!
     const cars = consists(s, stops)
     const legs = stops.map((stop, i) =>
@@ -214,7 +218,7 @@ export function createSchedules({
           ? changeTime(cars.at(i - 1)!, now)
           : 0,
     )
-    const change = train && transfer(s, train, route, local)
+    const change = train && transfer(s, train, route, type)
     const start = change?.town ?? startingShop(s, route)
     const first =
       change?.found ??
@@ -266,7 +270,7 @@ export function createSchedules({
       }),
     )
     // For each stop on the list: the way to the next one, with the stations a
-    // Local calls at, then the time to change cars and what it loads.
+    // train calls at, then the time to change cars and what it loads.
     return {
       legs: route.map((_, i) =>
         stops.reduce(
@@ -280,9 +284,9 @@ export function createSchedules({
     }
   }
 
-  function service(s: State, stops: Stop[], engine: string, local = false) {
+  function service(s: State, stops: Stop[], engine: string, type: TrainType = 'limited') {
     const model = engineModel(engine)
-    const plan = planError(s, stops, local)
+    const plan = planError(s, stops, type)
     const price = model?.price ?? 0
     const error =
       !model || !stock.includes(model) || !forSale(model, year(s))
@@ -316,13 +320,13 @@ export function createSchedules({
 
   // Where a changed train stands in its new route, and the loads it keeps. A
   // train on the move still delivers at the station ahead.
-  function transfer(s: State, t: Train, route: Stop[], local: boolean) {
-    const stops = callsOn(s, route, local)
+  function transfer(s: State, t: Train, route: Stop[], type: TrainType) {
+    const stops = callsOn(s, route, type)
     const town = s.stations.indexOf(t.moving ? t.path.at(-1)! : here(t))
     // The same town can be on the route twice. Take the next visit from here.
     const n = stops.length
-    // A Local can be on its way to a station that is not on the list.
-    const past = Math.max(0, t.at + (t.moving && !t.local ? 1 : 0))
+    // A train can be on its way to a station that is not on the list.
+    const past = Math.max(0, t.at + (t.moving && t.type === 'limited' ? 1 : 0))
     const current = listed(stops, past % route.length)
     const order = stops.map((_, k) => (current + k) % n)
     const found = order.find((i) => stops[i].town === town) ?? -1

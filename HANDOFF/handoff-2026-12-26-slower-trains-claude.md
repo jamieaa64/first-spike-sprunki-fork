@@ -15,5 +15,5 @@ A rival's service was set when towns sent far more than they do now, so a war co
 
 ## Next
 
-1. Local and Express trains. Done, see [the next handoff](handoff-2026-12-26-local-express-claude.md).
+1. Local and Express trains. Done, see [the next handoff](handoff-2026-12-26-train-types-claude.md).
 2. India, after showing the owner the open questions.

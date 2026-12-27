@@ -106,7 +106,7 @@ Missing from this list although the original had them: Grasshopper, Norris, Chal
 | Deluxe, II, 3 | South America | Built as South America, from Iquique to Rio, see the [operating guide](operations.md#south-america). Peru, the north, Patagonia and track gauges are ideas. It has [its own locomotives](research-south-america-engines.md) |
 | Deluxe, II | Other parts of the world | Idea, not researched |
 | Deluxe | Europe from the 1830s or 1870s | Idea. Needs earlier continental engines |
-| Original | Local, through, express and limited trains | Local and Express since December 26, 2026. Our Express is the original's limited |
+| Original | Local, through, express and limited trains | In the game since December 26, 2026 |
 | Original | Ferries over wide water, slow and on single track | Built, see the [operating guide](operations.md#ferries) |
 | Original | Stores that keep cargo from spoiling | Built, see the [operating guide](operations.md#what-there-is-to-carry) |
 | Original | The switching yard | Idea. Changing cars now takes time, so a yard would have a use |
