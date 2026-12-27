@@ -19,6 +19,7 @@ import {
   type Load,
 } from '../trains.ts'
 import { player, type State, type StatePart } from './state.ts'
+import type { Arrival } from '../arrivals.ts'
 import { months, period, date } from '../books.ts'
 import { engineModel, upkeep, forSale } from '../engines.ts'
 import { type Traffic, rate } from '../pay.ts'
@@ -386,7 +387,12 @@ export function createTrains({
     return true
   }
 
-  function advance(s: State, t: Train, second: number) {
+  function advance(
+    s: State,
+    t: Train,
+    second: number,
+    arrived?: (arrival: Arrival) => void,
+  ) {
     if (t.broken) {
       t.broken--
       return
@@ -396,7 +402,7 @@ export function createTrains({
     const { to } = segment(s, t)
     if (t.elapsed < to.time) return
     t.elapsed = to.time
-    if (to.p === t.path.at(-1)) return arrive(s, t, second)
+    if (to.p === t.path.at(-1)) return arrive(s, t, second, arrived)
     t.last = to.p
     t.held = second
     t.forced = false
@@ -418,7 +424,14 @@ export function createTrains({
     t.loaded[0] += loaded
   }
 
-  function arrive(s: State, t: Train, second: number) {
+  function arrive(
+    s: State,
+    t: Train,
+    second: number,
+    arrived?: (arrival: Arrival) => void,
+  ) {
+    const takings = t.revenue
+    const delivered: Arrival['delivered'] = {}
     countRun(s, t)
     t.moving = false
     t.forced = false
@@ -455,11 +468,22 @@ export function createTrains({
     let paid = false
     for (const car of t.cars)
       if (car.load?.to === town) {
-        deliver(s, t, car.cargo, car.load, second)
+        const { cargo, load } = car
+        deliver(s, t, cargo, load, second)
+        delivered[cargo] =
+          (delivered[cargo] ?? 0) +
+          load.amount / (cargo === 'Passengers' ? 1 : carSize(cargo))
         car.load = null
         paid = true
       }
     if (paid) t.trips++
+    if (paid || t.revenue > takings)
+      arrived?.({
+        train: t.id,
+        station: town,
+        delivered,
+        paid: t.revenue - takings,
+      })
   }
 
   // The fastest trip so far earns the train a name. Waits count, and so does a

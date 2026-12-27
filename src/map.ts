@@ -1681,6 +1681,12 @@ export function launch(
         game.scale.refresh()
       }
     },
+    // How far down the view the overview reaches when it is in the upper right
+    // corner, as a share of the height, and 0 when it is not there.
+    underOverview() {
+      const { x, y, h } = overview()
+      return !wholeMap() && x > view.width / 2 ? (y + h + 8) / view.height : 0
+    },
     // Moves the map to a square that is out of sight or near the edge. Closer
     // work also brings the map up to full size.
     look(p: number, close = false) {
