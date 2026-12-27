@@ -4,7 +4,7 @@ Follows [survey and touch](handoff-2026-12-25-survey-and-touch-codex.md) and the
 
 ## Current state
 
-- Work happens on `main`. The `calendar-and-books` branch was merged and deleted, here and on GitHub. All of December 25, Codex's work included, is in commit ab501fe.
+- Work happens on `main`. The `calendar-and-books` branch was merged and deleted, here and on GitHub. All of December 25, Codex's work included, is in commit e76b128.
 - The game is in active development. The owner has not played this build yet.
 - No known blockers.
 

@@ -5,7 +5,7 @@ Start here for the current state. Follows [Eastern USA, settlement and early eng
 ## Current state
 
 - The game is called **First Spike**. Iron Valley is only its smallest map.
-- The GitHub repository is `keiserjb/first-spike`, private. Work happens on `main`, and everything up to `845e328` is pushed.
+- The GitHub repository is `keiserjb/first-spike`, private. Work happens on `main`, and everything up to `c1e3634` is pushed.
 - The local folder may still be `iron-valley`. See [renaming the folder](#renaming-the-folder).
 - No blockers. The owner is playtesting Eastern USA and sends feedback as they go.
 
@@ -13,10 +13,10 @@ Start here for the current state. Follows [Eastern USA, settlement and early eng
 
 | Commit | Change | Main files |
 | --- | --- | --- |
-| `9fd183a` | The code walkthrough was rewritten to match the divided simulation | `docs/walkthrough.md` |
-| `4f04b2d` | Eighteen real American locomotive types, 1830 to 1967, replace ten invented ones | `src/engines.ts`, `src/locomotives.ts`, `src/Locomotive.vue`, `docs/research.md` |
-| `0ec8faf` | A railroad is named for its first two places, and the player can rename it at the top of the page | `src/sim/stations.ts`, `src/sim/state.ts`, `src/App.vue` |
-| `845e328` | The game, package and docs were renamed to First Spike | `package.json`, `index.html`, `README.md`, `AGENTS.md`, `docs/` |
+| `9672b2c` | The code walkthrough was rewritten to match the divided simulation | `docs/walkthrough.md` |
+| `f0f31a7` | Eighteen real American locomotive types, 1830 to 1967, replace ten invented ones | `src/engines.ts`, `src/locomotives.ts`, `src/Locomotive.vue`, `docs/research.md` |
+| `8c6d476` | A railroad is named for its first two places, and the player can rename it at the top of the page | `src/sim/stations.ts`, `src/sim/state.ts`, `src/App.vue` |
+| `c1e3634` | The game, package and docs were renamed to First Spike | `package.json`, `index.html`, `README.md`, `AGENTS.md`, `docs/` |
 
 ## Decisions to keep
 

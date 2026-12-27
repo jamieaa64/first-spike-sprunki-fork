@@ -1,6 +1,6 @@
 # Survey scenes and touch coordinates
 
-Continued [grid and cinematics](handoff-2026-12-25-grid-and-cinematics-codex.md) on calendar-and-books at 5467754. The earlier sessions' edits and this work are local and uncommitted. Save version 23 and the calendar are unchanged.
+Continued [grid and cinematics](handoff-2026-12-25-grid-and-cinematics-codex.md) on calendar-and-books at cd54b4c. The earlier sessions' edits and this work are local and uncommitted. Save version 23 and the calendar are unchanged.
 
 ## Outcome
 

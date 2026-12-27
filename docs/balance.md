@@ -1,6 +1,6 @@
 # Balance study • the first ten minutes
 
-[Handbook](README.md) · Measurements from [cb287c4](https://github.com/keiserjb/first-spike/tree/cb287c467234a313c75694ee64ee9f84bfba9578)
+[Handbook](README.md) · Measurements from [190970d](https://github.com/keiserjb/first-spike/tree/190970d0c9960dab48849e4ff95991c96afda2bb)
 
 **These figures predate the current pay rules and running costs.** They are kept as a baseline. Under the current rules, the same ten minutes on the same line end as follows. The run covers ten years, and [prices](operations.md#what-a-dollar-buys) fall during it.
 

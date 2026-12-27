@@ -40,7 +40,7 @@ First Spike is a single-player browser game about building a railroad company. T
 | Add another train or a passing track? | [Dispatch](dispatch.md), partly built | Hold opposing traffic until the last coach clears |
 | Lose the company or merge another? | [Companies](companies.md), mostly built | What is still proposed |
 
-The opening examples follow the current rules. The [survey fix](https://github.com/keiserjb/first-spike/commit/a382cfe34cf1462e5a27e980e68b176d7051ec03) exposes town demand in the preview. Rates fall, engines age and new models arrive as the calendar advances. The Books tab shows the operating result after upkeep.
+The opening examples follow the current rules. The [survey fix](https://github.com/keiserjb/first-spike/commit/a08d4b001a00a28c3f9a69e73e635d0eaa7073ee) exposes town demand in the preview. Rates fall, engines age and new models arrive as the calendar advances. The Books tab shows the operating result after upkeep.
 
 ## Keeping this useful
 

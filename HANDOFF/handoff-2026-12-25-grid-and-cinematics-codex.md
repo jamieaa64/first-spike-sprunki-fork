@@ -1,6 +1,6 @@
 # Map squares, grid and railway scenes
 
-Follows [locomotives and pace](handoff-2026-12-25-locomotives-and-pace-codex.md) and [the interactive map](handoff-2026-12-25-interactive-map-codex.md). Work is local on calendar-and-books, based on 5467754. Earlier work is still in the same uncommitted tree.
+Follows [locomotives and pace](handoff-2026-12-25-locomotives-and-pace-codex.md) and [the interactive map](handoff-2026-12-25-interactive-map-codex.md). Work is local on calendar-and-books, based on cd54b4c. Earlier work is still in the same uncommitted tree.
 
 ## Current behavior
 
