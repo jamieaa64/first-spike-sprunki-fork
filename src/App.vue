@@ -15,6 +15,8 @@ import {
 import { createSimulation, shuttle, type Simulation } from './sim'
 import { live, through } from './live'
 import TrainList from './TrainList.vue'
+import TrainStrip from './TrainStrip.vue'
+import { services } from './roster'
 import StationList from './StationList.vue'
 import { nameLimit } from './sim/state.ts'
 import {
@@ -1236,9 +1238,21 @@ function stepTrain(step: number) {
   const at = trains.findIndex(({ id }) => id === selectedId.value)
   const shown = tab.value === 'inspect' && at >= 0
   const next = shown ? (at + step + trains.length) % trains.length : Math.max(at, 0)
+  pickTrain(trains[next].id)
+}
+// Opens a train and leaves the keyboard and the page where they are.
+function pickTrain(id: number) {
   show('inspect')
-  selectedId.value = trains[next].id
-  map?.look(sim.position(state, trains[next]).from)
+  selectedId.value = id
+  map?.look(sim.position(state, selected.value!).from)
+}
+const groups = computed(() => services(sim, state))
+// Where a train is going now, or calls next.
+function bound(t: Train) {
+  const p = t.moving ? t.path.at(-1)! : -1
+  const town =
+    p >= 0 ? state.stations.indexOf(p) : t.at >= 0 ? t.stops[(t.at + 1) % t.stops.length].town : t.stops[0].town
+  return sim.nameOf(state, town)
 }
 // The keys [ and ] do the same.
 function trainKey(event: KeyboardEvent) {
@@ -2185,6 +2199,15 @@ onUnmounted(() => {
           <span v-if="name === 'books' && unread">· new report</span>
         </button>
       </nav>
+      <TrainStrip
+        v-if="state.trains.length && !state.ending"
+        :trains="state.trains"
+        :groups="groups"
+        :selected="tab === 'inspect' ? selectedId : undefined"
+        :bound="bound"
+        :status="status"
+        @view="pickTrain"
+      />
       <p role="alert" v-if="blocked" class="tip">
         {{
           unreadable
@@ -3515,6 +3538,7 @@ onUnmounted(() => {
         v-else-if="state.trains.length"
         :sim="sim"
         :state="state"
+        :groups="groups"
         :shop="shop"
         :money="money"
         :status="status"

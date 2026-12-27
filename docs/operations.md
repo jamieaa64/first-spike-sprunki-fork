@@ -770,6 +770,8 @@ Changing cars takes time: a day and a half, one second of play, for each car swa
 
 The panel stays beside the map while you scroll the page, and scrolls by itself when it is longer than the window. On a narrow screen it is below the map.
 
+**The strip of trains** is at the top of the panel, whichever panel is open. It has a line for each train in order of number: the number, an exclamation mark if it needs attention, its engine and cars, and the town it goes to. A car is filled with the color of its cargo as far as it is loaded, and an empty one has only a stripe of it. A click opens the train. With the keyboard in the strip, the arrow keys, Home and End go from train to train. It shows eight at a time and scrolls. The heading folds it away, and on a narrow screen it starts folded. The list under the map stays for searching, sorting and groups.
+
 A train's page has **‹** and **›** for the previous and the next train by number, around the end. The keys **[** and **]** do the same from any panel, except while you type or change a route. **Edit route and cars** is near the top of the page, and while you edit, the button that applies the change stays in sight.
 
 **Click a train on the map** to open it, from any panel. While you build, plan a route or set signals, a click on a station, a signal or a line you are drawing keeps its usual meaning. Trains show once you are close enough to see them. Where several stand together, the page lists them all by number.

@@ -4,7 +4,6 @@ import {
   net,
   orders,
   roster,
-  services,
   type Group,
   type Sorting,
 } from './roster'
@@ -15,6 +14,7 @@ import { trainTypes, type Train } from './trains'
 const props = defineProps<{
   sim: Simulation
   state: State
+  groups: Group[]
   shop: Engine[]
   money: (x: number) => string
   status: (t: Train) => string
@@ -38,9 +38,8 @@ const most = ref(step)
 const mostTrains = ref(step)
 watch([search, sorting, attention], () => (most.value = step))
 
-const groups = computed(() => services(props.sim, props.state))
 const listed = computed(() =>
-  roster(props.sim, props.state, groups.value, {
+  roster(props.sim, props.state, props.groups, {
     search: search.value,
     sorting: sorting.value,
     attention: attention.value,
@@ -50,7 +49,7 @@ const matching = computed(() =>
   listed.value.reduce((n, { trains }) => n + trains.length, 0),
 )
 const needy = computed(() =>
-  groups.value.reduce((n, { troubles }) => n + troubles.size, 0),
+  props.groups.reduce((n, { troubles }) => n + troubles.size, 0),
 )
 const route = (t: Train) =>
   t.stops.map(({ town }) => props.sim.nameOf(props.state, town)).join(' → ') +
