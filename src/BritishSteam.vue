@@ -155,6 +155,20 @@ const arc = (x: number, r: number) =>
       <path d="M106 18V14H114V18" :fill="ink" />
     </g>
 
+    <!-- A saddle tank, over the top and sides of the boiler -->
+    <g v-if="spec.saddle" :stroke="ink" stroke-width="1.5">
+      <path
+        :d="`M${spec.saddle[0]} ${boiler.bottom - 4}V${boiler.top + 4}Q${spec.saddle[0]} ${boiler.top - 8} ${spec.saddle[0] + 12} ${boiler.top - 8}H${spec.saddle[1] - 12}Q${spec.saddle[1]} ${boiler.top - 8} ${spec.saddle[1]} ${boiler.top + 4}V${boiler.bottom - 4}Z`"
+        :fill="spec.paint"
+      />
+      <path
+        :d="`M${spec.saddle[0] + 4} ${boiler.bottom - 8}V${boiler.top + 3}Q${spec.saddle[0] + 5} ${boiler.top - 4} ${spec.saddle[0] + 13} ${boiler.top - 4}H${spec.saddle[1] - 13}Q${spec.saddle[1] - 5} ${boiler.top - 4} ${spec.saddle[1] - 4} ${boiler.top + 3}V${boiler.bottom - 8}Z`"
+        fill="none"
+        :stroke="spec.lining"
+        stroke-width="1"
+      />
+    </g>
+
     <!-- Cab, or the little that early crews had -->
     <path
       v-if="spec.cab === 'rail'"

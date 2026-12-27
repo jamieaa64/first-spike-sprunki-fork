@@ -1,6 +1,6 @@
-# South American locomotives: research
+# South American locomotives: research and what was built
 
-Read on 2026-12-26. **This whole page is a proposal.** No South America map and none of these engines are in the game. The map is researched separately. The method and marks follow [the Australian engines](research-australia-engines.md).
+Read on 2026-12-26. **The engines are built, and wait for the map.** The stock `southamerica` in [engines.ts](../src/engines.ts) has twenty-six types, but no map sells them yet. The map is researched and built separately. The method and marks follow [the Australian engines](research-australia-engines.md). Sections 1 and 3 to 8 are the research as first written. Where they propose something, [section 2](#2-game-values) says what was done.
 
 Marks: **F** fact in the linked source, **C** worked out by us, **E** our estimate, **G** general knowledge, not checked, **U** unverified or seen only in a search summary.
 
@@ -68,7 +68,20 @@ Some names are ours. The sources give no class for the two Rogers engines. "Sant
 
 Paint was found for very few of these. Treat every E as a choice of ours, and check colors before drawing.
 
-## 2. Proposed game values
+## 2. Game values
+
+**Current behavior.** The twenty-three types of section 1 are built with the values below, but for the Texas. Three from the reserves were added.
+
+| Added or moved | Value | Why |
+| --- | --- | --- |
+| Texas | speed 1.85 (was 1.65), price 3,900 (was 4,100) | The Antofagasta Garratt climbed better for 100 more and was nearly as quick on the level, and the V8 was far quicker. Its top speed was an estimate (E) |
+| Sud 15B | 1949–1965: price 4,400 (method 4,800), speed 2.2, drag 0.07 (method 2.22 and 0.072) | Cheaper, so that it stands apart from the G12 |
+| E-32 | 1961–1990: price 6,250, speed 2.7, drag 0.045 | The method's values. The last year is ours |
+| SD40-2 | 1980–2015: price 7,500, speed 2.65, drag 0.012 | The method's values from 3,000 hp, 105 km/h and a starting pull of 115,000 lbf (512 kN) ([F](https://en.wikipedia.org/wiki/EMD_SD40-2)). The last year is ours |
+
+The SD40-2 entered service in Brazil in 1980, when the first 36, built by Macosa, went to work. 29 built by Villares followed in 1985 ([F](http://vfco.brazilia.jor.br/locomotivas/GM-General-Motors-Brasil-ate-1991.shtml), a railway enthusiasts' roster).
+
+The values as first proposed:
 
 **All values here are ours.** They come from the [method fitted for Japan](research-japan.md#how-the-values-were-made), as used for Australia: speed from top speed and year, drag from pull (0.40 times for a freight engine), price from both and the year, and 1.27 times the price for a set. Brackets hold what the method gives. mph is speed times 40. A set's drag comes from the line of the TGV and Eurostar, rounded by eye, since no power was found for either set.
 
@@ -104,45 +117,44 @@ Moved by judgment: the three smallest engines have less drag than the curve, whi
 
 | Start | Express | Freight | Cheap |
 | --- | --- | --- | --- |
-| 1855 | Copiapó only, the Santiago express in 1856 | none until 1862 | Copiapó, La Porteña from 1857 |
-| 1870 | Santiago express | Southern goods | La Porteña |
-| 1890 | Sud Class 6, Class 158 from 1893 | Southern goods, Class 9 | Class 9 |
-| 1910 | Class 380, PS10 from 1914 | Class 240, Kitson-Meyer | Class N |
-| 1950 | V8, PS11 | Texas, Garratt, Russa from 1951 | Class N to 1950, La Trochita, G12 from 1953 |
+| 1870 | Santiago Express | Southern Goods | La Porteña |
+| 1890 | Sud Class 6 | Southern Goods, EFCB 9 | EFCB 9 |
+| 1910 | EFCB 380 | EFCB 240, Kitson-Meyer | Uruguay N |
+| 1950 | V8, PS11 | Texas, Antofagasta Garratt | La Trochita, Uruguay N |
 
-A start in 1870, 1890, 1910 or 1950 has all three. A start in 1850 has no freight engine, and before 1851 nothing. We recommend no start before 1857.
+A start in 1855 has no freight engine, and before 1851 there is none. We recommend no start before 1857.
 
-| Decade | New engines |
-| --- | --- |
-| 1850s | Copiapó, Santiago express, La Porteña |
-| 1860s | Southern goods |
-| 1870s | none |
-| 1880s | Sud Class 6, Class 9 |
-| 1890s | Class 240, Class 158 |
-| 1900s | Class N, Kitson-Meyer |
-| 1910s | Class 380, PS10 |
-| 1920s | La Trochita, Garratt |
-| 1930s | PS11 |
-| 1940s | V8, Texas |
-| 1950s | Russa, G12 |
-| 1960s | U23C |
-| 1970s | AEZ |
-| 1980s, 1990s | none |
-| 2000s on | AC44i, bi-mode set |
+### Which engine earns the most
+
+A year's income of one train after upkeep and a twentieth of the price, in money of 1872, from the game's own functions. The lines are 20 squares for 2 cars of riders, 60 for 6 cars of riders and 40 for 8 cars of coal. On the uphill one, half the way climbs 4%.
+
+| Years | 2 cars of riders, short | 6 cars of riders, long | 8 cars of coal, level | 8 cars of coal, uphill |
+| --- | --- | --- | --- | --- |
+| 1856–1861 | Santiago Express | Santiago Express | Santiago Express | Santiago Express |
+| 1862–1887 | Santiago Express | Southern Goods | Southern Goods | Southern Goods |
+| 1888–1896 | Sud 6, EFCB 158 | Sud 6 | EFCB 9 | EFCB 9 |
+| 1897–1907 | EFCB 158, Uruguay N | EFCB 240, Uruguay N | EFCB 240 | EFCB 240 |
+| 1908–1929 | EFCB 380, PS10 | EFCB 380, PS10 | EFCB 380, PS10 | Kitson-Meyer, then the Garratt in 1929 |
+| 1930–1950 | PS11 | PS11, then V8 from 1940 | PS11, then V8 from 1940 | Antofagasta Garratt |
+| 1951–1967 | PS11, V8, E-32 | Russa, E-32 from 1961 | Russa | Russa |
+| 1968–1979 | E-32, then AEZ from 1973 | U23C | U23C | U23C |
+| 1980–2007 | AEZ | SD40-2 | SD40-2 | SD40-2 |
+| 2008–2023 | AEZ | AC44i | AC44i | AC44i |
+| from 2024 | Bi-mode set | Bi-mode set | AC44i | AC44i |
+
+La Porteña, La Trochita, the Texas, the Sud 15B and the G12 never earn the most. They are the cheaper buys. None is matched on price, speed and drag at once by another engine on sale.
 
 ### Engines that lead too long
 
-Checked on the values above: no engine is better than or equal to another on price, speed and drag at once while both are on sale. The fastest train on level track, by cars, was then found for every year from 1851 to 2080. **This is not an income check**, and grades were not tried. Run one before building.
-
-| Warning | Years it leads | What to try |
+| Engine | Years | Note |
 | --- | --- | --- |
-| AEZ is the fastest with 2 cars for 50 years, and with 4 cars for 35 | 1973–2023 | The weakest spot. Add a real set or a quicker electric of the 1990s, which this research did not find |
-| Santiago express is the fastest with 2 cars for 32 years | 1856–1887 | An express of the 1870s, not found. It is weak, so freight goes to the goods engine |
-| U23C is the fastest with 8 cars for 40 years | 1968–2007 | A dearer diesel of the 1980s, such as the SD40-2 (3,000 hp, [F](https://en.wikipedia.org/wiki/EMD_SD40-2)) |
-| V8 is the fastest with 2 and 4 cars for 28 years | 1940–1967 | The E-32 from the reserves, in 1961 |
-| Southern goods is the fastest with 4 cars for 26 years | 1862–1887 | Acceptable. It is slow |
+| AEZ | the fastest with 2 cars for 51 years, to 2023 | The weakest spot. No real set or quicker electric of the 1990s was found |
+| AC44i | the heaviest work from 2008 to the end | Nothing later was researched |
+| Santiago Express | the fastest with 2 cars for 32 years | No express of the 1870s was found |
+| SD40-2 | the heavy work for 28 years | A little long. The next is the AC44i |
+| Southern Goods, PS11 | about 26 years at some jobs | Accepted |
 
-The Garratt leads on the level only in 1929. Its use is the hills.
+Before 1862 the Santiago Express does every job, since no other engine pulls. In the 1850s it climbs far worse than the engines of other regions, and from 1868 to 1886 a short passenger train earns about 0.6 of what the best elsewhere does.
 
 ### Reserves
 
@@ -165,7 +177,9 @@ Of the twenty-three: Brazil nine, Chile seven, Argentina six, Uruguay one. Argen
 
 ## 3. Drawing
 
-We draw every engine ourselves, with no badges or lettering. Which existing shapes fit is judged from the profile types in [locomotives.ts](../src/locomotives.ts), and was not tried.
+**Current behavior.** We draw every engine ourselves, with no badges or lettering. British engines use [BritishSteam.vue](../src/BritishSteam.vue), which gained a saddle tank. The American-built ones use [AfricanSteam.vue](../src/AfricanSteam.vue), which gained a balloon chimney, a bell and an open footplate. The Garratt uses [Garratt.vue](../src/Garratt.vue). The Kitson-Meyer has [KitsonMeyer.vue](../src/KitsonMeyer.vue), and the diesels, electrics and trainsets have [SouthAmericanModern.vue](../src/SouthAmericanModern.vue). Paint marked E or not found is our choice. La Trochita has no water wagon.
+
+The plan before drawing:
 
 | Engines | Existing shape | What is new |
 | --- | --- | --- |
@@ -213,7 +227,7 @@ The 1990 original had no South America map ([series notes](series.md)).
 | Question | Recommendation |
 | --- | --- |
 | Which first year for the map? | 1870. Every job is covered, and it fits the second game's 1875 |
-| Add the Sud 15B as a twenty-fourth type? | Yes, sold 1949–1965. It gives Argentina one more, and late steam a mixed engine |
+| Add the Sud 15B as a twenty-fourth type? | Done |
 | May Brazil's engines come from São Paulo and Rio? | Yes. Most are from the Paulista and the Central do Brasil, north of what is usually called southern Brazil G. The Texas also worked in Santa Catarina [F](https://pt.wikipedia.org/wiki/Locomotivas_classe_2-10-4_de_bitola_m%C3%A9trica_da_EFCB) |
 | Sell engines after 2000? | Yes, the last three, as the other maps do |
 | "Argentina" as a surprise or prize? | Yes, later |
@@ -230,4 +244,5 @@ The 1990 original had no South America map ([series notes](series.md)).
 - **Uruguay** has one engine here, and its early engines were not researched.
 - **Lines of the far south of Brazil** (Paraná to Rio Grande do Sul) were not researched for their own engines.
 - **PS11's pull** of 173 kN is far above its sisters'. It was not checked.
-- **Missing altogether:** any express of the 1870s and any new engine of the 1870s, 1980s or 1990s.
+- **Missing altogether:** any express or new engine of the 1870s, and any new engine of the 1990s.
+- **SD40-2.** The 1980 date comes from one enthusiasts' roster. Its paint in our drawing is our choice.

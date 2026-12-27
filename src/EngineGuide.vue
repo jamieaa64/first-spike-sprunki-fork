@@ -54,6 +54,7 @@ const rivals = [
   ['c51', 'd51'],
   ['sar-16', 'sar-3'],
   ['nsw-p', 'nsw-d50'],
+  ['ps10', 'texas'],
 ]
   .map((pair) => pair.flatMap((id) => stock.find((m) => m.id === id) ?? []))
   .find((pair) => pair.length === 2)!

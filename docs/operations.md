@@ -536,6 +536,47 @@ These are sold on the [South Africa](#south-africa) map. Prices are in pounds of
 
 [Research](research-australia-engines.md) has the real figures and how ours were made.
 
+#### Engines of South America
+
+**Current behavior.** These engines are ready, but no map sells them yet: they wait for the South America map. Prices are in money of 1872 and follow the [same index](#what-a-dollar-buys). Electric engines run on any track, and the gauges are left out.
+
+| Engine | For sale | Price | Speed, 1 car | Speed, 8 cars | 8 cars on a 4% climb |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Copiapó 4-4-0 | 1851–1866 | 1,400 | 32 mph | 14 mph | 3 mph |
+| Santiago Express 4-4-0 | 1856–1889 | 1,850 | 44 mph | 20 mph | 4 mph |
+| La Porteña 0-4-0ST | 1857–1878 | 1,000 | 26 mph | 11 mph | 2 mph |
+| Southern Goods 4-6-0 | 1862–1900 | 2,000 | 39 mph | 29 mph | 11 mph |
+| Sud Class 6 4-4-0 | 1888–1912 | 2,700 | 60 mph | 31 mph | 8 mph |
+| EFCB 9 2-8-0 | 1889–1915 | 2,200 | 40 mph | 33 mph | 16 mph |
+| EFCB 158 4-4-0 | 1893–1915 | 2,600 | 56 mph | 32 mph | 8 mph |
+| EFCB 240 2-8-0 | 1897–1935 | 2,900 | 48 mph | 40 mph | 20 mph |
+| Uruguay N 2-6-0 | 1906–1950 | 2,900 | 62 mph | 39 mph | 11 mph |
+| Kitson-Meyer 2-6-0+0-6-2 | 1908–1935 | 2,500 | 36 mph | 33 mph | 22 mph |
+| EFCB 380 4-6-2 | 1910–1935 | 3,800 | 76 mph | 51 mph | 17 mph |
+| PS10 4-6-2 | 1914–1940 | 4,400 | 90 mph | 55 mph | 16 mph |
+| La Trochita 2-8-2 | 1922–1965 | 2,300 | 50 mph | 29 mph | 8 mph |
+| Antofagasta Garratt 4-8-2+2-8-4 | 1929–1970 | 4,200 | 64 mph | 60 mph | 42 mph |
+| PS11 4-6-2 | 1930–1955 | 5,200 | 98 mph | 69 mph | 24 mph |
+| Texas 2-10-4 | 1940–1965 | 3,900 | 74 mph | 64 mph | 35 mph |
+| Paulista V8 | 1940–1975 | 5,850 | 104 mph | 80 mph | 32 mph |
+| Sud 15B 4-8-0 | 1949–1965 | 4,400 | 88 mph | 59 mph | 19 mph |
+| Russa | 1951–1985 | 6,400 | 94 mph | 87 mph | 58 mph |
+| G12 | 1953–2080 | 5,000 | 90 mph | 65 mph | 23 mph |
+| E-32 | 1961–1990 | 6,250 | 108 mph | 82 mph | 32 mph |
+| U23C | 1968–2008 | 7,000 | 102 mph | 93 mph | 59 mph |
+| AEZ | 1973–2024 | 8,900 | 128 mph | 82 mph | 25 mph |
+| SD40-2 | 1980–2015 | 7,500 | 106 mph | 98 mph | 65 mph |
+| AC44i | 2008–2080 | 9,300 | 116 mph | 110 mph | 82 mph |
+| Bi-mode set | 2024–2080 | 12,000 | 160 mph | 105 mph | 33 mph |
+
+- **1870:** the Santiago Express for riders and mail, the Southern Goods for freight, and La Porteña where money is short.
+- **1890:** the Sud Class 6 for riders, and the Southern Goods or the EFCB 9 for freight.
+- **1910:** the EFCB 380 for riders, the EFCB 240 for freight and the Kitson-Meyer for mountains. The Uruguay N does a bit of everything.
+- **1950:** the V8 or the PS11 for riders, the Texas and the Garratt for freight, and La Trochita as the cheap buy.
+- **Later:** the Russa, the U23C, the SD40-2 and the AC44i take the heaviest trains in turn. The AEZ and the bi-mode set are for a few cars of riders or mail.
+
+[Research](research-south-america-engines.md) has the real figures and how ours were made.
+
 An engine that leaves the shop keeps running. Fast engines suit mail and passengers. Strong ones suit long freight trains.
 
 Open a train from the list to see its age, its upkeep and what it earned this year and last. **Replace engine** takes effect at once, wherever the train is. A moving train stays on the same stretch between signals. Loads stay aboard and are paid at delivery as usual. **Retire train** removes it. Loads aboard earn nothing and their buyers' orders reopen. Goods and riders still at their pickup station go back. Towns it served still count toward the goal. There is no refund for the old engine in either case.

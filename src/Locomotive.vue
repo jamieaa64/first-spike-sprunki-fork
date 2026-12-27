@@ -7,6 +7,8 @@ import AfricanSteam from './AfricanSteam.vue'
 import AustralianModern from './AustralianModern.vue'
 import AustralianSteam from './AustralianSteam.vue'
 import Garratt from './Garratt.vue'
+import KitsonMeyer from './KitsonMeyer.vue'
+import SouthAmericanModern from './SouthAmericanModern.vue'
 import JapaneseSteam from './JapaneseSteam.vue'
 import JapaneseModern from './JapaneseModern.vue'
 
@@ -136,6 +138,7 @@ const smooth = computed(() =>
       <JapaneseSteam v-else-if="model.japanese" :spec="model.japanese" />
       <AfricanSteam v-else-if="model.african" :spec="model.african" />
       <Garratt v-else-if="model.garratt" :spec="model.garratt" />
+      <KitsonMeyer v-else-if="model.kitson" :paint="model.kitson" />
       <AustralianSteam
         v-else-if="model.cased"
         :id="id"
@@ -432,6 +435,11 @@ const smooth = computed(() =>
     />
     <AustralianModern
       v-else-if="model.modern === 'australia'"
+      :id="id"
+      :paint="model.paint"
+    />
+    <SouthAmericanModern
+      v-else-if="model.modern === 'southamerica'"
       :id="id"
       :paint="model.paint"
     />

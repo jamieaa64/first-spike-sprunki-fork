@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import type { African } from './locomotives'
 
-// Our own drawings of steam engines of southern Africa: a slatted cowcatcher under
+// Our own drawings of steam engines of southern Africa, and of the American-built
+// and later engines of South America that look much like them: a slatted cowcatcher under
 // a red beam, a big headlamp, and in later years a fat boiler with hardly any
 // chimney. Only what stands above the wheels is here. Locomotive.vue draws the
 // wheels and rods. Faces right, with the rail at 80. There is no tender.
@@ -53,6 +54,21 @@ const dome = (from: number, to: number, tall: number) => {
         :d="`M111 ${spec.chimney[1]}H124L122.5 ${spec.chimney[1] + 4}H112.5Z`"
         :fill="spec.chimney[2] ?? '#2b3235'"
         stroke-width="1.2"
+      />
+    </g>
+    <g v-else-if="spec.chimney[0] === 'balloon'">
+      <path
+        :d="`M114 ${boiler.top + 2}V${spec.chimney[1] + 15}H121V${boiler.top + 2}Z`"
+        :fill="ink"
+      />
+      <path
+        :d="`M114 ${spec.chimney[1] + 16}Q101 ${spec.chimney[1] + 9} 108 ${spec.chimney[1] + 2}Q117.5 ${spec.chimney[1] - 4} 127 ${spec.chimney[1] + 2}Q134 ${spec.chimney[1] + 9} 121 ${spec.chimney[1] + 16}Z`"
+        fill="#2b3235"
+      />
+      <path
+        :d="`M108 ${spec.chimney[1] + 3}H127`"
+        :stroke="spec.chimney[2] ?? '#8d9698'"
+        stroke-width="2.4"
       />
     </g>
     <path
@@ -132,24 +148,46 @@ const dome = (from: number, to: number, tall: number) => {
       <path :d="`M2 62V30H${back}V62Z`" :fill="spec.paint" />
       <path :d="`M3 30Q8 25 ${back} 28V31H3Z`" fill="#15191b" />
     </g>
+    <!-- A brass bell in its yoke -->
+    <g v-if="spec.bell" stroke-width="1.2">
+      <path
+        :d="`M${spec.bell - 5} ${boiler.top}V${boiler.top - 9}H${spec.bell + 5}V${boiler.top}`"
+        fill="none"
+        stroke="#59646a"
+      />
+      <path
+        :d="`M${spec.bell - 4} ${boiler.top - 1}Q${spec.bell - 3} ${boiler.top - 9} ${spec.bell} ${boiler.top - 9}Q${spec.bell + 3} ${boiler.top - 9} ${spec.bell + 4} ${boiler.top - 1}Z`"
+        fill="#e0ac42"
+      />
+    </g>
     <!-- Cab. The early ones have a flat roof that juts out front and back. -->
-    <path :d="`M${back} 62V22H40V62Z`" :fill="spec.paint" />
+    <g v-if="spec.cab === 'open'">
+      <path :d="`M${back} 62V42H40V62Z`" :fill="spec.paint" />
+      <path
+        :d="`M${back} 42V30H36M${back + 14} 42V30`"
+        fill="none"
+        stroke="#d9a93f"
+        stroke-width="2"
+      />
+    </g>
+    <path v-else :d="`M${back} 62V22H40V62Z`" :fill="spec.paint" />
     <path
       v-if="spec.cab === 'flat'"
       :d="`M${back - 5} 17.5H47V22H${back - 5}Z`"
       fill="#23292b"
     />
     <path
-      v-else
+      v-else-if="spec.cab === 'round'"
       :d="`M${back - 3} 22.5Q${(back + 43) / 2} 13 44 22.5Z`"
       fill="#23292b"
     />
     <path
+      v-if="spec.cab !== 'open'"
       :d="`M${back + 4} 26H${back + 13}V38H${back + 4}ZM${back + 17} 26H36V38H${back + 17}Z`"
       fill="#ffdb8b"
     />
     <path
-      :d="`M${back + 4} 43H36V57H${back + 4}Z`"
+      :d="`M${back + 4} ${spec.cab === 'open' ? 46 : 43}H36V57H${back + 4}Z`"
       fill="none"
       :stroke="spec.trim"
       stroke-width="1.1"

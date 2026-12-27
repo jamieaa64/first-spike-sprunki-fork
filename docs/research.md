@@ -207,6 +207,10 @@ The years were checked in search results and not in the full articles. The paint
 
 **Current behavior.** Twenty-three real types, from 1855 to the Pilbara diesel of 2005, are in the shops of the Australia map. The original has no figures for them, so railway history is the source, by the same method as Japan's. [Research for Australian locomotives](research-australia-engines.md) has the table, the sources, the changes made by judgment and what is unverified. Most early steam engines have no recorded top speed, and much of the early paint is not known.
 
+### South American locomotives
+
+**Current behavior.** Twenty-six real types, from the first engines of Chile to a train of 2024, are built and wait for the South America map. The original has no map of South America, so railway history is the source, by the same method as Japan's. [Research for South American locomotives](research-south-america-engines.md) has the table, the sources, the changes made by judgment and what is unverified. Most steam engines there have no recorded top speed, and little of the paint is known.
+
 ### South African locomotives
 
 **Current behavior.** Twenty-one real types, from 1859 to the Gautrain, are sold on the South Africa map. The original has none, so railway history is the source. Their prices, speeds and drag come from the real figures by the same method as Japan's. [Research for South Africa](research-south-africa.md#4-locomotives) has the table, the sources, the changes made by judgment and what is unverified. Most steam engines there have no recorded top speed, so ours are estimates.
