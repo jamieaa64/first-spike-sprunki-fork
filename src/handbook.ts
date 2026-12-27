@@ -378,7 +378,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'When a train loses money',
           text: [
-            `Each train costs ${money(upkeep.train(0, 0, false))} a year, plus ${money(upkeep.train(1, 0, false) - upkeep.train(0, 0, false))} for each car and ${money(upkeep.train(0, 1, false))} for each year of age. It pays that whether it moves or not.`,
+            `Each train costs ${money(upkeep.train(0, 0, false))} a year, plus ${money(upkeep.train(1, 0, false) - upkeep.train(0, 0, false))} for each car and ${money(upkeep.train(0, 1, false) - upkeep.train(0, 0, false))} for each year of age. It pays that whether it moves or not.`,
             'It may be waiting for goods that are slow to appear: run fewer trains on the line, or choose a different leaving rule. It may be coming home empty: give it something to carry back. It may be stuck at signals: add a passing place.',
             'It may be too slow for its work, or old and often broken: replace the engine. It may carry something the far end does not buy. If none of that helps, retire it. An idle train is cheaper gone.',
           ],
@@ -552,7 +552,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Bonds',
           text: [
-            `On Shares & bonds, selling a bond brings in ${money(bondValue)}, and repaying one costs the same, the dearest first. Each new bond costs more interest, more again after a bankruptcy, and less in good times. No one lends at ${rateLimit}% or more.`,
+            `On Shares & bonds, selling a bond brings in ${money(bondValue)}, and repaying one costs the same, the dearest first. ${f.frontier ? 'Every second' : 'Each'} new bond costs more interest, more again after a bankruptcy, and less in good times. No one lends at ${rateLimit}% or more.`,
             'Refinance swaps your dearest bond for a cheaper one when rates have fallen.',
           ],
           words: 'loan borrow debt rate refinance',
@@ -613,7 +613,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Takeovers',
           text: [
             'Cutthroat rivals may buy your shares. If one gets more than half, the game ends. Holding half of them yourself stops it.',
-            'You can buy a rival’s shares too. More than half gives control, and it then takes your orders. The difficulty level limits how many you may hold.',
+            'You can buy a rival’s shares too. More than half gives control, and it then takes your orders. The difficulty level limits how many railroads you may hold shares in.',
           ],
           words: 'shares buy control merger',
         },
@@ -644,7 +644,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Hard times',
           text: [
             'The economy moves between panic, recession, normal times, prosperity and boom, and can change each January. In bad times less cargo and fewer riders appear and bonds cost more. Track is cheaper to build.',
-            'The news may tell of real wars and events. Those do not change your trains, prices or cargo.',
+            'The news may also tell of real wars and events. No war stops your trains.',
           ],
           words: 'economy panic recession boom war news climate',
         },

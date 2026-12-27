@@ -1,0 +1,31 @@
+# Getting going
+
+[Contents](README.md)
+
+## What you are doing
+
+You run a railway on Eastern USA, starting in 1830. You lay track, put stations on it and buy trains. Trains carry things from where they are made to where they are wanted, and you are paid on arrival.
+
+You can go broke. You can also be replaced by your stockholders or bought out by a rival. Nothing here promises that a line will pay.
+
+The game opens paused. Look around, build, then choose 1×, 2× or 5× to start the clock. You can build and buy while it is paused.
+
+## Your first line, step by step
+
+On the Build tab, choose Track. Drag from a town, or tap square after square, then press Build track.
+
+Choose Station, pick a size, then a square of your own track. Do this at both ends. Your first station comes with an engine shop, where new trains are built.
+
+On the Trains tab, pick a line under What to ship, check the stops and cars, then press Buy & dispatch. Start the clock.
+
+## Choosing a first route
+
+Pick two places close together, with flat ground and no river between them. Every square of track costs money to lay and to keep.
+
+Freight such as timber, coal or ore suits a short line. Mail and passengers pay better over long ones with a fast engine.
+
+Read the figures on the Build tab before you place a station. They say what it would pick up each year and what it would buy. A pair that sends nothing to each other earns nothing.
+
+Leave some cash in hand. Before your first train runs, the game holds back enough for an engine and the stations you still need, but it does not hold back anything for bad luck.
+
+[The map and its marks ›](02-map.md)

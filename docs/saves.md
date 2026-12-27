@@ -87,7 +87,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `track[]` | Two neighboring tile indexes, the owner, whether it has two tracks, then what carries it: `trestle`, `girder`, `masonry` or `tunnel`, or null on open land | Width determines how all tile indexes decode |
 | `washout` | Tile pairs of the washed out bridge, or null | Always on built track over the river |
 | `towers[]` | Tiles with a signal tower | On track, never on a station |
-| `dispatcher` | Whether signals hold trains | A new game starts with it on |
+| `dispatcher` | Whether signals hold trains | A new game starts with it off |
 | `competition` | `off`, `friendly` or `cutthroat` | Fixed for the game |
 | `rivals[]` | Company `id`, `name`, `president`, `cash`, `stations[i]` tile or −1, and `routes` of two town indexes and track `edges` | One station per town across rivals is assumed |
 | `wars[i]` | Null, or the rival `id`, council meetings so far in `periods` and carloads for the player and rival in `service` | Present exactly where both have a station |

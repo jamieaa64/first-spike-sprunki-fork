@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { chapters, factsOf, ground, search, tabHelp } from '../src/handbook.ts'
 import { createSimulation } from '../src/sim.ts'
 import { scenarios, startingIn } from '../src/scenarios.ts'
@@ -10,6 +10,8 @@ import { levels } from '../src/career.ts'
 import { bondValue } from '../src/finance.ts'
 import { maxCars, maxStops, trainTypes } from '../src/trains.ts'
 import { periodMonths } from '../src/books.ts'
+import { upkeep } from '../src/engines.ts'
+import { pages } from '../scripts/handbook.mjs'
 
 const source = (name) =>
   readFileSync(new URL('../src/' + name, import.meta.url), 'utf8')
@@ -108,6 +110,26 @@ test('figures match the rules', () => {
   assert.equal(periodMonths, 24)
   assert.ok(chapter('money').includes('Every two years'))
   for (const b of bridgeTypes) assert.ok(chapter('track').includes(b.name))
+  // What a train costs, added up from the words, is what the rules charge.
+  const { money } = valley.sim
+  const [base, car, age] = [upkeep.train(0, 0, false), upkeep.train(1, 0, false), upkeep.train(0, 1, false)]
+  assert.ok(
+    chapter('trains').includes(
+      `${money(base)} a year, plus ${money(car - base)} for each car and ${money(age - base)} for each year of age`,
+    ),
+  )
+})
+
+test('the pages on GitHub match the game', () => {
+  const folder = new URL('../docs/handbook/', import.meta.url)
+  const made = pages()
+  assert.deepEqual(readdirSync(folder).sort(), Object.keys(made).sort())
+  for (const [name, text] of Object.entries(made))
+    assert.equal(
+      readFileSync(new URL(name, folder), 'utf8'),
+      text,
+      `${name} is old. Run node scripts/handbook.mjs`,
+    )
 })
 
 test('each map gets its own freight, money and rules', () => {
