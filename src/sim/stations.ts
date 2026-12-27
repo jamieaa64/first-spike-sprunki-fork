@@ -1,5 +1,5 @@
 // Placing and enlarging stations, and the shops in them.
-import { priced } from '../prices.ts'
+import { noTally } from '../supply.ts'
 import {
   stationSize,
   maxStations,
@@ -118,7 +118,7 @@ export function createStations({
       .find(({ town, rival }) => rival && rival.stations[town] !== p)
 
   function stationQuote(s: State, p: number, reach: number) {
-    const cost = priced(s, stationSize(reach)?.price ?? 0)
+    const cost = (stationSize(reach)?.price ?? 0)
     const onMap = valid(p) && !!cost
     const town = onMap ? slotFor(s, p, reach) : -1
     const foreign = onMap ? rivalIn(s, p, reach) : undefined
@@ -167,8 +167,8 @@ export function createStations({
     s.served.push(false)
     s.wars.push(null)
     s.markets.push(...makeMarkets([nowhere]))
-    for (const row of s.passengers.waiting) row.push(0)
-    s.passengers.waiting.push(s.stations.map(() => 0))
+    s.passengers.waiting.push(0)
+    s.tally.push(noTally())
     s.priority?.stocked.push(false)
   }
 
@@ -267,7 +267,7 @@ export function createStations({
     if (points.length < 2 || near(points[0]) === near(points.at(-1)!))
       error = 'Choose two different places.'
     const line = measure(s, points, bridge)
-    const cost = line.cost + stops.length * priced(s, depot)
+    const cost = line.cost + stops.length * depot
     if (!error) error = trackError(s, points, line, bridge)
     const planned = [...s.stations]
     for (const [i, p] of stops) planned[i] = p
@@ -298,7 +298,7 @@ export function createStations({
     report(
       s,
       'Rate war with ' + rival.name + ' in ' + towns[town].name + '.',
-      second,
+      second, 'rivals',
     )
   }
 
@@ -308,20 +308,27 @@ export function createStations({
       s.shops[town] ||
       s.engineShops[town] ||
       s.wars[town] !== null ||
-      s.cash < priced(s, shopPrice)
+      s.cash < shopPrice
     )
       return false
     s.shops[town] = true
-    post(s, 'construction', -priced(s, shopPrice))
+    post(s, 'construction', -shopPrice)
     return true
   }
 
-  // Only towns send riders anywhere, so there are none to serve without one.
+  // Lodging needs a town in reach, and a store something to keep.
+  function amenitySuits(s: State, town: number, kind: Amenity) {
+    const { keeps } = amenities[kind]
+    const people = settledWithin(s, s.stations[town], s.reach[town]).length > 0
+    if (!keeps || keeps.includes('Mail')) return people
+    return areaOf(s, town).outputs.some((c) => keeps.includes(c))
+  }
+
   function buildAmenity(s: State, town: number, kind: Amenity) {
-    const price = priced(s, amenities[kind].price)
+    const price = amenities[kind].price
     if (
       !(s.stations[town] >= 0) ||
-      !settledWithin(s, s.stations[town], s.reach[town]).length ||
+      !amenitySuits(s, town, kind) ||
       s[kind][town] ||
       s.wars[town] !== null ||
       s.cash < price
@@ -339,7 +346,7 @@ export function createStations({
       return 'Its area would overlap another station.'
     if (rivalIn(s, s.stations[town], s.reach[town] + 1))
       return 'Its area would take in a rival’s station.'
-    return priced(s, size.price) > s.cash ? 'Insufficient funds.' : ''
+    return size.price > s.cash ? 'Insufficient funds.' : ''
   }
 
   // The larger station replaces the old one at its full price.
@@ -347,7 +354,7 @@ export function createStations({
     if (enlargeError(s, town)) return false
     const before = areaOf(s, town)
     s.reach[town]++
-    post(s, 'construction', -priced(s, stationSize(s.reach[town]).price))
+    post(s, 'construction', -stationSize(s.reach[town]).price)
     openMarkets(s, town, before)
     clearQueues(s)
     return true
@@ -358,15 +365,16 @@ export function createStations({
       !(s.stations[town] >= 0) ||
       s.engineShops[town] ||
       s.wars[town] !== null ||
-      s.cash < priced(s, engineShopPrice)
+      s.cash < engineShopPrice
     )
       return false
     s.engineShops[town] = true
-    post(s, 'construction', -priced(s, engineShopPrice))
+    post(s, 'construction', -engineShopPrice)
     return true
   }
 
   return {
+    amenitySuits,
     nameRailroad,
     stakes,
     stationQuote,

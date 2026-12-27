@@ -5,6 +5,9 @@ import type { Shares } from './finance.ts'
 // also build into the player's stations.
 export const competitions = ['off', 'friendly', 'cutthroat'] as const
 export type Competition = (typeof competitions)[number]
+
+// How a new game offers the number of rivals, from one up.
+export const numbers = ['One rival', 'Two rivals', 'Three rivals']
 // A computer-run railroad. As in the original it has money, stations and track,
 // but its trains are only figures.
 export type Rival = {
@@ -99,16 +102,16 @@ export const southAmericanCompanies = [
   { id: 'tres-rios', name: 'Tres Ríos', president: 'Casimiro Echevarne' },
   { id: 'serra-mar', name: 'Serra & Mar', president: 'Baltasar Quintanilha' },
 ]
-export const rivalCash = 8500
+export const rivalCash = 900000
 // What a rival pays for the trains on a new route, and keeps in hand.
-export const rivalTrains = 1600
-export const rivalReserve = 1000
+export const rivalTrains = 40000
+export const rivalReserve = 100000
 // A rival with this much cash repays its bond, or buys its own shares.
-export const rivalSurplus = [12000, 34000] as const
+export const rivalSurplus = [1400000, 4000000] as const
 // How often a cutthroat rival that could win control buys the player's shares.
 export const raidChance = 1 / 4
 // Moved at a time between the player and a railroad the player controls.
-export const transfer = 1000
+export const transfer = 100000
 // None appears in the first year. Then the chance each month is one in six.
 export const quietMonths = 12
 export const foundingChance = 1 / 6
@@ -120,16 +123,18 @@ export const regionExpansion = 1 / 18
 export const attackChance = 1 / 4
 // Dollars a month from one route. Halved by a rate war at either end. However
 // long the line or large the towns, it is no more than a good train brings in.
-export const fullTrain = 130
+export const fullTrain = 5000
 export const routeIncome = (distance: number, demand: number) =>
-  Math.min(fullTrain, Math.round(0.5 * distance * demand))
-// Carloads a month that a rival moves through a contested town.
-export const rivalService = (routes: number) => 0.35 * (1 + routes)
+  Math.min(fullTrain, Math.round(20 * distance * demand))
+// Carloads a month that a rival brings to a contested town. It is also credited
+// with whatever goes to waste at the player's station there, as in the original
+// (R, backend.ml), so the player wins a town by serving it well.
+export const rivalService = (routes: number) => 0.1 * (1 + routes)
 // A cutthroat rival adds trains, one a month, to the fight it can win most
 // easily. Each brings this many carloads a month, and costs money to run.
 export const warTrains = 2
-export const warTrainService = 1.5
-export const warTrainCost = 60
+export const warTrainService = 0.3
+export const warTrainCost = 1000
 // How often one looks for a fight on a region, beside its other building.
 export const regionAttack = 1 / 48
 // A cutthroat rival leaves a new station alone for this many months.

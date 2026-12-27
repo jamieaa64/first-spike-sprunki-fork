@@ -46,7 +46,7 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 
 [resources.ts](../src/resources.ts) deals out about 300 farms, camps, mines and works for each new game, all within 14 squares of a city. A city founded later brings a few of its own. Each city lists the year it was founded and its size at the start of the map and every tenth year for a century. A size grows with the 0.3 power of the people counted: 9 for New York in 1830, 5 for a city of 30,000, 3 for 5,000 and 1 for a village. The census leaves out places below 2,500, so the script assumes a village of 400 at the start or the founding, and an even rate of growth up to the first count. For Montréal, Toronto and Kingston it uses the Canada Year Book from 1861 on. The figures before that are rounded, and Kingston's is a guess. A founding year is the one in which a place was founded, laid out or first made a town. Most were checked against Wikipedia. Those for Milwaukee, Scranton, Lansing and Roanoke are from general knowledge, so check them before relying on them.
 
-A region lists the years a new game can begin in as `starts`. `startingIn` in [scenarios.ts](../src/scenarios.ts) makes the map for a later one: each city takes its size from its history, and the opening cash follows the price index. A city's `since` is the year its list of sizes begins.
+A region lists the years a new game can begin in as `starts`. `startingIn` in [scenarios.ts](../src/scenarios.ts) makes the map for a later one: each city takes its size from its history. A city's `since` is the year its list of sizes begins.
 
 Western USA differs in three ways. A height is measured from the low ground around the square, because the plains climb a mile without a hill. Sizes are for 1866, 1876 and so on, drawn between the census counts. Its founding years are from general knowledge and have not been checked.
 
@@ -97,7 +97,7 @@ A region has no goal of serving every town. It also changes how rivals plan, as 
 
 1. Define a new scenario in [scenarios.ts](../src/scenarios.ts), then include it in the exported scenarios array. Prefer a short lowercase ID with hyphens. Keep existing indexes stable in published scenarios.
 2. Assign at least two towns, with center coordinates one or more tiles inside the boundary. Separate centers by at least three tiles on one axis so placement squares are disjoint. Check the actual cells against water.
-3. Set demand as **people generated for every other destination every six seconds** in normal [times](operations.md#the-economy). A town with demand five and seven destinations can generate 35 riders in one interval before caps. Adding destinations increases total potential travel.
+3. Set demand as the **size of the town**, up to 20. It gives [riders and mail](operations.md#what-there-is-to-carry) for the year, however many towns there are.
 4. Place sites independently. A centered depot reaches a one-tile radius. An eligible edge placement can reach two tiles from town center. Check the extra site against every nearby town. The simulation rejects stations whose areas share a tile. Leave room between towns for larger stations, which reach two and three tiles.
 5. For each processor trace the upstream raw producer, intermediate service and final buyer. A cycle of processors with no initial stock or outside supplier cannot start. A destination buying a product must be a different town for a direct service.
 6. Use `node scripts/atlas.mjs` to regenerate the [atlas](atlas.md). Review the diff for unintended changes to other maps. The generator rewrites the whole file, so keep commentary in this guide.
@@ -110,7 +110,7 @@ A new game shuffles the industries listed in `sites`. Those in `places` stay. Se
 
 ## A worked survey check
 
-In Cedar Bend, choose Westfield and Easton in an otherwise empty survey on a fresh map. Westfield offers three new riders per destination every six seconds and Easton offers ten. The centered route quotes $5,550 for the two depots and construction in normal times. An American adds $1,600, leaving $2,350 from the $9,500 start.
+In Cedar Bend, choose Westfield and Easton in an otherwise empty survey on a fresh map. Westfield is of size three and Easton ten. The centered route quotes $870,000 for the two depots and construction in normal times. An American adds $30,000, leaving $100,000 of the opening $1,000,000.
 
 Westfield can ship ore to Easton. Easton lists furniture as a potential return product, but the workshop needs inbound lumber before it has any furniture to ship. The atlas lists market compatibility. Check current stock in Markets. Existing track or stations can also make an in-progress player's construction quote smaller.
 

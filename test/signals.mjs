@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
+import { createSimulation, depot, shuttle } from '../src/sim.ts'
 import { bend, valley } from '../src/scenarios.ts'
 import { rank, rightOfWay, towerPrice } from '../src/signals.ts'
 import { upkeep } from '../src/engines.ts'
@@ -19,10 +19,11 @@ const stop = (town, cars = [], wait = 'none') => ({ town, cars, wait })
 const mail = (a, b) => [stop(a, ['Mail']), stop(b)]
 
 function line(b = mill, world = sim) {
-  const s = world.fresh(100000)
+  const s = world.fresh(10000000)
   // A trestle could not carry a second track.
   assert.ok(world.build(s, [world.towns[pine].p, world.towns[b].p], 'masonry'))
   s.engineShops = s.stations.map((p) => p >= 0)
+  s.markets.forEach(({ stock }) => (stock.Mail = 4))
   return s
 }
 function start(s, stops, world = sim, engine = 'american') {
@@ -76,6 +77,9 @@ function crowding(s) {
   }
   return [...count].filter(([block, n]) => n > map.capacity(block))
 }
+
+const reloads = (s) =>
+  assert.deepEqual(sim.restore(JSON.stringify(s)), s)
 
 test('a new game has signals on and every station divides the track', () => {
   const s = line()
@@ -145,13 +149,16 @@ test('double track takes two trains in a block and no more', () => {
   assert.ok(cost > 0)
   const trains = [1, 2, 3].map(() => start(s, mail(pine, kingsport)))
   assert.deepEqual(trains.map(running), [true, true, false])
-  // A branch of single track makes the whole block single again.
+  // A branch of single track leaves the block double, with signals between.
   assert.ok(branch(s, kingsport, eastOfPine, mill))
-  assert.equal(sim.blocksAt(s, nearPine)[0].double, false)
+  assert.equal(sim.blocksAt(s, nearPine)[0].double, true)
+  const ends = (p) => s.track.filter(([a, b]) => a === p || b === p).length
+  const junction = s.track.flat().find((p) => ends(p) === 3)
+  assert.ok(sim.signal(s, junction))
+  reloads(s)
 })
 
-test('towers cost 425 and go only on plain stretches of track', () => {
-  assert.equal(towerPrice, 425)
+test('towers go only on plain stretches of track', () => {
   const s = line(kingsport)
   const refused = (p, reason) => {
     const before = structuredClone(s)
@@ -163,18 +170,18 @@ test('towers cost 425 and go only on plain stretches of track', () => {
   refused(at(1, 12), /on track/)
   refused(9999, /on track/)
   refused(pastMill, /bridges/)
-  s.books[0].construction += 424 - s.cash
-  s.cash = 424
+  s.books[0].construction += towerPrice - 1 - s.cash
+  s.cash = towerPrice - 1
   refused(nearPine, /Insufficient/)
   s.cash++
   s.books[0].construction++
   const before = s.books[0].construction
   assert.ok(sim.buildTower(s, nearPine))
   assert.equal(s.cash, 0)
-  assert.equal(s.books[0].construction, before - 425)
+  assert.equal(s.books[0].construction, before - towerPrice)
   refused(nearPine, /already has signals/)
-  s.cash += 20000
-  s.books[0].construction += 20000
+  s.cash += 2000000
+  s.books[0].construction += 2000000
   assert.ok(branch(s, kingsport, eastOfPine, mill))
   const ends = (p) => s.track.filter(([a, b]) => a === p || b === p).length
   const junction = s.track.flat().find((p) => ends(p) === 3)
@@ -194,7 +201,7 @@ test('a second track costs half the block and doubles its upkeep', () => {
   const built = -sum(s, 'construction')
   assert.ok(sim.buildTower(s, nearPine))
   const [a, b] = sim.blocksAt(s, nearPine)
-  const stations = 2 * 850
+  const stations = 2 * depot
   // The two blocks together cost what the track did.
   assert.ok(Math.abs(a.cost + b.cost - (built - stations) / 2) <= 1)
   const small = a.edges.length < b.edges.length ? a : b
@@ -211,13 +218,13 @@ test('a second track costs half the block and doubles its upkeep', () => {
   assert.equal(sim.doubleTrack(s, u, v), false)
   assert.equal(sim.doubleTrack(s, 0, 1), false)
   // Enough doubled track to show in a month's bill.
-  s.cash += 100000
-  s.books[0].construction += 100000
+  s.cash += 10000000
+  s.books[0].construction += 10000000
   const rest = s.track.find((l) => !l[3])
   assert.ok(sim.doubleTrack(s, rest[0], rest[1]))
   const before = sum(s, 'lineUpkeep')
   sim.tick(s, valley.secondsPerMonth)
-  const yearly = 2 * 40 + 2 * s.track.length * upkeep.segment
+  const yearly = 2 * 2000 + 2 * 4 * s.track.length * upkeep.segment
   assert.ok(s.track.every((l) => l[3]))
   assert.equal(sum(s, 'lineUpkeep') - before, -Math.round(yearly / 12))
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
@@ -354,11 +361,11 @@ for (const [side, tower] of [
   })
 
 test('a station built under a running train does not move it back', () => {
-  const s = sim.fresh(100000)
+  const s = sim.fresh(10000000)
   const via = at(9, 6)
   assert.ok(sim.build(s, [sim.towns[pine].p, via, sim.towns[kingsport].p]))
   const t = start(s, mail(pine, kingsport))
-  sim.tick(s, 10)
+  sim.tick(s, 30)
   const { elapsed } = t,
     place = sim.position(s, t)
   assert.ok(sim.build(s, [via, sim.towns[fairfield].p]))
@@ -482,7 +489,7 @@ function random(seed) {
     n = (Math.imul(n, 1664525) + 1013904223) >>> 0
     return Math.floor((n / 2 ** 32) * limit)
   }
-  const s = wide.fresh(1e7)
+  const s = wide.fresh(1000000000)
   // Half of the shares, so the stockholders keep the president.
   s.shares.treasury = s.shares.total / 2
   const towns = wide.towns.map((t) => t.p)
@@ -564,7 +571,7 @@ test('restore rejects bad signals, track and train states', () => {
   const s = line(kingsport)
   assert.ok(sim.buildTower(s, nearPine))
   start(s, mail(pine, kingsport))
-  sim.tick(s, 6)
+  sim.tick(s, 18)
   start(s, mail(pine, kingsport))
   start(s, mail(pine, kingsport))
   s.markets[pine].stock.Mail = 0
@@ -610,7 +617,7 @@ test('restore rejects bad signals, track and train states', () => {
 })
 
 test('waiting for other trains is counted, and a second track ends the jam', () => {
-  const s = sim.fresh(100000)
+  const s = sim.fresh(10000000)
   s.competition = 'off'
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   for (let i = 0; i < 4; i++)
@@ -637,4 +644,55 @@ test('waiting for other trains is counted, and a second track ends the jam', () 
   assert.equal(t.waits[0], before)
   assert.ok(sim.doubleTrack(s, ...sim.pathBetween(s, 0, 1).slice(0, 2)))
   assert.equal(sim.jam(s), null)
+})
+
+test('trains use the two tracks on either side of a bridge, and finish', () => {
+  const s = line(kingsport)
+  s.track = s.track.map((l) => [...l.slice(0, 4), l[4] && 'trestle'])
+  const trains = [1, 2, 3, 4].map((i) =>
+    start(s, i % 2 ? mail(pine, kingsport) : mail(kingsport, pine)),
+  )
+  sim.tick(s, 7)
+  // A second track laid under running trains, then a better bridge in the gap.
+  const [a, b] = sim.bridges(s)[0][0]
+  assert.ok(sim.doubleTrack(s, a, b))
+  let met = 0
+  const run = () => {
+    for (let n = 0; n < 400; n++) {
+      sim.tick(s, 1)
+      for (const p of sim.signalled(s))
+        for (const { double, trains } of sim.blocksAt(s, p)) {
+          if (n > 60) assert.ok(trains.length <= (double ? 2 : 1))
+          if (double && trains.length === 2) met++
+        }
+      if (n % 7 === 0) reloads(s)
+    }
+  }
+  run()
+  assert.ok(met > 0)
+  assert.ok(trains.every((t) => t.trips > 0))
+  assert.equal(sim.upgradeQuote(s, a, b, 'masonry').error, '')
+  assert.ok(sim.upgradeBridge(s, a, b, 'masonry'))
+  // Some trains wait at the signals that this takes away.
+  assert.ok(sim.doubleTrack(s, a, b))
+  assert.ok(s.track.every((l) => l[3]))
+  reloads(s)
+  run()
+})
+
+test('a second track goes on the chosen squares alone', () => {
+  const s = line(kingsport)
+  const path = sim.pathBetween(s, pine, kingsport)
+  const chosen = path.slice(1, 5)
+  const { lines, cost, error } = sim.doubleQuote(s, chosen)
+  assert.equal(error, '')
+  assert.equal(lines.length, 3)
+  const { cash } = s
+  assert.ok(sim.doubleAlong(s, chosen))
+  assert.equal(s.cash, cash - cost)
+  assert.equal(s.track.filter((l) => l[3]).length, 3)
+  assert.ok(sim.signal(s, path[1]) && sim.signal(s, path[4]))
+  assert.match(sim.doubleQuote(s, chosen.slice(0, 2)).error, /two tracks/)
+  assert.equal(sim.doubleAlong(s, []), false)
+  reloads(s)
 })

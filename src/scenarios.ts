@@ -1,6 +1,5 @@
 import type { Cargo, Industry } from './market.ts'
 import type { Stock } from './engines.ts'
-import { dollar } from './prices.ts'
 import { historicSize } from './growth.ts'
 import {
   britishCompanies,
@@ -21,14 +20,14 @@ import * as andes from './regions/south-america.ts'
 
 const camp: Industry = {
   id: 'camp',
-  price: 1700,
+  price: 200000,
   name: 'Logging camp',
   output: 'Timber',
   buys: ['Grain', 'Furniture', 'Mail'],
 }
 const sawmill: Industry = {
   id: 'sawmill',
-  price: 3400,
+  price: 200000,
   name: 'Sawmill',
   output: 'Lumber',
   input: 'Timber',
@@ -36,14 +35,14 @@ const sawmill: Industry = {
 }
 const farm: Industry = {
   id: 'farm',
-  price: 3400,
+  price: 200000,
   name: 'Farm',
   output: 'Grain',
   buys: ['Lumber', 'Furniture', 'Mail'],
 }
 const workshop: Industry = {
   id: 'workshop',
-  price: 6800,
+  price: 600000,
   name: 'Workshop',
   output: 'Furniture',
   input: 'Lumber',
@@ -68,7 +67,7 @@ const oremine: Industry = {
 const smelter: Industry = {
   id: 'smelter',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Smelter',
   output: 'Metal',
   input: 'Ore',
@@ -78,7 +77,7 @@ const orchard: Industry = {
   id: 'orchard',
   late: true,
   land: 'low',
-  price: 3400,
+  price: 200000,
   name: 'Orchard',
   output: 'Fruit',
   buys: ['Lumber', 'Grain', 'Furniture', 'Mail'],
@@ -87,7 +86,7 @@ const plantation: Industry = {
   id: 'plantation',
   late: true,
   land: 'low',
-  price: 3400,
+  price: 200000,
   name: 'Cotton farm',
   output: 'Cotton',
   buys: ['Grain', 'Lumber', 'Furniture', 'Mail'],
@@ -95,7 +94,7 @@ const plantation: Industry = {
 const textiles: Industry = {
   id: 'textiles',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Textile mill',
   output: 'Textiles',
   input: 'Cotton',
@@ -104,7 +103,7 @@ const textiles: Industry = {
 const papermill: Industry = {
   id: 'papermill',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Paper mill',
   output: 'Paper',
   input: 'Timber',
@@ -113,7 +112,7 @@ const papermill: Industry = {
 const autos: Industry = {
   id: 'autos',
   late: true,
-  price: 8500,
+  price: 1000000,
   name: 'Automobile plant',
   output: 'Automobiles',
   input: 'Steel',
@@ -129,7 +128,7 @@ const well: Industry = {
 const refinery: Industry = {
   id: 'refinery',
   late: true,
-  price: 6800,
+  price: 600000,
   name: 'Refinery',
   output: 'Fuel',
   input: 'Oil',
@@ -139,7 +138,7 @@ const ranch: Industry = {
   id: 'ranch',
   late: true,
   land: 'low',
-  price: 3400,
+  price: 200000,
   name: 'Cattle ranch',
   output: 'Livestock',
   buys: ['Grain', 'Lumber', 'Furniture', 'Mail'],
@@ -147,7 +146,7 @@ const ranch: Industry = {
 const packer: Industry = {
   id: 'packer',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Packing plant',
   output: 'Food',
   input: 'Livestock',
@@ -156,7 +155,7 @@ const packer: Industry = {
 const steelworks: Industry = {
   id: 'steelworks',
   late: true,
-  price: 6800,
+  price: 600000,
   name: 'Steel mill',
   output: 'Steel',
   input: 'Coal',
@@ -165,7 +164,7 @@ const steelworks: Industry = {
 const factory: Industry = {
   id: 'factory',
   late: true,
-  price: 6800,
+  price: 600000,
   name: 'Factory',
   output: 'Merchandise',
   input: 'Steel',
@@ -177,7 +176,7 @@ const seaport: Industry = {
   id: 'seaport',
   late: true,
   land: 'coast',
-  price: 5100,
+  price: 400000,
   name: 'Harbor',
   output: 'Merchandise',
   buys: ['Grain', 'Coal', 'Mail'],
@@ -194,7 +193,7 @@ const landing: Industry = {
 const powerplant: Industry = {
   id: 'powerplant',
   late: true,
-  price: 8500,
+  price: 1000000,
   name: 'Power plant',
   buys: ['Coal', 'Oil', 'Timber', 'Mail'],
   takes: ['Coal', 'Oil', 'Timber'],
@@ -204,7 +203,7 @@ const powerplant: Industry = {
 const sheepfarm: Industry = {
   id: 'sheepfarm',
   late: true,
-  price: 3400,
+  price: 200000,
   name: 'Sheep farm',
   output: 'Wool',
   buys: ['Fertilizer', 'Mail'],
@@ -212,7 +211,7 @@ const sheepfarm: Industry = {
 const woolmill: Industry = {
   id: 'woolmill',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Woolen mill',
   output: 'Textiles',
   input: 'Wool',
@@ -222,7 +221,7 @@ const vineyard: Industry = {
   id: 'vineyard',
   late: true,
   land: 'low',
-  price: 3400,
+  price: 200000,
   name: 'Vineyard',
   output: 'Grapes',
   buys: ['Fertilizer', 'Mail'],
@@ -230,7 +229,7 @@ const vineyard: Industry = {
 const winery: Industry = {
   id: 'winery',
   late: true,
-  price: 3400,
+  price: 200000,
   name: 'Winery',
   output: 'Wine',
   input: 'Grapes',
@@ -246,7 +245,7 @@ const nitratepit: Industry = {
 const chemworks: Industry = {
   id: 'chemworks',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Chemical works',
   output: 'Fertilizer',
   input: 'Nitrates',
@@ -255,7 +254,7 @@ const chemworks: Industry = {
 const armsworks: Industry = {
   id: 'armsworks',
   late: true,
-  price: 6800,
+  price: 600000,
   name: 'Arms works',
   output: 'Armaments',
   input: 'Steel',
@@ -266,7 +265,7 @@ const harbor: Industry = {
   id: 'harbor',
   late: true,
   land: 'coast',
-  price: 5100,
+  price: 400000,
   name: 'Harbor',
   output: 'Wool',
   buys: ['Wine', 'Armaments', 'Mail'],
@@ -287,7 +286,7 @@ const hopgarden: Industry = {
   id: 'hopgarden',
   late: true,
   land: 'low',
-  price: 3400,
+  price: 200000,
   name: 'Hop garden',
   output: 'Hops',
   buys: ['Mail'],
@@ -295,7 +294,7 @@ const hopgarden: Industry = {
 const brewery: Industry = {
   id: 'brewery',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Brewery',
   output: 'Beer',
   input: 'Hops',
@@ -304,7 +303,7 @@ const brewery: Industry = {
 const flock: Industry = {
   id: 'flock',
   late: true,
-  price: 3400,
+  price: 200000,
   name: 'Sheep farm',
   output: 'Livestock',
   buys: ['Mail'],
@@ -319,7 +318,7 @@ const saltworks: Industry = {
 const chemplant: Industry = {
   id: 'chemplant',
   late: true,
-  price: 6800,
+  price: 600000,
   name: 'Chemical works',
   output: 'Merchandise',
   input: 'Chemicals',
@@ -329,7 +328,7 @@ const chemplant: Industry = {
 const glassworks: Industry = {
   id: 'glassworks',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Glass works',
   output: 'Merchandise',
   buys: ['Mail'],
@@ -340,7 +339,7 @@ const paddy: Industry = {
   id: 'paddy',
   late: true,
   land: 'low',
-  price: 3400,
+  price: 200000,
   name: 'Rice farm',
   output: 'Rice',
   buys: ['Fish', 'Mail'],
@@ -348,7 +347,7 @@ const paddy: Industry = {
 const sakebrewery: Industry = {
   id: 'sakebrewery',
   late: true,
-  price: 3400,
+  price: 200000,
   name: 'Sake brewery',
   output: 'Sake',
   input: 'Rice',
@@ -358,7 +357,7 @@ const mulberry: Industry = {
   id: 'mulberry',
   late: true,
   land: 'high',
-  price: 3400,
+  price: 200000,
   name: 'Silk farm',
   output: 'Cocoons',
   buys: ['Rice', 'Mail'],
@@ -366,7 +365,7 @@ const mulberry: Industry = {
 const silkmill: Industry = {
   id: 'silkmill',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Silk mill',
   output: 'Silk',
   input: 'Cocoons',
@@ -375,7 +374,7 @@ const silkmill: Industry = {
 const weaver: Industry = {
   id: 'weaver',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Silk weaver',
   output: 'Textiles',
   input: 'Silk',
@@ -385,7 +384,7 @@ const teagarden: Industry = {
   id: 'teagarden',
   late: true,
   land: 'high',
-  price: 3400,
+  price: 200000,
   name: 'Tea garden',
   output: 'Tea',
   buys: ['Rice', 'Mail'],
@@ -394,7 +393,7 @@ const fishery: Industry = {
   id: 'fishery',
   late: true,
   land: 'coast',
-  price: 3400,
+  price: 200000,
   name: 'Fishing port',
   output: 'Fish',
   buys: ['Rice', 'Timber', 'Mail'],
@@ -414,7 +413,7 @@ const shipyard: Industry = {
   late: true,
   land: 'coast',
   city: true,
-  price: 6800,
+  price: 600000,
   name: 'Shipyard',
   buys: ['Steel', 'Timber', 'Coal', 'Mail'],
   takes: ['Steel', 'Timber'],
@@ -432,7 +431,7 @@ const oilport: Industry = {
 const electronics: Industry = {
   id: 'electronics',
   late: true,
-  price: 8500,
+  price: 1000000,
   name: 'Electronics works',
   output: 'Merchandise',
   input: 'Metal',
@@ -460,7 +459,7 @@ const diamondmine: Industry = {
 const cutter: Industry = {
   id: 'cutter',
   late: true,
-  price: 6800,
+  price: 600000,
   name: 'Diamond works',
   output: 'Merchandise',
   input: 'Diamonds',
@@ -470,7 +469,7 @@ const canefield: Industry = {
   id: 'canefield',
   late: true,
   land: 'low',
-  price: 3400,
+  price: 200000,
   name: 'Sugar farm',
   output: 'Cane',
   buys: ['Grain', 'Mail'],
@@ -478,7 +477,7 @@ const canefield: Industry = {
 const sugarmill: Industry = {
   id: 'sugarmill',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Sugar mill',
   output: 'Sugar',
   input: 'Cane',
@@ -487,7 +486,7 @@ const sugarmill: Industry = {
 const jamworks: Industry = {
   id: 'jamworks',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Jam factory',
   output: 'Food',
   input: 'Sugar',
@@ -496,7 +495,7 @@ const jamworks: Industry = {
 const flourmill: Industry = {
   id: 'flourmill',
   late: true,
-  price: 3400,
+  price: 200000,
   name: 'Flour mill',
   output: 'Food',
   input: 'Grain',
@@ -505,7 +504,7 @@ const flourmill: Industry = {
 const wagonworks: Industry = {
   id: 'wagonworks',
   late: true,
-  price: 5100,
+  price: 400000,
   name: 'Wagon works',
   output: 'Merchandise',
   input: 'Lumber',
@@ -522,7 +521,7 @@ const orepit: Industry = {
 const coalfuel: Industry = {
   id: 'coalfuel',
   late: true,
-  price: 8500,
+  price: 1000000,
   name: 'Coal fuel plant',
   output: 'Fuel',
   input: 'Coal',
@@ -583,7 +582,7 @@ const woolport: Industry = {
 const coffeeestate: Industry = {
   id: 'coffeeestate',
   late: true,
-  price: 3400,
+  price: 200000,
   name: 'Coffee estate',
   output: 'Coffee',
   buys: ['Grain', 'Lumber', 'Mail'],
@@ -591,7 +590,7 @@ const coffeeestate: Industry = {
 const yerbagrove: Industry = {
   id: 'yerbagrove',
   late: true,
-  price: 3400,
+  price: 200000,
   name: 'Yerba grove',
   output: 'Yerba',
   buys: ['Grain', 'Mail'],
@@ -799,7 +798,7 @@ export const valley: Scenario = {
   cols: 22,
   rows: 14,
   seed: 723,
-  cash: 8500,
+  cash: 1000000,
   year: 1872,
   secondsPerMonth: 20,
   rivals: 1,
@@ -841,7 +840,7 @@ export const bend: Scenario = {
   cols: 28,
   rows: 17,
   seed: 3841,
-  cash: 9500,
+  cash: 1000000,
   year: 1872,
   secondsPerMonth: 20,
   rivals: 2,
@@ -892,7 +891,7 @@ export const territory: Scenario = {
   cols: 64,
   rows: 40,
   seed: 5077,
-  cash: 9500,
+  cash: 1000000,
   year: 1872,
   secondsPerMonth: 20,
   rivals: 2,
@@ -1000,7 +999,7 @@ export const eastern: Scenario = {
   cols: 256,
   rows: 192,
   seed: 1830,
-  cash: 8900,
+  cash: 1000000,
   year: 1830,
   secondsPerMonth: 20,
   rivals: 3,
@@ -1042,7 +1041,7 @@ export const western: Scenario = {
   cols: 256,
   rows: 192,
   seed: 1866,
-  cash: 12200,
+  cash: 1000000,
   year: 1866,
   secondsPerMonth: 20,
   rivals: 3,
@@ -1070,7 +1069,7 @@ export const western: Scenario = {
       'los-angeles',
       'san-diego',
     ],
-    bonus: 10000,
+    bonus: 1000000,
   },
   milesPerSquare: 8,
   river: () => -1,
@@ -1104,7 +1103,7 @@ export const england: Scenario = {
   cols: 256,
   rows: 192,
   seed: 1828,
-  cash: 8900,
+  cash: 1000000,
   year: 1828,
   secondsPerMonth: 20,
   rivals: 3,
@@ -1143,7 +1142,7 @@ export const europe: Scenario = {
   cols: 256,
   rows: 192,
   seed: 1900,
-  cash: 9000,
+  cash: 1000000,
   year: 1900,
   secondsPerMonth: 20,
   rivals: 3,
@@ -1202,7 +1201,7 @@ export const japan: Scenario = {
   cols: 256,
   rows: 192,
   seed: 1872,
-  cash: 10000,
+  cash: 1000000,
   year: 1872,
   secondsPerMonth: 20,
   rivals: 3,
@@ -1332,7 +1331,7 @@ export const southAfrica: Scenario = {
   cols: 256,
   rows: 192,
   seed: 1870,
-  cash: 12000,
+  cash: 1000000,
   year: 1870,
   secondsPerMonth: 20,
   rivals: 3,
@@ -1452,7 +1451,7 @@ export const australia: Scenario = {
   cols: 256,
   rows: 192,
   seed: 1855,
-  cash: 12000,
+  cash: 1000000,
   year: 1855,
   secondsPerMonth: 20,
   rivals: 3,
@@ -1580,7 +1579,7 @@ export const southAmerica: Scenario = {
   cols: 256,
   rows: 192,
   seed: 1870,
-  cash: 12000,
+  cash: 1000000,
   year: 1870,
   secondsPerMonth: 20,
   rivals: 3,
@@ -1594,8 +1593,8 @@ export const southAmerica: Scenario = {
   places: [],
   sites: [],
 }
-// The same map in a later year. Its cities have the size they had by then, and
-// the opening cash buys as much as in the first year.
+// The same map in a later year. Its cities have the size they had by then.
+// Prices never change, so the opening cash is the same.
 export function startingIn(scenario: Scenario, year: number): Scenario {
   if (year === scenario.year || !scenario.starts?.includes(year)) return scenario
   return {
@@ -1605,9 +1604,6 @@ export function startingIn(scenario: Scenario, year: number): Scenario {
       scenario.newCurrency && year >= scenario.newCurrency[0]
         ? scenario.newCurrency[1]
         : scenario.currency,
-    cash:
-      Math.round((scenario.cash * dollar(year)) / dollar(scenario.year) / 100) *
-      100,
     towns: scenario.towns.map((t) => ({
       ...t,
       demand:

@@ -20,19 +20,19 @@ export const stakeLimit = (level: Level) =>
 export const floodsStrike = (level: Level) => rank(level) > 0
 
 // Each year of service earns points for the level, and more for each harder
-// option in force. Five times the average is the difficulty factor. The
-// original has a third option, a complex economy, so our factor stops at 90%.
+// option in force. Five times the average is the difficulty factor.
 export function yearPoints(
   level: Level,
   cutthroat: boolean,
   signalled: boolean,
+  complex: boolean,
 ) {
   const n = rank(level)
   const option = Math.floor(n / 2) + 1
-  return 4 * n + 2 + (Number(cutthroat) + Number(signalled)) * option
+  return 4 * n + 2 + [cutthroat, signalled, complex].filter(Boolean).length * option
 }
 // The most one year can earn.
-export const mostPoints = yearPoints('continental', true, true)
+export const mostPoints = yearPoints('continental', true, true, true)
 // Before the first year ends, this year's settings stand for the average.
 export const difficultyFactor = (
   points: number,
@@ -44,27 +44,27 @@ export const difficultyFactor = (
 export const posts = [
   { from: 0, name: 'Crossing sweeper', words: 'The gates are yours to mind.' },
   {
-    from: 500,
+    from: 50000,
     name: 'Luggage porter',
     words: 'Other people travel. You lift.',
   },
-  { from: 1000, name: 'Signal lamp trimmer', words: 'Every lamp burns true.' },
-  { from: 2000, name: 'Halt keeper', words: 'Two trains a day, and a garden.' },
+  { from: 100000, name: 'Signal lamp trimmer', words: 'Every lamp burns true.' },
+  { from: 200000, name: 'Halt keeper', words: 'Two trains a day, and a garden.' },
   {
-    from: 4000,
+    from: 400000,
     name: 'Yard foreman',
     words: 'Nothing moves without your nod.',
   },
-  { from: 7000, name: 'District agent', words: 'Shippers know your door.' },
+  { from: 700000, name: 'District agent', words: 'Shippers know your door.' },
   {
-    from: 12000,
+    from: 1200000,
     name: 'Harbor commissioner',
     words: 'The port wants a railway mind.',
   },
-  { from: 20000, name: 'City treasurer', words: 'They trust you with theirs.' },
-  { from: 35000, name: 'Senator', words: 'Your valley sends you to speak.' },
+  { from: 2000000, name: 'City treasurer', words: 'They trust you with theirs.' },
+  { from: 3500000, name: 'Senator', words: 'Your valley sends you to speak.' },
   {
-    from: 60000,
+    from: 6000000,
     name: 'Governor of the Territory',
     words: 'The line made the country, and you run it.',
   },
@@ -79,16 +79,11 @@ export function retirementScore(
   railroads: number,
   ousted: boolean,
   factor: number,
-  // In dollars of 1872.
   lifetimeReceipts: number,
-  // This year's prices against those of 1872.
-  dollar = 1,
 ) {
   const age = Math.max(1, years)
-  // In dollars of 1872, so that a score means the same in any year.
-  const real = Math.round(netWorth / dollar)
   const service = Math.floor(
-    (Math.floor(Math.max(0, real) / 10) * 100) / (age + 20),
+    (Math.floor(Math.max(0, netWorth) / 10) * 100) / (age + 20),
   )
   // A quarter more for one other railroad, half for two, double for three.
   const bonus = railroads ? 2 ** (railroads - 1) * 25 : 0
@@ -99,7 +94,6 @@ export function retirementScore(
   const score = Math.min(calculated, lifetimeReceipts)
   return {
     netWorth,
-    real,
     years,
     servicePercent: Math.floor(1000 / (age + 20)),
     service,

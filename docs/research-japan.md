@@ -31,7 +31,7 @@ City data as first gathered: [japan-cities.csv](data/japan-cities.csv) (109 citi
 1. Honshu, Hokkaido, Shikoku and Kyushu; leave out Okinawa. Rotate the map about 15 degrees and use about 4.25 miles a square.
 2. Treat the Tsugaru, Kanmon, Akashi/Naruto and Uno-Takamatsu waters as hand-checked features. Ferries from the start; undersea tunnels and the big bridges arrive by date.
 3. Start years 1872, 1910, 1930, 1955.
-4. Use ¥ with the game's existing price index, as England and Europe use £. Do not model the postwar inflation.
+4. Use ¥ with the game's own amounts, as England and Europe use £ (at the time these followed a price index, since dropped). Do not model the postwar inflation.
 5. 1937-1945: no war cargo, no empire, no war easter eggs; a few restrained newspaper lines.
 
 ## 1. Geography
@@ -234,7 +234,7 @@ Our own, in the shapes and colors of the articles and photographs there. Nothing
 - Wholesale prices, 1934-36 = 1: 1940 1.64; 1945 3.5; 1946 16.3; 1947 48; 1948 128; 1949 209; 1950 247; 1960 352; 1970 400; 1980 826 [V] ([table from BOJ series](https://the-shashi.com/stats/wholesale-prices-prewar/)). So about 60-fold in 1945-49.
 - Consumer series back to 1868: Wikipedia's [template](https://en.wikipedia.org/wiki/Template:Inflation/JP/dataset) cites a Japan wage and cost-of-living dataset (1831-1938) and BOJ historical statistics; I did not obtain the yearly figures. The [JST Macrohistory database](https://www.nber.org/research/data/jorda-schularick-taylor-macrohistory) starts 1870; its terms bar commercial resale; Japan coverage and exact licence unchecked.
 
-**Recommendation [S].** Keep `prices.ts` (US index) and print ¥. At 1872 the parity is real, amounts stay readable and bonds, cash and balance need no change. Using Japanese prices would multiply them about 200-fold between 1934 and 1949, wipe out debts (bonds and cash are plain money in the game) and need four or five-digit fares. If inflation flavour is wanted, give it as newspaper items (1946 new yen and frozen deposits; 1949 360-yen rate) without changing numbers. Record the choice as a deliberate liberty.
+**Recommendation [S].** Keep the US index of the time (`prices.ts`, since dropped) and print ¥. At 1872 the parity is real, amounts stay readable and bonds, cash and balance need no change. Using Japanese prices would multiply them about 200-fold between 1934 and 1949, wipe out debts (bonds and cash are plain money in the game) and need four or five-digit fares. If inflation flavour is wanted, give it as newspaper items (1946 new yen and frozen deposits; 1949 360-yen rate) without changing numbers. Record the choice as a deliberate liberty.
 
 ## 7. Other games and companies
 

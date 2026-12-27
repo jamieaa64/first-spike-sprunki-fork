@@ -3,7 +3,7 @@ import type { Car, Train } from './trains.ts'
 import { classes, payClass } from './pay.ts'
 
 // Half a depot, as in the original.
-export const towerPrice = 425
+export const towerPrice = 25000
 // A second track costs less than the first, because the right-of-way is there.
 export const doublingRate = 0.5
 type Line = readonly [

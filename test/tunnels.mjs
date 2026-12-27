@@ -9,7 +9,7 @@ const { cell, x, y, height, towns } = sim
 // Straight across the western mountains, where they are three squares deep.
 const row = 4
 const [west, east] = [cell(13, row), cell(23, row)]
-const rich = () => sim.fresh(200000)
+const rich = () => sim.fresh(20000000)
 const reload = (s) => sim.restore(JSON.stringify(s))
 const lay = (s, tunnel = true) =>
   assert.ok(sim.layTrack(s, [west, east], 'trestle', tunnel))
@@ -37,8 +37,7 @@ test('a tunnel replaces the climb with level track at its own price', () => {
     s.track.reduce(
       (n, [a, b, , , works]) =>
         n +
-        150 +
-        (works ? tunnelPrice : sim.hills(a) || sim.hills(b) ? 240 : 0),
+        (works ? 4 * tunnelPrice : 0) + 40000,
       0,
     ),
   )
@@ -95,7 +94,11 @@ test('a tunnel carries one track and is removed whole', () => {
   lay(s)
   const [line] = s.track.filter((line) => line[4] === 'tunnel')
   const [block] = sim.blocksAt(s, line[0])
-  assert.match(block.error, /one track/)
+  assert.equal(block.error, '')
+  assert.ok(block.room.length && !block.room.some((l) => l[4] === 'tunnel'))
+  assert.ok(sim.doubleTrack(s, line[0], line[1]))
+  assert.ok(s.track.every((l) => l[3] === (l[4] !== 'tunnel')))
+  assert.ok(sim.blocksAt(s, line[0]).some(({ error }) => /one track/.test(error)))
   assert.ok(!sim.doubleTrack(s, line[0], line[1]))
   assert.ok(sim.removeTrack(s, line[0], line[1]))
   assert.ok(!s.track.some((line) => line[4] === 'tunnel'))

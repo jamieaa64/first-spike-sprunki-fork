@@ -294,7 +294,7 @@ Our own, in the shapes and colors of the articles' photographs. Nothing is trace
 - After 1960: [World Bank FP.CPI.TOTL](https://data.worldbank.org/indicator/FP.CPI.TOTL?locations=ZA), CC BY 4.0 [U for licence]; 2010 = 100, 1960 = 1.78, 2025 = 209.9.
 - Stats SA and BIS (from 1922) also publish series. I could not read them: Stats SA's PDF returned 403 and BIS's data API returned a block page. Clio Infra returned a 403. I did not work around any of these.
 
-**[S]** Keep the game's one US index, as England and Europe do. South African inflation after 1970 is so much steeper that using it would need a per-scenario index and new balancing.
+**[S]** (Overtaken: the game no longer follows an index.) Keep the game's one US index, as England and Europe do. South African inflation after 1970 is so much steeper that using it would need a per-scenario index and new balancing.
 
 ---
 

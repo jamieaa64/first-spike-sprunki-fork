@@ -2,19 +2,45 @@
 
 [Handbook](README.md) · Measurements from [190970d](https://github.com/keiserjb/first-spike/tree/190970d0c9960dab48849e4ff95991c96afda2bb)
 
-**These figures predate the current pay rules and running costs.** They are kept as a baseline. Under the current rules, the same ten minutes on the same line end as follows. The run covers ten years, and [prices](operations.md#what-a-dollar-buys) fall during it.
+**Current behavior.** Since December 26, 2026 the game uses the original's prices, pay, upkeep and supply on every map, as listed under [money](operations.md#money). Only the first section below was measured with them. Everything after it is a record of earlier rules, and its amounts no longer apply.
 
-| Traffic | Best purchase | Rate at the start | Receipts | Upkeep | Ending cash |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Passengers | Ten-Wheeler, one coach | $4.45 | $4,515 | $354 | $6,921 |
-| Timber | American, one car | $87 | $3,081 | $324 | $6,817 |
-| Mail | Ten-Wheeler, two cars | $72 | $10,848 | $372 | $12,996 |
+## With the original's amounts
 
-These runs use normal rates: the script treats both stations as long established, so the [new station](operations.md#new-stations) double rate is left out. A real opening earns more in its first two years. Priority shipments are dropped as they appear, since they are chance income. The script holds the [economy](operations.md#the-economy) at normal times. The first station's engine shop services the train, so its upkeep is a quarter after the first arrival. Timber is still held to 36 loads by the full sawmill. Coach and mail counts apply at both stops, so mail now loads in both directions. The rest of this page describes the baseline. Its amounts predate the tenfold price cut.
+**Measured 2026-12-26.** The question is not whether a railway survives by itself. It should not. The owner's rule is that staying solvent takes strategy, and that a careless line should often lose money. So this counts lines that were chosen without thought: from each city to its nearest neighbor or its fifth nearest, with one train, and no advice taken. The figure is the share of lines whose yearly receipts do not cover their upkeep.
+
+| Map | First year | Riders, nearest | Riders, fifth nearest | Freight, nearest | Freight, fifth nearest |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Eastern USA | 1830 | 28% | 41% | 47% | 50% |
+| Western USA | 1866 | 71% | 59% | 79% | 82% |
+| England | 1828 | 0% | 0% | 50% | 42% |
+| Central Europe | 1900 | 29% | 16% | 63% | 61% |
+| Japan | 1872 | 38% | 38% | 82% | 71% |
+| South Africa | 1870 | 100% | 100% | 95% | 91% |
+| Australia | 1855 | 88% | 73% | 88% | 81% |
+| South America | 1870 | 93% | 93% | 80% | 93% |
+
+Lines between the fourteen largest cities, no more than 45 squares apart, were tried as well, with two coaches and a car of mail. The table counts those that added to the cash in their third and fourth years, after the interest on the first bond. The best earned these sums in a year:
+
+| Map | Lines that gained, of those tried | Best line | Gain in a year |
+| --- | --- | --- | ---: |
+| Eastern USA | 16 of 28 | Washington to Baltimore | 74,000 |
+| Western USA | 21 of 24 | San Antonio to Galveston | 129,000 |
+| England | 10 of 26 | Sheffield to Leeds | 21,000 |
+| Central Europe | 21 of 21 | Cologne to Brussels | 141,000 |
+| Japan | 16 of 30 | Kyoto to Osaka | 78,000 |
+| South Africa | 15 of 27 | Pretoria to Molepolole | 123,000 |
+| Australia | 24 of 26 | Bendigo to Melbourne | 66,000 |
+| South America | 19 of 22 | Santa Fe to Rosario | 43,000 |
+
+Rivals were off in both tests, and the lines were tried one at a time. Rivals, rate wars, floods and the stockholders all make a real game harder. The maps are not meant to be equal, and South Africa is the hardest. A person's game is the test that counts.
+
+These runs have the [slower trains](research.md#calendar-pace) of that day. With trains three times as fast, 182 of the 193 chosen lines had gained. South Africa's best lines run between small towns far apart, because pay grows with distance.
 
 ## Forty years on each map
 
-**Measured last on 2026-12-26**, with harbors, landings and power plants, the new engines, gentler hills and ferries, and mail and passenger trains going first. An automatic player ran each map three times from its first year for 40 years, as described below. It now also lays second track and signal towers. Figures are net worth in dollars or pounds of the day. The last column divides by the [price index](operations.md#what-a-dollar-buys), so that careers in different years can be compared.
+**These figures are from before December 26, 2026,** when prices, pay, upkeep and supply became [the original's](operations.md#money). 
+
+**Measured last on 2026-12-26**, with harbors, landings and power plants, the new engines, gentler hills and ferries, and mail and passenger trains going first. An automatic player ran each map three times from its first year for 40 years, as described below. It now also lays second track and signal towers. Figures are net worth in dollars or pounds of the day. The last column divides by the price index the game then used, so that careers in different years can be compared.
 
 | Map | After 10 years, average | After 40 years, range | Average | In money of 1872 |
 | --- | ---: | ---: | ---: | ---: |
@@ -161,6 +187,38 @@ For this experiment only, give the company $250,000 so it can start every servic
 | All three | $115,000 | 66 | 42 | 19 | 0 | 1 |
 
 Adding the lumber service increases timber deliveries by 30 without changing the timber train. Adding furniture service allows another six lumber deliveries. The final link leaves the workshop nearly empty. These are endpoint snapshots. Local consumption and goods in transit also matter when reconciling stock.
+
+## How much there is to carry
+
+**Current behavior.** On 2026-12-26 the owner stopped playing the Eastern USA because there was too much to carry: "I'd need too many trains to keep up." Supply was cut to the [yearly amounts](operations.md#what-there-is-to-carry) in the operating guide.
+
+A script opened simple lines with one two-car train in the Eastern USA of 1830 and looked at the third year. "Lost money" is receipts against running costs, before interest.
+
+| Line | Lost money, old supply | Lost money, new supply |
+| --- | ---: | ---: |
+| Riders, nearest town | 0% | 44% |
+| Riders, fifth nearest town | 0% | 25% |
+| Freight, nearest buyer | 22% | 59% |
+| Freight, fifth nearest buyer | 31% | 41% |
+
+About 3% of the new lines would earn back their cost within ten years, against 34% to 69% before. Pay for each carload was left alone. Two richer settings were tried first. On the milder of them a scripted player with no real strategy still lasted 15 years on all five starts tried, which was taken as a sign that they were too easy. Long games have not been tried on the final setting.
+
+The same check on the first start of every large map, with the new supply. Each figure is the share of lines that lost money.
+
+| Map | Riders, nearest | Riders, fifth nearest | Freight, nearest | Freight, fifth nearest |
+| --- | ---: | ---: | ---: | ---: |
+| Eastern USA 1830 | 44% | 25% | 59% | 41% |
+| Western USA 1866 | 38% | 0% | 75% | 38% |
+| England 1828 | 6% | 0% | 61% | 53% |
+| Central Europe 1900 | 11% | 0% | 53% | 58% |
+| Japan 1872 | 38% | 21% | 76% | 62% |
+| South Africa 1870 | 95% | 68% | 95% | 77% |
+| Australia 1855 | 85% | 35% | 92% | 77% |
+| South America 1870 | 70% | 57% | 67% | 63% |
+
+Riders are still easy money in England and Central Europe. The three southern maps begin with small towns and may be too hard. Nothing has been changed for either yet.
+
+**What to judge by.** The owner's rule is that staying solvent takes strategy and never happens by itself. Careless building should go broke, and a well-chosen route should pay. A script that survives is no proof of a good game: the scripts passed while a person found the traffic impossible to keep up with. Play it, and ask whether there is a next load worth looking for.
 
 ## Implications for the next build
 

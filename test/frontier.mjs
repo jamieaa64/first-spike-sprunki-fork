@@ -1,4 +1,3 @@
-import { priced } from '../src/prices.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
@@ -12,7 +11,7 @@ const { frontier } = western
 const plain = (s) => JSON.parse(JSON.stringify(s))
 
 function company() {
-  const s = sim.fresh(1e7, 1)
+  const s = sim.fresh(1000000000, 1)
   s.competition = 'off'
   s.shares.treasury = s.shares.total / 2
   return s
@@ -60,10 +59,12 @@ test('pay doubles east and west and halves north and south', () => {
 test('a delivery earns what the plan promises for its direction', () => {
   const pays = [western, { ...western, frontier: undefined }].map((scenario) => {
     const sim = createSimulation(scenario)
-    const s = sim.fresh(1e6, 1)
+    const s = sim.fresh(100000000, 1)
     const [a, b] = [town('Fort Worth'), town('Dallas')]
     assert.ok(sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
     assert.ok(sim.dispatch(s, shuttle(a, b, 'Passengers'), 'american'))
+    // Enough riders for a full coach each way.
+    s.passengers.waiting[a] = s.passengers.waiting[b] = 100
     sim.tick(s, 60)
     return s.passengers.fares / s.passengers.riders
   })
@@ -89,8 +90,8 @@ test('one line from coast to river earns the bonus once', () => {
   sim.joinSides(s, 1)
   sim.joinSides(s, 2)
   assert.equal(s.joined, true)
-  assert.equal(s.cash - cash, priced(s, frontier.bonus))
-  assert.equal(s.books.at(-1).bonus, priced(s, frontier.bonus))
+  assert.equal(s.cash - cash, frontier.bonus)
+  assert.equal(s.books.at(-1).bonus, frontier.bonus)
   assert.match(s.news.text, /joins Chicago and San Francisco/)
 })
 test('a line that stops on the near bank earns nothing', () => {

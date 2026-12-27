@@ -1,5 +1,6 @@
 // Reading a saved game and refusing one that does not make sense.
-import { dollar } from '../prices.ts'
+import { queueLimit, validTally } from '../supply.ts'
+import { desks } from '../press.ts'
 import {
   version,
   player,
@@ -20,7 +21,14 @@ import { levels, mostPoints, career } from '../career.ts'
 import { classes } from '../pay.ts'
 import { type Shares, lot, climates } from '../finance.ts'
 import { warTrains, competitions, companies } from '../rivals.ts'
-import { type Train, type Car, carSize, maxCars, trainNameLimit } from '../trains.ts'
+import {
+  type Train,
+  type Car,
+  carSize,
+  maxCars,
+  trainNameLimit,
+  trainTypes,
+} from '../trains.ts'
 import type { Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { SignalsPart } from './signals.ts'
@@ -66,7 +74,9 @@ export function createSaves(
     if (
       typeof s.name !== 'string' ||
       s.name.length > nameLimit ||
-      !validOffice(s.passengers, count) ||
+      !validOffice(s.passengers, count, queueLimit) ||
+      s.tally?.length !== count ||
+      !s.tally.every(validTally) ||
       !Number.isFinite(s.cash) ||
       ![s.earned, s.loads, s.time, s.record].every((v) => Number.isFinite(v) && v >= 0) ||
       !validBooks(s.calendar, s.books, s.time, s.cash) ||
@@ -119,7 +129,6 @@ export function createSaves(
       !validFinance(s) ||
       !validCareer(s) ||
       typeof s.dispatcher !== 'boolean' ||
-      s.dollar !== dollar(year(s)) ||
       typeof s.joined !== 'boolean' ||
       (s.joined && !scenario.frontier) ||
       new Set(s.towers).size !== s.towers.length ||
@@ -254,6 +263,7 @@ export function createSaves(
 
   function validCareer(s: State) {
     if (!levels.some(({ id }) => id === s.level)) return false
+    if (typeof s.complex !== 'boolean') return false
     const served = months(s.calendar, s.time)
     return (
       Number.isSafeInteger(s.points) &&
@@ -332,6 +342,11 @@ export function createSaves(
     const count = (n: number) => Number.isFinite(n) && n >= 0
     return (
       competitions.includes(s.competition) &&
+      // Left out, it is as many as the map allows.
+      (s.mostRivals === undefined ||
+        (Number.isInteger(s.mostRivals) &&
+          s.mostRivals >= 1 &&
+          s.mostRivals <= scenario.rivals)) &&
       new Set(s.rivals.map((rival) => rival.id)).size === s.rivals.length &&
       s.rivals.every(
         (rival) =>
@@ -380,7 +395,14 @@ export function createSaves(
       }) &&
       s.papers.length <= maxPapers &&
       [...(s.news === null ? [] : [s.news]), ...s.papers].every(
-        ({ text, second }) => typeof text === 'string' && count(second),
+        ({ text, second, stories }) =>
+          count(second) &&
+          typeof text === 'string' &&
+          (stories === undefined ||
+            stories.every(
+              ({ desk, text }) =>
+                (desk === 'notes' || desk in desks) && typeof text === 'string',
+            )),
       )
     )
   }
@@ -390,6 +412,9 @@ export function createSaves(
     const station = (i: number) => s.stations[t.stops[i].town]
     return (
       typeof t.moving === 'boolean' &&
+      Object.hasOwn(trainTypes, t.type) &&
+      Number.isInteger(t.via) &&
+      (t.via === -1 || (t.type !== 'limited' && t.at >= 0 && s.stations[t.via] >= 0)) &&
       Number.isInteger(t.at) &&
       t.at < n &&
       t.at >= (t.moving ? -2 : -1) &&
@@ -423,9 +448,11 @@ export function createSaves(
       (t.moving
         ? t.elapsed < t.duration &&
           validLeg(s, t) &&
-          (t.at === -2 || t.path.at(-1) === station((t.at + 1) % n))
+          // It can be bound for any station on the way.
+          (t.at === -2 || t.type !== 'limited' || t.path.at(-1) === station((t.at + 1) % n))
         : (t.elapsed === 0 || t.elapsed === t.duration) &&
-          (t.at === -1 || here(t) === station(t.at)))
+          (t.at === -1 ||
+            here(t) === (t.via < 0 ? station(t.at) : s.stations[t.via])))
     )
   }
 
@@ -446,7 +473,8 @@ export function createSaves(
       load === null ||
       ([load.from, load.to].every((i) => s.stations[i] >= 0) &&
         load.from !== load.to &&
-        (t.stops.some((stop) => stop.town === load.to) ||
+        (t.type !== 'limited' ||
+          t.stops.some((stop) => stop.town === load.to) ||
           (t.at === -2 && s.stations[load.to] === t.path.at(-1))) &&
         Number.isInteger(load.amount) &&
         load.amount > 0 &&

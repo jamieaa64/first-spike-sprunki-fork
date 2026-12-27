@@ -1,0 +1,131 @@
+import { cargoNames, capacity, type Cargo, type Catchment, type Market } from './market.ts'
+import { payClass, classes, type Traffic } from './pay.ts'
+import { seats } from './passengers.ts'
+
+// How much there is to carry, in carloads for each year of normal trade, as in R
+// (tile.ml, station.ml). Four times a year half of what a place makes arrives at
+// its station, and a car holds 160.
+export const normalYear = 240
+const yearly = (amount: number) => (4 * amount) / 2 / 160
+// A mine or logging camp makes the least, and an oil well or salt mine a little
+// more. Farms, ranches and harbors make the most.
+const lean: Partial<Record<Cargo, number>> = {
+  Timber: 64,
+  Coal: 64,
+  Ore: 64,
+  Oil: 96,
+  Nitrates: 96,
+  Wool: 96,
+  Chemicals: 96,
+}
+export const siteYield = (cargo: Cargo) => yearly(lean[cargo] ?? 128)
+// Each point of a town's size is a block of the city.
+export const mailYield = yearly(24)
+export const riderYield = yearly(32)
+export const month = normalYear / 12
+
+// Whole loads that appear in this second, spread evenly over the year.
+export const arrivals = (second: number, yearly: number) =>
+  Math.floor((second * yearly) / normalYear) -
+  Math.floor(((second - 1) * yearly) / normalYear)
+
+// The part of what waits that is gone each month, by class. Others carry it, or
+// it spoils (M 62). In R a quarter of the mail is lost every three months, and
+// less of each class after it.
+const impatience = [4, 6, 8, 10, 12].map((n) => 1 - (1 - 1 / n) ** (1 / 3))
+export const wasting = (traffic: Traffic) =>
+  impatience[classes.indexOf(payClass(traffic))]
+export const wasted = (n: number, share: number, second: number) => {
+  if (second % month) return 0
+  const k = second / month
+  return Math.min(n, Math.floor(n * share * (k + 1)) - Math.floor(n * share * k))
+}
+
+// What a place makes in a normal year, without a works that waits for material.
+export type Yield = Partial<Record<Traffic, number>>
+export function yields(
+  area: Catchment,
+  crowd: number,
+  // On a small map a site stands for as many as its square spans.
+  span = 1,
+): Yield {
+  const made: Yield = {}
+  for (const { input, output } of area.sites)
+    if (!input && output) made[output] = (made[output] ?? 0) + siteYield(output) * span
+  if (crowd) {
+    made.Mail = crowd * mailYield
+    made.Passengers = crowd * riderYield
+  }
+  return made
+}
+
+// The most riders who wait at a station, as many carloads as of anything else.
+export const queueLimit = capacity * seats
+
+// One second of supply at a place. Returns the carloads that went to waste.
+export function supply(
+  market: Market,
+  waiting: number[],
+  i: number,
+  made: Yield,
+  second: number,
+  // Against normal times.
+  pace: number,
+  keeps: (traffic: Traffic) => boolean,
+) {
+  const lost: Yield = {}
+  const lose = (traffic: Traffic, n: number) => {
+    if (n) lost[traffic] = (lost[traffic] ?? 0) + n
+  }
+  if (second % month === 0) {
+    for (const c of cargoNames) {
+      if (!market.stock[c] || keeps(c)) continue
+      const n = wasted(market.stock[c], wasting(c), second)
+      market.stock[c] -= n
+      lose(c, n)
+    }
+    const n = keeps('Passengers')
+      ? 0
+      : wasted(waiting[i], wasting('Passengers'), second)
+    waiting[i] -= n
+    lose('Passengers', n / seats)
+  }
+  for (const [traffic, yearly] of Object.entries(made) as [Traffic, number][]) {
+    if (traffic === 'Passengers') {
+      const n = arrivals(second, yearly * pace * seats)
+      const room = queueLimit - waiting[i]
+      waiting[i] += Math.min(room, n)
+      lose(traffic, Math.max(0, n - room) / seats)
+      continue
+    }
+    const n = arrivals(second, yearly * pace)
+    const room = capacity - market.stock[traffic as Cargo]
+    market.stock[traffic as Cargo] += Math.min(room, n)
+    lose(traffic, Math.max(0, n - room))
+  }
+  return lost
+}
+
+// What the player's trains took from each station and what was lost there, this
+// year and last, in carloads.
+export type Tally = {
+  taken: [Yield, Yield]
+  lost: [Yield, Yield]
+  // How many people the station drew when the year began, to tell its growth.
+  crowd: number
+}
+export const noTally = (): Tally => ({
+  taken: [{}, {}],
+  lost: [{}, {}],
+  crowd: 0,
+})
+export function count(into: Yield, from: Yield) {
+  for (const [traffic, n] of Object.entries(from) as [Traffic, number][])
+    into[traffic] = (into[traffic] ?? 0) + n
+}
+export const validTally = (t: Tally) =>
+  Number.isFinite(t.crowd) &&
+  t.crowd >= 0 &&
+  [...t.taken, ...t.lost].every((part) =>
+    Object.values(part).every((n) => Number.isFinite(n) && n >= 0),
+  )

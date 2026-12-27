@@ -1,4 +1,3 @@
-import { priced } from '../src/prices.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
@@ -20,8 +19,8 @@ const month = valley.secondsPerMonth
 test('the express wins with two cars and the freight engine wins with six', () => {
   const times = (cars) =>
     ['atlantic', 'mikado'].map((id) => travelSeconds(20, engineModel(id), cars))
-  assert.deepEqual(times(2), [11, 13])
-  assert.deepEqual(times(6), [15, 14])
+  assert.deepEqual(times(2), [32, 37])
+  assert.deepEqual(times(6), [43, 41])
 })
 
 test('a month bills trains, stations and track, with nothing before it ends', () => {
@@ -31,33 +30,36 @@ test('a month bills trains, stations and track, with nothing before it ends', ()
   sim.tick(s, s.calendar.secondsPerMonth - 1)
   assert.equal(s.books[0].trainUpkeep, 0)
   sim.tick(s, 1)
-  // 1,600 × 4% + 2 cars × 15 = 94. Two stations and six segments = 104.
-  assert.equal(sim.yearlyUpkeep(s, s.trains[0]), 94)
-  assert.equal(s.books[0].trainUpkeep, -8)
-  assert.equal(s.books[0].lineUpkeep, -9)
+  // An engine and two cars. Two depots and six squares of track, each of which
+  // stands for four.
+  assert.equal(sim.yearlyUpkeep(s, s.trains[0]), 2000)
+  assert.equal(s.books[0].trainUpkeep, -167)
+  assert.equal(s.books[0].lineUpkeep, -1133)
   assert.equal(closing(s.books[0]), s.books[1].opening)
 })
 
 test('upkeep climbs with age and a new engine resets it', () => {
-  const { sim, s } = railway({}, 50000)
-  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
+  const { sim, s } = railway({}, 5000000)
+  // Riders, so that the train passes the shop in every period.
+  sim.dispatch(s, shuttle(0, 1, 'Passengers'), 'american')
   const t = s.trains[0]
   const costs = [0, 1, 10, 20].map((years) => {
-    sim.tick(s, years * 12 * month - s.time)
+    // Late enough in the month to have passed the shop.
+    sim.tick(s, years * 12 * month + (years && 19) - s.time)
     assert.equal(sim.age(s, t), years)
     // The free engine shop at Pine Ridge services the train as it passes.
     assert.equal(sim.serviced(s, t), years > 0)
     const due = sim.yearlyUpkeep(s, t)
     const full = sim.yearlyUpkeep(s, { ...t, serviced: -1 })
-    assert.equal(due, years > 0 ? Math.round(full / 4) : full)
+    assert.equal(due, full - 250 * years)
     return full
   })
-  assert.deepEqual(costs, [79, 91, 160, 239])
+  assert.deepEqual(costs, [1500, 2000, 6500, 11500])
   const cash = s.cash
   assert.ok(sim.replaceEngine(s, t.id, 'consolidation'))
-  assert.equal(s.cash, cash - priced(s, 2400))
+  assert.equal(s.cash, cash - engineModel('consolidation').price)
   assert.equal(sim.age(s, t), 0)
-  assert.equal(sim.yearlyUpkeep(s, { ...t, serviced: -1 }), priced(s, 111))
+  assert.equal(sim.yearlyUpkeep(s, { ...t, serviced: -1 }), 1500)
   assert.ok(sim.restore(JSON.stringify(s)))
 })
 
@@ -94,7 +96,7 @@ test('engines enter and leave the shop by year, and there is always a choice', (
   for (let year = 1830; year <= 1972; year++) assert.ok(catalog(year).length)
   for (let year = 1872; year <= 1972; year++)
     assert.ok(catalog(year).length > 1)
-  const { sim, s } = railway({ year: 1897 }, 50000)
+  const { sim, s } = railway({ year: 1897 }, 5000000)
   sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
   sim.tick(s, 12 * month)
   assert.equal(
@@ -111,8 +113,8 @@ test('engines enter and leave the shop by year, and there is always a choice', (
 
 test('replacing an engine anywhere on the line delivers each load once', () => {
   for (const cargo of ['Passengers', 'Timber'])
-    for (let at = 0; at < 16; at++) {
-      const { sim, s } = railway({}, 50000)
+    for (let at = 0; at < 48; at += 3) {
+      const { sim, s } = railway({}, 5000000)
       sim.dispatch(s, shuttle(0, 1, cargo), 'american')
       sim.tick(s, at)
       const t = s.trains[0]
@@ -120,27 +122,28 @@ test('replacing an engine anywhere on the line delivers each load once', () => {
       const { moving, trips, revenue } = t
       const stop = t.at
       assert.ok(sim.replaceEngine(s, t.id, 'ten-wheeler'))
-      assert.equal(t.duration, 5)
+      assert.equal(t.duration, 15)
       assert.deepEqual([t.moving, t.at, t.cars], [moving, stop, cars])
       assert.deepEqual(sim.restore(JSON.stringify(s)), s)
       const load = cars[0]?.load
       if (!load) continue
       while (t.trips === trips) sim.tick(s, 1)
       // Pay follows the time the load actually took.
-      const pay = rate(cargo, Math.hypot(6, 4), s.time - load.since, 1872)
+      const pay = rate(cargo, Math.hypot(6, 4), s.time - load.since, 1872, 1872, 4)
       assert.equal(t.revenue - revenue, Math.round(load.amount * pay))
     }
 })
 
 test('retiring a train loses its load, frees its order and keeps the town served', () => {
-  const { sim, s } = railway({}, 50000)
+  const { sim, s } = railway({}, 5000000)
   // Room for both, so that the timber does not pull over for the mail.
   for (const line of s.track) line[3] = true
+  s.markets[0].stock.Timber = 6
   sim.dispatch(s, shuttle(0, 1, 'Timber', 3), 'american')
   sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
-  sim.tick(s, 8)
+  sim.tick(s, 26)
   assert.equal(sim.objective(s).served, 2)
-  sim.tick(s, 13)
+  sim.tick(s, 36)
   const { cash } = s
   const orders = s.markets[1].orders.Timber
   const loaded = s.trains[0].cars.filter((car) => car.load).length

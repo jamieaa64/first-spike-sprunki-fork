@@ -20,7 +20,7 @@ const year = 12 * valley.secondsPerMonth
 const plain = (s) => JSON.parse(JSON.stringify(s))
 function world(scenario, seed) {
   const sim = createSimulation(scenario)
-  const s = sim.fresh(100000, seed)
+  const s = sim.fresh(10000000, seed)
   sim.shuffleIndustries(s)
   s.years = 1000
   s.competition = 'off'
@@ -126,7 +126,7 @@ test('the West opens with its own industries and gains the rest in time', () => 
 })
 test('coal becomes steel and steel becomes merchandise', () => {
   const sim = createSimulation(valley)
-  const s = sim.fresh(1e6, 1)
+  const s = sim.fresh(100000000, 1)
   s.competition = 'off'
   const towns = sim.towns.slice(0, 4).map(({ p }) => p)
   const [mine, mill, works, buyer] = [0, 1, 3, 2]
@@ -147,7 +147,7 @@ test('coal becomes steel and steel becomes merchandise', () => {
     [works, buyer, 'Merchandise'],
   ])
     assert.ok(sim.dispatch(s, shuttle(a, b, cargo), 'american'), cargo)
-  sim.tick(s, 400)
+  sim.tick(s, 1200)
   assert.ok(s.markets[buyer].delivered.Merchandise > 0)
 })
 test('a drawn map of any size changes at most one industry a year', () => {

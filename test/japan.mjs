@@ -85,7 +85,7 @@ test('a ferry can cross each strait, and nothing crosses without one', () => {
     ['Shimonoseki', 'Kokura'],
     ['Okayama', 'Takamatsu'],
   ]) {
-    const s = sim.fresh(1e6)
+    const s = sim.fresh(100000000)
     s.competition = 'off'
     const ends = [at(from), at(to)]
     const quote = sim.survey(s, ends)
@@ -109,7 +109,7 @@ test('a ferry can cross each strait, and nothing crosses without one', () => {
 })
 
 test('the coast is easier than the mountains', () => {
-  const s = sim.fresh(1e6)
+  const s = sim.fresh(100000000)
   const line = (a, b) => sim.survey(s, [at(a), at(b)])
   const coast = line('Shizuoka', 'Hamamatsu')
   const inland = line('Toyama', 'Matsumoto')
@@ -234,7 +234,7 @@ test('cities keep growing to the end of the century', () => {
 })
 
 test('later industries arrive in their years', () => {
-  const s = sim.fresh(1e7, 2)
+  const s = sim.fresh(1000000000, 2)
   sim.shuffleIndustries(s)
   s.years = 1000
   s.competition = 'off'

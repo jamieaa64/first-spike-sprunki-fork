@@ -39,7 +39,8 @@ function listShipments(state: State) {
   return all
 }
 const connected = (state: State, { from, to, cargo }: Shipment) =>
-  !props.sim.planError(state, shuttle(from, to, cargo))
+  !props.sim.planError(state, shuttle(from, to, cargo)) &&
+  !props.sim.idleCars(state, shuttle(from, to, cargo)).flat().length
 // Best earners first, for a one-car train that runs back and forth.
 const rank = (state: State, list: Shipment[]) =>
   list

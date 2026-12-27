@@ -11,6 +11,21 @@ export type Wait = 'none' | 'any' | 'full'
 // Cars lists what the train takes when it leaves this stop. Loaded cars for
 // towns further on stay coupled whether or not they are listed.
 export type Stop = { town: number; cars: Traffic[]; wait: Wait }
+// The original's four types. All make the stops on their list. Between those they
+// call at every station from this size up: 1 is a depot and 3 a terminal, and no
+// station is a 4.
+export const trainTypes = {
+  local: { name: 'Local', from: 1, about: 'every station on the way' },
+  through: { name: 'Through', from: 2, about: 'passes depots by' },
+  express: { name: 'Express', from: 3, about: 'only terminals on the way' },
+  limited: { name: 'Limited', from: 4, about: 'only the stops listed' },
+} as const
+export type TrainType = keyof typeof trainTypes
+// A stop the train makes: one on its list, or a station on the way to the next
+// one. Then "at" is the listed stop before it.
+export type Call = Stop & { at: number; via: boolean }
+// Seconds a train stands at a station that is not on its list.
+export const callTime = 3
 export type Load = {
   from: number
   to: number
@@ -41,6 +56,9 @@ export type Train = {
   // Carrying the priority shipment.
   priority: boolean
   stops: Stop[]
+  type: TrainType
+  // The station on the way that it is at, or last left, since the stop below. Otherwise -1.
+  via: number
   // The stop the train is at, or last left while moving. After a change of
   // route it can be nowhere on the list. Then it is -1 at a station, or -2 on
   // the way to one, and stop 0 comes next.
@@ -108,8 +126,7 @@ export function changeTime(before: Pick<Car, 'cargo'>[], after: Pick<Car, 'cargo
   }
   return Math.max(added, spare.length)
 }
-export function readyToLeave(train: Train, hopeful = train.cars) {
-  const { wait } = train.stops[train.at]
+export function readyToLeave(wait: Wait, hopeful: Car[]) {
   if (wait === 'none' || !hopeful.length) return true
   return wait === 'any'
     ? hopeful.some((car) => car.load)

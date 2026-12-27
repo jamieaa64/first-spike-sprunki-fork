@@ -29,7 +29,8 @@
 | [finance.ts](../src/finance.ts) | Bond rates, economy, share and trade prices, stockholder judgment | Pure functions. Money moves in [sim/finance.ts](../src/sim/finance.ts) |
 | [rivals.ts](../src/rivals.ts) | Rival and war types, companies, odds, incomes and council thresholds | Rivals have no simulated trains |
 | [priority.ts](../src/priority.ts) | Priority request type, fee, odds, carrying cars and random generator | The generator state lives in the save |
-| [passengers.ts](../src/passengers.ts) | Directional waiting counts, capacity, queue validation | Matrix row is origin, column is destination, diagonal stays zero |
+| [passengers.ts](../src/passengers.ts) | Riders waiting at each station, and fares | One count for each station |
+| [supply.ts](../src/supply.ts) | Yearly supply, waste, stores and the record of what was carried | Carloads a year, spread evenly over whole seconds |
 | [books.ts](../src/books.ts) | Calendar, two-year fiscal periods, monthly books, yearly totals and their validation | Each month's closing cash is the next month's opening cash |
 | [sim.ts](../src/sim.ts) | Joins the parts below, runs the clock, checks the objective | Simulation tests run without Vue, Phaser or a browser |
 | [sim/](../src/sim/state.ts) | Company state and every rule that acts on it, in seventeen parts | A part uses only parts created before it. The [walkthrough](walkthrough.md#how-the-simulation-is-divided) lists them |
@@ -51,7 +52,7 @@ An edge can connect orthogonal or diagonal neighbors. Two routes share a junctio
 At 1× a second of foreground play advances one simulation second. Every scenario sets `secondsPerMonth` to 20. This changes how many trips fit into a year while preserving trip times, production intervals and fares for a given year. The clock accepts fractional advances. For each integer boundary crossed, the simulation does the following in order.
 
 1. On the first second of a month, bill upkeep to the last book, add December interest on bonds and negative cash, then open a new book. Receipts on that second belong to the new month. If no priority shipment is open, one may appear. Then rivals act: councils vote at the start of a fiscal period, each rival earns, serves its contested towns and may expand, and a new one may open. In January the economy may change. Old engines out on the line may break down. Every second January the stockholders meet, and if they replace the president the clock stops. Rivals may also buy or sell the player's shares, and a takeover stops the clock before the meeting. Then, every second, withdraw a request whose fee is below the minimum.
-2. Update freight production and orders. Replenish passenger queues on multiples of six. Supply and riders follow the economy. Orders do not.
+2. Add what each place sends, and waste some of what waits as a month ends. Orders open again on multiples of eight. Supply follows the economy. Orders do not.
 3. Move every running train that is not waiting at a signal by one second. On reaching a signal inside its leg it starts waiting there. Settle arrivals, halving receipts at a town in a rate war: mark a train serviced if the leg touched an engine or maintenance shop, pass on or pay a priority shipment, double receipts at a new station, credit the treasury, clear delivered loads and make any finished goods available.
 4. In train array order, each waiting train couples its stop's cars, loads what it can and leaves if the stop's rule is met. A departing train with a suitable car takes the priority shipment from a stocked station. Every departure first waits at its signal.
 5. Let waiting trains into blocks with room, best cargo class first, then longest wait, then ID, with a wait of half a year before them all. With signals off, `pullOver` sets which trains stand aside in the next second. A train that is not held up passes a signal in the same second. Paused trains stay. This lets a mill receive timber and dispatch lumber in the same second. Earlier trains have priority when several departures compete for the same stock.
@@ -61,7 +62,7 @@ A train that stops loads again each second until it may leave. Only an arrival t
 ### Accounting checks
 
 - Loading removes freight stock and orders immediately. Unloading without delivery reopens the order, and returns goods or riders only at their pickup station. At a processor, count inbound loads against space for the finished product. Arrival must never consume the order again.
-- Boarding removes riders from one directional queue. Arrival increases completed journeys and fares. Waiting people and people aboard do not count as delivered.
+- Boarding removes riders from the station's count. Arrival increases completed journeys and fares. Waiting people and people aboard do not count as delivered.
 - For a fresh game, the sum of train revenues equals freight and mail receipts plus passenger fares and priority fees. Priority fees are not part of `earned`, `loads` or `passengers.fares`.
 - A paid trip serves both endpoints. Merely building through a town serves neither its industries nor its passengers.
 - The double rate is judged at delivery against the destination's `opened` month. A quote projects each stop's pickup year and arrival month without waiting. Dispatch starts from the engine shop and edits start from the next applicable station.
@@ -77,7 +78,7 @@ A train that stops loads again each second until it may leave. Only an arrival t
 - `priceOfTrack` follows the economy and prices purchases. `edgeCost` is the normal price used for net worth.
 - A rival's cash is its own and is not in the books. Money between it and the player goes through the `shares` account.
 - All cash changes go through `post` in [state.ts](../src/sim/state.ts), which also records them in the open month. Never change `cash` directly.
-- Station size sets upkeep and the riders added every six seconds. A delivery cannot fill finished goods past capacity.
+- Station size sets upkeep and how many riders and how much mail it draws. A delivery cannot fill finished goods past capacity.
 - Cash changes on construction, towers, second track, enlargement, shops, dispatch, engine replacement, paid arrivals and month ends. Pause and repaint cannot generate money.
 
 ## A change checklist

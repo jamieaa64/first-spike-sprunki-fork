@@ -7,7 +7,7 @@ const sim = createSimulation(valley)
 const [mill, kingsport] = [1, 3]
 const [camp, farm, pit] = [5, 6, 7]
 function line(a, b, world = sim) {
-  const s = world.fresh(100000)
+  const s = world.fresh(10000000)
   s.competition = 'off'
   s.shares.treasury = s.shares.total / 2
   assert.ok(world.build(s, [world.towns[a].p, world.towns[b].p], 'masonry'))
@@ -43,12 +43,11 @@ test('a rural station sends raw goods and nothing else', () => {
       [camp, mill],
       [mill, camp],
     ])
-      assert.ok(sim.planError(s, shuttle(a, b, cargo)), cargo)
+      assert.ok(sim.idleCars(s, shuttle(a, b, cargo))[0][0], cargo)
   sim.tick(s, 600)
   assert.equal(s.markets[camp].stock.Mail, 0)
   assert.ok(Object.values(s.markets[camp].orders).every((n) => n === 0))
-  assert.ok(s.passengers.waiting[camp].every((n) => n === 0))
-  assert.ok(s.passengers.waiting.every((row) => row[camp] === 0))
+  assert.ok(s.passengers.waiting[camp] === 0)
   assert.deepEqual(copy(sim.restore(JSON.stringify(s))), copy(s))
 })
 
@@ -88,7 +87,7 @@ test('rivals stay in the towns', () => {
     const world = createSimulation(scenario)
     let stations = 0
     for (let seed = 1; seed <= 8; seed++) {
-      const s = world.fresh(1e6, seed)
+      const s = world.fresh(100000000, seed)
       s.competition = 'cutthroat'
       s.shares.treasury = s.shares.total / 2
       const [a, b] = [camp, farm].map((i) => (scenario === bend ? i + 3 : i))
@@ -120,5 +119,5 @@ test('ore travels the whole map to the workshop', () => {
   const far = sim.forecast(s, shuttle(pit, kingsport, 'Coal'), 'american')
   const near = sim.forecast(s, shuttle(mill, kingsport, 'Lumber'), 'american')
   assert.ok(far.loads[0][0].pay > near.loads[0][0].pay)
-  assert.ok(sim.planError(s, shuttle(pit, mill, 'Coal')))
+  assert.ok(sim.idleCars(s, shuttle(pit, mill, 'Coal'))[0][0])
 })

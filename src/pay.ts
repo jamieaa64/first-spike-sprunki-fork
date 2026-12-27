@@ -1,5 +1,5 @@
-import { dollar } from './prices.ts'
 import type { Cargo } from './market.ts'
+import { squareSeconds } from './engines.ts'
 import { seats } from './passengers.ts'
 
 export type Traffic = Cargo | 'Passengers'
@@ -59,13 +59,13 @@ const classOf: Record<Traffic, number> = {
   Yerba: 3,
 }
 export const payClass = (traffic: Traffic) => classes[classOf[traffic]]
-// Dollars of 1872 per point of value in a full car. Sets the size of the economy:
-// a first line repays its cost in about two years on every map.
-const scale = 0.4
-// One of our tiles stands for about four on the original's larger maps.
-const tileLength = 4
+// The original's formula in whole dollars (R, train.ml). A full car of 160 units,
+// on the easiest level.
+const scale = (((160 / 2 / 8) * 7) / 3 / 2) * 1000
+// The original pays a quarter more for mail.
+const mailBonus = 5 / 4
 // Turns tiles per second into the speed units the standard below uses.
-const speedUnits = 20 / 3
+const speedUnits = (20 / 3) * squareSeconds
 
 // On a map with a frontier, what direction does to pay: twice as much due east or
 // west, half as much due north or south, and a blend of the two between.
@@ -82,15 +82,22 @@ export function rate(
   distance: number,
   seconds: number,
   year: number,
+  // The year the map begins in.
+  start: number,
+  // How many of the original's squares one square stands for.
+  span = 1,
 ) {
   const rank = classOf[traffic]
-  const reach = tileLength * distance * (5 - rank) + 40 * (rank + 1)
+  const reach = span * distance * (5 - rank) + 40 * (rank + 1)
   // Customers expect faster trains each year. Lower classes hardly notice.
   const patience = 2 * rank * rank
   const standard = (year - 1790) / 10
   const pace =
     ((speedUnits * distance) / seconds + patience) / (standard + patience)
-  const car = scale * reach * pace * dollar(year)
+  // Pay falls slowly as the years go by.
+  const age = year - start / 3 - 1170
+  const car =
+    ((scale * reach * pace) / age) * (traffic === 'Mail' ? mailBonus : 1)
   // Whole dollars for a carload, dollars and cents for a ticket.
   return traffic === 'Passengers'
     ? Math.round((100 * car) / seats) / 100

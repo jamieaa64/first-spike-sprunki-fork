@@ -9,7 +9,7 @@ const month = valley.secondsPerMonth
 const plain = (s) => JSON.parse(JSON.stringify(s))
 // One train on single track, already running, with an engine this many years old.
 function railway(age = 0) {
-  const s = sim.fresh(1e6)
+  const s = sim.fresh(100000000)
   s.competition = 'off'
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
   const stops = [0, 1].map((town) => ({
@@ -74,7 +74,7 @@ test('a new engine ends the breakdown', () => {
   assert.equal(s.trains[0].broken, 0)
 })
 test('a train broken down short of a lost bridge falls only when it moves', () => {
-  const s = sim.fresh(1e6)
+  const s = sim.fresh(100000000)
   s.competition = 'off'
   assert.ok(sim.build(s, [sim.towns[1].p, sim.towns[3].p], 'trestle'))
   const stops = [1, 3].map((town) => ({ town, cars: ['Mail'], wait: 'none' }))

@@ -8,7 +8,7 @@ const sim = createSimulation(valley)
 const year = 12 * valley.secondsPerMonth
 // Mill Creek and Kingsport face each other across the river.
 function railway(kind = 'trestle') {
-  const s = sim.fresh(100000)
+  const s = sim.fresh(10000000)
   s.competition = 'off'
   s.priority = null
   const ends = [sim.towns[1].p, sim.towns[3].p]
@@ -52,7 +52,7 @@ test('bridges cost what their kind costs, and only track over the river has one'
   reloads(stone)
 })
 test('girders wait for their year', () => {
-  const s = sim.fresh(100000)
+  const s = sim.fresh(10000000)
   const ends = [sim.towns[1].p, sim.towns[3].p]
   assert.equal(sim.build(s, ends, 'girder'), false)
   s.calendar.year = 1880
@@ -61,7 +61,13 @@ test('girders wait for their year', () => {
 test('a trestle stops a second track until a better bridge replaces it', () => {
   const s = railway()
   const [a, b] = sim.bridges(s)[0][0]
+  // Everything but the bridge gets one, with signals at both ends of it.
+  assert.ok(sim.doubleTrack(s, a, b))
+  assert.ok(s.track.every((line) => line[3] === (line[4] !== 'trestle')))
   assert.equal(sim.doubleTrack(s, a, b), false)
+  const bridge = sim.bridges(s)[0].flatMap(([a, b]) => [a, b])
+  assert.equal(bridge.filter((p) => sim.signal(s, p)).length, 2)
+  reloads(s)
   const { price, error } = sim.upgradeQuote(s, a, b, 'masonry')
   assert.equal(error, '')
   const { cash } = s
@@ -103,7 +109,7 @@ test('a train on its way to the gap is lost with all cargo of its kind', () => {
   s.trains[0].elapsed = 0
   wash(s)
   s.stations.forEach(
-    (p, i) => p >= 0 && s.passengers.waiting[i].fill(9).splice(i, 1, 0),
+    (p, i) => p >= 0 && (s.passengers.waiting[i] = 9),
   )
   const twin = JSON.parse(JSON.stringify(s))
   sim.tick(s, 30)
@@ -125,8 +131,8 @@ test('floods spare the first five years, then take trestles most often', () => {
       // Floods spare the easiest level.
       sim.setLevel(s, 'main')
       s.seed = seed
-      s.cash = 1e7
-      s.shares.treasury = 600
+      s.cash = 1000000000
+      s.shares.treasury = 60000
       for (let y = 1; y <= 25; y++) {
         const before = s.washout
         sim.tick(s, year)

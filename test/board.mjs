@@ -37,12 +37,9 @@ test('a station lists what is waiting to be picked up', () => {
       s,
       i,
       sim.profiles(s.stations, s.reach, s.sites)[i],
-      sim.networks(s),
     )
-  assert.equal(list(0).riders, 0)
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
-  // Only riders bound for a town on the line count.
-  assert.equal(list(0).riders, s.passengers.waiting[0][1])
+  assert.equal(list(0).riders, s.passengers.waiting[0])
   assert.equal(list(0).mail, s.markets[0].stock.Mail)
   s.markets[0].stock.Timber = 0
   assert.deepEqual(
@@ -64,11 +61,12 @@ test('the departure waits for movement and the delivery plays after it', () => {
   s.markets[0].stock.Timber = 0
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'american'))
   assert.equal(reel.advance(1), null)
-  sim.tick(s, 5)
+  // A load has to come in from the camp first.
+  while (!s.trains[0].moving) sim.tick(s, 1)
   const first = reel.advance(0.1)
   assert.equal(first.scene.kind, 'departure')
   assert.match(first.scene.caption, /Pine Ridge → Mill Creek/)
-  sim.tick(s, 8)
+  sim.tick(s, s.trains[0].duration)
   const during = reel.advance(1.6)
   assert.equal(during.scene, first.scene)
   assert.ok(during.scene.cars[0].load)
@@ -81,7 +79,7 @@ test('the departure waits for movement and the delivery plays after it', () => {
 test('the crossing uses the bridge beneath the engine and plays once per design', () => {
   for (const kind of ['trestle', 'masonry', 'girder']) {
     const sim = createSimulation(valley)
-    const s = sim.fresh(100000)
+    const s = sim.fresh(10000000)
     s.calendar.year = 1880
     assert.ok(sim.build(s, [sim.towns[1].p, sim.towns[3].p], kind))
     assert.ok(sim.dispatch(s, shuttle(1, 3, 'Passengers'), 'american'))

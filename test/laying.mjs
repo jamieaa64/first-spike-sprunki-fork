@@ -21,19 +21,19 @@ test('track runs anywhere on land and branches without a station', () => {
 })
 
 test('a new railway keeps enough for two depots and an engine', () => {
-  const s = sim.fresh(sim.trackQuote(sim.fresh(), line).cost + 3299)
-  assert.match(sim.trackQuote(s, line).error, /Reserve \$3,300/)
+  const s = sim.fresh(sim.trackQuote(sim.fresh(), line).cost + 124999)
+  assert.match(sim.trackQuote(s, line).error, /Reserve \$125,000/)
   s.cash++
   assert.equal(sim.trackQuote(s, line).error, '')
 })
 
 test('stations come in three sizes and stand on the player’s track', () => {
   for (const [reach, price] of [
-    [1, 850],
-    [2, 1700],
-    [3, 3400],
+    [1, 50000],
+    [2, 100000],
+    [3, 200000],
   ]) {
-    const s = sim.fresh(30000)
+    const s = sim.fresh(3000000)
     assert.match(sim.stationQuote(s, towns[pine].p, reach).error, /own track/)
     sim.layTrack(s, line)
     const cash = s.cash
@@ -59,7 +59,7 @@ test('track and stations built apart match a line built at once', () => {
 })
 
 test('a large station may not overlap its neighbor', () => {
-  const s = sim.fresh(30000)
+  const s = sim.fresh(3000000)
   sim.layTrack(s, line)
   sim.placeStation(s, line[0], 3)
   assert.match(sim.stationQuote(s, line[1], 3).error, /Too close/)

@@ -20,6 +20,8 @@ import { nameLimit } from './sim/state.ts'
 import {
   carSize,
   copyStops,
+  trainTypes,
+  type TrainType,
   maxStops,
   titleOf,
   trainNameLimit,
@@ -29,12 +31,12 @@ import {
 import { towerPrice } from './signals'
 import {
   competitions,
+  numbers,
   playerShare,
   transfer,
   type Competition,
   type Rival,
 } from './rivals'
-import { priced } from './prices'
 import EngineGuide from './EngineGuide.vue'
 import Intro from './Intro.vue'
 import { sounds } from './sound'
@@ -50,10 +52,11 @@ import PeriodReport from './PeriodReport.vue'
 import CareerScore from './CareerScore.vue'
 import { career, levels, type Level } from './career.ts'
 import { catalog, engineModel, type Stock } from './engines'
-import { averageMph, miles, speeds, unbroken } from './units'
+import { averageMph, miles, speeds, unbroken, whole } from './units'
 import {
   amenities,
   amenityKinds,
+  type Amenity,
   engineShopPrice,
   shopPrice,
   stationSize,
@@ -84,6 +87,9 @@ import { launch, rivalColors, viewSize, type MapTarget } from './map'
 import { board, lay, squareInfo, waiting } from './board'
 import { moments } from './moments'
 import RailwayMoment from './RailwayMoment.vue'
+import Newspaper from './Newspaper.vue'
+import Supply from './Supply.vue'
+import { desks, frontPage, type Desk, type Story } from './press'
 import {
   type Cargo,
   cargoNames,
@@ -113,14 +119,18 @@ const competitionNames: Record<Competition, string> = {
   friendly: 'Friendly rivals',
   cutthroat: 'Cutthroat rivals',
 }
+const mostRivals = ref(scenario.rivals)
 const difficulty = ref<Level>('branch')
+const complex = ref(true)
 // The year the next new game begins in.
 const begins = ref(scenario.year)
 const newGame = (engineRoom: Simulation) => {
   const s = engineRoom.fresh(undefined, Math.floor(Math.random() * 2 ** 32))
+  s.complex = complex.value
   // The worked examples and browser checks use the maps as they were drawn.
   if (request.get('layout') !== 'standard') engineRoom.shuffleIndustries(s)
   s.competition = rivalry.value
+  s.mostRivals = Math.min(mostRivals.value, engineRoom.scenario.rivals)
   engineRoom.setLevel(s, difficulty.value)
   return s
 }
@@ -148,6 +158,7 @@ const sim = through(
     'buildEngineShop',
     'enlarge',
     'doubleTrack',
+    'doubleAlong',
     'upgradeBridge',
     'removeTrack',
     'setSignal',
@@ -195,6 +206,8 @@ try {
   saved.value = false
 }
 rivalry.value = state.competition
+mostRivals.value = state.mostRivals ?? scenario.rivals
+complex.value = state.complex
 difficulty.value = state.level
 const { money } = sim
 const year = computed(() => sim.year(state))
@@ -342,12 +355,20 @@ const operatingResult = (book: Book) =>
   operating.reduce((sum, a) => sum + book[a], 0)
 const points = ref<number[]>([]),
   tab = ref<
-    'inspect' | 'build' | 'trains' | 'markets' | 'books' | 'signals' | 'rivals'
+    | 'inspect'
+    | 'build'
+    | 'trains'
+    | 'markets'
+    | 'books'
+    | 'shares'
+    | 'signals'
+    | 'rivals'
   >(state.trains.length ? 'inspect' : 'build'),
   // The tile chosen on the Signals tab, or for a second track or a tower.
   spot = ref(-1),
   message = ref('')
 // The route on the Trains tab: a new train's, or the one being changed.
+const planType = ref<TrainType>('local')
 const plan = ref<Stop[]>([]),
   editing = ref<number | null>(null),
   // The other trains that will change with it.
@@ -369,6 +390,9 @@ const present = computed(() => {
   const ids = new Set(state.sites.map(({ kind }) => kind))
   return [...ids].map(industryType)
 })
+const routeTrouble = ({ stops, type }: Train) =>
+  sim.planError(state, stops, type) ||
+  sim.idleCars(state, stops, type).flat().join(' ')
 const traded = computed(() =>
   cargoNames.filter(
     (c) => c !== 'Mail' && present.value.some(({ output }) => output === c),
@@ -376,6 +400,37 @@ const traded = computed(() =>
 )
 // What every town here buys.
 const localGoods = [...townGoods, ...(scenario.townBuys ?? [])]
+// Who buys a cargo, as places to look for and not as a list of cities.
+const names = (list: { name: string }[], word = 'or') => {
+  const all = [...new Set(list.map(({ name }) => name.toLowerCase()))]
+  const last = all.pop()
+  return all.length ? `${all.join(', ')} ${word} ${last}` : (last ?? '')
+}
+const a = (text: string) => (/^[aeiou]/.test(text) ? 'an ' : 'a ') + text
+function lookFor(c: Cargo) {
+  const works = present.value.filter(
+    ({ input, takes }) => input === c || takes?.includes(c),
+  )
+  const towns = present.value.filter(
+    (kind) => kind.buys.includes(c) && !works.includes(kind),
+  )
+  const anywhere = localGoods.includes(c)
+  const said = [
+    works.length && `Look for ${a(names(works))}.`,
+    anywhere && (works.length ? 'Every town buys it too.' : 'Every town buys it.'),
+    !anywhere && !state.complex && 'Larger towns buy it.',
+    !anywhere &&
+      towns.length &&
+      `${works.length ? 'It also sells' : 'It sells'} in towns with ${a(names(towns))}.`,
+  ].filter(Boolean)
+  return said.join(' ') || 'Nobody here buys it yet.'
+}
+const madeBy = (c: Cargo) =>
+  present.value.filter(({ output }) => output === c)
+const madeFrom = (c: Cargo) => {
+  const inputs = madeBy(c).flatMap(({ input }) => input ?? [])
+  return inputs.length ? ', out of ' + names(inputs.map((name) => ({ name }))) : ''
+}
 const orderly = (c: Cargo) => c === 'Mail' || traded.value.includes(c)
 const cargo = ref<Cargo | null>(null)
 const siteTile = ref<number | null>(null)
@@ -394,7 +449,7 @@ const hint = computed(() => {
     : start
 })
 const inspecting = computed(() =>
-  ['inspect', 'markets', 'books', 'rivals'].includes(tab.value),
+  ['inspect', 'markets', 'books', 'shares', 'rivals'].includes(tab.value),
 )
 // The opening plays once a visit. After that, Menu opens straight to its menu.
 const seen = 'first-spike:seen'
@@ -507,9 +562,18 @@ async function loadFile() {
   visit(id)
 }
 // A new game from the menu, on this map or another.
-function begin(id: string, first: number, level: Level, rivals: Competition) {
+function begin(
+  id: string,
+  first: number,
+  level: Level,
+  rivals: Competition,
+  most: number,
+  needs: boolean,
+) {
+  complex.value = needs
   difficulty.value = level
   rivalry.value = rivals
+  mostRivals.value = most
   if (id === scenario.id) {
     begins.value = first
     // An untouched railway needs no question.
@@ -561,9 +625,12 @@ function listen() {
   takings0 = takings
   if (leaving) sound.effect(whistle(leaving.engine), 9, 'whistle')
 }
-const guide = ref<{ initial: string; stops?: Stop[]; train?: Train } | null>(
-  null,
-)
+const guide = ref<{
+  initial: string
+  stops?: Stop[]
+  type?: TrainType
+  train?: Train
+} | null>(null)
 // The menu shows the locomotives of every region, each at its first map's prices.
 const regionNames: Record<Stock, string> = {
   america: 'America',
@@ -588,8 +655,8 @@ function closeShowroom() {
 }
 function compareEngines(train?: Train) {
   guide.value = train
-    ? { initial: train.engine, train, stops: train.stops }
-    : { initial: engine.value, stops: plan.value }
+    ? { initial: train.engine, train, stops: train.stops, type: train.type }
+    : { initial: engine.value, stops: plan.value, type: planType.value }
 }
 function useEngine(id: string) {
   engine.value = id
@@ -613,9 +680,37 @@ const doubling = computed(() => surveying.value && tool.value === 'double')
 const choosing = computed(
   () =>
     tab.value === 'signals' ||
-    doubling.value ||
     (surveying.value && tool.value === 'tower'),
 )
+// The pieces along a line of squares that could have a second track.
+const second = computed(() =>
+  sim.doubleQuote(state, doubling.value ? points.value : []),
+)
+const drawing = computed(() => laying.value || doubling.value)
+watch(tool, (now, before) => {
+  if (now === 'double' || before === 'double') points.value = []
+})
+const onTrack = (p: number) =>
+  state.track.some(([a, b]) => a === p || b === p)
+// A second track follows the first, one square at a time.
+function follow(p: number) {
+  const line = points.value
+  const at = line.indexOf(p)
+  if (at >= 0) return line.slice(0, at + 1)
+  const end = line.at(-1)
+  return state.track.some(
+    ([a, b]) => (a === end && b === p) || (b === end && a === p),
+  )
+    ? [...line, p]
+    : null
+}
+function layDouble() {
+  if (!sim.doubleAlong(state, points.value)) return
+  sound.effect('hammer')
+  points.value = []
+  message.value = 'Second track laid. Trains wait for each other where it ends.'
+  save()
+}
 const stationReach = ref(1)
 const stationSpot = ref(-1)
 const spotBlocks = computed(() =>
@@ -671,8 +766,23 @@ const outlineReach = computed(() => {
   if (stationSpot.value < 0 || i < 0) return stationReach.value
   return state.reach[i] + (larger(i) ? 1 : 0)
 })
+// What a station here would have to pick up, in carloads for each year.
+const prospect = computed(() =>
+  Object.entries(
+    sim.madeAt(
+      stationArea.value,
+      stationPlan.value.people * stationSize(stationReach.value)!.riders,
+    ),
+  ).map(([kind, n]) => [kind, Math.max(1, Math.round(n * pace(state.climate)))]),
+)
 const stationArea = computed(() =>
-  coverage(stationSpot.value, stationReach.value, state.sites, state.people),
+  coverage(
+    stationSpot.value,
+    stationReach.value,
+    state.sites,
+    state.people,
+    state.complex,
+  ),
 )
 const spotBridges = computed(() =>
   tab.value === 'signals' && spot.value >= 0
@@ -692,40 +802,12 @@ function replaceBridge(a: number, b: number, kind: BridgeKind) {
   save()
 }
 const network = computed(() => networks(state))
-const riders = computed(() => sim.riders(state))
-const loads = (n: number) => n + (n === 1 ? ' carload' : ' carloads')
-// What is ready to be picked up at a town or place, in words.
-function pickups(i: number) {
-  const { goods: made, mail, riders } = waiting(
-    state,
-    i,
-    industry.value[i],
-    network.value,
-  )
-  const rows = made.map(({ cargo, loads: n }) => ({
-    name: cargo as string,
-    color: goods[cargo].color,
-    n,
-    words: n ? loads(n) + (n === capacity ? ', warehouse full' : '') : 'None',
-  }))
-  if (mail !== null)
-    rows.push({
-      name: 'Mail',
-      color: goods.Mail.color,
-      n: mail,
-      words: mail ? loads(mail) : 'None',
-    })
-  if (riders !== null && network.value[i] >= 0)
-    rows.push({
-      name: 'Passengers',
-      color: '#243f5a',
-      n: riders,
-      words: riders
-        ? `${riders} ${riders === 1 ? 'rider' : 'riders'}`
-        : 'None bound for a town on your line',
-    })
-  return rows
-}
+// What a store keeps of the goods here.
+const keptAt = (i: number, kind: Amenity) =>
+  (amenities[kind].keeps ?? [])
+    .filter((c) => c === 'Mail' || industry.value[i].outputs.includes(c))
+    .join(' and ')
+    .toLowerCase() || 'goods'
 const connected = (a: number, b: number) =>
   network.value[a] >= 0 && network.value[a] === network.value[b]
 const edited = computed(() => state.trains.find((t) => t.id === editing.value))
@@ -735,27 +817,40 @@ const changing = computed(() => {
 })
 const offer = computed(() => {
   const train = edited.value
-  if (!train) return service(state, plan.value, engine.value)
+  if (!train) return service(state, plan.value, engine.value, planType.value)
   if (changing.value.length > 1) {
     // Those that cannot change now keep their route.
     const errors = changing.value.map((t) =>
-      sim.rerouteError(state, t, plan.value),
+      sim.rerouteError(state, t, plan.value, planType.value),
     )
     return { price: 0, error: errors.every(Boolean) ? errors[0] : '' }
   }
-  return { price: 0, error: sim.rerouteError(state, train, plan.value) }
+  return {
+    price: 0,
+    error: sim.rerouteError(state, train, plan.value, planType.value),
+  }
 })
 function propose(a: number, b: number, cargo?: Traffic) {
   editing.value = null
   others.value = []
   engine.value = shop.value[0].id
   const goods = (from: number, to: number) =>
-    options(from, to, state.stations, state.reach, state.sites)[0]
+    options(
+      from,
+      to,
+      state.stations,
+      state.reach,
+      state.sites,
+      state.people,
+      state.complex,
+    )[0]
   // A farm or mine only sends goods, so the train loads there first.
   const back = !cargo && !goods(a, b) && goods(b, a)
-  plan.value = back
-    ? shuttle(b, a, back)
-    : shuttle(a, b, cargo ?? goods(a, b) ?? 'Mail')
+  const load = back || cargo || goods(a, b) || 'Mail'
+  plan.value = back ? shuttle(b, a, load) : shuttle(a, b, load)
+  // New trains are Locals, as in the original, but freight goes to its buyer.
+  planType.value =
+    load === 'Passengers' || load === 'Mail' ? 'local' : 'limited'
 }
 function proposeFirst() {
   const n = state.stations.length
@@ -818,7 +913,7 @@ function moveSquare(event: KeyboardEvent) {
   const step = directions[event.key.toLowerCase()]
   if (!step) return
   event.preventDefault()
-  const extending = event.shiftKey && laying.value
+  const extending = event.shiftKey && drawing.value
   if (extending && !points.value.length) choose(Math.max(0, square.value))
   if (extending && !points.value.length) return
   const p = extending ? points.value.at(-1)! : Math.max(0, square.value)
@@ -885,14 +980,16 @@ function status(t: Train) {
   }
   if (t.paused) return aboard(t) + ' · Paused'
   if (t.at < 0) return 'Changing route'
-  const { town } = t.stops[t.at]
+  const { calls, i } = sim.itinerary(state, t)
+  const { town, via } = calls[i]
   const short = t.cars.find(
     ({ cargo, load }) => (load?.amount ?? 0) < carSize(cargo),
   )
-  if (t.changing) return towns.value[town].name + ' · Changing cars'
+  if (t.changing)
+    return towns.value[town].name + (via ? ' · Calling' : ' · Changing cars')
   if (!short) return 'Leaving ' + towns.value[town].name
   const { cargo } = short
-  const to = short.load?.to ?? sim.destination(state, t.stops, t.at, cargo)
+  const to = short.load?.to ?? sim.destination(state, calls, i, cargo)
   if (to < 0)
     return towns.value[town].name + ' · ' + aboard(t) + ' · No buyer for ' + cargo
   const reason =
@@ -919,6 +1016,7 @@ function edit(t: Train, all: number[] = []) {
   editing.value = t.id
   others.value = all.filter((id) => id !== t.id)
   plan.value = copyStops(t.stops)
+  planType.value = t.type
   mode(false)
   reveal()
 }
@@ -1057,9 +1155,24 @@ function showBridge(block: (typeof spotBlocks.value)[number]) {
   )
   if (weak) showSignal(weak[0])
 }
+// What a second track would leave out.
+const partly = ({ edges, room }: (typeof spotBlocks.value)[number]) =>
+  room.length && edges.some((line) => !line[3] && !room.some((r) => r[0] === line[0] && r[1] === line[1]))
+    ? 'Everything but the ' +
+      names(
+        [...new Set(edges.map(([, , , , works]) => works))]
+          .filter((works) => works === 'tunnel' || works === 'ferry' || works === 'trestle')
+          .map((works) => ({ name: works === 'trestle' ? 'wooden bridge' : works! })),
+        'and',
+      ) +
+      ', which carries one track.'
+    : ''
 function doubleBlock(block: (typeof spotBlocks.value)[number]) {
   if (!sim.doubleTrack(state, block.edges[0][0], block.edges[0][1])) return
-  message.value = 'This block now has two tracks.'
+  message.value =
+    block.room.length < block.edges.length
+      ? 'This line now has two tracks, except where it can carry only one. Trains wait there for each other.'
+      : 'This block now has two tracks.'
   save()
 }
 // Which way a block runs from the chosen square, such as "north and east".
@@ -1172,12 +1285,11 @@ function destinations(i: number, cargo?: Cargo) {
         (cargo ? industry.value[j].buys.includes(cargo) : !rural),
     )
   if (!region) return all
-  const waiting = state.passengers.waiting[i]
   const { p } = towns.value[i]
   return all.sort(
     (a, b) =>
       +connected(i, b.j) - +connected(i, a.j) ||
-      (cargo ? 0 : waiting[b.j] - waiting[a.j]) ||
+      (cargo ? 0 : state.people[b.j] - state.people[a.j]) ||
       sim.distance(p, a.p) - sim.distance(p, b.p),
   )
 }
@@ -1210,14 +1322,19 @@ function choose(p: number) {
   }
   if (points.value.length) {
     if (!extend(p))
-      message.value = 'Lay track one square at a time from the end of the line.'
+      message.value = doubling.value
+        ? 'Follow your track one square at a time from the end of the line.'
+        : 'Lay track one square at a time from the end of the line.'
     return
   }
-  if (sim.water(p)) message.value = 'Start on land.'
+  if (doubling.value && !onTrack(p)) message.value = 'Start on your own track.'
+  else if (sim.water(p)) message.value = 'Start on land.'
   else points.value = [p]
 }
 function extend(p: number, drag = false) {
-  const next = lay(sim, points.value, p, drag)
+  const next = doubling.value
+    ? follow(p)
+    : lay(sim, points.value, p, drag)
   if (!next) return false
   if (next.length !== points.value.length || next.at(-1) !== points.value.at(-1))
     points.value = next
@@ -1276,7 +1393,7 @@ function startService(a: number, b: number) {
 }
 function changeAll() {
   const all = changing.value.map(({ id }) => id)
-  const failed = all.filter((id) => !sim.reroute(state, id, plan.value))
+  const failed = all.filter((id) => !sim.reroute(state, id, plan.value, planType.value))
   proposeFirst()
   message.value =
     all.length -
@@ -1295,6 +1412,7 @@ function editTrains(ids: number[]) {
 function another(t: Train) {
   proposeFirst()
   plan.value = copyStops(t.stops)
+  planType.value = t.type
   if (shop.value.some(({ id }) => id === t.engine)) engine.value = t.engine
   mode(false)
   reveal()
@@ -1309,13 +1427,13 @@ function buy() {
   const train = edited.value
   if (train) {
     if (changing.value.length > 1) return changeAll()
-    if (!sim.reroute(state, train.id, plan.value)) return
+    if (!sim.reroute(state, train.id, plan.value, planType.value)) return
     proposeFirst()
     inspectTrain(train.id)
     message.value =
       'Train ' + train.id + ' takes its new route from the next station.'
   } else {
-    if (!dispatch(state, plan.value, engine.value)) return
+    if (!dispatch(state, plan.value, engine.value, planType.value)) return
     inspectTrain(state.trains.at(-1)!.id)
     cargo.value = null
   }
@@ -1404,6 +1522,7 @@ function reset(sure = false) {
     speed.value = 0
     mode(true)
     engine.value = shop.value[0].id
+    meet()
     proposeFirst()
     blocked.value = unreadable = false
     if (backup)
@@ -1415,6 +1534,21 @@ function reset(sure = false) {
 }
 const newEngine = ref('')
 watch(selectedId, () => (newEngine.value = ''))
+// Locomotives that came on sale and that the player has not looked at yet. A
+// reload brings back those of this year and the last.
+const met = ref<string[]>([])
+const meet = (all = false) =>
+  (met.value = shop.value
+    .filter((e) => all || e.year < year.value - 1 || e.year <= scenario.year)
+    .map(({ id }) => id))
+meet()
+const novelties = computed(() =>
+  shop.value.filter(({ id }) => !met.value.includes(id)),
+)
+function seeNovelty(id: string) {
+  guide.value = { initial: id }
+  meet(true)
+}
 // The latest train that has earned a name and has none yet.
 const famous = computed(() => state.trains.filter((t) => t.nameable).at(-1))
 const trainName = ref('')
@@ -1463,10 +1597,61 @@ watch(
         : 'The priority shipment was withdrawn.'
   },
 )
+// The newspaper on the map. Several items of news can come between two looks.
+const papersKey = 'first-spike:papers'
+const wanted = reactive<Record<string, boolean>>(
+  Object.fromEntries(Object.keys(desks).map((desk) => [desk, true])),
+)
+try {
+  Object.assign(wanted, JSON.parse(localStorage.getItem(papersKey) ?? '{}'))
+} catch {
+  // Every kind of news, then.
+}
+watch(wanted, () => {
+  try {
+    localStorage.setItem(papersKey, JSON.stringify(wanted))
+  } catch {
+    // The choice lasts as long as the page.
+  }
+})
+// How long a paper lies on the map, in milliseconds.
+const reading = 7000
+const paper = shallowRef<{ second: number; stories: Story[] }>()
+let read = state.news?.second ?? -1
+let folded = 0
+function printPaper() {
+  const fresh = [state.news, ...state.papers].filter(
+    (item) => item && item.second > read,
+  )
+  read = state.news!.second
+  const stories = frontPage(
+    fresh.flatMap((item) => item!.stories ?? []),
+    (desk: Desk) => wanted[desk],
+  )
+  if (!stories.length || state.ending) return
+  clearTimeout(folded)
+  paper.value = { second: read, stories }
+  folded = window.setTimeout(foldPaper, reading)
+}
+function foldPaper() {
+  clearTimeout(folded)
+  paper.value = undefined
+}
+onUnmounted(foldPaper)
+// Named after the first town with a station.
+const paperTown = computed(
+  () =>
+    towns.value[state.stations.findIndex((p) => p >= 0)]?.name ?? 'Railroad',
+)
 watch(
   () => state.news,
   (now) => {
-    if (!now) return
+    if (!now) {
+      read = -1
+      foldPaper()
+      return
+    }
+    printPaper()
     message.value = now.text
     // Wars get no jingle.
     if (/flood has washed out|are lost|is lost/.test(now.text))
@@ -1514,7 +1699,7 @@ onMounted(() => {
       grid: grid.value,
       tiles: tiles.value,
       square: square.value,
-      points: laying.value
+      points: drawing.value
         ? points.value
         : choosing.value && spot.value >= 0
           ? [spot.value]
@@ -1524,14 +1709,11 @@ onMounted(() => {
       edges: laying.value
         ? quote.value.edges
         : doubling.value
-          ? spotBlocks.value.flatMap(({ edges }) =>
-              edges
-                .filter(([, , , double]) => !double)
-                .map(([a, b]): [number, number] => [a, b]),
-            )
+          ? second.value.lines.map(([a, b]): [number, number] => [a, b])
           : [],
       building: laying.value || siting.value,
       laying: laying.value,
+      doubling: doubling.value,
       siting: siting.value,
       site: siting.value ? stationSpot.value : -1,
       reach: outlineReach.value,
@@ -1544,7 +1726,7 @@ onMounted(() => {
     mapClick,
     (p) => (square.value = p),
     (p) => {
-      if (laying.value) extend(p, true)
+      if (drawing.value) extend(p, true)
     },
     (t, a, b) => reel.crossing(t, a, b),
   )
@@ -1570,7 +1752,11 @@ onMounted(() => {
         refresh()
         listen()
       }
+      const scene = frame.value?.scene
       frame.value = state.ending ? null : reel.advance(dt)
+      const next = frame.value?.scene
+      if (next && next !== scene && next.kind === 'debut')
+        sound.effect(whistle(next.engine), 9, 'whistle')
     }
   }, 40)
   timer = window.setInterval(save, 2000)
@@ -1626,6 +1812,22 @@ onUnmounted(() => {
       <small>Fares · {{ state.passengers.riders }} riders</small
       ><strong>{{ money(state.passengers.fares) }}</strong>
     </div>
+    <div>
+      <small>Economy</small
+      ><strong
+        ><button title="Shares and bonds" @click="show('shares')">
+          {{ climates[state.climate] }}
+        </button></strong
+      >
+    </div>
+    <div>
+      <small>Your shares</small
+      ><strong
+        ><button title="Shares and bonds" @click="show('shares')">
+          {{ perShare(state.shares.price) }}
+        </button></strong
+      >
+    </div>
   </header>
   <main>
     <section>
@@ -1666,8 +1868,16 @@ onUnmounted(() => {
         <button title="Sound on or off (M)" @click="mute">
           {{ quiet ? 'Sound off' : 'Sound on' }}
         </button>
-        <button @click="guide = { initial: engine }" aria-haspopup="dialog">
-          Locomotives
+        <button
+          :class="{ fresh: novelties.length }"
+          aria-haspopup="dialog"
+          @click="
+            novelties.length
+              ? seeNovelty(novelties.at(-1)!.id)
+              : (guide = { initial: engine })
+          "
+        >
+          Locomotives{{ novelties.length ? ' · ' + novelties.length + ' new' : '' }}
         </button>
         <button
           :class="{ on: inspecting }"
@@ -1718,7 +1928,7 @@ onUnmounted(() => {
         >
         <span v-else>{{
           surveying
-            ? laying
+            ? drawing
               ? 'Laying track'
               : siting
                 ? 'Placing or upgrading a station'
@@ -1728,20 +1938,31 @@ onUnmounted(() => {
               : 'Adding route stops'
         }}</span>
       </div>
-      <div
-        id="map"
-        tabindex="0"
-        role="application"
-        aria-label="Railway map. Use arrow keys to inspect squares."
-        aria-describedby="square-key"
-        @keydown="moveSquare"
-        @focus="square < 0 && (square = 0)"
-        :class="{ inspect: inspecting }"
-        :style="{
-          aspectRatio: display.width + '/' + display.height,
-          '--ratio': display.width / display.height,
-        }"
-      ></div>
+      <div class="sheet">
+        <div
+          id="map"
+          tabindex="0"
+          role="application"
+          aria-label="Railway map. Use arrow keys to inspect squares."
+          aria-describedby="square-key"
+          @keydown="moveSquare"
+          @focus="square < 0 && (square = 0)"
+          :class="{ inspect: inspecting }"
+          :style="{
+            aspectRatio: display.width + '/' + display.height,
+            '--ratio': display.width / display.height,
+          }"
+        ></div>
+        <Newspaper
+          v-if="paper"
+          :key="paper.second"
+          :place="paperTown"
+          :date="dated(paper.second)"
+          :stories="paper.stories"
+          :plain="solemn(scenario.id, year)"
+          @close="foldPaper"
+        />
+      </div>
       <div id="square-key" aria-live="polite">
         <template v-if="square >= 0"
           ><b>Square {{ sim.x(square) }}, {{ sim.y(square) }}</b>
@@ -1758,11 +1979,16 @@ onUnmounted(() => {
             · Steep grade, {{ quote.steepest.toFixed(1) }}%</b
           ></span
         >
+        <span v-if="doubling && points.length > 1">
+          · <b>Second track so far {{ money(second.cost) }}</b></span
+        >
       </div>
       <RailwayMoment
         v-if="frame && !state.ending"
         v-bind="frame"
-        :class="{ docked: surveying }"
+        :class="{
+          docked: surveying && (frame.scene.kind !== 'debut' || points.length > 1),
+        }"
         @skip="skipMoment"
       />
       <div class="legend">
@@ -1794,7 +2020,7 @@ onUnmounted(() => {
           {{
             state.joined
               ? 'Your line joins the two sides.'
-              : `Join a city east of the Mississippi to one on the Pacific for ${money(priced(state, scenario.frontier.bonus))}.`
+              : `Join a city east of the Mississippi to one on the Pacific for ${money(scenario.frontier.bonus)}.`
           }}
         </template>
       </p>
@@ -1818,8 +2044,29 @@ onUnmounted(() => {
           <b>{{ dated(second) }}.</b> {{ text }}
         </p>
         <p v-if="!state.papers.length">No earlier news.</p>
+        <fieldset class="desks">
+          <legend>Newspapers on the map</legend>
+          <label v-for="(name, desk) in desks" :key="desk">
+            <input v-model="wanted[desk]" type="checkbox" /> {{ name }}
+          </label>
+        </fieldset>
       </details>
 
+      <div
+        v-if="novelties.length && !state.ending"
+        class="novelty"
+        role="status"
+      >
+        <b>{{
+          novelties.length > 1 ? 'New locomotives on sale' : 'New locomotive on sale'
+        }}</b>
+        <p v-for="e in novelties" :key="e.id">
+          <b>{{ e.name }}</b> · {{ profile(e.id).role }} · {{ speeds(e) }} ·
+          {{ money(e.price) }}
+          <button @click="seeNovelty(e.id)">Have a look</button>
+        </p>
+        <button @click="meet(true)">Not now</button>
+      </div>
       <p v-if="famous && !state.ending" class="tip">
         <b>{{ titleOf(famous) }} has set a speed record.</b> It has earned a
         {{ famous.name ? 'new name' : 'name' }}.
@@ -1868,13 +2115,18 @@ onUnmounted(() => {
             'signals',
             'markets',
             'rivals',
+            'shares',
             'books',
           ] as const"
           :class="{ on: tab === name }"
           :aria-pressed="tab === name"
           @click="show(name)"
         >
-          {{ name[0].toUpperCase() + name.slice(1) }}
+          {{
+            name === 'shares'
+              ? 'Shares & bonds'
+              : name[0].toUpperCase() + name.slice(1)
+          }}
           <span v-if="name === 'books' && unread">· new report</span>
         </button>
       </nav>
@@ -1939,7 +2191,9 @@ onUnmounted(() => {
             {{ profile(selected.engine).role }} · Compare locomotives
           </button>
           <p>
-            <b>{{ status(selected) }}</b><br />{{ consist(selected) }}
+            <b>{{ status(selected) }}</b><br />{{ consist(selected) }}<br />{{
+              trainTypes[selected.type].name + ' · ' + trainTypes[selected.type].about
+            }}
           </p>
           <div class="buyers">
             <button
@@ -1949,8 +2203,8 @@ onUnmounted(() => {
               {{ i + 1 }} · {{ towns[stop.town].name }}
             </button>
           </div>
-          <p v-if="sim.planError(state, selected.stops)" class="tip">
-            {{ sim.planError(state, selected.stops) }}
+          <p v-if="routeTrouble(selected)" class="tip">
+            {{ routeTrouble(selected) }}
           </p>
           <table class="ledger">
             <thead>
@@ -2014,9 +2268,9 @@ onUnmounted(() => {
             <option
               v-for="m in shop"
               :value="m.id"
-              :disabled="priced(state, m.price) > state.cash"
+              :disabled="m.price > state.cash"
             >
-              {{ m.name }} · {{ money(priced(state, m.price)) }} · {{ speeds(m) }}
+              {{ m.name }} · {{ money(m.price) }} · {{ speeds(m) }}
             </option>
           </select>
           <p>
@@ -2025,7 +2279,11 @@ onUnmounted(() => {
             </button>
             <button @click="scrap(selected.id)">Retire train</button>
           </p>
-          <template v-for="i in new Set(selected.stops.map((s) => s.town))">
+          <template v-for="i in new Set(
+              sim
+                .callsOn(state, selected.stops, selected.type)
+                .map((s) => s.town),
+            )">
             <template v-for="site in industry[i].sites">
               <p
                 v-if="site.input && state.markets[i].stock[site.output]"
@@ -2036,8 +2294,10 @@ onUnmounted(() => {
                 {{
                   state.markets[i].stock[site.output] === 1 ? 'load' : 'loads'
                 }}
-                of {{ site.output }}.
-                <button @click="inspectCargo(site.output)">Find buyers</button>
+                of {{ site.output }}. {{ lookFor(site.output) }}
+                <button @click="inspectCargo(site.output)">
+                  Show buyers on the map
+                </button>
               </p>
             </template>
           </template>
@@ -2065,27 +2325,13 @@ onUnmounted(() => {
             for capacity and upgrades.
           </p>
           <p v-else>
-            Choose a supplier or buyer. Unbuilt towns show what a depot at the
-            center could reach.
+            Comes from {{ a(names(madeBy(cargo))) }}{{ madeFrom(cargo) }}.
+            {{ lookFor(cargo) }} Gold marks suppliers on the map and blue marks
+            buyers.
           </p>
-          <template v-for="(area, i) in industry">
-            <button
-              class="row"
-              v-if="
-                !cargo ||
-                area.outputs.includes(cargo) ||
-                area.buys.includes(cargo)
-              "
-              @click="inspectTown(i)"
-            >
-              {{ towns[i].name }}
-              <span v-if="cargo && area.outputs.includes(cargo)" class="makes"
-                >Makes</span
-              >
-              <span v-if="cargo && area.buys.includes(cargo)" class="takes"
-                >Buys</span
-              >
-              <span v-if="!cargo">{{ area.outputs.join(', ') }}</span>
+          <template v-for="c in traded">
+            <button v-if="c !== cargo" class="row" @click="inspectCargo(c)">
+              {{ c }} <span>{{ names(madeBy(c)) }}</span>
             </button>
           </template>
         </template>
@@ -2142,6 +2388,7 @@ onUnmounted(() => {
             >
               Lay a second track · {{ money(block.cost) }}
             </button>
+            <p v-if="!block.double && partly(block)">{{ partly(block) }}</p>
             <p v-if="!block.double && block.error">{{ block.error }}</p>
           </div>
           <div v-for="lines in spotBridges" class="market">
@@ -2206,7 +2453,7 @@ onUnmounted(() => {
               {{ sim.towerError(state, spot) }}
             </p>
             <button v-else class="buy" @click="buildTower">
-              Build a signal tower · {{ money(priced(state, towerPrice)) }}
+              Build a signal tower · {{ money(towerPrice) }}
             </button>
           </template>
         </template>
@@ -2242,36 +2489,18 @@ onUnmounted(() => {
           <p>{{ economy }}</p>
           <p>
             Choose a connected destination to schedule service. Unbuilt towns
-            show center estimates. Passenger queues grow all year. A station
-            reaches two squares and a terminal three, and both draw more
-            passengers.
+            show center estimates. A station reaches two squares and a terminal
+            three, and both draw more passengers and mail.
           </p>
           <details open>
             <summary>Who makes what</summary>
-            <p v-for="{ name, input, output, buys } in present">
-              <b>{{ name }}</b> ·
-              {{
-                input
-                  ? 'turns ' + input + ' into ' + output
-                  : output
-                    ? 'makes ' + output
-                    : 'sends nothing by rail'
-              }}.<template v-if="buys.some((c) => traded.includes(c))">
-                Its town buys
-                {{ buys.filter((c) => traded.includes(c)).join(', ') }}.</template
-              >
+            <p v-for="c in traded">
+              <b>{{ c }}</b> · from {{ a(names(madeBy(c))) }}{{ madeFrom(c) }}.
+              {{ lookFor(c) }}
             </p>
             <p>
-              Every town also sends and takes passengers and mail<template
-                v-if="localGoods.some((c) => traded.includes(c))"
-                >, and buys
-                {{
-                  localGoods
-                    .filter((c) => traded.includes(c))
-                    .join(', ')
-                    .toLowerCase()
-                }}</template
-              >. Carry goods to any place that buys them. An industry that
+              Every town also sends and takes passengers and mail.
+              An industry that
               turns one thing into another makes nothing until you bring what
               it needs.
             </p>
@@ -2293,26 +2522,7 @@ onUnmounted(() => {
           >
             <b>{{ towns[i].name }}</b> ·
             {{ stationSize(state.reach[i])?.name ?? 'Estimate' }}
-            <template v-if="pickups(i).length">
-              <p>
-                {{
-                  state.stations[i] >= 0
-                    ? 'Waiting to be picked up'
-                    : 'Ready once you have a station here'
-                }}
-              </p>
-              <ul class="waiting">
-                <li
-                  v-for="{ name, color, n, words } in pickups(i)"
-                  :key="name"
-                  :class="{ none: !n }"
-                >
-                  <i :style="{ background: color }"></i>
-                  <span>{{ name }}</span>
-                  <strong>{{ words }}</strong>
-                </li>
-              </ul>
-            </template>
+            <Supply :sim="sim" :state="state" :i="i" :area="area" :buys="area.buys.filter(orderly)" />
             <p v-if="state.wars[i]">
               <b>Rate war.</b> Deliveries here pay half, and no shops can be
               built.
@@ -2323,7 +2533,7 @@ onUnmounted(() => {
             </p>
             <p v-if="state.engineShops[i] || state.shops[i]">
               {{ state.engineShops[i] ? 'Engine shop.' : 'Maintenance shop.' }}
-              Trains that pass through pay a quarter of their upkeep through
+              Trains that pass through cost less to keep as they age, through
               {{ periodEnd }}.
             </p>
             <p v-if="amenityKinds.some((kind) => state[kind][i])">
@@ -2333,7 +2543,17 @@ onUnmounted(() => {
                   .map((kind) => amenities[kind].name + '.')
                   .join(' ')
               }}
-              Every rider who arrives here spends a little more.
+              <template v-if="state.restaurants[i] || state.hotels[i]">
+                Every rider who arrives here spends a little more.
+              </template>
+              <template
+                v-for="kind in amenityKinds.filter(
+                  (k) => state[k][i] && amenities[k].keeps,
+                )"
+              >
+                The {{ amenities[kind].name.toLowerCase() }} keeps
+                {{ keptAt(i, kind) }} from wasting away.
+              </template>
             </p>
             <div v-if="state.stations[i] >= 0" class="buyers">
               <button
@@ -2345,29 +2565,31 @@ onUnmounted(() => {
                 "
               >
                 Upgrade to {{ larger(i).name.toLowerCase() }} ·
-                {{ money(priced(state, larger(i).price)) }}
+                {{ money(larger(i).price) }}
               </button>
               <button
                 v-if="!state.engineShops[i]"
-                :disabled="!!state.wars[i] || state.cash < priced(state, engineShopPrice)"
+                :disabled="!!state.wars[i] || state.cash < engineShopPrice"
                 @click="improve(i, sim.buildEngineShop, 'an engine shop')"
               >
-                Engine shop · {{ money(priced(state, engineShopPrice)) }}
+                Engine shop · {{ money(engineShopPrice) }}
               </button>
               <button
                 v-if="!state.engineShops[i] && !state.shops[i]"
-                :disabled="!!state.wars[i] || state.cash < priced(state, shopPrice)"
+                :disabled="!!state.wars[i] || state.cash < shopPrice"
                 @click="improve(i, sim.buildShop, 'a maintenance shop')"
               >
-                Maintenance shop · {{ money(priced(state, shopPrice)) }}
+                Maintenance shop · {{ money(shopPrice) }}
               </button>
-              <template v-if="!towns[i].rural">
+              <template v-if="state.stations[i] >= 0">
                 <button
-                  v-for="kind in amenityKinds.filter((k) => !state[k][i])"
+                  v-for="kind in amenityKinds.filter(
+                    (k) => !state[k][i] && sim.amenitySuits(state, i, k),
+                  )"
                   :key="kind"
                   :disabled="
                     !!state.wars[i] ||
-                    state.cash < priced(state, amenities[kind].price)
+                    state.cash < amenities[kind].price
                   "
                   @click="
                     improve(
@@ -2378,7 +2600,7 @@ onUnmounted(() => {
                   "
                 >
                   {{ amenities[kind].name }} ·
-                  {{ money(priced(state, amenities[kind].price)) }}
+                  {{ money(amenities[kind].price) }}
                 </button>
               </template>
             </div>
@@ -2391,8 +2613,7 @@ onUnmounted(() => {
               No town in reach, so no passengers or mail.
             </p>
             <p v-else>
-              Passengers by destination · {{ traffic(riders[i]) }}
-              traffic
+              Start a passenger train to
             </p>
             <div v-if="!towns[i].rural" class="buyers">
               <button
@@ -2401,7 +2622,7 @@ onUnmounted(() => {
                 :disabled="!connected(i, j)"
                 @click="trade(i, j, 'Passengers')"
               >
-                {{ name }} · {{ state.passengers.waiting[i][j] }}
+                {{ name }}
               </button>
             </div>
             <template v-for="site in new Set(area.sites)">
@@ -2416,18 +2637,24 @@ onUnmounted(() => {
                 <span v-if="site.input">{{ site.input }} → </span
                 >{{ site.output ?? 'Buys ' + site.takes?.join(', ') }}
               </p>
+              <p v-if="site.output">{{ lookFor(site.output) }}</p>
               <div v-if="site.output" class="buyers">
-                <button @click="inspectCargo(site.output)">Find buyers</button>
+                <button @click="inspectCargo(site.output)">
+                  Show buyers on the map
+                </button>
                 <button v-if="site.input" @click="inspectCargo(site.input)">
                   Find {{ site.input }}
                 </button>
                 <button
-                  v-for="{ name, j } in shownOf(destinations(i, site.output))"
+                  v-for="{ name, j } in shownOf(
+                    destinations(i, site.output).filter(({ j }) =>
+                      connected(i, j),
+                    ),
+                  )"
                   :key="j"
-                  :disabled="!connected(i, j)"
                   @click="trade(i, j, site.output!)"
                 >
-                  → {{ name }}
+                  Start a train to {{ name }}
                 </button>
               </div>
             </template>
@@ -2437,15 +2664,6 @@ onUnmounted(() => {
             >
               Show every destination
             </button>
-            <p v-if="!towns[i].rural">
-              Orders ·
-              {{
-                area.buys
-                  .filter(orderly)
-                  .map((c) => c + ' ' + state.markets[i].orders[c])
-                  .join(' · ')
-              }}
-            </p>
             <details
               v-if="state.stations[i] >= 0 && (!region || market === i)"
             >
@@ -2510,8 +2728,8 @@ onUnmounted(() => {
           </p>
           <p>
             Shares at {{ perShare(rival.shares.price) }}. You hold
-            {{ rival.held }} of {{ rival.shares.total }}, the company
-            {{ rival.shares.treasury }} and the public
+            {{ whole(rival.held) }} of {{ whole(rival.shares.total) }}, the company
+            {{ whole(rival.shares.treasury) }} and the public
             {{ sim.publicShares(rival) }}.
             <template v-if="sim.controls(rival)"
               >You control this railroad.</template
@@ -2524,7 +2742,7 @@ onUnmounted(() => {
               :disabled="!!quoteStock(rival.id, true).error"
               @click="tradeShares(rival.id, rival.name, true)"
             >
-              Buy {{ lot }} · {{ money(quoteStock(rival.id, true).amount) }}
+              Buy {{ whole(lot) }} · {{ money(quoteStock(rival.id, true).amount) }}
             </button>
             <button
               v-else
@@ -2543,7 +2761,7 @@ onUnmounted(() => {
               :disabled="!rival.held"
               @click="tradeShares(rival.id, rival.name, false)"
             >
-              Sell {{ lot }} · {{ money(quoteStock(rival.id, false).amount) }}
+              Sell {{ whole(lot) }} · {{ money(quoteStock(rival.id, false).amount) }}
             </button>
           </div>
           <template v-if="sim.controls(rival)">
@@ -2722,16 +2940,20 @@ onUnmounted(() => {
         </p>
         <CareerScore :result="result" :money="money" :takings="takings" />
         <p><button @click="leave">Retire now</button></p>
+      </template>
+      <template v-else-if="tab === 'shares'">
+        <h2>The economy</h2>
+        <p>{{ economy }} It can change each January.</p>
         <h2>Shares</h2>
         <p>
           <b>{{ perShare(state.shares.price) }} a share.</b> Your treasury holds
-          {{ state.shares.treasury }} of {{ state.shares.total }}.
+          {{ whole(state.shares.treasury) }} of {{ whole(state.shares.total) }}.
           {{ confidence }}
         </p>
         <p v-for="rival in raiders" class="tip">
-          {{ rival.name }} holds {{ rival.stake }} of your shares. More than
+          {{ rival.name }} holds {{ whole(rival.stake) }} of your shares. More than
           half would cost you the railway. Raise your treasury to
-          {{ state.shares.total / 2 }} to stop it.
+          {{ whole(state.shares.total / 2) }} to stop it.
         </p>
         <p>
           The price is set again at the end of {{ periodEnd }}, from what the
@@ -2743,17 +2965,17 @@ onUnmounted(() => {
             :disabled="!!quoteStock(player, true).error"
             @click="tradeShares(player, 'your railway', true)"
           >
-            Buy {{ lot }} · {{ money(quoteStock(player, true).amount) }}
+            Buy {{ whole(lot) }} · {{ money(quoteStock(player, true).amount) }}
           </button>
           <button
             :disabled="!state.shares.treasury"
             @click="tradeShares(player, 'your railway', false)"
           >
-            Sell {{ lot }} · {{ money(quoteStock(player, false).amount) }}
+            Sell {{ whole(lot) }} · {{ money(quoteStock(player, false).amount) }}
           </button>
         </div>
         <p v-if="state.offer" class="tip">
-          {{ towns[state.offer.town].name }} offers to buy {{ lot }} new shares
+          {{ towns[state.offer.town].name }} offers to buy {{ whole(lot) }} new shares
           at {{ perShare(state.offer.price) }}, until the end of
           {{ periodEnd }}.
           <button
@@ -2764,7 +2986,7 @@ onUnmounted(() => {
         </p>
         <h2>Bonds</h2>
         <p>
-          {{ economy }} {{ state.bonds.length }}
+          {{ state.bonds.length }}
           {{ state.bonds.length === 1 ? 'bond' : 'bonds' }} of
           {{ money(bondValue) }} outstanding, costing
           {{ money(sim.yearlyInterest(state)) }} a year.
@@ -2824,8 +3046,8 @@ onUnmounted(() => {
               The blue outline shows what a
               {{ larger(upgrading).name.toLowerCase() }} would reach. Upkeep
               rises from
-              {{ money(priced(state, stationSize(state.reach[upgrading]).upkeep)) }} to
-              {{ money(priced(state, larger(upgrading).upkeep)) }} a year.
+              {{ money(stationSize(state.reach[upgrading]).upkeep) }} to
+              {{ money(larger(upgrading).upkeep) }} a year.
               {{
                 towns[upgrading].rural
                   ? ''
@@ -2847,7 +3069,7 @@ onUnmounted(() => {
               "
             >
               Upgrade to {{ larger(upgrading).name.toLowerCase() }} ·
-              {{ money(priced(state, larger(upgrading).price)) }}
+              {{ money(larger(upgrading).price) }}
             </button>
           </template>
           <p v-else>This is the largest size.</p>
@@ -2871,11 +3093,11 @@ onUnmounted(() => {
               :aria-pressed="stationReach === i + 1"
               @click="stationReach = i + 1"
             >
-              {{ size.name }} · {{ money(priced(state, size.price)) }}
+              {{ size.name }} · {{ money(size.price) }}
             </button>
           </div>
           <p>
-            Upkeep {{ money(priced(state, stationSize(stationReach)!.upkeep)) }} a year. Larger
+            Upkeep {{ money(stationSize(stationReach)!.upkeep) }} a year. Larger
             stations draw more passengers and mail, and may not overlap another
             station's area.
           </p>
@@ -2886,13 +3108,15 @@ onUnmounted(() => {
                 · Serves
                 {{ stationPlan.serves.map((i) => towns[i].name).join(' and ') }}
               </template>
-              <template v-if="stationPlan.serves.length">
-                · {{ traffic(stationPlan.people) }} passenger
-                traffic · Mail</template
-              >
-              <span v-for="site in stationArea.sites">
-                · {{ site.name }} {{ site.output ? '(' + site.output + ')' : '' }}</span
-              >
+            </p>
+            <p v-if="prospect.length && upgrading < 0">
+              <b>To pick up each year:</b>
+              {{ prospect.map(([kind, n]) => `${n} ${kind}`).join(' · ') }}, in
+              carloads.
+            </p>
+            <p v-if="stationArea.sites.length">
+              In reach:
+              {{ stationArea.sites.map((site) => site.name).join(', ') }}
             </p>
             <p
               v-if="
@@ -2916,44 +3140,37 @@ onUnmounted(() => {
             @click="placeStation"
           >
             Build {{ stationSize(stationReach)!.name.toLowerCase() }} ·
-            {{ money(priced(state, stationSize(stationReach)!.price)) }}
+            {{ money(stationSize(stationReach)!.price) }}
           </button>
         </template>
         <template v-else-if="doubling">
           <h2>Lay a second track</h2>
+          <p v-if="!points.length">Start anywhere on your own track.</p>
+          <p v-else>
+            Drag along your track from the end of the line, or tap the next
+            square. Go back over the line to take it up. Drag anywhere else to
+            move the map.
+          </p>
           <p>
-            Choose a piece of your track. The second track runs through the
-            whole block, up to the next station or signal tower on every branch.
-            Two trains can then use the block at once.
+            <button :disabled="!points.length" @click="undo">Undo</button>
+            <button :disabled="!points.length" @click="clearSurvey">Clear</button>
           </p>
-          <p v-if="spot >= 0 && !spotBlocks.length">
-            There is no track of yours on this square.
-          </p>
-          <div v-for="block in spotBlocks" class="market">
-            <b>Going {{ blockWay(block) }}</b>
-            <p>
-              {{ trackMiles(block.edges) }} ·
-              {{ block.double ? 'two tracks' : 'one track' }}
-            </p>
-            <template v-if="!block.double">
-              <button
-                class="buy"
-                :disabled="!!block.error"
-                @click="doubleBlock(block)"
-              >
-                Lay a second track · {{ money(block.cost) }}
-              </button>
-              <p v-if="block.error">
-                {{ block.error }}
-                <button
-                  v-if="block.error.includes('trestle')"
-                  @click="showBridge(block)"
-                >
-                  Show the bridge
-                </button>
-              </p>
-            </template>
+          <div class="row">
+            Second track · {{ trackMiles(second.lines) }}<b>{{ money(second.cost) }}</b>
           </div>
+          <p>
+            Wooden bridges, tunnels and ferries keep one track. Trains can meet
+            or pass where there are two, and wait for each other where the
+            second one ends.
+          </p>
+          <p v-if="points.length > 1 && second.error">{{ second.error }}</p>
+          <button
+            class="buy"
+            :disabled="points.length < 2 || !!second.error"
+            @click="layDouble"
+          >
+            Build second track
+          </button>
         </template>
         <template v-else-if="!laying">
           <h2>Build a signal tower</h2>
@@ -2973,7 +3190,7 @@ onUnmounted(() => {
             :disabled="spot < 0 || !!sim.towerError(state, spot)"
             @click="buildTower"
           >
-            Build a signal tower · {{ money(priced(state, towerPrice)) }}
+            Build a signal tower · {{ money(towerPrice) }}
           </button>
         </template>
         <template v-else>
@@ -3072,7 +3289,7 @@ onUnmounted(() => {
         <label v-if="quote.bridges"
           >Bridge<select v-model="bridge">
             <option v-for="b in sim.bridgesForSale(state)" :value="b.id">
-              {{ b.name }} · {{ money(priced(state, b.price)) }} a section ·
+              {{ b.name }} · {{ money(b.price) }} a section ·
               {{ b.double ? 'one or two tracks' : 'one track only' }}
             </option>
           </select></label
@@ -3123,7 +3340,7 @@ onUnmounted(() => {
             <label for="engine">Engine</label>
             <select id="engine" v-model="engine" @change="message = ''">
               <option v-for="m in shop" :value="m.id">
-                {{ m.name }} · {{ money(priced(state, m.price)) }} · {{ profile(m.id).role }}
+                {{ m.name }} · {{ money(m.price) }} · {{ profile(m.id).role }}
               </option>
             </select>
             <button class="guide-link preview" @click="compareEngines()">
@@ -3135,10 +3352,12 @@ onUnmounted(() => {
           </template>
           <RouteEditor
             v-model="plan"
+            v-model:type="planType"
             :sim="sim"
             :state="state"
             :engine="edited?.engine ?? engine"
             :train="edited"
+            :cargos="['Passengers', 'Mail', ...traded]"
           />
           <p>
             Cars are free, but each one slows the train. Changing cars at a stop
@@ -3222,6 +3441,8 @@ onUnmounted(() => {
     :names="competitionNames"
     :level="difficulty"
     :rivals="rivalry"
+    :most="mostRivals"
+    :complex="complex"
     @close="closeMenu"
     @open="openRailway"
     @save-file="saveFile"
@@ -3266,6 +3487,17 @@ onUnmounted(() => {
         <option v-for="c in competitions" :value="c">
           {{ competitionNames[c] }}
         </option></select
+      ><select
+        v-if="rivalry !== 'off' && scenario.rivals > 1"
+        v-model.number="mostRivals"
+        aria-label="Number of rivals in a new game"
+      >
+        <option v-for="n in scenario.rivals" :value="n">
+          {{ numbers[n - 1] }}
+        </option></select
+      ><select v-model="complex" aria-label="Economy in a new game">
+        <option :value="false">Basic economy</option>
+        <option :value="true">Complex economy</option></select
       ><button @click="reset()">New game</button
       ><button @click="saveFile">Save to file</button
       ><button @click="picker?.click()">Load from file</button></span
@@ -3527,6 +3759,26 @@ header form {
 header small {
   color: #efc578;
 }
+header strong button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px dotted #efc578;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+.sheet {
+  position: relative;
+}
+.desks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 10px 0;
+  border: 1px solid #cab993;
+}
 strong {
   display: block;
   font-size: 23px;
@@ -3686,6 +3938,18 @@ aside {
   border: 1px solid #cab993;
   box-shadow: 0 4px 0 #d8cbb0;
 }
+.fresh {
+  background: #f0c04a;
+  color: #28382d;
+}
+.novelty {
+  margin: 14px 0;
+  padding: 12px 16px;
+  background: #f0c04a;
+  color: #28382d;
+  border: 2px solid #87341a;
+}
+
 .row {
   width: 100%;
   border: none;
@@ -3772,7 +4036,7 @@ footer select {
     padding-block: 12px;
   }
   header div:not(:first-child) {
-    flex: 1;
+    flex: 1 0 28%;
     min-width: 0;
   }
   header small {

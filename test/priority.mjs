@@ -1,4 +1,3 @@
-import { priced } from '../src/prices.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
@@ -12,12 +11,13 @@ const sim = createSimulation({ ...valley, secondsPerMonth: 10000 })
 const [pine, mill, , kingsport, ironHill] = sim.towns.map((_, i) => i)
 const stop = (town, cars = [], wait = 'none') => ({ town, cars, wait })
 function network(world = sim) {
-  const s = world.fresh(100000)
+  const s = world.fresh(10000000)
   for (const [a, b] of [
     [pine, mill],
     [mill, kingsport],
   ])
     assert.ok(world.build(s, [world.towns[a].p, world.towns[b].p]))
+  s.markets.forEach(({ stock }) => (stock.Mail = 4))
   return settle(s)
 }
 // Puts a request on the board, as a month end would.
@@ -80,11 +80,11 @@ test('the shipment rides beside a normal load and is paid on arrival', () => {
   assert.equal(t.cars.length, 1)
   assert.equal(t.cars[0].load.amount, 1)
   const d = t.duration
-  const fee = priorityFee(distance(pine, mill), d / 10000, 1872)
+  const fee = priorityFee(4 * distance(pine, mill), d / 10000, 1872)
   sim.tick(s, d - 1)
   assert.equal(total(s, 'priority'), 0)
   sim.tick(s, 1)
-  const freight = rate('Timber', distance(pine, mill), d, 1872)
+  const freight = rate('Timber', distance(pine, mill), d, 1872, 1872, 4)
   assert.equal(total(s, 'priority'), fee)
   assert.equal(total(s, 'freight'), freight)
   assert.equal(s.earned, freight)
@@ -97,16 +97,14 @@ test('the shipment rides beside a normal load and is paid on arrival', () => {
 })
 
 test('the fee falls fast, then slowly', () => {
-  const fee = (months) => priorityFee(10, months, 1872)
-  assert.equal(fee(0), 500)
-  assert.equal(fee(6), 250)
-  assert.equal(fee(18), 125)
-  assert.ok(priorityFee(10, 0, 1900) < fee(0))
+  const fee = (months) => priorityFee(40, months, 1872)
+  assert.deepEqual([0, 6, 18, 60].map(fee), [532000, 343000, 173000, 63000])
+  assert.ok(priorityFee(40, 0, 1900) < fee(0))
   const s = network()
   assert.equal(sim.fee(s), 0)
   offer(s, 'Mail', pine, mill)
-  assert.equal(sim.fee(s), priorityFee(distance(pine, mill), 0, 1872))
-  assert.equal(sim.fee(s, 30000), priorityFee(distance(pine, mill), 3, 1872))
+  assert.equal(sim.fee(s), priorityFee(4 * distance(pine, mill), 0, 1872))
+  assert.equal(sim.fee(s, 30000), priorityFee(4 * distance(pine, mill), 3, 1872))
 })
 
 test('one train can leave it at a station for another to take on', () => {
@@ -179,7 +177,7 @@ test('a request is withdrawn below the smallest fee and trains drop it', () => {
   let last, least
   while (s.priority) {
     last = world.fee(s)
-    least = priced(s, smallestFee)
+    least = smallestFee
     assert.ok(s.time < 500)
     world.tick(s, 1)
   }
@@ -276,8 +274,9 @@ test('offers join connected towns and suit what the origin supplies', () => {
 
 test('the seed fixes the offers, however the clock is stepped', () => {
   const run = (seed) => {
-    const s = fast.fresh(100000, seed)
+    const s = fast.fresh(100000000, seed)
     s.years = 1000
+    s.calendar.secondsPerMonth = 3
     // The stockholders may not stop this long run.
     s.shares.treasury = s.shares.total / 2
     for (const [a, b] of [
@@ -291,12 +290,12 @@ test('the seed fixes the offers, however the clock is stepped', () => {
   }
   assert.deepEqual(offers(run(7), 500), offers(run(7), 500))
   assert.notDeepEqual(offers(run(7), 500), offers(run(8), 500))
-  const big = run(1)
-  fast.tick(big, 1000)
+  const big = run(2)
+  fast.tick(big, 3000)
   assert.ok(total(big, 'priority') > 0)
   for (const step of [1, 0.25]) {
-    let s = run(1)
-    for (let i = 0; i < 1000 / step; i++) {
+    let s = run(2)
+    for (let i = 0; i < 3000 / step; i++) {
       fast.tick(s, step)
       if (i % 37 === 0) s = fast.restore(JSON.stringify(s))
     }

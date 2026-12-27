@@ -144,6 +144,10 @@ export function createLand(scenario: Scenario) {
     stock,
     money,
     // A region has no limit on trains and stations.
+    // The large maps have as many squares as the original's. A square of a small
+    // drawn map stands for four of those across.
+    span: scenario.terrain ? 1 : 4,
+    firstYear: scenario.year,
     limited: !scenario.terrain,
     cols,
     rows,
