@@ -9,6 +9,8 @@
 - Australia merged with its own engines, and the public-facing files rewritten.
 - The game is on Vercel at first-spike.vercel.app. Every push to `main` publishes it. The GitHub repository stays private until the owner says otherwise.
 
+- The commit history was rewritten on 2026-12-26, so commit numbers from before then no longer match. Start new branches from the current `main`.
+
 ## Checked
 
 Tests, types, build, and headless Chrome at three sizes. The sounds were rendered and measured: none is silent or clipped. Only the owner has listened to them.
