@@ -156,6 +156,7 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B86 | Pause while a new locomotive is on its card | The card leaves by itself. One yellow notice stays, and no other message covers the map |
 | B87 | On the published game choose **Menu**, **Continue on another device**, **Send this railway**. Scan the picture with a phone and choose **Open it here**. Then try the same code again | The phone names the map, date and trains before it opens them. The second try finds nothing. The first device says that the railway was sent, until **Go on here** |
 | B88 | Start the clock, open **Handbook** above the map, find a word, open a result, then **Close**. Use **?** on each side panel. Repeat from the menu and at 390 pixels wide | The clock stands still while it is open. Each **?** opens the chapter for its panel. On the phone the contents and the chapter take turns. Closing returns to the button |
+| B89 | In **Menu**, **Lessons**, play each lesson by its cards alone. Skip a step, reload partway, and finish. Repeat at 390 pixels wide, on its side and with **Large map** | Each step ends when the thing is done, and one already done is passed over. A line is drawn around the button to press. A reload keeps the place. A railway under way in Iron Valley is asked about and kept as a copy |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 

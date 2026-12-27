@@ -763,7 +763,8 @@ const lessonSquares = ref<number[]>([])
 const learn = (lesson: string) =>
   replaceWith(
     JSON.stringify(lessonOf(lesson)!.prepare()),
-    (title) => `Start over and replace your railway in ${title}?`,
+    (title) =>
+      `Start the lesson in place of your railway in ${title}? Your present one is kept as a copy.`,
     'The lesson could not be started.',
     (map) =>
       localStorage.setItem(

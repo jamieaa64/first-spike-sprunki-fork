@@ -149,6 +149,7 @@ export function chapters(f: Facts): Chapter[] {
           text: [
             `You run a railway on ${f.title}, starting in ${f.year}. You lay track, put stations on it and buy trains. Trains carry things from where they are made to where they are wanted, and you are paid on arrival.`,
             `You can go broke. You can also be replaced by your stockholders or bought out by a rival. Nothing here promises that a line will pay.`,
+            'Lessons, in the Menu, let you try the basics on a small map, one step at a time.',
             'The game opens paused. Look around, build, then choose 1×, 2× or 5× to start the clock. You can build and buy while it is paused.',
           ],
           words: 'begin new player goal',

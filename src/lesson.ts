@@ -27,6 +27,8 @@ export type Step = {
   after: string | ((game: Game) => string)
   // A button to draw a line around, by where it is and how its words begin.
   mark?: [selector: string, words: string]
+  // The tab that has the button.
+  tab?: string
   // Squares to ring on the map.
   squares?: (game: Game) => number[]
 }
@@ -122,6 +124,7 @@ const first: Lesson = {
       what: 'On the Build tab choose Station. Press Build depot for one town, then again for the other. If no square is chosen, tap your track in that town.',
       why: 'Trains load and unload only at stations. The blue outline shows what a station reaches.',
       mark: ['aside button', 'Build depot'],
+      tab: 'Build',
       squares: towns(pine, mill),
       done: (g) => linked(g, pine, mill),
       after: 'Both towns have a station.',
@@ -132,6 +135,7 @@ const first: Lesson = {
       what: 'On the Trains tab, under What to ship, choose Timber from Pine Ridge to Mill Creek. Then press Buy & dispatch.',
       why: 'Each cargo needs its own kind of car. Timber rides on a Log flat.',
       mark: ['aside button.ship', 'Timber Pine Ridge'],
+      tab: 'Trains',
       done: (g) => runs(g, pine, mill, 'Timber').length > 0,
       after: 'Your train is made up.',
     },
@@ -180,6 +184,7 @@ const first: Lesson = {
       what: 'On the Trains tab, under What to ship, choose Lumber from Mill Creek. It may be under “more”. Then press Buy & dispatch.',
       why: 'One load passed on to the town that needs it is paid a second time.',
       mark: ['aside button.ship', 'Lumber Mill Creek'],
+      tab: 'Trains',
       done: (g) =>
         [fairfield, kingsport].some((to) => runs(g, mill, to, 'Lumber').length),
       after: 'A second train is at work, with a Stake car for lumber.',
@@ -286,6 +291,7 @@ const traffic: Lesson = {
       what: 'Open Build, choose Signal tower, tap the ringed square halfway along the line, then press Build a signal tower.',
       why: 'A tower cuts a long stretch in two. More trains can be on the line, and they can meet there.',
       mark: ['aside button', 'Signal tower'],
+      tab: 'Build',
       squares: square(6, 5),
       done: (g) => g.state.towers.length > 0,
       after: 'The tower is up. Trains wait much less.',
@@ -296,6 +302,7 @@ const traffic: Lesson = {
       what: 'On Build, choose Second track. Drag along your track from Pine Ridge to Mill Creek, then press Build second track.',
       why: 'Two tracks let two trains pass anywhere. It costs half as much as the first track did, and doubles its upkeep.',
       mark: ['aside button', 'Second track'],
+      tab: 'Build',
       squares: towns(pine, mill),
       done: (g) => g.state.track.some((line) => line[3]),
       after: 'There is room for two trains side by side.',
@@ -414,6 +421,7 @@ const money: Lesson = {
       what: 'A line runs east from Mill Creek and stops short. Open Signals, tap a ringed square, then press Remove.',
       why: 'Track costs upkeep, used or not. Its land brings back part of the price.',
       mark: ['aside button', 'Remove'],
+      tab: 'Signals',
       squares: (g) => [g.sim.cell(12, 8), g.sim.cell(15, 9)],
       done: (g) => !g.state.track.some((line) => line.slice(0, 2).includes(g.sim.cell(15, 9))),
       after: 'The line is gone, and the land is sold.',
@@ -424,6 +432,7 @@ const money: Lesson = {
       what: 'Open Shares & bonds and press Repay the 5% bond.',
       why: 'A bond gives cash now and costs interest every December. Repay the dearest first. In good times a new one costs less.',
       mark: ['aside button', 'Repay the'],
+      tab: 'Shares & bonds',
       done: (g) => g.state.bonds.length < 2,
       after: 'Less interest is due from now on.',
     },

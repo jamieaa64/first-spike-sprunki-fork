@@ -92,10 +92,14 @@ function point() {
   for (const e of marked) e.classList.remove('lesson-mark')
   marked = []
   const mark = step.value?.mark
-  if (mark)
-    marked = [...document.querySelectorAll(mark[0])].filter((e) =>
-      e.textContent!.trim().replace(/\s+/g, ' ').startsWith(mark[1]),
+  const find = (selector: string, words: string) =>
+    [...document.querySelectorAll(selector)].filter((e) =>
+      e.textContent!.trim().replace(/\s+/g, ' ').startsWith(words),
     )
+  if (mark) marked = find(mark[0], mark[1])
+  // It may be on a tab that is not open. Then the tab is the way to it.
+  if (mark && !marked.length && step.value!.tab)
+    marked = find('aside nav button', step.value!.tab)
   for (const e of marked) e.classList.add('lesson-mark')
   check()
 }
@@ -146,7 +150,7 @@ onUnmounted(() => {
       </div>
     </div>
     <div class="acts">
-      <button v-if="step.ready" :disabled="!step.ready(game)" @click="got">
+      <button v-if="step.ready" :disabled="!last && !step.ready(game)" @click="got">
         {{ last ? 'Finish the lesson' : 'Got it' }}
       </button>
       <button v-if="!last" @click="skip">Skip step</button>
