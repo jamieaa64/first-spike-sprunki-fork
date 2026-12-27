@@ -90,6 +90,9 @@ import { board, lay, squareInfo, waiting } from './board'
 import { moments } from './moments'
 import RailwayMoment from './RailwayMoment.vue'
 import Newspaper from './Newspaper.vue'
+import Notices from './Notices.vue'
+import { useLarge } from './large.ts'
+import './large.css'
 import Supply from './Supply.vue'
 import Trade from './Trade.vue'
 import Chain from './Chain.vue'
@@ -506,7 +509,10 @@ function muteKey(event: KeyboardEvent) {
   if ((event.target as Element).closest?.('input, select, textarea')) return
   mute()
 }
-function openMenu() {
+// The page of the menu to open on, if not the first.
+const menuPage = ref<'new'>()
+function openMenu(page?: 'new') {
+  menuPage.value = page
   sound.wake()
   save()
   listCopies()
@@ -1945,7 +1951,22 @@ watch(shop, (now, before) => {
 proposeFirst()
 const display = viewSize(sim)
 let map: ReturnType<typeof launch> | undefined, timer: number, clock: number
-let mapLayout: ResizeObserver
+const {
+  large,
+  over,
+  fit,
+  watchRoom,
+  toggle: showLarge,
+} = useLarge(display, (width, height) => map?.resize(width, height))
+const noticed = computed(() =>
+  [
+    state.news && 'news',
+    novelties.value.length && !state.ending && 'novelty',
+    famous.value && !state.ending && 'famous',
+    state.priority && 'priority',
+    jam.value && 'jam',
+  ].filter((item): item is string => !!item),
+)
 onMounted(() => {
   map = launch(
     engineRoom,
@@ -1985,15 +2006,11 @@ onMounted(() => {
       if (drawing.value) extend(p, true)
     },
     (t, a, b) => reel.crossing(t, a, b),
+    fit(),
   )
-  // Wrapping controls move the canvas without resizing it. Refresh Phaser's
-  // pointer coordinates before the next tap, even on a paused railway.
-  mapLayout = new ResizeObserver(() => {
-    if (map?.game.isBooted) map.game.scale.updateBounds()
-  })
-  document.querySelectorAll('header, .bar, .tools').forEach((element) => {
-    mapLayout.observe(element)
-  })
+  // Wrapping controls move the canvas without resizing it, and the next tap
+  // must still find its square, even on a paused railway.
+  watchRoom()
   let last = performance.now(),
     drawn = 0
   clock = window.setInterval(() => {
@@ -2030,7 +2047,6 @@ onMounted(() => {
   window.addEventListener('keydown', trainKey)
 })
 onUnmounted(() => {
-  mapLayout.disconnect()
   map?.game.destroy(true)
   clearInterval(timer)
   clearInterval(clock)
@@ -2062,7 +2078,10 @@ onUnmounted(() => {
         />
       </form>
       <h1 v-else>
-        <button title="Rename your railroad" @click="startRenaming">
+        <button
+          :title="`${state.name || unnamed} · Rename your railroad`"
+          @click="startRenaming"
+        >
           {{ state.name || unnamed }}
         </button>
       </h1>
@@ -2070,11 +2089,11 @@ onUnmounted(() => {
     <div>
       <small>Treasury</small><strong>{{ money(state.cash) }}</strong>
     </div>
-    <div>
+    <div class="lifetime">
       <small>Freight &amp; mail · {{ state.loads }} loads</small
       ><strong>{{ money(state.earned) }}</strong>
     </div>
-    <div>
+    <div class="lifetime">
       <small>Fares · {{ state.passengers.riders }} riders</small
       ><strong>{{ money(state.passengers.fares) }}</strong>
     </div>
@@ -2096,7 +2115,7 @@ onUnmounted(() => {
     </div>
   </header>
   <main>
-    <section>
+    <div class="controls">
       <div class="bar">
         <select
           class="scenario"
@@ -2109,6 +2128,15 @@ onUnmounted(() => {
         </select>
         <button v-if="nextMap !== scenario.id" @click="switchMap">
           Open map
+        </button>
+        <button
+          class="large-switch"
+          :class="{ on: large }"
+          :aria-pressed="large"
+          title="A slim header and a map that fills the window"
+          @click="showLarge"
+        >
+          Large map
         </button>
         <div class="speeds" role="group" aria-label="Game speed">
           <button
@@ -2130,7 +2158,7 @@ onUnmounted(() => {
         </div>
       </div>
       <div class="tools">
-        <button aria-haspopup="dialog" @click="openMenu">Menu</button>
+        <button aria-haspopup="dialog" @click="openMenu()">Menu</button>
         <button title="Sound on or off (M)" @click="mute">
           {{ quiet ? 'Sound off' : 'Sound on' }}
         </button>
@@ -2207,25 +2235,29 @@ onUnmounted(() => {
             {{ c }}
           </option>
         </select>
-        <span v-if="inspecting && cargo"
-          ><b class="makes">Makes</b> <b class="takes">Buys</b>
-          {{ cargo }}</span
-        >
-        <span v-else-if="inspecting"
-          >Select a train, town, industry or track.</span
-        >
-        <span v-else>{{
-          surveying
-            ? drawing
-              ? 'Laying track'
-              : siting
-                ? 'Placing or upgrading a station'
-                : 'Choosing your own track'
-            : tab === 'signals'
-              ? 'Choosing track or signals'
-              : 'Adding route stops'
-        }}</span>
+        <span class="mode">
+          <span v-if="inspecting && cargo"
+            ><b class="makes">Makes</b> <b class="takes">Buys</b>
+            {{ cargo }}</span
+          >
+          <span v-else-if="inspecting"
+            >Select a train, town, industry or track.</span
+          >
+          <span v-else>{{
+            surveying
+              ? drawing
+                ? 'Laying track'
+                : siting
+                  ? 'Placing or upgrading a station'
+                  : 'Choosing your own track'
+              : tab === 'signals'
+                ? 'Choosing track or signals'
+                : 'Adding route stops'
+          }}</span>
+        </span>
       </div>
+    </div>
+    <section>
       <div class="sheet">
         <div
           id="map"
@@ -2324,75 +2356,85 @@ onUnmounted(() => {
             .join(', and ')
         }}.
       </p>
-      <details v-if="state.news">
-        <summary>
-          <b>{{ dated(state.news.second) }}.</b> {{ state.news.text }}
-        </summary>
-        <p v-for="{ second, text } in state.papers">
-          <b>{{ dated(second) }}.</b> {{ text }}
-        </p>
-        <p v-if="!state.papers.length">No earlier news.</p>
-        <fieldset class="desks">
-          <legend>Newspapers on the map</legend>
-          <label v-for="(name, desk) in desks" :key="desk">
-            <input v-model="wanted[desk]" type="checkbox" /> {{ name }}
-          </label>
-        </fieldset>
-      </details>
-
-      <div
-        v-if="novelties.length && !state.ending"
-        class="novelty"
-        role="status"
-      >
-        <b>{{
-          novelties.length > 1 ? 'New locomotives on sale' : 'New locomotive on sale'
-        }}</b>
-        <p v-for="e in novelties" :key="e.id">
-          <b>{{ e.name }}</b> · {{ profile(e.id).role }} · {{ speeds(e) }} ·
-          {{ money(e.price) }}
-          <button @click="seeNovelty(e.id)">Have a look</button>
-        </p>
-        <button @click="meet(true)">Not now</button>
-      </div>
-      <p v-if="famous && !state.ending" class="tip">
-        <b>{{ titleOf(famous) }} has set a speed record.</b> It has earned a
-        {{ famous.name ? 'new name' : 'name' }}.
-        <button @click="inspectTrain(famous.id)">Name this train</button>
-        <button @click="christen(famous.id, '')">
-          {{ famous.name ? 'Keep its name' : 'Not now' }}
-        </button>
-      </p>
-      <p v-if="state.priority" class="tip">
-        <b
-          >Priority · {{ towns[state.priority.from].name }} →
-          {{ towns[state.priority.to].name }} ·
-          {{ money(sim.fee(state)) }} now</b
-        ><br />
-        The fee falls until it is delivered. Any train with a
-        {{ priorityCars }} picks it up when it stops at
-        {{
-          towns
-            .filter((_, i) => state.priority!.stocked[i])
-            .map((town) => town.name)
-            .join(' or ')
-        }}.
-      </p>
-
-      <p v-if="jam" class="tip">
-        <b>Trains are stuck {{ jam.place }}, going {{ jam.way }}.</b>
-        {{
-          jam.block.double
-            ? 'Both tracks ahead are busy. Divide the block with a signal tower, or run fewer trains.'
-            : 'The block ahead has one track, so one train at a time. Lay a second track, divide it with a signal tower, or run fewer trains.'
-        }}
-        {{
-          jam.others
-            ? `Trains are also stuck at ${jam.others} other ${jam.others === 1 ? 'signal' : 'signals'}${region ? '. The whole map shows those lines as red dashes.' : '.'}`
-            : ''
-        }}
-        <button @click="showSignal(jam.p)">Show this signal</button>
-      </p>
+      <Notices :items="noticed" :over="over">
+        <template #news>
+          <details v-if="state.news">
+            <summary>
+              <b>{{ dated(state.news.second) }}.</b> {{ state.news.text }}
+            </summary>
+            <p v-for="{ second, text } in state.papers">
+              <b>{{ dated(second) }}.</b> {{ text }}
+            </p>
+            <p v-if="!state.papers.length">No earlier news.</p>
+            <fieldset class="desks">
+              <legend>Newspapers on the map</legend>
+              <label v-for="(name, desk) in desks" :key="desk">
+                <input v-model="wanted[desk]" type="checkbox" /> {{ name }}
+              </label>
+            </fieldset>
+          </details>
+        </template>
+        <template #novelty>
+          <div
+            v-if="novelties.length && !state.ending"
+            class="novelty"
+            role="status"
+          >
+            <b>{{
+              novelties.length > 1 ? 'New locomotives on sale' : 'New locomotive on sale'
+            }}</b>
+            <p v-for="e in novelties" :key="e.id">
+              <b>{{ e.name }}</b> · {{ profile(e.id).role }} · {{ speeds(e) }} ·
+              {{ money(e.price) }}
+              <button @click="seeNovelty(e.id)">Have a look</button>
+            </p>
+            <button @click="meet(true)">Not now</button>
+          </div>
+        </template>
+        <template #famous>
+          <p v-if="famous && !state.ending" class="tip">
+            <b>{{ titleOf(famous) }} has set a speed record.</b> It has earned a
+            {{ famous.name ? 'new name' : 'name' }}.
+            <button @click="inspectTrain(famous.id)">Name this train</button>
+            <button @click="christen(famous.id, '')">
+              {{ famous.name ? 'Keep its name' : 'Not now' }}
+            </button>
+          </p>
+        </template>
+        <template #priority>
+          <p v-if="state.priority" class="tip">
+            <b
+              >Priority · {{ towns[state.priority.from].name }} →
+              {{ towns[state.priority.to].name }} ·
+              {{ money(sim.fee(state)) }} now</b
+            ><br />
+            The fee falls until it is delivered. Any train with a
+            {{ priorityCars }} picks it up when it stops at
+            {{
+              towns
+                .filter((_, i) => state.priority!.stocked[i])
+                .map((town) => town.name)
+                .join(' or ')
+            }}.
+          </p>
+        </template>
+        <template #jam>
+          <p v-if="jam" class="tip">
+            <b>Trains are stuck {{ jam.place }}, going {{ jam.way }}.</b>
+            {{
+              jam.block.double
+                ? 'Both tracks ahead are busy. Divide the block with a signal tower, or run fewer trains.'
+                : 'The block ahead has one track, so one train at a time. Lay a second track, divide it with a signal tower, or run fewer trains.'
+            }}
+            {{
+              jam.others
+                ? `Trains are also stuck at ${jam.others} other ${jam.others === 1 ? 'signal' : 'signals'}${region ? '. The whole map shows those lines as red dashes.' : '.'}`
+                : ''
+            }}
+            <button @click="showSignal(jam.p)">Show this signal</button>
+          </p>
+        </template>
+      </Notices>
     </section>
     <aside @click="keepFocus">
       <nav aria-label="Panels">
@@ -3093,7 +3135,8 @@ onUnmounted(() => {
       <template v-else-if="tab === 'rivals'">
         <h2>Rivals</h2>
         <p v-if="state.competition === 'off'">
-          No other railroads compete here. Choose rivals beside New game.
+          No other railroads compete here. You choose rivals when you start a new
+          game.
         </p>
         <p v-else-if="!state.rivals.length">
           No other railroad has opened yet. The first may appear after a year.
@@ -3279,6 +3322,16 @@ onUnmounted(() => {
       </template>
       <template v-else-if="tab === 'books'">
         <h2>Company books</h2>
+        <div class="row">
+          Freight &amp; mail, all time · {{ state.loads }} loads<b>{{
+            money(state.earned)
+          }}</b>
+        </div>
+        <div class="row">
+          Fares, all time · {{ state.passengers.riders }} riders<b>{{
+            money(state.passengers.fares)
+          }}</b>
+        </div>
         <table>
           <thead>
             <tr>
@@ -3833,6 +3886,7 @@ onUnmounted(() => {
   <Intro
     v-if="intro"
     :menu-only="intro === 'menu'"
+    :start="menuPage"
     :sound="sound"
     :quiet="quiet"
     @mute="mute"
@@ -3884,32 +3938,7 @@ onUnmounted(() => {
         ? 'Autosaves in this browser'
         : 'Autosave off · existing save unavailable'
     }}<span
-      ><select
-        v-if="wholeMap.starts"
-        v-model.number="begins"
-        aria-label="First year of a new game"
-      >
-        <option v-for="y in wholeMap.starts" :value="y">From {{ y }}</option>
-      </select><select v-model="difficulty" aria-label="Difficulty in a new game">
-        <option v-for="l in levels" :value="l.id">
-          {{ l.name }}, {{ l.years }} years
-        </option></select
-      ><select v-model="rivalry" aria-label="Rivals in a new game">
-        <option v-for="c in competitions" :value="c">
-          {{ competitionNames[c] }}
-        </option></select
-      ><select
-        v-if="rivalry !== 'off' && scenario.rivals > 1"
-        v-model.number="mostRivals"
-        aria-label="Number of rivals in a new game"
-      >
-        <option v-for="n in scenario.rivals" :value="n">
-          {{ numbers[n - 1] }}
-        </option></select
-      ><select v-model="complex" aria-label="Economy in a new game">
-        <option :value="false">Basic economy</option>
-        <option :value="true">Complex economy</option></select
-      ><button @click="reset()">New game</button
+      ><button aria-haspopup="dialog" @click="openMenu('new')">New game</button
       ><button @click="saveFile">Save to file</button
       ><button @click="picker?.click()">Load from file</button></span
     >
@@ -3973,6 +4002,9 @@ select.scenario {
 .bar {
   flex-wrap: wrap;
   gap: 8px;
+}
+.large-switch {
+  margin-right: auto;
 }
 
 .tip {
@@ -4334,6 +4366,8 @@ aside nav {
   scroll-margin-top: 20px;
 }
 #map {
+  /* The canvas must not hold the map at a size it had before. */
+  min-height: 0;
   outline: 3px solid #534735;
   cursor: crosshair;
 }
@@ -4446,10 +4480,6 @@ footer span {
   display: flex;
   gap: 8px;
 }
-footer select {
-  width: auto;
-  margin: 0;
-}
 @media (max-width: 900px) {
   main {
     display: block;
@@ -4487,6 +4517,11 @@ footer select {
   }
   header {
     padding-block: 12px;
+  }
+  /* The switch for the large map shares the row of the scenario. */
+  .bar select.scenario {
+    flex: 1 1 0;
+    min-width: 0;
   }
   header div:not(:first-child) {
     flex: 1 0 28%;

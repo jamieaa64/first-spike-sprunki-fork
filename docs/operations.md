@@ -22,6 +22,18 @@ On a phone the first tap comes closer, until squares are wide enough to tap. Nam
 
 From far away the map shows only names, track, trains and terrain. Goods, heights and what is waiting appear closer in. When only part of the map shows, a small overview in the corner frames it. Choose a place in the overview to go there. Opening a town, train or signal from a list moves the map to it.
 
+### Large map
+
+**Current behavior.** **Large map**, beside the scenario list, is a switch. It is off at first, and the browser remembers it. It can be changed at any time, and the place in view stays in view.
+
+Off, the page has the tall header and the map keeps its usual shape, with news and notices below it.
+
+On, the header is one line: the railroad's name, cut short with an ellipsis if it is long, the date, the treasury, the economy and your share price. The lifetime freight and fares are left to **Books**, which shows them at its top either way. The page uses the whole width of the window, and the map runs from the buttons to near the foot of it, with the line about a square still in sight.
+
+News and notices then lie over the lower right of the map, one at a time. **Next** shows the others, and **Hide notices** folds them into one button. A notice stays until it is answered. The card for a new locomotive may lie over them for a few seconds.
+
+On a window narrower than 901 pixels or shorter than 501, the switch changes only the header. The map and the notices stay as they are.
+
 ### Eastern USA
 
 This map covers the country from the Atlantic to Kansas City and from Montréal to the Gulf, with its real coasts, rivers and mountains. It begins in 1830 with two small engines on sale. A square is about six miles across.
@@ -39,7 +51,7 @@ This map covers the country from the Atlantic to Kansas City and from Montréal 
 
 #### Starting years
 
-The large maps can also begin later. Choose the first year beside **New game** at the bottom of the screen. It applies when you press **New game**. The small maps always begin in 1872.
+The large maps can also begin later. Press **New game** at the bottom of the screen, or **New railroad** in the menu, and choose the first year there. The small maps always begin in 1872.
 
 | Map | First year | Cities there |
 | --- | ---: | ---: |
@@ -200,7 +212,7 @@ When the first train moves, watch it pull away from the station. The first cross
 
 Every other scene lasts about 4.6 seconds of active play at any speed. Use × to dismiss it. Pause or open the locomotive guide to freeze it. Reduced motion leaves the caption visible.
 
-A new locomotive whistles and rolls into the light over the corner of the game for about nine seconds, while the railway keeps running. If you are drawing a line at the time, the scene plays below the map instead. A yellow notice under the map then names the locomotive, and the **Locomotives** button counts it, until you look at it or choose **Not now**. The notice also returns after a reload for locomotives of this year and the last.
+A new locomotive whistles and rolls into the light over the corner of the game for about nine seconds, while the railway keeps running. If you are drawing a line at the time, the scene plays below the map instead. A yellow notice under the map, or over it with [Large map](#large-map), then names the locomotive, and the **Locomotives** button counts it, until you look at it or choose **Not now**. The notice also returns after a reload for locomotives of this year and the last.
 
 In **Build**, scenes appear below the square readout so you can keep placing track. On a short screen, scroll down to see the whole scene. Switching back to **Inspect map** returns it to the bottom of the screen without restarting it.
 
@@ -278,7 +290,7 @@ No trip shows a duration, a length or a number per year. An engine shows its spe
 
 ## The calendar and the books
 
-Each scenario opens in January 1872. Changing speed advances the calendar and trains together. The date is shown above the title. The **Books** tab compares this year to date with the last one: opening cash, passenger fares, mail, freight, priority shipments, track and stations, trains, and closing cash. Money spent is negative. A receipt counts on the day the train arrives.
+Each scenario opens in January 1872. Changing speed advances the calendar and trains together. The date is at the top of the screen. The **Books** tab compares this year to date with the last one: opening cash, passenger fares, mail, freight, priority shipments, track and stations, trains, and closing cash. Money spent is negative. A receipt counts on the day the train arrives.
 
 A fiscal period is two years. The first runs from January 1872 to December 1873. New station rates and maintenance shop service both end with the period.
 
@@ -1189,7 +1201,7 @@ On single track the extra pair of trains only queues. Its loads age while it wai
 
 ### Levels
 
-Choose a level beside New game. It is fixed for that game.
+Choose a level as you start a new game. It is fixed for that game.
 
 | Level | Career | What a delivery pays | Rival earnings | Floods | Other railroads you may hold |
 | --- | ---: | ---: | ---: | --- | ---: |
@@ -1215,7 +1227,7 @@ Each year of service earns points. The level gives 2, 6, 10 or 14. Cutthroat riv
 
 **Current behavior.** When something happens, a small newspaper lands on the map for seven seconds. It is named after your first town with a station. The economy leads, then your railroad, other railroads and news from elsewhere. It holds three stories, and only the first on a phone. The map can be used through it, and its cross puts it away. It does not stop the clock.
 
-Share prices and small growth of towns are never printed. They are in the news below the map, with everything else. Open that list to choose which kinds of news make a newspaper. A map's [quiet years](#surprises) get a paper without a flourish.
+Share prices and small growth of towns are never printed. They are in the news by the map, with everything else. Open that list to choose which kinds of news make a newspaper. A map's [quiet years](#surprises) get a paper without a flourish.
 
 The original also had small newspapers, with financial, railroad and local news that could each be turned off (M 22). There the financial news was mostly about rivals' dealings in stock. Ours is about the economy, because the owner wanted shares kept out of the papers.
 
@@ -1264,7 +1276,7 @@ The game never mentions these. They are in [surprises.ts](../src/surprises.ts), 
 
 ## Rivals and rate wars
 
-The list beside **New game** sets the next game to **No rivals**, **Friendly rivals** or **Cutthroat rivals**. Friendly is the default for a fresh browser. A second list sets how many there may be at one time, from one up to the most the map allows. That choice is ours: the manual offers only the kind of rival (M 16–18). Iron Valley can have one rival and Cedar Bend two.
+**New game** at the bottom of the screen opens the menu's **New railroad** page. There a list sets the next game to **No rivals**, **Friendly rivals** or **Cutthroat rivals**. Friendly is the default for a fresh browser. A second list sets how many there may be at one time, from one up to the most the map allows. That choice is ours: the manual offers only the kind of rival (M 16–18). Iron Valley can have one rival and Cedar Bend two.
 
 ### How a rival behaves
 

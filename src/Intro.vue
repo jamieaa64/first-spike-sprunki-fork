@@ -8,6 +8,8 @@ import type { sounds } from './sound'
 const props = defineProps<{
   // Straight to the menu, when the opening has been seen.
   menuOnly: boolean
+  // Straight to this page of it.
+  start?: 'new'
   sound: ReturnType<typeof sounds>
   quiet: boolean
   current: string
@@ -145,7 +147,7 @@ onMounted(() => {
   const start = performance.now()
   began = start
   if (scene.value === 'menu') {
-    show('main')
+    show(props.start ?? 'main')
     props.sound.start()
   }
   const step = (now: number) => {
