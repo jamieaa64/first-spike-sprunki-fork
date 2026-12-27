@@ -3,6 +3,7 @@ import { europe } from './europe.mjs'
 import { britain } from './britain.mjs'
 import { japan } from './japan.mjs'
 import { southAfrica } from './south-africa.mjs'
+import { australia } from './australia.mjs'
 
 const eastern = {
   milesPerSquare: 6.25,
@@ -172,4 +173,5 @@ export const regions = {
   europe,
   japan,
   'south-africa': southAfrica,
+  australia,
 }

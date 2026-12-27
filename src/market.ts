@@ -37,7 +37,7 @@ export const goods = {
   Silk: { car: 'Silk van', color: '#c9789a' },
   Tea: { car: 'Tea van', color: '#4f7f4a' },
   Fish: { car: 'Fish van', color: '#5aa3b8' },
-  // South Africa's own.
+  // South Africa's own. Australia grows cane too.
   Cane: { car: 'Cane truck', color: '#9cb04a' },
   Sugar: { car: 'Sugar van', color: '#f3efe6' },
   Diamonds: { car: 'Strongroom van', color: '#9fd3e6' },

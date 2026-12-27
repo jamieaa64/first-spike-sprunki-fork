@@ -522,4 +522,41 @@ R also halves height differences on the two easier levels. We have not done this
 
 First Spike caps the calculated retirement score at lifetime operating receipts. This is our own balance rule. The first playtest review found that a president could earn a substantial post simply by retiring with the opening treasury. The cap leaves the previous calculation intact once receipts cover the score.
 
+## Australia
+
+**Current behavior.** The original has no map of Australia. [Later games of the series](series.md) go there. What we read beforehand is in [the research for Australia](research-australia.md). The map is the south-east with Tasmania, by the owner's choice, and not the continent.
+
+**Whose land this is.** This is the land of many Aboriginal peoples, who had shaped it for thousands of years, the grasslands that made the wool trade among it. It was taken by force, and the killing went on well into the years the game covers. Much of the wealth was made by their work, by that of Pacific Islanders in the Queensland cane, some of them kidnapped or tricked, and by miners and laborers, the Chinese among them, who were attacked and later kept out. Children were taken from their families. This light game has people only as passengers, and leaves nearly all of this out. The [research](research-australia.md#10-telling-it-honestly) has the sources. The news tells a few of these things in plain lines that say who did what, and the game never calls the land empty.
+
+**Choices and departures.**
+
+- **Gauges** are left out. One company would not have built three of them. The news has a line when rails meet at Albury and when one gauge joins the capitals.
+- **No new cargo.** Wool, wheat, coal, ore, gold, sugar, wine, fruit and the rest are already in the game. Silver, lead and zinc are "ore". Rice is left out.
+- **Factories wait until 1915.** The research proposed 1901, but a factory here needs steel, and the first steel mill comes in 1915.
+- **Harbor.** Australia has a harbor of its own, like South Africa's without diamonds, so that no harbor offers to buy what the map does not have.
+- **Gold** fades after 1918, and woolen mills after 1975. The second year is an estimate. Wool itself does not fade.
+- **Money.** Pounds, and dollars for a game begun in 1966 or later, as the South African map changes to rand. No first year is that late, so every game keeps pounds, although the news reports the change. The figures are never doubled.
+- **Wars** get one plain line at each end, and their years have no fun. There is no line about the war of 1899 to 1902, which was fought elsewhere.
+- **News.** A line whose month we could not confirm is printed in December. The lines the research marked unchecked were checked against the saved articles, and the Eureka line is left out because it falls before the first year. The tales are about a drop bear, a platypus and kangaroos, and none touches war, violence or disaster.
+- **Rivals.** Murray & Pacific, Great Dividing and Bass & Coral, and their presidents, are invented. One search for each found nothing, which is not proof. Most real Australian railways belonged to governments, so private rivals are a liberty.
+- **Names.** Each town has one name. Bendigo is Bendigo and Peterborough is Peterborough in every year.
+- **Engines.** The map sells the British engines until the Australian ones are merged.
+
+### Australian town figures
+
+The figures are in [australia.mjs](../scripts/australia.mjs), and with a source for each in [australia-cities.csv](data/australia-cities.csv). The choice of 126 towns is our own.
+
+| Set | Figures | Where they come from |
+| --- | ---: | --- |
+| Counted | 1,585 | 893 from population tables in [Wikipedia](https://en.wikipedia.org) articles, 317 from [Victorian Places](https://www.victorianplaces.com.au/), 118 from [Queensland Places](https://www.queenslandplaces.com.au/) and 257 from colonial and Commonwealth census volumes and yearbooks on [archive.org](https://archive.org/details/census-1854-1) |
+| Other bounds | 50 | A larger area, usually a capital with its suburbs, or a figure its source does not trace to a census. 35 from Wikipedia, 14 from archive.org and 1 from Victorian Places |
+| Estimated | 218 | Ours, rounded, from general knowledge and not checked against any table |
+
+- **Many of the old counts left Aboriginal people out**, and the figures were not corrected for it. The New South Wales table of 1871 to 1901 [says so](https://archive.org/details/nsw-census-1901-part-6), and until 1967 the constitution excluded Aboriginal people from the published totals of the Commonwealth.
+- **No figure from populstat.info is used.** The research had 596 of them. It states no licence. Where a year had no other count, the size is drawn between the counts around it, or rests on an estimate of ours.
+- **Estimates matter most at the two ends.** 95 towns have no count by 1861, 18 none by 1901, and ten none at all, Canberra and the Gold Coast among them. The capitals after 1901 are mostly estimates.
+- **Four counts are left out** because their bounds jump: Ballarat, Bendigo and Castlemaine of 1854, which count only a township, and Bendigo of 1911, which drops the area counted in 1901.
+- Victorian Places and Queensland Places reserve all rights. Only single census figures were taken. Figures read from scanned census tables may have wrong digits.
+- Sizes between the years are drawn evenly and stay level after the last count.
+
 Last updated: 2026-12-26 by Claude

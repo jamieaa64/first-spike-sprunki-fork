@@ -124,11 +124,73 @@ const southAfrica: Headline[] = [
   [1995, 6, 'South Africa has won the Rugby World Cup in Johannesburg.'],
   [2010, 6, 'A fast train now links Johannesburg with its airport.'],
 ]
+// Wars get a line at each end. The lines about Aboriginal and Pacific Islander
+// people and about who was kept out are plain ones, and say who did what. A line
+// whose month is not known is printed in December.
+const australia: Headline[] = [
+  [1914, 8, 'War has begun in Europe, and Australia is part of it.'],
+  [1918, 11, 'The war is over.'],
+  [1939, 9, 'Australia is at war.'],
+  [1945, 8, 'The war is over.'],
+  [1861, 6, 'A mob has attacked Chinese miners at Lambing Flat.'],
+  [1861, 11, 'The first Melbourne Cup has been run.'],
+  [1869, 10, 'The Zig Zag now carries trains down to Lithgow.'],
+  [1872, 10, 'The telegraph now links Australia to London.'],
+  [1880, 2, 'Frozen Australian meat has reached London.'],
+  [1883, 6, 'Rails from Sydney and Melbourne meet at Albury, on two gauges.'],
+  [1884, 9, 'A dog named Bob has taken to riding the engines in South Australia.'],
+  [1885, 8, 'A company has been formed to mine Broken Hill.'],
+  [
+    1886,
+    12,
+    "Coranderrk's Aboriginal residents have petitioned against new controls on their lives.",
+  ],
+  [1888, 1, 'A tramway now links Broken Hill with the line to Port Pirie.'],
+  [1889, 5, 'A bridge now crosses the Hawkesbury River.'],
+  [1889, 10, 'At Tenterfield, Henry Parkes has called for one nation.'],
+  [1891, 1, 'Shearers in Queensland have gone on strike.'],
+  [1893, 5, 'Banks have closed their doors.'],
+  [1901, 1, 'Six colonies have become one Commonwealth.'],
+  [1901, 12, 'A new law keeps out migrants who are not white.'],
+  [1902, 4, 'Drought: the Darling River is drying up at Bourke.'],
+  [
+    1902,
+    12,
+    'Women have won the vote for the federal parliament, though most who are not white are still shut out.',
+  ],
+  [1906, 12, "Pacific Islanders who cut Queensland's cane now face deportation."],
+  [1910, 10, 'Ten tunnels have replaced the Lithgow Zig Zag.'],
+  [1913, 3, 'The new capital has been named Canberra.'],
+  [1925, 7, 'Cars are now built at Geelong.'],
+  [1927, 5, 'Parliament has opened in Canberra.'],
+  [1930, 11, 'Phar Lap has won the Melbourne Cup.'],
+  [1932, 3, 'Trains now cross the Sydney Harbour Bridge.'],
+  [1937, 11, 'The Spirit of Progress now runs from Melbourne to Albury.'],
+  [1938, 1, 'Aboriginal leaders have held a Day of Mourning in Sydney.'],
+  [1939, 2, 'Families have walked off Cummeragunja reserve in protest.'],
+  [1948, 11, 'The first Holden car has left the works.'],
+  [1949, 10, 'Work has begun on the Snowy Mountains Scheme.'],
+  [1956, 11, 'The Olympic Games have opened in Melbourne.'],
+  [1962, 4, 'One train now runs all the way from Sydney to Melbourne.'],
+  [1965, 2, 'Freedom Riders are touring New South Wales against segregation.'],
+  [1966, 2, 'Dollars have replaced pounds.'],
+  [1967, 5, 'More than nine voters in ten have voted to count Aboriginal people.'],
+  [1969, 3, 'Gas now comes ashore from Bass Strait.'],
+  [1970, 2, 'The Indian Pacific has left Sydney for Perth.'],
+  [1972, 1, 'A Tent Embassy for land rights stands in Canberra.'],
+  [1973, 10, 'The Sydney Opera House has opened.'],
+  [1983, 9, "Australia II has won the America's Cup."],
+  [1992, 6, "The High Court has found that Eddie Mabo's people held their land all along."],
+  [1995, 12, 'One gauge now joins the mainland capitals.'],
+  [2000, 9, 'The Olympic Games have opened in Sydney.'],
+  [2008, 2, 'Parliament has apologized to the Stolen Generations.'],
+]
 const wires: Record<string, Headline[]> = {
   england,
   europe,
   japan,
   'south-africa': southAfrica,
+  australia,
 }
 
 // Years without any fun on a map: those of its great wars, and in Japan 1954,
@@ -145,6 +207,7 @@ const european: [from: number, to: number][] = [
 const quiet: Record<string, [from: number, to: number][]> = {
   england: european,
   europe: european,
+  australia: european,
   japan: [
     [1937, 1945],
     [1954, 1954],
@@ -170,6 +233,11 @@ const tales = [
 ]
 
 const localTales: Record<string, string[]> = {
+  australia: [
+    'A drop bear warning has been posted at @. Passengers are looking up.',
+    'A platypus was seen near @. A visiting expert says somebody stitched it together.',
+    'Kangaroos held up the evening train to @. They were in no hurry.',
+  ],
   'south-africa': [
     'An ostrich raced the train into @ and won by a neck.',
     'Springbok held up the train to @. The driver says he enjoyed the view.',

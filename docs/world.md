@@ -66,6 +66,6 @@ For investment, show land and construction cost, time to open, input requirement
 - The current passenger matrix has one cell per ordered town pair, including the diagonal. Eight towns need 64 cells, 100 need 10,000 and 500 need 250,000. Measure replenishment and save size before choosing sparse demand or a limited set of destinations.
 - Run the same saved company with the camera stationary, panning and viewing a different region. Cash, traffic, closures and rival decisions must agree at the same simulation second.
 
-Eastern USA, at 256 × 192 with 109 cities, was the first full region, followed by Western USA, England, Central Europe, Japan and South Africa. The smaller maps stay as teaching and regression scenarios.
+Eastern USA, at 256 × 192 with 109 cities, was the first full region, followed by Western USA, England, Central Europe, Japan, South Africa and Australia. The smaller maps stay as teaching and regression scenarios.
 
 Last updated: 2026-12-26 by Claude

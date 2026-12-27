@@ -6,6 +6,7 @@ import {
   britishCompanies,
   europeanCompanies,
   japaneseCompanies,
+  australianCompanies,
   southAfricanCompanies,
 } from './rivals.ts'
 import * as east from './regions/eastern-usa.ts'
@@ -14,6 +15,7 @@ import * as albion from './regions/england.ts'
 import * as centre from './regions/europe.ts'
 import * as nippon from './regions/japan.ts'
 import * as cape from './regions/south-africa.ts'
+import * as austral from './regions/australia.ts'
 
 const camp: Industry = {
   id: 'camp',
@@ -555,6 +557,26 @@ const exportharbor: Industry = {
     'Fruit',
   ],
 }
+// Australia's harbor. It buys what that country sends abroad.
+const woolport: Industry = {
+  id: 'woolport',
+  late: true,
+  land: 'coast',
+  name: 'Harbor',
+  output: 'Merchandise',
+  buys: [
+    'Wool',
+    'Wine',
+    'Sugar',
+    'Metal',
+    'Ore',
+    'Coal',
+    'Grain',
+    'Fruit',
+    'Mail',
+  ],
+  takes: ['Wool', 'Wine', 'Sugar', 'Metal', 'Ore', 'Coal', 'Grain', 'Fruit'],
+}
 export const industries = [
   camp,
   sawmill,
@@ -614,6 +636,7 @@ export const industries = [
   orepit,
   coalfuel,
   exportharbor,
+  woolport,
 ]
 // The everyday industries of a map.
 export const commonKinds = ({ common }: { common?: string[] }) =>
@@ -1266,6 +1289,127 @@ export const southAfrica: Scenario = {
   places: [],
   sites: [],
 }
+// South-eastern Australia with Tasmania, turned so that north is up and to the
+// right. The wars are not modeled, and the gauges of the colonies are left out.
+export const australia: Scenario = {
+  id: 'australia',
+  title: 'Australia',
+  starts: [1855, 1885, 1925, 1955],
+  common: [
+    'sheepfarm',
+    'farm',
+    'flourmill',
+    'camp',
+    'sawmill',
+    'wagonworks',
+    'goldmine',
+    'mine',
+    'vineyard',
+    'winery',
+    'woolport',
+  ],
+  later: {
+    orepit: 1855,
+    smelter: 1861,
+    canefield: 1867,
+    sugarmill: 1867,
+    woolmill: 1868,
+    ranch: 1880,
+    packer: 1880,
+    orchard: 1887,
+    jamworks: 1890,
+    // A factory needs steel, so it waits for the steelworks.
+    factory: 1915,
+    steelworks: 1915,
+    powerplant: 1921,
+    autos: 1925,
+    papermill: 1936,
+    oilport: 1954,
+    refinery: 1954,
+  },
+  // Gold mines and woolen mills dwindle after these years.
+  fades: { goldmine: 1918, woolmill: 1975 },
+  homes: {
+    goldmine: [
+      'ballarat', 'bendigo', 'castlemaine', 'maryborough', 'ararat', 'stawell',
+      'beechworth', 'bathurst', 'orange', 'mudgee', 'forbes', 'young', 'gympie',
+    ],
+    sheepfarm: [
+      'goulburn', 'yass', 'cooma', 'bathurst', 'dubbo', 'coonamble', 'bourke',
+      'wilcannia', 'hay', 'deniliquin', 'wagga-wagga', 'albury', 'armidale',
+      'tamworth', 'moree', 'hamilton', 'geelong', 'colac', 'warwick', 'dalby',
+      'goondiwindi', 'burra', 'naracoorte', 'campbell-town',
+    ],
+    farm: [
+      'adelaide', 'gawler', 'clare', 'port-pirie', 'wallaroo', 'horsham',
+      'swan-hill', 'echuca', 'shepparton', 'benalla', 'wagga-wagga', 'temora',
+      'west-wyalong', 'parkes', 'dubbo', 'gunnedah', 'narrabri', 'moree',
+      'toowoomba', 'dalby',
+    ],
+    mine: [
+      'newcastle', 'maitland', 'cessnock', 'singleton', 'muswellbrook',
+      'wollongong', 'lithgow', 'gunnedah', 'ipswich', 'wonthaggi', 'moe',
+      'traralgon',
+    ],
+    orepit: [
+      'burra', 'wallaroo', 'cobar', 'broken-hill', 'queenstown', 'zeehan',
+      'whyalla',
+    ],
+    smelter: [
+      'port-pirie', 'wallaroo', 'newcastle', 'wollongong', 'cobar',
+      'queenstown', 'hobart',
+    ],
+    steelworks: ['newcastle', 'wollongong', 'lithgow', 'whyalla'],
+    canefield: [
+      'bundaberg', 'maryborough-qld', 'nambour', 'lismore', 'grafton', 'casino',
+    ],
+    sugarmill: [
+      'bundaberg', 'maryborough-qld', 'nambour', 'lismore', 'grafton',
+      'brisbane', 'sydney', 'melbourne',
+    ],
+    vineyard: [
+      'gawler', 'clare', 'cessnock', 'albury', 'griffith', 'mildura', 'renmark',
+      'adelaide',
+    ],
+    orchard: [
+      'mildura', 'renmark', 'shepparton', 'griffith', 'hobart', 'launceston',
+      'devonport', 'orange', 'stanthorpe', 'nambour',
+    ],
+    papermill: ['burnie', 'traralgon', 'new-norfolk', 'nowra'],
+    powerplant: [
+      'moe', 'traralgon', 'lithgow', 'newcastle', 'muswellbrook',
+      'port-augusta', 'ipswich',
+    ],
+    autos: ['geelong', 'melbourne', 'adelaide', 'sydney', 'brisbane'],
+    woolmill: [
+      'geelong', 'ballarat', 'wangaratta', 'launceston', 'melbourne', 'sydney',
+      'ipswich',
+    ],
+  },
+  townBuys: ['Sugar', 'Wine'],
+  mainland: true,
+  // MERGE: change this line to `stock: 'australia'` once engines.ts has that list.
+  stock: 'britain',
+  companies: australianCompanies,
+  currency: '£',
+  newCurrency: [1966, '$'],
+  cols: 256,
+  rows: 192,
+  seed: 1855,
+  cash: 12000,
+  year: 1855,
+  secondsPerMonth: 20,
+  rivals: 3,
+  hint: 'Join two towns a short way apart, or take timber to a sawmill nearby.',
+  terrain: austral.terrain,
+  milesPerSquare: 5.2,
+  river: () => -1,
+  hills: () => false,
+  knolls: [],
+  towns: settlements(austral.cities, 1855),
+  places: [],
+  sites: [],
+}
 // The same map in a later year. Its cities have the size they had by then, and
 // the opening cash buys as much as in the first year.
 export function startingIn(scenario: Scenario, year: number): Scenario {
@@ -1300,6 +1444,7 @@ export const scenarios = [
   europe,
   japan,
   southAfrica,
+  australia,
   territory,
   valley,
   bend,

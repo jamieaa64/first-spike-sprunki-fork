@@ -34,6 +34,8 @@ Their notices are in [licenses.txt](public/licenses.txt), which is published wit
 | [Cape census of 1891](https://archive.org/details/cu31924030434561), 1911 Encyclopædia Britannica, United Nations yearbooks | Cities of South Africa | Figures only |
 | Thomas Brinkhoff: [City Population](https://www.citypopulation.de/en/southafrica/) | Cities of South Africa, mostly 2001 and 2011 | [CC BY 3.0](https://www.citypopulation.de/en/help/termsofuse/) |
 | Jan Lahmeyer: [Populstat](http://www.populstat.info/) | 288 figures for cities of South Africa, mostly 1911 to 1991 | No license stated. Its [remarks](http://populstat.info/remarks.html) offer the raw data of one country free of charge. Figures only |
+| [Victorian Places](https://www.victorianplaces.com.au/) and [Queensland Places](https://www.queenslandplaces.com.au/) | Census figures for towns of Victoria and Queensland | All rights reserved. Single figures only |
+| Colonial and Commonwealth census volumes and yearbooks, 1854 to 1954, on [archive.org](https://archive.org/details/census-1854-1) | Cities of Australia | Old government works. Figures only |
 
 Some figures are our own estimates. The [research notes](docs/research.md) say which, and where each kind came from.
 

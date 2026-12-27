@@ -65,6 +65,10 @@ The large maps can also begin later. Choose the first year beside **New game** a
 | | 1886 | £8,500 | 85 |
 | | 1925 | £16,600 | 106 |
 | | 1975 | R51,100 | 115 |
+| Australia | 1855 | £12,000 | 73 |
+| | 1885 | £11,600 | 116 |
+| | 1925 | £22,600 | 126 |
+| | 1955 | £34,500 | 126 |
 
 A later game opens with the cities at their size for that year, the industries that have arrived by then, and the engines and prices of the day. The opening cash differs because prices do. It buys about as much in every year of the same map. The career is as long as the difficulty says, counted from the first year.
 
@@ -132,6 +136,21 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - There are no oil wells. Oil comes in by sea from 1954, and from 1955 fuel is also made from coal.
 - It has three rivals of its own. Its shops sell [its own engines](#engines-of-south-africa).
 - The wars change nothing on the railway beyond the [quiet years](#surprises).
+
+### Australia
+
+**Current behavior.** This map covers south-eastern Australia and Tasmania, from Adelaide and Port Augusta to Bundaberg and south to Hobart. It is turned 30 degrees clockwise, so north is up and to the right. It begins in 1855. A square is a little over five miles across. It works like Eastern USA, with these differences:
+
+- Of its 126 towns, 73 are there at the start. Broken Hill appears in 1883, Mildura in 1887, Canberra in 1913 and Griffith in 1916.
+- Money is in pounds. All four first years come before 1966, so a game keeps pounds to its end.
+- **The mountains run close behind the east coast.** Lines from Sydney and Brisbane climb to get inland. The plains behind are flat.
+- **Tasmania is across the sea** and can be run as a small railway of its own. A line to it is a long ferry.
+- **Industries keep to their own country**, such as wheat, wool, coal, ore, sugar, wine and fruit. An ore mine stands on any ground.
+- **Gold dwindles.** Gold mines begin to close after 1918, and woolen mills after 1975. The last of each stays.
+- Harbors buy wool, wine, sugar, metal, ore, coal, grain and fruit, even with no town in reach, and bring in merchandise. Besides the usual town goods, every town buys sugar and wine.
+- The colonies' different track gauges are left out, so a train never changes its cars at a border.
+- It has three rivals of its own. Its shops sell the [British engines](research.md#british-locomotives) until it has its own.
+- The wars change nothing on the railway beyond the [quiet years](#surprises). The news tells of them in a plain line when each begins and ends.
 
 ### Railway scenes
 
@@ -747,6 +766,27 @@ Japan starts with logging camps, coal mines, rice farms, sake breweries, silk fa
 
 A shipyard buys steel, timber and coal, and sends nothing by rail.
 
+Australia starts with sheep farms, farms, flour mills, logging camps, sawmills, wagon works, gold mines, coal mines, vineyards, wineries and harbors. These come later:
+
+| Industry | Takes | Makes | Arrives |
+| --- | --- | --- | ---: |
+| Ore mine | | Ore | 1855 |
+| Smelter | Ore | Metal | 1861 |
+| Sugar farm | | Cane | 1867 |
+| Sugar mill | Cane | Sugar | 1867 |
+| Woolen mill | Wool | Textiles | 1868 |
+| Cattle ranch | | Livestock | 1880 |
+| Packing plant | Livestock | Food | 1880 |
+| Orchard | | Fruit | 1887 |
+| Jam factory | Sugar | Food | 1890 |
+| Factory | Steel | Merchandise | 1915 |
+| Steel mill | Coal | Steel | 1915 |
+| Power plant | Coal | | 1921 |
+| Auto plant | Steel | Autos | 1925 |
+| Paper mill | Lumber | Paper | 1936 |
+| Oil port | | Oil | 1954 |
+| Refinery | Oil | Fuel | 1954 |
+
 South Africa starts with logging camps, sawmills, wagon works, sheep farms, farms, flour mills, sugar farms, sugar mills, jam factories, vineyards, wineries, harbors, diamond mines and ore mines. These come later:
 
 | Industry | Takes | Makes | Arrives |
@@ -932,7 +972,7 @@ The game never mentions these. They are in [surprises.ts](../src/surprises.ts), 
 - **Names.** Some names of trains and railroads get an answer, among them Casey Jones, Old 97, Little Engine and Rainbow. Rainbow also paints its coaches.
 - **The auditor.** The story changes each time the key is used.
 - **The serpent.** On about one trip in thirteen, something swims beside a train on a ferry, where the water is wide enough.
-- **Quiet years.** There are no tales, circus, visitors or serpent in a map's own years of war. Those are 1861 to 1865, 1917 to 1918 and 1941 to 1945 in the United States, 1914 to 1918 and 1939 to 1945 in England and Central Europe, and 1937 to 1945 in Japan. In South Africa they are 1899 to 1902, 1914 to 1918 and 1939 to 1945. South Africa is also quiet in 1960 and 1976, the years of the killings at Sharpeville and Soweto, and Japan in 1954, when the railway ferry Toya Maru was lost. The news has one plain line when a war begins and one when it ends, and one for the end of slavery in the United States. Trains, prices and cargo do not change. Disasters are left out.
+- **Quiet years.** There are no tales, circus, visitors or serpent in a map's own years of war. Those are 1861 to 1865, 1917 to 1918 and 1941 to 1945 in the United States, 1914 to 1918 and 1939 to 1945 in England and Central Europe, and 1937 to 1945 in Japan. In South Africa they are 1899 to 1902, 1914 to 1918 and 1939 to 1945, and in Australia 1914 to 1918 and 1939 to 1945. South Africa is also quiet in 1960 and 1976, the years of the killings at Sharpeville and Soweto, and Japan in 1954, when the railway ferry Toya Maru was lost. The news has one plain line when a war begins and one when it ends, and one for the end of slavery in the United States. Trains, prices and cargo do not change. Disasters are left out.
 
 ## Rivals and rate wars
 

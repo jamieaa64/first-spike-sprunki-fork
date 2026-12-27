@@ -20,7 +20,7 @@ const sim = createSimulation(southAfrica)
 const town = (name) => sim.towns.findIndex((t) => t.name === name)
 const at = (name) => sim.towns[town(name)].p
 const year = 12 * southAfrica.secondsPerMonth
-const own = ['Cane', 'Sugar', 'Diamonds']
+const own = ['Diamonds']
 const kindsOf = ({ later, common }) => [
   ...commonKinds({ common }),
   ...industries.filter(({ id }) => id in later),
