@@ -96,6 +96,40 @@ test('Kingsport can be reached instead, after waiting for the money', () => {
   assert.ok(sim.dispatch(state, shuttle(1, 3, 'Lumber'), 'american'))
 })
 
+test('trains in each other’s way wait less with each thing built', () => {
+  const { sim, state, game, step, read, run, over } = begin('traffic')
+  // The share of the trains' time at red signals over a year from here.
+  const held = () => {
+    const copy = sim.restore(JSON.stringify(state))
+    let seconds = 0
+    for (let i = 0; i < 12 * valley.secondsPerMonth; i++) {
+      sim.tick(copy, 1)
+      seconds += copy.trains.filter((t) => t.held !== null).length
+    }
+    return seconds / (12 * valley.secondsPerMonth * copy.trains.length)
+  }
+  assert.ok(sim.jams(state).length, 'no notice of stuck trains')
+  const before = held()
+  assert.ok(before > 0.4, "held " + before)
+  read('held', () => Object.assign(game, { tab: 'inspect', train: 3 }))
+  read('where', () => (game.tab = 'signals'))
+  step('tower', () => assert.ok(sim.buildTower(state, sim.cell(6, 5))))
+  const towered = held()
+  assert.ok(towered < before * 0.75, 'with a tower ' + towered)
+  step('double', () => {
+    for (const block of sim.blocks(state).around(sim.cell(6, 5)))
+      assert.ok(sim.doubleTrack(state, block.edges[0][0], block.edges[0][1]))
+  })
+  const doubled = held()
+  assert.ok(doubled < towered / 2, 'with two tracks ' + doubled)
+  run(() => state.time % 100 === 0)
+  read('waits', () => Object.assign(game, { tab: 'inspect', train: 3 }))
+  step('off', () => sim.setDispatcher(state, false))
+  assert.equal(held(), 0)
+  read('choose')
+  over()
+})
+
 test('a step done early is passed over', () => {
   const { lesson, sim, state, game } = begin('first')
   sim.layTrack(state, [sim.towns[0].p, sim.towns[1].p])

@@ -1,7 +1,7 @@
 // The lessons, as data. Each has a railway to start from and steps that tell
 // from the game whether they are done. No browser parts, so that Node can play
 // them through. Lesson.vue shows the present step.
-import { createSimulation, type Simulation, type State } from './sim.ts'
+import { createSimulation, shuttle, type Simulation, type State } from './sim.ts'
 import { valley } from './scenarios.ts'
 
 export type Game = {
@@ -222,5 +222,112 @@ const first: Lesson = {
   ],
 }
 
-export const lessons: Lesson[] = [first]
+// The train whose page is open.
+const shown = ({ tab, train, state }: Game) =>
+  tab === 'inspect' ? state.trains.find((t) => t.id === train) : undefined
+const square = (col: number, row: number) => ({ sim }: Game) => [sim.cell(col, row)]
+
+// A railway made as a player would make it, by the simulation's own orders.
+function railway(cash: number) {
+  const sim = createSimulation(valley)
+  const state = sim.fresh(cash, 1)
+  state.competition = 'off'
+  const at = sim.towns.map((t) => t.p)
+  const order = (done: boolean) => {
+    if (!done) throw Error('The lesson’s railway could not be built.')
+  }
+  // A line from Pine Ridge to Mill Creek with a depot at each end.
+  order(sim.layTrack(state, [at[pine], at[mill]]))
+  order(sim.placeStation(state, at[pine], 1))
+  order(sim.placeStation(state, at[mill], 1))
+  return { sim, state, at, order }
+}
+const year = 12 * valley.secondsPerMonth
+
+const traffic: Lesson = {
+  id: 'traffic',
+  title: 'Trains in each other’s way',
+  about: 'Four trains on one track hold each other up. Make room for them.',
+  prepare() {
+    const { sim, state, order } = railway(valley.cash)
+    sim.setDispatcher(state, true)
+    for (const cargo of ['Mail', 'Passengers', 'Timber', 'Timber'] as const) {
+      order(sim.dispatch(state, shuttle(pine, mill, cargo), 'american'))
+      sim.tick(state, 5)
+    }
+    // Long enough for the waiting to show.
+    sim.tick(state, 2 * year - state.time)
+    for (const t of state.trains.filter((t) => t.nameable))
+      sim.nameTrain(state, t.id, '')
+    return state
+  },
+  steps: [
+    {
+      id: 'held',
+      title: 'Find a train that waits',
+      what: 'Press 1×, then Inspect map and tap a train, or use the arrows ‹ › on its page. Look for one that says Held.',
+      why: 'Signals are on, so only one train at a time runs between two stations. A red lamp means wait.',
+      mark: ['.tools button', 'Inspect map'],
+      ready: (g) => !!shown(g),
+      after: 'Each train’s page gives its share of the year held at signals.',
+    },
+    {
+      id: 'where',
+      title: 'See where they wait',
+      what: 'Press Show this signal in the notice Trains are stuck, or open Signals and tap the line.',
+      why: 'The panel says which train is on the stretch. Hold and Proceed there give one signal orders. Proceed can cause a crash.',
+      mark: ['aside nav button', 'Signals'],
+      ready: (g) => g.tab === 'signals',
+      after: 'One long stretch of single track is the trouble.',
+    },
+    {
+      id: 'tower',
+      title: 'Add a signal tower',
+      what: 'Open Build, choose Signal tower, tap the ringed square halfway along the line, then press Build a signal tower.',
+      why: 'A tower cuts a long stretch in two. More trains can be on the line, and they can meet there.',
+      mark: ['aside button', 'Signal tower'],
+      squares: square(6, 5),
+      done: (g) => g.state.towers.length > 0,
+      after: 'The tower is up. Trains wait much less.',
+    },
+    {
+      id: 'double',
+      title: 'Lay a second track',
+      what: 'On Build, choose Second track. Drag along your track from Pine Ridge to Mill Creek, then press Build second track.',
+      why: 'Two tracks let two trains pass anywhere. It costs half as much as the first track did, and doubles its upkeep.',
+      mark: ['aside button', 'Second track'],
+      squares: towns(pine, mill),
+      done: (g) => g.state.track.some((line) => line[3]),
+      after: 'There is room for two trains side by side.',
+    },
+    {
+      id: 'waits',
+      title: 'Judge the result',
+      what: 'Let the clock run, then open a train and find Share of year held at signals. Compare Year to date with Last year.',
+      why: 'Mail goes first at a signal, then passengers, then freight. That is why timber waited longest.',
+      mark: ['.speeds button', '5×'],
+      ready: (g) => !!shown(g),
+      after: 'A full year shows the difference best.',
+    },
+    {
+      id: 'off',
+      title: 'Running without signals',
+      what: 'Press Signals on, above the map, to turn signals off.',
+      why: 'Then no train waits at a signal. Where two meet on one track, the lesser one pulls over. Signals score higher when you retire.',
+      mark: ['.tools button', 'Signals on'],
+      done: (g) => !g.state.dispatcher,
+      after: 'Signals are off. The same button turns them on again.',
+    },
+    {
+      id: 'choose',
+      title: 'Which to use',
+      what: 'Leave signals off while you learn. With them on, add towers first and second track where it is still busy.',
+      why: 'Waiting makes a load later, and a late load is paid less.',
+      ready: () => true,
+      after: '',
+    },
+  ],
+}
+
+export const lessons: Lesson[] = [first, traffic]
 export const lessonOf = (id: string) => lessons.find((l) => l.id === id)

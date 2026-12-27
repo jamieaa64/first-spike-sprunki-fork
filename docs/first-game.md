@@ -30,6 +30,20 @@ The towns' industries are the standard layout. There are no rivals and signals a
 
 The line to Fairfield is the cheaper one. The starting money pays for the whole lesson and leaves room for a mistake such as an extra train.
 
+### Trains in each other’s way
+
+Starts two years into a railroad with signals on: one single track from Pine Ridge to Mill Creek with a depot at each end, and a mail train, a passenger train and two timber trains. They hold each other up enough to raise the [stuck trains](operations.md#signals) notice. The seven steps are:
+
+1. Find a train that is held.
+2. See where they wait, on the **Signals** tab.
+3. Build a signal tower halfway along.
+4. Lay a second track.
+5. Compare the share of the year held at signals.
+6. Turn signals off.
+7. Which to use.
+
+In the test the trains stand held about two thirds of the time at the start, under half with the tower and about a twentieth with the second track.
+
 ## First run in Iron Valley
 
 Use **Grid** above the map to show or hide the squares. Point at a square to see its terrain, buildings and station coverage. The first departure, bridge crossings, locomotive introductions and railway milestones trigger [short animated scenes](operations.md#railway-scenes). **Locomotives** pauses the clock and shows the engines the map sells.
