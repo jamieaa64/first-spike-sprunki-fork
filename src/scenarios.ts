@@ -656,6 +656,12 @@ const valleyteagarden: Industry = {
   id: 'valleyteagarden',
   land: undefined,
 }
+// India grows its cotton on high ground as well as low.
+const uplandcotton: Industry = {
+  ...plantation,
+  id: 'uplandcotton',
+  land: undefined,
+}
 // India's harbor. It buys what the country sends abroad.
 const juteport: Industry = {
   id: 'juteport',
@@ -752,6 +758,7 @@ export const industries = [
   jutefarm,
   jutemill,
   valleyteagarden,
+  uplandcotton,
   juteport,
 ]
 // The everyday industries of a map.
@@ -1660,7 +1667,7 @@ export const india: Scenario = {
   title: 'India',
   starts: [1856, 1881, 1911, 1951],
   common: [
-    'plantation',
+    'uplandcotton',
     'jutefarm',
     'paddy',
     'farm',
@@ -1690,11 +1697,11 @@ export const india: Scenario = {
   },
   homes: {
     jutefarm: [
-      'dacca', 'mymensingh', 'rangpur', 'rampur-boalia', 'comilla', 'sylhet',
-      'barisal', 'khulna', 'gauhati', 'siliguri',
+      'dacca', 'mymensingh', 'comilla', 'sylhet', 'barisal', 'rangpur',
+      'siliguri', 'gauhati',
     ],
     jutemill: ['calcutta'],
-    plantation: [
+    uplandcotton: [
       'ahmedabad', 'baroda', 'surat', 'bhavnagar', 'rajkot', 'bhusawal',
       'aurangabad', 'nagpur', 'indore', 'sholapur', 'bellary', 'coimbatore',
       'lyallpur', 'sargodha', 'multan',
@@ -1714,12 +1721,6 @@ export const india: Scenario = {
       'dacca', 'mymensingh', 'barisal', 'comilla', 'calcutta', 'patna',
       'cuttack', 'bezwada', 'rajahmundry', 'nellore', 'trichinopoly',
       'madura', 'mangalore', 'quilon', 'cochin', 'chittagong',
-    ],
-    farm: [
-      'lahore', 'amritsar', 'ludhiana', 'ambala', 'gujranwala', 'lyallpur',
-      'sargodha', 'multan', 'saharanpur', 'meerut', 'aligarh', 'bareilly',
-      'cawnpore', 'gorakhpur', 'jhansi', 'saugor', 'jubbulpore', 'bhopal',
-      'ujjain',
     ],
     canefield: [
       'saharanpur', 'meerut', 'bareilly', 'gorakhpur', 'muzaffarpur', 'patna',
