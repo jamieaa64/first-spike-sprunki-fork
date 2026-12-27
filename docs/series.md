@@ -104,6 +104,7 @@ Missing from this list although the original had them: Grasshopper, Norris, Chal
 | Deluxe, II | Southern Africa | Built as South Africa, see the [operating guide](operations.md#south-africa), with [its own locomotives](research-south-africa.md#4-locomotives), Garratts included. A second map from the Cape to Victoria Falls and the Copperbelt, track gauges and electric wires are ideas, listed in [the research](research-south-africa.md#not-built) |
 | Deluxe, II | Australia | Built as Australia, the south-east with Tasmania, see the [operating guide](operations.md#australia), with [its own locomotives](research-australia-engines.md). The west and the track gauges are ideas, listed in [the research](research-australia.md) |
 | Deluxe, II, 3 | South America | Built as South America, from Iquique to Rio, see the [operating guide](operations.md#south-america). Peru, the north, Patagonia and track gauges are ideas. It has [its own locomotives](research-south-america-engines.md) |
+| Ours | India | Built as India, the subcontinent without Ceylon, see the [operating guide](operations.md#india). We know of no India map in the series. Its own locomotives are [researched separately](research-india.md) |
 | Deluxe, II | Other parts of the world | Idea, not researched |
 | Deluxe | Europe from the 1830s or 1870s | Idea. Needs earlier continental engines |
 | Original | Local, through, express and limited trains | In the game since December 26, 2026 |
@@ -114,3 +115,5 @@ Missing from this list although the original had them: Grasshopper, Norris, Chal
 | II | Single missions with a goal, such as a line from the Cape to Cairo | Idea |
 
 Not planned: 3D, and cargo that travels without trains.
+
+Last updated: 2026-12-27 by Claude

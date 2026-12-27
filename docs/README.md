@@ -27,7 +27,7 @@ First Spike is a single-player browser game about building a railroad company. T
 | What is behind the South Africa map? | [Research for South Africa](research-south-africa.md) | What was used, corrected or left for later |
 | What is behind the Australia map? | [Research for Australia](research-australia.md), [town figures](data/australia-cities.csv) | What was used, changed or left for later |
 | What is behind the South America map? | [Research for South America](research-south-america.md), [town figures](data/south-america-cities.csv) | What was used, changed or left for later |
-| What would an India map need? (proposal) | [Research for India](research-india.md), [town figures](data/india-cities.csv) | Proposal, nothing built |
+| What is behind the India map? | [Research for India](research-india.md), [town figures](data/india-cities.csv) | What was used, changed or left for later |
 | Which engines does Australia have? | [Research for Australian locomotives](research-australia-engines.md) | 23 real types built, and five in reserve |
 | Which engines does South America have? | [Research for South American locomotives](research-south-america-engines.md) | 26 real types built, and some in reserve |
 | How are the opening, sound and logos made? | [Opening, sound and logos](opening.md) | Current behavior, and how to change them |
@@ -50,3 +50,5 @@ The opening examples follow the current rules. The [survey fix](https://github.c
 When a rule changes, update the worked example and the test that checks it. When storage changes, document the oldest input you can still import and what happens to a train in motion. When a proposal becomes playable, update its inventory row and link the evidence. Keep historical observations tied to an edition and page. Label new balance values as First Spike choices.
 
 If a source and the build disagree, describe them separately. For example, the [passenger audit](inventory.md#passenger-audit) records evidence about journey time. The [operating guide](operations.md#what-a-ticket-pays) gives the actual equation used here.
+
+Last updated: 2026-12-27 by Claude

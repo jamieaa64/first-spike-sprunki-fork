@@ -427,6 +427,10 @@ First Spike caps the calculated retirement score at lifetime operating receipts.
 - **News.** A line whose month we could not confirm is given November in the list, so that it is printed in December. The news and the quiet years follow the research. The tales are a rhea, capybaras and a parrot of our own. The seventh-son tale is left out.
 - **Rivals.** Cordillera Austral, Tres Ríos and Serra & Mar, and their presidents, are invented. One search for "Serra & Mar" found no such company, which is not proof.
 
+## India
+
+**Current behavior.** We know of no India map in the series. The map follows [the research](research-india.md), which lists what was built and what differs. Money, pay, supply and upkeep are the same as on every map. Jute is new, and is paid and supplied as cotton is.
+
 ## Australia
 
 **Current behavior.** The original has no map of Australia. [Later games of the series](series.md) go there. What we read beforehand is in [the research for Australia](research-australia.md). The map is the south-east with Tasmania, by the owner's choice, and not the continent.
@@ -464,4 +468,4 @@ The figures are in [australia.mjs](../scripts/australia.mjs), and with a source 
 - Victorian Places and Queensland Places reserve all rights. Only single census figures were taken. Figures read from scanned census tables may have wrong digits.
 - Sizes between the years are drawn evenly and stay level after the last count.
 
-Last updated: 2026-12-26 by Claude
+Last updated: 2026-12-27 by Claude

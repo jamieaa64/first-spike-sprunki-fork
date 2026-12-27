@@ -1,8 +1,29 @@
-# India map research (proposal)
+# India map research
 
-**Proposal.** Nothing here is built. Gathered on 2026-12-26. The town figures are in [india-cities.csv](data/india-cities.csv). Locomotives are researched separately and are not covered.
+**Current behavior.** The map is built. The sections from [Verdict first](#verdict-first) on are what was written before, on 2026-12-26, and are now background. Where they differ from the next section, the next section is right. The town figures, as the map uses them, are in [india-cities.csv](data/india-cities.csv) and [india.mjs](../scripts/india.mjs). Locomotives are researched separately.
 
 **How to read this.** **[F]** = fact with a source. **[E]** = my estimate or measurement. **[S]** = my suggestion. **[U]** = unchecked, from general knowledge. Most [F] links are Wikipedia articles, read as saved text by searching for the relevant sentences, not cover to cover.
+
+## What was built
+
+**Choices and departures.**
+
+- **Decided by the owner.** The older town names, no borders, no Ceylon, 10 miles a square, the four first years and `Rs`.
+- **Frame** as proposed: center 80 E 21.5 N, parallels 12 and 30 north. The two top corners reach past the file of heights and repeat its last column.
+- **Heights** use uneven steps, at 120, 250, 420, 620, 900, 1,500, 2,300, 3,200 and 4,200 m. The line from Bombay to Poona or Nasik climbs at about 2 percent. Tibet and the Himalaya are all 9.
+- **Rivers.** The Hooghly and Meghna are not in Natural Earth under those names and are drawn by hand, roughly. The Kosi and Damodar are left out.
+- **Towns.** All 121 of the table found room, and Chandigarh was added from [Wikipedia](https://en.wikipedia.org/wiki/Chandigarh), 122 in all. Names follow the Imperial Gazetteer as far as we know its spellings, which were not checked one by one. The modern name is the last column of the table.
+- **Sizes for 1856.** Bombay's is from [a count of 1849](https://econexchange.substack.com/p/understanding-bombay-population-in), read in a secondary account. The other 108 are estimates of ours, scaled back with judgment from the first census. There was no census to check them against. The guesses for 1872 to 1891 were not replaced.
+- **Cargo.** Jute is new. It is paid and supplied as cotton is.
+- **Industries.** Cotton farms and tea gardens of this map stand on any ground, since Berar's plateau is too high and Assam's valley too low for the other maps' kinds. Sheep, wool, silk, fertilizer and paper are left out.
+- **Dates.** Sugar mills arrive with the cane in 1881, not in 1932, so that cane always has a buyer. Oil wells wait until 1901, when the refinery arrives. Jute farms are there from the start.
+- **Engines.** The British ones are sold until the map has its own.
+- **News.** A line with only a year is printed in December. The influenza of 1918 is left out, as disease is on other maps. The dates were checked against the linked Wikipedia articles on 2026-12-27. The death counts and other details were not all checked again.
+- **Tales.** The research's lines, with no literal time. The shared tale about a cow is not told on this map.
+- **Quiet years** as proposed, with 1914 to 1919 as one span. A name given to a train or railroad gets no joke in a quiet year, on any map.
+- **Rivals.** The three of section 8.
+
+**Still open.** Kandla is not on the map. Nothing has been judged in play. The points marked [U] below are still unchecked, the founding years among them.
 
 ## Verdict first
 
@@ -319,4 +340,4 @@ I found no India map in any Railroad Tycoon game. The [series notes](series.md) 
 - The terms of the census spreadsheets.
 - The rivals' names.
 
-Last updated: 2026-12-26 by claude
+Last updated: 2026-12-27 by Claude

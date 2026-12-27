@@ -73,6 +73,10 @@ The large maps can also begin later. Choose the first year beside **New game** a
 | | 1890 | 103 |
 | | 1910 | 108 |
 | | 1950 | 111 |
+| India | 1856 | 109 |
+| | 1881 | 112 |
+| | 1911 | 117 |
+| | 1951 | 117 |
 
 A later game opens with the cities at their size for that year, the industries that have arrived by then, and the engines of the day. Every railway on every map opens with 1,000,000, half of it borrowed, as in the original (M 95). The career is as long as the difficulty says, counted from the first year.
 
@@ -172,6 +176,23 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - The wars change nothing on the railway beyond the [quiet years](#surprises).
 
 **What the news tells plainly.** Both Argentina and Chile took Indigenous land by force inside the years of this map, and the railways followed. Argentina's campaigns in the southern pampas and Patagonia ran from 1878 to 1885, and Chile's occupation of Mapuche land from 1861 to 1883. Brazil kept slavery until 1888, and much of the coffee of the first start was grown by enslaved people. Antofagasta, Iquique and Tarapacá were Bolivian or Peruvian before the war of 1879; each town has one name, and the game takes no side on Bolivia's claim to the coast. Sources are in the [research](research-south-america.md#8-telling-it-honestly). People are only ever passengers here.
+
+### India
+
+**Current behavior.** This map covers the whole subcontinent, with present Pakistan and Bangladesh and without Ceylon, with north up. It begins in 1856. A square is ten miles across. It works like Eastern USA, with these differences:
+
+- Money is in rupees, shown as Rs. The amounts are the same as in dollars on the other maps.
+- Towns go by their older names in every year, such as Bombay, Calcutta, Madras, Cawnpore, Poona and Dacca. A town founded later keeps the name it was founded with.
+- **No borders.** Trains cross freely in every year. Partition and the war of 1971 appear in the news only.
+- **The Western Ghats** stand behind Bombay. The climbs to Poona and Nasik are the first problem of the map.
+- **The Himalaya** is a high wall along the north. Simla, Darjeeling and Srinagar are up in it.
+- **Jute** grows in Bengal and Assam. A jute mill near Calcutta turns it into textiles, which every town buys.
+- Harbors buy jute, cotton, tea, coffee, grain, rice, sugar and ore, even with no town in reach, and bring in merchandise. Besides the usual town goods, every town buys tea, sugar and rice.
+- Track gauges are left out.
+- It has three rivals of its own. Its shops sell the British engines until it has its own.
+- The wars change nothing on the railway beyond the [quiet years](#surprises).
+
+**What the news tells plainly.** A trading company ruled much of India when the map begins, then the British Crown until 1947. The news names the rising of 1857, the famines of 1877, 1899 and 1943, the shootings at Amritsar in 1919, partition and the wars that followed. Opium and indigo were large colonial trades that were grown under compulsion. The game has no honest way to show that, so it leaves both out. Sources are in the [research](research-india.md#10-telling-it-honestly). People are only ever passengers here.
 
 ### Railway scenes
 
@@ -915,6 +936,20 @@ Japan starts with logging camps, coal mines, rice farms, sake breweries, silk fa
 
 A shipyard buys steel, timber and coal, and sends nothing by rail.
 
+India starts with cotton farms, jute farms, jute mills, textile mills, rice farms, farms, flour mills, logging camps, sawmills, wagon works, tea gardens, coffee estates, coal mines and harbors. These come later:
+
+| Industry | Takes | Makes | Arrives |
+| --- | --- | --- | ---: |
+| Gold mine | | Metal | 1880 |
+| Sugar farm | | Cane | 1881 |
+| Sugar mill | Cane | Sugar | 1881 |
+| Oil well | | Oil | 1901 |
+| Refinery | Oil | Fuel | 1901 |
+| Ore mine | | Ore | 1911 |
+| Steel mill | Coal | Steel | 1912 |
+| Factory | Steel | Merchandise | 1912 |
+| Automobile plant | Steel | Automobiles | 1951 |
+
 South America starts with coffee estates, cattle ranches, sheep farms, farms, logging camps, sawmills, wagon works, vineyards, wineries, coal mines and harbors. These come later:
 
 | Industry | Takes | Makes | Arrives |
@@ -1158,7 +1193,7 @@ The game never mentions these. They are in [surprises.ts](../src/surprises.ts), 
 - **Names.** Some names of trains and railroads get an answer, among them Casey Jones, Old 97, Little Engine and Rainbow. Rainbow also paints its coaches.
 - **The auditor.** The story changes each time the key is used.
 - **The serpent.** On about one trip in thirteen, something swims beside a train on a ferry, where the water is wide enough.
-- **Quiet years.** There are no tales, circus, visitors or serpent in a map's own years of war. Those are 1861 to 1865, 1917 to 1918 and 1941 to 1945 in the United States, 1914 to 1918 and 1939 to 1945 in England and Central Europe, and 1937 to 1945 in Japan. In South Africa they are 1899 to 1902, 1914 to 1918 and 1939 to 1945, in Australia 1914 to 1918 and 1939 to 1945, and in South America 1864 to 1870, 1879 to 1884, 1907, 1919, 1932 to 1935, 1973 and 1976. South Africa is also quiet in 1960 and 1976, the years of the killings at Sharpeville and Soweto, and Japan in 1954, when the railway ferry Toya Maru was lost. The news has one plain line when a war begins and one when it ends, and one for the end of slavery in the United States. Trains, prices and cargo do not change. Disasters are left out.
+- **Quiet years.** There are no tales, circus, visitors, serpent or answers to a name in a map's own years of war. Those are 1861 to 1865, 1917 to 1918 and 1941 to 1945 in the United States, 1914 to 1918 and 1939 to 1945 in England and Central Europe, and 1937 to 1945 in Japan. In South Africa they are 1899 to 1902, 1914 to 1918 and 1939 to 1945, in Australia 1914 to 1918 and 1939 to 1945, and in South America 1864 to 1870, 1879 to 1884, 1907, 1919, 1932 to 1935, 1973 and 1976. In India they are 1857 to 1859, 1876 to 1878, 1896 to 1900, 1914 to 1919, 1939 to 1945, 1947, 1948, 1962, 1965, 1971 and 1984. South Africa is also quiet in 1960 and 1976, the years of the killings at Sharpeville and Soweto, and Japan in 1954, when the railway ferry Toya Maru was lost. The news has one plain line when a war begins and one when it ends, and one for the end of slavery in the United States. Trains, prices and cargo do not change. Disasters are left out.
 
 ## Rivals and rate wars
 
@@ -1265,4 +1300,4 @@ Only cutthroat rivals buy your shares (M 107 and 111). A rival starts once its c
 
 A treasury with half of your shares stops it. The rival then sells 10,000 a month, as does one whose control you have taken. A rival that can no longer afford the rest keeps what it has. Its holding counts in its share price.
 
-Last updated: 2026-12-26 by Claude
+Last updated: 2026-12-27 by Claude
