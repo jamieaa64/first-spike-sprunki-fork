@@ -9,7 +9,7 @@ The owner played the new version, said it is much closer to what they remember, 
 - **Stations.** `src/Loads.vue` draws a box for each carload, in the list and on a station's page. The page has **Supplies** and **Buys**, and says what a works makes from what.
 - **Second track by the square.** It is drawn like the first, over track that is there. `doubleQuote()` and `doubleAlong()` in `src/sim/track.ts` take a line of squares. `doubleTrack()` still doubles a block, for the Signals tab.
 - **Signals where two tracks become one.** `narrows()` in `src/sim/signals.ts` finds them from the track, so nothing new is stored. `settle()` frees a train whose signal is gone.
-- **New locomotives** stay in a yellow notice until the player looks or says not now. The list is worked out in `src/App.vue` and not saved, so a reload shows those of this year and the last again. The first showing is a window of its own, `src/EngineDebut.vue`, which holds the clock. The small scene it replaces was easy to miss.
+- **New locomotives** stay in a yellow notice until the player looks or says not now. The list is worked out in `src/App.vue` and not saved, so a reload shows those of this year and the last again. The scene now plays for nine seconds, with a whistle, and stays over the game on the Build tab. A version that stopped the game until answered was published and withdrawn the same day as too intrusive.
 
 ## Watch
 
