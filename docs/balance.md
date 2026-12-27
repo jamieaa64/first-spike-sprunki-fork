@@ -78,16 +78,16 @@ The start of 1886 is the hardest of any map tried. It opens with less cash than 
 
 ### Forty years in Australia
 
-**Measured 2026-12-26**, with the British engines the map borrows for now. An automatic player, the one that buys whichever line or service promises most, ran **one game** from each first year, with friendly rivals. One game shows little about the spread, and the figures should be measured again with the Australian engines. Money is in pounds.
+**Measured 2026-12-26**, with the map's own locomotives. An automatic player, the one that buys whichever line or service promises most, ran **one game** from each first year, with friendly rivals. One game shows little about the spread. Money is in pounds.
 
 | First year | Trains after 10, 20 and 30 years | Worth after 10 years | Worth after 30 years | Worth after 40 years | After 40, in money of 1872 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 1855 | 11, 15, 20 | 104,058 | 431,506 | 627,016 | 903,000 |
-| 1885 | 13, 16, 22 | 176,860 | 809,254 | 1,469,209 | 1,004,000 |
-| 1925 | 7, 9, 12 | 115,599 | 825,653 | 1,434,651 | 545,000 |
-| 1955 | 10, 15, 18 | 260,479 | 2,434,871 | 3,898,773 | 821,000 |
+| 1855 | 10, 14, 20 | 76,575 | 309,426 | 474,212 | 683,000 |
+| 1885 | 8, 9, 21 | 109,852 | 434,655 | 1,057,690 | 723,000 |
+| 1925 | 7, 7, 11 | 86,346 | 431,973 | 806,799 | 306,000 |
+| 1955 | 9, 17, 19 | 235,224 | 2,738,823 | 4,593,092 | 967,000 |
 
-No game went under. The lowest cash in any of them was £688. The start of 1925 ended poorest after prices are allowed for. Nothing was tuned to match another map.
+No game went under. The lowest cash in any of them was £623. With the British engines the map first borrowed, the first three starts ended richer, at 627,016, 1,469,209 and 1,434,651, and 1955 ended poorer, at 3,898,773. The start of 1925 is the hardest. Nothing was tuned to match another map.
 
 ### Before the later additions
 
