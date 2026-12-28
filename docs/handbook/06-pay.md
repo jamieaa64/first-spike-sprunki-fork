@@ -22,7 +22,7 @@ Every town square in a station’s area sends passengers and mail, but buying th
 
 A city sends far more than a village. The game calls each place a village, a town, a city or a large city by its size. A village seldom has a load of mail, and a city sends many times as much. Markets tells what a place sends.
 
-Larger towns also buy food and merchandise once somebody makes them. A town that makes a thing still buys it from another.
+Larger towns also buy food, paper and merchandise once somebody makes them. A town that makes a thing still buys it from another.
 
 Everything else sells only where the industry that uses it stands: coal at a steel mill, steel at a factory. A town without that industry does not want it.
 

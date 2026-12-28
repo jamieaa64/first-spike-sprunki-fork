@@ -49,8 +49,8 @@ export const industries: Industry[] = [
   { id: 'smelter', name: 'Copper works', input: 'Ore', output: 'Merchandise', price: 400000 },
   // They ship goods away, and harbors bring goods in. A power plant burns what it
   // can get.
-  { id: 'seaport', name: 'Harbor', output: 'Merchandise', takes: ['Grain', 'Coal', 'Timber'], land: 'coast' },
-  { id: 'landing', name: 'River landing', takes: ['Grain', 'Coal', 'Timber'], land: 'river' },
+  { id: 'seaport', name: 'Harbor', output: 'Merchandise', takes: ['Grain', 'Coal'], land: 'coast' },
+  { id: 'landing', name: 'River landing', takes: ['Grain', 'Coal'], land: 'river' },
   { id: 'powerplant', name: 'Power plant', takes: ['Coal', 'Oil', 'Timber'], price: 1000000 },
   // Europe's own.
   { id: 'sheepfarm', name: 'Sheep farm', output: 'Wool', price: 200000 },
@@ -411,8 +411,8 @@ export const eastern: Scenario = {
   id: 'eastern-usa',
   title: 'Eastern USA',
   starts: [1830, 1870, 1900, 1930],
-  common: ['farm', 'flourmill', 'ranch', 'packer', 'camp', 'mine', 'seaport', 'landing'],
-  later: { well: 1860, refinery: 1860, papermill: 1870, steelworks: 1875, factory: 1875, powerplant: 1882 },
+  common: ['farm', 'flourmill', 'ranch', 'packer', 'camp', 'papermill', 'mine', 'steelworks', 'factory', 'seaport', 'landing'],
+  later: { well: 1860, refinery: 1860, powerplant: 1882 },
   wants: ['Food', 'Paper', 'Merchandise'],
   homes: easternHomes,
   cols: 256,
@@ -439,8 +439,8 @@ export const western: Scenario = {
   id: 'western-usa',
   title: 'Western USA',
   starts: [1866, 1890, 1920],
-  common: ['farm', 'flourmill', 'camp', 'mine', 'ranch', 'packer', 'seaport', 'landing'],
-  later: { steelworks: 1881, factory: 1881, papermill: 1890, powerplant: 1892, well: 1895, refinery: 1895 },
+  common: ['farm', 'flourmill', 'ranch', 'packer', 'camp', 'papermill', 'mine', 'steelworks', 'factory', 'well', 'refinery', 'seaport', 'landing'],
+  later: { powerplant: 1892 },
   wants: ['Food', 'Paper', 'Merchandise'],
   homes: westernHomes,
   cols: 256,
@@ -489,8 +489,8 @@ export const england: Scenario = {
   id: 'england',
   title: 'England',
   starts: [1828, 1870, 1900, 1930],
-  common: ['mine', 'dock', 'wharf', 'textiles', 'hopgarden', 'brewery', 'flock', 'glassworks'],
-  later: { saltworks: 1840, chemplant: 1840, steelworks: 1858, factory: 1858 },
+  common: ['mine', 'steelworks', 'factory', 'saltworks', 'chemplant', 'dock', 'wharf', 'textiles', 'hopgarden', 'brewery', 'flock', 'glassworks'],
+  later: {},
   wants: ['Beer', 'Livestock', 'Textiles'],
   stock: 'britain',
   companies: britishCompanies,
@@ -552,7 +552,7 @@ export const japan: Scenario = {
   title: 'Japan',
   starts: [1872, 1910, 1930, 1955],
   common: ['mine', 'paddy', 'sakebrewery', 'mulberry', 'silkmill', 'fishery', 'treatyport'],
-  later: { oremine: 1877, smelter: 1877, steelworks: 1901, factory: 1915 },
+  later: { oremine: 1877, smelter: 1877, steelworks: 1901, factory: 1901 },
   wants: ['Sake', 'Fish', 'Silk', 'Merchandise'],
   // The price of silk collapsed in the Depression, and nylon followed.
   fades: { mulberry: 1930, silkmill: 1930 },
@@ -585,7 +585,7 @@ export const southAfrica: Scenario = {
   title: 'South Africa',
   starts: [1870, 1886, 1925, 1975],
   common: ['farm', 'flourmill', 'camp', 'sheepfarm', 'exportharbor'],
-  later: { diamondmine: 1870, mine: 1880, goldmine: 1886, powerplant: 1909, cutter: 1928, steelworks: 1934, factory: 1936 },
+  later: { diamondmine: 1870, mine: 1880, goldmine: 1886, powerplant: 1909, cutter: 1928, steelworks: 1934, factory: 1934 },
   wants: ['Food', 'Merchandise'],
   homes: {
     camp: [
@@ -713,8 +713,8 @@ export const southAmerica: Scenario = {
   id: 'south-america',
   title: 'South America',
   starts: [1870, 1890, 1910, 1950],
-  common: ['coffeeestate', 'ranch', 'farm', 'mine', 'coffeeport'],
-  later: { packer: 1870, nitratepit: 1870, orepit: 1870, landing: 1870, flourmill: 1878, steelworks: 1946, factory: 1946 },
+  common: ['coffeeestate', 'ranch', 'farm', 'flourmill', 'mine', 'coffeeport'],
+  later: { packer: 1870, nitratepit: 1870, orepit: 1870, landing: 1870, steelworks: 1946, factory: 1946 },
   wants: ['Coffee', 'Food', 'Merchandise'],
   // Nitrate pits close after the synthetic kind, and coffee estates after the
   // price fell.

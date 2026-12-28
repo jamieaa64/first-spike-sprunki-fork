@@ -3,9 +3,8 @@
 ## What changed
 
 - Every map has about nine kinds of freight beside mail and passengers, after the original's pattern. A town's people buy a few goods, and everything else sells only where the industry that uses it stands.
-- No industry appears before its year. Great cities hold several works and gain more as they grow.
+- The American maps, England and Europe have the original's industries from the start, steel and paper mills among them. Only oil in Eastern USA (1860) and power plants (1882 and 1892) wait. Great cities hold several works and gain more as they grow.
 - **Industry** above the map lets the player pay for an industry at any suitable place.
-- Eastern USA has cattle ranches and packing plants from 1830.
 - The source is sorted into folders, and the styles are in `src/style.css`.
 
 ## Decisions to keep

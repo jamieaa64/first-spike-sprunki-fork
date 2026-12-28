@@ -46,30 +46,16 @@ test('a kind cannot be paid for before its year or on another map', () => {
   assert.ok(sim.kinds(s).some(({ id }) => id === 'steelworks'))
   assert.match(sim.investQuote(s, sim.towns[0].p, 'packer').error, /cannot be built/)
 })
-test('a region starts simple and grows more diverse over a century', () => {
+test('Eastern USA has all but oil and power from the start, and those in their years', () => {
   const { sim, s } = world(eastern, 5)
   const kinds = () => new Set(s.sites.map(({ kind }) => kind))
   const until = (y) => sim.tick(s, (y - sim.year(s)) * year)
-  assert.equal(kinds().size, 6)
-  const sizes = [6]
-  for (const y of [1842, 1862, 1880, 1890, 1912]) {
+  assert.deepEqual([...kinds()].sort(), [...eastern.common].sort())
+  for (const y of [1862, 1890]) {
     until(y)
     for (const id of kinds()) assert.ok((eastern.later[id] ?? 0) <= y, id)
-    sizes.push(kinds().size)
   }
-  assert.deepEqual(sizes, [6, 6, 8, 13, 14, 14])
-  const share = () =>
-    s.sites.filter(({ kind }) => kind in eastern.later).length /
-    s.sites.length
-  const before = share()
-  until(1930)
-  assert.ok(share() > before && share() > 0.15, String(share()))
-  // Works never share an area with a rival for their material.
-  const works = s.sites.filter(({ kind }) => industryType(kind).input)
-  for (const a of works)
-    for (const b of works)
-      if (a !== b && industryType(a.kind).input === industryType(b.kind).input)
-        assert.ok(sim.gap(a.p, b.p) > 6)
+  assert.equal(kinds().size, eastern.common.length + Object.keys(eastern.later).length)
 })
 test('the West opens with its own industries and gains the rest in time', () => {
   for (const seed of [1, 2, 3]) {

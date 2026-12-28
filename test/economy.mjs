@@ -50,7 +50,7 @@ test('an industry can be paid for anywhere, and works beside a town', () => {
   assert.ok(sim.invest(s, p, kind.id))
   assert.equal(s.cash, cash - price)
   assert.ok(sim.gap(s.sites.at(-1).p, p) <= siteRadius)
-  // There is no steel in 1830.
-  assert.match(sim.investQuote(s, p, 'steelworks').error, /cannot be built/)
+  // There is no electric power in 1830.
+  assert.match(sim.investQuote(s, p, 'powerplant').error, /cannot be built/)
   assert.match(sim.investQuote(s, -1, 'farm').error, /Choose a place/)
 })
