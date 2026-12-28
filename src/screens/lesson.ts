@@ -179,8 +179,8 @@ const first: Lesson = {
     {
       id: 'extend',
       title: 'Reach the next town',
-      what: 'Press Back to the map. The paper mill now has paper. Lay track to Fairfield, starting on your line just short of the station at Mill Creek, and put a depot at Fairfield.',
-      why: 'Track runs straight through a station, so lines turn or branch off outside it. Fairfield buys paper. Kingsport buys it too, but that line is longer, dearer and crosses the river.',
+      what: 'Press Back to the map. The paper mill now has paper. Lay track straight on out of the far side of Mill Creek, bend it round to Fairfield, and put a depot there.',
+      why: 'Track runs straight through a station, so lines turn outside it. Fairfield buys paper. Kingsport buys it too, but that line is longer, dearer and crosses the river.',
       mark: tool('Build track'),
       squares: towns(mill, fairfield),
       done: (g) => linked(g, mill, fairfield) || linked(g, mill, kingsport),

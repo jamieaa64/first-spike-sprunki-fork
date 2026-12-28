@@ -81,7 +81,7 @@ export function createSignals({
     const total = pathEffort(s, path, pull)
     let along = 0
     return path.flatMap((p, i) => {
-      if (i) along += effort(path[i - 1], p, isTunnel(s, path[i - 1], p), pull)
+      if (i) along += effort(path[i - 1], p, isTunnel(s, path[i - 1], p), pull, path[i - 2])
       if (i === path.length - 1) return [{ p, time: duration }]
       if (i && !signal(s, p)) return []
       return [

@@ -41,6 +41,7 @@ header {
   background: #163b32;
   color: #fff4ce;
   border-bottom: 4px solid #bd8a43;
+  box-shadow: inset 0 2px #416b59, inset 0 -2px #0d2928, 0 1px #765132;
 }
 header h1,
 header form {
@@ -67,6 +68,7 @@ header form input {
 }
 header h1 button {
   cursor: text;
+  text-shadow: 2px 2px #0b2425;
 }
 header h1 button:hover,
 header h1 button:focus-visible,
@@ -96,14 +98,23 @@ header small {
 .tools button,
 .tools select {
   padding: 8px 7px;
-  border: 1px solid #bfa872;
+  /* Keep the toolbar footprint fixed, including on touch screens. */
+  border: 1px solid;
+  border-color: #83a584 #081f1c #081f1c #83a584;
+  box-shadow: inset 1px 1px #487663, inset -1px -1px #14372e;
+  background: #275346;
+  text-shadow: 1px 1px #102a24;
   font: bold 13px Arial;
   white-space: nowrap;
 }
 header .speeds .on,
 header .screens .on,
-header .tools .on {
-  background: #fff4ce;
+header .tools .on,
+header :is(.speeds, .screens, .tools, .options) button:enabled:active {
+  border-color: #5d4425 #fff4ce #fff4ce #5d4425;
+  box-shadow: inset 2px 2px #c08c49, inset -1px -1px #ffe7a2;
+  text-shadow: none;
+  background: #ffdf90;
   color: #163b32;
 }
 .screens button:disabled {
@@ -191,6 +202,8 @@ main[inert] {
   margin: 0;
   color: inherit;
   background: #163b32;
+  border-color: #081f1c #83a584 #83a584 #081f1c;
+  box-shadow: inset 1px 1px #0e2922;
 }
 .field > .marks {
   flex: none;
@@ -253,7 +266,7 @@ aside {
   min-height: 0;
   background: #fff9e7;
   border: 1px solid #cab993;
-  box-shadow: 0 4px 0 #d8cbb0;
+  box-shadow: inset 2px 2px #fffef5, inset -2px -2px #dfcca3, 2px 2px #988869;
 }
 aside > .strip.tall {
   margin: 4px 10px 0;
@@ -554,7 +567,7 @@ button {
     color: #fff4ce;
   }
   header .on:hover:not(:disabled) {
-    background: #fff4ce;
+    background: #ffedb6;
     color: #163b32;
   }
   .choices button:hover:not(:disabled) {

@@ -71,7 +71,7 @@ test('the first railroad, with room for one mistake', () => {
   read('earns', () => Object.assign(game, { tab: 'trains', train: 1 }))
   step('extend', () => {
     assert.equal(sim.layTrack(state, [P[1], P[2]]), false)
-    assert.ok(sim.layTrack(state, [sim.cell(8, 6), sim.cell(8, 8), P[2]]))
+    assert.ok(sim.layTrack(state, [P[1], sim.cell(10, 8), sim.cell(10, 9), sim.cell(8, 11), P[2]]))
     assert.ok(sim.placeStation(state, P[2], 1))
   })
   step('paper', () => {

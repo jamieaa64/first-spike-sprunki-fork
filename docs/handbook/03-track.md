@@ -10,6 +10,10 @@ A line can start and end on any land and can branch off your own track, though n
 
 Track runs straight through a station. Lines turn or branch off outside it, and a new station needs a straight piece of track or the end of a line.
 
+One line can branch off at a square, from straight track and at a gentle angle. Track cannot cross your own or turn back on itself. To let trains leave a spur both ways, join it to the line twice, in a triangle.
+
+A right angle is the sharpest turn. Trains slow down there, and it carries one track. Two gentle bends are quicker.
+
 A square of a town costs more to build on than open country, and a city square most. A line that stops at the edge of a town is cheaper, and a station there serves the squares in its area.
 
 ## Hills and grades
@@ -42,7 +46,7 @@ Open water takes a ferry instead. It is very slow and carries one track.
 
 Second track on the Build tab lays another track beside yours, square by square. It costs half of what the first did and doubles the upkeep.
 
-With signals on, double track lets two trains into a block, and lets trains meet. Trestles, tunnels and ferries keep one track.
+With signals on, double track lets two trains into a block, and lets trains meet. Trestles, tunnels, ferries and right angle turns keep one track.
 
 ## Removing track
 

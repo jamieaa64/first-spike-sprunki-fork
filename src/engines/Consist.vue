@@ -15,9 +15,17 @@ const stack = computed(() => {
   const { size = 1, stack: [along, top] = [117, 11] } = profile(props.engine)
   return { x: 178 + along * size, y: 126 - (80 - top) * size }
 })
-const smoke = computed(() =>
-  Array.from({ length: 7 }, (_, i) => (props.road / 185 + i / 7) % 1),
-)
+// The engine can enter from offscreen with negative travel. Keep the oldest
+// puffs behind the fresh ones as each new pulse leaves the stack.
+const smoke = computed(() => {
+  const phase = props.road / 21
+  return Array.from({ length: 9 }, (_, i) => {
+    const age = (8 - i + phase - Math.floor(phase)) / 9
+    const x = Math.round(stack.value.x - 164 * age)
+    const y = Math.round(stack.value.y - 44 * Math.sqrt(age) + 3 * Math.sin(age * 15))
+    return { x, y, size: 0.65 + 2.3 * age, opacity: 1 - age * age }
+  })
+})
 </script>
 <template>
   <g>
@@ -157,16 +165,17 @@ const smoke = computed(() =>
         />
       </g>
     </g>
-    <g v-if="steam">
-      <circle
-        v-for="(age, i) in smoke"
+    <g v-if="steam" shape-rendering="crispEdges">
+      <g
+        v-for="({ x, y, size, opacity }, i) in smoke"
         :key="i"
-        :cx="stack.x - age * 167"
-        :cy="stack.y - Math.sqrt(age) * 44"
-        :r="7 + age * 17"
-        :opacity="(1 - age) * 0.86"
-        fill="#fff3d5"
-      />
+        :transform="`translate(${x} ${y}) scale(${size})`"
+        :opacity="opacity"
+      >
+        <path d="M-10-2h3v-3h10v2h5v3h3v4H7v2H1v2h-5V5h-5V3h-3V0h2Z" fill="#997f8a" />
+        <path d="M-10-2h3v-3h3v-2h6v2h3v2h4v3h1v2H6v2H0v1h-4V3h-6Z" fill="#e5c4ac" />
+        <path d="M-10-2h3v-3h3v-2h6v2h3v2H0v-1h-4v2h-3v2h-3ZM5-1h3v2H5Z" fill="#fff4d3" />
+      </g>
     </g>
     <Locomotive
       :id="engine"

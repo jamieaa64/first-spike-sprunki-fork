@@ -2890,7 +2890,7 @@ onUnmounted(() => {
                   Second track · {{ trackMiles(second.lines) }}<b>{{ money(second.cost) }}</b>
                 </div>
                 <p>
-                  Wooden bridges, tunnels and ferries keep one track. Trains can meet
+                  Wooden bridges, tunnels, ferries and right angle turns keep one track. Trains can meet
                   or pass where there are two, and wait for each other where the
                   second one ends.
                 </p>
@@ -2976,6 +2976,11 @@ onUnmounted(() => {
               <p v-else-if="quote.steepest" class="tip">
                 <b>Steepest grade {{ quote.steepest.toFixed(1) }}%.</b> Trains slow
                 down a little going up it.
+              </p>
+              <p v-if="quote.sharp" class="tip">
+                <b>{{ quote.sharp }} right angle {{ quote.sharp === 1 ? 'turn' : 'turns' }}.</b>
+                Trains slow down there, and no second track can be laid around
+                {{ quote.sharp === 1 ? 'it' : 'them' }}. Two gentle bends are quicker.
               </p>
               <label v-if="bored.tunnels.length"
                 >Hills<select v-model="tunnel">

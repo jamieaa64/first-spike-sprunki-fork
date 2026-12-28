@@ -39,3 +39,7 @@ export const steepGrade = 1.5
 export const slowest = 3
 export const climb = (grade: number) =>
   Math.min(slowest, 1 + (Math.max(0, grade) * Math.max(0, grade)) / 8)
+// What a turn adds to that, in steps of 45 degrees. Tight curves slow trains (M 50):
+// a right angle takes such a train twice as long as level track (R,
+// backend_low.ml). R slows gentle bends too, by half as much. Ours cost nothing.
+export const curve = (turn: number) => (turn < 2 ? 0 : turn / 2)

@@ -49,7 +49,8 @@ const running = (t) => t.moving && t.held === null
 const sum = (s, account) => s.books.reduce((n, b) => n + b[account], 0)
 
 // The test's own idea of the blocks: segments join at every tile that has no
-// signal. It must not lean on the code it checks.
+// signal. Signals also stand where two tracks run into one, as at a right angle
+// turn. It must not lean on the code it checks.
 function blocks(s) {
   const key = (a, b) => Math.min(a, b) + ',' + Math.max(a, b)
   const parent = new Map(s.track.map(([a, b]) => [key(a, b), key(a, b)]))
@@ -58,6 +59,8 @@ function blocks(s) {
   for (const [a, b] of s.track)
     for (const p of [a, b]) {
       if (s.stations.includes(p) || s.towers.includes(p)) continue
+      const tracks = s.track.filter((l) => l[0] === p || l[1] === p).map((l) => l[3])
+      if (new Set(tracks).size > 1) continue
       if (seen.has(p)) parent.set(root(key(a, b)), root(seen.get(p)))
       else seen.set(p, key(a, b))
     }

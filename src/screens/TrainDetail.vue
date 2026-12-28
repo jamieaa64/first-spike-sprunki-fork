@@ -69,7 +69,7 @@ function scrap(id: number) {
   <h2 tabindex="-1">{{ train.name || unbroken(engineModel(train.engine)!.name) }}</h2>
   <p v-if="train.name">{{ unbroken(engineModel(train.engine)!.name) }}</p>
   <NameTrain v-if="train.nameable" :key="train.id" :train="train" />
-  <TrainScene :key="train.id" :train="train" :time="time" />
+  <TrainScene :region="sim.scenario.id" :key="train.id" :train="train" :time="time" />
   <p>
     <b>{{ status(train) }}</b><br />{{ consist(train) }}
   </p>

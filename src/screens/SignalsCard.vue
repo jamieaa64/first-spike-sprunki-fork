@@ -3,6 +3,7 @@
 import { computed } from 'vue'
 import { bridgeType, type BridgeKind } from '../rules/bridges'
 import { towerPrice, type Order } from '../rules/signals'
+import type { Track } from '../sim/state'
 import { useUi } from './ui'
 
 const props = defineProps<{ spot: number }>()
@@ -55,9 +56,14 @@ const partly = ({ edges, room }: (typeof spotBlocks.value)[number]) =>
   room.length && edges.some((line) => !line[3] && !room.some((r) => r[0] === line[0] && r[1] === line[1]))
     ? 'Everything but the ' +
       names(
-        [...new Set(edges.map(([, , , , works]) => works))]
-          .filter((works) => works === 'tunnel' || works === 'ferry' || works === 'trestle')
-          .map((works) => ({ name: works === 'trestle' ? 'wooden bridge' : works! })),
+        [
+          ...[...new Set(edges.map(([, , , , works]) => works))]
+            .filter((works) => works === 'tunnel' || works === 'ferry' || works === 'trestle')
+            .map((works) => ({ name: works === 'trestle' ? 'wooden bridge' : works! })),
+          ...(edges.some((line) => sim.cornered(state, line as Track))
+            ? [{ name: 'right angle turn' }]
+            : []),
+        ],
         'and',
       ) +
       ', which carries one track.'

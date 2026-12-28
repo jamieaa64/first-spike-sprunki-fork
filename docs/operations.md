@@ -212,6 +212,8 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 
 ### Railway scenes
 
+**Current behavior.** A guard waves the first train out. Spectators line the banks at a bridge opening. The train detail shows the scenery passing behind the engine, with a different skyline in England, Japan and several other regions. The colors of the sky belong to each scene and do not tell the time of day.
+
 When the first train moves, watch it pull away from the station. The first crossing of each bridge design in a session shows a timber trestle, masonry arches or steel girders. Fireworks mark the first paid delivery, 100 freight and mail loads, 1,000 passengers, service to every town and completion of the scenario. A simultaneous win takes priority.
 
 Every other scene lasts about 4.6 seconds of active play at any speed. Use × to dismiss it. Pause or open the locomotive guide to freeze it. Reduced motion leaves the caption visible.
@@ -778,6 +780,8 @@ They do not count toward the towns you must serve. Rivals, rate wars, priority s
 
 ## What to ship
 
+Up close, little pictures distinguish farms, timber yards, mines, wells, ports, forts and works. The smoke above a chimney is decoration. Use **Loads** to see what is ready to ship. Zoom out for simpler color marks.
+
 The map shows only names, so that it stays easy to read. **Loads** above the map draws what waits under the name of each of your stations: a row for each cargo in its color, with a box for each carload, four at most, as in the original. A gold edge means double rates and a red edge a rate war. It is off at first, and the browser remembers your choice. On the whole map the boxes can crowd out a neighbor's name. Choose a freight beside it to mark who makes and buys that one. The list of stations under the map shows what waits at each, one box for a carload, and the special freight it buys. Choose a station to see everything it supplies and buys, and what its works turn into what. Every town also sends and takes passengers and mail.
 
 **Resources**, beside **Loads**, fades the scenery and marks what every place makes and buys at once, so that you can see where to build. What is made is a small drawing of the freight, and what is bought is the same drawing in a square frame. **Which drawing is which** under the buttons names them. An industry carries what it makes and uses, and a town what it buys beside that. In a basic economy a framed star marks a city that buys everything. Passengers, mail and the goods that every town buys are left out. Choose a freight beside the buttons to mark only that one, with every town that buys it. From far off on a large map only what is made shows, unless a freight is chosen, and where marks would cover a name or each other some are left out. Industry names give way to the marks. It works while laying track, takes no clicks and can stay on with **Loads**. It is off at first, and the browser remembers your choice.
@@ -974,7 +978,7 @@ The **Signals** tab offers both as well. There, choose a piece of track or a sta
 
 - A signal tower costs $25,000, half a depot as in the original. It cannot go on a switch, a sharp turn, a bridge or beside one. The original allows only straight track. We also allow 45-degree bends, because on our small maps few straight stretches would qualify.
 - A second track is laid square by square, like the first. Start anywhere on your own track and drag or tap along it. It costs half of what that track does to build, and doubles its upkeep. The cost share is ours. The **Signals** tab can still double a whole block at once.
-- Wooden trestles, tunnels and ferries keep one track. The rest of the line can have two.
+- Wooden trestles, tunnels, ferries and right angle turns keep one track. Both pieces of track at such a turn stay single. The rest of the line can have two.
 - Where two tracks run into one there are signals without a tower. So a short piece of second track is a place for two trains to meet or pass. This is ours, so that a trestle does not hold back the whole block.
 
 A station built on a tower's tile replaces the tower.
@@ -1278,7 +1282,11 @@ It is very slow: about 10 mph, whatever engine is aboard. Use it where the way a
 
 ### Hills and grades
 
-You lay every square of a line on the **Build** tab. Drag from the end of the line, tap the next square, or hold Shift with a direction key. Going back over the line takes it up. Nothing is paid until you press Build track. A line can start and end on any land, and can branch off your own track, though not in the middle of a bridge or ferry: Build answers "Track cannot branch off on a bridge or ferry." Track runs straight through your stations: at most two pieces meet at one, opposite each other, and a new station cannot go on a bend or switch. Lines turn or branch off from the next square. Rivals' own lines do not follow this rule. Until your first train runs, the game keeps back the price of an engine and of any depots you still need.
+You lay every square of a line on the **Build** tab. Drag from the end of the line, tap the next square, or hold Shift with a direction key. Going back over the line takes it up. Nothing is paid until you press Build track. A line can start and end on any land, and can branch off your own track, though not in the middle of a bridge or ferry: Build answers "Track cannot branch off on a bridge or ferry." Track runs straight through your stations: at most two pieces meet at one, opposite each other, and a new station cannot go on a bend or switch. Lines turn or branch off from the next square. Rivals' own lines do not follow these rules.
+
+The shapes are the original's (M 50–51). A line turns by a right angle at most. One line may branch off at a square, at 45 degrees from straight track. Track cannot cross your own, on a square or between squares. A spur joined to the line twice, in a triangle, lets trains leave it both ways without a sharp turn. A right angle takes an ordinary train twice as long as a straight square, and weak engines with long trains longer still. Gentle bends cost nothing.
+
+Until your first train runs, the game keeps back the price of an engine and of any depots you still need.
 
 Trains slow down on every climb and lose nothing on the level or going down (M 51). While you survey, the numbers on the map are heights. One step up over one tile is a grade of 1%, and a diagonal is a little gentler. Bridges are level.
 
@@ -1569,4 +1577,4 @@ It has fourteen chapters, from getting going to saving. Find a word lists the se
 
 The text follows the map and the game in progress: its first year, money, freight, economy, difficulty and rivals. The words are in [handbook.ts](../src/screens/handbook.ts), where prices and limits come from the same constants as the rules, and [a test](../test/handbook-pages.mjs) checks the rest. Change it when a rule changes, then run `node scripts/handbook.mjs`, which writes the same words to [docs/handbook](handbook/README.md) for reading on GitHub. The test fails when the two differ. The [wiki](https://github.com/keiserjb/first-spike/wiki) has the words too, put there by [a workflow](../.github/workflows/wiki.yml) after each change on `main`. Changes made on the wiki itself are replaced.
 
-Last updated: 2026-12-28 by Claude
+Last updated: 2026-12-28 by Claude and Codex

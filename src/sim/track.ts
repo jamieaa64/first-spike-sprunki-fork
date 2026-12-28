@@ -51,6 +51,7 @@ export function createTrack({
   post,
   washed,
   grade,
+  turnAt,
   inTunnel,
   settle,
   signal,
@@ -110,12 +111,69 @@ export function createTrack({
     return ends.length < 2 || (ends.length === 2 && ends[0] + ends[1] === 2 * p)
   }
 
-  // Whether new track would bend or branch at one of the player's stations.
-  const bendsAtStation = (s: State, edges: Edge[]) => {
+  // The shapes the original allows (M 50-51). A line turns by a right angle at
+  // most. One line may branch off at a square, at 45 degrees from straight track,
+  // and none may cross. Only squares that new track touches are checked.
+  function shapeError(s: State, edges: Edge[]) {
     const lines = [...s.track, ...edges]
-    return [...new Set(edges.flat())].some(
-      (p) => s.stations.includes(p) && !straightAt(lines, p),
+    const known = new Set(lines.map(([a, b]) => key(a, b)))
+    if (
+      edges.some(
+        ([u, v]) =>
+          x(u) !== x(v) &&
+          y(u) !== y(v) &&
+          known.has(key(cell(x(u), y(v)), cell(x(v), y(u)))),
+      )
     )
+      return 'Track cannot cross your own track.'
+    for (const p of new Set(edges.flat())) {
+      if (s.stations.includes(p) && !straightAt(lines, p))
+        return 'Track runs straight through a station. Turn or branch off outside it.'
+      const met = lines.filter(([a, b]) => a === p || b === p)
+      const ends = met.map(([a, b]) => (a === p ? b : a))
+      if (ends.length > 3)
+        return 'Track cannot cross your own track, and only one line can branch off at a square.'
+      if (ends.length === 3) {
+        const branch = ends.find((_, i) => {
+          const [a, b] = ends.filter((_, j) => j !== i)
+          return turnAt(a, p, b) === 0
+        })
+        if (
+          branch === undefined ||
+          ends.some((q) => q !== branch && turnAt(q, p, branch) === 2)
+        )
+          return 'A line can only branch off straight track, and at a gentle angle.'
+      }
+      if (ends.length === 2) {
+        const turn = turnAt(ends[0], p, ends[1])
+        if (turn > 2) return 'Track cannot turn back on itself.'
+        if (turn === 2 && met.some((line) => line[3]))
+          return 'Two tracks cannot turn at a right angle.'
+      }
+    }
+    return ''
+  }
+
+  // The squares where a line turns at a right angle.
+  const corners = new WeakMap<object, { length: number; squares: Set<number> }>()
+  function sharpTurns(s: State) {
+    let known = corners.get(s.track)
+    if (known?.length !== s.track.length) {
+      const ends = new Map<number, number[]>()
+      for (const [a, b] of s.track)
+        for (const [p, q] of [[a, b], [b, a]])
+          ends.set(p, [...(ends.get(p) ?? []), q])
+      known = {
+        length: s.track.length,
+        squares: new Set(
+          [...ends].flatMap(([p, met]) =>
+            met.length === 2 && turnAt(met[0], p, met[1]) === 2 ? [p] : [],
+          ),
+        ),
+      }
+      corners.set(s.track, known)
+    }
+    return known.squares
   }
 
   const rivalLines = (s: State) =>
@@ -353,7 +411,13 @@ export function createTrack({
       if (isFerry(u, v)) ferries++
       if (hills(u) || hills(v)) grades++
     }
-    return { edges, cost, land, bridges, ferries, grades, steepest, steep, tunnels }
+    const sharp = squares.filter(
+      (p, i) =>
+        i > 0 &&
+        i < squares.length - 1 &&
+        turnAt(squares[i - 1], p, squares[i + 1]) === 2,
+    ).length
+    return { edges, cost, land, bridges, ferries, grades, steepest, steep, sharp, tunnels }
   }
 
   // Rules for the track itself, wherever it runs.
@@ -417,9 +481,7 @@ export function createTrack({
         : [points[0], points.at(-1)!].some(water)
           ? 'Start and finish on land.'
           : trackError(s, points, line, bridge) ||
-            (bendsAtStation(s, line.edges)
-              ? 'Track runs straight through a station. Turn or branch off outside it.'
-              : '') ||
+            shapeError(s, line.edges) ||
             (!line.cost
               ? 'There is already track here.'
               : budgetError(s, line.cost, Math.max(0, 2 - stationCount(s))))
@@ -477,18 +539,22 @@ export function createTrack({
     return true
   }
 
-  // The rest of a line with a trestle, a tunnel or a ferry in it can still have
-  // two tracks.
-  const takesTwo = ([, , , , works]: Track) =>
+  // The rest of a line with a trestle, a tunnel, a ferry or a right angle in it can
+  // still have two tracks (M 54).
+  const cornered = (s: State, [a, b]: Track) =>
+    sharpTurns(s).has(a) || sharpTurns(s).has(b)
+  const takesTwo = (s: State, line: Track) =>
+    !cornered(s, line) && roomForTwo(line)
+  const roomForTwo = ([, , , , works]: Track) =>
     works !== 'tunnel' &&
     works !== 'ferry' &&
     (!works || bridgeType(works).double)
-  const toDouble = (lines: Track[]) =>
-    lines.filter((line) => !line[3] && takesTwo(line))
+  const toDouble = (s: State, lines: Track[]) =>
+    lines.filter((line) => !line[3] && takesTwo(s, line))
 
   // A second track along these pieces, where there is room for one.
   function doublingQuote(s: State, pieces: Track[]) {
-    const lines = toDouble(pieces)
+    const lines = toDouble(s, pieces)
     const cost = Math.round(
       lines.reduce(
         (sum, [a, b, , , bridge]) => sum + priceOfTrack(s, a, b, bridge),
@@ -507,6 +573,8 @@ export function createTrack({
             : ''
           : !single.length
             ? 'There are two tracks here already.'
+            : single.some((line) => cornered(s, line))
+              ? 'A right angle turn carries one track.'
             : works.has('tunnel')
               ? 'A tunnel carries one track.'
               : works.has('ferry')
@@ -572,6 +640,7 @@ export function createTrack({
   return {
     trespass,
     straightAt,
+    cornered,
     plainCost,
     landCost,
     edgeCost,

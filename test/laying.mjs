@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { engineModel } from '../src/engines/engines.ts'
 import { valley } from '../src/maps/scenarios.ts'
 
 const sim = createSimulation(valley)
@@ -11,7 +12,8 @@ const line = [towns[pine].p, towns[mill].p]
 test('track runs anywhere on land and branches without a station', () => {
   const s = sim.fresh()
   assert.ok(sim.layTrack(s, [cell(6, 5), cell(7, 5)]))
-  assert.ok(sim.layTrack(s, [cell(7, 5), cell(7, 7)]))
+  assert.ok(sim.layTrack(s, [cell(7, 5), cell(9, 5)]))
+  assert.ok(sim.layTrack(s, [cell(8, 5), cell(9, 6)]))
   assert.ok(s.stations.every((p) => p < 0))
   const river = [...Array(valley.cols * valley.rows).keys()].find(sim.water)
   assert.match(sim.trackQuote(s, [river - 1, river]).error, /on land/)
@@ -78,7 +80,7 @@ test('track runs straight through a station', () => {
   assert.ok(sim.layTrack(s, [p, cell(8, 6)]))
   // Nothing more fits there, but a line can branch off beside it.
   assert.match(sim.trackQuote(s, [p, cell(6, 7)]).error, /straight/)
-  assert.ok(sim.layTrack(s, [cell(7, 6), cell(7, 8)]))
+  assert.ok(sim.layTrack(s, [cell(7, 6), cell(8, 7)]))
   assert.doesNotThrow(() => sim.restore(JSON.stringify(s)))
 })
 
@@ -88,4 +90,63 @@ test('a station needs straight track or the end of a line', () => {
   assert.match(sim.stationQuote(s, cell(6, 6), 1).error, /straight track/)
   assert.equal(sim.stationQuote(s, cell(5, 6), 1).error, '')
   assert.equal(sim.stationQuote(s, cell(6, 8), 1).error, '')
+})
+
+// The pictures in the original's manual (M 51), around the square 6, 6.
+test('track takes the shapes of the original and no others', () => {
+  const west = cell(5, 6), east = cell(7, 6), p = cell(6, 6)
+  const quote = (...lines) => {
+    const s = sim.fresh(6000000)
+    for (const line of lines.slice(0, -1)) assert.ok(sim.layTrack(s, line))
+    return sim.trackQuote(s, lines.at(-1)).error
+  }
+  for (const to of [east, cell(7, 5), cell(7, 7), cell(6, 5), cell(6, 7)])
+    assert.equal(quote([west, p, to]), '')
+  for (const to of [cell(5, 5), cell(5, 7)])
+    assert.match(quote([west, p, to]), /turn back/)
+  for (const to of [cell(5, 5), cell(7, 5), cell(5, 7), cell(7, 7)])
+    assert.equal(quote([west, p, east], [p, to]), '')
+  for (const to of [cell(6, 5), cell(6, 7)])
+    assert.match(quote([west, p, east], [p, to]), /gentle angle/)
+  // A Y, and a branch off a bend.
+  assert.match(quote([west, p, cell(7, 5)], [p, cell(7, 7)]), /gentle angle/)
+  // A second branch, and crossings on a square and between squares.
+  assert.match(quote([west, p, east], [p, cell(7, 5)], [p, cell(7, 7)]), /only one line/)
+  assert.match(quote([west, p, east], [cell(6, 5), p, cell(6, 7)]), /cannot cross/)
+  assert.match(quote([west, cell(6, 7)], [p, cell(5, 7)]), /cannot cross/)
+})
+
+test('a right angle slows trains and keeps one track', () => {
+  const s = sim.fresh(6000000)
+  const [a, b, c] = [cell(3, 8), cell(6, 8), cell(6, 11)]
+  assert.ok(sim.layTrack(s, [a, b, c]))
+  const american = engineModel('american')
+  const time = (path) => sim.tripTime(s, path, american, 3)
+  const level = [a, cell(4, 8), cell(5, 8), b]
+  const turning = [cell(5, 8), b, cell(6, 9)]
+  assert.equal(sim.turnAt(...turning), 2)
+  assert.equal(sim.turnAt(...level.slice(0, 3)), 0)
+  assert.ok(time(turning) > time(level.slice(0, 3)))
+  assert.match(sim.doubleQuote(s, turning).error, /right angle/)
+  const { lines, error } = sim.doubleQuote(s, [...level, cell(6, 9), cell(6, 10), c])
+  assert.equal(error, '')
+  assert.equal(lines.length, 4)
+  // Nor can the end of a double line turn that way later.
+  assert.ok(sim.layTrack(s, [cell(8, 11), cell(10, 11)]))
+  assert.ok(sim.doubleAlong(s, [cell(9, 11), cell(10, 11)]))
+  assert.match(sim.trackQuote(s, [cell(10, 11), cell(10, 12)]).error, /Two tracks/)
+})
+
+test('a triangle lets trains leave a spur both ways', () => {
+  const s = sim.fresh(6000000)
+  // A spur south from a line running west to east.
+  assert.ok(sim.layTrack(s, [cell(2, 8), cell(9, 8)]))
+  assert.ok(sim.layTrack(s, [cell(6, 8), cell(5, 9), cell(5, 12)]))
+  assert.ok(sim.layTrack(s, [cell(3, 8), cell(5, 10)]))
+  for (const end of [cell(2, 8), cell(9, 8)]) {
+    const path = sim.route(s, cell(5, 12), end)
+    assert.equal(path.at(-1), end)
+    for (let i = 2; i < path.length; i++)
+      assert.ok(sim.turnAt(...path.slice(i - 2, i + 1)) < 2)
+  }
 })

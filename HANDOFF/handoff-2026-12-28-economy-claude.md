@@ -27,6 +27,7 @@
 
 - **Removing track** is in the Build track panel, as a switch between Lay track and Remove track. The map marks in red what would go. It is no longer on the Signals tab. The owner asked for it there and not as a button above the map.
 - **Track runs straight through the player's stations.** No bends or branches at one, whether the track or the station comes first (`straightAt` in `src/sim/track.ts`). Rivals' own lines do not follow this rule.
+- **Track takes the original's shapes** (M 50–51, `shapeError` in `src/sim/track.ts`): no hairpins, crossings, T or Y on one square. A right angle slows trains and keeps one track. Gentle bends cost nothing, unlike in R. Still open: whether trains may turn back at a switch.
 
 Already live from earlier the same day: the source sorted into folders, and the **Industry** button for paying for an industry at any suitable place.
 

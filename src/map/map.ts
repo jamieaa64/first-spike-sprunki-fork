@@ -1,12 +1,13 @@
 import { waiting, type Board } from './board'
 import { industryType } from '../rules/growth.ts'
 import { called } from '../rules/iron'
-import { goods, makesOf, turnsOf, type Cargo, type Catchment, type Industry } from '../rules/market'
+import { goods, makesOf, type Cargo, type Catchment } from '../rules/market'
 import { seats } from '../rules/passengers'
 import type { Block } from '../rules/signals'
 import { isSteam, profile } from '../engines/locomotives'
 import Phaser from 'phaser'
 import { createMarks } from './resource-marks'
+import { drawIndustry, industryColor } from './industry-art'
 import { wares } from './wares'
 import type { State, Edge, Simulation } from '../sim/sim'
 import {
@@ -56,9 +57,6 @@ export type MapTarget = {
   cargo?: Cargo
 }
 
-// An industry has the color of what it makes. One that only buys is gray.
-const industryColor = ({ output }: Industry) =>
-  output ? goods[output].color : '#8d9695'
 export function launch(
   sim: Simulation,
   state: State,
@@ -285,10 +283,17 @@ export function launch(
       a + i < cols &&
       b + j < rows &&
       !sim.sea(cell(a + i, b + j))
-    if (dry(-1, 0)) rect(0, 0, 4, size, '#efd38c')
-    if (dry(1, 0)) rect(size - 4, 0, 4, size, '#efd38c')
-    if (dry(0, -1)) rect(0, 0, size, 4, '#efd38c')
-    if (dry(0, 1)) rect(0, size - 4, size, 4, '#efd38c')
+    // Shelves of shallow water with broken surf along the sand.
+    const start = 9 + (p % 11)
+    for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      if (!dry(i, j)) continue
+      for (const [depth, color] of [[9, '#56abae'], [6, '#9ad4bd'], [4, '#efd38c']] as const) {
+        if (i) rect(i < 0 ? 0 : size - depth, 0, depth, size, color)
+        else rect(0, j < 0 ? 0 : size - depth, size, depth, color)
+      }
+      if (i) rect(i < 0 ? 6 : size - 7, start, 1, 10, '#dcf2d0')
+      else rect(start, j < 0 ? 6 : size - 7, 10, 1, '#dcf2d0')
+    }
   }
   // A river square of a region runs to the middle of each water square beside it.
   function stream(p: number) {
@@ -419,14 +424,11 @@ export function launch(
       if (block === 'village') village()
       if (block === 'city') city()
       if (site) {
-        // A workshop, grain barn, mine or timber yard behind the town marker.
-        rect(4, 12, 32, 18, '#72533c')
-        rect(5, 13, 30, 14, industryColor(site))
-        rect(2, 8, 36, 5, '#573b30')
-        if (turnsOf(site).length) rect(28, 2, 5, 11, '#433d34')
-        else rect(7, 5, 26, 4, '#9d472c')
-        rect(6, 16, 4, 5, '#ffdb89')
-        rect(30, 16, 4, 5, '#ffdb89')
+        // Packed earth beneath the building. The sprite is drawn over the grid.
+        rect(5, 26, 31, 8, '#988356')
+        rect(3, 25, 31, 6, '#e4c68c')
+        rect(7, 31, 4, 1, '#70543a')
+        rect(25, 32, 7, 1, '#70543a')
       }
       ctx.restore()
     }
@@ -1125,11 +1127,12 @@ export function launch(
       if (centers.has(p)) {
         const at = beside(p)
         if (!at) continue
-        // A roof and a chimney tell it from the marker, whose color is close.
-        if (turnsOf(industry).length) rect(at.a + 4, at.b - 17, 5, 8, '#433d34')
-        rect(at.a - 9, at.b - 9, 18, 18, '#28382d')
-        rect(at.a - 6, at.b - 5, 12, 11, industryColor(industry))
-        rect(at.a - 12, at.b - 11, 24, 6, '#573b30')
+        if (far || resources) {
+          rect(at.a - 9, at.b - 9, 18, 18, '#28382d')
+          rect(at.a - 6, at.b - 5, 12, 11, industryColor(industry))
+        } else {
+          drawIndustry(ctx, industry, at.a, at.b, reduced.matches ? null : state.time)
+        }
         hit(at.a - 11, at.b - 11, 22, 22, { p, cargo: makesOf(industry)[0] })
         continue
       }
@@ -1140,8 +1143,11 @@ export function launch(
         siteRings.push({ a, b, made: !!tracedHere.makes.length })
       // Pale under a mark, since a dark edge would look like the frame of what
       // is bought.
-      rect(a - 12, b - 12, 24, 24, resources ? '#f4ead0' : '#28382d')
-      if (!resources) rect(a - 9, b - 9, 18, 18, industryColor(industry))
+      if (resources) rect(a - 12, b - 12, 24, 24, '#f4ead0')
+      else if (far) {
+        rect(a - 12, b - 12, 24, 24, '#28382d')
+        rect(a - 9, b - 9, 18, 18, industryColor(industry))
+      } else drawIndustry(ctx, industry, a, b, reduced.matches ? null : state.time)
       ctx.font = 'bold 15px Georgia'
       ctx.textAlign = 'center'
       const name = called(industry.name, sim.year(state))
@@ -1260,18 +1266,13 @@ export function launch(
       ctx.save()
       ctx.translate(a * (1 - grow), b * (1 - grow))
       ctx.scale(grow, grow)
-      rect(a - 10, b - 10, 20, 20, '#243c34')
-      rect(
-        a - 7,
-        b - 7,
-        14,
-        14,
-        q >= 0
-          ? '#fef6d9'
-          : rural
-            ? goods[industry[i].outputs[0]].color
-            : '#e7b74f',
-      )
+      const site = rural && q < 0 && !far && !resources && tiles[center]?.site
+      if (site) drawIndustry(ctx, site, a, b, null)
+      else {
+        rect(a - 10, b - 10, 20, 20, '#243c34')
+        const paint = q >= 0 ? '#fef6d9' : rural ? goods[industry[i].outputs[0]].color : '#e7b74f'
+        rect(a - 7, b - 7, 14, 14, paint)
+      }
       if (q >= 0) {
         rect(a - 12, b - 12, 24, 6, built ? '#ad391d' : rivalColors[rival])
         rect(a - 3, b, 6, 7, '#623d25')
@@ -1644,7 +1645,14 @@ export function launch(
         ctx.lineWidth = 3
         ctx.stroke()
       }
+      const steam = isSteam(train.engine)
       rect(-7, -6, 19, 12, '#242827')
+      if (steam && !far) {
+        rect(1, -5, 9, 10, profile(train.engine).paint)
+        rect(1, -4, 9, 2, '#f8e5ae')
+        rect(3, -5, 1, 10, '#d89648')
+        rect(1, 3, 9, 2, '#121621')
+      }
       // A high-speed set has a long nose.
       if (profile(train.engine).shape === 'highspeed') {
         rect(-9, -6, 24, 12, profile(train.engine).paint)
@@ -1663,21 +1671,19 @@ export function launch(
         train.held === null &&
         !train.broken &&
         !train.aside &&
-        isSteam(train.engine)
+        steam
       ) {
         for (let i = 0; i < 4; i++) {
           const age = (state.time * 1.35 + i / 4) % 1
-          ctx.beginPath()
-          ctx.arc(
-            stack.x - age * 15,
-            stack.y - 26 * age,
-            2 + age * 5,
-            0,
-            2 * Math.PI,
-          )
-          ctx.fillStyle = `rgba(255,250,224,${0.84 * (1 - age)})`
-          ctx.fill()
+          const x = Math.round(stack.x - age * 15)
+          const y = Math.round(stack.y - age * 26)
+          const r = 2 + Math.floor(age * 5)
+          ctx.globalAlpha = 0.9 * (1 - age)
+          rect(x - r, y - 1, r * 2, r, '#b6a2a0')
+          rect(x - r, y - r + 2, r * 2, r, '#efdbc3')
+          rect(x - r + 1, y - r, r, 2, '#fffade')
         }
+        ctx.globalAlpha = 1
       }
       let last = earnings.get(train)
       if (!last || last.total !== train.revenue) {

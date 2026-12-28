@@ -245,13 +245,15 @@ export function chapters(f: Facts): Chapter[] {
             'On the Build tab, drag from the end of your line or tap the next square. Go back over it to take it up. Nothing is paid until you press Build track.',
             'A line can start and end on any land and can branch off your own track, though not in the middle of a bridge or ferry. Running over your own track again is free. You cannot share or cross a rival’s track.',
             'Track runs straight through a station. Lines turn or branch off outside it, and a new station needs a straight piece of track or the end of a line.',
+            'One line can branch off at a square, from straight track and at a gentle angle. Track cannot cross your own or turn back on itself. To let trains leave a spur both ways, join it to the line twice, in a triangle.',
+            'A right angle is the sharpest turn. Trains slow down there, and it carries one track. Two gentle bends are quicker.',
             ...(f.region
               ? [
                   'A square of a town costs more to build on than open country, and a city square most. A line that stops at the edge of a town is cheaper, and a station there serves the squares in its area.',
                 ]
               : []),
           ],
-          words: 'build rail line undo clear branch switch',
+          words: 'build rail line undo clear branch switch curve corner junction crossing wye triangle',
         },
         {
           heading: 'Hills and grades',
@@ -292,7 +294,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Double track',
           text: [
             `Second track on the Build tab lays another track beside yours, square by square. It costs ${doublingRate === 0.5 ? 'half' : 'part'} of what the first did and doubles the upkeep.`,
-            'With signals on, double track lets two trains into a block, and lets trains meet. Trestles, tunnels and ferries keep one track.',
+            'With signals on, double track lets two trains into a block, and lets trains meet. Trestles, tunnels, ferries and right angle turns keep one track.',
           ],
           words: 'second two tracks passing',
         },

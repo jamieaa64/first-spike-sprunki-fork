@@ -1,7 +1,7 @@
 // The way between two squares and how long it takes, with tunnels and bridges
 // that a flood has taken.
 import type { Track, Edge, State } from './state.ts'
-import { climb } from '../rules/grades.ts'
+import { climb, curve, slowest } from '../rules/grades.ts'
 import {
   type Engine,
   engineModel,
@@ -22,6 +22,8 @@ export function createRoutes({
   heights,
   distance,
   valid,
+  x,
+  y,
 }: LandPart) {
   const washed = (s: State, a: number, b: number) =>
     !!s.washout?.some(([u, v]) => key(u, v) === key(a, b))
@@ -111,24 +113,45 @@ export function createRoutes({
     strain: 1,
   }
 
-  // The time a segment takes, measured in tiles of level track. A tunnel is
-  // level. Without a train's own pull it is that of an ordinary one.
-  const effort = (u: number, v: number, tunnel: boolean, pull = ordinary) =>
+  // How far a line turns at a square on its way from one neighbor to another, in
+  // steps of 45 degrees: 0 is straight on, 2 a right angle and 4 back again.
+  function turnAt(from: number, p: number, to: number) {
+    const heading = (a: number, b: number) =>
+      Math.round((Math.atan2(y(b) - y(a), x(b) - x(a)) * 4) / Math.PI)
+    const turn = Math.abs(heading(from, p) - heading(p, to)) % 8
+    return Math.min(turn, 8 - turn)
+  }
+
+  // The time a segment takes, measured in tiles of level track, with the turn into
+  // it from the square before. A tunnel is level. Without a train's own pull it is
+  // that of an ordinary one.
+  const effort = (
+    u: number,
+    v: number,
+    tunnel: boolean,
+    pull = ordinary,
+    before?: number,
+  ) =>
     distance(u, v) *
     (isFerry(u, v)
       ? pull.ferry
-      : tunnel
-        ? 1
-        : 1 + pull.strain * (climb(grade(u, v)) - 1))
+      : 1 +
+        pull.strain *
+          (Math.min(
+            slowest,
+            climb(tunnel ? 0 : grade(u, v)) +
+              (before === undefined ? 0 : curve(turnAt(before, u, v))),
+          ) -
+            1))
 
-  // Where track leads from each square, and the time that takes.
-  type Graph = Map<number, [to: number, time: number][]>
+  // Where track leads from each square, and whether through a tunnel.
+  type Graph = Map<number, [to: number, tunnel: boolean][]>
 
   function graph(track: Track[]) {
     const links: Graph = new Map()
     const link = (from: number, to: number, tunnel: boolean) => {
       if (!links.has(from)) links.set(from, [])
-      links.get(from)!.push([to, effort(from, to, tunnel)])
+      links.get(from)!.push([to, tunnel])
     }
     for (const [u, v, , , works] of track) {
       link(u, v, works === 'tunnel')
@@ -138,7 +161,8 @@ export function createRoutes({
   }
 
   // The quickest way for an ordinary train, which can go around a hill. Every
-  // train takes it, whatever its engine.
+  // train takes it, whatever its engine. Each square keeps one best way to it, so
+  // where two ways differ by no more than a turn it may pick the other.
   function search(links: Graph, start: number, end: number): number[] {
     if (!valid(start) || !valid(end) || start === end) return []
     const dist = new Map([[start, 0]]),
@@ -154,8 +178,8 @@ export function createRoutes({
         return path
       }
       open.delete(p)
-      for (const [n, time] of links.get(p) ?? []) {
-        const d = dist.get(p)! + time
+      for (const [n, tunnel] of links.get(p) ?? []) {
+        const d = dist.get(p)! + effort(p, n, tunnel, ordinary, prev.get(p))
         if (d < (dist.get(n) ?? Infinity)) {
           dist.set(n, d)
           prev.set(n, p)
@@ -174,7 +198,7 @@ export function createRoutes({
       .slice(1)
       .reduce(
         (sum, p, i) =>
-          sum + effort(path[i], p, isTunnel(s, path[i], p), pull),
+          sum + effort(path[i], p, isTunnel(s, path[i], p), pull, path[i - 1]),
         0,
       )
 
@@ -194,6 +218,7 @@ export function createRoutes({
         path[i],
         isTunnel(s, path[i - 1], path[i]),
         pull,
+        path[i - 2],
       )
       const far = distance(path[i - 1], path[i])
       if (left < cost) return along + (far * left) / cost
@@ -224,6 +249,7 @@ export function createRoutes({
     pathBetween,
     route,
     grade,
+    turnAt,
     effort,
     pathLength,
     pathEffort,

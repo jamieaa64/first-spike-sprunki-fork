@@ -344,7 +344,7 @@ Start with timber from Pine Ridge to Mill Creek. Kingsport buys the paper made f
 | Mill Creek ↔ Iron Hill | $510,000 | 2 / 0 | 26s | $1,256.80 | Paper, Food | — |
 | Mill Creek ↔ Birch Camp | $320,000 | 0 / 0 | 17s | — | — | Timber |
 | Mill Creek ↔ Meadow Farm | $610,000 | 2 / 0 | 35s | — | — | Grain |
-| Fairfield ↔ Kingsport | $730,000 | 2 / 0 | 44s | $1,677.35 | Grain, Merchandise | Food, Steel |
+| Fairfield ↔ Kingsport | $730,000 | 2 / 0 | 46s | $1,622.82 | Grain, Merchandise | Food, Steel |
 | Fairfield ↔ Iron Hill | $725,000 | 1 / 0 | 44s | $1,785.56 | Merchandise | — |
 | Kingsport ↔ Iron Hill | $420,000 | 0 / 0 | 25s | $1,127.14 | Food | Coal |
 | Kingsport ↔ Meadow Farm | $300,000 | 0 / 0 | 15s | — | — | Grain |
