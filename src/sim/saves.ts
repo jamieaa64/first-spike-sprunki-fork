@@ -519,7 +519,8 @@ export function createSaves(
         load.from !== load.to &&
         (t.type !== 'limited' ||
           t.stops.some((stop) => stop.town === load.to) ||
-          (t.at === -2 && s.stations[load.to] === t.path.at(-1))) &&
+          // It keeps a load for the town it was bound for when its route changed.
+          (t.at === -2 && (t.sent >= 0 || s.stations[load.to] === t.path.at(-1)))) &&
         Number.isInteger(load.amount) &&
         load.amount > 0 &&
         load.amount <= carSize(cargo) &&

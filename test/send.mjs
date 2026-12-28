@@ -124,3 +124,30 @@ test('trains sent about at random stay on the track, apart and loadable', () => 
   }
   assert.ok(sent > 500, String(sent))
 })
+
+test('sending a train back and forth does not move it', () => {
+  const { sim, s, t, a, b } = line()
+  until(sim, s, () => out(t) && t.path.at(-1) === s.stations[b])
+  assert.ok(sim.send(s, t.id, a))
+  const { path, duration } = structuredClone(t)
+  for (let i = 0; i < 20; i++) {
+    assert.ok(sim.send(s, t.id, b))
+    assert.ok(sim.send(s, t.id, a))
+  }
+  assert.equal(t.path.length, path.length)
+  assert.ok(t.duration >= duration)
+})
+
+test('a train rerouted and sent elsewhere under way can still be saved', () => {
+  const { sim, s, t, a, b, c } = line()
+  assert.ok(sim.reroute(s, t.id, shuttle(a, c, 'Passengers')))
+  until(sim, s, () => out(t) && t.cars.some(({ load }) => load?.to === c))
+  assert.ok(sim.reroute(s, t.id, shuttle(a, b, 'Passengers')))
+  assert.equal(t.at, -2)
+  // Track can still be asked about.
+  assert.doesNotThrow(() => sim.removalQuote(s, ...s.track[0].slice(0, 2)))
+  assert.ok(sim.send(s, t.id, a))
+  assert.doesNotThrow(() => sim.restore(JSON.stringify(s)))
+  until(sim, s, () => !t.moving)
+  assert.doesNotThrow(() => sim.restore(JSON.stringify(s)))
+})

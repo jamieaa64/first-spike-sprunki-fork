@@ -1,6 +1,7 @@
 // Taking up track.
 import type { Track, State, StatePart } from './state.ts'
 import { pace } from '../rules/finance.ts'
+import type { Train } from '../rules/trains.ts'
 import { engineModel } from '../engines/engines.ts'
 import type { SignalsPart } from './signals.ts'
 import type { LandPart } from './land.ts'
@@ -69,6 +70,9 @@ export function createRemoval({
       return left.length === 2 && turnAt(left[0], p, left[1]) > 2
     })
 
+  // Where a train calls next. One whose route changed under way starts at the top.
+  const nextStop = (t: Train) => t.stops[(Math.max(-1, t.at) + 1) % t.stops.length]
+
   // The land is sold. What was built on it is not.
   function removalQuote(s: State, p: number, q: number) {
     const lines = stretches(s, p).find((lines) =>
@@ -92,7 +96,7 @@ export function createRemoval({
         : ''
     for (const t of s.trains) {
       if (error) break
-      const { town } = t.stops[(t.at + 1) % t.stops.length]
+      const { town } = nextStop(t)
       if (t.moving && crosses(t.path, gone))
         error = `Train ${t.id} is on its way over this track.`
       else if (
@@ -127,7 +131,7 @@ export function createRemoval({
       else if (crosses(t.path, gone)) {
         // A standing train keeps the leg that brought it here. Show it the
         // next one instead.
-        const { town } = t.stops[(t.at + 1) % t.stops.length]
+        const { town } = nextStop(t)
         t.path = route(s, here(t), s.stations[town])
         t.elapsed = 0
         t.duration = tripTime(s, t.path, engineModel(t.engine)!, t.cars.length)

@@ -360,7 +360,8 @@ export function createTrains({
   // signal it waits at, and the square behind that.
   function turningPoint(s: State, t: Train) {
     let k = t.path.indexOf(t.last)
-    if (t.held === null) {
+    // One just turned has yet to leave its square.
+    if (t.held === null && t.elapsed > 0) {
       const along = covered(s, t, t.elapsed / t.duration)
       // Never past the signal ahead, which has not let it by.
       const end = t.path.indexOf(segment(s, t).to.p)
@@ -399,13 +400,27 @@ export function createTrains({
     if (t.moving) {
       const path = wayTo(s, t, town)
       const { k } = turningPoint(s, t)
-      countRun(s, t, pathLength(t.path.slice(0, k + 1)))
       const [start] = path
+      const model = engineModel(t.engine)!
+      // It starts again from a whole square, so the way to that square is added to
+      // the trip. Otherwise turning it over and over would move it for nothing.
+      const gone = t.elapsed / t.duration
+      const skipped =
+        t.held === null && t.elapsed > 0
+          ? Math.abs(
+              pathLength(t.path.slice(0, t.path.indexOf(start) + 1)) -
+                covered(s, t, gone),
+            )
+          : 0
+      const owed =
+        (skipped / pathLength(t.path)) * t.duration +
+        Math.max(0, t.duration - tripTime(s, t.path, model, t.cars.length)) * (1 - gone)
+      countRun(s, t, pathLength(t.path.slice(0, k + 1)))
       // It asks again before it enters another block.
       const stop = t.held !== null || signal(s, start)
       t.path = path
       t.elapsed = 0
-      t.duration = tripTime(s, path, engineModel(t.engine)!, t.cars.length)
+      t.duration = tripTime(s, path, model, t.cars.length) + Math.round(owed)
       t.last = start
       t.held = stop ? (t.held ?? Math.floor(s.time)) : null
       if (stop) t.forced = false
@@ -560,6 +575,12 @@ export function createTrains({
         car.load = null
         paid = true
       }
+    // Sent elsewhere after its route changed, it has no more use for a load that
+    // neither this town nor its route takes.
+    if (t.type === 'limited')
+      for (const car of t.cars)
+        if (car.load && !t.stops.some((stop) => stop.town === car.load!.to))
+          unload(s, t, car)
     if (paid) t.trips++
     if (paid || t.revenue > takings)
       arrived?.({
