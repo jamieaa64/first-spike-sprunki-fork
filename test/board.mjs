@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { board, squareInfo, lay, waiting } from '../src/board.ts'
-import { moments } from '../src/moments.ts'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { bend, valley } from '../src/scenarios.ts'
+import { board, squareInfo, lay, waiting } from '../src/map/board.ts'
+import { moments } from '../src/screens/moments.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { bend, valley } from '../src/maps/scenarios.ts'
 
 test('every map square agrees with terrain, sites and station reach', () => {
   for (const map of [valley, bend]) {

@@ -1,17 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { stopTime } from '../src/trains.ts'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
-import { rate } from '../src/pay.ts'
+import { stopTime } from '../src/rules/trains.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
+import { rate } from '../src/rules/pay.ts'
 import {
   engineShopPrice,
   shopPrice,
   stationSizes,
-} from '../src/stations.ts'
-import { upkeep } from '../src/engines.ts'
-import { markets as makeMarkets } from '../src/market.ts'
-import { periodMonths } from '../src/books.ts'
+} from '../src/rules/stations.ts'
+import { upkeep } from '../src/engines/engines.ts'
+import { markets as makeMarkets } from '../src/rules/market.ts'
+import { periodMonths } from '../src/rules/books.ts'
 
 // Three seconds a month, so a fiscal period ends every 72 seconds.
 const sim = createSimulation({ ...valley, secondsPerMonth: 3 })

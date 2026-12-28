@@ -149,7 +149,7 @@ Liberty to record: after 1910 the railways were a state monopoly, so rival priva
 
 ## 4. Locomotives
 
-**Current behavior**, unlike the rest of this page. The `africa` stock in [engines.ts](../src/engines.ts) holds these twenty-one types. The South Africa map sells them.
+**Current behavior**, unlike the rest of this page. The `africa` stock in [engines.ts](../src/engines/engines.ts) holds these twenty-one types. The South Africa map sells them.
 
 The original has no South African engines, so the values are our own. The real figures were read on 2026-12-26 in the full text of the English Wikipedia articles that each name links to, and not through a summary. The articles were not checked against the books they cite. **E** marks our estimate, **C** our calculation and **U** what is unverified. Pull is the tractive force in kilonewtons. For steam the articles give it at 75% of the boiler's pressure, and here it is turned into the 85% that other countries use, so that it compares with the other maps' engines. Weight is in metric tons, without the tender. In the columns after the speed in the game, the figure in brackets is what the method gives.
 

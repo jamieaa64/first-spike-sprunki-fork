@@ -8,8 +8,8 @@ import {
   jamShare,
   type Order,
   towerPrice,
-} from '../signals.ts'
-import type { Train } from '../trains.ts'
+} from '../rules/signals.ts'
+import type { Train } from '../rules/trains.ts'
 import type { State, StatePart } from './state.ts'
 import type { RoutesPart } from './routes.ts'
 import type { LandPart } from './land.ts'

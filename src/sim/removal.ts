@@ -1,7 +1,7 @@
 // Taking up track.
 import type { Track, State, StatePart } from './state.ts'
-import { pace } from '../finance.ts'
-import { engineModel } from '../engines.ts'
+import { pace } from '../rules/finance.ts'
+import { engineModel } from '../engines/engines.ts'
 import type { SignalsPart } from './signals.ts'
 import type { LandPart } from './land.ts'
 import type { TrackPart } from './track.ts'

@@ -1,11 +1,11 @@
 // The map itself: squares, water, heights and where the places are. Nothing here
 // changes during a game.
-import { heading } from '../pay.ts'
-import { relief } from '../grades.ts'
-import { stocks, type Engine } from '../engines.ts'
-import { cash } from '../units.ts'
-import type { Scenario } from '../scenarios.ts'
-import { solemn } from '../surprises.ts'
+import { heading } from '../rules/pay.ts'
+import { relief } from '../rules/grades.ts'
+import { stocks, type Engine } from '../engines/engines.ts'
+import { cash } from '../rules/units.ts'
+import type { Scenario } from '../maps/scenarios.ts'
+import { solemn } from '../rules/surprises.ts'
 
 // On a region, the height at which hills become mountains.
 const mountainHeight = 5

@@ -8,7 +8,7 @@
 
 A card at the top of the window shows one step: its number, what to do and why. It stays in sight as the page scrolls and never locks or covers a part for good. **Skip step**, **Stop the lesson** and **Hide words** are always there, except that the last step has only **Finish the lesson**. A step done early is passed over. A step that is only about reading has **Got it**. Buttons in question get a red outline, and towns in question a ring on the map.
 
-The lesson and step are kept in the browser under the map's ID and `:lesson`, not in the save, so a reload goes on where it was. A new game, a loaded file, an earlier copy or a railway from another device on that map ends the lesson. The steps are data in `src/lesson.ts`, and `test/lesson.mjs` plays them through.
+The lesson and step are kept in the browser under the map's ID and `:lesson`, not in the save, so a reload goes on where it was. A new game, a loaded file, an earlier copy or a railway from another device on that map ends the lesson. The steps are data in `src/screens/lesson.ts`, and `test/lesson.mjs` plays them through.
 
 ### Your first railroad
 

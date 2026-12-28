@@ -78,20 +78,20 @@ Notes on the names and figures:
 
 | Type | Use | Paint | Drawing |
 | --- | --- | --- | --- |
-| GIPR Vulcan | The first passenger trains, Bombay to Thana, 1853 F | Green, brass dome E | [BritishSteam.vue](../src/BritishSteam.vue), nothing new |
+| GIPR Vulcan | The first passenger trains, Bombay to Thana, 1853 F | Green, brass dome E | [BritishSteam.vue](../src/engines/BritishSteam.vue), nothing new |
 | Fairy Queen | Light mail, later line building, to 1909 F | Green with brass E | BritishSteam, single wheel. A well tank under the boiler is hidden |
 | GIPR goods | Goods F (wheels and listing) | Black E | BritishSteam |
-| F class | Passengers and goods on metre gauge; one built at Ajmer in 1895 F | Black, red beam E | BritishSteam, or [AfricanSteam.vue](../src/AfricanSteam.vue) for its cowcatcher F |
+| F class | Passengers and goods on metre gauge; one built at Ajmer in 1895 F | Black, red beam E | BritishSteam, or [AfricanSteam.vue](../src/engines/AfricanSteam.vue) for its cowcatcher F |
 | Darjeeling B | The hill line to Darjeeling F | Blue with white lining from 1958, green at first F | BritishSteam with `saddle` |
 | EIR 4-4-0 | The East Indian's standard express F | Green, lined E | BritishSteam |
 | BESA SG | Goods F | Black E | BritishSteam |
 | BESA HPS | Mail and passengers F | Green or black E | BritishSteam. It has splashers, a full cab and a small cowcatcher F |
 | BESA HG | Goods; on the Khyber Pass into this century F | Black E | BritishSteam |
 | XB | Light expresses, not a success: frames cracked and it rode badly F | Black E | AfricanSteam, big wheels |
-| EF/1 | Goods and banking on the Western Ghats, called the crab F | Brown E | The `crocodile` shape in [Locomotive.vue](../src/Locomotive.vue). Nothing new but paint |
+| EF/1 | Goods and banking on the Western Ghats, called the crab F | Brown E | The `crocodile` shape in [Locomotive.vue](../src/engines/Locomotive.vue). Nothing new but paint |
 | EA/1 | The Deccan Queen and other expresses F | Brown E | **New:** a box cab with a two-axle truck at one end and one axle at the other. Or `rounded` as a stand-in |
 | XD | Light goods F | Black E | AfricanSteam |
-| N Garratt | 2,400 tons of coal up 1 in 100 F | Black E | [Garratt.vue](../src/Garratt.vue). Check that it takes eight driving wheels a side |
+| N Garratt | 2,400 tons of coal up 1 in 100 F | Black E | [Garratt.vue](../src/engines/Garratt.vue). Check that it takes eight driving wheels a side |
 | WP | The best trains of the 1950s–70s F. Bullet nose, often with a star F | Black with a silver nose and a band E | AfricanSteam. **New:** the bullet nose |
 | YP | Metre-gauge passengers F | Black with a red band E | AfricanSteam with deflectors E |
 | WG | Heavy goods F | Black E | AfricanSteam. Its nose like the WP's G |
@@ -107,14 +107,14 @@ Notes on the names and figures:
 
 ### What was drawn
 
-**Current behavior.** Four shapes are new: the bullet nose, the EA/1's uneven wheels, the two-part WAG-12 and the Vande Bharat's nose. The last three are in [IndianModern.vue](../src/IndianModern.vue). Sloped electric cabs were not made.
+**Current behavior.** Four shapes are new: the bullet nose, the EA/1's uneven wheels, the two-part WAG-12 and the Vande Bharat's nose. The last three are in [IndianModern.vue](../src/engines/IndianModern.vue). Sloped electric cabs were not made.
 
 | Drawing | Difference from the table above |
 | --- | --- |
 | All steam | No tender is drawn, as for every engine in the game |
 | Fairy Queen | A tall brass dome. The well tank is left out |
-| F class | [AfricanSteam.vue](../src/AfricanSteam.vue), for the cowcatcher |
-| HPS | [BritishSteam.vue](../src/BritishSteam.vue) gained a small cowcatcher |
+| F class | [AfricanSteam.vue](../src/engines/AfricanSteam.vue), for the cowcatcher |
+| HPS | [BritishSteam.vue](../src/engines/BritishSteam.vue) gained a small cowcatcher |
 | WP | A silver bullet nose without a star, and a silver band |
 | WG | The same nose in black. That it had one rests on general knowledge (G) |
 | EF/1 | The `crocodile` shape with three pairs of wheels at each end, as a C-C |
@@ -143,7 +143,7 @@ Notes on the names and figures:
 
 The method gives prices in money of 1872. On 2026-12-26 every price in the game changed to [the original's scale](research.md#money-over-time), with no inflation. That change set each engine by judgment and has no fixed factor. To follow it, each Indian price is what engines of about the same old price cost on the other maps now (C):
 
-1. Pair every other engine's old price with its new one, from the history of `src/engines.ts`.
+1. Pair every other engine's old price with its new one, from the history of `src/engines/engines.ts`.
 2. For each Indian price in the old money, take the nine engines nearest to it, and any that are just as near.
 3. Take the middle one of their new prices, to the nearest 5,000.
 

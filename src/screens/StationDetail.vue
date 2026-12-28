@@ -2,10 +2,10 @@
 // One station or town in full: what it supplies and buys, its shops and trains
 // to start.
 import { computed, ref, watch } from 'vue'
-import Chain from '../Chain.vue'
-import Supply from '../Supply.vue'
-import TrainStrip from '../TrainStrip.vue'
-import type { Cargo } from '../market'
+import Chain from './Chain.vue'
+import Supply from './Supply.vue'
+import TrainStrip from './TrainStrip.vue'
+import type { Cargo } from '../rules/market'
 import {
   amenities,
   amenityKinds,
@@ -13,9 +13,9 @@ import {
   shopPrice,
   stationSize,
   type Amenity,
-} from '../stations'
-import type { State } from '../sim'
-import { useUi } from '../ui'
+} from '../rules/stations'
+import type { State } from '../sim/sim'
+import { useUi } from './ui'
 import { useCallers, warShare } from './station'
 
 const props = defineProps<{ i: number }>()

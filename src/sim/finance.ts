@@ -17,7 +17,7 @@ import {
   judge,
   patience,
   warning,
-} from '../finance.ts'
+} from '../rules/finance.ts'
 import { type Edge, player, type State, type StatePart } from './state.ts'
 import {
   type Holdings,
@@ -26,10 +26,10 @@ import {
   receipts,
   openBook,
   months,
-} from '../books.ts'
+} from '../rules/books.ts'
 import { achieve } from './achievements.ts'
-import { embezzled } from '../books.ts'
-import { doublingRate, towerPrice } from '../signals.ts'
+import { embezzled } from '../rules/books.ts'
+import { doublingRate, towerPrice } from '../rules/signals.ts'
 import {
   stationSize,
   engineShopPrice,
@@ -37,10 +37,10 @@ import {
   amenities,
   amenityKinds,
   depot,
-} from '../stations.ts'
-import { engineModel, upkeep, overdraftRate } from '../engines.ts'
-import { excuse } from '../surprises.ts'
-import { type Rival, rivalTrains, transfer as transferSize } from '../rivals.ts'
+} from '../rules/stations.ts'
+import { engineModel, upkeep, overdraftRate } from '../engines/engines.ts'
+import { excuse } from '../rules/surprises.ts'
+import { type Rival, rivalTrains, transfer as transferSize } from '../rules/rivals.ts'
 import {
   stakeLimit,
   yearPoints,
@@ -48,9 +48,9 @@ import {
   difficultyFactor,
   type Level,
   career,
-} from '../career.ts'
-import type { Scenario } from '../scenarios.ts'
-import type { Meeting, Earnings } from '../periodcard.ts'
+} from '../rules/career.ts'
+import type { Scenario } from '../maps/scenarios.ts'
+import type { Meeting, Earnings } from '../rules/periodcard.ts'
 import type { LandPart } from './land.ts'
 import type { PlacesPart } from './places.ts'
 import type { TrackPart } from './track.ts'

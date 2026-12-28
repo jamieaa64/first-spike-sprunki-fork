@@ -9,11 +9,11 @@ import {
   strain,
   travelSeconds,
   upkeep,
-} from '../src/engines.ts'
-import { climb } from '../src/grades.ts'
-import { isSteam, profile } from '../src/locomotives.ts'
-import { rate } from '../src/pay.ts'
-import { mph, unbroken } from '../src/units.ts'
+} from '../src/engines/engines.ts'
+import { climb } from '../src/rules/grades.ts'
+import { isSteam, profile } from '../src/engines/locomotives.ts'
+import { rate } from '../src/rules/pay.ts'
+import { mph, unbroken } from '../src/rules/units.ts'
 
 const { africa } = stocks
 const sold = (year) => catalog(year, africa)
@@ -136,7 +136,7 @@ test('South African engines cost about as much as others of their day', () => {
 })
 
 test('each South African engine has a drawing of its own, with the right wheels', () => {
-  const modern = readFileSync('src/AfricanModern.vue', 'utf8')
+  const modern = readFileSync('src/engines/AfricanModern.vue', 'utf8')
   const looks = new Set()
   for (const { id, name } of africa) {
     const p = profile(id)

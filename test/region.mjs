@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { eastern, england, europe, startingIn, western } from '../src/scenarios.ts'
-import { catalog, engineModel } from '../src/engines.ts'
-import { industryType } from '../src/growth.ts'
-import { catchment } from '../src/market.ts'
-import { fullTrain, routeIncome } from '../src/rivals.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { eastern, england, europe, startingIn, western } from '../src/maps/scenarios.ts'
+import { catalog, engineModel } from '../src/engines/engines.ts'
+import { industryType } from '../src/rules/growth.ts'
+import { catchment } from '../src/rules/market.ts'
+import { fullTrain, routeIncome } from '../src/rules/rivals.ts'
 
 const east = createSimulation(eastern)
 const sim = east

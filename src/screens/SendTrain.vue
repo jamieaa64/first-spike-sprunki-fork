@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Where a train goes next, and orders to go somewhere else out of turn.
 import { computed } from 'vue'
-import type { Train } from '../trains'
-import { useUi } from '../ui'
+import type { Train } from '../rules/trains'
+import { useUi } from './ui'
 
 const props = defineProps<{ train: Train }>()
 const { sim, state, towns, heading, sendTrain, pickTarget, viewTown } = useUi()

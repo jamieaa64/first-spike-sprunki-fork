@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { bend, valley } from '../src/scenarios.ts'
-import { blocksOf } from '../src/signals.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { bend, valley } from '../src/maps/scenarios.ts'
+import { blocksOf } from '../src/rules/signals.ts'
 
 function line() {
   const sim = createSimulation(valley)

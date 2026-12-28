@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // For a train that set a speed record and has earned a name.
 import { ref } from 'vue'
-import { trainNameLimit, type Train } from '../trains'
-import { useUi } from '../ui'
+import { trainNameLimit, type Train } from '../rules/trains'
+import { useUi } from './ui'
 
 const props = defineProps<{ train: Train }>()
 const { sim, state, save } = useUi()

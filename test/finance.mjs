@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
-import { createSimulation, depot, shuttle } from '../src/sim.ts'
-import { bend, valley } from '../src/scenarios.ts'
-import { closing, receipts } from '../src/books.ts'
+import { createSimulation, depot, shuttle } from '../src/sim/sim.ts'
+import { bend, valley } from '../src/maps/scenarios.ts'
+import { closing, receipts } from '../src/rules/books.ts'
 import {
   bondRate,
   bondValue,
@@ -15,11 +15,11 @@ import {
   saleValue,
   sellingPrice,
   sharePrice,
-} from '../src/finance.ts'
-import { companies, rivalTrains, rivalTrainUpkeep } from '../src/rivals.ts'
-import { engineShopPrice, stationSize } from '../src/stations.ts'
-import { upkeep } from '../src/engines.ts'
-import { towerPrice } from '../src/signals.ts'
+} from '../src/rules/finance.ts'
+import { companies, rivalTrains, rivalTrainUpkeep } from '../src/rules/rivals.ts'
+import { engineShopPrice, stationSize } from '../src/rules/stations.ts'
+import { upkeep } from '../src/engines/engines.ts'
+import { towerPrice } from '../src/rules/signals.ts'
 
 // One month a second: Decembers close on second 12, 24 and so on, and the
 // stockholders meet every 24 seconds.

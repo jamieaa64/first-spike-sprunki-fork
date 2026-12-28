@@ -271,7 +271,7 @@ Sizes between those years are drawn evenly. The counts of 1945 are not used. Kok
 
 **What the game leaves out.** Much of this railway was built and run by people working under coercion and discrimination: convicts, indentured workers, and Black workers who did most of the heavy labor and were pushed out for white ones after 1924. Its trains and stations were segregated, and it carried migrant workers to the mines. This light game does not model any of that, and it does not claim that the story was otherwise. So people are never a cargo, there is no migrant, convict or removals mechanic, and passengers have no classes by race. The game makes no jokes about these things. No colonial figure is a hero, a president or a portrait. The sources are in [telling it honestly](research-south-africa.md#9-telling-it-honestly).
 
-**Industries.** The places are close to where each trade stood, by the lists of towns in [scenarios.ts](../src/scenarios.ts). These points are ours:
+**Industries.** The places are close to where each trade stood, by the lists of towns in [scenarios.ts](../src/maps/scenarios.ts). These points are ours:
 
 - The [research](research-south-africa.md#5-industries-and-cargo) cites sources for gold, diamonds, steel and coal fuel. Most other arrival years are from general knowledge and not checked. Coal starts in 1880, steel in 1934 with the Pretoria works, and coal fuel in 1955 with Sasolburg.
 - A gold mine crushes its own ore on the spot, so it sends metal and needs no smelter. Copper, iron and platinum are all "ore".
@@ -309,7 +309,7 @@ The manual compares a Ten-Wheeler hauling a short passenger train with a Consoli
 
 ### Pay as built
 
-[pay.ts](../src/pay.ts) follows the structure described above: a distance term that weakens from mail to bulk, a speed compared with a standard that rises every year, and a general decline. Lumber stands beside the original's slow freight, furniture beside manufactured goods, and grain, timber and ore keep the classes R gives grain, wood and coal.
+[pay.ts](../src/rules/pay.ts) follows the structure described above: a distance term that weakens from mail to bulk, a speed compared with a standard that rises every year, and a general decline. Lumber stands beside the original's slow freight, furniture beside manufactured goods, and grain, timber and ore keep the classes R gives grain, wood and coal.
 
 Three values are ours. A full car of any class earns on one scale, so the original's 25 percent bonus for mail is left out. One tile counts as four of the original's, because our maps are small. Without that, bulk beats mail even on the longest line.
 

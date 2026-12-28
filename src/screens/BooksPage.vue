@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import Achievements from '../Achievements.vue'
-import CareerScore from '../CareerScore.vue'
-import Efficiency from '../Efficiency.vue'
-import PeriodReport from '../PeriodReport.vue'
+import Achievements from './Achievements.vue'
+import CareerScore from './CareerScore.vue'
+import Efficiency from './Efficiency.vue'
+import PeriodReport from './PeriodReport.vue'
 import {
   annual,
   embezzled,
@@ -12,9 +12,9 @@ import {
   purchases,
   type Account,
   type Book,
-} from '../books'
-import { career } from '../career.ts'
-import { useUi } from '../ui'
+} from '../rules/books'
+import { career } from '../rules/career.ts'
+import { useUi } from './ui'
 
 defineProps<{ goal: string }>()
 defineEmits<{ replay: []; retire: [] }>()

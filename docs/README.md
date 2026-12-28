@@ -7,7 +7,7 @@ First Spike is a single-player browser game about building a railroad company. T
 | Question | Read | Scope |
 | --- | --- | --- |
 | How do I run the game? | [Project setup](../README.md#running-it) | Current |
-| How do I play, chapter by chapter? | [The Handbook](handbook/README.md) | The game's own booklet, made from `src/handbook.ts` |
+| How do I play, chapter by chapter? | [The Handbook](handbook/README.md) | The game's own booklet, made from `src/screens/handbook.ts` |
 | How do I play my first game? | [First game](first-game.md), and the four lessons in the menu | Current walkthrough |
 | Why did that train earn so much? | [Operating guide](operations.md) | Current rules and worked examples |
 | How does money work in the original, in ours and in the remake? | [The economy in plain language](economy.md) | Findings, how sure we are, and what is unknown |

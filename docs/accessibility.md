@@ -30,7 +30,7 @@ On 2026-12-26, checked in headless Chrome at 375x667, 390x844, 844x390 and 1280x
 - Steps: turn the phone sideways, bring the map to the middle, swipe up on it.
 - Measured: the map covers 92% of the screen. The page moved 0 px. On Iron Valley the swipe also laid a 10-mile, $1,170 line (planned, not paid for). Only the 34 px strips at each side scroll (180 px there). The Build panel is below the map.
 - Portrait too: a swipe that starts on the map scrolls 0 px and lays 18 miles, $1,590. The map is only 30% of the screen there, so it is easy to swipe elsewhere.
-- Cause: `src/map.ts:533` treats every one-finger drag as map input. `src/App.vue:1503` sizes the map by width only.
+- Cause: `src/map/map.ts:533` treats every one-finger drag as map input. `src/App.vue:1503` sizes the map by width only.
 - Fix: cap the map's height, for example the box to `max-height: 70dvh` in short windows, so page always shows above or below. For the accidental line, on touch start one only from a town, own track or the end of the line, as the large maps do already (`lays`, `map.ts`). Starting a line anywhere on a small map is a recorded choice (`docs/operations.md`, Zooming and moving around), so keep it for the mouse. Effort: small, half a day with checks.
 
 ## Makes play hard
@@ -45,7 +45,7 @@ On 2026-12-26, checked in headless Chrome at 375x667, 390x844, 844x390 and 1280x
 - Full zoom gives about 30 px (Japan, 390).
 - Calculated from the canvas scale, whole Eastern USA at 375: city names 5.5 px, amounts 3.7 px, city hit areas 5.5 px across.
 - WCAG 2.5.8 (24 px): the map can be argued exempt, because zoom and lists reach the same things. It is still the hardest part of touch play.
-- Cause: the canvas is always up to 1120x700 and shrunk to fit (`src/map.ts:23`, `:1553`). Zoom levels (`:28`, `look`, first tap in `pointerup`) ignore that shrinking.
+- Cause: the canvas is always up to 1120x700 and shrunk to fit (`src/map/map.ts:23`, `:1553`). Zoom levels (`:28`, `look`, first tap in `pointerup`) ignore that shrinking.
 - Fix: give the map the canvas's shown scale. Make "close" zoom at least 28 px a square on screen, raise the closest zoom to match, and size lettering to at least 11 px on screen. The drawing style stays. Effort: medium, 1 to 2 days, since labels will need to give way to each other.
 
 ### 4. Typing in a list acts at once
@@ -79,7 +79,7 @@ On 2026-12-26, checked in headless Chrome at 375x667, 390x844, 844x390 and 1280x
 
 ### 9. Signals and busy lines depend on red and green
 - WCAG 1.4.1 (A). Colors measured from the code; simulated in Chrome.
-- Signal lamps `#4fc06a` and `#e0402a`: color distance falls from 114 to 26 with deuteranopia, and contrast between them is 1.5. Same shape and size (`src/map.ts`, lamps).
+- Signal lamps `#4fc06a` and `#e0402a`: color distance falls from 114 to 26 with deuteranopia, and contrast between them is 1.5. Same shape and size (`src/map/map.ts`, lamps).
 - **Many trains** and **Trains stuck**: same line width; distance 60 to 30, both olive in the simulation. Rivals 1 and 2: 31 to 7 with protanopia.
 - The Rivals tab never says which color is whose, for anyone.
 - Text helps partly: pointing at a rival's square names it, and a notice names the worst stuck signal.

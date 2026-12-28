@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation } from '../src/sim.ts'
+import { createSimulation } from '../src/sim/sim.ts'
 import {
   valley,
   bend,
@@ -8,10 +8,10 @@ import {
   eastern,
   western,
   startingIn,
-} from '../src/scenarios.ts'
-import { industryType } from '../src/growth.ts'
-import { catchment } from '../src/market.ts'
-import { shuttle } from '../src/trains.ts'
+} from '../src/maps/scenarios.ts'
+import { industryType } from '../src/rules/growth.ts'
+import { catchment } from '../src/rules/market.ts'
+import { shuttle } from '../src/rules/trains.ts'
 
 const year = 12 * valley.secondsPerMonth
 const plain = (s) => JSON.parse(JSON.stringify(s))

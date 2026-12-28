@@ -1,7 +1,7 @@
 // Which screen is open, how the clock waits, and the browser's Back button.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { clockSpeed, pageOf, pages, trail } from '../src/pages.ts'
+import { clockSpeed, pageOf, pages, trail } from '../src/screens/pages.ts'
 
 test('a page covers the map, but not a tool or while stops are picked', () => {
   for (const { id } of pages) {

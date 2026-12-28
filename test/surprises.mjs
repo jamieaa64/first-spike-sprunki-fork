@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation } from '../src/sim.ts'
-import { eastern, valley } from '../src/scenarios.ts'
-import { embezzled, financing } from '../src/books.ts'
+import { createSimulation } from '../src/sim/sim.ts'
+import { eastern, valley } from '../src/maps/scenarios.ts'
+import { embezzled, financing } from '../src/rules/books.ts'
 import {
   circus,
   excuse,
@@ -11,7 +11,7 @@ import {
   quip,
   serpent,
   visitor,
-} from '../src/surprises.ts'
+} from '../src/rules/surprises.ts'
 
 test('embezzled money is cash, but never earnings, and stays in the books', () => {
   const sim = createSimulation(valley)

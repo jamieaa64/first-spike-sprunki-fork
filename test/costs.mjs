@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { rate } from '../src/pay.ts'
-import { scenarios, valley } from '../src/scenarios.ts'
-import { catalog, engines, engineModel, stocks, travelSeconds } from '../src/engines.ts'
-import { accounts, closing } from '../src/books.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { rate } from '../src/rules/pay.ts'
+import { scenarios, valley } from '../src/maps/scenarios.ts'
+import { catalog, engines, engineModel, stocks, travelSeconds } from '../src/engines/engines.ts'
+import { accounts, closing } from '../src/rules/books.ts'
 
 function railway(options = {}, cash) {
   const sim = createSimulation({ ...valley, ...options })

@@ -1,8 +1,8 @@
 import { writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { scenarios } from '../src/scenarios.ts'
-import { engineModel } from '../src/engines.ts'
-import { createSimulation, shuttle } from '../src/sim.ts'
+import { scenarios } from '../src/maps/scenarios.ts'
+import { engineModel } from '../src/engines/engines.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
 
 const dollars = (n) => '$' + n.toLocaleString('en-US')
 const fare = (n) => dollars(Number(n.toFixed(2))).replace(/\.\d$/, '$&0')
@@ -133,7 +133,7 @@ export function atlas() {
     [
       '# Scenario atlas',
       '[Handbook](README.md) · [Scenario authoring](scenarios.md)',
-      'Generated with `node scripts/atlas.mjs` using [scenario data](../src/scenarios.ts) and the [simulation](../src/sim.ts). Edit the source or generator and regenerate this file.',
+      'Generated with `node scripts/atlas.mjs` using [scenario data](../src/maps/scenarios.ts) and the [simulation](../src/sim/sim.ts). Edit the source or generator and regenerate this file.',
       'Coordinates are column, row from the top left, starting at zero. New riders are added per destination every six seconds, subject to the queue cap. Alternate depot rows show land tiles where coverage differs from the town center.',
       'Each route uses a fresh treasury, centered stations, no bends and one ' +
         first.name +

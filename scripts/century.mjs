@@ -1,10 +1,10 @@
 // Run with Node 24 from the repository root. One network runs for a century
 // under different rules for when to replace an engine.
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
-import { catalog } from '../src/engines.ts'
-import { annual, operating } from '../src/books.ts'
-import { normalClimate } from '../src/finance.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
+import { catalog } from '../src/engines/engines.ts'
+import { annual, operating } from '../src/rules/books.ts'
+import { normalClimate } from '../src/rules/finance.ts'
 
 // The economy, the industries and the towns stay as they are, so figures
 // compare across versions. The yearly draws still happen.

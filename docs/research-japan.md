@@ -106,7 +106,7 @@ Since nationalisation ends private competition in reality, the game should simpl
 
 ## 4. Locomotives and trainsets
 
-**Current behavior**, unlike the rest of this page. The `japan` stock in [engines.ts](../src/engines.ts) holds these twenty-one types. The Japan map sells them.
+**Current behavior**, unlike the rest of this page. The `japan` stock in [engines.ts](../src/engines/engines.ts) holds these twenty-one types. The Japan map sells them.
 
 No version of the original has Japanese figures, so the values are our own. The real figures were read on 2026-12-26 in the full articles of the Japanese Wikipedia that each name links to, and not through a summary. The articles were not checked against books. **E** marks our estimate and **C** our calculation. Pull is the tractive force in kilonewtons. Weight is in tons, without the tender. In the last columns the figure in brackets is what the method below gives.
 

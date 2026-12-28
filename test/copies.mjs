@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { kept, surplus } from '../src/copies.ts'
+import { kept, surplus } from '../src/saving/copies.ts'
 
 test('the newest copies of each map and kind stay', () => {
   const copy = (key, map, why) => ({ key, map, why })

@@ -1,9 +1,9 @@
 // The priority shipment.
-import { priorityFee, priorityChance } from '../priority.ts'
-import { date } from '../books.ts'
-import { payClass } from '../pay.ts'
+import { priorityFee, priorityChance } from '../rules/priority.ts'
+import { date } from '../rules/books.ts'
+import { payClass } from '../rules/pay.ts'
 import type { State, StatePart } from './state.ts'
-import type { Scenario } from '../scenarios.ts'
+import type { Scenario } from '../maps/scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { PlacesPart } from './places.ts'
 import type { SchedulesPart } from './schedules.ts'

@@ -287,7 +287,7 @@ Scenarios give a sign as `currency`, and dollars if none is given. **Leave it ou
 
 ## 11. Local tales
 
-For the April tales and the visitors in `src/surprises.ts`.
+For the April tales and the visitors in `src/rules/surprises.ts`.
 
 | Tale line [S] | Behind it |
 | --- | --- |

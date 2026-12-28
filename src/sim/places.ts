@@ -1,12 +1,12 @@
 // Towns, farms and stations as they stand now: names, people, markets and who
 // serves them.
-import { yields, squareCount, type Blocks } from '../supply.ts'
-import type { Traffic } from '../pay.ts'
-import { period, months, periodMonths } from '../books.ts'
-import { type Catchment, markets as makeMarkets } from '../market.ts'
+import { yields, squareCount, type Blocks } from '../rules/supply.ts'
+import type { Traffic } from '../rules/pay.ts'
+import { period, months, periodMonths } from '../rules/books.ts'
+import { type Catchment, markets as makeMarkets } from '../rules/market.ts'
 import type { Track, State } from './state.ts'
-import { seats } from '../passengers.ts'
-import { pace } from '../finance.ts'
+import { seats } from '../rules/passengers.ts'
+import { pace } from '../rules/finance.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // The chosen train in short, beside the map. Its page has the rest.
-import { engineModel } from '../engines'
-import type { Train } from '../trains'
-import { unbroken } from '../units'
-import { useUi } from '../ui'
+import { engineModel } from '../engines/engines'
+import type { Train } from '../rules/trains'
+import { unbroken } from '../rules/units'
+import { useUi } from './ui'
 
 const props = defineProps<{
   train: Train

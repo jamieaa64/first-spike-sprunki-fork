@@ -1,8 +1,8 @@
-import { queueLimit } from '../src/supply.ts'
+import { queueLimit } from '../src/rules/supply.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley, bend, scenarios } from '../src/scenarios.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { valley, bend, scenarios } from '../src/maps/scenarios.ts'
 
 test('all town centers are buildable and their station areas do not overlap', () => {
   for (const scenario of scenarios) {

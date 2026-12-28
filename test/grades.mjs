@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { climb, slowest, steepGrade } from '../src/grades.ts'
-import { engineModel, engines, strain } from '../src/engines.ts'
-import { mph } from '../src/units.ts'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { bend, valley } from '../src/scenarios.ts'
+import { climb, slowest, steepGrade } from '../src/rules/grades.ts'
+import { engineModel, engines, strain } from '../src/engines/engines.ts'
+import { mph } from '../src/rules/units.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { bend, valley } from '../src/maps/scenarios.ts'
 
 const cedar = createSimulation(bend)
 const [easton, larch] = [4, 5]

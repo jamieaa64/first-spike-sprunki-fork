@@ -1,7 +1,7 @@
 // The way between two squares and how long it takes, with tunnels and bridges
 // that a flood has taken.
 import type { Track, Edge, State } from './state.ts'
-import { climb } from '../grades.ts'
+import { climb } from '../rules/grades.ts'
 import {
   type Engine,
   engineModel,
@@ -9,8 +9,8 @@ import {
   levelSpeed,
   strain,
   travelSeconds,
-} from '../engines.ts'
-import type { Train } from '../trains.ts'
+} from '../engines/engines.ts'
+import type { Train } from '../rules/trains.ts'
 import type { LandPart } from './land.ts'
 
 export function createRoutes({

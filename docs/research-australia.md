@@ -79,7 +79,7 @@ step: 110,
 moreRivers: ['ne_10m_rivers_australia'],
 ```
 
-I ran a copy of `scripts/region.mjs` with these, in draft. All 126 towns found room and none was dropped. Land is 45% of the map. The result is draft/src/regions/australia.ts, for looking at only.
+I ran a copy of `scripts/region.mjs` with these, in draft. All 126 towns found room and none was dropped. Land is 45% of the map. The result is draft/src/maps/regions/australia.ts, for looking at only.
 
 - **Corners that touch the edge:** Port Augusta is at column 28, Bundaberg at row 3, and Tasmania's south cape at row 190. There is little spare room.
 - **Adjacent pairs at three squares:** Newcastle and Maitland, Maitland and Cessnock, Canberra and Queanbeyan, Lithgow and Katoomba, Brisbane and Ipswich, and nine more. Drop Queanbeyan, Katoomba, Beechworth, Kapunda and Zeehan if it feels tight.

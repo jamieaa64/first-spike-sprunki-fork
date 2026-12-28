@@ -1,6 +1,6 @@
 // Placing and enlarging stations, and the shops in them.
-import { squareCount } from '../supply.ts'
-import { noTally } from '../supply.ts'
+import { squareCount } from '../rules/supply.ts'
+import { noTally } from '../rules/supply.ts'
 import {
   stationSize,
   maxStations,
@@ -10,12 +10,12 @@ import {
   amenityKinds,
   type Amenity,
   engineShopPrice,
-} from '../stations.ts'
-import { markets as makeMarkets } from '../market.ts'
+} from '../rules/stations.ts'
+import { markets as makeMarkets } from '../rules/market.ts'
 import { nameLimit, player, type Edge, type State, type StatePart } from './state.ts'
-import { months } from '../books.ts'
-import { quip } from '../surprises.ts'
-import type { BridgeKind } from '../bridges.ts'
+import { months } from '../rules/books.ts'
+import { quip } from '../rules/surprises.ts'
+import type { BridgeKind } from '../rules/bridges.ts'
 import type { LandPart } from './land.ts'
 import type { PlacesPart } from './places.ts'
 import type { CoveragePart } from './coverage.ts'

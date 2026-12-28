@@ -1,16 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { chapters, factsOf, ground, search, tabHelp } from '../src/handbook.ts'
-import { createSimulation } from '../src/sim.ts'
-import { scenarios, startingIn } from '../src/scenarios.ts'
-import { stationSizes } from '../src/stations.ts'
-import { bridgeTypes } from '../src/bridges.ts'
-import { levels } from '../src/career.ts'
-import { bondValue } from '../src/finance.ts'
-import { maxCars, maxStops, trainTypes } from '../src/trains.ts'
-import { periodMonths } from '../src/books.ts'
-import { upkeep } from '../src/engines.ts'
+import { chapters, factsOf, ground, search, tabHelp } from '../src/screens/handbook.ts'
+import { createSimulation } from '../src/sim/sim.ts'
+import { scenarios, startingIn } from '../src/maps/scenarios.ts'
+import { stationSizes } from '../src/rules/stations.ts'
+import { bridgeTypes } from '../src/rules/bridges.ts'
+import { levels } from '../src/rules/career.ts'
+import { bondValue } from '../src/rules/finance.ts'
+import { maxCars, maxStops, trainTypes } from '../src/rules/trains.ts'
+import { periodMonths } from '../src/rules/books.ts'
+import { upkeep } from '../src/engines/engines.ts'
 import { pages } from '../scripts/handbook.mjs'
 
 const source = (name) =>
@@ -144,14 +144,14 @@ test('each map gets its own freight, money and rules', () => {
 })
 
 test('the pictures and the words use what the game draws and says', () => {
-  const map = source('map.ts')
+  const map = source('map/map.ts')
   for (const [name, color] of ground)
     assert.ok(map.includes(`'${name}': '${color}'`) || map.includes(`${name}: '${color}'`), name)
   // Buttons and labels the text names.
   const screens = readdirSync(new URL('../src/screens/', import.meta.url))
     .filter((name) => name.endsWith('.vue'))
     .map((name) => 'screens/' + name)
-  const screen = ['App.vue', 'TrainList.vue', 'Carry.vue', 'Intro.vue', 'ShipList.vue', 'RouteEditor.vue', ...screens]
+  const screen = ['App.vue', ...screens]
     .map(source)
     .join(' ')
     .replace(/\s+/g, ' ')

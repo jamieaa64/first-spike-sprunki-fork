@@ -1,5 +1,5 @@
 // Laying track, bridges, tunnels, ferries and second track, and what they cost.
-import { steepGrade } from '../grades.ts'
+import { steepGrade } from '../rules/grades.ts'
 import {
   type Edge,
   type Track,
@@ -7,14 +7,14 @@ import {
   type State,
   type StatePart,
 } from './state.ts'
-import { tunnelPrice, longestTunnel, tunnelDepth } from '../tunnels.ts'
-import { bridgeType, bridgeTypes, type BridgeKind } from '../bridges.ts'
-import { pace } from '../finance.ts'
-import { doublingRate, type Block } from '../signals.ts'
-import { catalog } from '../engines.ts'
-import { depot } from '../stations.ts'
+import { tunnelPrice, longestTunnel, tunnelDepth } from '../rules/tunnels.ts'
+import { bridgeType, bridgeTypes, type BridgeKind } from '../rules/bridges.ts'
+import { pace } from '../rules/finance.ts'
+import { doublingRate, type Block } from '../rules/signals.ts'
+import { catalog } from '../engines/engines.ts'
+import { depot } from '../rules/stations.ts'
 import { achieve } from './achievements.ts'
-import { milesPerSquare, whole } from '../units.ts'
+import { milesPerSquare, whole } from '../rules/units.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 import type { RoutesPart } from './routes.ts'

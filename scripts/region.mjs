@@ -1,5 +1,5 @@
 // Draws a region's terrain from public domain map data and writes it to
-// src/regions. The downloads are large, so they stay out of the repository.
+// src/maps/regions. The downloads are large, so they stay out of the repository.
 //
 //   node scripts/region.mjs <folder with the downloads> <region>
 //
@@ -434,7 +434,7 @@ const id = (name) =>
   name.normalize('NFD').replace(/[^A-Za-z ]/g, '').toLowerCase().replaceAll(' ', '-')
 console.log(settled.length + ' cities')
 
-const target = new URL(`../src/regions/${regionId}.ts`, import.meta.url)
+const target = new URL(`../src/maps/regions/${regionId}.ts`, import.meta.url)
 writeFileSync(
   target,
   `// Written by scripts/region.mjs from Natural Earth and NOAA ETOPO1, which are

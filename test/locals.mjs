@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
-import { trainTypes } from '../src/trains.ts'
-import { services, depots } from '../src/roster.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
+import { trainTypes } from '../src/rules/trains.ts'
+import { services, depots } from '../src/screens/roster.ts'
 
 const sim = createSimulation(valley)
 const [pine, mill, , kingsport] = sim.towns.map((_, i) => i)

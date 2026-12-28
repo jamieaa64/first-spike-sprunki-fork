@@ -7,9 +7,9 @@ import {
   posts,
   retirementScore,
   yearPoints,
-} from '../src/career.ts'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
+} from '../src/rules/career.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
 
 const sim = createSimulation(valley)
 // A month a second keeps whole careers short.

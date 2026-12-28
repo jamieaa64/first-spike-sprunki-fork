@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
 import {
   japan,
   europe,
@@ -13,9 +13,9 @@ import {
   industries,
   commonKinds,
   startingIn,
-} from '../src/scenarios.ts'
-import { catalog } from '../src/engines.ts'
-import { oddNews, solemn, visitor } from '../src/surprises.ts'
+} from '../src/maps/scenarios.ts'
+import { catalog } from '../src/engines/engines.ts'
+import { oddNews, solemn, visitor } from '../src/rules/surprises.ts'
 
 const sim = createSimulation(japan)
 const town = (name) => sim.towns.findIndex((t) => t.name === name)

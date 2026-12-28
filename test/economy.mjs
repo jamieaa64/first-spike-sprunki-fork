@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation } from '../src/sim.ts'
-import { kindsIn, scenarios } from '../src/scenarios.ts'
-import { catchment } from '../src/market.ts'
-import { industryType, siteRadius } from '../src/growth.ts'
-import { isWorks } from '../src/resources.ts'
+import { createSimulation } from '../src/sim/sim.ts'
+import { kindsIn, scenarios } from '../src/maps/scenarios.ts'
+import { catchment } from '../src/rules/market.ts'
+import { industryType, siteRadius } from '../src/rules/growth.ts'
+import { isWorks } from '../src/rules/resources.ts'
 
 for (const map of scenarios) {
   const all = kindsIn(map, Infinity)

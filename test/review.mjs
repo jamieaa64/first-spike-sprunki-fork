@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { bend, valley } from '../src/scenarios.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { bend, valley } from '../src/maps/scenarios.ts'
 
 test('only the ends of a survey snap to an existing station', () => {
   const sim = createSimulation(valley)

@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { stopTime } from '../src/trains.ts'
+import { stopTime } from '../src/rules/trains.ts'
 import { settle } from './support/settle.mjs'
-import { rate, payClass } from '../src/pay.ts'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
+import { rate, payClass } from '../src/rules/pay.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
 
 // One traffic from each class, most sensitive first.
 const order = ['Mail', 'Passengers', 'Food', 'Paper', 'Timber']

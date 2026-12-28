@@ -1,9 +1,9 @@
 // Measures the figures in docs/balance.md. Run with Node 24 from the repository
 // root. Give a map's id to measure only that one.
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { scenarios } from '../src/scenarios.ts'
-import { normalClimate, bondValue } from '../src/finance.ts'
-import { engines, forSale } from '../src/engines.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { scenarios } from '../src/maps/scenarios.ts'
+import { normalClimate, bondValue } from '../src/rules/finance.ts'
+import { engines, forSale } from '../src/engines/engines.ts'
 
 const year = 240
 const only = process.argv[2]

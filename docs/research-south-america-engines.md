@@ -1,6 +1,6 @@
 # South American locomotives: research and what was built
 
-Read on 2026-12-26. **The engines are built, and the South America map sells them.** The stock `southamerica` in [engines.ts](../src/engines.ts) has twenty-six types. The method and marks follow [the Australian engines](research-australia-engines.md). Sections 1 and 3 to 8 are the research as first written. Where they propose something, [section 2](#2-game-values) says what was done.
+Read on 2026-12-26. **The engines are built, and the South America map sells them.** The stock `southamerica` in [engines.ts](../src/engines/engines.ts) has twenty-six types. The method and marks follow [the Australian engines](research-australia-engines.md). Sections 1 and 3 to 8 are the research as first written. Where they propose something, [section 2](#2-game-values) says what was done.
 
 Marks: **F** fact in the linked source, **C** worked out by us, **E** our estimate, **G** general knowledge, not checked, **U** unverified or seen only in a search summary.
 
@@ -177,7 +177,7 @@ Of the twenty-three: Brazil nine, Chile seven, Argentina six, Uruguay one. Argen
 
 ## 3. Drawing
 
-**Current behavior.** We draw every engine ourselves, with no badges or lettering. British engines use [BritishSteam.vue](../src/BritishSteam.vue), which gained a saddle tank. The American-built ones use [AfricanSteam.vue](../src/AfricanSteam.vue), which gained a balloon chimney, a bell and an open footplate. The Garratt uses [Garratt.vue](../src/Garratt.vue). The Kitson-Meyer has [KitsonMeyer.vue](../src/KitsonMeyer.vue), and the diesels, electrics and trainsets have [SouthAmericanModern.vue](../src/SouthAmericanModern.vue). Paint marked E or not found is our choice. La Trochita has no water wagon.
+**Current behavior.** We draw every engine ourselves, with no badges or lettering. British engines use [BritishSteam.vue](../src/engines/BritishSteam.vue), which gained a saddle tank. The American-built ones use [AfricanSteam.vue](../src/engines/AfricanSteam.vue), which gained a balloon chimney, a bell and an open footplate. The Garratt uses [Garratt.vue](../src/engines/Garratt.vue). The Kitson-Meyer has [KitsonMeyer.vue](../src/engines/KitsonMeyer.vue), and the diesels, electrics and trainsets have [SouthAmericanModern.vue](../src/engines/SouthAmericanModern.vue). Paint marked E or not found is our choice. La Trochita has no water wagon.
 
 The plan before drawing:
 

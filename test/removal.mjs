@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, landShare, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
+import { createSimulation, landShare, shuttle } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
 
 const sim = createSimulation(valley)
 const [pine, mill, fairfield] = [0, 1, 2]

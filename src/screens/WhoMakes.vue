@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // What is made on this map, by whom, and who buys it.
-import { useUi } from '../ui'
+import { useUi } from './ui'
 
 const { traded, economy, a, names, madeBy, madeFrom, lookFor } = useUi()
 </script>

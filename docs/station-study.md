@@ -169,7 +169,7 @@ Build > Station                     Harrisburg · Depot
 ```
 
 - **Saves:** today you pay $50,000 or more to learn what a station buys. After building, **Buys** and the works show with no scroll.
-- **Code:** the Place a station block in `src/App.vue`, and the top of `src/Supply.vue`. The reach is already worked out and already knows what it buys.
+- **Code:** the Place a station block in `src/App.vue`, and the top of `src/screens/Supply.vue`. The reach is already worked out and already knows what it buys.
 - **Risk:** a big city buys many things, so the line must wrap well on a phone.
 - **Differs from the original:** showing supply and demand before paying. The original showed them after. We already show supply first, so we recommend showing both.
 
@@ -186,7 +186,7 @@ Sawmill · Timber → Lumber
 - Give works inside a town the same small colored square that other industries have, set beside the town marker where nothing covers it. No new words.
 - On a station page and when a cargo is chosen, list the 3 nearest towns for each step as buttons. A button moves the map there.
 - **Saves:** the chain takes 1 click a step, with no hunting and nothing to remember.
-- **Code:** the industry drawing in `src/map.ts`, which leaves town centers to a building picture behind the marker. A nearest-town list beside `destinations` and `lookFor` in `src/App.vue`.
+- **Code:** the industry drawing in `src/map/map.ts`, which leaves town centers to a building picture behind the marker. A nearest-town list beside `destinations` and `lookFor` in `src/App.vue`.
 - **Risk:** more squares on a crowded map. Draw them at the same zoom as the others. Straight line distance can cross mountains, so call it distance and not track.
 - **Differs from the original:** the nearest-town list. The original had the Resource Map and your own eyes.
 
@@ -201,7 +201,7 @@ Portland · Depot     ▮▮ 2 Timber                 1 train
 
 - Add **Most** and each cargo to the sort. Add "Goods wasting" to what needs attention. Keep sort and search when you switch lists.
 - **Saves:** most of one cargo: 3 clicks and no comparing. Waste: from up to 12 clicks to 1.
-- **Code:** `src/roster.ts`, `src/StationList.vue`.
+- **Code:** `src/screens/roster.ts`, `src/screens/StationList.vue`.
 - **Risk:** nearly every new station wastes something, so only flag waste above a carload. That threshold needs trying.
 
 ### 4. A station page you can work through (small)
@@ -230,12 +230,12 @@ Calls here (8):  № 3 [cars]   № 6 [cars]   № 10 [cars] ...
 - A **Loads** button by the map, off at first. It draws the waiting boxes above each of your stations, in cargo colors, up to 4 a cargo as the original did. A colored edge marks double or half rates.
 - While it is on, or a cargo is chosen, pictures replace "Waiting 2 Timber".
 - **Saves:** the whole railway at a glance, with no clicks after the first. Today it takes a list and scrolling.
-- **Code:** `src/map.ts`, `waiting` in `src/board.ts`.
+- **Code:** `src/map/map.ts`, `waiting` in `src/map/board.ts`.
 - **Risk:** boxes can cover each other in the north east, and are tiny on a phone. Try it with real pictures before keeping it.
 
 ### Smaller ideas
 
-- Say "needs lumber" in the square readout (`src/board.ts`). Tiny.
+- Say "needs lumber" in the square readout (`src/map/board.ts`). Tiny.
 - Say why goods waste on the page: "no train here takes timber". Small.
 - Draw the built extras on a station picture, as the original did. Medium, and it saves no clicks.
 

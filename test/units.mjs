@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { stocks, engineModel } from '../src/engines.ts'
-import { averageMph, miles, mph, speeds } from '../src/units.ts'
+import { stocks, engineModel } from '../src/engines/engines.ts'
+import { averageMph, miles, mph, speeds } from '../src/rules/units.ts'
 
 test('speeds read in miles per hour', () => {
   assert.deepEqual(

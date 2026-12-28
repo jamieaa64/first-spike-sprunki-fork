@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
 import {
   europe,
   eastern,
@@ -10,10 +10,10 @@ import {
   territory,
   industries,
   commonKinds,
-} from '../src/scenarios.ts'
-import { catalog, engineModel, engines, stocks } from '../src/engines.ts'
-import { rate } from '../src/pay.ts'
-import { industryType } from '../src/growth.ts'
+} from '../src/maps/scenarios.ts'
+import { catalog, engineModel, engines, stocks } from '../src/engines/engines.ts'
+import { rate } from '../src/rules/pay.ts'
+import { industryType } from '../src/rules/growth.ts'
 
 const sim = createSimulation(europe)
 const town = (name) => sim.towns.findIndex((t) => t.name === name)

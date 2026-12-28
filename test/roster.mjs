@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { eastern, valley } from '../src/scenarios.ts'
-import { maxTrains } from '../src/trains.ts'
-import { depots, findDepots, fullCars, oldAge, roster, services } from '../src/roster.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { eastern, valley } from '../src/maps/scenarios.ts'
+import { maxTrains } from '../src/rules/trains.ts'
+import { depots, findDepots, fullCars, oldAge, roster, services } from '../src/screens/roster.ts'
 
 const [pine, mill] = [0, 1]
 function railway(scenario = valley, cash = 1e6) {

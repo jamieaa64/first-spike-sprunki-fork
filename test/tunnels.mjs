@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { longestTunnel, tunnelPrice } from '../src/tunnels.ts'
-import { territory } from '../src/scenarios.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { longestTunnel, tunnelPrice } from '../src/rules/tunnels.ts'
+import { territory } from '../src/maps/scenarios.ts'
 
 const sim = createSimulation(territory)
 const { cell, x, y, height, towns } = sim

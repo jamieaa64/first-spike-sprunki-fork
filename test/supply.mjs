@@ -1,11 +1,11 @@
-import { blocksOfTown, squareCount } from '../src/supply.ts'
-import { board } from '../src/board.ts'
+import { blocksOfTown, squareCount } from '../src/rules/supply.ts'
+import { board } from '../src/map/board.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { capacity, cargoNames } from '../src/market.ts'
-import { startingIn, valley, western, scenarios } from '../src/scenarios.ts'
-import { pace } from '../src/finance.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { capacity, cargoNames } from '../src/rules/market.ts'
+import { startingIn, valley, western, scenarios } from '../src/maps/scenarios.ts'
+import { pace } from '../src/rules/finance.ts'
 import {
   arrivals,
   normalYear,
@@ -15,10 +15,10 @@ import {
   townRiders,
   wasted,
   wasting,
-} from '../src/supply.ts'
-import { isWorks } from '../src/resources.ts'
-import { industryType } from '../src/growth.ts'
-import { seats } from '../src/passengers.ts'
+} from '../src/rules/supply.ts'
+import { isWorks } from '../src/rules/resources.ts'
+import { industryType } from '../src/rules/growth.ts'
+import { seats } from '../src/rules/passengers.ts'
 import { settle } from './support/settle.mjs'
 
 const [pine, mill] = [0, 1]

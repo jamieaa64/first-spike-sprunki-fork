@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
-import { bondValue, lot, warning } from '../finance'
-import { rivalColors } from '../map'
-import { playerShare, transfer, type Rival } from '../rivals'
-import { whole } from '../units'
-import { useUi } from '../ui'
+import { bondValue, lot, warning } from '../rules/finance'
+import { rivalColors } from '../map/map'
+import { playerShare, transfer, type Rival } from '../rules/rivals'
+import { whole } from '../rules/units'
+import { useUi } from './ui'
 
 defineProps<{
   quoteStock: (id: string, buying: boolean) => { error?: string; amount: number }

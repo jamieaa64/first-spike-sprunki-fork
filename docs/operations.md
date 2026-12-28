@@ -915,7 +915,7 @@ Bulk is the best use of a short line. Mail and passengers repay long lines and f
 
 **Rates change every January.** They fall a little, because customers expect faster trains, as in R. In a game begun in 1872, an unchanged American on the short line earns $26,339 for mail in 1872, $14,448 in 1900 and $6,749 in 1950. Timber depends less on speed. It earns $32,586, $22,417 and $13,645. Costs do not fall. The Trains panel estimates the pickup year and checks the destination bonus at expected arrival, assuming no waiting or changes to rate wars. A delay can still cost the bonus.
 
-Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the stations. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/pay.ts).
+Pay is worked out at delivery. It uses the rates of the pickup year and the time since pickup, including waiting. Distance is the straight line between the stations. Speed is that distance divided by the time, so waiting, a winding track or extra cars lower the pay. The equation is in [pay.ts](../src/rules/pay.ts).
 
 ### When a train stops earning
 
@@ -932,7 +932,7 @@ Pay is worked out at delivery. It uses the rates of the pickup year and the time
 
 In Cedar Bend a complete chain runs from Greenbank to Alder Mill to Easton. You can dispatch paper before the mill has an incoming service. The train then waits or runs empty until there is stock. Other towns can count toward the eight-town goal through passenger or mail service. The ten paper deliveries remain a separate condition.
 
-See the [simulation](../src/sim.ts), [route rules](../src/trains.ts), [freight rules](../src/market.ts) and [passenger rules](../src/passengers.ts) for the calculations.
+See the [simulation](../src/sim/sim.ts), [route rules](../src/rules/trains.ts), [freight rules](../src/rules/market.ts) and [passenger rules](../src/rules/passengers.ts) for the calculations.
 
 ## Priority shipments
 
@@ -944,7 +944,7 @@ The request asks for a [pay class](#how-pay-is-set) that the origin supplies and
 
 The map marks pickup stations **P** and the destination **D**. A note above the roster gives the fee now, the cars that can carry it and where to pick it up. A carrying train is marked **Priority aboard**.
 
-The fee depends on the straight-line distance, the months since the request appeared and the year. The equation is R's and is in [priority.ts](../src/priority.ts). It is never more than $999,000. The odds are ours. On the small maps a square counts as four, so Pine Ridge to Mill Creek is about 29 squares.
+The fee depends on the straight-line distance, the months since the request appeared and the year. The equation is R's and is in [priority.ts](../src/rules/priority.ts). It is never more than $999,000. The odds are ours. On the small maps a square counts as four, so Pine Ridge to Mill Creek is about 29 squares.
 
 | Months open | 20 squares | 40 squares | 80 squares | 150 squares |
 | --- | ---: | ---: | ---: | ---: |
@@ -1422,7 +1422,7 @@ The save keeps the list, and a log with one entry for each railroad in each year
 
 ## Surprises
 
-The game never mentions these. They are in [surprises.ts](../src/surprises.ts), except the key.
+The game never mentions these. They are in [surprises.ts](../src/rules/surprises.ts), except the key.
 
 - **The embezzlement key.** Shift and 4 adds half of what the railway opened with, as often as you like. The original had such a key, see [the series](series.md#what-we-plan-to-use). The money raises net worth, but it is not revenue. Books lists it as **Embezzled**, and the retirement score says that it is not honest. The key does nothing while you type in a field.
 - **News from elsewhere.** Real events, such as the golden spike of 1869, reach the news a month later. Each belongs to its own part of the world.
@@ -1486,7 +1486,7 @@ Holding a town and winning it are different. Before the first vote, plan for eno
 
 ## Bonds, stock and takeovers
 
-These follow the original (M 95–98 and 111–112, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). [Research](research.md) lists what is ours. The **Shares & bonds** tab has the economy, your shares and your bonds. The figures for the economy and your share price at the top of the screen open it. The rules are in [finance.ts](../src/finance.ts).
+These follow the original (M 95–98 and 111–112, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)). [Research](research.md) lists what is ours. The **Shares & bonds** tab has the economy, your shares and your bonds. The figures for the economy and your share price at the top of the screen open it. The rules are in [finance.ts](../src/rules/finance.ts).
 
 ### Bonds
 
@@ -1562,6 +1562,6 @@ A treasury with half of your shares stops it. The rival then sells 10,000 a mont
 
 It has fourteen chapters, from getting going to saving. Find a word lists the sections that have every word typed. On a narrow screen the list of chapters and the chapter are separate views.
 
-The text follows the map and the game in progress: its first year, money, freight, economy, difficulty and rivals. The words are in [handbook.ts](../src/handbook.ts), where prices and limits come from the same constants as the rules, and [a test](../test/handbook-pages.mjs) checks the rest. Change it when a rule changes, then run `node scripts/handbook.mjs`, which writes the same words to [docs/handbook](handbook/README.md) for reading on GitHub. The test fails when the two differ. The [wiki](https://github.com/keiserjb/first-spike/wiki) has the words too, put there by [a workflow](../.github/workflows/wiki.yml) after each change on `main`. Changes made on the wiki itself are replaced.
+The text follows the map and the game in progress: its first year, money, freight, economy, difficulty and rivals. The words are in [handbook.ts](../src/screens/handbook.ts), where prices and limits come from the same constants as the rules, and [a test](../test/handbook-pages.mjs) checks the rest. Change it when a rule changes, then run `node scripts/handbook.mjs`, which writes the same words to [docs/handbook](handbook/README.md) for reading on GitHub. The test fails when the two differ. The [wiki](https://github.com/keiserjb/first-spike/wiki) has the words too, put there by [a workflow](../.github/workflows/wiki.yml) after each change on `main`. Changes made on the wiki itself are replaced.
 
 Last updated: 2026-12-27 by Claude

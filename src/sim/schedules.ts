@@ -13,12 +13,12 @@ import {
   maxCars,
   type Train,
   maxTrains,
-} from '../trains.ts'
-import { type Traffic, rate } from '../pay.ts'
-import { cargoNames } from '../market.ts'
-import { engineModel, forSale } from '../engines.ts'
-import { date } from '../books.ts'
-import { revenueShare } from '../career.ts'
+} from '../rules/trains.ts'
+import { type Traffic, rate } from '../rules/pay.ts'
+import { cargoNames } from '../rules/market.ts'
+import { engineModel, forSale } from '../engines/engines.ts'
+import { date } from '../rules/books.ts'
+import { revenueShare } from '../rules/career.ts'
 import type { State, StatePart } from './state.ts'
 import type { PlacesPart } from './places.ts'
 import type { RoutesPart } from './routes.ts'

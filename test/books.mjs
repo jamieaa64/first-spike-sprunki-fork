@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
-import { accounts, annual, closing, date } from '../src/books.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
+import { accounts, annual, closing, date } from '../src/rules/books.ts'
 
 // One timber train takes 8 seconds each way, so loads arrive on seconds 8,
 // 24, 40 and so on.

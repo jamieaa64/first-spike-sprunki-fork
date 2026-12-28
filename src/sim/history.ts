@@ -5,7 +5,7 @@
 // company has to report to it. A line of pieces is its first square and one
 // digit of direction for each piece, about a byte apiece, to keep saves small.
 import { player, type State } from './state.ts'
-import { date } from '../books.ts'
+import { date } from '../rules/books.ts'
 import type { LandPart } from './land.ts'
 
 export type Change = [

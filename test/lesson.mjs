@@ -1,11 +1,11 @@
 // The lessons, played through the simulation with the money the map gives.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
-import { operating } from '../src/books.ts'
-import { readFile } from '../src/files.ts'
-import { advance, lessonOf, lessons, stepDone } from '../src/lesson.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
+import { operating } from '../src/rules/books.ts'
+import { readFile } from '../src/saving/files.ts'
+import { advance, lessonOf, lessons, stepDone } from '../src/screens/lesson.ts'
 
 // What running the railway made or lost in each year of the books.
 const result = (state, y) =>

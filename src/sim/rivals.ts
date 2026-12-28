@@ -1,7 +1,7 @@
 // The other railroads: where they build, rate wars and raids on shares.
-import { cityBlocks } from '../supply.ts'
-import { noTally } from '../supply.ts'
-import { amenityKinds } from '../stations.ts'
+import { cityBlocks } from '../rules/supply.ts'
+import { noTally } from '../rules/supply.ts'
+import { amenityKinds } from '../rules/stations.ts'
 import {
   type Feud,
   type Rival,
@@ -33,10 +33,10 @@ import {
   mergerMonths,
   raidMonths,
   settleMonths,
-} from '../rivals.ts'
+} from '../rules/rivals.ts'
 import type { Edge, State, StatePart } from './state.ts'
-import { depot, stationSize } from '../stations.ts'
-import { months, periodMonths } from '../books.ts'
+import { depot, stationSize } from '../rules/stations.ts'
+import { months, periodMonths } from '../rules/books.ts'
 import { achieve } from './achievements.ts'
 import {
   pace,
@@ -50,12 +50,12 @@ import {
   patience,
   buyingPrice,
   sellingPrice,
-} from '../finance.ts'
-import { rivalShare } from '../career.ts'
-import { markets as makeMarkets } from '../market.ts'
-import type { Train } from '../trains.ts'
-import { engineModel, overdraftRate, upkeep } from '../engines.ts'
-import type { Scenario } from '../scenarios.ts'
+} from '../rules/finance.ts'
+import { rivalShare } from '../rules/career.ts'
+import { markets as makeMarkets } from '../rules/market.ts'
+import type { Train } from '../rules/trains.ts'
+import { engineModel, overdraftRate, upkeep } from '../engines/engines.ts'
+import type { Scenario } from '../maps/scenarios.ts'
 import type { FinancePart } from './finance.ts'
 import type { PlacesPart } from './places.ts'
 import type { LandPart } from './land.ts'

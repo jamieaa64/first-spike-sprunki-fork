@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createSimulation } from '../src/sim.ts'
-import { scenarios } from '../src/scenarios.ts'
-import { climates } from '../src/finance.ts'
-import { frontPage, setInType } from '../src/press.ts'
+import { createSimulation } from '../src/sim/sim.ts'
+import { scenarios } from '../src/maps/scenarios.ts'
+import { climates } from '../src/rules/finance.ts'
+import { frontPage, setInType } from '../src/rules/press.ts'
 
 const all = () => true
 

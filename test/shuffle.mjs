@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation } from '../src/sim.ts'
-import { bend, territory, valley } from '../src/scenarios.ts'
+import { createSimulation } from '../src/sim/sim.ts'
+import { bend, territory, valley } from '../src/maps/scenarios.ts'
 
 for (const map of [valley, bend, territory])
   test('every new ' + map.title + ' deals its industries fairly', () => {

@@ -218,7 +218,7 @@ Train 7 page                 Train list after searching "best friend"
 - The first button uses what **Add a train** already does.
 - The search already finds engines, so it picks which trains get new ones.
 - New counts: copy a train 2 clicks (was 8 or more). Replace 14 engines 4 clicks and a search (was 56).
-- Touches: `src/App.vue` (`another` and `replaceAll` exist), `src/TrainList.vue`.
+- Touches: `src/App.vue` (`another` and `replaceAll` exist), `src/screens/TrainList.vue`.
 - Risks: a costly mistake with one click. Keep the total price on the button, and ask once above 5 trains.
 
 ### 3. A train strip beside the map (Medium)
@@ -241,7 +241,7 @@ The original's list, in our look. It sits at the top of the side column and show
 - New count: any train in view in 1 click, no scroll (was 2 clicks and a scroll).
 - On a phone it is a closed line, "Trains 14", that opens in place.
 - The list under the map stays, for search, sorting and groups.
-- Touches: a new small component, `src/App.vue`, `src/roster.ts` (its troubles list).
+- Touches: a new small component, `src/App.vue`, `src/screens/roster.ts` (its troubles list).
 - Risks: it takes height from the panel. The large maps allow any number of trains, so it must draw only what shows. Town names need short forms that do not collide.
 
 ### 4. Change cars and stops right on the train (Medium to large)
@@ -260,7 +260,7 @@ Changed. Takes effect from the next station.   [Undo]
 - **Same as above** copies the cars of the stop before. It is the original's right click (M 75).
 - If a change would throw away loads aboard, it says which and asks first.
 - New counts: add or remove one car 2 clicks (was 4). A car at every stop: 3 for 2 stops, 5 for 4 (was 5 and 7). Type 3 (was 5). Add a stop 4 (was 6).
-- Touches: `src/RouteEditor.vue`, `src/App.vue`, and `src/sim/trains.ts`, which must tell the page what a change would lose.
+- Touches: `src/screens/RouteEditor.vue`, `src/App.vue`, and `src/sim/trains.ts`, which must tell the page what a change would lose.
 - Risks: this is the biggest change. A slip now takes effect at once, so **Undo** matters. A half finished change can be refused, such as the same town twice in a row. Buying a new train keeps the present planner.
 
 ### 5. Click a train on the map from any panel (Small to medium)
@@ -268,7 +268,7 @@ Changed. Takes effect from the next station.   [Undo]
 - On the **Trains** and **Signals** panels a click on a train opens it, unless you are editing a route or choosing a signal on that very square. Building stays as it is.
 - Where several trains share a spot, the side panel lists them: "3 trains here: № 2, № 3, № 11". No window opens.
 - New count: 1 click (was 1 to 2, and only the top train).
-- Touches: `src/map.ts` (`select`), `src/App.vue` (`mapClick`).
+- Touches: `src/map/map.ts` (`select`), `src/App.vue` (`mapClick`).
 - Risks: a click meant for a station or track may hit a train. Stations and construction must win.
 
 ### Smaller proposals, after the five

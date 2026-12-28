@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { industryType } from '../src/growth.ts'
-import { atHome, isWorks } from '../src/resources.ts'
-import { scenarios, startingIn } from '../src/scenarios.ts'
-import { createSimulation } from '../src/sim.ts'
+import { industryType } from '../src/rules/growth.ts'
+import { atHome, isWorks } from '../src/rules/resources.ts'
+import { scenarios, startingIn } from '../src/maps/scenarios.ts'
+import { createSimulation } from '../src/sim/sim.ts'
 
 const regions = scenarios.filter(({ terrain }) => terrain)
 

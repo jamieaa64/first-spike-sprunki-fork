@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { stopTime } from '../src/trains.ts'
+import { stopTime } from '../src/rules/trains.ts'
 import { settle } from './support/settle.mjs'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { rate } from '../src/pay.ts'
-import { valley, bend } from '../src/scenarios.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { rate } from '../src/rules/pay.ts'
+import { valley, bend } from '../src/maps/scenarios.ts'
 
 const bills = (s) =>
   s.books.reduce((sum, m) => sum + m.trainUpkeep + m.lineUpkeep, 0)

@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { eastern, valley, western } from '../src/scenarios.ts'
-import { bondRate, normalClimate } from '../src/finance.ts'
-import { heading } from '../src/pay.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { eastern, valley, western } from '../src/maps/scenarios.ts'
+import { bondRate, normalClimate } from '../src/rules/finance.ts'
+import { heading } from '../src/rules/pay.ts'
 
 const sim = createSimulation(western)
 const town = (name) => sim.towns.findIndex((t) => t.name === name)

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle, player } from '../src/sim.ts'
-import { scenarios, valley } from '../src/scenarios.ts'
+import { createSimulation, shuttle, player } from '../src/sim/sim.ts'
+import { scenarios, valley } from '../src/maps/scenarios.ts'
 import { maxAchievements, achieve } from '../src/sim/achievements.ts'
 
 const fast = createSimulation({ ...valley, secondsPerMonth: 1 })

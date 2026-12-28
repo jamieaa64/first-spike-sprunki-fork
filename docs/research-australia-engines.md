@@ -73,7 +73,7 @@ A start in 1856 or later has a real choice from the first day. A start in 1854 w
 
 - **SAR Y** was added from the reserves, so that the O is not the only freight engine from 1862 to 1896.
 - **XPT** pulls the usual coaches. It is a diesel, and the game gives matching coaches only to electric trainsets.
-- **Drawings** are our own, in [AustralianSteam.vue](../src/AustralianSteam.vue), [AustralianModern.vue](../src/AustralianModern.vue) and the shapes already in use. There is no tender, and no badge or lettering. The S wears its blue and gold of 1937 and the 500 its casing from the start of their sale.
+- **Drawings** are our own, in [AustralianSteam.vue](../src/engines/AustralianSteam.vue), [AustralianModern.vue](../src/engines/AustralianModern.vue) and the shapes already in use. There is no tender, and no badge or lettering. The S wears its blue and gold of 1937 and the 500 its casing from the start of their sale.
 - **Paint that is our estimate:** SAR B, O, Z12, P, D50, C17's lining, the SAR Y, the 520, and the shapes and fittings of the smallest engines. The NR is shown blue and yellow only.
 - **Shape of the SAR Y** is an estimate. No figures of its size or wheels were read.
 

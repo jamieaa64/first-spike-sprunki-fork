@@ -1,15 +1,15 @@
 <script setup lang="ts">
 // The chosen town or station in short, beside the map. Its page has the rest.
 import { computed } from 'vue'
-import Loads from '../Loads.vue'
-import Trade from '../Trade.vue'
-import TrainStrip from '../TrainStrip.vue'
-import { waiting } from '../board'
-import { goods, type Cargo } from '../market'
-import { seats } from '../passengers'
-import { stationSize } from '../stations'
-import { placeKind } from '../supply'
-import { useUi } from '../ui'
+import Loads from './Loads.vue'
+import Trade from './Trade.vue'
+import TrainStrip from './TrainStrip.vue'
+import { waiting } from '../map/board'
+import { goods, type Cargo } from '../rules/market'
+import { seats } from '../rules/passengers'
+import { stationSize } from '../rules/stations'
+import { placeKind } from '../rules/supply'
+import { useUi } from './ui'
 import { useCallers, warShare } from './station'
 
 const props = defineProps<{ i: number; cargo: Cargo | null; surveying: boolean }>()

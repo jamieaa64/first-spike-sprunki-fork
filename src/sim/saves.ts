@@ -1,6 +1,6 @@
 // Reading a saved game and refusing one that does not make sense.
-import { queueLimit, validTally } from '../supply.ts'
-import { desks } from '../press.ts'
+import { queueLimit, validTally } from '../rules/supply.ts'
+import { desks } from '../rules/press.ts'
 import {
   version,
   player,
@@ -9,18 +9,18 @@ import {
   type State,
   type StatePart,
 } from './state.ts'
-import { validOffice } from '../passengers.ts'
-import { validBooks, validSheets, validWork, months } from '../books.ts'
-import { amenityKinds, stationSize, stationSizes } from '../stations.ts'
-import { orders } from '../signals.ts'
-import { validMarket, cargoNames } from '../market.ts'
-import { bridgeTypes, bridgeType, type BridgeKind } from '../bridges.ts'
-import { engineModel, repairTime } from '../engines.ts'
-import { largestTown, industryType } from '../growth.ts'
-import { levels, mostPoints, career } from '../career.ts'
-import { classes } from '../pay.ts'
-import { type Shares, lot, climates } from '../finance.ts'
-import { warTrains, competitions, companies } from '../rivals.ts'
+import { validOffice } from '../rules/passengers.ts'
+import { validBooks, validSheets, validWork, months } from '../rules/books.ts'
+import { amenityKinds, stationSize, stationSizes } from '../rules/stations.ts'
+import { orders } from '../rules/signals.ts'
+import { validMarket, cargoNames } from '../rules/market.ts'
+import { bridgeTypes, bridgeType, type BridgeKind } from '../rules/bridges.ts'
+import { engineModel, repairTime } from '../engines/engines.ts'
+import { largestTown, industryType } from '../rules/growth.ts'
+import { levels, mostPoints, career } from '../rules/career.ts'
+import { classes } from '../rules/pay.ts'
+import { type Shares, lot, climates } from '../rules/finance.ts'
+import { warTrains, competitions, companies } from '../rules/rivals.ts'
 import {
   type Train,
   type Car,
@@ -29,8 +29,8 @@ import {
   longestStand,
   trainNameLimit,
   trainTypes,
-} from '../trains.ts'
-import type { Scenario } from '../scenarios.ts'
+} from '../rules/trains.ts'
+import type { Scenario } from '../maps/scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { SignalsPart } from './signals.ts'
 import type { RoutesPart } from './routes.ts'

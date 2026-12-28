@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
-import { closing, receipts } from '../src/books.ts'
-import { amenities } from '../src/stations.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
+import { closing, receipts } from '../src/rules/books.ts'
+import { amenities } from '../src/rules/stations.ts'
 
 function railway(...kinds) {
   const sim = createSimulation(valley)

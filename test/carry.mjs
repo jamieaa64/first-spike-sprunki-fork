@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { answer, largest, letters, lifetime } from '../api/carry.js'
-import { link, linked, pack, plain, spaced, unpack } from '../src/carry.ts'
-import { largest as largestFile, readFile } from '../src/files.ts'
-import { scenarios } from '../src/scenarios.ts'
-import { createSimulation } from '../src/sim.ts'
+import { link, linked, pack, plain, spaced, unpack } from '../src/saving/carry.ts'
+import { largest as largestFile, readFile } from '../src/saving/files.ts'
+import { scenarios } from '../src/maps/scenarios.ts'
+import { createSimulation } from '../src/sim/sim.ts'
 
 const page = 'https://game.example/api/carry'
 const store = () => {

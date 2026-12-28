@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createSimulation } from '../src/sim.ts'
-import { scenarios, valley } from '../src/scenarios.ts'
-import { cargoNames } from '../src/market.ts'
-import { industryType } from '../src/growth.ts'
-import { rowsOf } from '../src/cargo-icons.ts'
-import { wares } from '../src/wares.ts'
+import { createSimulation } from '../src/sim/sim.ts'
+import { scenarios, valley } from '../src/maps/scenarios.ts'
+import { cargoNames } from '../src/rules/market.ts'
+import { industryType } from '../src/rules/growth.ts'
+import { rowsOf } from '../src/map/cargo-icons.ts'
+import { wares } from '../src/map/wares.ts'
 
 const sim = createSimulation(valley)
 const all = (spots, part) => new Set(spots.flatMap((spot) => spot[part]))

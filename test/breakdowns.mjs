@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
-import { breakdownChance, repairTime } from '../src/engines.ts'
+import { createSimulation } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
+import { breakdownChance, repairTime } from '../src/engines/engines.ts'
 
 const sim = createSimulation(valley)
 const month = valley.secondsPerMonth

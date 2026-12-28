@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { fileName, readFile } from '../src/files.ts'
-import { scenarios, startingIn } from '../src/scenarios.ts'
-import { createSimulation } from '../src/sim.ts'
+import { fileName, readFile } from '../src/saving/files.ts'
+import { scenarios, startingIn } from '../src/maps/scenarios.ts'
+import { createSimulation } from '../src/sim/sim.ts'
 
 test('a railway on any map and year survives a file', () => {
   for (const map of scenarios)

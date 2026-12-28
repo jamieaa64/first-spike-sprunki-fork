@@ -10,7 +10,7 @@ Open a [GitHub issue](https://github.com/keiserjb/first-spike/issues). Say which
 
 Open an issue before a large change, so the direction can be agreed.
 
-- Keep the simulation free of browser code. That means `src/sim.ts`, everything in `src/sim/` and the rule files beside it. [AGENTS.md](AGENTS.md) lists them.
+- Keep the simulation free of browser code. That means `src/sim/sim.ts`, everything in `src/sim/` and the rule files beside it. [AGENTS.md](AGENTS.md) lists them.
 - Raise the save version when stored state changes. Write no converters. See [saves](docs/saves.md).
 - The game should play authentically. Prefer the original game's rule to an invented one, and record why when you differ.
 - Use your own names, art and balance values. Locomotives are the exception: they are real historical types under their real names. Do not copy code, art, sound or text from Railroad Tycoon or any other work you may not share.

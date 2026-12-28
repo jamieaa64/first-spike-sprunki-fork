@@ -10,10 +10,10 @@ import {
   createSimulation,
   tick,
   towns,
-} from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
-import { rate } from '../src/pay.ts'
-import { engineModel } from '../src/engines.ts'
+} from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
+import { rate } from '../src/rules/pay.ts'
+import { engineModel } from '../src/engines/engines.ts'
 const run = (s, a, b, engine, cargo, cars) =>
   dispatch(s, shuttle(a, b, cargo, cars), engine)
 const loads = (t) => t.cars.filter((car) => car.load).length

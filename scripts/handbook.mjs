@@ -1,13 +1,13 @@
 // Writes docs/handbook/ from the words of the game's own Handbook, so that it
-// can be read without opening the game. Run it after changing src/handbook.ts.
+// can be read without opening the game. Run it after changing src/screens/handbook.ts.
 // With a folder as its argument it writes the pages of the GitHub wiki there
 // instead. .github/workflows/wiki.yml does that after each change.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { chapters, factsOf, ground } from '../src/handbook.ts'
-import { scenarios } from '../src/scenarios.ts'
-import { createSimulation } from '../src/sim.ts'
+import { chapters, factsOf, ground } from '../src/screens/handbook.ts'
+import { scenarios } from '../src/maps/scenarios.ts'
+import { createSimulation } from '../src/sim/sim.ts'
 
 const table = (head, rows) =>
   [head, head.map(() => '---'), ...rows].map((row) => `| ${row.join(' | ')} |`).join('\n')

@@ -13,10 +13,10 @@ import {
   largestTown,
   settledYears,
   townsPerChange,
-} from '../growth.ts'
-import { markets as makeMarkets } from '../market.ts'
-import { kindsIn as kindsOn, type Scenario } from '../scenarios.ts'
-import { date, months } from '../books.ts'
+} from '../rules/growth.ts'
+import { markets as makeMarkets } from '../rules/market.ts'
+import { kindsIn as kindsOn, type Scenario } from '../maps/scenarios.ts'
+import { date, months } from '../rules/books.ts'
 import {
   crowded,
   dealResources,
@@ -24,7 +24,7 @@ import {
   isWorks,
   squaresPerWorks,
   suited,
-} from '../resources.ts'
+} from '../rules/resources.ts'
 import type { State, StatePart } from './state.ts'
 import type { PlacesPart } from './places.ts'
 import type { LandPart } from './land.ts'

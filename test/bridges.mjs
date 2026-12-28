@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation } from '../src/sim.ts'
-import { valley, western } from '../src/scenarios.ts'
-import { bridgeType } from '../src/bridges.ts'
+import { createSimulation } from '../src/sim/sim.ts'
+import { valley, western } from '../src/maps/scenarios.ts'
+import { bridgeType } from '../src/rules/bridges.ts'
 
 const sim = createSimulation(valley)
 const year = 12 * valley.secondsPerMonth

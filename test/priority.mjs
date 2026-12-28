@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
-import { priorityFee, smallestFee } from '../src/priority.ts'
-import { payClass, rate } from '../src/pay.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
+import { priorityFee, smallestFee } from '../src/rules/priority.ts'
+import { payClass, rate } from '../src/rules/pay.ts'
 import { settle } from './support/settle.mjs'
 
 // Months so long that no offer of the game's own gets in the way.

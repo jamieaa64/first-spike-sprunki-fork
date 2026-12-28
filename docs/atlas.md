@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · [Scenario authoring](scenarios.md)
 
-Generated with `node scripts/atlas.mjs` using [scenario data](../src/scenarios.ts) and the [simulation](../src/sim.ts). Edit the source or generator and regenerate this file.
+Generated with `node scripts/atlas.mjs` using [scenario data](../src/maps/scenarios.ts) and the [simulation](../src/sim/sim.ts). Edit the source or generator and regenerate this file.
 
 Coordinates are column, row from the top left, starting at zero. New riders are added per destination every six seconds, subject to the queue cap. Alternate depot rows show land tiles where coverage differs from the town center.
 

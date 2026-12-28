@@ -1,8 +1,8 @@
-import { squareCount } from '../src/supply.ts'
+import { squareCount } from '../src/rules/supply.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { territory, valley } from '../src/scenarios.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { territory, valley } from '../src/maps/scenarios.ts'
 
 const sim = createSimulation(valley)
 const { towns, cell } = sim

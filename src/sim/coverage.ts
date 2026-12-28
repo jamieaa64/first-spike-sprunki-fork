@@ -1,19 +1,19 @@
 // What a station at a square would reach: the towns, industries and goods. Also
 // the industries a new game starts with.
-import { dealResources, fadeChance } from '../resources.ts'
-import { nextRandom } from '../priority.ts'
-import { type Site, industryType } from '../growth.ts'
-import { stationSizes } from '../stations.ts'
+import { dealResources, fadeChance } from '../rules/resources.ts'
+import { nextRandom } from '../rules/priority.ts'
+import { type Site, industryType } from '../rules/growth.ts'
+import { stationSizes } from '../rules/stations.ts'
 import {
   type Catchment,
   catchment,
   options as marketOptions,
   type Cargo,
-} from '../market.ts'
-import type { Traffic } from '../pay.ts'
-import { kindsIn, type Scenario } from '../scenarios.ts'
+} from '../rules/market.ts'
+import type { Traffic } from '../rules/pay.ts'
+import { kindsIn, type Scenario } from '../maps/scenarios.ts'
 import type { LandPart } from './land.ts'
-import { type Blocks, squareCount, villageBlocks } from '../supply.ts'
+import { type Blocks, squareCount, villageBlocks } from '../rules/supply.ts'
 
 // The least size of a city that buys everything in a basic economy.
 export const moderateCity = 3

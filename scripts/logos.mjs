@@ -2,7 +2,7 @@
 //   node scripts/logos.mjs
 // The icon, public/icon.svg, is drawn by hand.
 import { writeFileSync } from 'node:fs'
-import { painter, screen, wordWidth } from '../src/intro.ts'
+import { painter, screen, wordWidth } from '../src/screens/intro.ts'
 
 // A canvas that writes its rectangles down as SVG. It turns nothing.
 function sheet() {

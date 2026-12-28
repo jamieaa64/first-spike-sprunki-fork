@@ -1,17 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
 import {
   southAfrica,
   scenarios,
   industries,
   commonKinds,
   startingIn,
-} from '../src/scenarios.ts'
-import { catalog } from '../src/engines.ts'
-import { industryType } from '../src/growth.ts'
-import { atHome } from '../src/resources.ts'
-import { oddNews, solemn, visitor } from '../src/surprises.ts'
+} from '../src/maps/scenarios.ts'
+import { catalog } from '../src/engines/engines.ts'
+import { industryType } from '../src/rules/growth.ts'
+import { atHome } from '../src/rules/resources.ts'
+import { oddNews, solemn, visitor } from '../src/rules/surprises.ts'
 import { projection } from '../scripts/projection.mjs'
 import { regions } from '../scripts/regions.mjs'
 

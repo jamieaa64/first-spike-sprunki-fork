@@ -1,0 +1,888 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #eee7d4;
+  color: #223d35;
+  font:
+    15px Arial,
+    sans-serif;
+}
+/* The whole game is one window high. Only a pane, the card and the list of
+   trains scroll, each by itself. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The bar, in two rows: the railway and its clock, then the pages. */
+header {
+  position: relative;
+  z-index: 7;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 58px;
+  padding: 6px 14px;
+  background: #163b32;
+  color: #fff4ce;
+  border-bottom: 4px solid #bd8a43;
+}
+header h1,
+header form {
+  flex: 1 1 150px;
+  min-width: 0;
+  margin: 0;
+  font: bold 22px/1.3 Georgia, serif;
+}
+header h1 button,
+header form input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-bottom: 2px dashed transparent;
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  background: none;
+}
+header h1 button {
+  cursor: text;
+}
+header h1 button:hover,
+header h1 button:focus-visible,
+header form input {
+  border-bottom-color: #d59944;
+}
+header small {
+  color: #efc578;
+  white-space: nowrap;
+}
+.cash strong {
+  margin: 1px 0 0;
+  font-size: 17px;
+}
+/* Ends the first row. */
+.break {
+  flex: 0 0 100%;
+}
+.speeds,
+.screens {
+  display: flex;
+  gap: 3px;
+}
+.speeds button,
+.screens button,
+.options > button,
+.tools button,
+.tools select {
+  padding: 8px 7px;
+  border: 1px solid #bfa872;
+  font: bold 13px Arial;
+  white-space: nowrap;
+}
+header .speeds .on,
+header .screens .on,
+header .tools .on {
+  background: #fff4ce;
+  color: #163b32;
+}
+.screens button:disabled {
+  opacity: 0.45;
+}
+.new {
+  margin-left: 5px;
+  padding: 1px 4px;
+  background: #f0c04a;
+  color: #28382d;
+  font: bold 11px Arial;
+}
+.options {
+  position: relative;
+}
+.choices {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 4px;
+  width: 250px;
+  max-height: calc(100vh - 116px);
+  max-height: calc(100dvh - 116px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+  background: #fff9e7;
+  color: #223d35;
+  border: 2px solid #173b32;
+  box-shadow: 0 6px 18px #14231d80;
+}
+.choices > button {
+  text-align: left;
+}
+.choices select {
+  margin: 4px 0 0;
+  padding: 7px;
+  font: bold 14px Georgia, serif;
+}
+.choices p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+.alarm {
+  flex: none;
+  margin: 0;
+  padding: 8px 14px;
+}
+
+/* The map, and the column beside it. */
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 10px;
+  height: 100%;
+  padding: 8px 10px 12px;
+}
+main[inert] {
+  visibility: hidden;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+/* The map's tools, beside the pages or in a row of their own. A page puts them
+   out of sight, and the bar keeps its height. */
+.tools,
+.view,
+.zoom {
+  display: flex;
+  gap: 3px;
+}
+.tools {
+  gap: 14px;
+}
+.tools.away {
+  visibility: hidden;
+}
+.tools select {
+  width: 104px;
+  margin: 0;
+  color: inherit;
+  background: #163b32;
+}
+.field > .marks {
+  flex: none;
+  margin-bottom: 9px;
+}
+.sheet {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 3px;
+  background: #203f36;
+  outline: 3px solid #534735;
+}
+#map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: crosshair;
+}
+#map.inspect {
+  cursor: pointer;
+}
+#map:focus-visible {
+  outline: 5px solid #b44317;
+}
+#map canvas {
+  display: block;
+}
+#square-key {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 3px 3px 0;
+  padding: 7px 12px;
+  background: #203f36;
+  color: #fff6db;
+  outline: 3px solid #534735;
+  font: 13px/1.3 Arial;
+}
+#square-key b {
+  color: #ffd47c;
+}
+.square {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.totals {
+  flex: none;
+  display: flex;
+  gap: 12px;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #fff9e7;
+  border: 1px solid #cab993;
+  box-shadow: 0 4px 0 #d8cbb0;
+}
+aside > .strip.tall {
+  margin: 4px 10px 0;
+}
+.card {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 14px 14px;
+}
+.strip + .card {
+  margin-top: 10px;
+  border-top: 3px double #bc8648;
+}
+.card .help + .tip {
+  display: flow-root;
+  margin-top: 0;
+}
+.card h2 {
+  font-size: 21px;
+}
+.card h2,
+.pane h2 {
+  margin: 4px 0 8px;
+}
+.card h2:focus,
+.pane h2:focus {
+  outline: none;
+}
+.card h3 {
+  margin: 12px 0 4px;
+}
+.card p {
+  margin: 7px 0;
+  font-size: 14px;
+  line-height: 1.42;
+}
+.card select {
+  margin: 5px 0 9px;
+  padding: 8px;
+}
+/* The button that does the work stays in sight below what is read. */
+.card .buy {
+  position: sticky;
+  bottom: -14px;
+  z-index: 1;
+  padding: 11px;
+}
+.card .row {
+  padding: 9px 4px;
+}
+.fold-card {
+  display: none;
+}
+.fact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #dacdae;
+  font-size: 14px;
+}
+.fact button {
+  padding: 3px 9px;
+}
+.fact + .buyers,
+.fact + .buy,
+.buyers + .buy {
+  margin-top: 10px;
+}
+
+/* On its line over the foot of the map or of a page. */
+.message {
+  position: absolute;
+  bottom: 56px;
+  left: 24px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: min(560px, calc(100% - 48px));
+  padding: 8px 12px;
+  background: #f5e8c6;
+  border: 1px solid #cab993;
+  border-left: 3px solid #ba792f;
+  box-shadow: 0 4px 14px #14231d66;
+}
+.message.paged {
+  bottom: 22px;
+}
+.message.empty {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.message button {
+  padding: 4px 10px;
+}
+.heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Always in sight, so that it shows there is more below. */
+.pane::-webkit-scrollbar,
+.card::-webkit-scrollbar {
+  width: 10px;
+}
+.pane::-webkit-scrollbar-thumb,
+.card::-webkit-scrollbar-thumb {
+  background: #b8a57c;
+  border: 2px solid #fff9e7;
+}
+
+/* Parts that the cards and the pages share. */
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border: 1px solid #28382d;
+}
+summary {
+  padding: 6px 0;
+}
+.tip {
+  background: #f5e8c6;
+  padding: 10px;
+  border-left: 3px solid #ba792f;
+}
+.warning {
+  background: #f8d9cf;
+  border-left-color: #a3150d;
+}
+.market {
+  border-top: 1px solid #c9b48e;
+  padding: 14px 0;
+}
+.market b {
+  font: bold 18px Georgia;
+}
+.market p {
+  font-size: 14px;
+  margin: 5px 0;
+}
+.buyers {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.buyers button {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.buyers + .buyers {
+  margin-top: 6px;
+}
+
+.waiting {
+  list-style: none;
+  margin: 4px 0 10px;
+  padding: 0;
+  font-size: 14px;
+}
+.waiting li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.waiting i {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.waiting strong {
+  font: inherit;
+  font-weight: bold;
+  margin-left: auto;
+  text-align: right;
+}
+.waiting .none strong {
+  font-weight: normal;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+aside td,
+.pane td {
+  padding: 8px 0;
+  border-bottom: 1px solid #dacdae;
+  text-align: right;
+}
+aside td,
+.pane td {
+  padding-left: 10px;
+}
+tbody th {
+  text-align: left;
+  font-weight: normal;
+}
+.total > * {
+  font-weight: bold;
+}
+.towns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+select {
+  display: block;
+  width: 100%;
+  margin: 6px 0 15px;
+  padding: 10px;
+  background: #fffdf3;
+  color: inherit;
+  font: 15px Arial;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+label {
+  font: bold 13px Arial;
+}
+h1,
+h2,
+strong {
+  font-family: Georgia, serif;
+}
+h1,
+h2 {
+  margin: 5px 0 12px;
+}
+small {
+  font: bold 11px monospace;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  color: #996121;
+}
+.christen {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.christen input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px;
+  border: 1px solid #b4ad94;
+  background: #fffdf3;
+  color: inherit;
+  font: 15px Arial;
+}
+.desks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 10px 0;
+  border: 1px solid #cab993;
+}
+strong {
+  display: block;
+  font-size: 23px;
+  margin-top: 6px;
+}
+button {
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  font: bold 14px Arial;
+  border: 1px solid #b4ad94;
+  padding: 9px 12px;
+}
+.on {
+  background: #224439;
+  color: white;
+}
+/* A finger leaves the last button it touched in this state. */
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    background: #224439;
+    color: white;
+  }
+  header button:hover:not(:disabled, .on) {
+    background: #2c5b4c;
+    color: #fff4ce;
+  }
+  header .on:hover:not(:disabled) {
+    background: #fff4ce;
+    color: #163b32;
+  }
+  .choices button:hover:not(:disabled) {
+    background: #224439;
+  }
+}
+.guide-link {
+  width: 100%;
+  font-size: 13px;
+  background: #f4e8c8;
+  margin-bottom: 10px;
+}
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px;
+  text-align: left;
+  font-weight: normal;
+  line-height: 1.45;
+}
+.preview svg {
+  width: 92px;
+  flex: none;
+}
+.ledger {
+  font-size: 13px;
+  margin-top: 12px;
+}
+.ledger th:first-child {
+  text-align: left;
+}
+.card .help {
+  float: right;
+}
+.help {
+  width: 30px;
+  height: 30px;
+  margin: 0 0 4px 8px;
+  padding: 0;
+  border-radius: 50%;
+  font: bold 16px Georgia;
+}
+.stack {
+  max-height: 120px;
+  overflow-y: auto;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.stepper button {
+  padding: 2px 14px;
+  font-size: 20px;
+}
+.fresh {
+  background: #f0c04a;
+  color: #28382d;
+}
+.novelty {
+  margin: 14px 0;
+  padding: 12px 16px;
+  background: #f0c04a;
+  color: #28382d;
+  border: 2px solid #87341a;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #dacdae;
+  padding: 14px 7px;
+  text-align: left;
+  gap: 6px;
+}
+p {
+  font: 15px/1.5 Arial;
+  margin: 10px 0;
+}
+.buy {
+  background: #a83e1d;
+  color: white;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  font-size: 16px;
+}
+.buy:disabled {
+  background: #596f62;
+  opacity: 1;
+  cursor: default;
+}
+.pane .dispatching {
+  position: sticky;
+  bottom: -60px;
+}
+.above {
+  margin-top: 0;
+}
+/* Only for a page of one column. */
+.narrow {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+}
+
+/* Phones and small tablets. A page has one column, the list or what was chosen
+   from it, and the tools go sideways. */
+@media (max-width: 900px), (max-height: 500px) {
+  header {
+    gap: 4px 10px;
+    min-height: 0;
+    padding: 5px 8px;
+    border-bottom-width: 3px;
+  }
+  header h1,
+  header form {
+    font-size: 17px;
+  }
+  .cash small,
+  .long,
+  .waits,
+  .broad,
+  .totals {
+    display: none;
+  }
+  .cash strong {
+    margin: 0;
+  }
+  .narrow {
+    display: revert;
+  }
+  main {
+    gap: 6px;
+    padding: 6px;
+  }
+  .tools {
+    flex-wrap: nowrap;
+    margin-bottom: 7px;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .tools > *,
+  .view > * {
+    flex: none;
+  }
+  .view {
+    margin: 0;
+  }
+  .page {
+    inset: 0;
+    border: 0;
+  }
+  .page .mast {
+    gap: 8px;
+    padding: 5px 10px;
+  }
+  .page .mast h2 {
+    font-size: 19px;
+  }
+  .page .pane {
+    padding: 10px 12px 50px;
+  }
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .split:not(.deep) > .detail,
+  .split.deep > .list {
+    display: none;
+  }
+  .split > .pane + .pane {
+    border-left: 0;
+  }
+  .card {
+    padding: 6px 10px 10px;
+  }
+  .card .buy {
+    bottom: -10px;
+  }
+  .strip + .card {
+    margin-top: 2px;
+  }
+  .message,
+  .message.paged {
+    top: 8px;
+    bottom: auto;
+    left: 8px;
+    max-width: calc(100% - 16px);
+  }
+  /* A browser zooms in on a field with smaller letters. */
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  .tools select,
+  .card select,
+  .finder input {
+    font-size: 16px;
+  }
+}
+/* Upright: the panel is between the map and the foot of the screen. */
+@media (max-width: 900px) and (min-height: 501px) {
+  header h1,
+  header form {
+    flex: 1 1 calc(100% - 130px);
+  }
+  header .date {
+    letter-spacing: 0;
+  }
+  .cash {
+    flex: 1;
+  }
+  .screens {
+    flex: 1;
+  }
+  .screens button,
+  .options > button {
+    padding: 8px 5px;
+    font-size: 12px;
+  }
+  .screens button {
+    flex: 1 1 auto;
+  }
+  header {
+    column-gap: 3px;
+  }
+  .new {
+    margin-left: 2px;
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  aside {
+    max-height: 42vh;
+    max-height: 42dvh;
+    box-shadow: none;
+  }
+  main.shut .strip,
+  main.shut .card {
+    display: none;
+  }
+  /* What a train does goes under its number, cars and money. */
+  .trains .line {
+    flex-wrap: wrap;
+  }
+  .trains .line > .about {
+    order: 1;
+    flex: 0 0 100%;
+  }
+  .trains .line > .net {
+    margin-left: auto;
+  }
+  .fold-card {
+    display: block;
+    flex: none;
+    padding: 4px;
+    border: 0;
+    border-bottom: 1px solid #cab993;
+    font-size: 12px;
+  }
+  #square-key {
+    padding: 5px 10px;
+  }
+}
+/* On its side: the bar in one row, and a narrow column beside the map. */
+@media (max-height: 500px) {
+  .break {
+    display: none;
+  }
+  header {
+    gap: 4px 6px;
+  }
+  .tools {
+    flex: 0 0 100%;
+    margin: 0;
+  }
+  header h1,
+  header form {
+    flex: 1 1 0;
+    font-size: 15px;
+  }
+  header small {
+    letter-spacing: 0;
+  }
+  .cash strong {
+    font-size: 14px;
+  }
+  .speeds,
+  .screens {
+    gap: 2px;
+  }
+  .speeds button,
+  .screens button,
+  .options > button {
+    padding: 6px 5px;
+    font-size: 11px;
+  }
+  .choices {
+    max-height: calc(100vh - 60px);
+    max-height: calc(100dvh - 60px);
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+  #square-key {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+}
+@media (pointer: coarse) {
+  button,
+  .tools button,
+  .buyers button,
+  .towns button,
+  .tools select,
+  select {
+    min-height: 40px;
+  }
+  .help {
+    width: 40px;
+    height: 40px;
+  }
+}

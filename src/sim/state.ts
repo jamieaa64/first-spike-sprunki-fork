@@ -1,6 +1,6 @@
 // Everything that changes during a game, as plain data that can be saved, and the
 // few helpers that every other part uses.
-import type { Desk, News } from '../press.ts'
+import type { Desk, News } from '../rules/press.ts'
 import {
   type Calendar,
   openBook,
@@ -10,15 +10,15 @@ import {
   type Work,
   type Account,
   date,
-} from '../books.ts'
-import { type Priority, nextRandom } from '../priority.ts'
-import { passengerOffice } from '../passengers.ts'
-import { noTally, queueLimit } from '../supply.ts'
-import { amenityKinds, type Amenity } from '../stations.ts'
-import { markets as makeMarkets } from '../market.ts'
-import type { Queue, Override } from '../signals.ts'
-import type { Competition, Rival, War, Feud } from '../rivals.ts'
-import { type Level, career } from '../career.ts'
+} from '../rules/books.ts'
+import { type Priority, nextRandom } from '../rules/priority.ts'
+import { passengerOffice } from '../rules/passengers.ts'
+import { noTally, queueLimit } from '../rules/supply.ts'
+import { amenityKinds, type Amenity } from '../rules/stations.ts'
+import { markets as makeMarkets } from '../rules/market.ts'
+import type { Queue, Override } from '../rules/signals.ts'
+import type { Competition, Rival, War, Feud } from '../rules/rivals.ts'
+import { type Level, career } from '../rules/career.ts'
 import {
   normalClimate,
   openingRate,
@@ -26,10 +26,10 @@ import {
   sharePrice,
   bondValue,
   type Shares,
-} from '../finance.ts'
-import type { Train } from '../trains.ts'
-import type { BridgeKind } from '../bridges.ts'
-import type { Scenario } from '../scenarios.ts'
+} from '../rules/finance.ts'
+import type { Train } from '../rules/trains.ts'
+import type { BridgeKind } from '../rules/bridges.ts'
+import type { Scenario } from '../maps/scenarios.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 import type { Achievements } from './achievements.ts'

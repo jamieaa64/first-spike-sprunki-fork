@@ -8,11 +8,11 @@ import {
   strain,
   travelSeconds,
   upkeep,
-} from '../src/engines.ts'
-import { climb } from '../src/grades.ts'
-import { isSteam, profile } from '../src/locomotives.ts'
-import { rate } from '../src/pay.ts'
-import { mph } from '../src/units.ts'
+} from '../src/engines/engines.ts'
+import { climb } from '../src/rules/grades.ts'
+import { isSteam, profile } from '../src/engines/locomotives.ts'
+import { rate } from '../src/rules/pay.ts'
+import { mph } from '../src/rules/units.ts'
 
 const { india } = stocks
 const sold = (year) => catalog(year, india)
@@ -140,7 +140,7 @@ test('the best earner changes with the job and with the years', () => {
 })
 
 test('each Indian engine has a drawing of its own, with the right wheels', () => {
-  const modern = readFileSync('src/IndianModern.vue', 'utf8')
+  const modern = readFileSync('src/engines/IndianModern.vue', 'utf8')
   const looks = new Set()
   for (const { id, name } of india) {
     const p = profile(id)

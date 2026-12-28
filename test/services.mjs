@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { settle } from './support/settle.mjs'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
-import { rate } from '../src/pay.ts'
-import { changeTime, stopTime } from '../src/trains.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
+import { rate } from '../src/rules/pay.ts'
+import { changeTime, stopTime } from '../src/rules/trains.ts'
 
 const sim = createSimulation(valley)
 const [pine, mill, fairfield, kingsport, ironHill] = sim.towns.map((_, i) => i)

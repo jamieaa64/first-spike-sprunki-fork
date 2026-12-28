@@ -1,12 +1,12 @@
 // Arrival notices and the card at the end of a fiscal period.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
-import { better, cargoText, noticeSpeed } from '../src/arrivals.ts'
-import { periodNews } from '../src/periodcard.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
+import { better, cargoText, noticeSpeed } from '../src/rules/arrivals.ts'
+import { periodNews } from '../src/rules/periodcard.ts'
 import { settle } from './support/settle.mjs'
-import { operating, periods } from '../src/books.ts'
+import { operating, periods } from '../src/rules/books.ts'
 
 const year = 12 * valley.secondsPerMonth
 function line() {

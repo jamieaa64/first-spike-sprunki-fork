@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // Signals, second track, bridges and removal at the chosen square of track.
 import { computed } from 'vue'
-import { bridgeType, type BridgeKind } from '../bridges'
-import { towerPrice, type Order } from '../signals'
-import { useUi } from '../ui'
+import { bridgeType, type BridgeKind } from '../rules/bridges'
+import { towerPrice, type Order } from '../rules/signals'
+import { useUi } from './ui'
 
 const props = defineProps<{ spot: number }>()
 defineEmits<{ signals: [on: boolean] }>()

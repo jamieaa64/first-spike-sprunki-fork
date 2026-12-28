@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { chords, pitch, player, tune } from '../src/sound.ts'
-import { blows, landings, lengths, painter, wordWidth, screen } from '../src/intro.ts'
+import { chords, pitch, player, tune } from '../src/screens/sound.ts'
+import { blows, landings, lengths, painter, wordWidth, screen } from '../src/screens/intro.ts'
 
 test('the title tune is whole bars of notes that can be played', () => {
   assert.equal(tune.length, 32)

@@ -1,19 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createSimulation, shuttle } from '../src/sim.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
 import {
   india,
   scenarios,
   industries,
   commonKinds,
   startingIn,
-} from '../src/scenarios.ts'
-import { catalog } from '../src/engines.ts'
-import { atHome } from '../src/resources.ts'
-import { payClass } from '../src/pay.ts'
-import { siteYield } from '../src/supply.ts'
-import { oddNews, solemn, visitor } from '../src/surprises.ts'
+} from '../src/maps/scenarios.ts'
+import { catalog } from '../src/engines/engines.ts'
+import { atHome } from '../src/rules/resources.ts'
+import { payClass } from '../src/rules/pay.ts'
+import { siteYield } from '../src/rules/supply.ts'
+import { oddNews, solemn, visitor } from '../src/rules/surprises.ts'
 
 const sim = createSimulation(india)
 const town = (name) => sim.towns.findIndex((t) => t.name === name)

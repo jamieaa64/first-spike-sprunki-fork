@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { bondValue, lot, patience, warning } from '../finance'
-import { whole } from '../units'
-import { useUi } from '../ui'
+import { bondValue, lot, patience, warning } from '../rules/finance'
+import { whole } from '../rules/units'
+import { useUi } from './ui'
 
 defineProps<{
   quoteStock: (id: string, buying: boolean) => { error?: string; amount: number }

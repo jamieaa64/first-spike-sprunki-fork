@@ -1,7 +1,7 @@
 // What the station page and the station card both work out.
 import { computed } from 'vue'
-import { playerShare } from '../rivals'
-import type { Ui } from '../ui'
+import { playerShare } from '../rules/rivals'
+import type { Ui } from './ui'
 
 // Every train that calls at a station, wherever it is now.
 export const useCallers = ({ sim, state }: Ui, at: () => number) =>

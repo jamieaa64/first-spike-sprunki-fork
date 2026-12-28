@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { stopTime } from '../src/trains.ts'
+import { stopTime } from '../src/rules/trains.ts'
 import { settle } from './support/settle.mjs'
 import {
   fresh,
@@ -18,9 +18,9 @@ import {
   position,
   x,
   y,
-} from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
-import { rate } from '../src/pay.ts'
+} from '../src/sim/sim.ts'
+import { valley } from '../src/maps/scenarios.ts'
+import { rate } from '../src/rules/pay.ts'
 const bills = (s) =>
   s.books.reduce((sum, m) => sum + m.trainUpkeep + m.lineUpkeep, 0)
 const [a, b, c, d, e] = towns.map((t) => t.p)

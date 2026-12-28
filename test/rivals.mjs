@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { cityBlocks } from '../src/supply.ts'
-import { createSimulation, shuttle } from '../src/sim.ts'
-import { scenarios, bend, eastern, southAfrica, startingIn, valley } from '../src/scenarios.ts'
-import { months } from '../src/books.ts'
+import { cityBlocks } from '../src/rules/supply.ts'
+import { createSimulation, shuttle } from '../src/sim/sim.ts'
+import { scenarios, bend, eastern, southAfrica, startingIn, valley } from '../src/maps/scenarios.ts'
+import { months } from '../src/rules/books.ts'
 import {
   companies,
   quietMonths,
@@ -14,10 +14,10 @@ import {
   routeIncome,
   warTrains,
   settleMonths,
-} from '../src/rivals.ts'
-import { stationSize } from '../src/stations.ts'
-import { overdraftRate, upkeep } from '../src/engines.ts'
-import { patience } from '../src/finance.ts'
+} from '../src/rules/rivals.ts'
+import { stationSize } from '../src/rules/stations.ts'
+import { overdraftRate, upkeep } from '../src/engines/engines.ts'
+import { patience } from '../src/rules/finance.ts'
 
 // One month a second, so councils meet every 24 seconds.
 const sim = createSimulation({ ...valley, secondsPerMonth: 1 })

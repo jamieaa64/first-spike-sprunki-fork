@@ -10,6 +10,10 @@ This is an original browser-based railway management game, inspired by the 1990 
 
 - `HANDOFF/` holds session journals, as AGENT.md describes.
 - `docs/` is this project's `DOC/` directory. Wherever AGENT.md says `DOC/`, use `docs/`. Do not create a separate `DOC/`.
+- `src/sim/` runs the railway. `src/rules/` holds the rules and figures it reads.
+- `src/maps/` holds the maps, their cities and their industries. `src/engines/` holds the locomotives and the drawings of trains.
+- `src/map/` draws the map. `src/screens/` holds every page and card, the opening, the lessons and the sound.
+- `src/saving/` keeps copies and files of a railway. `src/style.css` is the look of the whole page. `src/App.vue` joins it all.
 - Every file in `docs/` must be linked from `docs/README.md`. `test/documentation.mjs` checks this.
 
 Start with `docs/README.md`, then `docs/design.md` for the build order and `docs/inventory.md` for the evidence behind it.
@@ -23,9 +27,9 @@ Start with `docs/README.md`, then `docs/design.md` for the build order and `docs
 
 ## Rules
 
-- Keep the simulation (`src/sim.ts`, everything in `src/sim/`, `src/books.ts`, `src/pay.ts`, `src/engines.ts`, `src/trains.ts`, `src/priority.ts`, `src/stations.ts`, `src/signals.ts`, `src/bridges.ts`, `src/tunnels.ts`, `src/rivals.ts`, `src/finance.ts`, `src/market.ts`, `src/passengers.ts`, `src/scenarios.ts`, `src/growth.ts`, `src/resources.ts`, `src/grades.ts`) free of browser dependencies.
+- Keep `src/sim/`, `src/rules/`, `src/maps/` and the `.ts` files in `src/engines/` free of browser dependencies.
 - Nobody has played the game yet, so old saves do not need to work. Raise the version number when stored state changes, and write no converters. See `docs/saves.md`.
-- `src/intro.ts` paints the opening and `src/sound.ts` makes every sound. No recordings, images or tunes by others. See `docs/opening.md`.
+- `src/screens/intro.ts` paints the opening and `src/screens/sound.ts` makes every sound. No recordings, images or tunes by others. See `docs/opening.md`.
 - Label documentation as current behavior or proposal. Cite a source for any claim about the original game.
 - The game should play authentically. Prefer the original game's rule over an invented one, and record why when it differs. See `docs/research.md`.
 - Features, engines and maps may come from any version of the series, in the spirit of the original. Keep the look the game has now. See `docs/series.md`.
