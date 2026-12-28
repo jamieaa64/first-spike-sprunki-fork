@@ -3,6 +3,7 @@
 // pages, the Menu and the row of map tools.
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import RailwayFrieze from './RailwayFrieze.vue'
+import { climates } from '../rules/finance.ts'
 import { nameLimit } from '../sim/state.ts'
 import { scenarios } from '../maps/scenarios'
 import type { Cargo } from '../rules/market'
@@ -63,7 +64,7 @@ const emit = defineEmits<{
   zoomIn: []
   showAll: []
 }>()
-const { sim, state, money, called, traded, save } = useUi()
+const { sim, state, money, economy, called, traded, save } = useUi()
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const unnamed = 'New railroad'
 // The name being typed, or null.
@@ -126,6 +127,14 @@ defineExpose({ menu, closeOptions, pickFile })
     <div class="cash">
       <small>Treasury</small><strong>{{ money(state.cash) }}</strong>
     </div>
+    <button
+      class="climate"
+      :title="economy"
+      :disabled="!!state.ending"
+      @click="emit('toggle', 'shares')"
+    >
+      <small>Economy</small><strong>{{ climates[state.climate] }}</strong>
+    </button>
     <div class="speeds" role="group" aria-label="Game speed">
       <button
         v-for="v in [0, 1, 2, 5]"

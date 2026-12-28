@@ -50,7 +50,7 @@ header {
   margin-right: -8px;
 }
 @media (min-width: 901px) and (min-height: 501px) {
-  header .date, .cash {
+  header .date, .cash, header .climate {
     padding: 4px 10px;
     background: #102c28;
     box-shadow: inset 2px 2px #081d19, inset -1px -1px #59836d;
@@ -101,6 +101,19 @@ header small {
 .cash strong {
   margin: 1px 0 0;
   font-size: 17px;
+}
+/* The state of the economy opens Shares & bonds, which says more. */
+header .climate {
+  border: 0;
+  text-align: left;
+  color: inherit;
+  opacity: 1;
+}
+header .climate strong {
+  display: block;
+  margin: 1px 0 0;
+  font: bold 15px/20px Georgia, serif;
+  white-space: nowrap;
 }
 /* Ends the first row. */
 .break {
@@ -739,6 +752,10 @@ p {
 }
 
 @media (max-width: 1100px) {
+  header h1,
+  header form {
+    flex-basis: 80px;
+  }
   main {
     grid-template-columns: minmax(0, 1fr) 290px;
   }
@@ -761,6 +778,7 @@ p {
     font-size: 17px;
   }
   .cash small,
+  .climate small,
   .long,
   .waits,
   .broad,
@@ -769,6 +787,16 @@ p {
   }
   .cash strong {
     margin: 0;
+  }
+  header .climate {
+    padding: 4px 2px;
+    background: none;
+    box-shadow: none;
+  }
+  header .climate strong {
+    margin: 0;
+    font: 12px/1.3 Arial, sans-serif;
+    color: #ffdc89;
   }
   .narrow {
     display: revert;

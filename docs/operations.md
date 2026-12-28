@@ -26,7 +26,7 @@ From far away the map shows only names, track, trains and terrain. Goods, height
 
 ### The screen
 
-**Current behavior.** The top of the screen has the railroad's name, the date, the treasury and the speed of the clock. Beside them are the pages: **Map**, **Trains**, **Stations**, **Rivals**, **Shares & bonds** and **Books**. **Menu** has the rest: the main menu, a new game, files, **Locomotives**, the **Icon guide**, the **Handbook**, sound and the list of maps.
+**Current behavior.** The top of the screen has the railroad's name, the date, the treasury, the state of [the economy](#the-economy) and the speed of the clock. Pressing the economy opens **Shares & bonds**. Beside them are the pages: **Map**, **Trains**, **Stations**, **Rivals**, **Shares & bonds** and **Books**. **Menu** has the rest: the main menu, a new game, files, **Locomotives**, the **Icon guide**, the **Handbook**, sound and the list of maps.
 
 Under that is the row of map tools: **Inspect**, **Build track**, **Second track**, **Station**, **Industry** and **Signals**. After them come **Grid**, **Loads**, **Resources**, the list of freight and the zoom buttons. The map fills the rest of the window, with a panel beside it for the tool in use.
 
