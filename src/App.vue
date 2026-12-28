@@ -7,9 +7,7 @@ import {
   onMounted,
   onUnmounted,
   provide,
-  reactive,
   ref,
-  shallowRef,
 } from 'vue'
 import { createSimulation, type Simulation } from './sim/sim'
 import { live, through } from './screens/live'
@@ -20,7 +18,6 @@ import { services } from './screens/roster'
 import {
   type TrainType,
   maxStops,
-  titleOf,
   type Stop,
   type Train,
 } from './rules/trains'
@@ -38,7 +35,7 @@ import CareerScore from './screens/CareerScore.vue'
 import { career, type Level } from './rules/career.ts'
 import { catalog, type Stock } from './engines/engines'
 import { miles } from './rules/units'
-import { payClass, type Traffic } from './rules/pay'
+import type { Traffic } from './rules/pay'
 import {
   date,
   embezzled,
@@ -52,22 +49,17 @@ import {
 import { scenarios, startingIn } from './maps/scenarios'
 import { launch, viewSize, type MapTarget } from './map/map'
 import { board, squareInfo } from './map/board'
-import { moments } from './screens/moments'
+import { useScenes } from './screens/scenes.ts'
+import { useArriving } from './screens/arriving.ts'
 import Arrivals from './screens/Arrivals.vue'
-import {
-  cargoText,
-  noticeSpeed,
-  noticeSpeeds,
-  type Arrival,
-  type NoticeSpeed,
-} from './rules/arrivals'
-import PeriodCard from './screens/PeriodCard.vue'
-import { periodNews, type Closing, type PeriodNews } from './rules/periodcard'
 import RailwayMoment from './screens/RailwayMoment.vue'
 import Newspaper from './screens/Newspaper.vue'
 import Lesson from './screens/Lesson.vue'
 import { lessonOf } from './screens/lesson.ts'
-import Notices from './screens/Notices.vue'
+import MapNotices from './screens/MapNotices.vue'
+import SquareKey from './screens/SquareKey.vue'
+import { noticesKey, useNotices } from './screens/notices.ts'
+import { usePaper } from './screens/paper.ts'
 import { useFit } from './screens/fit.ts'
 import {
   clockSpeed,
@@ -100,7 +92,6 @@ import Chain from './screens/Chain.vue'
 import { copies, keepCopy, type Copy } from './saving/copies'
 import { collected, linked } from './saving/carry'
 import { called as calledIn } from './rules/iron'
-import { desks, frontPage, type Desk, type Story } from './rules/press'
 import {
   type Cargo,
   cargoNames,
@@ -875,38 +866,13 @@ function showLoads() {
     // It still changes for this visit.
   }
 }
-// The notice of a paid train, and how long it stays.
-const arrivalsKey = 'first-spike:arrivals'
-const arrivals = ref<NoticeSpeed>('fast')
-try {
-  arrivals.value = noticeSpeed(localStorage.getItem(arrivalsKey))
-} catch {
-  // Without storage it starts fast each time.
-}
-watch(arrivals, (now) => {
-  try {
-    localStorage.setItem(arrivalsKey, now)
-  } catch {
-    // It still changes for this visit.
-  }
-})
 const notices = ref<InstanceType<typeof Arrivals>>()
-// The card for the fiscal period that closed last, until it is closed.
-const periodCard = ref<PeriodNews | null>(null)
-const hear = {
-  arrived({ train, station, delivered, paid }: Arrival) {
-    const t = railway.trains.find(({ id }) => id === train)!
-    const where = engineRoom.nameOf(railway, station)
-    notices.value?.add({
-      train,
-      paid,
-      text: `${titleOf(t)} at ${where} · ${cargoText(delivered)} · ${money(paid)}`,
-    })
-  },
-  closed(closing: Closing) {
-    periodCard.value = periodNews(railway, closing, engineRoom.age)
-  },
-}
+const { arrivals, periodCard, hear } = useArriving({
+  sim: engineRoom,
+  railway,
+  money,
+  notices,
+})
 // Whether the map marks what every place makes and buys. Kept like Loads.
 const resourcesKey = 'first-spike:resources'
 const resources = ref(false)
@@ -923,14 +889,14 @@ function showResources() {
     // It still changes for this visit.
   }
 }
-let reel = moments(engineRoom, railway)
 // Moves with every step of the clock, for what has to run smoothly.
 const clockTime = ref(railway.time)
-const frame = shallowRef<ReturnType<typeof reel.advance>>(null)
-function skipMoment() {
-  reel.skip()
-  frame.value = null
-}
+const { frame, advance, crossing, skipMoment, rewind, docked } = useScenes({
+  sim: engineRoom,
+  railway,
+  surveying,
+  points,
+})
 // The ground takes long to draw, so it stays until a town or industry changes.
 const ground = computed(() =>
   [
@@ -1382,8 +1348,7 @@ async function reset(sure = false) {
     periodCard.value = null
     copied = sim.year(state)
     square.value = -1
-    reel = moments(engineRoom, railway)
-    frame.value = null
+    rewind()
     joinedBy.value = null
     spot.value = -1
     selectedId.value = undefined
@@ -1406,133 +1371,41 @@ async function reset(sure = false) {
   }
   return false
 }
-// Locomotives that came on sale and that the player has not looked at yet. A
-// reload brings back those of this year and the last.
-const met = ref<string[]>([])
-const meet = (all = false) =>
-  (met.value = shop.value
-    .filter((e) => all || e.year < year.value - 1 || e.year <= scenario.year)
-    .map(({ id }) => id))
-meet()
-const novelties = computed(() =>
-  shop.value.filter(({ id }) => !met.value.includes(id)),
-)
-function seeNovelty(id: string) {
-  guide.value = { initial: id }
-  meet(true)
-}
-// The latest train that has earned a name and has none yet.
-const famous = computed(() => state.trains.filter((t) => t.nameable).at(-1))
-function christen(id: number, name: string) {
-  sim.nameTrain(state, id, name)
-  save()
-}
+const waiting = useNotices({
+  sim,
+  state,
+  year,
+  shop,
+  towns,
+  money,
+  message,
+  carName,
+  orderly,
+  carried,
+  periodCard,
+  jam,
+  save,
+  showEngine: (id) => (guide.value = { initial: id }),
+})
+provide(noticesKey, waiting)
+const { meet, novelties, seeNovelty } = waiting
 // A train retired on its page leaves the next one there.
 function retired(id: number) {
   if (editing.value === id) proposeFirst()
   selectedId.value = (state.trains.find((t) => t.id > id) ?? state.trains.at(-1))?.id
 }
-// A priority shipment asks for a class of cargo. These cars can carry it.
-const priorityCars = computed(() =>
-  (['Passengers', ...cargoNames.filter(orderly)] as Traffic[])
-    .filter((cargo) => payClass(cargo) === state.priority?.kind)
-    .map(carName)
-    .join(' or '),
-)
-watch(
-  () => state.priority,
-  (now, before) => {
-    if (now)
-      message.value =
-        'Priority shipment from ' +
-        towns.value[now.from].name +
-        ' to ' +
-        towns.value[now.to].name +
-        '.'
-    else if (before && state.time)
-      message.value = state.lastFee
-        ? 'Priority shipment delivered for ' + money(state.lastFee) + '.'
-        : 'The priority shipment was withdrawn.'
-  },
-)
-// The newspaper on the map. Several items of news can come between two looks.
-const papersKey = 'first-spike:papers'
-const wanted = reactive<Record<string, boolean>>(
-  Object.fromEntries(Object.keys(desks).map((desk) => [desk, true])),
-)
-try {
-  Object.assign(wanted, JSON.parse(localStorage.getItem(papersKey) ?? '{}'))
-} catch {
-  // Every kind of news, then.
-}
-watch(wanted, () => {
-  try {
-    localStorage.setItem(papersKey, JSON.stringify(wanted))
-  } catch {
-    // The choice lasts as long as the page.
-  }
-})
-// How long a paper lies on the map, in milliseconds.
-const reading = 7000
-const paper = shallowRef<{ second: number; stories: Story[] }>()
-let read = state.news?.second ?? -1
-let folded = 0
-function printPaper() {
-  const fresh = [state.news, ...state.papers].filter(
-    (item) => item && item.second > read,
-  )
-  read = state.news!.second
-  const stories = frontPage(
-    fresh.flatMap((item) => item!.stories ?? []),
-    (desk: Desk) => wanted[desk],
-  )
-  if (!stories.length || state.ending) return
-  clearTimeout(folded)
-  paper.value = { second: read, stories }
-  folded = window.setTimeout(foldPaper, reading)
-}
-function foldPaper() {
-  clearTimeout(folded)
-  paper.value = undefined
-}
-onUnmounted(foldPaper)
-// The latest news, for screen readers.
-const heard = ref('')
-// Named after the first town with a station.
-const paperTown = computed(
-  () =>
-    towns.value[state.stations.findIndex((p) => p >= 0)]?.name ?? 'Railroad',
-)
-watch(
-  () => state.news,
-  (now) => {
-    if (!now) {
-      read = -1
-      foldPaper()
-      return
-    }
-    printPaper()
-    heard.value = now.text
-    // Wars get no jingle. Losses also go in the message line, which is in sight
-    // wherever the page is scrolled. Other news has the paper and the news line.
-    if (/flood has washed out|are lost|is lost/.test(now.text)) {
-      message.value = now.text
-      sound.effect('rumble')
-    } else if (!solemn(scenario.id, year.value)) sound.effect('bell', 4)
-    // A lost town takes its trains and stops with it.
-    if (editing.value !== null && !edited.value) proposeFirst()
-    else if (plan.value.some(({ town }) => state.stations[town] < 0))
-      proposeFirst()
-  },
-)
-// A period has closed since the Books were last open.
-const unread = ref(false)
-watch(
-  () => state.sheets.length,
-  (now, before) => (unread.value = now > before && tab.value !== 'books'),
-)
-watch(tab, (now) => {
-  if (now === 'books') unread.value = false
+const { wanted, paper, foldPaper, heard, paperTown, unread } = usePaper({
+  map: scenario.id,
+  state,
+  tab,
+  year,
+  towns,
+  message,
+  sound,
+  editing,
+  edited,
+  plan,
+  proposeFirst,
 })
 proposeFirst()
 const display = viewSize(sim)
@@ -1545,17 +1418,6 @@ const { over, fit, watchRoom } = useFit(
     if (!wide) map?.fill()
     else if (state.track.length) map?.fill(0.33)
   },
-)
-const noticed = computed(() =>
-  [
-    carried.value && !state.ending && 'carried',
-    state.news && 'news',
-    periodCard.value && !state.ending && 'period',
-    novelties.value.length && !state.ending && 'novelty',
-    famous.value && !state.ending && 'famous',
-    state.priority && 'priority',
-    jam.value && 'jam',
-  ].filter((item): item is string => !!item),
 )
 // The train whose card or page is open.
 const shownTrain = computed(() =>
@@ -1577,12 +1439,6 @@ const helpName = computed(
   () =>
     ({ inspect: 'the map', build: 'building', signals: 'Signals' })[tab.value as Tool] ??
     'Trains',
-)
-// While track is drawn a scene plays in the column, clear of the map.
-const docked = computed(
-  () =>
-    surveying.value &&
-    (frame.value?.scene.kind !== 'debut' || points.value.length > 1),
 )
 const goalText = computed(() => {
   const { served, total, delivered, won } = goal.value
@@ -1695,7 +1551,7 @@ onMounted(() => {
     (p) => {
       if (drawing.value) extend(p, true)
     },
-    (t, a, b) => reel.crossing(t, a, b),
+    crossing,
     fit(),
   )
   // Wrapping controls move the canvas without resizing it, and the next tap
@@ -1721,7 +1577,7 @@ onMounted(() => {
     // A scene that has begun also ends while the game is paused.
     if (!page.value && (speed.value || frame.value)) {
       const scene = frame.value?.scene
-      frame.value = state.ending ? null : reel.advance(dt)
+      frame.value = state.ending ? null : advance(dt)
       const next = frame.value?.scene
       if (next && next !== scene && next.kind === 'debut')
         sound.effect(whistle(next.engine), 9, 'whistle')
@@ -1860,149 +1716,20 @@ onUnmounted(() => {
               @skip="skipMoment"
             />
           </div>
-          <div id="square-key">
-            <span class="square" aria-live="polite">
-              <template v-if="square >= 0"
-                ><b>Square {{ sim.x(square) }}, {{ sim.y(square) }}</b>
-                {{ description }}</template
-              >
-              <template v-else>
-                Point to a square or use the arrow keys to explore.
-              </template>
-              <span v-if="laying && points.length > 1">
-                · <b>Line so far {{ money(quote.cost) }}</b
-                ><b v-if="quote.steep.length">
-                  · Steep grade, {{ quote.steepest.toFixed(1) }}%</b
-                ></span
-              >
-              <span v-if="doubling && points.length > 1">
-                · <b>Second track so far {{ money(second.cost) }}</b></span
-              >
-            </span>
-            <span class="totals">
-              <b v-if="state.ending">Game over</b>
-              <span
-                >{{ stops.length }}
-                {{ stops.length === 1 ? 'station' : 'stations' }} ·
-                {{ trackMiles(state.track) }} of track</span
-              >
-            </span>
-          </div>
-          <Notices :items="noticed" :over="over">
-            <template #carried>
-              <div v-if="carried && !state.ending" class="novelty" role="status">
-                <b>Sent to another device</b>
-                <p>
-                  This railway was sent in {{ carried }}. If you went on with it
-                  there, bring it back before you play here.
-                </p>
-                <button @click="openMenu('carry')">Bring it back</button>
-                <button @click="noteCarried('')">Go on here</button>
-              </div>
-            </template>
-            <template #news>
-              <div v-if="state.news" class="novelty">
-                <b>{{ dated(state.news.second) }}</b>
-                <p>{{ state.news.text }}</p>
-              <details>
-                <summary>Earlier news</summary>
-                <p v-for="{ second, text } in state.papers">
-                  <b>{{ dated(second) }}.</b> {{ text }}
-                </p>
-                <p v-if="!state.papers.length">No earlier news.</p>
-                <fieldset class="desks">
-                  <legend>Newspapers on the map</legend>
-                  <label v-for="(name, desk) in desks" :key="desk">
-                    <input v-model="wanted[desk]" type="checkbox" /> {{ name }}
-                  </label>
-                </fieldset>
-                <fieldset class="desks">
-                  <legend>Arrival notices</legend>
-                  <label v-for="s in noticeSpeeds" :key="s">
-                    <input v-model="arrivals" type="radio" :value="s" />
-                    {{ s[0].toUpperCase() + s.slice(1) }}
-                  </label>
-                </fieldset>
-              </details>
-              </div>
-            </template>
-            <template #period>
-              <PeriodCard
-                v-if="periodCard && !state.ending"
-                :news="periodCard"
-                :money="money"
-                :currency="scenario.currency ?? '$'"
-                @train="openTrain"
-                @books="show('books')"
-                @shares="show('shares')"
-                @close="periodCard = null"
-              />
-            </template>
-            <template #novelty>
-              <div
-                v-if="novelties.length && !state.ending"
-                class="novelty"
-                role="status"
-              >
-                <b>{{
-                  novelties.length > 1 ? 'New locomotives on sale' : 'New locomotive on sale'
-                }}</b>
-                <template v-for="(e, i) in novelties" :key="e.id">
-                  <p>{{ e.name }} · {{ profile(e.id).role }} · {{ money(e.price) }}</p>
-                  <button @click="seeNovelty(e.id)">Have a look</button>
-                  <button v-if="i === novelties.length - 1" @click="meet(true)">
-                    Not now
-                  </button>
-                </template>
-              </div>
-            </template>
-            <template #famous>
-              <div v-if="famous && !state.ending" class="novelty" role="status">
-                <b>{{ titleOf(famous) }} set a speed record</b>
-                <p>It has earned a {{ famous.name ? 'new name' : 'name' }}.</p>
-                <button @click="openTrain(famous.id)">Name this train</button>
-                <button @click="christen(famous.id, '')">
-                  {{ famous.name ? 'Keep its name' : 'Not now' }}
-                </button>
-              </div>
-            </template>
-            <template #priority>
-              <div v-if="state.priority" class="novelty" role="status">
-                <b>Priority shipment · {{ money(sim.fee(state)) }}</b>
-                <p>
-                  {{ towns[state.priority.from].name }} (P) →
-                  {{ towns[state.priority.to].name }} (D). The fee falls until it
-                  is delivered. Any train with a {{ priorityCars }} picks it up
-                  when it stops at
-                  {{
-                    towns
-                      .filter((_, i) => state.priority!.stocked[i])
-                      .map((town) => town.name)
-                      .join(' or ')
-                  }}.
-                </p>
-              </div>
-            </template>
-            <template #jam>
-              <div v-if="jam" class="novelty" role="status">
-                <b>Trains are stuck</b>
-                <p>
-                  They wait {{ jam.place }}, going {{ jam.way }}.
-                  {{
-                    jam.block.double
-                      ? 'Both tracks ahead are busy. Divide the block with a signal tower, or run fewer trains.'
-                      : 'The block ahead has one track, so one train at a time. Lay a second track, divide it with a signal tower, or run fewer trains.'
-                  }}
-                  {{
-                    jam.others
-                      ? `Trains are also stuck at ${jam.others} other ${jam.others === 1 ? 'signal' : 'signals'}${region ? '. The whole map shows those lines as red dashes.' : '.'}`
-                      : ''
-                  }}
-                </p>
-                <button @click="showSignal(jam.p)">Show this signal</button>
-              </div>
-            </template>
-          </Notices>
+          <SquareKey :square="square" :description="description" :stations="stops.length" />
+          <MapNotices
+            v-model:arrivals="arrivals"
+            v-model:period-card="periodCard"
+            :over="over"
+            :wanted="wanted"
+            :carried="carried"
+            :dated="dated"
+            :currency="scenario.currency ?? '$'"
+            :region="region"
+            @bring-back="openMenu('carry')"
+            @go-on="noteCarried('')"
+            @show="show"
+          />
         </section>
         <aside @click="keepFocus">
           <button class="fold-card" :aria-expanded="!shut" @click="shut = !shut">
