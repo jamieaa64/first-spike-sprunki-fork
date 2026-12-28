@@ -13,7 +13,3 @@
 ## How the split was checked
 
 A script outside the project played the real game in a muted browser through 59 steps, before and after each part, and compared the page, the focus and the saved railway. It is not kept in the project. `npm test` and `npm run build` ran for each part. The build does not check types in `.vue` files, so `vue-tsc` was run beside it, from outside the project. It finds no faults. Adding it to the project would catch such faults early, and is for the owner to decide.
-
-## Open questions
-
-- How to credit Astra in `CREDITS.md`. The project does not mention it, so nothing was written.

@@ -49,6 +49,11 @@ const sample = computed(() => props.cargos[0] ?? 'Grain')
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border: 1px solid #573e28;
+  background: #fff9e7;
+  color: #223d35;
 }
 span,
 li {
