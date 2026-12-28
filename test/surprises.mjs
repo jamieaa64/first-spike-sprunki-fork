@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createSimulation } from '../src/sim/sim.ts'
 import { eastern, valley } from '../src/maps/scenarios.ts'
 import { embezzled, financing } from '../src/rules/books.ts'
+import { moments } from '../src/screens/moments.ts'
 import {
   circus,
   excuse,
@@ -100,6 +101,57 @@ test('some names have an answer', () => {
   assert.equal(quip('Night Mail'), '')
   assert.notEqual(excuse(1), excuse(2))
   assert.equal(excuse(50), excuse(5))
+})
+
+test('some trains in the West die of dysentery, and run again', () => {
+  const said = (id, year) => {
+    const sim = createSimulation({ ...valley, id, year: 1870 })
+    const s = sim.fresh(100000000)
+    s.competition = 'off'
+    assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
+    const stops = [0, 1].map((town) => ({ town, cars: ['Passengers'], wait: 'none' }))
+    assert.ok(sim.dispatch(s, stops, 'american'))
+    const t = s.trains[0]
+    t.bought = -12 * 40
+    while (!(t.moving && t.held === null)) sim.tick(s, 1)
+    s.calendar.year = year
+    const told = []
+    for (let i = 0; i < 6000; i++) {
+      t.broken = 0
+      s.news = null
+      sim.breakDown(s, (1 + (i % 12)) * valley.secondsPerMonth)
+      if (t.broken) told.push(s.news.text)
+    }
+    assert.ok(told.length > 50)
+    return told.filter((text) => /has died of dysentery on the way to .* Its engine is old/.test(text)).length / told.length
+  }
+  const share = said('western-usa', 1870)
+  assert.ok(share > 0.05 && share < 0.35, String(share))
+  assert.equal(said('valley', 1870), 0)
+  // Not in a year of war.
+  assert.equal(said('western-usa', 1942), 0)
+  assert.match(quip('Oregon Trail Express'), /ford/)
+})
+
+test('the sad engine is shown once a year at most', () => {
+  const sim = createSimulation({ ...valley, id: 'western-usa', year: 1870 })
+  const s = sim.fresh(100000000)
+  assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
+  const stops = [0, 1].map((town) => ({ town, cars: ['Passengers'], wait: 'none' }))
+  assert.ok(sim.dispatch(s, stops, 'american'))
+  const reel = moments(sim, s)
+  const t = s.trains[0]
+  const showing = (month) => {
+    s.time = month * s.calendar.secondsPerMonth
+    t.broken = 0
+    reel.advance(0)
+    t.broken = 5
+    const kind = reel.advance(0)?.scene.kind
+    reel.skip()
+    return kind === 'dysentery'
+  }
+  const shown = Array.from({ length: 24 }, (_, i) => showing(i + 1))
+  assert.equal(shown.filter(Boolean).length, 2)
 })
 
 test('each map is quiet in its own wars, with a line at each end', () => {

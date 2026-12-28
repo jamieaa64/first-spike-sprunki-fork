@@ -21,6 +21,8 @@ export function createAccidents({
   key,
   report,
   random,
+  quiet,
+  ailing,
   nearest,
   route,
   tripTime,
@@ -88,13 +90,20 @@ export function createAccidents({
       const chance = breakdownChance(age(s, t, month), serviced(s, t, month))
       if (!chance || random(s) >= chance / 12) continue
       t.broken = repairTime
+      const what = stricken(s, t, second) ? 'has died of dysentery' : 'has broken down'
       report(
         s,
-        `Train ${t.id} has broken down on the way to ${nearest(s, t.path.at(-1)!)}. Its engine is old.`,
+        `Train ${t.id} ${what} on the way to ${nearest(s, t.path.at(-1)!)}. Its engine is old.`,
         second,
       )
     }
   }
+
+  // Whether a broken down train is said to have died of dysentery.
+  const stricken = (s: State, t: Train, second = Math.floor(s.time)) =>
+    t.broken > 0 &&
+    !quiet(date(s.calendar, second).year) &&
+    ailing(t.id, months(s.calendar, second) - 1)
 
   // Whether a train past its last signal reaches the gap within a second.
   function plunges(s: State, t: Train) {
@@ -199,6 +208,6 @@ export function createAccidents({
     )
   }
 
-  return { flood, breakDown, plunges, collision, wreck }
+  return { flood, breakDown, stricken, plunges, collision, wreck }
 }
 export type AccidentsPart = ReturnType<typeof createAccidents>

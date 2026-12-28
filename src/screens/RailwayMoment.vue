@@ -4,6 +4,7 @@ import type { Moment } from './moments'
 import { useUi } from './ui'
 import RailwaySky from '../engines/RailwaySky.vue'
 import Consist from '../engines/Consist.vue'
+import dysentery from './dysentery.webp'
 
 const { sim } = useUi()
 const props = defineProps<{ scene: Moment; progress: number }>()
@@ -37,7 +38,12 @@ const train = computed(
 <template>
   <figure class="moment" :data-scene="kind">
     <button aria-label="Dismiss scene" @click="$emit('skip')">×</button>
-    <svg viewBox="0 0 600 190" aria-hidden="true">
+    <img
+      v-if="kind === 'dysentery'"
+      :src="dysentery"
+      alt="A sad locomotive stands in the sagebrush beside its conductor. Your train has died of dysentery. Game over."
+    />
+    <svg v-else viewBox="0 0 600 190" aria-hidden="true">
       <defs>
         <linearGradient id="lit" x2="0" y2="1">
           <stop stop-color="#fff9d8" stop-opacity=".7" />
@@ -361,6 +367,16 @@ svg {
   width: 100%;
   max-height: 26vh;
   display: block;
+}
+img {
+  display: block;
+  width: 100%;
+}
+.moment[data-scene='dysentery'] {
+  width: min(420px, calc(100% - 32px), 60vh);
+}
+.moment.docked[data-scene='dysentery'] {
+  width: calc(100% - 20px);
 }
 figcaption {
   display: flex;

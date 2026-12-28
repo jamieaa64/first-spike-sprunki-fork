@@ -326,6 +326,12 @@ const tales = [
 ]
 
 const localTales: Record<string, string[]> = {
+  // In memory of all who set out for Oregon by ox team, on a school computer.
+  'western-usa': [
+    'Half of @ is down with dysentery. The doctor blames the well, and the well blames the doctor.',
+    'A wagon has reached @ after trying to ford the river. It lost two oxen, a spare axle and an argument with the ferryman.',
+    'A hunter at @ shot far more buffalo than he could carry, and asks what the freight would be.',
+  ],
   india: [
     'The stationmaster at @ reports that a monkey has taken his cap and will not discuss terms.',
     'A peacock stood on the line outside @ and showed the driver the whole of its tail. The mail ran late.',
@@ -414,6 +420,8 @@ const names: [match: RegExp, words: string][] = [
   [/rainbow/i, 'The paint shop has used every color it had.'],
   [/ghost/i, 'Nobody at the depot will work the night shift.'],
   [/iron valley/i, 'That name again. The old hands take off their hats.'],
+  [/oregon trail/i, 'Pack spare axles. Do not ford the river, and do not drink from it.'],
+  [/dysentery/i, 'The dining car has closed until further notice.'],
   [/titanic/i, 'The insurers would like a word about the name.'],
 ]
 export const quip = (name: string) =>
@@ -438,6 +446,10 @@ const excuses = [
 ]
 export const excuse = (times: number) =>
   excuses[Math.min(times, excuses.length) - 1]
+
+// Whether a train that breaks down in the West does so in the old wagon way.
+export const ailing = (map: string, train: number, month: number) =>
+  map === 'western-usa' && (train * 5 + month) % 6 === 2
 
 // Whether something swims beside a ferry on this trip.
 export const serpent = (train: number, trips: number) =>

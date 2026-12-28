@@ -22,7 +22,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | --- | --- |
 | [board.mjs](../test/board.mjs) | Square contents on both maps, station reach, a delayed departure, first delivery, three bridge designs and a locomotive debut |
 | [india.mjs](../test/india.mjs) | The India map: towns and first years, terrain, industries by year, jute, rivals, news and quiet years |
-| [surprises.mjs](../test/surprises.mjs) | Embezzled money in the books, news from elsewhere, visitors, the circus, names, and how seldom the serpent appears |
+| [surprises.mjs](../test/surprises.mjs) | Embezzled money in the books, news from elsewhere, visitors, the circus, names, dysentery on the trail, and how seldom the serpent appears |
 | [sim.mjs](../test/sim.mjs) | Unaffordable construction, graph reuse, disconnected stops, and delivery timing |
 | [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, and time advances |
 | [resource-marks.mjs](../test/resource-marks.mjs) | What the Resources switch marks at each place, and a drawing for every freight |

@@ -6,7 +6,7 @@ import type { Simulation, State } from '../sim/sim.ts'
 import type { Car, Train } from '../rules/trains.ts'
 
 export type Moment = {
-  kind: 'departure' | 'bridge' | 'debut' | 'milestone'
+  kind: 'departure' | 'bridge' | 'debut' | 'milestone' | 'dysentery'
   heading: string
   caption: string
   engine: string
@@ -15,11 +15,14 @@ export type Moment = {
 }
 
 // Seconds a scene plays. A new locomotive stands in the light for a while.
-const length = ({ kind }: Moment) => (kind === 'debut' ? 9 : 4.6)
+const length = ({ kind }: Moment) => (kind === 'debut' || kind === 'dysentery' ? 9 : 4.6)
 
 // Snapshot the consist. A train can unload or reverse while the shot plays.
 export function moments(sim: Simulation, s: State) {
   const pending: Moment[] = []
+  // The trains already broken down, and the last year the joke was shown.
+  let broken = new Set(s.trains.filter((t) => t.broken))
+  let mourned = 0
   const crossed = new Set<BridgeKind>()
   let elapsed = 0
   let departed = s.trains.some((t) => t.elapsed || t.trips || t.moving)
@@ -82,6 +85,12 @@ export function moments(sim: Simulation, s: State) {
           })
       year = now
     }
+    for (const t of s.trains)
+      if (t.broken && !broken.has(t) && mourned !== now && sim.stricken(s, t)) {
+        mourned = now
+        film(t, 'dysentery', 'Rest in peace, Train ' + t.id, 'The crew expects it back at work shortly')
+      }
+    broken = new Set(s.trains.filter((t) => t.broken))
     if (loads === s.loads && riders === s.passengers.riders) return
     const goal = sim.objective(s)
     const title =
