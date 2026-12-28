@@ -56,6 +56,12 @@ const europe: Headline[] = [
   [1964, 10, 'Japan has opened a railway for trains at 130 mph.'],
   [1977, 5, 'The last through train has left Paris for Istanbul.'],
   [1981, 9, 'The TGV now runs between Paris and Lyon.'],
+  // Drupal. Its first site was to be "dorp", a village, and was typed as "drop".
+  [
+    2001,
+    1,
+    'Somebody in Antwerp is giving away a message board. It was to be named for a village, but a finger slipped, and it is named for a drop.',
+  ],
 ]
 // Disasters are left out: they are not for this column.
 const japan: Headline[] = [
@@ -323,6 +329,7 @@ const tales = [
   'Passengers at @ swear that a headlight went by with no engine behind it.',
   'The clock at @ has struck thirteen. The noon train was on time.',
   'A goat at @ has eaten the timetable. Service has improved.',
+  'The clerk at @ has cleared the cache. Nobody knows what was in it, but everything works again.',
 ]
 
 const localTales: Record<string, string[]> = {
@@ -423,10 +430,15 @@ const names: [match: RegExp, words: string][] = [
   [/oregon trail/i, 'Pack spare axles. Do not ford the river, and do not drink from it.'],
   [/dysentery/i, 'The dining car has closed until further notice.'],
   [/titanic/i, 'The insurers would like a word about the name.'],
+  [/drupal/i, 'Come for the railroad, stay for the community. There is a module for the rest.'],
 ]
 export const quip = (name: string) =>
   names.find(([match]) => match.test(name))?.[1] ?? ''
 export const rainbow = (name: string) => /rainbow/i.test(name)
+// Whether a small blue drop rides on a train: one named for Drupal, or the first
+// train of a railroad with that name.
+export const dropAboard = (train: string, railroad: string, lead: boolean) =>
+  /drupal/i.test(train) || (lead && /drupal/i.test(railroad))
 export const rainbowPaint = [
   '#c0392b',
   '#d9822b',

@@ -6,6 +6,7 @@ import { embezzled, financing } from '../src/rules/books.ts'
 import { moments } from '../src/screens/moments.ts'
 import {
   circus,
+  dropAboard,
   excuse,
   oddNews,
   solemn,
@@ -180,4 +181,13 @@ test('each map is quiet in its own wars, with a line at each end', () => {
   // Another country's war is not this one's.
   assert.ok(!solemn('england', 1863) && !solemn('western-usa', 1915))
   assert.match(wire('eastern-usa', 1865, 12), /Slavery/)
+})
+
+test('a drop rides on trains named for Drupal', () => {
+  assert.match(quip('The Drupal Limited'), /community/)
+  assert.ok(dropAboard('Drupal Express', '', false))
+  assert.ok(dropAboard('', 'Drupal Railroad', true))
+  assert.ok(!dropAboard('', 'Drupal Railroad', false))
+  assert.ok(!dropAboard('Night Mail', 'Iron Valley Railway', true))
+  assert.match(oddNews('europe', 2001, 1, []), /Antwerp/)
 })

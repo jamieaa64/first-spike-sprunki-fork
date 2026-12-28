@@ -13,6 +13,7 @@ import { drawCity, drawStation, drawTownMarker, drawVillage } from './town-art'
 import { wares } from './wares'
 import type { State, Edge, Simulation } from '../sim/sim'
 import {
+  dropAboard,
   rainbow,
   rainbowPaint,
   serpent,
@@ -817,6 +818,22 @@ export function launch(
     }
     ctx.restore()
   }
+  // A blue drop in a red scarf, standing upright on the roof of a locomotive.
+  const dropRows = [2, 2, 4, 6, 8, 10, 12, 14, 14, 14, 14, 12, 8]
+  function drop(x: number, y: number) {
+    ctx.save()
+    ctx.translate(Math.round(x), Math.round(y) - 6)
+    dropRows.forEach((w, i) => rect(-w / 2 - 1, i * 2 - 27, w + 2, 4, '#102c44'))
+    dropRows.forEach((w, i) => rect(-w / 2, i * 2 - 26, w, 2, '#2f9fdc'))
+    rect(-4, -16, 2, 4, '#c4ebfc')
+    for (const eye of [-4, 2]) {
+      rect(eye, -11, 3, 4, '#fffdf0')
+      rect(eye + 1, -10, 2, 2, '#102c44')
+    }
+    rect(-6, -5, 12, 2, '#d8392b')
+    rect(3, -4, 3, 5, '#d8392b')
+    ctx.restore()
+  }
   // The serpent keeps to open water two squares from a ferry, and stays away
   // where there is none.
   function surface(x: number, y: number) {
@@ -1607,6 +1624,11 @@ export function launch(
       const chimney = ctx.getTransform().transformPoint({ x: 8, y: 0 })
       const stack = inMap(chimney.x, chimney.y)
       ctx.restore()
+      if (
+        dropAboard(train.name, state.name, train === state.trains[0]) &&
+        !solemn(sim.scenario.id, date(state.calendar, state.time).year)
+      )
+        drop(a, b)
       if (reduced.matches) continue
       if (
         train.moving &&
