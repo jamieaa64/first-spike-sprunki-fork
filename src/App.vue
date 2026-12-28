@@ -11,17 +11,13 @@ import {
   ref,
   shallowRef,
 } from 'vue'
-import { createSimulation, shuttle, type Simulation } from './sim/sim'
+import { createSimulation, type Simulation } from './sim/sim'
 import { live, through } from './screens/live'
-import TrainList from './screens/TrainList.vue'
 import TrainStrip from './screens/TrainStrip.vue'
 import HeaderBar from './screens/HeaderBar.vue'
 import { picture } from './map/cargo-icons'
 import { services } from './screens/roster'
-import StationList from './screens/StationList.vue'
 import {
-  carSize,
-  copyStops,
   type TrainType,
   maxStops,
   titleOf,
@@ -37,15 +33,11 @@ import Intro from './screens/Intro.vue'
 import { sounds } from './screens/sound'
 import { fileName, largest, readFile } from './saving/files'
 import { solemn } from './rules/surprises'
-import Locomotive from './engines/Locomotive.vue'
 import { isSteam, profile } from './engines/locomotives'
-import RouteEditor from './screens/RouteEditor.vue'
-import ShipList from './screens/ShipList.vue'
 import CareerScore from './screens/CareerScore.vue'
 import { career, type Level } from './rules/career.ts'
-import { catalog, engineModel, type Stock } from './engines/engines'
-import { averageMph, miles, speeds } from './rules/units'
-import { stationSize } from './rules/stations'
+import { catalog, type Stock } from './engines/engines'
+import { miles } from './rules/units'
 import { payClass, type Traffic } from './rules/pay'
 import {
   date,
@@ -95,12 +87,14 @@ import SharesPage from './screens/SharesPage.vue'
 import SignalsCard from './screens/SignalsCard.vue'
 import BuildPanel from './screens/BuildPanel.vue'
 import { buildingKey, useBuilding } from './screens/building.ts'
-import StationDetail from './screens/StationDetail.vue'
+import { planningKey, usePlanning } from './screens/planning.ts'
+import { trainWords } from './screens/trainwords.ts'
+import TrainsPage from './screens/TrainsPage.vue'
+import StationsPage from './screens/StationsPage.vue'
+import PickStopsCard from './screens/PickStopsCard.vue'
 import Stepper from './screens/Stepper.vue'
 import TownCard from './screens/TownCard.vue'
 import TrainCard from './screens/TrainCard.vue'
-import TrainDetail from './screens/TrainDetail.vue'
-import WhoMakes from './screens/WhoMakes.vue'
 import ResourceLegend from './map/ResourceLegend.vue'
 import Chain from './screens/Chain.vue'
 import { copies, keepCopy, type Copy } from './saving/copies'
@@ -110,7 +104,6 @@ import { desks, frontPage, type Desk, type Story } from './rules/press'
 import {
   type Cargo,
   cargoNames,
-  goods,
   makesOf,
   needsOf,
   tradeOf,
@@ -199,14 +192,7 @@ const sim = through(
     'orderTrack',
   ],
 )
-const {
-  networks,
-  service,
-  dispatch,
-  near,
-  options,
-  replaceEngine,
-} = sim
+const { networks, near } = sim
 // Paused at first, so there is time to look at the map.
 const speed = ref(0),
   saved = ref(true),
@@ -316,13 +302,6 @@ const tab = ref<
     | 'rivals'
   >(state.trains.length ? 'inspect' : 'build'),
   message = ref('')
-// The route on the Trains tab: a new train's, or the one being changed.
-const planType = ref<TrainType>('local')
-const plan = ref<Stop[]>([]),
-  editing = ref<number | null>(null),
-  // The other trains that will change with it.
-  others = ref<number[]>([]),
-  engine = ref<string>(catalog(sim.year(state), sim.stock)[0].id)
 const selectedId = ref<number | undefined>(state.trains[0]?.id)
 const selected = computed(() =>
   state.trains.find((t) => t.id === selectedId.value),
@@ -334,9 +313,6 @@ const present = computed(() => {
   const ids = new Set(state.sites.map(({ kind }) => kind))
   return [...ids].map(industryType)
 })
-const routeTrouble = ({ stops, type }: Train) =>
-  sim.planError(state, stops, type) ||
-  sim.idleCars(state, stops, type).flat().join(' ')
 const traded = computed(() =>
   cargoNames.filter(
     (c) => c !== 'Mail' && present.value.some((site) => makesOf(site).includes(c)),
@@ -350,6 +326,8 @@ const names = (list: { name: string }[], word = 'or') => {
   return all.length ? `${all.join(', ')} ${word} ${last}` : (last ?? '')
 }
 const a = (text: string) => (/^[aeiou]/.test(text) ? 'an ' : 'a ') + text
+const { carName, consist, carrying, whereabouts, status, routeTrouble, heading, bound } =
+  trainWords({ sim, state, towns, called })
 function lookFor(c: Cargo) {
   const works = present.value.filter((site) => needsOf(site).includes(c))
   const anywhere = scenario.wants.includes(c)
@@ -797,6 +775,38 @@ const freightPaths = computed(() => {
 const network = computed(() => networks(state))
 const connected = (a: number, b: number) =>
   network.value[a] >= 0 && network.value[a] === network.value[b]
+const planner = usePlanning({
+  sim,
+  state,
+  message,
+  cargo,
+  shop,
+  areas: industry,
+  connected,
+  save,
+  show,
+  reveal,
+  inspectTrain,
+  openTrain,
+})
+provide(planningKey, planner)
+const {
+  plan,
+  planType,
+  editing,
+  engine,
+  edited,
+  propose,
+  proposeFirst,
+  trade,
+  planning,
+  drafting,
+  deep,
+  planTrain,
+  picking,
+  donePicking,
+  another,
+} = planner
 // The square the map cursor is on.
 const square = ref(-1)
 const building = useBuilding({
@@ -844,61 +854,6 @@ const {
   chooseToBuild,
   extend,
 } = building
-const edited = computed(() => state.trains.find((t) => t.id === editing.value))
-const changing = computed(() => {
-  const ids = new Set([editing.value, ...others.value])
-  return state.trains.filter((t) => ids.has(t.id))
-})
-const offer = computed(() => {
-  const train = edited.value
-  if (!train) return service(state, plan.value, engine.value, planType.value)
-  if (changing.value.length > 1) {
-    // Those that cannot change now keep their route.
-    const errors = changing.value.map((t) =>
-      sim.rerouteError(state, t, plan.value, planType.value),
-    )
-    return { price: 0, error: errors.every(Boolean) ? errors[0] : '' }
-  }
-  return {
-    price: 0,
-    error: sim.rerouteError(state, train, plan.value, planType.value),
-  }
-})
-function propose(a: number, b: number, cargo?: Traffic) {
-  editing.value = null
-  others.value = []
-  engine.value = shop.value[0].id
-  const goods = (from: number, to: number) =>
-    options(
-      from,
-      to,
-      state.stations,
-      state.reach,
-      state.sites,
-      state.people,
-      state.complex,
-    )[0]
-  // A farm or mine only sends goods, so the train loads there first.
-  const back = !cargo && !goods(a, b) && goods(b, a)
-  const load = back || cargo || goods(a, b) || 'Mail'
-  const [from, to] = back ? [b, a] : [a, b]
-  const { riders, buys } = industry.value[from]
-  const returns =
-    industry.value[to].town &&
-    (load === 'Passengers' ? riders : load === 'Mail' && buys.includes('Mail'))
-  plan.value = shuttle(from, to, load, 1, returns)
-  // New trains are Locals, as in the original, but freight goes to its buyer.
-  planType.value =
-    load === 'Passengers' || load === 'Mail' ? 'local' : 'limited'
-}
-function proposeFirst() {
-  const n = state.stations.length
-  for (let a = 0; a < n; a++)
-    for (let b = a + 1; b < n; b++) if (connected(a, b)) return propose(a, b)
-  editing.value = null
-  others.value = []
-  plan.value = []
-}
 const stops = computed(() =>
   towns.value.map((t, i) => ({ ...t, i })).filter((t) => state.stations[t.i] >= 0),
 )
@@ -1045,93 +1000,6 @@ function switchMap() {
   }
   location.assign(url)
 }
-const carName = (cargo: Traffic) =>
-  cargo === 'Passengers' ? 'Coach' : goods[cargo].car
-// Such as "2 Mail car, 1 Coach".
-function consist(t: Train) {
-  const counts = new Map<Traffic, number>()
-  for (const { cargo } of t.cars)
-    counts.set(cargo, (counts.get(cargo) ?? 0) + 1)
-  return (
-    [...counts].map(([cargo, n]) => n + ' × ' + carName(cargo)).join(', ') ||
-    'Engine only'
-  )
-}
-function aboard(t: Train) {
-  const counts = new Map<Traffic, number>()
-  for (const { cargo, load } of t.cars)
-    if (load) counts.set(cargo, (counts.get(cargo) ?? 0) + load.amount)
-  return (
-    [...counts]
-      .map(([c, n]) => n + ' ' + (c === 'Passengers' ? 'riders' : called(c)))
-      .join(', ') || 'Empty'
-  )
-}
-// The same for the card, such as "1 coach · Passengers".
-function carrying(t: Train) {
-  const cars = consist(t).replaceAll(' × ', ' ').toLowerCase()
-  const loads = new Set(t.cars.flatMap(({ cargo, load }) => (load ? [cargo] : [])))
-  return t.cars.length ? `${cars} · ${called([...loads].join(', ')) || 'Empty'}` : cars
-}
-// Where it is, for the card. What holds it up is told in full.
-const whereabouts = (t: Train) =>
-  t.moving && t.held === null && !t.broken && !t.aside
-    ? `Running to ${bound(t)}.`
-    : status(t)
-function status(t: Train) {
-  if (t.held !== null) {
-    const town = towns.value[state.stations.indexOf(t.last)]?.name
-    const where = town ? 'at ' + town : 'at a signal tower'
-    return aboard(t) + ' · ' + (t.paused ? 'Paused ' : 'Held ') + where
-  }
-  if (t.moving) {
-    const next = towns.value[state.stations.indexOf(t.path.at(-1)!)].name
-    if (t.broken) return `${aboard(t)} · Broken down on the way to ${next}`
-    if (t.aside) return `${aboard(t)} · Pulled over for another train, bound for ${next}`
-    const speed = averageMph(sim.pathLength(t.path), t.duration)
-    return `${aboard(t)} · ${speed} mph, bound for ${next}`
-  }
-  if (t.paused) return aboard(t) + ' · Paused'
-  if (t.sent >= 0) return aboard(t) + ' · Leaving for ' + sim.nameOf(state, t.sent)
-  if (t.at < 0) return 'Changing route'
-  const { calls, i } = sim.itinerary(state, t)
-  const { town, via } = calls[i]
-  const short = t.cars.find(
-    ({ cargo, load }) => (load?.amount ?? 0) < carSize(cargo),
-  )
-  if (t.changing)
-    return towns.value[town].name + (via ? ' · Calling' : ' · At the platform')
-  if (!short) return 'Leaving ' + towns.value[town].name
-  const { cargo } = short
-  const to = short.load?.to ?? sim.destination(state, calls, i, cargo)
-  if (to < 0)
-    return towns.value[town].name + ' · ' + aboard(t) + ' · No buyer for ' + called(cargo)
-  const reason =
-    cargo === 'Passengers' || !state.markets[town].stock[cargo]
-      ? called(cargo)
-      : !state.markets[to].orders[cargo]
-        ? called(cargo) + ' orders from ' + towns.value[to].name
-        : 'warehouse space at ' + towns.value[to].name
-  return towns.value[town].name + ' · ' + aboard(t) + ' · Waiting for ' + reason
-}
-function trade(a: number, b: number, cargo: Traffic) {
-  propose(a, b, cargo)
-  planTrain()
-}
-async function ship(a: number, b: number, cargo: Traffic) {
-  const chosen = engine.value
-  trade(a, b, cargo)
-  engine.value = chosen
-  await nextTick()
-  document.getElementById('dispatch')?.scrollIntoView({ block: 'start' })
-}
-function edit(t: Train, all: number[] = []) {
-  editing.value = t.id
-  others.value = all.filter((id) => id !== t.id)
-  plan.value = copyStops(t.stops)
-  planType.value = t.type
-  planTrain()
-}
 function save() {
   // The player has just changed something, or time has passed.
   refresh()
@@ -1161,13 +1029,11 @@ function show(next: Tab) {
   tab.value = next
   message.value = ''
 }
-// On a phone: whether the panel is folded away, whether the Trains page shows
-// what was chosen in its list, and whether Stations says who makes what.
+// On a phone: whether the panel is folded away, and whether Stations says who
+// makes what.
 const shut = ref(false)
-const deep = ref(false)
 const makers = ref(false)
 // The page that is open, if any. It lies over the map and holds the clock.
-const picking = ref(false)
 const page = computed(() => pageOf(tab.value, picking.value))
 // The tool that was in use before a page opened, to return to.
 const lastTool = ref<Tool>(tab.value === 'build' ? 'build' : 'inspect')
@@ -1201,30 +1067,6 @@ watch(
   },
   { flush: 'sync' },
 )
-// Whether the Trains page plans a train in place of showing one.
-const planning = ref(false)
-const drafting = computed(
-  () => planning.value || !!edited.value || !state.trains.length,
-)
-function planTrain() {
-  show('trains')
-  planning.value = deep.value = true
-  reveal()
-}
-function stopPlanning() {
-  if (edited.value) proposeFirst()
-  else deep.value = false
-  planning.value = false
-  reveal()
-}
-function pickStops() {
-  picking.value = true
-  reveal()
-}
-function donePicking() {
-  picking.value = false
-  reveal()
-}
 function useSignals(on: boolean) {
   sim.setDispatcher(state, on)
   message.value = on
@@ -1296,12 +1138,6 @@ async function keepFocus(event: MouseEvent) {
   const now = document.activeElement
   if (!now || now === document.body || now === button) focusPanel()
 }
-function planAnother() {
-  proposeFirst()
-  planTrain()
-  // What to ship comes first.
-  deep.value = false
-}
 // Shows a train on the map, with its card.
 function inspectTrain(id: number) {
   show('inspect')
@@ -1340,14 +1176,6 @@ function pickTrain(id: number) {
   map?.look(sim.position(state, selected.value!).from)
 }
 const groups = computed(() => services(sim, state))
-// Where a train is going now, or calls next.
-const heading = (t: Train) =>
-  t.moving
-    ? state.stations.indexOf(t.path.at(-1)!)
-    : t.sent >= 0
-      ? t.sent
-      : t.stops[t.at >= 0 ? (t.at + 1) % t.stops.length : 0].town
-const bound = (t: Train) => sim.nameOf(state, heading(t))
 // The train to be sent to the next station chosen on the map.
 const ordered = ref<number | null>(null)
 const sendee = computed(() => state.trains.find(({ id }) => id === ordered.value))
@@ -1428,13 +1256,6 @@ function openStation(i: number | null) {
   market.value = i
   reveal()
 }
-// Towns the player has no station in, which the list of stations leaves out.
-const unbuilt = computed(() =>
-  towns.value
-    .map(({ name, hidden }, i) => ({ name, hidden, i }))
-    .filter(({ hidden, i }) => !hidden && state.stations[i] < 0)
-    .sort((a, b) => a.name.localeCompare(b.name)),
-)
 function inspectCargo(c: Cargo | null) {
   siteTile.value = null
   cargo.value = c
@@ -1497,54 +1318,6 @@ function choose(p: number) {
     return
   }
   chooseToBuild(p)
-}
-function changeAll() {
-  const all = changing.value.map(({ id }) => id)
-  const failed = all.filter((id) => !sim.reroute(state, id, plan.value, planType.value))
-  proposeFirst()
-  planning.value = false
-  message.value =
-    all.length -
-    failed.length +
-    ' trains take their new route from the next station.' +
-    (failed.length
-      ? ' These could not change: № ' + failed.slice(0, 10).join(', ') + (failed.length > 10 ? ' and others.' : '.')
-      : '')
-  save()
-}
-function editTrains(ids: number[]) {
-  const first = state.trains.find((t) => t.id === ids[0])
-  if (first) edit(first, ids)
-}
-// Plans one more train for the same service.
-function another(t: Train) {
-  proposeFirst()
-  plan.value = copyStops(t.stops)
-  planType.value = t.type
-  if (shop.value.some(({ id }) => id === t.engine)) engine.value = t.engine
-  planTrain()
-}
-function replaceAll(ids: number[], model: string) {
-  const done = ids.filter((id) => replaceEngine(state, id, model)).length
-  message.value =
-    done + (done === 1 ? ' train now has a ' : ' trains now have a ') + engineModel(model)!.name + '.'
-  save()
-}
-function buy() {
-  const train = edited.value
-  if (train) {
-    if (changing.value.length > 1) return changeAll()
-    if (!sim.reroute(state, train.id, plan.value, planType.value)) return
-    proposeFirst()
-    openTrain(train.id)
-    message.value =
-      'Train ' + train.id + ' takes its new route from the next station.'
-  } else {
-    if (!dispatch(state, plan.value, engine.value, planType.value)) return
-    inspectTrain(state.trains.at(-1)!.id)
-    cargo.value = null
-  }
-  save()
 }
 const result = computed(() => sim.retirement(state))
 const takings = computed(() => embezzled(state.books))
@@ -1760,10 +1533,6 @@ watch(
 )
 watch(tab, (now) => {
   if (now === 'books') unread.value = false
-})
-// Drop withdrawn models from the dispatch form.
-watch(shop, (now) => {
-  if (!now.some((m) => m.id === engine.value)) engine.value = now[0].id
 })
 proposeFirst()
 const display = viewSize(sim)
@@ -2299,23 +2068,7 @@ onUnmounted(() => {
               <p>Choose one of your stations on the map.</p>
               <button @click="pickTrain(sendee.id)">Cancel</button>
             </template>
-            <template v-else-if="picking">
-              <h2 tabindex="-1">Choose stops on the map</h2>
-              <p>
-                Choose one of your stations to add it at the end of the route. A
-                route has {{ maxStops }} stops at most.
-              </p>
-              <div v-for="(stop, i) in plan" :key="i" class="fact">
-                {{ i + 1 }} · {{ towns[stop.town].name }}
-                <button
-                  :aria-label="'Remove stop ' + (i + 1)"
-                  @click="plan = plan.filter((_, k) => k !== i)"
-                >
-                  ×
-                </button>
-              </div>
-              <button class="buy" @click="donePicking">Done</button>
-            </template>
+            <PickStopsCard v-else-if="picking" />
             <SignalsCard
               v-else-if="tab === 'signals'"
               :spot="spot"
@@ -2398,224 +2151,28 @@ onUnmounted(() => {
         @close="closePage"
         @help="booklet = tabHelp[page].chapter"
       >
-        <div v-if="page === 'trains'" class="split" :class="{ deep }" @click="keepFocus">
-          <div class="pane list">
-            <template v-if="drafting && !edited && !state.ending">
-              <p v-if="state.trains.length">
-                <button @click="stopPlanning">‹ All trains</button>
-              </p>
-              <p v-else-if="plan.length" class="tip">
-                Your first train is ready to plan. {{ hint }} Choose a shipment,
-                then review the stops and buy the train.
-              </p>
-              <p v-if="plan.length" class="narrow">
-                <button @click="((deep = true), reveal())">
-                  Review the train planned ›
-                </button>
-              </p>
-              <ShipList
-                :sim="sim"
-                :state="state"
-                :engine="engine"
-                :areas="industry"
-                @ship="ship"
-              />
-            </template>
-            <template v-else-if="state.trains.length">
-              <p v-if="!state.ending" class="above">
-                <button @click="planAnother">Plan a train</button>
-              </p>
-              <TrainList
-                :sim="sim"
-                :state="state"
-                :groups="groups"
-                :shop="shop"
-                :selected="shownTrain"
-                :money="money"
-                :status="status"
-                :consist="consist"
-                @view="openTrain"
-                @locate="inspectTrain"
-                @edit="editTrains"
-                @another="another"
-                @replace="replaceAll"
-              />
-            </template>
-          </div>
-          <div class="pane detail">
-            <p class="narrow">
-              <button @click="deep = false">
-                ‹ {{ drafting && !edited ? 'What to ship' : 'All trains' }}
-              </button>
-            </p>
-            <p v-if="state.ending">The game is over, and your trains have stopped.</p>
-            <template v-else-if="drafting">
-              <h2 id="dispatch">
-                {{
-                  changing.length > 1
-                    ? 'Change ' + changing.length + ' trains'
-                    : edited
-                      ? 'Change train ' + edited.id
-                      : 'Dispatch a train'
-                }}
-              </h2>
-              <template v-if="plan.length">
-                <template v-if="!edited">
-                  <label for="engine">Engine</label>
-                  <select id="engine" v-model="engine" @change="message = ''">
-                    <option v-for="m in shop" :value="m.id">
-                      {{ m.name }} · {{ money(m.price) }} · {{ profile(m.id).role }}
-                    </option>
-                  </select>
-                  <button class="guide-link preview" @click="compareEngines()">
-                    <Locomotive :id="engine" />
-                    <span
-                      >{{ speeds(engineModel(engine)!) }}<br /><b>Compare locomotives</b></span
-                    >
-                  </button>
-                </template>
-                <RouteEditor
-                  v-model="plan"
-                  v-model:type="planType"
-                  :sim="sim"
-                  :state="state"
-                  :engine="edited?.engine ?? engine"
-                  :train="edited"
-                  :cargos="['Passengers', 'Mail', ...traded]"
-                />
-                <p>
-                  Cars are free, but each one slows the train. Trains stand at every
-                  stop, and longer when their cars change.
-                </p>
-                <p><button @click="pickStops">Choose stops on the map</button></p>
-                <p v-if="!edited && !offer.error">
-                  Built at the {{ towns[sim.startingShop(state, plan)].name }} engine
-                  shop.
-                </p>
-                <p v-if="offer.error" role="alert">{{ offer.error }}</p>
-                <button
-                  class="buy dispatching"
-                  :disabled="!!offer.error"
-                  @click="buy"
-                >
-                  {{
-                    edited
-                      ? 'Change route'
-                      : 'Buy & dispatch · ' + money(offer.price)
-                  }}
-                </button>
-                <p v-if="edited">
-                  Loads the new route cannot deliver are lost.
-                  <button @click="stopPlanning">Cancel</button>
-                </p>
-              </template>
-              <p v-else>Build a line between two places to start running trains.</p>
-            </template>
-            <template v-else-if="selected">
-              <Stepper
-                what="train"
-                :only="state.trains.length < 2"
-                @step="stepTrain"
-              >
-                Train № {{ selected.id }} ·
-                {{ state.trains.indexOf(selected) + 1 }} of
-                {{ state.trains.length }}
-              </Stepper>
-              <TrainDetail :train="selected" :time="clockTime" @retired="retired" />
-            </template>
-          </div>
-        </div>
-        <div
-          v-else-if="page === 'markets'"
-          class="split"
-          :class="{ deep: market !== null }"
+        <TrainsPage
+          v-if="page === 'trains'"
+          :hint="hint"
+          :selected="selected"
+          :shown="shownTrain"
+          :time="clockTime"
           @click="keepFocus"
-        >
-          <div class="pane list">
-            <StationList
-              v-if="stops.length"
-              :sim="sim"
-              :state="state"
-              :areas="industry"
-              :selected="market ?? undefined"
-              @view="openStation"
-              @locate="inspectTown"
-            />
-            <p v-else>
-              You have no stations yet. Build track, then place a station on it.
-            </p>
-            <template v-if="unbuilt.length">
-              <h3>Towns without your station</h3>
-              <select
-                v-if="region"
-                aria-label="Look up a town"
-                :value="market !== null && state.stations[market] < 0 ? market : ''"
-                @change="openStation(+($event.target as HTMLSelectElement).value)"
-              >
-                <option value="" disabled>Look up a town</option>
-                <option v-for="t in unbuilt" :key="t.i" :value="t.i">
-                  {{ t.name }}
-                </option>
-              </select>
-              <div v-else class="buyers">
-                <button
-                  v-for="t in unbuilt"
-                  :key="t.i"
-                  :class="{ on: t.i === market }"
-                  :aria-pressed="t.i === market"
-                  @click="openStation(t.i)"
-                >
-                  {{ t.name }}
-                </button>
-              </div>
-            </template>
-            <p class="narrow">
-              <button @click="makers = !makers" :aria-expanded="makers">
-                Who makes what
-              </button>
-            </p>
-            <WhoMakes v-if="makers" class="narrow" />
-          </div>
-          <div class="pane detail">
-            <template v-if="market !== null">
-              <Stepper
-                v-if="openStop >= 0"
-                what="station"
-                :only="stopList.length < 2"
-                @step="stepStation"
-              >
-                {{ stationSize(state.reach[market])!.name }} · {{ openStop + 1 }} of
-                {{ stopList.length }}
-              </Stepper>
-              <h2 tabindex="-1">{{ towns[market].name }}</h2>
-              <div class="buyers">
-                <button class="narrow" @click="openStation(null)">‹ All stations</button>
-                <button class="broad" @click="openStation(null)">Who makes what</button>
-                <button @click="inspectTown(market)">Show on map</button>
-                <template v-if="!state.ending">
-                  <button v-if="!points.length" @click="surveyFrom(market)">
-                    Build from here
-                  </button>
-                  <button
-                    v-if="state.stations[market] >= 0"
-                    @click="showSignal(state.stations[market])"
-                  >
-                    Signals
-                  </button>
-                </template>
-              </div>
-              <p v-if="state.stations[market] < 0">
-                You have no station here. These are estimates for the middle of
-                town.
-              </p>
-              <StationDetail v-if="!state.ending" :i="market" />
-            </template>
-            <template v-else>
-              <h2 tabindex="-1">Who makes what</h2>
-              <WhoMakes />
-            </template>
-          </div>
-        </div>
+          @reveal="reveal"
+          @compare="compareEngines()"
+          @step="stepTrain"
+          @retired="retired"
+        />
+        <StationsPage
+          v-else-if="page === 'markets'"
+          v-model:makers="makers"
+          :market="market"
+          :stop-list="stopList"
+          :open-stop="openStop"
+          :region="region"
+          @click="keepFocus"
+          @step="stepStation"
+        />
         <RivalsPage
           v-else-if="page === 'rivals'"
           :quote-stock="quoteStock"
