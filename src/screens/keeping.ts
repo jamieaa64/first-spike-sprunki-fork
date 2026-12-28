@@ -51,6 +51,7 @@ export function useKeeping({
     const raw = localStorage.getItem(key)
     unreadable = raw !== null
     if (raw) Object.assign(railway, engineRoom.restore(raw))
+    unreadable = false
   } catch {
     blocked.value = true
     saved.value = false
