@@ -155,7 +155,7 @@ The rules are in [sim/track.ts](../src/sim/track.ts). `building.ts` asks for `tr
 
 **Second track** is laid square by square, or a whole block at a time with `doubleTrack`. `doublingError` refuses a block with a trestle or a tunnel in it.
 
-**Taking up track** is in [sim/removal.ts](../src/sim/removal.ts). `stretches` finds the pieces that run from a square to the next signal, switch or end of the line. `removalQuote` prices the land and refuses if a train needs the track. `removeTrack` does it.
+**Taking up track** is in [sim/removal.ts](../src/sim/removal.ts). `stretches` finds the pieces that run from a square to the next signal, switch or end of the line, or only those on the square itself. `removalQuote` prices the land and refuses if a train needs the track. `removeTrack` does it.
 
 ## Placing a station
 

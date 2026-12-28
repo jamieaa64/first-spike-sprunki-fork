@@ -22,6 +22,7 @@ export function createRemoval({
   signal,
   settle,
   turnAt,
+  inTunnel,
   water,
   plainCost,
   landCost,
@@ -32,9 +33,11 @@ export function createRemoval({
   SignalsPart &
   TrackPart &
   SchedulesPart) {
-  // The stretches of track that touch a tile. Each runs on until the next
-  // signal, switch or end of the line. A bridge goes whole.
-  function stretches(s: State, p: number) {
+  // The track that could go from a tile, one choice for each way out of it.
+  // `whole` stretches run on until the next signal, switch or end of the line.
+  // Otherwise only the track on the tile itself goes, one way at a time at a
+  // signal or switch. A bridge, ferry or tunnel always goes whole.
+  function stretches(s: State, p: number, whole = true) {
     const ends = new Map<number, Track[]>()
     for (const line of s.track)
       for (const q of [line[0], line[1]])
@@ -51,6 +54,7 @@ export function createRemoval({
         for (const q of [line[0], line[1]]) {
           const met = ends.get(q)!
           if ((signal(s, q) && !water(q)) || met.length !== 2) continue
+          if (!whole && q !== p && !water(q) && !inTunnel(s, q)) continue
           for (const next of met)
             if (!seen.has(next)) {
               seen.add(next)
@@ -74,8 +78,8 @@ export function createRemoval({
   const nextStop = (t: Train) => t.stops[(Math.max(-1, t.at) + 1) % t.stops.length]
 
   // The land is sold. What was built on it is not.
-  function removalQuote(s: State, p: number, q: number) {
-    const lines = stretches(s, p).find((lines) =>
+  function removalQuote(s: State, p: number, q: number, whole = true) {
+    const lines = stretches(s, p, whole).find((lines) =>
       lines.some(([a, b]) => key(a, b) === key(p, q)),
     )
     if (!lines) return { lines: [], price: 0, error: 'There is no track here.' }
@@ -114,8 +118,8 @@ export function createRemoval({
   const crosses = (path: number[], gone: Set<ReturnType<typeof key>>) =>
     path.slice(1).some((p, i) => gone.has(key(path[i], p)))
 
-  function removeTrack(s: State, p: number, q: number) {
-    const { lines, price, error } = removalQuote(s, p, q)
+  function removeTrack(s: State, p: number, q: number, whole = true) {
+    const { lines, price, error } = removalQuote(s, p, q, whole)
     if (error) return false
     const gone = new Set(lines.map(([a, b]) => key(a, b)))
     s.queues = []

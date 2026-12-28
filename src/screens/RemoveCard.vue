@@ -1,13 +1,15 @@
 <script setup lang="ts">
-// Taking up track: the stretches that meet at the chosen square, one at a time.
+// Taking up track: what is on the chosen square, or the sections that meet there.
 import { computed } from 'vue'
 import type { Track } from '../sim/state'
 import { useUi } from './ui'
 
 const props = defineProps<{ spot: number; stretches: Track[][] }>()
 const emit = defineEmits<{ removed: [] }>()
-// Which of the stretches is marked on the map.
+// Which of the choices is marked on the map.
 const branch = defineModel<number>('branch', { required: true })
+// Whether a whole section goes, or only the track on the square.
+const whole = defineModel<boolean>('whole', { required: true })
 const { sim, state, money, trackMiles, wayTo, save, say } = useUi()
 
 const choices = computed(() =>
@@ -19,18 +21,20 @@ const choices = computed(() =>
 )
 const chosen = computed(() => {
   const choice = choices.value[branch.value]
-  return choice && { ...choice, ...sim.removalQuote(state, props.spot, choice.q) }
+  return choice && { ...choice, ...sim.removalQuote(state, props.spot, choice.q, whole.value) }
 })
 function remove() {
   if (!chosen.value) return
   const { q, lines, price } = chosen.value
+  // One square is a small loss, and asking each time would be tiresome.
   if (
+    whole.value &&
     !confirm(
       `Remove ${trackMiles(lines)} of track? The land brings ${money(price)}. Building it again costs the full price.`,
     )
   )
     return
-  if (!sim.removeTrack(state, props.spot, q)) return
+  if (!sim.removeTrack(state, props.spot, q, whole.value)) return
   emit('removed')
   say('Track removed.')
   save()
@@ -39,9 +43,21 @@ function remove() {
 
 <template>
   <h2>Remove track</h2>
-  <p v-if="!chosen">
+  <div class="buyers" role="group" aria-label="How much">
+    <button :class="{ on: !whole }" :aria-pressed="!whole" @click="whole = false">
+      One square
+    </button>
+    <button :class="{ on: whole }" :aria-pressed="whole" @click="whole = true">
+      Whole section
+    </button>
+  </div>
+  <p v-if="!chosen && whole">
     Choose a piece of your track on the map. The part marked red goes, up to the
     next station, signal tower, switch or end of the line.
+  </p>
+  <p v-else-if="!chosen">
+    Choose a square of your track on the map. The part marked red goes. Bridges,
+    ferries and tunnels go whole.
   </p>
   <template v-if="chosen">
     <p v-if="chosen.error" role="status">{{ chosen.error }}</p>

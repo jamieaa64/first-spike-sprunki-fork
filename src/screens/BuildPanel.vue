@@ -11,7 +11,7 @@ import { useUi } from './ui.ts'
 // Where to begin, and whether the map has too many cities for a button each.
 defineProps<{ hint: string; region: boolean }>()
 const { state, towns } = useUi()
-const { tool, siting, founding, removing, doubling, spot, stretches, branch, joinedBy, startService, build } =
+const { tool, siting, founding, removing, doubling, spot, whole, stretches, branch, joinedBy, startService, build } =
   useBuild()
 </script>
 
@@ -40,6 +40,7 @@ const { tool, siting, founding, removing, doubling, spot, stretches, branch, joi
   <RemoveCard
     v-else-if="removing"
     v-model:branch="branch"
+    v-model:whole="whole"
     :spot="spot"
     :stretches="stretches"
     @removed="spot = -1"

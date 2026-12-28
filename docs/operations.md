@@ -1312,9 +1312,9 @@ Mountains are the steepest ground. They cost no more to build on, but trains los
 
 ### Taking up track
 
-Press **Build track** above the map, then **Remove track** in its panel, and choose a piece of your track. The map marks in red what would go. Where several stretches meet, choose which way. A whole stretch goes at once, up to the next station, tower, switch or end of the line. As in the original (M 54), you get back only the value of the land: a third of what plain track costs there [today](#the-economy). Bridges, tunnels and second tracks bring nothing.
+Press **Build track** above the map, then **Remove track** in its panel, and choose a square of your track. The map marks in red what would go. **One square** takes up only the track on that square. **Whole section** runs on to the next station, tower, switch or end of the line, and asks first. At a station, tower or switch, choose which way. As in the original (M 54), you get back only the value of the land: a third of what plain track costs there [today](#the-economy). Bridges, tunnels and second tracks bring nothing.
 
-Track stays while a train is on its way over it, while a train's route has no other way, or while its bridge is washed out. The panel names the train. Stations stay when their track goes. A tower goes with the last of its track. A bridge goes whole. At a switch, remove the branch first if what is left would turn back on itself.
+Track stays while a train is on its way over it, while a train's route has no other way, or while its bridge is washed out. The panel names the train. Stations stay when their track goes. A tower goes with the last of its track. A bridge, ferry or tunnel goes whole. At a switch, remove the branch first if what is left would turn back on itself.
 
 ### Tunnels
 

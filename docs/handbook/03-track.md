@@ -52,7 +52,7 @@ With signals on, double track lets two trains into a block, and lets trains meet
 
 ## Removing track
 
-Press Build track above the map, then Remove track, and choose a piece of your track. The part marked red goes, up to the next station, tower, switch or end of the line. You get back only the value of the land, about a third of the price of plain track there.
+Press Build track above the map, then Remove track, and choose a square of your track. The part marked red goes. One square takes up only the track there, and Whole section runs on to the next station, tower, switch or end of the line. Bridges, ferries and tunnels go whole. You get back only the value of the land, about a third of the price of plain track there.
 
 Track stays while a train needs it.
 

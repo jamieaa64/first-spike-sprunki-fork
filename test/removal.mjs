@@ -114,3 +114,44 @@ test('a washed out bridge cannot be taken up', () => {
   s.washout = null
   assert.ok(sim.removeTrack(s, ...edge))
 })
+
+test('one square of track can be taken up alone', () => {
+  const s = line(pine, mill)
+  const path = sim.pathBetween(s, pine, mill)
+  const count = s.track.length
+  // In the middle of a line both halves on the square go, and nothing else.
+  const p = path[3]
+  assert.equal(sim.stretches(s, p, false).length, 1)
+  assert.ok(sim.removeTrack(s, p, path[4], false))
+  assert.equal(s.track.length, count - 2)
+  assert.ok(!s.track.some(([a, b]) => a === p || b === p))
+  // The end that is left goes one piece at a time, and so does a station's track.
+  assert.ok(sim.removeTrack(s, path[2], path[1], false))
+  assert.equal(s.track.length, count - 3)
+  assert.ok(sim.removeTrack(s, path[0], path[1], false))
+  assert.equal(s.track.length, count - 4)
+  reloads(s)
+})
+
+test('at a switch one square goes one way at a time', () => {
+  const s = sim.fresh(6000000)
+  const p = sim.cell(8, 5)
+  assert.ok(sim.layTrack(s, [sim.cell(5, 5), sim.cell(11, 5)]))
+  assert.ok(sim.layTrack(s, [p, sim.cell(9, 6), sim.cell(10, 7)]))
+  assert.deepEqual(sim.stretches(s, p, false).map((lines) => lines.length), [1, 1, 1])
+  const count = s.track.length
+  assert.ok(sim.removeTrack(s, p, sim.cell(9, 6), false))
+  assert.equal(s.track.length, count - 1)
+  reloads(s)
+})
+
+test('a bridge goes whole even from one square', () => {
+  const s = line(mill, 3)
+  const [bridge] = sim.bridges(s)
+  const count = s.track.length
+  const river = bridge[0].slice(0, 2).find((p) => sim.water(p))
+  const bank = bridge[0].slice(0, 2).find((p) => !sim.water(p))
+  assert.ok(sim.removeTrack(s, river, bank, false))
+  assert.equal(s.track.length, count - bridge.length)
+  reloads(s)
+})

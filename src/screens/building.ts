@@ -70,12 +70,14 @@ export function useBuilding({
   const siting = computed(() => surveying.value && tool.value === 'station')
   const doubling = computed(() => surveying.value && tool.value === 'double')
   const removing = computed(() => surveying.value && tool.value === 'remove')
-  // The stretches of track at the chosen square, and the one marked to go.
+  // Whether a whole section of track goes, or only what is on the square.
+  const whole = ref(false)
+  // The track that could go from the chosen square, and the choice marked.
   const stretches = computed(() =>
-    removing.value && spot.value >= 0 ? sim.stretches(state, spot.value) : [],
+    removing.value && spot.value >= 0 ? sim.stretches(state, spot.value, whole.value) : [],
   )
   const branch = ref(0)
-  watch([spot, tool], () => (branch.value = 0))
+  watch([spot, tool, whole], () => (branch.value = 0))
   // Paying for an industry: the place the player chose, and what could go there.
   const founding = computed(() => surveying.value && tool.value === 'industry')
   const plot = ref(-1)
@@ -334,6 +336,7 @@ export function useBuilding({
     removing,
     founding,
     drawing,
+    whole,
     stretches,
     branch,
     plot,
