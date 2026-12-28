@@ -113,7 +113,7 @@ export const industryColor = ({ output }: Industry) =>
 
 const sprites = new Map<Industry, HTMLCanvasElement>()
 
-function industryArt(site: Industry) {
+export function industryArt(site: Industry) {
   const saved = sprites.get(site)
   if (saved) return saved
   const image = document.createElement('canvas')

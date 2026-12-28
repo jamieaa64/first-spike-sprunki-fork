@@ -76,6 +76,7 @@ export function factsOf(sim: Simulation, state: State): Facts {
 
 export type Picture =
   | 'land'
+  | 'sites'
   | 'marks'
   | 'bridges'
   | 'reach'
@@ -191,6 +192,15 @@ export function chapters(f: Facts): Chapter[] {
       title: 'The map and its marks',
       sections: [
         {
+          heading: 'Icon guide',
+          text: [
+            'Zoom in to see the industries on this map. Point at a building or tap it in Inspect to identify it. Woods and fields are scenery. Look for a logging camp or a farm to pick up freight.',
+            'Some industries share a building. Switch on Resources to see what each one makes and buys.',
+          ],
+          picture: 'sites',
+          words: 'icons symbols key legend mine factory logging camp farm mill harbor',
+        },
+        {
           heading: 'The ground',
           text: [
             'Point at a square, tap it in Inspect, or move the square cursor with the arrow keys. The strip under the map says what is there.',
@@ -203,7 +213,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Towns, stations and rivals',
           text: [
             'Each step of a town’s size is a square of its own. A village square has two cottages in the open, and a city square is paved and full of buildings. A town’s squares are scattered around its marker, more of them near it. From far out they show as small dots and solid ones.',
-            'A small square marks a town or an outlying place. Once you have a station there it gets a red roof. A rival’s station has the rival’s color on its roof, and its track is drawn in that color too.',
+            'A gold square marks a town. Outside towns, an industry shows just its building until a station opens. Once you have a station there it gets a red roof. A rival’s station has the rival’s color on its roof, and its track is drawn in that color too.',
             'A P on a station means a priority shipment can be picked up there, and a D is where it must go. A ½ means a rate war.',
           ],
           picture: 'marks',

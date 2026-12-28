@@ -136,3 +136,11 @@ export function icon(picture: Picture, frame: boolean) {
   kept.set(id, sheet)
   return sheet
 }
+
+// The same sheets appear in the map key, station cards and freight lists.
+const sources = new Map<HTMLCanvasElement, string>()
+export function picture(p: Picture, frame = false) {
+  const sheet = icon(p, frame)
+  if (!sources.has(sheet)) sources.set(sheet, sheet.toDataURL())
+  return sources.get(sheet)!
+}

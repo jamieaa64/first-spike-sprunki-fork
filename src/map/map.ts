@@ -6,8 +6,10 @@ import { seats } from '../rules/passengers'
 import type { Block } from '../rules/signals'
 import { isSteam, profile } from '../engines/locomotives'
 import Phaser from 'phaser'
-import { createMarks } from './resource-marks'
+import { createMarks, meet } from './resource-marks'
 import { drawIndustry, industryColor } from './industry-art'
+import { drawTerrain } from './terrain-art'
+import { drawCity, drawStation, drawTownMarker, drawVillage } from './town-art'
 import { wares } from './wares'
 import type { State, Edge, Simulation } from '../sim/sim'
 import {
@@ -240,37 +242,6 @@ export function launch(
   }
   const px = (p: number) => x(p) * size + 20,
     py = (p: number) => y(p) * size + 20
-  function house(a: number, b: number) {
-    rect(a, b, 15, 15, '#70543a')
-    rect(a, b, 12, 13, '#f5dcaa')
-    rect(a + 3, b + 4, 4, 7, '#62493a')
-    rect(a - 2, b - 4, 18, 6, '#9d4628')
-    rect(a + 1, b - 7, 12, 4, '#ce6532')
-  }
-  // A village square is two cottages in the open. A city square is paved and
-  // full of buildings, so a town's size shows from any distance.
-  function village() {
-    house(4, 11)
-    house(21, 22)
-  }
-  function city() {
-    rect(0, 0, size, size, '#ebe5d6')
-    rect(0, 19, size, 3, '#8b8a86')
-    rect(19, 0, 3, size, '#8b8a86')
-    const walls = ['#8f2f22', '#3f4f63', '#b5652e']
-    const lots = [
-      [1, 4, 8, 14], [10, 1, 8, 17], [23, 2, 8, 16], [32, 6, 7, 12],
-      [1, 25, 8, 14], [10, 28, 8, 11], [23, 24, 8, 15], [32, 27, 7, 12],
-    ]
-    lots.forEach(([a, b, w, h], i) => {
-      const wall = walls[i % 3]
-      rect(a, b, w, h, wall)
-      rect(a, b, w, 2, '#33302b')
-      for (let y = b + 4; y < b + h - 2; y += 4)
-        for (let x = a + 1; x < a + w - 1; x += 3)
-          rect(x, y, 2, 2, '#ffe9ae')
-    })
-  }
   // Cache the illustrated board until a town grows or industry changes.
   let painted: Board | undefined
   // Draws the squares from `left` and `top`, `wide` across and `tall` down.
@@ -369,48 +340,8 @@ export function launch(
       }
       for (let i = 0; i < 10; i++)
         rect(rand(35), rand(38), 4, 2, i % 2 ? '#f7ecab44' : '#526e382a')
-      if (ground === 'Mountain') {
-        const peak = (a: number, b: number, h: number) => {
-          for (let k = 0; k < h; k++) {
-            rect(a - k, b + k * 2, k * 2 + 2, 2, k < 4 ? '#e4dbc0' : '#675f50')
-            rect(a - k, b + k * 2, k + 1, 2, k < 5 ? '#fff9df' : '#aa9a7a')
-          }
-        }
-        peak(11, 10, 11)
-        peak(24, 4, 14)
-        rect(5, 32, 31, 3, '#887d58')
-      } else if (ground === 'Hill') {
-        for (const [a, b, h] of [
-          [23, 25, 10 + Math.min(level, 4) * 2],
-          [14, 32, 10],
-        ]) {
-          for (let k = 0; k < h; k++) {
-            const w = Math.round(13 * Math.sqrt(1 - (k / h) ** 2))
-            rect(a - w, b - k, w * 2, 1, k < 4 ? '#798c4f' : '#95a951')
-            rect(a - w, b - k, w, 1, k < 4 ? '#a0af58' : '#d0d184')
-          }
-        }
-      } else if (ground === 'Woodland') {
-        for (const [a, b] of [
-          [12, 20],
-          [26, 21],
-          [7, 31],
-          [19, 37],
-          [31, 33],
-        ]) {
-          rect(a - 5, b - 2, 11, 3, '#607c44')
-          rect(a - 1, b - 6, 3, 6, '#6d4d33')
-          for (let k = 0; k < 4; k++) {
-            rect(a - k * 2 - 1, b - 19 + 4 * k, k * 4 + 2, 4, '#285943')
-            rect(a - k * 2 - 1, b - 19 + 4 * k, k * 2 + 1, 4, '#589049')
-          }
-        }
-      } else if (ground === 'Cropland') {
-        rect(2, 2, 36, 36, '#dbb45a')
-        for (let i = 0; i < 7; i++) {
-          rect(4 + i * 5, 4, 2, 32, '#f9df87')
-          rect(6 + i * 5, 4, 1, 32, '#b99142')
-        }
+      if (ground === 'Mountain' || ground === 'Hill' || ground === 'Woodland' || ground === 'Cropland') {
+        drawTerrain(rect, ground, level, rand)
       } else if (ground === 'Meadow') {
         for (let j = 0; j < 3; j++) {
           const a = 3 + rand(30),
@@ -421,8 +352,8 @@ export function launch(
           if (j === 0) rect(a + 3, b - 4, 2, 2, '#fff6ba')
         }
       }
-      if (block === 'village') village()
-      if (block === 'city') city()
+      if (block === 'village') drawVillage(rect, rand)
+      if (block === 'city') drawCity(rect, rand)
       if (site) {
         // Packed earth beneath the building. The sprite is drawn over the grid.
         rect(5, 26, 31, 8, '#988356')
@@ -1148,20 +1079,7 @@ export function launch(
         rect(a - 12, b - 12, 24, 24, '#28382d')
         rect(a - 9, b - 9, 18, 18, industryColor(industry))
       } else drawIndustry(ctx, industry, a, b, reduced.matches ? null : state.time)
-      ctx.font = 'bold 15px Georgia'
-      ctx.textAlign = 'center'
-      const name = called(industry.name, sim.year(state))
-      const labelWidth = ctx.measureText(name).width + 10
       hit(a - 14, b - 14, 28, 28, { p, cargo: makesOf(industry)[0] })
-      // The marks say what it trades, and need the room.
-      if (far || resources) continue
-      rect(a - labelWidth / 2, b - 36, labelWidth, 20, '#28382d')
-      hit(a - labelWidth / 2, b - 36, labelWidth, 20, {
-        p,
-        cargo: makesOf(industry)[0],
-      })
-      ctx.fillStyle = '#fff4cf'
-      ctx.fillText(name, a, b - 21)
     }
     state.rivals.forEach(({ routes }, i) => {
       for (const { edges } of routes)
@@ -1268,16 +1186,24 @@ export function launch(
       ctx.scale(grow, grow)
       const site = rural && q < 0 && !far && !resources && tiles[center]?.site
       if (site) drawIndustry(ctx, site, a, b, null)
+      else if (q >= 0 && !far) drawStation(rect, a, b, built ? '#bc3921' : rivalColors[rival])
+      else if (!rural && !far) drawTownMarker(rect, a, b)
       else {
         rect(a - 10, b - 10, 20, 20, '#243c34')
         const paint = q >= 0 ? '#fef6d9' : rural ? goods[industry[i].outputs[0]].color : '#e7b74f'
         rect(a - 7, b - 7, 14, 14, paint)
-      }
-      if (q >= 0) {
-        rect(a - 12, b - 12, 24, 6, built ? '#ad391d' : rivalColors[rival])
-        rect(a - 3, b, 6, 7, '#623d25')
+        if (q >= 0) {
+          rect(a - 12, b - 12, 24, 6, built ? '#ad391d' : rivalColors[rival])
+          rect(a - 3, b, 6, 7, '#623d25')
+        }
       }
       ctx.restore()
+      // Unserved farms, mines and camps use their building alone, like other sites.
+      if (rural && q < 0) {
+        const trade = traced?.get(center)
+        if (trade) siteRings.push({ a, b, made: !!trade.makes.length })
+        return []
+      }
       // Stations in open country are too many to name from far away.
       return region && far && rural ? [] : [{ ...place, a, b, built, rival, target }]
     })
@@ -1320,10 +1246,26 @@ export function launch(
         ctx.arc(a / letters, b / letters, 17, 0, 2 * Math.PI)
         ctx.stroke()
       }
-      const top = Math.min(
+      let top = Math.min(
         (region || narrow > 1) && far ? y / letters + 9 : (y + (far ? 30 : 62)) / letters,
         height / letters - 28 - 16 * print * lines.length - row * piles.length,
       )
+      // Pull a name closer to town if it would hide an industry or station.
+      if (!far && !resources && !lines.length && !piles.length) {
+        const clear = (at: number) => {
+          const box = { x: (mid - w / 2) * letters, y: at * letters, w: w * letters, h: 26 * letters }
+          return !hits.some((hit) => meet(box, hit.drawn ?? hit))
+        }
+        if (!clear(top)) {
+          for (const offset of [48, 32, 16]) {
+            const closer = (y + offset) / letters
+            if (closer < top && clear(closer)) {
+              top = closer
+              break
+            }
+          }
+        }
+      }
       if ((region || narrow > 1) && far) {
         const boxes = [
           { left: mid - w / 2, top, w, h: 26 },

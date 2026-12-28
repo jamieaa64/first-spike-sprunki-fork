@@ -3,7 +3,8 @@
 // already built and for one only planned.
 import { useUi } from './ui'
 import { computed } from 'vue'
-import { goods, tradeOf, type Cargo, type Industry } from '../rules/market.ts'
+import { picture } from '../map/cargo-icons'
+import { tradeOf, type Cargo, type Industry } from '../rules/market.ts'
 
 const props = defineProps<{
   sites: Industry[]
@@ -29,7 +30,7 @@ const works = computed(() => {
       <b>Buys</b>
       <span v-if="riders"><i style="background: #243f5a"></i>Passengers</span>
       <span v-for="c in buys" :key="c"
-        ><i :style="{ background: goods[c].color }"></i>{{ called(c)
+        ><img class="freight" :src="picture(c, true)" alt="" />{{ called(c)
         }}<template v-if="orders">
           · {{ orders[c] ? 'wants ' + orders[c] : 'has enough' }}</template
         ></span

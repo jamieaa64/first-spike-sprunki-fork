@@ -23,7 +23,7 @@ export type Scene = {
 }
 const inRow = 4
 
-const meet = (a: Box, b: Box) =>
+export const meet = (a: Box, b: Box) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 
 export function createMarks(sim: Simulation, state: State) {

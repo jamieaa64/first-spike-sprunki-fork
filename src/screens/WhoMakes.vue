@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // What is made on this map, by whom, and who buys it.
 import { useUi } from './ui'
+import { picture } from '../map/cargo-icons'
 
 const { traded, economy, a, names, madeBy, madeFrom, lookFor, called } = useUi()
 </script>
@@ -8,6 +9,7 @@ const { traded, economy, a, names, madeBy, madeFrom, lookFor, called } = useUi()
 <template>
   <div>
     <p v-for="c in traded" :key="c">
+      <img class="freight" :src="picture(c)" alt="" />
       <b>{{ called(c) }}</b> · from {{ a(names(madeBy(c))) }}{{ madeFrom(c) }}.
       {{ lookFor(c) }}
     </p>

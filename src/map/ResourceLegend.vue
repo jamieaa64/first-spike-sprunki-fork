@@ -2,7 +2,7 @@
 // What the marks of the Resources switch mean, and a list of the drawings.
 import { useUi } from '../screens/ui'
 import { computed } from 'vue'
-import { icon, type Picture } from './cargo-icons.ts'
+import { picture } from './cargo-icons.ts'
 import type { Cargo } from '../rules/market.ts'
 
 const props = defineProps<{
@@ -12,7 +12,6 @@ const props = defineProps<{
   basic: boolean
 }>()
 const { called } = useUi()
-const picture = (p: Picture, frame = false) => icon(p, frame).toDataURL()
 const sample = computed(() => props.cargos[0] ?? 'Grain')
 </script>
 

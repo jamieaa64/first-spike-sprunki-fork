@@ -25,6 +25,7 @@ body {
   position: relative;
   flex: 1;
   min-height: 0;
+  background: repeating-linear-gradient(0deg, #85603e 0 2px, #936e47 2px 4px, #896441 4px 8px);
 }
 
 /* The bar, in two rows: the railway and its clock, then the pages. */
@@ -42,6 +43,24 @@ header {
   color: #fff4ce;
   border-bottom: 4px solid #bd8a43;
   box-shadow: inset 0 2px #416b59, inset 0 -2px #0d2928, 0 1px #765132;
+}
+.spike {
+  width: 36px;
+  height: 36px;
+  margin-right: -8px;
+}
+@media (min-width: 901px) and (min-height: 501px) {
+  header .date, .cash {
+    padding: 4px 10px;
+    background: #102c28;
+    box-shadow: inset 2px 2px #081d19, inset -1px -1px #59836d;
+    font-variant-numeric: tabular-nums;
+  }
+  header .date {
+    padding-block: 11px;
+    color: #ffdc89;
+    font-size: 13px;
+  }
 }
 header h1,
 header form {
@@ -102,7 +121,7 @@ header small {
   border: 1px solid;
   border-color: #83a584 #081f1c #081f1c #83a584;
   box-shadow: inset 1px 1px #487663, inset -1px -1px #14372e;
-  background: #275346;
+  background: linear-gradient(#356451 0 48%, #285745 48%);
   text-shadow: 1px 1px #102a24;
   font: bold 13px Arial;
   white-space: nowrap;
@@ -114,7 +133,7 @@ header :is(.speeds, .screens, .tools, .options) button:enabled:active {
   border-color: #5d4425 #fff4ce #fff4ce #5d4425;
   box-shadow: inset 2px 2px #c08c49, inset -1px -1px #ffe7a2;
   text-shadow: none;
-  background: #ffdf90;
+  background: linear-gradient(#ffe8a9 0 48%, #f9cb73 48%);
   color: #163b32;
 }
 .screens button:disabled {
@@ -145,7 +164,7 @@ header :is(.speeds, .screens, .tools, .options) button:enabled:active {
   background: #fff9e7;
   color: #223d35;
   border: 2px solid #173b32;
-  box-shadow: 0 6px 18px #14231d80;
+  box-shadow: inset 2px 2px white, inset -2px -2px #bd985d, 4px 4px #14231d99;
 }
 .choices > button {
   text-align: left;
@@ -215,7 +234,8 @@ main[inert] {
   min-height: 0;
   margin: 0 3px;
   background: #203f36;
-  outline: 3px solid #534735;
+  outline: 2px solid #382d26;
+  box-shadow: 0 0 0 3px #efc478;
 }
 #map {
   position: absolute;
@@ -241,7 +261,8 @@ main[inert] {
   padding: 7px 12px;
   background: #203f36;
   color: #fff6db;
-  outline: 3px solid #534735;
+  outline: 2px solid #382d26;
+  box-shadow: 0 0 0 3px #efc478;
   font: 13px/1.3 Arial;
 }
 #square-key b {
@@ -265,8 +286,8 @@ aside {
   min-width: 0;
   min-height: 0;
   background: #fff9e7;
-  border: 1px solid #cab993;
-  box-shadow: inset 2px 2px #fffef5, inset -2px -2px #dfcca3, 2px 2px #988869;
+  border: 1px solid #573e28;
+  box-shadow: inset 2px 2px #fffef5, inset -2px -2px #cba664, 2px 2px #523b29;
 }
 aside > .strip.tall {
   margin: 4px 10px 0;
@@ -288,6 +309,44 @@ aside > .strip.tall {
 }
 .card h2 {
   font-size: 21px;
+  color: #703019;
+  border-bottom: 3px double #bc8648;
+  padding-bottom: 4px;
+}
+.freight {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  image-rendering: pixelated;
+  vertical-align: middle;
+}
+.producer {
+  margin-left: auto;
+  text-align: right;
+  font-weight: normal;
+}
+.card .tip:not(.warning) {
+  background: #f7e5b7;
+  box-shadow: inset 0 1px #d5b778, inset 0 -1px #d5b778;
+}
+:is(.card, .pane, .choices) button:where(:not(.row, .on, .buy, .fresh, .help, .fold)) {
+  border-color: #a18a60 #735940 #735940 #a18a60;
+  box-shadow: inset 1px 1px #fffef6, inset -2px -2px #cfb789;
+}
+:is(.card, .pane, .choices) button:enabled:active,
+.card .buyers button.on {
+  box-shadow: inset 2px 2px #122e28, inset -1px -1px #7a9b7b;
+}
+.card select, .pane select {
+  border-color: #705c40 #cfb789 #cfb789 #705c40;
+  box-shadow: inset 2px 2px #e7dab9;
+}
+.page .mast {
+  box-shadow: inset 0 2px #537961, inset 0 -2px #102c28;
+  text-shadow: 2px 2px #0b2425;
+}
+.ledger .total, .ledger thead {
+  background: #f5e8c6;
 }
 .card h2,
 .pane h2 {
@@ -651,6 +710,8 @@ p {
   margin: 10px 0;
 }
 .buy {
+  box-shadow: inset 2px 2px #e08956, inset -2px -2px #602613;
+  text-shadow: 1px 1px #572817;
   background: #a83e1d;
   color: white;
   width: 100%;
@@ -659,6 +720,8 @@ p {
   font-size: 16px;
 }
 .buy:disabled {
+  box-shadow: inset 2px 2px #7c9183, inset -2px -2px #3e564e;
+  text-shadow: none;
   background: #596f62;
   opacity: 1;
   cursor: default;
@@ -684,6 +747,9 @@ p {
 /* Phones and small tablets. A page has one column, the list or what was chosen
    from it, and the tools go sideways. */
 @media (max-width: 900px), (max-height: 500px) {
+  .spike {
+    display: none;
+  }
   header {
     gap: 4px 10px;
     min-height: 0;

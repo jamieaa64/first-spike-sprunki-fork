@@ -5,13 +5,14 @@ import { called } from '../rules/iron'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { chapters, factsOf, ground, search } from './handbook.ts'
 import { icon } from '../map/cargo-icons.ts'
-import type { Cargo } from '../rules/market.ts'
+import { tradeOf, type Cargo, type Industry } from '../rules/market.ts'
+import { industryArt } from '../map/industry-art'
 import { rivalColors } from '../map/map.ts'
 import Locomotive from '../engines/Locomotive.vue'
 import type { Simulation, State } from '../sim/sim.ts'
 
 // The chapter to open at, or an empty one for the contents.
-const props = defineProps<{ sim: Simulation; state: State; chapter: string }>()
+const props = defineProps<{ sim: Simulation; state: State; chapter: string; industries: Industry[] }>()
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement>()
 const page = ref<HTMLElement>()
@@ -47,6 +48,15 @@ const go = (id: string, section: number) =>
   turn(book.findIndex((c) => c.id === id), section)
 
 // Drawings the map and the panels already use.
+const sites = computed(() => {
+  const year = props.sim.year(props.state)
+  return props.industries.map((site) => ({
+    id: site.id,
+    name: called(site.name, year),
+    trade: called(tradeOf(site), year),
+    src: industryArt(site).toDataURL(),
+  })).sort((a, b) => a.name.localeCompare(b.name))
+})
 const sample = book
   .find((c) => c.id === 'industries')!
   .sections[1].table!.rows.find((row) => row[1] !== row[2])
@@ -125,7 +135,13 @@ onMounted(() => {
           <h4 tabindex="-1">{{ s.heading }}</h4>
           <p v-for="t in s.text" :key="t">{{ t }}</p>
           <figure v-if="s.picture">
-            <ul v-if="s.picture === 'land'" class="swatches">
+            <ul v-if="s.picture === 'sites'" class="swatches sites">
+              <li v-for="site in sites" :key="site.id">
+                <img :src="site.src" alt="" />
+                <span><b>{{ site.name }}</b><br />{{ site.trade }}</span>
+              </li>
+            </ul>
+            <ul v-else-if="s.picture === 'land'" class="swatches">
               <li v-for="[name, color, about] in ground" :key="name">
                 <i :style="{ background: color }"></i
                 ><span><b>{{ name }}.</b> {{ about }}.</span>
@@ -432,6 +448,21 @@ svg text {
   align-items: center;
   gap: 10px;
   margin: 4px 0;
+}
+.sites {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 4px 16px;
+}
+.sites li {
+  border-bottom: 1px solid #dacdae;
+  padding-bottom: 6px;
+  font-size: 14px;
+}
+.sites img {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
 }
 .swatches i {
   flex: none;

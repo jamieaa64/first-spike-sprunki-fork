@@ -16,6 +16,8 @@ import { createSimulation, shuttle, type Simulation } from './sim/sim'
 import { live, through } from './screens/live'
 import TrainList from './screens/TrainList.vue'
 import TrainStrip from './screens/TrainStrip.vue'
+import RailwayFrieze from './screens/RailwayFrieze.vue'
+import { picture } from './map/cargo-icons'
 import { services } from './screens/roster'
 import StationList from './screens/StationList.vue'
 import { nameLimit } from './sim/state.ts'
@@ -1067,6 +1069,7 @@ function showResources() {
 let reel = moments(engineRoom, railway)
 // Moves with every step of the clock, for what has to run smoothly.
 const clockTime = ref(railway.time)
+const still = matchMedia('(prefers-reduced-motion: reduce)')
 const frame = shallowRef<ReturnType<typeof reel.advance>>(null)
 function skipMoment() {
   reel.skip()
@@ -2249,6 +2252,7 @@ onUnmounted(() => {
 <template>
   <div class="app">
     <header>
+      <img class="spike" :src="'./icon.svg'" alt="" />
       <form v-if="renaming !== null" @submit.prevent="rename(true)">
         <input
           ref="nameField"
@@ -2268,6 +2272,7 @@ onUnmounted(() => {
           {{ state.name || unnamed }}
         </button>
       </h1>
+      <RailwayFrieze :region="scenario.id" :time="still.matches ? 0 : state.time" />
       <small class="date">{{ today }}</small>
       <div class="cash">
         <small>Treasury</small><strong>{{ money(state.cash) }}</strong>
@@ -2321,6 +2326,9 @@ onUnmounted(() => {
             @click="((menu = false), seeLocomotives())"
           >
             Locomotives{{ novelties.length ? ' · ' + novelties.length + ' new' : '' }}
+          </button>
+          <button aria-haspopup="dialog" @click="((menu = false), (booklet = 'map'))">
+            Icon guide
           </button>
           <button aria-haspopup="dialog" @click="((menu = false), (booklet = ''))">
             Handbook
@@ -3090,7 +3098,8 @@ onUnmounted(() => {
                 </p>
                 <template v-for="c in traded">
                   <button v-if="c !== cargo" class="row" @click="inspectCargo(c)">
-                    {{ called(c) }} <span>{{ names(madeBy(c)) }}</span>
+                    <img class="freight" :src="picture(c)" alt="" />
+                    {{ called(c) }} <span class="producer">{{ names(madeBy(c)) }}</span>
                   </button>
                 </template>
               <template v-if="!cargo && !selectedSite">
@@ -3411,6 +3420,7 @@ onUnmounted(() => {
     :sim="sim"
     :state="state"
     :chapter="booklet"
+    :industries="present"
     @close="booklet = null"
   />
 </template>
