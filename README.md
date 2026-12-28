@@ -6,7 +6,7 @@ A railroad company game that runs in your browser. Lay track, place stations, bu
 
 ![The title picture of First Spike: a steam train with lit coaches crosses a trestle at sunset, under the game's name in large pixel letters.](public/share.png)
 
-![A train crosses a wooden trestle in a small scene over the map of England. The panel beside it shows a green Stirling Single and what the train earned.](docs/images/close-up.png)
+![Trains run between Liverpool, Manchester and Leeds on the map of England, past row houses, cottages, mines and mills. A small scene shows a train at night under fireworks, for 1,000 passengers carried.](docs/images/close-up.png)
 
 To run your own copy you need Node 24 and npm:
 
@@ -38,7 +38,7 @@ First Spike is in active development. Rules and balance still change, and a game
 
 Every railway opens with 1,000,000, half of it borrowed. The nine large maps use real coasts, rivers, heights and cities. They can also begin in [other years](docs/operations.md#starting-years). The three small maps suit a short game. The [operating guide](docs/operations.md#eastern-usa) describes each large map.
 
-![The map of Japan in 1975. The player's railway is in the north, and three rivals hold the towns around Tokyo, Osaka and Matsue.](docs/images/rivals.png)
+![The map of Japan in 1969. The player's railway is in the north, and two rivals hold the towns around Tokyo and Osaka.](docs/images/rivals.png)
 
 ## Your first game
 
@@ -64,7 +64,7 @@ The [first game walkthrough](docs/first-game.md) takes you through all of Iron V
 - An opening, music and sound effects in the manner of a PC game of about 1990. Press **M**, or **Sound on** in the menu, to silence them. See [opening and sound](docs/opening.md).
 - Play by mouse, keyboard or touch. The [accessibility and mobile check](docs/accessibility.md) lists what still falls short.
 
-![The locomotive guide, open at the blue streamlined A4 with its price and speeds, beside a list of older British engines.](docs/images/locomotives.png)
+![The locomotive guide, open at the green Iron Duke with its price and speeds, beside a list of British engines.](docs/images/locomotives.png)
 
 The game saves by itself in your browser, one railway for each map. **Save to file** keeps a copy. **Continue on another device**, in the menu, gives a short code that opens the railway on a phone or another computer. Only that sends anything to a server, and it is deleted once it is opened, or within two days. See [saves](docs/saves.md).
 

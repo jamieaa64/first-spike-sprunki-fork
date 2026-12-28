@@ -64,4 +64,4 @@ Already live from earlier the same day: the source sorted into folders, and the 
 - [Testing](../docs/testing.md) lists every test file, and its browser checks are in order with one number each. The browser checks were reworded, not run again.
 - Dated studies keep their findings and say that the screen has changed since.
 - The credits add Vercel Blob and the Vue plugin for Vite.
-- The pictures in the README predate Codex's new map drawings.
+- The pictures in the README were taken again with Codex's new map drawings.

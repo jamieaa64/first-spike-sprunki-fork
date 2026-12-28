@@ -33,4 +33,4 @@ It plays once a visit, on any map: a prompt to press a key, the card of Slow Fre
 
 `node scripts/logos.mjs` draws the two wordmarks from the letters of the opening. The PNG files were saved from a browser. `index.html` names the address of the picture for links, so change it if the game moves.
 
-The pictures of the game in the main README are in `docs/images/`. They are screenshots of railways that a script built. They were taken before the map's drawings were redone on 2026-12-28, so the map in them looks older than the game.
+The pictures of the game in the main README are in `docs/images/`. They are screenshots of railways that a script built. They were taken on 2026-12-28.
