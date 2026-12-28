@@ -2,6 +2,8 @@
 
 [Handbook](README.md) · Research and proposals of 2026-12-27. The five steps were built that day, and the screen has since been rearranged again. See the [screen](operations.md#the-screen) as it is now. Stations have their own [station study](station-study.md).
 
+**Where the code is now.** This page was written before `src/App.vue` was split on 2026-12-28. Its file names and line numbers are those of the day it was written. The [walkthrough](walkthrough.md#how-the-interface-is-divided) says where each part went.
+
 ## Summary
 
 The owner and a second player say there is a lot of clicking. Trains are the worst part. The measurements agree, and they show that **scrolling and finding your place** cost as much as the clicks.

@@ -4,7 +4,7 @@
 
 ## Finding the correct railway
 
-[App.vue](../src/App.vue) keeps one save for each scenario in browser local storage, under its ID and `:save`, such as `eastern-usa:save`. The scheme, host and port all matter. A different port, browser profile or device can show an empty game. Check the scenario selector and origin first. A confirmed New game replaces the selected scenario's save. Avoid resetting while investigating lost progress.
+[keeping.ts](../src/screens/keeping.ts) keeps one save for each scenario in browser local storage, under its ID and `:save`, such as `eastern-usa:save`. The scheme, host and port all matter. A different port, browser profile or device can show an empty game. Check the scenario selector and origin first. A confirmed New game replaces the selected scenario's save. Avoid resetting while investigating lost progress.
 
 The game writes after purchases, about every two seconds, on page hide and before switching scenarios.
 

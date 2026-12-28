@@ -9,7 +9,7 @@ This page follows the code in the order things happen in a game. Each section na
 The game has three layers.
 
 - The **simulation** holds the rules: [sim.ts](../src/sim/sim.ts), its parts in `src/sim/`, and helper files beside it such as [pay.ts](../src/rules/pay.ts). It has no Vue, Phaser or browser code.
-- **The interface**, [App.vue](../src/App.vue), creates a railway, drives the clock, saves the game, and holds the panels and buttons. Larger panels have their own `.vue` files.
+- **The interface** is in `src/screens/`, one file for each job. [App.vue](../src/App.vue) creates its parts, joins them and lays out the page. [How the interface is divided](#how-the-interface-is-divided) lists them.
 - **The map**, [map.ts](../src/map/map.ts), draws the railway on a Phaser canvas and reports clicks and drags back to `App.vue`.
 
 A railway is one plain object, the **state**, called `s` in the simulation and `state` in the interface. It survives `JSON.stringify` and `JSON.parse`. Because of this, tests can play years of the game in Node, and saving is just writing the object out.
@@ -17,6 +17,35 @@ A railway is one plain object, the **state**, called `s` in the simulation and `
 Only `tick` moves time forward. Only the simulation's own functions change the railway. The map never does.
 
 Most player actions come in pairs. A quote or error function (`trackQuote`, `stationQuote`, `service`, `rerouteError`) changes nothing and says what the action would cost or why it is refused. The action (`layTrack`, `placeStation`, `dispatch`, `reroute`) runs the same check again, returns `false` if it fails, and otherwise changes the state. The panels show the first and call the second.
+
+## How the interface is divided
+
+Until 2026-12-28 nearly all of this was in `App.vue`. Now a plain `.ts` file holds the logic of each part, in one function that `App.vue` calls once, and `.vue` files hold what is seen.
+
+| Part | Logic | What is seen |
+| --- | --- | --- |
+| Starting a railway: the map, the first year, the settings of a new game | [railway.ts](../src/screens/railway.ts) | [Intro.vue](../src/screens/Intro.vue) |
+| Saving, copies, files, carrying to another device, New game | [keeping.ts](../src/screens/keeping.ts), with helpers in `src/saving/` | the Menu and `Intro.vue` |
+| The clock and the sounds of the trains | [clock.ts](../src/screens/clock.ts) | |
+| The bar over the map | in the component | [HeaderBar.vue](../src/screens/HeaderBar.vue) |
+| Building on the map | [building.ts](../src/screens/building.ts) | [BuildPanel.vue](../src/screens/BuildPanel.vue), with [TrackPanel.vue](../src/screens/TrackPanel.vue), [SecondTrackPanel.vue](../src/screens/SecondTrackPanel.vue), [StationPanel.vue](../src/screens/StationPanel.vue), [IndustryPanel.vue](../src/screens/IndustryPanel.vue) and [RemoveCard.vue](../src/screens/RemoveCard.vue) |
+| Planning, buying and changing trains | [planning.ts](../src/screens/planning.ts) | [TrainsPage.vue](../src/screens/TrainsPage.vue), [PickStopsCard.vue](../src/screens/PickStopsCard.vue) |
+| What is said of a train | [trainwords.ts](../src/screens/trainwords.ts) | wherever a train is named |
+| Stations and towns | in the component | [StationsPage.vue](../src/screens/StationsPage.vue) |
+| The newspaper and the news | [paper.ts](../src/screens/paper.ts) | [Newspaper.vue](../src/screens/Newspaper.vue) |
+| Notices that wait for an answer | [notices.ts](../src/screens/notices.ts) | [MapNotices.vue](../src/screens/MapNotices.vue) |
+| Paid trains and the period card | [arriving.ts](../src/screens/arriving.ts) | [Arrivals.vue](../src/screens/Arrivals.vue), [PeriodCard.vue](../src/screens/PeriodCard.vue) |
+| Scenes that play over the map | [scenes.ts](../src/screens/scenes.ts), [moments.ts](../src/screens/moments.ts) | [RailwayMoment.vue](../src/screens/RailwayMoment.vue) |
+
+`App.vue` keeps what the parts share: which page or tool is open, which train, station or square is chosen, clicks and keys on the map, and the start of the map itself.
+
+The parts talk in three ways.
+
+- **`useUi()`** in [ui.ts](../src/screens/ui.ts) gives any component the railway, the simulation and what many of them need, such as `money` and `openTrain`. Add to it only what several parts use.
+- **A key of their own.** `useBuild()`, `usePlan()` and `useNoticeList()` give the components of one part the object that its `.ts` file returns.
+- **Props and events**, for what only one component needs.
+
+A part takes what it needs from the others as arguments. Hand it a `ref` or a function and not a value read once, or it will not see later changes. A variable that two files change belongs to one of them, with functions for the other: `keeping.ts` alone decides whether the save may be written.
 
 ## How the simulation is divided
 
@@ -67,14 +96,14 @@ Each city of a region has a `history`: the year it was founded, and its size in 
 
 ## Starting up
 
-[main.ts](../src/main.ts) mounts `App.vue`, whose setup script then does the following.
+[main.ts](../src/main.ts) mounts `App.vue`, whose setup script then calls `useRailway` in [railway.ts](../src/screens/railway.ts) for steps 1 to 4 and `useKeeping` in [keeping.ts](../src/screens/keeping.ts) for step 5.
 
 1. It picks a scenario from the `?scenario=` part of the URL, or else the first in the list, Eastern USA. Changing maps (`switchMap`) saves and reloads the page with a new URL.
 2. It calls `createSimulation(scenario)`.
 3. `newGame` calls `fresh` with a random seed, deals out the industries with `shuffleIndustries`, and applies the chosen rivalry and difficulty. Adding `layout=standard` to the URL skips the deal, so that checks see the same map every time.
-4. It wraps the state in Vue's `reactive`, so that panels update when the simulation changes a field.
+4. It makes the view of the state that the screen reads, with `live` in [live.ts](../src/screens/live.ts), and wraps the player's orders with `through`, so that the view is fresh after each.
 5. It reads this map's save from local storage. If there is one, `restore` checks it and `Object.assign` copies it over the new game.
-6. Once mounted, it calls `launch` in `map.ts` and starts two timers: a clock every 40 milliseconds and a save every two seconds.
+6. Once mounted, it calls `launch` in `map.ts` and `startClock` in [clock.ts](../src/screens/clock.ts), which starts two timers: the clock every 40 milliseconds and a save every two seconds.
 
 `shuffleIndustries` is in [sim/industries.ts](../src/sim/industries.ts). On a small map it swaps the listed industries among their sites. On a region it calls `dealResources` in [resources.ts](../src/rules/resources.ts), which places new ones around the cities. Either way it tries again until `fairStart` finds a short first run to a works that leaves money for an engine.
 
@@ -84,13 +113,14 @@ The game starts paused. The clock is short:
 const now = performance.now(),
   dt = Math.min(1, (now - last) / 1000)
 last = now
-const rate = clockSpeed(speed.value, !!page.value)
+if (held() || document.hidden) return
+const rate = clockSpeed(speed.value, page())
 if (rate && !state.ending) engineRoom.tick(railway, dt * rate, hear)
 ```
 
-It returns before that while a guide, the menu or the Handbook is open, or the browser tab is hidden. `clockSpeed` is 0 while a page covers the map. The screen reads a copy of the state that [live.ts](../src/screens/live.ts) refreshes four times a second.
+`held` is true while a guide, the menu or the Handbook is open, or the map is open in another tab. `clockSpeed` is 0 while a page covers the map. The screen reads a copy of the state that [live.ts](../src/screens/live.ts) refreshes four times a second.
 
-`reel` comes from [moments.ts](../src/screens/moments.ts), which watches the state and queues the short illustrations for first departures, new engines, bridges and milestones.
+The scenes come from [moments.ts](../src/screens/moments.ts), which watches the state and queues the short illustrations for first departures, new engines, bridges and milestones.
 
 ## What is in the state
 
@@ -115,9 +145,9 @@ The same file has four helpers that every part uses. `post` changes the cash and
 
 With **Build track** open, clicking and dragging collect a list of squares in `points`, which belongs to the interface and not to the state. `lay` in [board.ts](../src/map/board.ts) accepts only a square next to the end of the line, and going back over the line takes it up.
 
-The rules are in [sim/track.ts](../src/sim/track.ts). `App.vue` asks for `trackQuote` as the line changes. It calls `measure`, which finds the pieces not yet built and adds up `priceOfTrack` for each. The price depends on diagonals, water, mountains, tunnels and the state of the economy. `trackError` rejects open water, a rival's track, the inside of a tunnel, a bridge not yet for sale, and any new track after a bankruptcy. `budgetError` keeps enough money back for a first engine and the stations it needs.
+The rules are in [sim/track.ts](../src/sim/track.ts). `building.ts` asks for `trackQuote` as the line changes. It calls `measure`, which finds the pieces not yet built and adds up `priceOfTrack` for each. The price depends on diagonals, water, mountains, tunnels and the state of the economy. `trackError` rejects open water, a rival's track, the inside of a tunnel, a bridge not yet for sale, and any new track after a bankruptcy. `budgetError` keeps enough money back for a first engine and the stations it needs.
 
-`construct` in `App.vue` calls `layTrack`, which adds the pieces with `addTrack` and charges the cost. The interface then suggests a station, or a train if both ends have one.
+`construct` in [building.ts](../src/screens/building.ts) calls `layTrack`, which adds the pieces with `addTrack` and charges the cost. The interface then suggests a station, or a train if both ends have one.
 
 **Bridges** come with the line. Any piece that touches or crosses a river gets the kind chosen at the time, from [bridges.ts](../src/rules/bridges.ts). `upgradeBridge` later replaces a whole crossing.
 
@@ -152,7 +182,7 @@ export type Wait = 'none' | 'any' | 'full'
 export type Stop = { town: number; cars: Traffic[]; wait: Wait }
 ```
 
-[RouteEditor.vue](../src/screens/RouteEditor.vue) edits the list of stops and `App.vue` holds it in `plan`. The checks are in [sim/schedules.ts](../src/sim/schedules.ts).
+[RouteEditor.vue](../src/screens/RouteEditor.vue) edits the list of stops and [planning.ts](../src/screens/planning.ts) holds it in `plan`. The checks are in [sim/schedules.ts](../src/sim/schedules.ts).
 
 - `routeError` checks the shape of the route, and that track joins each stop to the next.
 - `planError` also checks that each listed car has a supplier at its stop, and that a later stop will take the cargo.
@@ -291,13 +321,13 @@ While drawing, `update` also records clickable rectangles in `hits`. Input works
 - The wheel and two fingers zoom. A turn of the wheel belongs to the part of the page it began over (map, panel or page) until it pauses for a quarter of a second. The camera is not saved.
 - A release without movement is a click. While inspecting, `select` searches `hits` from the top down. While building, it sends the plain square. On a region seen from far away, the first click only comes closer.
 
-A click arrives at `mapClick` in `App.vue`, which opens a train, town or signal panel, or passes the square to `choose`. `choose` acts on the current tool: a signal, a route stop, a station site or the next piece of track. On the keyboard, `moveSquare` does the same with the arrow keys and Shift.
+A click arrives at `mapClick` in `App.vue`, which opens a train, town or signal panel, or passes the square to `choose`. `choose` picks a signal or a route stop, or hands the square to `chooseToBuild` in `building.ts`, for a station site or the next piece of track. On the keyboard, `moveSquare` does the same with the arrow keys and Shift.
 
 [units.ts](../src/rules/units.ts) turns squares and seconds into miles and miles per hour for display. The simulation never uses them.
 
 ## Saving and restoring
 
-`save` in `App.vue` writes `JSON.stringify(state)` to local storage under `<scenario id>:save`. It runs after actions, every two seconds and when the page is hidden.
+`save` in [keeping.ts](../src/screens/keeping.ts) writes the railway with `JSON.stringify` to local storage under `<scenario id>:save`. It runs after actions, every two seconds and when the page is hidden.
 
 `restore` in [sim/saves.ts](../src/sim/saves.ts) parses the text and rejects it unless the version and scenario match and a long list of checks pass. The larger checks have their own functions, such as `validRivals`, `validFinance` and `validPlace`. There are no converters. If `restore` throws, the app shows a new game, leaves the stored text alone, stops autosaving, and backs the old save up before **New game** replaces it. [Saves](saves.md) lists the fields.
 
@@ -316,7 +346,7 @@ Suppose you want to show how many priority shipments have been delivered.
 1. In `src/sim/state.ts`, add `priorityDelivered: 0` to `fresh` and raise `version`. Write no converter.
 2. In `src/sim/trains.ts`, increment it in `arrive`, where the fee is paid. Do not use `closePriority`, which also handles withdrawals.
 3. In `src/sim/saves.ts`, check it in `restore` (a nonnegative safe integer).
-4. Display it in `App.vue`. No drawing change is needed.
+4. Display it in `BooksPage.vue`. No drawing change is needed.
 5. Add a test to [priority.mjs](../test/priority.mjs): the count rises on delivery, stays put on withdrawal and survives `restore`.
 6. Update the version number and field table in [saves.md](saves.md), and the rule in [operations.md](operations.md).
 7. Run `npm test` and `npm run build`, then try it in the browser.
@@ -346,13 +376,16 @@ A new function that the interface or another part calls must be in the `return` 
 | Difficulty and the final score | [career.ts](../src/rules/career.ts), `retirement` in [sim/finance.ts](../src/sim/finance.ts) |
 | Floods, breakdowns and wrecks | [sim/accidents.ts](../src/sim/accidents.ts), risks in [bridges.ts](../src/rules/bridges.ts) and [engines.ts](../src/engines/engines.ts) |
 | The order of events | `tick` in [sim.ts](../src/sim/sim.ts) |
-| Panels and buttons | [App.vue](../src/App.vue) and the other `.vue` files |
+| Panels and buttons | the table in [How the interface is divided](#how-the-interface-is-divided) |
+| Saving and New game | [keeping.ts](../src/screens/keeping.ts) |
+| The speed of the game | [clock.ts](../src/screens/clock.ts), `clockSpeed` in [pages.ts](../src/screens/pages.ts) |
+| Where harbors and landings stand | [ports.ts](../src/maps/ports.ts) |
 | How the map looks | [map.ts](../src/map/map.ts), ground types in [board.ts](../src/map/board.ts) |
 
 ## Traps
 
-- **Reading state from Vue.** The state in `App.vue` is reactive, and each read of it costs far more than a plain read. On a region, a loop over every pair of places or all track can stop the page for seconds. Copy what you need first, use `toRaw` as `ShipList.vue` does, or cache it as `route` does.
-- **Place indexes.** Per-place arrays can be longer than the list of towns, because outposts are appended. `towns[i]` is undefined for an outpost. `people` and a rival's `stations` cover only the fixed places. In `App.vue`, `towns` means `sim.places(state)`, which includes outposts, while `sim.towns` does not.
+- **Reading state from Vue.** The `state` that the screen reads is reactive, and each read of it costs far more than a plain read. On a region, a loop over every pair of places or all track can stop the page for seconds. Copy what you need first, use `toRaw` as `ShipList.vue` does, or cache it as `route` does.
+- **Place indexes.** Per-place arrays can be longer than the list of towns, because outposts are appended. `towns[i]` is undefined for an outpost. `people` and a rival's `stations` cover only the fixed places. In `src/screens/`, `towns` means `sim.places(state)`, which includes outposts, while `sim.towns` does not.
 - **Cities that do not exist yet.** They are in `towns` from the start. Ask `settled(s, i)` before you list, name or serve one.
 - **Caches keyed on arrays.** `coverage` uses a `WeakMap` keyed on the `sites` array and never checks its contents, so always assign a new array, as `setSites` does. The tunnel cache, in `routes.ts`, is keyed on `s.track` and rechecks only its length. The route cache also checks which `washout` array is current. The block cache checks track length, stations and towers, but not the double flag or bridge kind. So never edit a track tuple in place. Pushing new track is fine. Any other change should assign a new `s.track`, as `doubleTrack`, `upgradeBridge` and `removeTrack` do.
 - **Seeded randomness.** Simulation chance must go through `random(s)`, which advances `s.seed`. `Math.random` there would make a reload play differently. Adding or reordering a draw changes later events and can change test results.

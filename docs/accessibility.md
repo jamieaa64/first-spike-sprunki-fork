@@ -1,5 +1,7 @@
 # First Spike: accessibility and mobile check
 
+**Where the code is now.** This page was written before `src/App.vue` was split on 2026-12-28. Its file names and line numbers are those of the day it was written. The [walkthrough](walkthrough.md#how-the-interface-is-divided) says where each part went.
+
 Commit 08d95cd, checked 2026-12-26. Production build, headless Chrome with touch, pixel ratio and phone size emulated. This is a record of that commit. The next section says what has changed since.
 
 ## Fixed since

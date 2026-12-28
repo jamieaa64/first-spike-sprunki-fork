@@ -12,8 +12,8 @@ This is an original browser-based railway management game, inspired by the 1990 
 - `docs/` is this project's `DOC/` directory. Wherever AGENT.md says `DOC/`, use `docs/`. Do not create a separate `DOC/`.
 - `src/sim/` runs the railway. `src/rules/` holds the rules and figures it reads.
 - `src/maps/` holds the maps, their cities and their industries. `src/engines/` holds the locomotives and the drawings of trains.
-- `src/map/` draws the map. `src/screens/` holds every page and card, the opening, the lessons and the sound.
-- `src/saving/` keeps copies and files of a railway. `src/style.css` is the look of the whole page. `src/App.vue` joins it all.
+- `src/map/` draws the map. `src/screens/` holds every page and card, the logic behind them, the clock, the opening, the lessons and the sound.
+- `src/saving/` has the helpers for copies and files of a railway, used by `src/screens/keeping.ts`. `src/style.css` is the look of the whole page. `src/App.vue` creates the parts of the interface and lays out the page. Put new logic in a part and not there. See `docs/walkthrough.md`.
 - Every file in `docs/` must be linked from `docs/README.md`. `test/documentation.mjs` checks this.
 
 Start with `docs/README.md`, then `docs/design.md` for the build order and `docs/inventory.md` for the evidence behind it.

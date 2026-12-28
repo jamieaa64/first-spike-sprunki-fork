@@ -2,6 +2,8 @@
 
 [Handbook](README.md) · Research and proposals of 2026-12-27. All five proposals were built that day, and the screen has since been rearranged. See the [screen](operations.md#the-screen) as it is now. A companion to the [interface study](interface-study.md), which covers trains.
 
+**Where the code is now.** This page was written before `src/App.vue` was split on 2026-12-28. Its file names and line numbers are those of the day it was written. The [walkthrough](walkthrough.md#how-the-interface-is-divided) says where each part went.
+
 ## Summary
 
 The original put a small box beside every station on the map. It showed what waited there as pictures of cars, what the station bought, and its rate. You could compare your whole railway without opening anything.
