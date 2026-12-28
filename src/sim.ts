@@ -52,7 +52,7 @@ export function createSimulation(scenario: Scenario) {
   const places = createPlaces({ ...land, ...coverage })
   const routes = createRoutes(land)
   const signals = createSignals({ ...land, ...state, ...routes })
-  const track = createTrack({ ...land, ...state, ...routes, ...signals })
+  const track = createTrack({ ...land, ...coverage, ...state, ...routes, ...signals })
   const stations = createStations({
     ...land,
     ...coverage,

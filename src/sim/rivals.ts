@@ -9,7 +9,6 @@ import {
   rivalTrains,
   rivalTrainUpkeep,
   rivalService,
-  regionExpansion,
   rivalBonds,
   expansionChance,
   quietMonths,
@@ -123,6 +122,7 @@ export function createRivals(
     rows,
     cell,
     sea,
+    water,
     distance,
     span,
     favor,
@@ -133,6 +133,7 @@ export function createRivals(
     report,
     settled,
     rivalAt,
+    squaresWithin,
     taken,
     clearQueues,
     tileOf,
@@ -212,6 +213,8 @@ export function createRivals(
   ) {
     const own = rival?.routes.flatMap(({ edges }) => edges) ?? []
     const laid = new Set(own.map(([a, b]) => key(a, b)))
+    // Its own bridges, which nothing may join halfway.
+    const wet = new Set(own.flat().filter(water))
     const others = [
       ...s.track.map(([a, b]): Edge => [a, b]),
       ...s.rivals
@@ -253,6 +256,7 @@ export function createRivals(
           if (col < west || row < north || col > east || row > south) continue
           const v = cell(col, row)
           if (done.has(v) || sea(v) || blocked(u, v, ends)) continue
+          if ((wet.has(u) || wet.has(v)) && !laid.has(key(u, v))) continue
           const sum =
             cost.get(u)! + (laid.has(key(u, v)) ? 0 : priceOfTrack(s, u, v))
           if (sum < (cost.get(v) ?? Infinity)) {
@@ -287,10 +291,13 @@ export function createRivals(
       : to
 
   // What two towns send each other, counted in city blocks. As for the player,
-  // a town sends nothing to one that is too small to buy.
+  // a town sends nothing to one that is too small to buy, and a depot takes in
+  // only the squares around the middle.
   const demand = (s: State, a: number, b: number) => {
     const sends = (from: number, to: number) =>
-      s.people[to] >= buyingSize.riders ? cityBlocks(s.people[from], span) : 0
+      s.people[to] >= buyingSize.riders
+        ? cityBlocks(squaresWithin(s, towns[from].p, 1))
+        : 0
     return sends(a, b) + sends(b, a)
   }
 
@@ -464,7 +471,7 @@ export function createRivals(
       // One the player controls waits for orders.
       if (controls(rival)) continue
       if (s.competition === 'cutthroat') fight(s, rival, second)
-      if (random(s) < (terrain ? regionExpansion : expansionChance))
+      if (random(s) < expansionChance(!!terrain, s.competition === 'cutthroat'))
         expand(s, rival, second)
       else if (
         terrain &&
@@ -1035,6 +1042,7 @@ export function createRivals(
     const n = stops.length
     t.stops = stops
     t.via = -1
+    t.sent = -1
     t.at = t.moving ? (at < 0 ? -2 : (at + n - 1) % n) : at
     if (!t.moving) {
       // The line that brought it here may be gone.

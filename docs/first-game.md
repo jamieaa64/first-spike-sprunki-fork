@@ -14,7 +14,7 @@ The lesson and step are kept in the browser under the map's ID and `:lesson`, no
 
 The towns' industries are the standard layout. There are no rivals and signals are off. The thirteen steps are:
 
-1. Look around: **Inspect map** and a town.
+1. Look around: **Inspect** and a town.
 2. Lay track from Pine Ridge to Mill Creek.
 3. Build a station at each.
 4. Buy a train for timber, chosen under **What to ship**.
@@ -81,7 +81,7 @@ Each new game deals the towns' industries out afresh, so towns make and buy diff
 
 1. In Build, press on Pine Ridge and drag a line to Mill Creek, or tap one square after another. You choose every square, so go around hills or take the short way over them. Press Build track to pay for it.
 2. Place a station on your track at each town. Choose a depot, station or terminal. The blue outline shows what it would reach. Undo takes up the last piece of a line you have not paid for, and Clear discards it. Track can start on any land or branch off your own line.
-3. In Trains, choose Timber from Pine Ridge under **What to ship** and dispatch an American with a log flat. Timber deliveries feed the Mill Creek sawmill. Watch the animated train and check net earnings after upkeep. Select **Inspect map** to open trains, stations and track directly. Choose **Find buyers** after the mill produces lumber.
+3. In Trains, choose Timber from Pine Ridge under **What to ship** and dispatch an American with a log flat. Timber deliveries feed the Mill Creek sawmill. Watch the animated train and check net earnings after upkeep. Select **Inspect** to open trains, stations and track directly. Choose **Find buyers** after the mill produces lumber.
 4. Once you have enough cash, build from Mill Creek to Kingsport. Dispatch a stake car carrying lumber. It waits for stock if the sawmill has none.
 5. In Markets, choose a connected buyer for Kingsport furniture. A boxcar can carry it back to Pine Ridge via Mill Creek. Expand to Fairfield and Iron Hill. Serve all five towns with completed deliveries to win.
 

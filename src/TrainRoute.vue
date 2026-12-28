@@ -26,6 +26,8 @@ const past = ref<Route[]>([])
 const back = ref(false)
 const undone = ref(false)
 const seen = ref(false)
+// Where the last change is made to the train.
+const place = ref('')
 
 const pending = computed(
   () => JSON.stringify(draft.value) !== JSON.stringify(present()),
@@ -70,6 +72,10 @@ function commit() {
   undone.value = back.value
   back.value = false
   draft.value = present()
+  const { at, via, moving } = props.train
+  const listed = props.train.stops
+  const next = !moving && at >= 0 && via < 0 ? at : Math.max(0, at + 1)
+  place.value = props.sim.nameOf(props.state, listed[next % listed.length].town)
   emit('changed')
 }
 function undo() {
@@ -111,7 +117,7 @@ function undo() {
       </template>
       <template v-else-if="!seen && (past.length || undone)">
         <p v-if="undone">Undone. Train № {{ train.id }} has its earlier route again.</p>
-        <p v-else>Train № {{ train.id }} is changed, from the next station on.</p>
+        <p v-else>Train № {{ train.id }} is changed. Its cars change at {{ place }}.</p>
         <button v-if="past.length" @click="undo">
           {{ undone ? 'Undo one more' : 'Undo' }}
         </button>
@@ -122,12 +128,10 @@ function undo() {
 </template>
 
 <style scoped>
-/* At the foot of the window, like other notices, so that it is in sight
-   wherever the page or the panel is scrolled. */
+/* At the foot of the pane, so that it is in sight wherever that is scrolled. */
 .result:not(:empty) {
-  position: fixed;
-  left: 50%;
-  bottom: 0;
+  position: sticky;
+  bottom: -40px;
   z-index: 5;
   margin: 0;
   display: flex;
@@ -135,9 +139,7 @@ function undo() {
   align-items: center;
   gap: 6px;
   box-sizing: border-box;
-  width: min(1178px, 100%);
   padding: 8px 14px;
-  transform: translateX(-50%);
   border: 1px solid #cab993;
   border-left: 3px solid #4c7a5f;
   background: #f5e8c8;

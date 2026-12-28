@@ -28,7 +28,7 @@ First Spike is in active development. Rules and balance still change, and a game
 | England | 1828 | 256 × 192 | The same |
 | Central Europe | 1900 | 256 × 192 | The same |
 | Japan | 1872 | 256 × 192 | The same |
-| South Africa | 1870 | 256 × 192 | The same |
+| South Africa | 1886 | 256 × 192 | The same |
 | Australia | 1855 | 256 × 192 | The same |
 | South America | 1870 | 256 × 192 | The same |
 | India | 1856 | 256 × 192 | The same |
@@ -36,7 +36,7 @@ First Spike is in active development. Rules and balance still change, and a game
 | Cedar Bend | 1872 | 28 × 17 | Serve eight towns and deliver ten carloads of furniture |
 | Iron Valley | 1872 | 22 × 14 | Serve five towns |
 
-Every railway opens with 1,000,000, half of it borrowed. The nine large maps use real coasts, rivers, heights and cities. They can also begin in [later years](docs/operations.md#starting-years). The three small maps suit a short game. The [operating guide](docs/operations.md#eastern-usa) describes each large map.
+Every railway opens with 1,000,000, half of it borrowed. The nine large maps use real coasts, rivers, heights and cities. They can also begin in [other years](docs/operations.md#starting-years). The three small maps suit a short game. The [operating guide](docs/operations.md#eastern-usa) describes each large map.
 
 ![The map of Japan in 1975. The player's railway is in the north, and three rivals hold the towns around Tokyo, Osaka and Matsue.](docs/images/rivals.png)
 

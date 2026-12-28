@@ -33,12 +33,12 @@ test('handbook opening quotes and live passenger queues', () => {
     if (east) continue
     for (const expected of [
       [0, 0, 8, 12, 0, 0, 550000],
-      [20, 4, 9, 12, 0, 0, 548742],
-      [23, 4, 10, 0, 12, 28434, 577176],
-      [38, 7, 0, 12, 12, 28434, 577176],
-      [61, 10, 3, 0, 24, 56868, 603094],
-      [76, 0, 5, 13, 24, 56868, 603094],
-      [99, 4, 8, 0, 37, 87672, 632640],
+      [20, 1, 8, 12, 0, 0, 548742],
+      [23, 1, 9, 0, 12, 28434, 577176],
+      [38, 3, 0, 9, 12, 28434, 577176],
+      [61, 4, 1, 0, 21, 49760, 595986],
+      [76, 0, 2, 6, 21, 49760, 595986],
+      [99, 1, 3, 0, 27, 63977, 608945],
     ]) {
       sim.tick(s, expected[0] - s.time)
       const { waiting, riders, fares } = s.passengers
@@ -53,9 +53,9 @@ test('handbook opening quotes and live passenger queues', () => {
 
 test('a year of paid trips on a first line', () => {
   for (const [map, from, to, cargo, seconds, trips] of [
-    [valley, 0, 1, 'Timber', 23, 3],
+    [valley, 0, 1, 'Timber', 23, 2],
     [valley, 0, 3, 'Passengers', 55, 3],
-    [bend, 1, 2, 'Timber', 23, 3],
+    [bend, 1, 2, 'Timber', 23, 2],
   ]) {
     const sim = createSimulation(map)
     const s = sim.fresh()

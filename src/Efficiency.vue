@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { Simulation, State } from './sim'
 import type { Train } from './trains'
+import { fullCars } from './roster'
 import { periods, receipts } from './books'
 import { milesPerSquare as usual } from './units'
 
@@ -23,12 +24,10 @@ const columns = computed(() =>
           ? period.year + '–' + String((period.year + 1) % 100).padStart(2, '0')
           : 'So far',
         rows: {
-          'Carloads available': count(carried + lost),
-          'Carloads delivered': count(carried),
-          'Share delivered': percent(carried, carried + lost),
+          'Carloads delivered': count(carried) + ' of ' + count(carried + lost),
           'Miles run by all cars': count(run * milesPerSquare),
           'Miles run with a load': count(miles),
-          'Share of cars filled': percent(loaded, run),
+          'Full cars, of every ten run': run ? count((10 * loaded) / run) : '–',
           'Revenue for each loaded car-mile': miles
             ? (props.sim.scenario.currency ?? '$') +
               (receipts(period) / miles).toFixed(2)
@@ -37,10 +36,7 @@ const columns = computed(() =>
       }
     }),
 )
-const highlights = ['Share delivered', 'Share of cars filled']
-function percent(part: number, whole: number) {
-  return whole ? Math.round((100 * part) / whole) + '%' : '–'
-}
+const highlights = ['Carloads delivered', 'Full cars, of every ten run']
 const { money } = props.sim
 const sum = ([now, before]: [number, number]) => now + before
 const net = (t: Train) => sum(t.receipts) - sum(t.upkeep)
@@ -70,9 +66,9 @@ const most = ref(20)
     </tbody>
   </table>
   <p>
-    Available counts what you delivered and what went to waste at your stations
-    because nobody came for it. If the share delivered is low, run more trains or
-    longer ones. If few cars are filled, look for a load back or take off cars.
+    The second number adds what went to waste at your stations because nobody
+    came for it. If few are delivered, run more trains or
+    longer ones. If few cars run full, look for a load back or take off cars.
   </p>
   <template v-if="trains.length">
     <h3>Trains, this year and last</h3>
@@ -80,7 +76,7 @@ const most = ref(20)
       <thead>
         <tr>
           <th scope="col">Train</th>
-          <th scope="col">Cars filled</th>
+          <th scope="col">Full cars</th>
           <th scope="col">Net</th>
         </tr>
       </thead>
@@ -90,7 +86,7 @@ const most = ref(20)
             <button @click="emit('train', t.id)">{{ t.name || '№ ' + t.id }}</button>
             {{ t.stops.map(({ town }) => sim.nameOf(state, town)).join(' → ') }}
           </th>
-          <td>{{ percent(sum(t.loaded), sum(t.run)) }}</td>
+          <td>{{ fullCars(sum(t.loaded), sum(t.run), t.cars.length) }}</td>
           <td>{{ money(net(t)) }}</td>
         </tr>
       </tbody>

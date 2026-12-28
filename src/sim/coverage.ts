@@ -13,6 +13,7 @@ import {
 import type { Traffic } from '../pay.ts'
 import { commonKinds, industries, type Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
+import { type Blocks, squareCount, villageBlocks } from '../supply.ts'
 
 // The least size of a city that buys everything in a basic economy.
 export const moderateCity = 3
@@ -39,6 +40,9 @@ export function createCoverage(
     cell,
     gap,
     distance,
+    hills,
+    x,
+    y,
   }: LandPart,
 ) {
   // A works stands in the middle of its city. Nothing else goes there.
@@ -155,8 +159,77 @@ export function createCoverage(
         paid: 0,
       }))
 
-  // The towns whose center a station here would reach, nearest first. It serves
-  // all of their people.
+  // Each step of a town's size is a square of the map, as in the original. This
+  // is the order in which a town takes them: its middle first, then outward and
+  // scattered, so that a depot, station and terminal reach as much of a town of
+  // nine as under the original's rule in R (mapgen.ml): about 4, 7.5 and 9.
+  // Water, mountains, industries and other towns are left out.
+  const spread = 5
+  const scatter = (p: number) =>
+    (Math.imul(p + 1, 2654435761) >>> 0) / 2 ** 32 * 4
+  type Plan = Map<number, { town: number; order: number }>
+  const plans = new WeakMap<Site[], Plan>()
+  // A game that is loaded has a list of its own with the same places in it.
+  let latest: { id: string; plan: Plan } | undefined
+  function plan(sites: Site[]) {
+    let known = plans.get(sites)
+    if (known) return known
+    const id = sites.map(({ p }) => p).join()
+    if (latest?.id !== id) latest = { id, plan: layOut(sites) }
+    plans.set(sites, latest.plan)
+    return latest.plan
+  }
+  function layOut(sites: Site[]) {
+    const known: Plan = new Map()
+    const used = new Set(sites.map(({ p }) => p))
+    const middles = new Set(centers)
+    const nearest = new Map<number, { town: number; far: number }>()
+    towns.forEach(({ p, col, row, rural }, town) => {
+      if (rural) return
+      for (let b = -spread; b <= spread; b++)
+        for (let a = -spread; a <= spread; a++) {
+          if (col + a < 0 || col + a >= cols || row + b < 0 || row + b >= rows) continue
+          const q = cell(col + a, row + b)
+          if (q !== p && (water(q) || hills(q) || used.has(q) || middles.has(q))) continue
+          const far = distance(p, q)
+          if (far < (nearest.get(q)?.far ?? Infinity)) nearest.set(q, { town, far })
+        }
+    })
+    const lots = towns.map((): [number, number][] => [])
+    for (const [q, { town, far }] of nearest)
+      lots[town].push([q, far && far + scatter(q)])
+    for (const [town, list] of lots.entries())
+      list
+        .sort((a, b) => a[1] - b[1])
+        .forEach(([q], order) => known.set(q, { town, order }))
+    return known
+  }
+
+  // What part of a town stands on a square. The city is in the middle, with the
+  // village around it.
+  function blockAt(p: number, sites: Site[], people: number[]) {
+    const lot = plan(sites).get(p)
+    if (!lot || lot.order >= people[lot.town]) return undefined
+    const kind: keyof Blocks =
+      lot.order < people[lot.town] - villageBlocks ? 'city' : 'village'
+    return { town: lot.town, kind }
+  }
+
+  // The squares of towns in a station's area.
+  function blocksWithin(p: number, reach: number, sites: Site[], people: number[]) {
+    const blocks: Blocks = { village: 0, city: 0 }
+    const found = new Set<number>()
+    for (let b = Math.max(0, y(p) - reach); b <= Math.min(rows - 1, y(p) + reach); b++)
+      for (let a = Math.max(0, x(p) - reach); a <= Math.min(cols - 1, x(p) + reach); a++) {
+        const block = blockAt(cell(a, b), sites, people)
+        if (!block) continue
+        blocks[block.kind]++
+        found.add(block.town)
+      }
+    return { blocks, towns: [...found] }
+  }
+
+  // The towns whose center a station here would reach, nearest first.
   const within = new Map<number, number[]>()
 
   function townsWithin(p: number, reach = 1) {
@@ -186,10 +259,9 @@ export function createCoverage(
     people = scenario.towns.map(({ demand }) => demand),
     complex = true,
   ) {
-    const near = townsWithin(p, reach)
-    const rural = !near.some((i) => inhabited(people, i))
+    const size = squareCount(blocksWithin(p, reach, sites, people).blocks)
+    const rural = !size && !townsWithin(p, reach).some((i) => inhabited(people, i))
     // In a basic economy a station at a moderate city buys everything.
-    const size = near.reduce((sum, i) => sum + people[i], 0)
     const everything = !complex && size >= moderateCity
     if (!caches.has(sites)) caches.set(sites, new Map())
     const cache = caches.get(sites)!
@@ -242,13 +314,6 @@ export function createCoverage(
 
   const nowhere = offered([], true)
 
-  // Whether people travel to and from here. A station in the country has none
-  // unless its area takes in the middle of a town.
-  const populated = (stations: number[], reach: number[], i: number) =>
-    stations[i] >= 0
-      ? townsWithin(stations[i], reach[i]).length > 0
-      : !!towns[i] && !towns[i].rural
-
   const industry = profiles([])
 
   function options(
@@ -263,7 +328,7 @@ export function createCoverage(
     const areas = profiles(stations, reach, sites, people, complex)
     if (!areas[a] || !areas[b] || a === b) return []
     const goods = marketOptions(areas[a], areas[b])
-    return populated(stations, reach, a) && areas[b].riders
+    return areas[a].town && areas[b].riders
       ? [...goods, 'Passengers']
       : goods
   }
@@ -275,6 +340,8 @@ export function createCoverage(
     deal,
     startingSites,
     townsWithin,
+    blockAt,
+    blocksWithin,
     inhabited,
     buyingSize,
     coverage,

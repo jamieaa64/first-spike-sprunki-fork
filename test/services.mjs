@@ -638,3 +638,41 @@ test('a train with a car that has no work runs on, empty', () => {
   assert.equal(s.trains[0].revenue, 0)
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
 })
+
+test('a train takes the cars listed at a later stop from the start', () => {
+  const sim = createSimulation(valley)
+  const homes = sim.towns.flatMap((t, i) => (t.rural ? [] : [i]))
+  const [a, b] = homes
+  const cars = ['Passengers', 'Mail']
+  const names = (t) => t.cars.map(({ cargo }) => cargo)
+  const start = () => {
+    const s = sim.fresh(10000000)
+    assert.ok(sim.build(s, [sim.towns[a].p, sim.towns[b].p]))
+    return s
+  }
+  for (const [first, second] of [[[], cars], [cars, []]]) {
+    const s = start()
+    const stops = [
+      { town: a, cars: first, wait: 'none' },
+      { town: b, cars: second, wait: 'none' },
+    ]
+    assert.ok(sim.dispatch(s, stops, 'american'))
+    for (let n = 0; n < 300; n++) {
+      assert.deepEqual(names(s.trains[0]).sort(), [...cars].sort())
+      sim.tick(s, 1)
+    }
+  }
+  // A stop that says no cars still means it.
+  const s = start()
+  assert.ok(
+    sim.dispatch(
+      s,
+      [
+        { town: a, cars: [], wait: 'none', drop: true },
+        { town: b, cars, wait: 'none' },
+      ],
+      'american',
+    ),
+  )
+  assert.deepEqual(names(s.trains[0]), [])
+})

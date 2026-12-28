@@ -124,25 +124,27 @@ export const indianCompanies = [
   { id: 'monsoon-coast', name: 'Monsoon Coast', president: 'Jehan Murzello' },
 ]
 export const rivalCash = 900000
-// What a rival pays for the trains on a new route, and keeps in hand.
-export const rivalTrains = 40000
+// What a rival pays for the two trains on a new route, and keeps in hand. A
+// route earns about what two trains do, one for passengers and one for mail.
+export const rivalTrains = 80000
 export const rivalReserve = 100000
-// What the train on a route costs to keep in a year: two cars, and an engine
-// halfway through the twenty years it serves.
-export const rivalTrainUpkeep = upkeep.train(2, 10, false)
+// What the trains on a route cost to keep in a year: two cars each, and engines
+// halfway through the twenty years they serve.
+export const rivalTrainUpkeep = 2 * upkeep.train(2, 10, false)
 // A rival with this much cash repays its bond, or buys its own shares.
 export const rivalSurplus = [1400000, 4000000] as const
 // How often a cutthroat rival that could win control buys the player's shares.
 export const raidChance = 1 / 4
 // Moved at a time between the player and a railroad the player controls.
 export const transfer = 100000
-// None appears in the first year. Then the chance each month is one in six.
+// None appears in the first year. Then one opens every two years or so.
 export const quietMonths = 12
-export const foundingChance = 1 / 6
-export const expansionChance = 1 / 3
-// On a region they build more slowly, so that some of the west is still open when
-// its cities appear.
-export const regionExpansion = 1 / 12
+export const foundingChance = 1 / 24
+// How often, each month, a rival looks for a line to build. On a region they
+// build more slowly, so that some of the west is still open when its cities
+// appear. Friendly ones are the slower everywhere.
+export const expansionChance = (region: boolean, cutthroat: boolean) =>
+  region ? (cutthroat ? 1 / 16 : 1 / 24) : cutthroat ? 1 / 6 : 1 / 12
 // The most bonds a rival owes on a region. It sells one when a line it wants
 // costs more than it has, as the rivals in R do (ai.ml).
 export const rivalBonds = 3
@@ -150,10 +152,11 @@ export const rivalBonds = 3
 export const attackChance = 1 / 4
 // Dollars a month from one route. Halved by a rate war at either end. However
 // long the line or large the towns, it is no more than a good train brings in.
-export const fullTrain = 5000
-// On a region only demand that the other town buys counts, so it is worth more.
+export const fullTrain = (region: boolean) => (region ? 5000 : 10000)
+// On a small map a trip is short for what it pays, so a line earns more there,
+// as the player's does.
 export const routeIncome = (distance: number, demand: number, region = false) =>
-  Math.min(fullTrain, Math.round((region ? 30 : 20) * distance * demand))
+  Math.min(fullTrain(region), Math.round((region ? 30 : 60) * distance * demand))
 // Carloads a month that a rival brings to a contested town. It is also credited
 // with whatever goes to waste at the player's station there, as in the original
 // (R, backend.ml), so the player wins a town by serving it well.

@@ -4,13 +4,21 @@
 
 ## Stops and cars
 
-A route has two to four stops, and a train pulls up to eight cars. Each stop lists the cars the train leaves with. No list means keep the same cars. Choose No cars at a stop, or Remove all cars, to leave with none; loaded cars stay aboard until they are delivered.
+A route has two to four stops, and a train pulls up to eight cars. Each stop lists the cars the train leaves with. No list means keep the same cars. A car you add joins at every stop with a list, so it stays on all the way round. Remove it at a stop to leave it there. Choose No cars at a stop, or Remove all cars, to leave with none; loaded cars stay aboard until they are delivered.
 
 A train stands at each stop to unload and load, so short lines spend much of their time at stations. Longer lines get more running out of each train.
 
 Cars are free, but changing them takes more time. Empty cars slow a train as much as full ones. Freight trains come home empty unless you list something for the way back.
 
 Each stop has a rule for leaving: At once, even if empty, With at least one load, or When every car is full.
+
+## Sending a train elsewhere
+
+A train can be sent to any of your stations at any time. Use Go here now on one of its stops, or Send to… for a station off its route.
+
+On the line it turns where it is, though never past a signal that has not let it by. At a station it leaves as soon as its cars are ready, without waiting for loads.
+
+It sells there whatever the town buys, then takes up its route again. A train that has broken down cannot be sent.
 
 ## Local, through, express, limited
 

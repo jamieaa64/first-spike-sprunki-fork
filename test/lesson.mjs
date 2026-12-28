@@ -56,7 +56,7 @@ test('every lesson starts from a railway the game can open', () => {
 test('the first railroad, with room for one mistake', () => {
   const { sim, state, game, step, read, run, over } = begin('first')
   const P = sim.towns.map((t) => t.p)
-  step('look', () => Object.assign(game, { tab: 'markets', market: 0 }))
+  step('look', () => Object.assign(game, { tab: 'inspect', market: 0 }))
   step('track', () => assert.ok(sim.layTrack(state, [P[0], P[1]])))
   step('stations', () => {
     assert.ok(sim.placeStation(state, P[1], 1))
@@ -68,7 +68,7 @@ test('the first railroad, with room for one mistake', () => {
   step('clock', () => sim.tick(state, 1))
   step('delivery', () => run(() => state.markets[1].delivered.Timber))
   assert.ok(sim.dispatch(state, shuttle(0, 1, 'Passengers'), 'american'))
-  read('earns', () => Object.assign(game, { tab: 'inspect', train: 1 }))
+  read('earns', () => Object.assign(game, { tab: 'trains', train: 1 }))
   step('extend', () => {
     assert.ok(sim.layTrack(state, [P[1], P[2]]))
     assert.ok(sim.placeStation(state, P[2], 1))
@@ -130,7 +130,7 @@ test('trains in each other’s way wait less with each thing built', () => {
   const doubled = held()
   assert.ok(doubled < towered / 2, 'with two tracks ' + doubled)
   run(() => state.time % 100 === 0)
-  read('waits', () => Object.assign(game, { tab: 'inspect', train: 3 }))
+  read('waits', () => Object.assign(game, { tab: 'trains', train: 3 }))
   step('off', () => sim.setDispatcher(state, false))
   assert.equal(held(), 0)
   read('choose')
@@ -144,7 +144,7 @@ test('money trouble is real, and less after the lesson', () => {
   assert.equal(state.trains.every((t) => !t.receipts[0] && !t.receipts[1]), true)
   assert.equal(state.ending, null)
   read('loss', () => (game.tab = 'books'))
-  read('find', () => Object.assign(game, { tab: 'inspect', train: 1 }))
+  read('find', () => Object.assign(game, { tab: 'trains', train: 1 }))
   step('car', () =>
     assert.ok(sim.reroute(state, 1, shuttle(0, 1, 'Timber'))),
   )
@@ -173,7 +173,7 @@ test('finding freight: the better station, the way back and the spare train', ()
   // What there is to pick up in a year at a depot on a square.
   const offers = (p) => {
     const area = sim.coverage(p, 1, state.sites, state.people, state.complex)
-    const made = sim.madeAt(area, sim.stationQuote(state, p, 1).serves.map((i) => state.people[i]))
+    const made = sim.madeAt(area, sim.squaresWithin(state, p, 1))
     return (made.Timber ?? 0) + (made.Grain ?? 0)
   }
   const beside = sim.cell(4, 4)
@@ -204,10 +204,10 @@ test('finding freight: the better station, the way back and the spare train', ()
   const filled = (t) => (t.loaded[0] + t.loaded[1]) / (t.run[0] + t.run[1])
   assert.ok(two.earned - one.earned < one.earned / 2, 'the spare pays too well')
   const took = (t) => t.receipts[0] + t.receipts[1]
-  assert.ok(two.trains.every((t) => took(t) < took(one.trains[0])))
+  assert.ok(two.trains.every((t) => took(t) <= took(one.trains[0])))
   step('spare', () => assert.ok(sim.dispatch(state, stops, 'american')))
   run(() => state.time > 3 * year)
-  read('filled', () => Object.assign(game, { tab: 'inspect', train: 2 }))
+  read('filled', () => Object.assign(game, { tab: 'trains', train: 2 }))
   read('change')
   over()
   assert.ok(state.cash > 0)

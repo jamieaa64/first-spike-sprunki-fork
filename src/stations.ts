@@ -1,11 +1,12 @@
 import type { Cargo } from './market.ts'
 
 // The three station sizes of the original, at its prices. Reach is in
-// tiles, and larger stations draw passengers from farther away.
+// tiles. A station serves the village and city squares in its area, and nothing
+// of a town outside it.
 export const stationSizes = [
-  { name: 'Depot', price: 50000, upkeep: 2000, riders: 1 },
-  { name: 'Station', price: 100000, upkeep: 3000, riders: 1.5 },
-  { name: 'Terminal', price: 200000, upkeep: 4000, riders: 2 },
+  { name: 'Depot', price: 50000, upkeep: 2000 },
+  { name: 'Station', price: 100000, upkeep: 3000 },
+  { name: 'Terminal', price: 200000, upkeep: 4000 },
 ]
 export const stationSize = (reach: number) => stationSizes[reach - 1]
 // New trains start at an engine shop, which also serves as a maintenance shop.

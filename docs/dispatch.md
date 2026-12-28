@@ -21,6 +21,8 @@ An order names a stop, what to unload, what to collect, a loading policy and an 
 | Retire | At a safe depot with no outstanding load or riders | Completed-trip history and one sale receipt |
 | Remove track | Once occupied and reserved movements clear | Warn about services that would lose a path |
 
+**Current behavior** differs for the next destination: a train can be [sent to any station](operations.md#sending-a-train-elsewhere) and turns at once, even on the line.
+
 A pending edit needs a visible cancel action. Revalidate the path, destination, car compatibility, funds and access before applying. On failure, explain what changed and leave the last feasible plan available. Never teleport a train to make an edit work.
 
 ### Loading policy example

@@ -7,13 +7,15 @@ import { valley } from './scenarios.ts'
 export type Game = {
   sim: Simulation
   state: State
-  // What is on screen: the panel's tab, the open town and the open train.
+  // What is on screen: the tool or page, the open town and the open train.
   tab: string
   market: number | null
   train?: number
   // Steps the player has said they read.
   read: string[]
 }
+// A button, by where it is and how its words begin.
+export type Mark = [selector: string, words: string]
 export type Step = {
   id: string
   title: string
@@ -25,10 +27,10 @@ export type Step = {
   done?: (game: Game) => boolean
   // Said with a tick on the next card.
   after: string | ((game: Game) => string)
-  // A button to draw a line around, by where it is and how its words begin.
-  mark?: [selector: string, words: string]
-  // The tab that has the button.
-  tab?: string
+  // A button to draw a line around.
+  mark?: Mark
+  // The buttons that lead to it while it is out of sight, the nearest first.
+  way?: Mark[]
   // Squares to ring on the map.
   squares?: (game: Game) => number[]
 }
@@ -86,6 +88,11 @@ const runs = ({ state }: Game, a: number, b: number, cargo: string) =>
 const towns = (...list: number[]) => (game: Game) =>
   list.map((i) => game.state.stations[i] >= 0 ? game.state.stations[i] : game.sim.towns[i].p)
 
+const page = (words: string): Mark => ['.screens button', words]
+const tool = (words: string): Mark => ['.tools button', words]
+const plan: Mark = ['.page button', 'Plan a train']
+const open: Mark = ['.card button', 'Open train']
+
 const first: Lesson = {
   id: 'first',
   title: 'Your first railroad',
@@ -100,20 +107,20 @@ const first: Lesson = {
     {
       id: 'look',
       title: 'Look around',
-      what: 'Press Inspect map, then tap Pine Ridge. Scroll or pinch to zoom, and drag to move about.',
+      what: 'Press Inspect, then tap Pine Ridge. Scroll or pinch to zoom, and drag to move about.',
       why: 'Each town makes some things and buys others, and that decides what a train can earn.',
-      mark: ['.tools button', 'Inspect map'],
+      mark: tool('Inspect'),
       squares: towns(pine),
       done: (g) =>
-        (g.tab === 'markets' && g.market !== null) || g.state.track.length > 0,
+        g.market !== null || g.state.track.length > 0,
       after: 'You can look up any town or station this way.',
     },
     {
       id: 'track',
       title: 'Lay track',
-      what: 'Open the Build tab. Drag from Pine Ridge to Mill Creek, or press Pine Ridge and tap one square after another, then press Build track.',
+      what: 'Press Build track above the map. Drag from Pine Ridge to Mill Creek, or choose Pine Ridge under Start at and tap one square after another. Then press the red Build track button.',
       why: 'Pine Ridge cuts timber and the sawmill at Mill Creek buys it. On a small screen the first tap on the map only comes closer.',
-      mark: ['aside nav button', 'Build'],
+      mark: tool('Build track'),
       squares: towns(pine, mill),
       done: (g) => joined(g, pine, mill),
       after: 'The towns are joined by track.',
@@ -121,10 +128,10 @@ const first: Lesson = {
     {
       id: 'stations',
       title: 'Build two stations',
-      what: 'On the Build tab choose Station. Press Build depot for one town, then again for the other. If no square is chosen, tap your track in that town.',
+      what: 'Press Station above the map, then Build depot for one town, then again for the other. If no square is chosen, tap your track in that town.',
       why: 'Trains load and unload only at stations. The blue outline shows what a station reaches.',
-      mark: ['aside button', 'Build depot'],
-      tab: 'Build',
+      mark: ['.card button', 'Build depot'],
+      way: [tool('Station')],
       squares: towns(pine, mill),
       done: (g) => linked(g, pine, mill),
       after: 'Both towns have a station.',
@@ -132,18 +139,18 @@ const first: Lesson = {
     {
       id: 'train',
       title: 'Buy a train',
-      what: 'On the Trains tab, under What to ship, choose Timber from Pine Ridge to Mill Creek. Then press Buy & dispatch.',
+      what: 'On the Trains page, under What to ship, choose Timber from Pine Ridge to Mill Creek. Then press Buy & dispatch.',
       why: 'Each cargo needs its own kind of car. Timber rides on a Log flat.',
-      mark: ['aside button.ship', 'Timber Pine Ridge'],
-      tab: 'Trains',
+      mark: ['.page button.ship', 'Timber Pine Ridge'],
+      way: [plan, page('Trains')],
       done: (g) => runs(g, pine, mill, 'Timber').length > 0,
       after: 'Your train is made up.',
     },
     {
       id: 'clock',
       title: 'Start the clock',
-      what: 'Press 1× above the map. Pause stops the clock whenever you want to think.',
-      why: 'Nothing moves, earns or costs while the clock is stopped.',
+      what: 'Press 1× in the bar at the top. Pause stops the clock whenever you want to think.',
+      why: 'Nothing moves, earns or costs while the clock is stopped. It also waits while a page such as Trains is open.',
       mark: ['.speeds button', '1×'],
       done: (g) => g.state.time > 0,
       after: 'The clock is running. 2× and 5× are faster.',
@@ -162,18 +169,19 @@ const first: Lesson = {
     {
       id: 'earns',
       title: 'See if the train pays',
-      what: 'Press Inspect map and tap your train, or its picture above the panel. Find Receipts, Upkeep and Net.',
+      what: 'Tap your train on the map, or in the list beside it, and press Open train. Find Receipts, Upkeep and Net.',
       why: 'Receipts are what it was paid and Upkeep is what it cost to run. A Net above zero means it pays its way.',
-      mark: ['.tools button', 'Inspect map'],
-      ready: (g) => g.tab === 'inspect' && g.train !== undefined,
+      mark: open,
+      way: [tool('Inspect')],
+      ready: (g) => g.tab === 'trains' && g.train !== undefined,
       after: 'Look there again after a year or two of play.',
     },
     {
       id: 'extend',
       title: 'Reach the next town',
-      what: 'The sawmill now has lumber. Lay track from Mill Creek to Fairfield and put a depot at Fairfield.',
+      what: 'Press Back to the map. The sawmill now has lumber. Lay track from Mill Creek to Fairfield and put a depot at Fairfield.',
       why: 'Fairfield buys lumber. Kingsport buys it too, but that line is longer, dearer and crosses the river.',
-      mark: ['aside nav button', 'Build'],
+      mark: tool('Build track'),
       squares: towns(mill, fairfield),
       done: (g) => linked(g, mill, fairfield) || linked(g, mill, kingsport),
       after: 'The line is extended.',
@@ -181,10 +189,10 @@ const first: Lesson = {
     {
       id: 'lumber',
       title: 'Carry the lumber',
-      what: 'On the Trains tab, under What to ship, choose Lumber from Mill Creek. It may be under “more”. Then press Buy & dispatch.',
+      what: 'On the Trains page press Plan a train. Under What to ship, choose Lumber from Mill Creek. It may be under “more”. Then press Buy & dispatch.',
       why: 'One load passed on to the town that needs it is paid a second time.',
-      mark: ['aside button.ship', 'Lumber Mill Creek'],
-      tab: 'Trains',
+      mark: ['.page button.ship', 'Lumber Mill Creek'],
+      way: [plan, ['.card button', 'Plan a train'], page('Trains')],
       done: (g) =>
         [fairfield, kingsport].some((to) => runs(g, mill, to, 'Lumber').length),
       after: 'A second train is at work, with a Stake car for lumber.',
@@ -192,34 +200,35 @@ const first: Lesson = {
     {
       id: 'second',
       title: 'Add a train to a line',
-      what: 'On a train’s page, use the arrows ‹ › to find your timber train. Then press Buy another like this.',
+      what: 'On the Trains page choose your timber train. Then press Buy another like this.',
       why: 'More trains carry more, as long as there are loads waiting. Each one costs money to run.',
-      mark: ['aside button', 'Buy another like this'],
+      mark: ['.page button', 'Buy another like this'],
+      way: [page('Trains')],
       done: (g) => runs(g, pine, mill, 'Timber').length > 1,
       after: 'Two trains now share one track.',
     },
     {
       id: 'meet',
       title: 'When trains meet',
-      what: 'You need do nothing. With Signals off, one train pulls over to let the other by, and its page says Pulled over.',
+      what: 'You need do nothing. With signals off, one train pulls over to let the other by, and the card beside the map says Pulled over.',
       why: 'Signals on lets only one train at a time between stations. That asks for more planning, so leave them off for now.',
-      mark: ['.tools button', 'Signals off'],
+      mark: tool('Signals'),
       ready: () => true,
       after: 'The lesson Trains in each other’s way says more about signals.',
     },
     {
       id: 'books',
       title: 'Read the books',
-      what: 'Open the Books tab. Find Operating result and Closing cash.',
+      what: 'Open Books in the bar at the top. Find Operating result and Closing cash.',
       why: 'Operating result is what running the railroad earned or lost. Closing cash also counts what you built and bought.',
-      mark: ['aside nav button', 'Books'],
+      mark: page('Books'),
       ready: (g) => g.tab === 'books',
       after: 'The books show this year and last year.',
     },
     {
       id: 'onward',
       title: 'Where next',
-      what: 'Carry on with this railroad, or press New game at the foot of the page for a larger map.',
+      what: 'Carry on with this railroad, or press Menu at the top and New game for a larger map.',
       why: 'Keep an eye on the Treasury. A railroad that goes on spending more than it earns can go broke.',
       ready: () => true,
       after: '',
@@ -227,9 +236,9 @@ const first: Lesson = {
   ],
 }
 
-// The train whose page is open.
-const shown = ({ tab, train, state }: Game) =>
-  tab === 'inspect' ? state.trains.find((t) => t.id === train) : undefined
+// The train whose card or page is open, and whether it is the page.
+const shown = ({ train, state }: Game) => state.trains.find((t) => t.id === train)
+const onPage = (g: Game) => g.tab === 'trains' && !!shown(g)
 const square = (col: number, row: number) => ({ sim }: Game) => [sim.cell(col, row)]
 
 // A railway made as a player would make it, by the simulation's own orders.
@@ -270,28 +279,28 @@ const traffic: Lesson = {
     {
       id: 'held',
       title: 'Find a train that waits',
-      what: 'Press 1×, then Inspect map and tap a train, or use the arrows ‹ › on its page. Look for one that says Held.',
+      what: 'Press 1×, then tap a train on the map or in the list beside it. The arrows ‹ › show the others. Look for one that says Held.',
       why: 'Signals are on, so only one train at a time runs between two stations. A red lamp means wait.',
-      mark: ['.tools button', 'Inspect map'],
+      mark: tool('Inspect'),
       ready: (g) => !!shown(g),
       after: 'Each train’s page gives its share of the year held at signals.',
     },
     {
       id: 'where',
       title: 'See where they wait',
-      what: 'Press Show this signal in the notice Trains are stuck, or open Signals and tap the line.',
+      what: 'Press Show this signal in the notice Trains are stuck, or press Signals above the map and tap the line.',
       why: 'The panel says which train is on the stretch. Hold and Proceed there give one signal orders. Proceed can cause a crash.',
-      mark: ['aside nav button', 'Signals'],
+      mark: tool('Signals'),
       ready: (g) => g.tab === 'signals',
       after: 'One long stretch of single track is the trouble.',
     },
     {
       id: 'tower',
       title: 'Add a signal tower',
-      what: 'Open Build, choose Signal tower, tap the ringed square halfway along the line, then press Build a signal tower.',
+      what: 'With Signals chosen, tap the ringed square halfway along the line, then press Build a signal tower.',
       why: 'A tower cuts a long stretch in two. More trains can be on the line, and they can meet there.',
-      mark: ['aside button', 'Signal tower'],
-      tab: 'Build',
+      mark: ['.card button', 'Build a signal tower'],
+      way: [tool('Signals')],
       squares: square(6, 5),
       done: (g) => g.state.towers.length > 0,
       after: 'The tower is up. Trains wait much less.',
@@ -299,10 +308,9 @@ const traffic: Lesson = {
     {
       id: 'double',
       title: 'Lay a second track',
-      what: 'On Build, choose Second track. Drag along your track from Pine Ridge to Mill Creek, then press Build second track.',
+      what: 'Press Second track above the map. Drag along your track from Pine Ridge to Mill Creek, then press Build second track.',
       why: 'Two tracks let two trains pass anywhere. It costs half as much as the first track did, and doubles its upkeep.',
-      mark: ['aside button', 'Second track'],
-      tab: 'Build',
+      mark: tool('Second track'),
       squares: towns(pine, mill),
       done: (g) => g.state.track.some((line) => line[3]),
       after: 'There is room for two trains side by side.',
@@ -310,20 +318,21 @@ const traffic: Lesson = {
     {
       id: 'waits',
       title: 'Judge the result',
-      what: 'Let the clock run, then open a train and find Share of year held at signals. Compare Year to date with Last year.',
+      what: 'Let the clock run, then open a train’s page and find Share of year held at signals. Compare Year to date with Last year.',
       why: 'Mail goes first at a signal, then passengers, then freight. That is why timber waited longest.',
       mark: ['.speeds button', '5×'],
-      ready: (g) => !!shown(g),
+      ready: onPage,
       after: 'A full year shows the difference best.',
     },
     {
       id: 'off',
       title: 'Running without signals',
-      what: 'Press Signals on, above the map, to turn signals off.',
+      what: 'Press Signals above the map, then Signals off.',
       why: 'Then no train waits at a signal. Where two meet on one track, the lesser one pulls over. Signals score higher when you retire.',
-      mark: ['.tools button', 'Signals on'],
+      mark: ['.card button', 'Signals off'],
+      way: [tool('Signals')],
       done: (g) => !g.state.dispatcher,
-      after: 'Signals are off. The same button turns them on again.',
+      after: 'Signals are off. Signals on, beside it, turns them on again.',
     },
     {
       id: 'choose',
@@ -339,7 +348,7 @@ const traffic: Lesson = {
 // A train that has earned nothing in the two years it keeps.
 const unpaid = (g: Game) => {
   const t = shown(g)
-  return !!t && !t.receipts[0] && !t.receipts[1]
+  return onPage(g) && !!t && !t.receipts[0] && !t.receipts[1]
 }
 const carries = ({ state }: Game, cargo: string) =>
   state.trains.some((t) => t.stops.some((s) => s.cars.some((c) => c === cargo)))
@@ -373,34 +382,35 @@ const money: Lesson = {
     {
       id: 'loss',
       title: 'Read the loss',
-      what: 'Open the Books tab and find Operating result. A minus sign means a loss.',
+      what: 'Open Books in the bar at the top and find Operating result. A minus sign means a loss.',
       why: 'Operating result is what running the railroad earns less what it costs. Building and bonds are counted apart.',
-      mark: ['aside nav button', 'Books'],
+      mark: page('Books'),
       ready: (g) => g.tab === 'books',
       after: 'Money goes out every month and none comes in.',
     },
     {
       id: 'find',
       title: 'Find a train that earns nothing',
-      what: 'Press Inspect map and tap train № 1. Look at Receipts and Share of cars filled.',
+      what: 'On the Trains page choose train № 1. Look at Receipts and Full cars.',
       why: 'Train № 1 pulls a Stake car for lumber, but Pine Ridge cuts timber. It never gets a load, and still costs upkeep.',
-      mark: ['.tools button', 'Inspect map'],
+      mark: page('Trains'),
       ready: unpaid,
       after: 'An empty train is all cost.',
     },
     {
       id: 'car',
       title: 'Give it the right car',
-      what: 'On train № 1, at stop 1, press + Car, then + Log flat. Then press Stake car · Lumber × to remove it.',
+      what: 'On the page of train № 1, at stop 1, press + Car, then + Log flat. Then press Stake car · Lumber × to remove it.',
       why: 'Changing cars costs nothing. Timber rides on a Log flat, and Mill Creek buys it.',
-      mark: ['aside button', '+ Car'],
+      mark: ['.page button', '+ Car'],
+      way: [page('Trains')],
       done: (g) => runs(g, pine, mill, 'Timber').length > 0,
       after: 'The train has work now.',
     },
     {
       id: 'paid',
       title: 'See it paid',
-      what: 'Press 2× or 5× and wait for timber to reach Mill Creek.',
+      what: 'Press Back to the map, then 2× or 5×, and wait for timber to reach Mill Creek.',
       why: 'One paid load is worth far more than a train costs to run for a year.',
       mark: ['.speeds button', '5×'],
       done: (g) => g.state.markets[mill].delivered.Timber > 0,
@@ -409,19 +419,20 @@ const money: Lesson = {
     {
       id: 'retire',
       title: 'Retire a useless train',
-      what: 'Open train № 2 with the arrows ‹ › and press Retire train, near the foot of its page.',
+      what: 'On the Trains page choose train № 2 and press Retire train, near the foot of its page.',
       why: 'Its Hoppers are for grain, and neither town has any. Nothing is paid back, but its upkeep stops.',
-      mark: ['aside button', 'Retire train'],
+      mark: ['.page button', 'Retire train'],
+      way: [page('Trains')],
       done: (g) => !carries(g, 'Grain'),
       after: 'That cost is gone.',
     },
     {
       id: 'spur',
       title: 'Take up unused track',
-      what: 'A line runs east from Mill Creek and stops short. Open Signals, tap a ringed square, then press Remove.',
+      what: 'A line runs east from Mill Creek and stops short. On the map press Signals, tap a ringed square, then press Remove.',
       why: 'Track costs upkeep, used or not. Its land brings back part of the price.',
-      mark: ['aside button', 'Remove'],
-      tab: 'Signals',
+      mark: ['.card button', 'Remove'],
+      way: [tool('Signals')],
       squares: (g) => [g.sim.cell(12, 8), g.sim.cell(15, 9)],
       done: (g) => !g.state.track.some((line) => line.slice(0, 2).includes(g.sim.cell(15, 9))),
       after: 'The line is gone, and the land is sold.',
@@ -431,8 +442,8 @@ const money: Lesson = {
       title: 'Repay a bond',
       what: 'Open Shares & bonds and press Repay the 5% bond.',
       why: 'A bond gives cash now and costs interest every December. Repay the dearest first. In good times a new one costs less.',
-      mark: ['aside button', 'Repay the'],
-      tab: 'Shares & bonds',
+      mark: ['.page button', 'Repay the'],
+      way: [page('Shares')],
       done: (g) => g.state.bonds.length < 2,
       after: 'Less interest is due from now on.',
     },
@@ -441,7 +452,7 @@ const money: Lesson = {
       title: 'Shares and stockholders',
       what: 'Under Shares, read the price, and what Buy and Sell would cost.',
       why: 'Selling shares raises cash without a bond. Stockholders judge the price every two years and may replace you. Holding half the shares stops that.',
-      mark: ['aside nav button', 'Shares & bonds'],
+      mark: page('Shares'),
       ready: (g) => g.tab === 'shares',
       after: 'Watch the price as the losses end.',
     },
@@ -450,7 +461,7 @@ const money: Lesson = {
       title: 'If money runs out',
       what: 'Open Books once more and compare the two years. A report also appears every two years.',
       why: 'Cash below nothing costs interest, and Declare bankruptcy is the last way out. These steps will not save every railroad.',
-      mark: ['aside nav button', 'Books'],
+      mark: page('Books'),
       ready: (g) => g.tab === 'books',
       after: '',
     },
@@ -476,16 +487,16 @@ const freight: Lesson = {
       title: 'See who makes what',
       what: 'Turn on Resources above the map. A plain drawing is made there, and a framed one is bought there.',
       why: 'A train earns by taking a thing from where it is made to where it is bought.',
-      mark: ['.tools button', 'Resources'],
+      mark: tool('Resources'),
       ready: () => true,
       after: 'The same switch puts the drawings away.',
     },
     {
       id: 'compare',
       title: 'Weigh two runs',
-      what: 'On Build, draw a line from Pine Ridge to Mill Creek and read New track, then press Clear. Do the same from Fairfield to Pine Ridge.',
-      why: 'Markets shows what each town supplies a year. The timber run costs less, and the next step adds grain to it.',
-      mark: ['aside nav button', 'Build'],
+      what: 'Press Build track, draw a line from Pine Ridge to Mill Creek and read New track, then press Clear. Do the same from Fairfield to Pine Ridge.',
+      why: 'The Stations page shows what each town supplies a year. The timber run costs less, and the next step adds grain to it.',
+      mark: tool('Build track'),
       squares: towns(pine, mill, fairfield),
       ready: (g) => g.tab === 'build' || g.tab === 'markets',
       after: 'Weigh the price of a line against what it can carry.',
@@ -493,9 +504,9 @@ const freight: Lesson = {
     {
       id: 'station',
       title: 'Reach the farm too',
-      what: 'Lay track to Mill Creek through the ringed square by Pine Ridge. On Station, tap that square until Grain shows under To pick up each year, and build a depot. Build one at Mill Creek too.',
+      what: 'Lay track to Mill Creek through the ringed square by Pine Ridge. With Station chosen, tap that square until Grain shows under To pick up each year, and build a depot. Build one at Mill Creek too.',
       why: 'A depot there takes grain from the farm as well as timber. One built elsewhere can be upgraded on the Station tool to reach farther.',
-      mark: ['aside nav button', 'Build'],
+      mark: tool('Build track'),
       squares: (g) => [g.sim.cell(4, 4), ...towns(mill)(g)],
       done: (g) => linked(g, pine, mill) && reachesFarm(g),
       after: 'Pine Ridge now loads both timber and grain.',
@@ -503,10 +514,10 @@ const freight: Lesson = {
     {
       id: 'both',
       title: 'Earn both ways',
-      what: 'On Trains, choose Mail from Pine Ridge to Mill Creek under What to ship. At stop 1 add a Log flat and a Hopper, then press Buy & dispatch.',
+      what: 'On the Trains page, choose Mail from Pine Ridge to Mill Creek under What to ship. At stop 1 add a Log flat and a Hopper, then press Buy & dispatch.',
       why: 'Mill Creek buys timber and grain, and mail goes each way, so the train has a load on the way back.',
-      mark: ['aside button.ship', 'Mail Pine Ridge'],
-      tab: 'Trains',
+      mark: ['.page button.ship', 'Mail Pine Ridge'],
+      way: [plan, page('Trains')],
       done: (g) =>
         runs(g, pine, mill, 'Timber').some((t) =>
           t.stops.some((s) => s.town === mill && s.cars.length),
@@ -516,9 +527,9 @@ const freight: Lesson = {
     {
       id: 'waiting',
       title: 'See what waits',
-      what: 'Turn on Loads, press 1× or 2×, and watch the stations until the timber is delivered.',
+      what: 'Turn on Loads above the map, press 1× or 2×, and watch the stations until the timber is delivered.',
       why: 'Loads draws what waits at each station. What waits too long wastes away.',
-      mark: ['.tools button', 'Loads'],
+      mark: tool('Loads'),
       done: (g) => g.state.markets[mill].delivered.Timber > 0,
       after: (g) =>
         `Delivered. Freight and mail have earned ${g.sim.money(g.state.earned)} so far.`,
@@ -526,26 +537,27 @@ const freight: Lesson = {
     {
       id: 'spare',
       title: 'Try a second train',
-      what: 'Open your train with Inspect map and press Buy another like this.',
+      what: 'Press Open train beside the map, then Buy another like this.',
       why: 'The first train already takes most of what there is. See what a second one finds.',
-      mark: ['aside button', 'Buy another like this'],
+      mark: ['.page button', 'Buy another like this'],
+      way: [open, page('Trains')],
       done: (g) => g.state.trains.length > 1,
       after: 'Two trains now do the work of one.',
     },
     {
       id: 'filled',
       title: 'Compare the two',
-      what: 'Run the clock for a year or more. Open each train with ‹ › and compare Receipts, and the line under its name.',
+      what: 'Run the clock for a year or more. Then open each train’s page with ‹ › and compare Receipts, and Full cars.',
       why: 'Both want the same loads, so their cars run empty more often. Press Retire train on the spare, or give it another run.',
       mark: ['.speeds button', '5×'],
-      ready: (g) => !!shown(g),
+      ready: onPage,
       after: 'Buy a train when loads are left waiting.',
     },
     {
       id: 'change',
       title: 'When things change',
-      what: 'Industries open, close or change in some Januaries, and the economy can turn. The news under the map tells of it.',
-      why: 'Then look under Needs attention, and change cars or routes. In bad times track is cheaper and there is less to carry. A station’s page in Markets can pay for a new industry.',
+      what: 'Industries open, close or change in some Januaries, and the economy can turn. The news on the map tells of it.',
+      why: 'Then look under Needs attention on the Trains page, and change cars or routes. In bad times track is cheaper and there is less to carry. A station’s page can pay for a new industry.',
       ready: () => true,
       after: '',
     },

@@ -281,14 +281,14 @@ A company the player controls waits for orders instead, through `orderQuote` and
 
 `launch` in `map.ts` creates a Phaser game with one canvas. Phaser calls `update` every frame. It asks `App.vue` for the current view through the `plan` callback (the chosen tool, the pending line, highlights), then draws everything again.
 
-The ground comes from `board`, in [board.ts](../src/board.ts), which describes each square: its land, height, houses and industry. It is painted on a separate sheet, and painted again only when `board` gives a new result. A region is too large for one sheet. From far away `layLand` shows a small one, drawn by `sketch`. Closer in, it paints pieces of 16 × 16 squares as they come into view, and keeps the last 48.
+The ground comes from `board`, in [board.ts](../src/board.ts), which describes each square: its land, height, town block and industry. It is painted on a separate sheet, and painted again only when `board` gives a new result. A region is too large for one sheet. From far away `layLand` shows a small one, drawn by `sketch`. Closer in, it paints pieces of 16 × 16 squares as they come into view, and keeps the last 48.
 
 Everything else is drawn on top each frame: track, buildings, labels, signals, the pending line, trains, the cursor and, when zoomed in, a small overview. Train positions come from `sim.position`, which fills in the movement within the current second.
 
 While drawing, `update` also records clickable rectangles in `hits`. Input works like this:
 
 - A press that moves more than a few pixels pans the map, unless it starts where a drag should lay track. Then each square crossed is sent to `drag`.
-- The wheel and two fingers zoom. The camera is not saved.
+- The wheel and two fingers zoom. A turn of the wheel belongs to the part of the page it began over (map, panel or page) until it pauses for a quarter of a second. The camera is not saved.
 - A release without movement is a click. While inspecting, `select` searches `hits` from the top down. While building, it sends the plain square. On a region seen from far away, the first click only comes closer.
 
 A click arrives at `mapClick` in `App.vue`, which opens a train, town or signal panel, or passes the square to `choose`. `choose` acts on the current tool: a signal, a route stop, a station site or the next piece of track. On the keyboard, `moveSquare` does the same with the arrow keys and Shift.

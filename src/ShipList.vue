@@ -39,6 +39,10 @@ function listShipments(state: State) {
   // A line that takes the same both ways is listed once.
   return all.filter((s) => s.from < s.to || !twoWay(s.cargo) || !goesBack(s))
 }
+// A function, because the first survey runs before the rest of this is set up.
+function twoWay(cargo: Traffic) {
+  return cargo === 'Passengers' || cargo === 'Mail'
+}
 // Whether the first place buys what the second one sends in return.
 const goesBack = ({ from, to, cargo }: Shipment) =>
   props.areas[to].town &&
@@ -168,7 +172,6 @@ const later = computed(() =>
     .filter((shipment) => !twoWay(shipment.cargo))
     .slice(0, most),
 )
-const twoWay = (cargo: Traffic) => cargo === 'Passengers' || cargo === 'Mail'
 const name = (i: number) => props.sim.nameOf(props.state, i)
 </script>
 

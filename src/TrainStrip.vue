@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // Every train by number beside the map, with its cars drawn. Only the lines in
 // sight are on the page, since a large railway may run hundreds of trains.
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { goods } from './market'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import Cars from './Cars.vue'
 import type { Group } from './roster'
-import { carSize, type Car, type Train } from './trains'
+import type { Train } from './trains'
 
 const props = defineProps<{
   trains: Train[]
@@ -13,31 +13,30 @@ const props = defineProps<{
   // For a second strip on the page, which is always open at first.
   name?: string
   title?: string
+  // How many lines it shows. Without it, as many as there is room for.
+  rows?: number
   bound: (t: Train) => string
   status: (t: Train) => string
 }>()
 const emit = defineEmits<{ view: [id: number] }>()
 
 const line = 26
-const shown = 6
+const room = ref(6)
+const shown = computed(() => props.rows ?? room.value)
 const id = (n?: number) => (props.name ?? 'strip') + '-' + n
 const open = ref(!!props.name || matchMedia('(min-width: 901px)').matches)
 const box = ref<HTMLElement>()
 const scrolled = ref(0)
 const first = computed(() =>
-  Math.max(0, Math.min(Math.floor(scrolled.value / line), props.trains.length - shown)),
+  Math.max(0, Math.min(Math.floor(scrolled.value / line), props.trains.length - shown.value)),
 )
 const lines = computed(() =>
-  props.trains.slice(first.value, first.value + shown + 1),
+  props.trains.slice(first.value, first.value + shown.value + 1),
 )
 const troubles = computed(
   () => new Map(props.groups.flatMap((g) => [...g.troubles])),
 )
 const at = computed(() => props.trains.findIndex(({ id }) => id === props.selected))
-const color = (cargo: Car['cargo']) =>
-  cargo === 'Passengers' ? '#243f5a' : goods[cargo].color
-const full = ({ cargo, load }: Car) =>
-  (100 * (load?.amount ?? 0)) / carSize(cargo) + '%'
 const label = (t: Train) =>
   ['Train ' + t.id, 'to ' + props.bound(t), props.status(t), ...(troubles.value.get(t.id) ?? [])].join(', ')
 
@@ -52,7 +51,16 @@ function follow() {
   scrolled.value = el.scrollTop
 }
 watch([at, open], () => nextTick(follow))
-onMounted(follow)
+// The strip beside the map takes the height that is left there.
+const watcher = new ResizeObserver(() => {
+  room.value = Math.max(1, Math.ceil(box.value!.clientHeight / line))
+  follow()
+})
+onMounted(() => {
+  follow()
+  if (!props.rows) watcher.observe(box.value!)
+})
+onUnmounted(() => watcher.disconnect())
 
 function key(event: KeyboardEvent) {
   const last = props.trains.length - 1
@@ -69,16 +77,17 @@ function key(event: KeyboardEvent) {
 </script>
 
 <template>
-  <details
-    class="strip"
-    :open="open"
-    @toggle="open = ($event.target as HTMLDetailsElement).open"
-  >
-    <summary>
-      {{ title ?? 'Trains' }} · {{ trains.length }}
-      <span v-if="troubles.size"><b>!</b> {{ troubles.size }}</span>
-    </summary>
+  <div class="strip" :class="{ tall: !rows, open }">
+    <button class="fold" :aria-expanded="open" @click="open = !open">
+      <span class="folds" aria-hidden="true">{{ open ? '▾' : '▸' }}</span>
+      {{ title ?? 'Trains' }}<span class="folds"> · {{ trains.length }}</span>
+      <span v-if="troubles.size" class="trouble"
+        ><b>!</b> {{ troubles.size }}
+        {{ troubles.size === 1 ? 'needs' : 'need' }} attention</span
+      >
+    </button>
     <div
+      v-show="open"
       ref="box"
       class="lines"
       role="listbox"
@@ -87,7 +96,7 @@ function key(event: KeyboardEvent) {
       :aria-activedescendant="
         lines.some(({ id }) => id === selected) ? id(selected) : undefined
       "
-      :style="{ maxHeight: shown * line + 'px' }"
+      :style="{ maxHeight: rows ? rows * line + 'px' : undefined }"
       @scroll="scrolled = box!.scrollTop"
       @keydown="key"
     >
@@ -109,38 +118,50 @@ function key(event: KeyboardEvent) {
         >
           <span class="number">{{ t.id }}</span>
           <b class="mark">{{ troubles.has(t.id) ? '!' : '' }}</b>
-          <svg width="22" height="14" viewBox="0 0 22 14">
-            <path
-              d="M1 2h8v4h5V2h3v4h3v5H1z"
-              fill="currentColor"
-            />
-            <circle v-for="x in [5, 11, 17]" :key="x" :cx="x" cy="11.5" r="2" fill="currentColor" />
-          </svg>
-          <i v-for="(car, n) in t.cars" :key="n" class="car"
-            ><u :style="{ width: full(car), background: color(car.cargo) }"></u
-            ><s :style="{ background: color(car.cargo) }"></s
-          ></i>
+          <Cars :cars="t.cars" />
           <span class="bound">{{ t.paused ? 'Paused' : bound(t) }}</span>
         </div>
       </div>
     </div>
-  </details>
+  </div>
 </template>
 
 <style scoped>
 .strip {
-  margin: 14px 0;
+  margin: 10px 0;
   font: 13px Arial;
 }
-summary {
-  min-height: 24px;
-  padding: 4px 0;
-  font-weight: bold;
-  cursor: pointer;
+.fold {
+  display: flex;
+  flex: none;
+  gap: 5px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 2px;
+  border: 0;
+  text-align: left;
+  font-size: 13px;
 }
-summary span {
-  margin-left: 8px;
+/* Beside the map it takes the height that is left. */
+.tall.open {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 112px;
+}
+@media (min-width: 901px) and (min-height: 501px) {
+  .tall .folds {
+    display: none;
+  }
+}
+.tall .lines {
+  flex: 1;
+  min-height: 0;
+}
+.trouble {
+  margin-left: auto;
   font-weight: normal;
+  color: #a3150d;
 }
 .lines {
   position: relative;
@@ -184,30 +205,6 @@ summary span {
 }
 .on .mark {
   color: #ffd47c;
-}
-svg {
-  flex: none;
-}
-/* The color of the cargo runs along the floor of a car, loaded or not. */
-.car {
-  position: relative;
-  flex: none;
-  width: 11px;
-  height: 12px;
-  border: 1px solid #28382d;
-  background: #fffaf0;
-}
-.car u {
-  display: block;
-  height: 100%;
-}
-.car s {
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-}
-.on .car {
-  border-color: #fff9e7;
 }
 .bound {
   flex: 1;

@@ -97,7 +97,7 @@ test('engines enter and leave the shop by year, and there is always a choice', (
   for (let year = 1872; year <= 1972; year++)
     assert.ok(catalog(year).length > 1)
   const { sim, s } = railway({ year: 1897 }, 5000000)
-  sim.dispatch(s, shuttle(0, 1, 'Mail'), 'american')
+  sim.dispatch(s, shuttle(0, 1, 'Timber'), 'american')
   sim.tick(s, 12 * month)
   assert.equal(
     sim.service(s, shuttle(1, 0, 'Mail'), 'american').error,
@@ -223,8 +223,8 @@ test('land in a town costs more than open country, on the large maps', () => {
   const into = () => west.edgeCost(s, beside, center) - west.plainCost(beside, center)
   const large = into()
   assert.ok(large > 20000)
-  // A line past the middle costs less, and a village less than a city.
-  assert.ok(west.landCost(s, beside - 1, beside) < large / 2)
+  // Open country has no such cost, and a village less than a city.
+  assert.equal(west.landCost(s, center - 8, center - 7), 0)
   s.people[p] = 2
   assert.ok(into() < large && into() > 0)
   s.people[p] = 0

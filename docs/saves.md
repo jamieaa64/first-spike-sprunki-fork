@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 53
+[Handbook](README.md) · Version 54
 
 ## Finding the correct railway
 
@@ -54,7 +54,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 53 | Any other value is rejected |
+| `version` | Save format, 54 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
@@ -112,6 +112,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `passengers.riders`, `passengers.fares` | Completed journeys and passenger receipts | Excludes people still aboard |
 | `trains[]` | Array of services in departure priority order | Sorting the saved array can change who gets scarce stock |
 | `trains[].name`, `nameable`, `left` | The name or an empty text, whether a record has earned a name not yet given, and the second it last left a stop | At most 24 characters. `left` is never after `time` |
+| `trains[].sent` | The town index of a station the train was sent to out of turn, or −1 | A town with a station. A moving train that was sent has a path that ends there |
 
 Each train stores the following.
 

@@ -453,14 +453,15 @@ export function createSaves(
       typeof t.moving === 'boolean' &&
       Object.hasOwn(trainTypes, t.type) &&
       Number.isInteger(t.via) &&
-      (t.via === -1 || (t.type !== 'limited' && t.at >= 0 && s.stations[t.via] >= 0)) &&
+      (t.via === -1 || (t.at >= 0 && s.stations[t.via] >= 0)) &&
+      Number.isInteger(t.sent) &&
+      (t.sent === -1 || s.stations[t.sent] >= 0) &&
       Number.isInteger(t.at) &&
       t.at < n &&
       t.at >= (t.moving ? -2 : -1) &&
       t.path.length > 1 &&
       t.path.every(valid) &&
       t.path.slice(1).every((p, i) => built.has(key(t.path[i], p))) &&
-      s.stations.includes(t.path[0]) &&
       s.stations.includes(t.path.at(-1)!) &&
       Number.isSafeInteger(t.duration) &&
       t.duration > 0 &&
@@ -488,7 +489,11 @@ export function createSaves(
         ? t.elapsed < t.duration &&
           validLeg(s, t) &&
           // It can be bound for any station on the way.
-          (t.at === -2 || t.type !== 'limited' || t.path.at(-1) === station((t.at + 1) % n))
+          (t.sent >= 0
+            ? t.path.at(-1) === s.stations[t.sent]
+            : t.at === -2 ||
+              t.type !== 'limited' ||
+              t.path.at(-1) === station((t.at + 1) % n))
         : (t.elapsed === 0 || t.elapsed === t.duration) &&
           (t.at === -1 ||
             here(t) === (t.via < 0 ? station(t.at) : s.stations[t.via])))

@@ -4,9 +4,9 @@
 
 ## Inspect the railway
 
-**Grid** above the map shows or hides square boundaries in every mode. Point at a square, tap it in **Inspect map**, or focus the map and use the arrow keys. The strip below the map identifies the square by column and row, starting at zero in the upper left as in the [atlas](atlas.md). The square cursor works with the lines off. Survey clicks still place points.
+**Grid** above the map shows or hides square boundaries in every mode. Point at a square, tap it in **Inspect**, or focus the map and use the arrow keys. The strip below the map identifies the square by column and row, starting at zero in the upper left as in the [atlas](atlas.md). The square cursor works with the lines off. Survey clicks still place points.
 
-The strip shows ground, height, houses, active industries, nearby stations and track. A forest or field is scenery. Look for a logging camp or farm to get timber or grain. A town’s passenger and mail supply depends on its size. Houses illustrate that size. A station can collect goods from sites within its reach.
+The strip shows ground, height, houses, active industries, nearby stations and track. A forest or field is scenery. Look for a logging camp or farm to get timber or grain. A town’s passenger and mail supply depends on its size, and each step of the size is a square of the town on the map. A **village** square shows two cottages in the open. A **city** square is paved and full of buildings. Each square has a fixed place. A town takes its middle first, under its marker, then squares scattered around it, more often near the middle, leaving out water, mountains, industries and the middles of other towns. The last three squares are village and the rest city, so a growing town adds a square and an old village square becomes city. On the whole map village squares are small dots and city blocks solid ones. Where there is no room a town shows fewer squares than its size. A depot often takes in only part of a large town. How the scatter follows the original is in the [research](research.md). A station can collect goods from sites within its reach.
 
 ### Naming your railroad
 
@@ -14,7 +14,7 @@ A railroad takes its name from the first two places it serves, such as Baltimore
 
 ### Zooming and moving around
 
-Scroll over the map or pinch it to zoom in on the point under the pointer. The **−** and **+** buttons do the same around the middle, and **Whole map** zooms all the way out. With the map focused, the keys are −, + and 0. Once it is all in view, scrolling moves the page again.
+Scroll over the map or pinch it to zoom in on the point under the pointer. The **−** and **+** buttons do the same around the middle, and **Whole map** zooms all the way out. With the map focused, the keys are −, + and 0. Over the map the wheel only zooms, even when the map can zoom no further, and it does not scroll the page. Over the panel beside the map it scrolls what the panel holds, and does not carry on to the page when the panel has more than fits. A turn of the wheel that began over the page goes on scrolling the page, even if the map slides under the pointer.
 
 Drag to move the map. While you lay track, a drag from the end of your line, from a town or from your own track lays more of it instead. With the whole map of a small scenario in view, a line can start anywhere with a mouse. A finger scrolls the page there instead, so that a swipe never lays track by accident.
 
@@ -51,7 +51,7 @@ This map covers the country from the Atlantic to Kansas City and from Montréal 
 
 #### Starting years
 
-The large maps can also begin later. Press **New game** at the bottom of the screen, or **New railroad** in the menu, and choose the first year there. The small maps always begin in 1872.
+South Africa opens in 1886 and can also begin earlier, in 1870. The other large maps open in the first year listed and can begin later. Press **New game** at the bottom of the screen, or **New railroad** in the menu, and choose the first year there. The small maps always begin in 1872.
 
 | Map | First year | Cities there |
 | --- | ---: | ---: |
@@ -73,8 +73,8 @@ The large maps can also begin later. Press **New game** at the bottom of the scr
 | | 1910 | 109 |
 | | 1930 | 109 |
 | | 1955 | 109 |
-| South Africa | 1870 | 65 |
-| | 1886 | 85 |
+| South Africa | 1886 (opens here) | 85 |
+| | 1870 | 65 |
 | | 1925 | 106 |
 | | 1975 | 115 |
 | Australia | 1855 | 73 |
@@ -144,13 +144,13 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 
 ### South Africa
 
-**Current behavior.** This map covers South Africa, Lesotho, Eswatini and the parts of Namibia, Botswana and Mozambique that lie around them. It begins in 1870. A square is four and three quarter miles across. It works like Eastern USA, with these differences:
+**Current behavior.** This map covers South Africa, Lesotho, Eswatini and the parts of Namibia, Botswana and Mozambique that lie around them. It opens in 1886, the year of the gold rush, and can also begin in 1870, before it. A square is four and three quarter miles across. It works like Eastern USA, with these differences:
 
-- Of its 117 cities, 65 are there at the start. Kimberley appears in 1871, Johannesburg in 1886, and Welkom, Sasolburg and Secunda in the twentieth century. Maseru, Molepolole, Kanye, Lourenço Marques and Windhoek are there from the start and can be served like any other.
+- Of its 117 cities, 85 are there at the start, Kimberley and Johannesburg among them. Welkom, Sasolburg and Secunda appear in the twentieth century. Maseru, Molepolole, Kanye, Lourenço Marques and Windhoek are there from the start and can be served like any other. A game from 1870 has 65, and Kimberley arrives in 1871 and Johannesburg in 1886.
 - Money is in pounds in games that begin before 1961, and in rand in a game from 1975. It stays the same for the whole game.
 - **The coast and the high plains are far apart.** Mountains stand behind Durban and Cape Town, and trains climb far more slowly there than inland. The Karoo and the high plains are flat and easy to cross, but towns there are far apart.
 - **Industries keep to their own country.** Vineyards stand in the south-west, sugar around Durban and to the north of it, diamonds around Kimberley and coal in the north-east. Sheep farms and cattle ranches can be anywhere.
-- **Gold** arrives with Johannesburg in 1886. A gold mine sends out metal, and buys coal, timber, grain and merchandise from the first day. The nearest harbors are hundreds of miles away, so the race is to reach it.
+- **Gold** arrives with Johannesburg in 1886, the year the map opens. A gold mine sends out metal, and buys coal, timber, grain and merchandise from the first day. The nearest harbors are hundreds of miles away, so the race is to reach it.
 - **Diamonds** go to a harbor, and from 1928 also to a diamond works. A mine digs few loads at a time, like any other, and a diamond pays as fast freight.
 - Harbors buy wool, wine, sugar, diamonds, metal, ore, coal, grain and fruit, even with no town in reach, and bring in merchandise. Besides the usual town goods, the [larger towns](#what-a-town-buys) buy wine, sugar and fish.
 - There are no oil wells. Oil comes in by sea from 1954, and from 1955 fuel is also made from coal.
@@ -214,7 +214,7 @@ Every other scene lasts about 4.6 seconds of active play at any speed. Use × to
 
 A new locomotive whistles and rolls into the light over the corner of the game for about nine seconds, while the railway keeps running. If you are drawing a line at the time, the scene plays below the map instead. A yellow notice under the map, or over it with [Large map](#large-map), then names the locomotive, and the **Locomotives** button counts it, until you look at it or choose **Not now**. The notice also returns after a reload for locomotives of this year and the last.
 
-In **Build**, scenes appear below the square readout so you can keep placing track. On a short screen, scroll down to see the whole scene. Switching back to **Inspect map** returns it to the bottom of the screen without restarting it.
+In **Build**, scenes appear below the square readout so you can keep placing track. On a short screen, scroll down to see the whole scene. Switching back to **Inspect** returns it to the bottom of the screen without restarting it.
 
 ### Map and train controls
 
@@ -222,7 +222,7 @@ The game opens paused, whether it is new or resumed, so there is time to look at
 
 After dispatch, select a train or car on the map, or choose it in the [train list](#the-train-list). The close-up shows the engine and the nearest cars. Pausing the game freezes the scene. The reduced motion setting hides the close-up, steam and floating receipts. **Net** subtracts actual monthly train upkeep from receipts including priority fees. Track, stations, purchases and financing stay in the company books.
 
-**Inspect map** returns to inspection after surveying, editing stops or setting signals. Select a station or its name to see the trains that call, stock, orders and nearby industries. Choose a commodity on a map label or in **All freight** to show suppliers in gold, buyers in blue and connecting track in gold. Unbuilt towns assume a centered depot. Outlying sites need a station within reach. After delivering timber, try **Find buyers** for the resulting lumber.
+**Inspect** returns to inspection after surveying, editing stops or setting signals. Select a station or its name to see the trains that call, stock, orders and nearby industries. Choose a commodity on a map label or in **All freight** to show suppliers in gold, buyers in blue and connecting track in gold. Unbuilt towns assume a centered depot. Outlying sites need a station within reach. After delivering timber, try **Find buyers** for the resulting lumber.
 
 Red shading marks the worst congested block. Select track to review its capacity, improvements and signal controls. Build, Trains and Signals keep their own map actions while those panels are open.
 
@@ -250,14 +250,14 @@ Use the centered route. In **Markets**, choose Mill Creek under Pine Ridge's **S
 | Second | Waiting at Pine Ridge | Waiting at Mill Creek | Aboard and heading to | Riders delivered | Total fares | Cash |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 0 | 0 | 8 | 12 to Mill Creek | 0 | $0 | $550,000 |
-| 20 | 4 | 9 | 12 to Mill Creek | 0 | $0 | $548,742 |
-| 23 | 4 | 10 | At Mill Creek | 12 | $28,434 | $577,176 |
-| 38 | 7 | 0 | 12 to Pine Ridge | 12 | $28,434 | $577,176 |
-| 61 | 10 | 3 | At Pine Ridge | 24 | $56,868 | $603,094 |
-| 76 | 0 | 5 | 13 to Mill Creek | 24 | $56,868 | $603,094 |
-| 99 | 4 | 8 | At Mill Creek | 37 | $87,672 | $632,640 |
+| 20 | 1 | 8 | 12 to Mill Creek | 0 | $0 | $548,742 |
+| 23 | 1 | 9 | At Mill Creek | 12 | $28,434 | $577,176 |
+| 38 | 3 | 0 | 9 to Pine Ridge | 12 | $28,434 | $577,176 |
+| 61 | 4 | 1 | At Pine Ridge | 21 | $49,760 | $595,986 |
+| 76 | 0 | 2 | 6 to Mill Creek | 21 | $49,760 | $595,986 |
+| 99 | 1 | 3 | At Mill Creek | 27 | $63,977 | $608,945 |
 
-Both stations are new, so these receipts are double the normal fare. Riders wait at a station for the next train, wherever it goes. Pine Ridge begins with 12 and Mill Creek with 8. In a year of normal trade Pine Ridge sends 2.4 carloads of riders and Mill Creek 1.6, so one coach can carry them all and often runs nearly empty.
+Both stations are new, so these receipts are double the normal fare. Riders wait at a station for the next train, wherever it goes. Pine Ridge begins with 12 and Mill Creek with 8. In a year of normal trade Pine Ridge sends 0.95 carloads of riders, from the one village and two city squares in its depot’s area, and Mill Creek sends 0.55, from one of each. One coach can carry them all and often runs far from full.
 
 The upkeep bill comes every 20 seconds, at the end of the month, while the first coach is still on its way. It takes $1,133 for track and depots and $125 for the train. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 23 marks it serviced, so that it will cost less to keep as it ages. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
 
@@ -363,8 +363,8 @@ Track price covers new segments, bridges, tunnels and second track, so it is che
 **Current behavior.** Prices, upkeep and supply are the original's, on every map and in every year. Where the manual names no figure they come from the remake (R, see [research](research.md#money-over-time)). Nothing follows the value of a real dollar. A pound, yen or rand counts the same as a dollar.
 
 - Costs stay the same for the whole game. Pay for the same trip falls a little each year, because customers expect faster trains, so old engines earn less and less.
-- One square on the small maps stands for four of the original's, for the price and upkeep of track and for pay. On the large maps a square is a square.
-- On the large maps land in a town costs more, as in the original (M 52, and R `tilemap.ml`). A piece of track pays $2,000 for each open square it joins, five times that for a village block and ten times for a city block. The middle of a town is its best block, and its other blocks are spread over the eight squares around it. A line to the middle of a town of size three costs about $12,000 more than open country, of size four $24,000, and of size nine $46,000. One that stops at its edge costs much less, and a depot there still serves the town. Build says how much of a price is land in towns.
+- One square on the small maps stands for four of the original's, for the price and upkeep of track and for pay. Towns there send what they do on the large maps, and each farm, camp and mine sends twice as much. On the large maps a square is a square.
+- On the large maps land in a town costs more, as in the original (M 52, and R `tilemap.ml`). A piece of track pays $2,000 for each open square it joins, five times that for a village square and ten times for a city square. It is charged by the square itself, so a line pays for the town squares it crosses, and a town costs more to enter as it grows. A line that stops at its edge costs much less, and a station there serves the squares in its area. Build says how much of a price is land in towns.
 - A new station on a large map opens with a quarter of a year's supply, in whole loads, which is often nothing. On a small map a carload of mail and of each raw good waits there.
 - A line chosen without care often loses money. Where to build, what to carry and when to borrow decide whether the railway lives.
 
@@ -689,17 +689,25 @@ Open a train from the list to see its age, its upkeep and what it earned this ye
 
 Choose **Station** on the **Build** tab, pick a size, then any square of your own track. The map outlines what the station would reach.
 
-A station serves what is in its area. It needs the middle of a town there to draw that town's passengers and mail, and a large one can serve two towns. Industries in the area sell and buy there. A station with no town in reach still sends raw goods, and a works in its area still takes the material it uses. It can also be a stop for changing cars, a signal or a place for a shop. A station takes the name of the town or place it serves. One in open country is named after the nearest, such as Pine Ridge Junction. The small maps allow 32 stations. The large maps have no limit. To upgrade one, choose it with the same tool, or use **Markets**. It grows one size at a time, and the larger size costs its full price on top of the old one.
+A station serves what is in its area. It takes in the village and city squares inside its area and nothing outside it, so it can serve parts of two towns. Those squares settle what it sends and also what it [buys](#what-a-town-buys). A station in open country that takes in the edge of a town sends those people under its own name. Industries in the area sell and buy there. A station with no town in reach still sends raw goods, and a works in its area still takes the material it uses. It can also be a stop for changing cars, a signal or a place for a shop. A station takes the name of the town or place it serves. One in open country is named after the nearest, such as Pine Ridge Junction. The small maps allow 32 stations. The large maps have no limit. To upgrade one, choose it with the same tool, or use **Markets**. It grows one size at a time, and the larger size costs its full price on top of the old one.
 
 Under the name of each of your stations, the map lists what is waiting to be picked up: carloads of goods and mail, and riders. **Markets** gives the same list for every place. Riders count only if your track reaches the town they are bound for.
 
-| Size | Price | Reach in tiles | Upkeep a year | New passengers |
-| --- | ---: | ---: | ---: | --- |
-| Depot | $50,000 | 1 | $2,000 | Town demand |
-| Station | $100,000 | 2 | $3,000 | 1.5 times |
-| Terminal | $200,000 | 3 | $4,000 | 2 times |
+| Size | Price | Reach in tiles | Area | Upkeep a year |
+| --- | ---: | ---: | --- | ---: |
+| Depot | $50,000 | 1 | 3 × 3 squares | $2,000 |
+| Station | $100,000 | 2 | 5 × 5 squares | $3,000 |
+| Terminal | $200,000 | 3 | 7 × 7 squares | $4,000 |
 
-The sizes and prices are the original's (M 56–58, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)), and the upkeep is R's. The passenger scale is ours. A wider reach can add industries, which bring their stock and orders with them. The figures on Build and Markets show what each size would draw. Enlarging does not restart the [new station](#new-stations) bonus.
+The sizes and prices are the original's (M 56–58, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)), and the upkeep is R's. A square of a town outside the area gives nothing, so a larger station matters where a town spreads past a depot. On the Western USA map in 1866 three towns of size nine differ. In a year of normal trade their depots send:
+
+| Town | Depot, village and city | Station | Terminal | Depot mail | Depot riders |
+| --- | --- | --- | --- | ---: | ---: |
+| Chicago | 1 and 5 | 3 and 5 | 3 and 6 | 1.55 | 2.15 |
+| St. Louis | 0 and 3 | 3 and 5 | 3 and 6 | 0.90 | 1.20 |
+| New Orleans, on its river | 0 and 1 | 1 and 4 | 2 and 6 | 0.30 | 0.40 |
+
+A wider area can also add industries, which bring their stock and orders with them. The figures on Build and Markets show what each size would take in. Enlarging does not restart the [new station](#new-stations) bonus.
 
 ### Restaurants and hotels
 
@@ -716,14 +724,16 @@ So a restaurant pays for itself after 100 riders, or five full coaches, and a ho
 | Coal mine, logging camp or ore mine | 0.8 |
 | Oil well, sheep farm, nitrate pit or salt mine | 1.2 |
 | Other farms, ranches, mines and harbors | 1.6 |
-| Riders, for each city block | 0.4 |
-| Riders, for each village block | 0.15 |
-| Mail, for each city block | 0.3 |
-| Mail, for each village block | 0.05 |
+| Riders, for each city square | 0.4 |
+| Riders, for each village square | 0.15 |
+| Mail, for each city square | 0.3 |
+| Mail, for each village square | 0.05 |
 
-Each point of a town's size is a block. On the large maps the first three are village blocks and the rest city blocks, so a town of size three sends 0.15 of mail and 0.45 of riders a year, one of size four 0.45 and 0.85, and one of size nine 1.95 and 2.85. Before December 27, 2026 every block counted as a city block. On the small maps every block still does, because a square there stands for several.
+Each point of a town's size is one [square](#inspect-the-railway) of the map. The last three are village squares and the rest city squares, on every map. A station sends what the squares in its area send, so a whole town of size three sends 0.15 of mail and 0.45 of riders a year, one of size four 0.45 and 0.85, and one of size nine 1.95 and 2.85.
 
-On the small maps each farm, camp and mine stands for four, and sends four times as much.
+The game calls a place of size three or less a **Village**, four or five a **Town**, six to eight a **City** and nine or more a **Large city**.
+
+The small maps have few farms, camps and mines, so each sends twice as much there. For price, upkeep and pay a square of a small map still counts as four.
 
 - **Fields.** On the large maps some farms, camps and mines lie together, two to four of a kind. One station can reach them all, so a coalfield is worth looking for.
 - **Riders and mail** wait in one pile at each station and go wherever the next train goes.
@@ -731,7 +741,7 @@ On the small maps each farm, camp and mine stands for four, and sends four times
 - **A station's page** has **‹** and **›**, and the keys **[** and **]**, for the previous and the next station by name. It lists every train that calls there with its cars, wherever the train is now. In a rate war it tells your share of the service and when the council votes. Passenger trains to start from there are under a line that opens.
 - **Works in a town** stand beside the town's marker on the map as a small building with a chimney, in the color of what they make. Click it to see what it does.
 - **The next step.** A station's page and an industry's page name the three nearest places that send what a works needs, and the three nearest that buy what it makes. The distance is in a straight line, so hills and water can make the railway longer. A click opens that place, with its own next step.
-- **Markets** shows for each cargo the yearly supply, a bar for the share you carry, what waits and what was wasted. Riders and mail show whether they are growing.
+- **Markets** shows for each cargo a bar and the number of whole cars you carried of the year’s cars, as in “You carried 2 of 5 cars”, with what waits and what was wasted. Riders and mail show whether they are growing.
 - **Waste.** What waits is slowly lost, as in the original (M 62). Over three months a quarter of the mail goes, a sixth of the riders, an eighth of fast freight, a tenth of slow freight and a twelfth of bulk freight, as in R. Anything past 12 carloads goes too.
 
 These buildings keep cargo from wasting away. The names, the cargo and the prices follow the manual (M 61–62).
@@ -747,7 +757,7 @@ These are R's amounts, a car holding 160 units. The manual's example gives a coa
 
 ### Mail
 
-The [table above](#what-there-is-to-carry) gives the mail a town sends in a year, with a depot. A station draws 1.5 times as much and a terminal twice as much, as with passengers. The [economy](#the-economy) scales the result. A town holds up to 12 loads, and **Markets** shows its yearly figure.
+The [table above](#what-there-is-to-carry) gives the mail each square of a town sends in a year. A station sends the mail of the squares in its area, as with passengers. The [economy](#the-economy) scales the result. A town holds up to 12 loads, and **Markets** shows its yearly figure.
 
 A town that takes mail has its mail orders filled to six every eight seconds, so demand does not hold back a busy line. Farms, camps and mines send and take none. A post office keeps mail from [wasting away](#what-there-is-to-carry).
 
@@ -768,7 +778,7 @@ The map shows only names, so that it stays easy to read. **Loads** above the map
 
 **Resources**, beside **Loads**, fades the scenery and marks what every place makes and buys at once, so that you can see where to build. What is made is a small drawing of the freight, and what is bought is the same drawing in a square frame. **Which drawing is which** under the buttons names them. An industry carries what it makes and uses, and a town what it buys beside that. In a basic economy a framed star marks a city that buys everything. Passengers, mail and the goods that every town buys are left out. Choose a freight beside the buttons to mark only that one, with every town that buys it. From far off on a large map only what is made shows, unless a freight is chosen, and where marks would cover a name or each other some are left out. Industry names give way to the marks. It works while laying track, takes no clicks and can stay on with **Loads**. It is off at first, and the browser remembers your choice.
 
-**Who makes what** at the top of Markets lists each cargo, where it comes from and which industry to look for to sell it. **Inspect map** and each station say the same. They do not list cities, so finding a buyer is up to you.
+**Who makes what** at the top of Markets lists each cargo, where it comes from and which industry to look for to sell it. **Inspect** and each station say the same. They do not list cities, so finding a buyer is up to you.
 
 **What to ship** at the top of Trains lists everything your track can carry now. Each row estimates receipts for a one-car round trip with the chosen engine, ranked by receipts per second, with the time it stands at both ends counted. It uses the current queue up to capacity for each direction, with the full-car quote beside it. It leaves out replenishment, competing pickups, waits and costs. A mill or workshop with nothing to send names the cargo it needs. Choosing a line plans a new train. Freight that needs more track is listed below.
 
@@ -862,6 +872,18 @@ A train's page shows its type, its stops and their cars, and each can be changed
 A bar at the foot of the window says what happened. **Undo** takes back the last change, then the one before it, for as long as you stay on that train's page. It does not bring back a load that is gone. If the new route does not work yet, such as the same town twice in a row, the bar says why and the train keeps its old route until it does. If a load aboard would be lost, the bar says which, and nothing changes until you choose **Change anyway**.
 
 To change several trains at once, use **Change route of all** in the list. It costs nothing, but new cars take [time](#trains-and-routes) to couple. Loads the new route still carries stay aboard and keep their pickup time. A moving train also delivers at the station ahead, even if the new route drops it. Loads for towns that are not on the new route are lost, and their buyers' orders reopen. A waiting train keeps what it loaded at this station only if the new route keeps a car for it here and takes it to the same town. The rest goes back to the station. The change is refused if the loads aboard would push the train past eight cars, or if no track leads from the train to the first stop of a route that does not include its station.
+
+### Sending a train elsewhere
+
+A train can be sent to any station of your railroad at any time, out of turn. Use **Go here now** on one of its stops, or **Send to…** for a station off its route.
+
+- A train on the line turns where it is, at the next square. It never goes past a signal that has not let it by.
+- A train at a station leaves as soon as its cars are ready, without waiting for loads.
+- Where it arrives it sells whatever that town buys, wherever the load was bound.
+- If the town is on its route it carries on from that stop. Otherwise it goes on to the stop it had next.
+- A train that has broken down cannot be sent. Changing the route of a moving train calls the order off.
+
+The original's manual has this under Changing Destinations and Priority Orders (M 76–77): a train goes to another scheduled stop, or to a city off its list, and then takes up its route where it left off. Turning at once on the line is our reading, because the manual does not say when the order takes effect.
 
 ### How pay is set
 
@@ -969,9 +991,11 @@ A collision has the same price as a lost bridge: the engines, cars and cargo are
 
 ### A changing map
 
-From the third year on, towns grow and industries come and go. All of it happens in January.
+Towns grow and industries come and go. All of it happens in January, industries from the third year on.
 
-- **Towns.** The town that received your last load of the year may grow, and so may one town picked at random. Growth adds 0.4 of a carload of riders a year and 0.3 of one of mail, once the town is past its [village blocks](#what-there-is-to-carry). The larger the town, the less often it grows, and 20 is the most. The map adds a house for every two steps.
+- **Cities of the large maps** follow their size in history, from the first January. A city behind its history adds a square with a chance of 35%, or 80% if a delivery was paid for there that year. A served city that has caught up adds one with a chance of 25%, until it is four ahead of its history. A city not yet founded appears in its year.
+- **Towns of the small maps** grow from the third year. The town that received your last load of the year may grow, and so may one town picked at random. The larger the town, the less often it grows.
+- **What growth brings.** No town passes size 20. Each step adds a square to the town on the map. Up to size three it is one more village square, 0.15 of a carload of riders a year and 0.05 of mail. Past three an old village square also turns to city, so a step adds 0.4 of riders and 0.3 of mail, where the squares are in the station's area.
 - **Industries.** On the small maps, in at most one January out of six an industry opens near a town, closes, or becomes another kind. The last of each kind stays, and so do the farms, camps and mines with a name of their own. The news under the map says what happened. Open it to read the last twelve reports.
 
 A route stays as it is when a supplier or buyer on it closes. Loads already under way are still paid for, and what is left in stock can be hauled away. After that the cars run empty, without waiting, until you change the route. The train list says which trains need it.
@@ -1013,9 +1037,9 @@ England has its own set. It opens with coal mines, steel mills, factories, harbo
 
 ### What a town buys
 
-On a small map every town buys passengers, mail and the town goods. On a large one it depends on the size of the towns a station serves, added together:
+On a small map every town buys passengers, mail and the town goods. On a large one it depends on the number of town squares in a station's area:
 
-| Size | Buys |
+| Squares | Buys |
 | --- | --- |
 | Under 3 | Only what its own works and harbors use |
 | 3 | Passengers too |
@@ -1104,12 +1128,10 @@ Australia starts with sheep farms, farms, flour mills, logging camps, sawmills, 
 | Oil port | | Oil | 1954 |
 | Refinery | Oil | Fuel | 1954 |
 
-South Africa starts with logging camps, sawmills, wagon works, sheep farms, farms, flour mills, sugar farms, sugar mills, jam factories, vineyards, wineries, harbors, diamond mines and ore mines. These come later:
+South Africa starts, in 1886, with logging camps, sawmills, wagon works, sheep farms, farms, flour mills, sugar farms, sugar mills, jam factories, vineyards, wineries, harbors, diamond mines, ore mines, coal mines and gold mines. A game from 1870 has no coal mines until 1880 and no gold mines until 1886. These come later:
 
 | Industry | Takes | Makes | Arrives |
 | --- | --- | --- | ---: |
-| Coal mine | | Coal | 1880 |
-| Gold mine | | Metal | 1886 |
 | Woolen mill | Wool | Textiles | 1891 |
 | Orchard | | Fruit | 1892 |
 | Cattle ranch | | Livestock | 1899 |
@@ -1157,7 +1179,7 @@ It is very slow: about 10 mph, whatever engine is aboard. Use it where the way a
 
 ### Hills and grades
 
-You lay every square of a line on the **Build** tab. Drag from the end of the line, tap the next square, or hold Shift with a direction key. Going back over the line takes it up. Nothing is paid until you press Build track. A line can start and end on any land, and can branch off your own track. Until your first train runs, the game keeps back the price of an engine and of any depots you still need.
+You lay every square of a line on the **Build** tab. Drag from the end of the line, tap the next square, or hold Shift with a direction key. Going back over the line takes it up. Nothing is paid until you press Build track. A line can start and end on any land, and can branch off your own track, though not in the middle of a bridge or ferry: Build answers "Track cannot branch off on a bridge or ferry." Until your first train runs, the game keeps back the price of an engine and of any depots you still need.
 
 Trains slow down on every climb and lose nothing on the level or going down (M 51). While you survey, the numbers on the map are heights. One step up over one tile is a grade of 1%, and a diagonal is a little gentler. Bridges are level.
 
@@ -1326,22 +1348,22 @@ The game never mentions these. They are in [surprises.ts](../src/surprises.ts), 
 
 As in the original (M 107–110, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)), a rival has money, stations and track, but its trains are only figures. It takes no cargo or riders from you. The numbers below are ours.
 
-- None appears in the first year. After that, once you have a station, one opens with $900,000 in one month in six, if it can find and afford a line between two towns nobody serves.
-- Each month it earns `20 × distance × the two towns' demand`, up to $5,000, for each route in normal [times](#the-economy), halved if either end is in a rate war. On a large map the 20 is 30, but what one town sends counts only if the other is [large enough to buy](#what-a-town-buys) passengers. There a rival's line earns about what a passenger and a mail train would.
-- It pays the upkeep you pay: for each piece of track, each depot and a train on each route, taken as two cars behind an engine ten years old. Interest on its bonds is due each December, and 12% of any overdraft.
+- None appears in the first year. After that, once you have a station, one opens with $900,000 with a chance of one month in 24, so about every two years, if it can find and afford a line between two towns nobody serves.
+- Each month it earns, for each route in normal [times](#the-economy), `30 × distance × the two towns' demand` up to $5,000 on a large map, and `60 ×` up to $10,000 on a small one, halved if either end is in a rate war. Demand counts only the squares a depot in the middle of each town would take in. What one town sends counts only if the other is [large enough to buy](#what-a-town-buys) passengers. A route earns about what a passenger and a mail train would.
+- It pays the upkeep you pay: for each piece of track, each depot and two trains on each route, each taken as two cars behind an engine ten years old. Interest on its bonds is due each December, and 12% of any overdraft.
 - It opens and builds only lines that should earn more than their upkeep, except in a fight. So where towns are small, as in South Africa in 1870, no rival may appear for years.
 - Its bonds cost it what [yours cost you](#bonds-stock-and-takeovers): each new one more than the last.
-- In one month in three it looks to expand, or one in twelve on a large map. It needs the price of the line, a depot and $40,000 for trains, and keeps $100,000 back.
+- Each month it may look for a line to build. On a large map the chance is one in 24 if it is friendly and one in 16 if it is cutthroat, and on a small map one in 12 and one in six. It needs the price of the line, a depot and $80,000 for two trains, and keeps $100,000 back.
 - On a large map it sells a bond when one would make up the money for a line that earns more than the interest. It owes three at most. So a good town may be gone if you wait until you have saved for it.
 - Friendly rivals leave your towns alone. Cutthroat ones also build into yours, preferring a fight one time in four or when no empty town will do.
 - A cutthroat rival leaves a town alone for the first two years after your station opens there, and for two years after you win it.
 - A cutthroat rival picks its fights among the half of your towns where the fewest of your trains call. On the large maps it also looks for one about once in four years, beside its other building.
-- It has [stockholders](#the-stockholders), who judge it at each meeting by the same rule as yours, once it has had a whole fiscal period. After five net bad meetings they close it. Its towns are then free, a rate war with it ends, and you are paid for your shares from what is left. The Rivals tab warns from the third. They have no say while the company holds half of its own shares or you control it.
+- It has [stockholders](#the-stockholders), who judge it at each meeting by the same rule as yours, once it has had a whole fiscal period. After five bad meetings on balance they close it. Its towns are then free, a rate war with it ends, and you are paid for your shares from what is left. The Rivals tab warns from the third. They have no say while the company holds half of its own shares or you control it.
 - Rivals of both kinds fight each other. One time in four, one that is building looks first at the towns of another that is two years old or more. Lines into the town then earn half for both. Each side's service counts by its lines there, and by one extra train at $1,000 a month while it can afford a year of it. The council decides as in [a rate war](#a-rate-war), and at the latest at its fourth meeting, for the side with more service. The loser leaves the town, and closes if it has no line left. You cannot build in the town meanwhile.
 - A rival may buy up another that is at least four years old and that you do not control. It must have the money for more than half of the shares, at the prices you would pay, and the company must be worth it. It takes over the towns, track, money, bonds and fights. You are paid for your shares at the last price, and other holders get new shares in the buyer.
 - A company that has closed or been bought can open again.
 
-Railroads cannot share or cross track. They meet only in a station. To build into a town a rival serves, end your line on its station tile and place your station there. The Build tab warns that this starts a rate war, even against a friendly rival.
+Railroads cannot share or cross track. They meet only in a station. Neither you nor a rival can branch track off in the middle of a bridge or ferry. To build into a town a rival serves, end your line on its station tile and place your station there. The Build tab warns that this starts a rate war, even against a friendly rival.
 
 ### A rate war
 
@@ -1356,7 +1378,7 @@ The **Rivals** tab shows the latest news, each company with its towns and cash, 
 
 ### Holding a contested town
 
-Five trial games were run on each of two lines, with a rival that had one route to the town, second track, and the vote taken over the second fiscal period:
+Five trial games were run on each of two lines, with a rival that had one route to the town, second track, and the vote taken over the second fiscal period. They were run before 2026-12-27, when station reach and the supply of small maps changed, and have not been run again, so the shares may be different now:
 
 | What served the town | Pine Ridge to Mill Creek | Baltimore to Philadelphia, 1830 | With two extra rival trains |
 | --- | --- | --- | --- |
@@ -1406,7 +1428,17 @@ That leaves $535,200. Five purchases, $354,900, already make the job safe from s
 
 At the end of each [fiscal period](#the-calendar-and-the-books) the price is set again: net worth plus 2.5 times the period's receipts, divided by the shares, and never below $1. Net worth is cash, stations, shops, towers, track and engines at what they cost, plus what your shares would sell for, less $500,000 a bond.
 
-The stockholders keep a running average, seven parts old and one part the new price. They take how far the price is above that average, divided by the number of meetings so far up to four. At 10% or more their patience recovers by one step. Above 2% nothing changes. Otherwise they lose one. After three net bad meetings they warn you. After five they replace you and the game ends, unless your treasury holds half of the shares.
+The stockholders want the railroad to grow. They keep a running average, half the old average and half the new price, so it soon catches up with a price that stands still. They take how far the price is above that average.
+
+| Above the average | They are | Patience |
+| --- | --- | --- |
+| 2% or less | angry | loses one step |
+| More than 2% | worried | no change |
+| More than 4% | uneasy | no change |
+| More than 6% | pleased | recovers one step |
+| More than 15% | delighted | recovers one step |
+
+A price lower than at the last meeting never pleases them: they are uneasy at best. Good years are not saved up, so their anger never falls below none, and the number of meetings so far makes no difference. When they are angry the news adds that they want the railroad to grow. After three bad meetings on balance they warn you. After five they replace you and the game ends, unless your treasury holds half of the shares. A railway that stops growing will in time be in this position, however much money it has.
 
 A price of $100 or more splits every share in two.
 

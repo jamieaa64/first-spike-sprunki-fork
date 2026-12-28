@@ -311,12 +311,11 @@ const train = computed(
 </template>
 <style scoped>
 .moment {
-  position: fixed;
-  /* Above the line for messages. */
-  bottom: max(3vh, 64px);
-  left: calc(50% - 182px);
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
   transform: translateX(-50%);
-  width: min(560px, calc(100vw - 32px));
+  width: min(560px, calc(100% - 32px));
   margin: 0;
   background: #122f2b;
   color: #fff4d1;
@@ -362,43 +361,24 @@ button {
   height: 2px;
   transform-origin: left;
 }
-@media (max-width: 970px) {
-  .moment {
-    left: 50%;
-  }
-}
-/* On a small screen, as low as it goes while there is no message. */
-@media (max-width: 900px), (max-height: 500px) {
-  main:has(~ .message.empty) .moment:not(.docked) {
-    bottom: 8px;
-  }
-}
-/* Leave the entire survey and its square readout available for placing track. */
+/* In the column beside the map, which is being drawn on. */
 .moment.docked {
   position: relative;
   inset: auto;
+  flex: none;
   transform: none;
-  width: 100%;
-  margin-top: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-.docked svg {
-  flex: 0 1 300px;
-  min-width: 0;
-  margin: auto;
+  width: calc(100% - 20px);
+  margin: 10px 10px 0;
 }
 .docked figcaption {
-  flex: 1 1 280px;
-  padding-right: 46px;
+  padding: 6px 40px 6px 10px;
 }
-.docked .progress {
-  width: 100%;
+.docked b {
+  font-size: 16px;
 }
-@media (max-width: 620px) {
-  .docked figcaption {
-    order: -1;
+@media (max-height: 800px) {
+  .docked svg {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -25,8 +25,10 @@ const props = defineProps<{
   sim: Simulation
   state: State
   areas: Catchment[]
+  // The station whose page is open beside the list.
+  selected?: number
 }>()
-const emit = defineEmits<{ view: [i: number] }>()
+const emit = defineEmits<{ view: [i: number]; locate: [i: number] }>()
 
 const step = 25
 const most = ref(step)
@@ -117,10 +119,15 @@ const region = !!props.sim.scenario.terrain
     <p v-else-if="listed.length < all.length">
       {{ listed.length }} of {{ all.length }} stations
     </p>
-    <button
+    <div
       v-for="d in listed.slice(0, most)"
       :key="d.i"
+      class="entry"
+      :class="{ on: d.i === selected }"
+    >
+    <button
       class="row line"
+      :aria-current="d.i === selected || undefined"
       @click="emit('view', d.i)"
     >
       <span class="depot"
@@ -138,6 +145,14 @@ const region = !!props.sim.scenario.terrain
         ><em v-if="d.troubles.length">{{ d.troubles.join(' · ') }}</em></span
       ><span>{{ d.trains }} {{ d.trains === 1 ? 'train' : 'trains' }}</span>
     </button>
+    <button
+      class="locate"
+      :aria-label="'Show ' + d.name + ' on the map'"
+      @click="emit('locate', d.i)"
+    >
+      Show on map
+    </button>
+    </div>
     <button v-if="listed.length > most" @click="most += step">
       Show more · {{ listed.length - most }} left
     </button>

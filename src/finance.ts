@@ -68,25 +68,22 @@ export function saleValue(price: number, open: number, held: number) {
   return sum
 }
 
-// Stockholders compare the price with its average over recent periods. The
-// first periods count in full, later ones less. A price below the last one
-// never pleases them.
+// Stockholders want growth. They compare the price with a running average that
+// soon catches up with one that stands still. A price below the last one never
+// pleases them, and past success buys no patience for later.
 export function judge(
   { average, anger }: Holders,
   price: number,
-  met: number,
   last: number,
 ) {
-  const next = (average * 7 + price) / 8
-  const growth = ((price / next - 1) * 100) / Math.min(4, Math.max(1, met))
+  const next = (average + price) / 2
+  const growth = (price / next - 1) * 100
   const moods = ['angry', 'worried', 'uneasy', 'pleased', 'delighted'] as const
-  const level = [2, 5, 10, 25].filter((n, i) =>
-    i < 2 ? growth > n : growth >= n,
-  ).length
+  const level = [2, 4, 6, 15].filter((n) => growth > n).length
   const mood = moods[price < last ? Math.min(level, 2) : level]
   const change =
     mood === 'angry' ? 1 : mood === 'pleased' || mood === 'delighted' ? -1 : 0
-  return { average: cents(next), anger: anger + change, mood }
+  return { average: cents(next), anger: Math.max(0, anger + change), mood }
 }
 // They warn at three and replace the president at five.
 export const warning = 3

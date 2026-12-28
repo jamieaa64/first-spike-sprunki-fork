@@ -219,7 +219,8 @@ test('restore refuses a place on the way that makes no sense', () => {
     (t) => (t.via = 0.5),
     (t) => (t.via = 99),
     (t) => (t.via = pine),
-    (t) => (t.type = 'limited'),
+    (t) => (t.sent = 99),
+    (t) => delete t.sent,
     (t) => (t.type = 'toString'),
   ]) {
     const bad = structuredClone(s)

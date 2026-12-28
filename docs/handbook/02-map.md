@@ -4,7 +4,7 @@
 
 ## The ground
 
-Point at a square, tap it in Inspect map, or move the square cursor with the arrow keys. The strip under the map says what is there.
+Point at a square, tap it in Inspect, or move the square cursor with the arrow keys. The strip under the map says what is there.
 
 Grid shows the edges of the squares. While you build, the numbers on the ground are heights.
 
@@ -21,6 +21,8 @@ Grid shows the edges of the squares. While you build, the numbers on the ground 
 
 ## Towns, stations and rivals
 
+Each step of a town’s size is a square of its own. A village square has two cottages in the open, and a city square is paved and full of buildings. A town’s squares are scattered around its marker, more of them near it. From far out they show as small dots and solid ones.
+
 A small square marks a town or an outlying place. Once you have a station there it gets a red roof. A rival’s station has the rival’s color on its roof, and its track is drawn in that color too.
 
 A P on a station means a priority shipment can be picked up there, and a D is where it must go. A ½ means a rate war.
@@ -36,6 +38,8 @@ Choose a single freight beside either button to mark only that one.
 ## Moving around
 
 Drag to move the map. Scroll or pinch to zoom, or use the − and + buttons. Whole map shows all of it.
+
+Over the map the wheel zooms. Over the panel beside it, the wheel scrolls the panel.
 
 Far out, the map shows only names, track, trains and land. Goods and waiting loads appear closer in. A small overview in the corner frames what you see; choose a spot in it to go there.
 

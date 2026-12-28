@@ -24,7 +24,11 @@ Shares trade 10,000 at a time. Buying pushes the price up and selling pushes it 
 
 Every two years a fiscal period ends. A card gives the news, Books shows the two-year report, and the share price is set from what you own and what you took in.
 
-The stockholders judge it. After three poor meetings on balance they warn you, and after five they replace you and the game ends.
+The stockholders judge it, and what they want is growth. A share price well up since they last looked pleases them. One that stands still angers them, however much cash you hold, and one that has fallen never pleases.
+
+Past success buys no patience for later. To keep them content, keep finding new towns and traffic. A larger station, more trains and new industry help too where there is traffic for them.
+
+After three poor meetings on balance they warn you, and after five they replace you and the game ends. Holding half of your own shares stops that.
 
 ## Going broke
 

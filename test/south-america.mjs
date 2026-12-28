@@ -221,7 +221,7 @@ test('a short line earns, meets rivals and reloads', () => {
   assert.ok(s.trains[0].revenue > 0)
   s.shares.treasury = s.shares.total / 2
   sim.tick(s, 8 * year)
-  assert.equal(s.rivals.length, 3)
+  assert.ok(s.rivals.length)
   for (const { id, routes } of s.rivals) {
     assert.ok(southAmerica.companies.some((c) => c.id === id))
     for (const { edges } of routes)

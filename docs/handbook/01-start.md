@@ -8,6 +8,8 @@ You run a railway on Eastern USA, starting in 1830. You lay track, put stations 
 
 You can go broke. You can also be replaced by your stockholders or bought out by a rival. Nothing here promises that a line will pay.
 
+Your stockholders want the railway to grow. A few lines that pay are a start, not the end of the job.
+
 Lessons, in the Menu, let you try the basics on a small map, one step at a time.
 
 The game opens paused. Look around, build, then choose 1×, 2× or 5× to start the clock. You can build and buy while it is paused.

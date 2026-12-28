@@ -68,6 +68,9 @@ export type Train = {
   // route it can be nowhere on the list. Then it is -1 at a station, or -2 on
   // the way to one, and stop 0 comes next.
   at: number
+  // A station the player sent it to out of turn, or -1. It can be off the route,
+  // which the train takes up again from there.
+  sent: number
   moving: boolean
   // The station or signal tower a moving train last passed or stopped at, and
   // the second it began to wait there for the next block. Null while it runs.
@@ -119,6 +122,15 @@ export function couple(aboard: Car[], listed: Traffic[], drop = false): Car[] {
     else cars.push({ cargo, load: null })
   }
   return cars
+}
+// The cars a train without any takes on at a stop. One that lists none keeps the
+// same cars, so they are those of the last stop before it that says.
+export function firstCars(stops: Pick<Stop, 'cars' | 'drop'>[], i: number) {
+  for (let n = 0; n < stops.length; n++) {
+    const { cars, drop } = stops.at(i - n)!
+    if (cars.length || drop) return drop ? [] : cars
+  }
+  return []
 }
 // Seconds to change the cars: one for each car swapped, added or left behind.
 // Cars are free, as in the original, but changing them takes time.

@@ -12,12 +12,13 @@ test('every map square agrees with terrain, sites and station reach', () => {
     const tiles = board(sim, s)
     assert.equal(tiles.length, map.rows * map.cols)
     assert.deepEqual(board(sim, s), tiles)
-    tiles.forEach(({ ground, level, site, houses }, p) => {
+    tiles.forEach(({ ground, level, site, town, block }, p) => {
       assert.ok(ground)
       assert.equal(ground === 'River', sim.water(p))
       assert.equal(level, sim.height(p))
       assert.equal(site?.id, s.sites.find((a) => a.p === p)?.kind)
-      if (houses) assert.ok(!site && !sim.water(p))
+      // A works can stand in the middle of its town.
+      if (block) assert.ok((!site || town) && !sim.water(p))
     })
     const a = sim.towns[0].p
     assert.ok(sim.build(s, [a, sim.towns[1].p]))
@@ -27,6 +28,20 @@ test('every map square agrees with terrain, sites and station reach', () => {
     s.sites = s.sites.slice(1)
     assert.equal(board(sim, s)[plot].site, undefined)
   }
+})
+
+test('a city shows a square for each step of its size', () => {
+  const sim = createSimulation(valley)
+  const s = sim.fresh()
+  const town = 0
+  const count = (size) => {
+    for (const i of s.people.keys()) s.people[i] = i === town ? size : 0
+    const seen = board(sim, s).filter((t) => t.block)
+    return ['village', 'city'].map((k) => seen.filter((t) => t.block === k).length)
+  }
+  assert.deepEqual(count(2), [2, 0])
+  assert.deepEqual(count(3), [3, 0])
+  assert.deepEqual(count(9), [3, 6])
 })
 
 test('a station lists what is waiting to be picked up', () => {

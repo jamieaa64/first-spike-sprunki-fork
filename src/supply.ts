@@ -19,26 +19,36 @@ const lean: Partial<Record<Cargo, number>> = {
   Chemicals: 96,
 }
 export const siteYield = (cargo: Cargo) => yearly(lean[cargo] ?? 128)
-// Each point of a town's size is a block. On a large map the first three are
-// village blocks and the rest city blocks, which send far more, as in R. A square
-// of a small map stands for several, so its towns are all city.
+// Each point of a town's size is a block. The first three are village blocks and
+// the rest city blocks, which send far more, as in R.
 export const villageBlocks = 3
-const villages = (span: number) => (span > 1 ? 0 : villageBlocks)
+// The village and city squares in some area.
+export type Blocks = { village: number; city: number }
+export const squareCount = ({ village, city }: Blocks) => village + city
+export const blocksOfTown = (size: number): Blocks => ({
+  village: Math.min(size, villageBlocks),
+  city: Math.max(0, size - villageBlocks),
+})
+export const placeKind = (size: number) =>
+  size <= villageBlocks
+    ? 'Village'
+    : size < 6
+      ? 'Town'
+      : size < 9
+        ? 'City'
+        : 'Large city'
 export const mailYield = yearly(24)
 export const riderYield = yearly(32)
 export const villageMail = yearly(4)
 export const villageRiders = yearly(12)
-const blocks = (size: number, span: number, village: number, city: number) =>
-  Math.min(size, villages(span)) * village +
-  Math.max(0, size - villages(span)) * city
-// A town's riders, counted in city blocks.
-export const cityBlocks = (size: number, span = 1) =>
-  blocks(size, span, villageRiders / riderYield, 1)
-// What the people of one town send, in carloads for each year.
-export const townMail = (size: number, span = 1) =>
-  blocks(size, span, villageMail, mailYield)
-export const townRiders = (size: number, span = 1) =>
-  blocks(size, span, villageRiders, riderYield)
+// The riders of some squares, counted in city squares.
+export const cityBlocks = ({ village, city }: Blocks) =>
+  (village * villageRiders) / riderYield + city
+// What their people send, in carloads for each year.
+export const townMail = ({ village, city }: Blocks) =>
+  village * villageMail + city * mailYield
+export const townRiders = ({ village, city }: Blocks) =>
+  village * villageRiders + city * riderYield
 export const month = normalYear / 12
 
 // Whole loads that appear in this second, spread evenly over the year.
@@ -62,21 +72,17 @@ export const wasted = (n: number, share: number, second: number) => {
 export type Yield = Partial<Record<Traffic, number>>
 export function yields(
   area: Catchment,
-  // The size of each town served.
-  sizes: number[],
-  // How much of it a station of this size draws.
-  draw = 1,
-  // On a small map a site stands for as many as its square spans.
-  span = 1,
+  // The town squares in the station's area.
+  people: Blocks,
+  // A small map has few farms and mines, so each gives twice as much there.
+  rich = 1,
 ): Yield {
   const made: Yield = {}
   for (const { input, output } of area.sites)
-    if (!input && output) made[output] = (made[output] ?? 0) + siteYield(output) * span
-  if (sizes.some(Boolean)) {
-    const sum = (send: typeof townMail) =>
-      draw * sizes.reduce((total, size) => total + send(size, span), 0)
-    made.Mail = sum(townMail)
-    made.Passengers = sum(townRiders)
+    if (!input && output) made[output] = (made[output] ?? 0) + siteYield(output) * rich
+  if (squareCount(people)) {
+    made.Mail = townMail(people)
+    made.Passengers = townRiders(people)
   }
   return made
 }

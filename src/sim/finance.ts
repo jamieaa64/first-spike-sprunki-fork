@@ -392,7 +392,6 @@ export function createFinance(
         const { average, anger } = judge(
           rival.holders,
           rival.shares.price,
-          Math.floor(age / periodMonths),
           last,
         )
         rival.holders = { average, anger }
@@ -425,7 +424,6 @@ export function createFinance(
     const { average, anger, mood } = judge(
       s.holders,
       price,
-      month / periodMonths,
       before,
     )
     s.shares.price = price
@@ -442,7 +440,7 @@ export function createFinance(
       price.toFixed(2) +
       '. Stockholders are ' +
       mood +
-      '.'
+      (mood === 'angry' ? '. They want the railroad to grow.' : '.')
     const divided = split(s.shares)
     if (divided) {
       s.holders.average = cents(average / 2)

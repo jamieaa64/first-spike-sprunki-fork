@@ -1039,10 +1039,24 @@ export const territory: Scenario = {
     site(40, 17, mine),
   ],
 }
-const settlements = (cities: typeof east.cities, since: number) =>
-  cities.map(([id, name, col, row, founded, sizes]) =>
-    town(id, name, col, row, sizes[0], { founded, since, sizes }),
-  )
+// A city's size in a year. It is 0 until the city is founded.
+const sizeIn = (
+  { founded, since, sizes }: { founded: number; since: number; sizes: number[] },
+  year: number,
+) =>
+  founded > year
+    ? 0
+    : Math.max(1, Math.round(historicSize(sizes, year - since)))
+// Their figures begin in `since`, which may be before the map's first year.
+const settlements = (
+  cities: typeof east.cities,
+  since: number,
+  year = since,
+) =>
+  cities.map(([id, name, col, row, founded, sizes]) => {
+    const history = { founded, since, sizes }
+    return town(id, name, col, row, sizeIn(history, year), history)
+  })
 // The eastern half of North America, from real terrain and real cities.
 export const eastern: Scenario = {
   id: 'eastern-usa',
@@ -1399,7 +1413,8 @@ export const southAfrica: Scenario = {
   rows: 192,
   seed: 1870,
   cash: 1000000,
-  year: 1870,
+  // Hardly any line between two towns pays in 1870. See docs/balance.md.
+  year: 1886,
   secondsPerMonth: 20,
   rivals: 3,
   hint: 'Join two towns a short way apart, or take timber to a sawmill nearby.',
@@ -1408,7 +1423,7 @@ export const southAfrica: Scenario = {
   river: () => -1,
   hills: () => false,
   knolls: [],
-  towns: settlements(cape.cities, 1870),
+  towns: settlements(cape.cities, 1870, 1886),
   places: [],
   sites: [],
 }
@@ -1778,7 +1793,7 @@ export const india: Scenario = {
   places: [],
   sites: [],
 }
-// The same map in a later year. Its cities have the size they had by then.
+// The same map in another of its first years. Its cities have the size they had by then.
 // Prices never change, so the opening cash is the same.
 export function startingIn(scenario: Scenario, year: number): Scenario {
   if (year === scenario.year || !scenario.starts?.includes(year)) return scenario
@@ -1791,13 +1806,7 @@ export function startingIn(scenario: Scenario, year: number): Scenario {
         : scenario.currency,
     towns: scenario.towns.map((t) => ({
       ...t,
-      demand:
-        !t.history || t.history.founded > year
-          ? 0
-          : Math.max(
-              1,
-              Math.round(historicSize(t.history.sizes, year - t.history.since)),
-            ),
+      demand: t.history ? sizeIn(t.history, year) : 0,
     })),
   }
 }

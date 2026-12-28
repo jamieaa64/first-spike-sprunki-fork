@@ -1,4 +1,5 @@
 // Placing and enlarging stations, and the shops in them.
+import { squareCount } from '../supply.ts'
 import { noTally } from '../supply.ts'
 import {
   stationSize,
@@ -40,6 +41,8 @@ export function createStations({
   rivalAt,
   settled,
   settledWithin,
+  middlesWithin,
+  squaresWithin,
   nearest,
   nameOf,
   areaOf,
@@ -90,7 +93,7 @@ export function createStations({
   // area. One in open country gets a name of its own, after the others.
   function slotFor(s: State, p: number, reach: number) {
     if (settled(s, near(p))) return near(p)
-    const [town] = settledWithin(s, p, reach)
+    const [town] = middlesWithin(s, p, reach)
     if (town !== undefined) return town
     const [place] = towns
       .flatMap((t, i) => (settled(s, i) && gap(p, t.p) <= reach ? [i] : []))
@@ -154,10 +157,10 @@ export function createStations({
     return {
       town,
       name: !onMap ? '' : (towns[town]?.name ?? countryName(s, p)),
-      // The towns it would serve, and their people.
+      // The towns it would serve, and how many of their squares.
       serves: onMap ? settledWithin(s, p, reach) : [],
       people: onMap
-        ? townsWithin(p, reach).reduce((sum, i) => sum + s.people[i], 0)
+        ? squareCount(squaresWithin(s, p, reach))
         : 0,
       cost,
       error,

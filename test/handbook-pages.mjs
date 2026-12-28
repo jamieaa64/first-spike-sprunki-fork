@@ -148,7 +148,10 @@ test('the pictures and the words use what the game draws and says', () => {
   for (const [name, color] of ground)
     assert.ok(map.includes(`'${name}': '${color}'`) || map.includes(`${name}: '${color}'`), name)
   // Buttons and labels the text names.
-  const screen = ['App.vue', 'TrainList.vue', 'Carry.vue', 'Intro.vue', 'ShipList.vue', 'RouteEditor.vue']
+  const screens = readdirSync(new URL('../src/screens/', import.meta.url))
+    .filter((name) => name.endsWith('.vue'))
+    .map((name) => 'screens/' + name)
+  const screen = ['App.vue', 'TrainList.vue', 'Carry.vue', 'Intro.vue', 'ShipList.vue', 'RouteEditor.vue', ...screens]
     .map(source)
     .join(' ')
     .replace(/\s+/g, ' ')
@@ -169,7 +172,7 @@ test('the pictures and the words use what the game draws and says', () => {
     'Earlier copies',
     'Save to file',
     'Load from file',
-    'Inspect map',
+    'Inspect',
     'Whole map',
     'At once, even if empty',
     'With at least one load',

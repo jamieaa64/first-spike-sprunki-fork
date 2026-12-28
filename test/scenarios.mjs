@@ -32,27 +32,28 @@ test('worlds use their own coordinates, terrain, industries and saves', () => {
   delete s.scenarioId
   assert.throws(() => a.restore(JSON.stringify(s)), /different scenario/)
 })
-test('Cedar Bend can be won from starting cash through freight operations alone', () => {
+test('Cedar Bend can be won from starting cash, with people as well as freight', () => {
   // In some games an industry on this line closes, and the player must react.
   const sim = createSimulation(bend),
     s = sim.fresh(bend.cash, 2)
   // Rivals take towns, and track, that this plan needs.
   s.competition = 'off'
+  const year = 240
   // The next line waits until it can be paid for.
   const route = (a, b, cargo) => {
     const ends = [sim.towns[a].p, sim.towns[b].p]
-    const price = () => sim.survey(s, ends, 'masonry').cost + 50000
-    while (s.cash < price() && s.time < 20 * 240) sim.tick(s, 5)
+    const price = () => sim.survey(s, ends, 'masonry').cost + 90000
+    while (s.cash < price() && s.time < 35 * year) sim.tick(s, 5)
     // Stone, so that floods seldom stop the trains.
-    assert.ok(sim.build(s, ends, 'masonry'))
-    assert.ok(sim.dispatch(s, shuttle(a, b, cargo), 'american'))
+    assert.ok(sim.build(s, ends, 'masonry'), a + ' to ' + b)
+    const mixed = shuttle(a, b, 'Passengers')
+    for (const { cars } of mixed) cars.push('Mail')
+    assert.ok(sim.dispatch(s, mixed, 'american'))
+    if (cargo) assert.ok(sim.dispatch(s, shuttle(a, b, cargo), 'american'))
   }
   route(1, 2, 'Timber')
-  sim.tick(s, 900)
   route(2, 4, 'Lumber')
   route(4, 6, 'Furniture')
-  sim.tick(s, 1500)
-  assert.ok(sim.objective(s).delivered >= 10)
   assert.ok(!sim.objective(s).won)
   for (const [a, b] of [
     [0, 1],
@@ -60,8 +61,10 @@ test('Cedar Bend can be won from starting cash through freight operations alone'
     [5, 4],
     [7, 6],
   ])
-    route(a, b, 'Mail')
-  sim.tick(s, 480)
+    route(a, b)
+  while (!sim.objective(s).won && !s.ending && s.time < 39 * year) sim.tick(s, 5)
+  assert.equal(s.ending, null)
+  assert.ok(s.time < 30 * year, String(s.time / year))
   assert.ok(sim.objective(sim.restore(JSON.stringify(s))).won)
 })
 

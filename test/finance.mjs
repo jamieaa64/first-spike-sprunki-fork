@@ -288,18 +288,25 @@ test('the economy moves once a year, by the saved seed', () => {
 test('the stockholders judge the price against its average', () => {
   assert.equal(sharePrice(800000, 100000, 100000), 10.5)
   assert.equal(sharePrice(-800000, 0, 100000), 1)
-  const at = (price, met = 1) => judge({ average: 10, anger: 2 }, price, met)
+  const at = (price, last = 10, anger = 2) =>
+    judge({ average: 10, anger }, price, last)
+  // Standing still angers them.
   assert.deepEqual(at(10), { average: 10, anger: 3, mood: 'angry' })
-  assert.deepEqual(
-    [at(10.4).anger, at(10.4).mood, at(10.4).average],
-    [2, 'worried', 10.05],
-  )
-  assert.deepEqual([at(10.7).anger, at(10.7).mood], [2, 'uneasy'])
-  assert.deepEqual([at(11.5).anger, at(11.5).mood], [1, 'pleased'])
+  assert.deepEqual(at(10.7), { average: 10.35, anger: 2, mood: 'worried' })
+  assert.deepEqual([at(11).anger, at(11).mood], [2, 'uneasy'])
+  assert.deepEqual([at(12).anger, at(12).mood], [1, 'pleased'])
   assert.deepEqual([at(14).anger, at(14).mood], [1, 'delighted'])
-  // Later periods count for less, down to a quarter.
-  assert.equal(at(11.5, 2).anger, 2)
-  assert.equal(at(16, 9).anger, at(16, 4).anger)
+  // A fall never pleases, and good years buy no patience for later.
+  assert.equal(at(14, 15).mood, 'uneasy')
+  assert.equal(at(14, 10, 0).anger, 0)
+  // One jump and then nothing ends in dismissal.
+  let holders = { average: 5, anger: 0 }
+  let meetings = 0
+  while (holders.anger < 5 && meetings < 30) {
+    holders = judge(holders, 12, 12)
+    meetings++
+  }
+  assert.ok(meetings > 5 && meetings < 12, String(meetings))
 })
 
 test('each period the shares are priced on worth and receipts', () => {
@@ -316,7 +323,7 @@ test('each period the shares are priced on worth and receipts', () => {
   assert.equal(s.shares.price, sharePrice(worth, received, 100000))
   assert.equal(
     s.holders.average,
-    Math.round(((15 * 7 + s.shares.price) / 8) * 100) / 100,
+    Math.round(((15 + s.shares.price) / 2) * 100) / 100,
   )
   assert.match(s.news.text, /Shares went from \$15\.00 to \$/)
 })

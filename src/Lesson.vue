@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
-import { advance, lessonOf, type Game } from './lesson.ts'
+import { computed, nextTick, onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import { advance, lessonOf, type Game, type Mark } from './lesson.ts'
 import type { Simulation, State } from './sim.ts'
 
-// The card of the lesson under way. It stays at the top of the window, takes no
-// room from the game's buttons and never stops anything.
+// The card of the lesson under way. It has a row of its own under the bar, and
+// never stops anything.
 const props = defineProps<{
   map: string
   sim: Simulation
@@ -87,19 +87,28 @@ const skip = () => press(() => move(place.value!.step + 1, false))
 // Draws a line around the button in question. Buttons come and go, so it looks
 // again a few times a second, which also notices a lesson ended by a new game.
 let marked: Element[] = []
+// What is beside the map is out of reach while a page covers it.
+const back = (): Mark[] =>
+  document.querySelector('.page') ? [['.screens button', 'Map']] : []
 function point() {
   if (place.value && !stored()) keep(null)
   for (const e of marked) e.classList.remove('lesson-mark')
   marked = []
   const mark = step.value?.mark
-  const find = (selector: string, words: string) =>
-    [...document.querySelectorAll(selector)].filter((e) =>
-      e.textContent!.trim().replace(/\s+/g, ' ').startsWith(words),
+  const find = ([selector, words]: Mark) =>
+    [...document.querySelectorAll(selector)].filter(
+      (e) =>
+        e.getClientRects().length &&
+        !e.closest('[inert]') &&
+        getComputedStyle(e).visibility !== 'hidden' &&
+        e.textContent!.trim().replace(/\s+/g, ' ').startsWith(words),
     )
-  if (mark) marked = find(mark[0], mark[1])
-  // It may be on a tab that is not open. Then the tab is the way to it.
-  if (mark && !marked.length && step.value!.tab)
-    marked = find('aside nav button', step.value!.tab)
+  // It may be on a page that is not open. Then the way to it is marked, one
+  // step at a time.
+  for (const way of mark ? [mark, ...(step.value!.way ?? []), ...back()] : []) {
+    marked = find(way)
+    if (marked.length) break
+  }
   for (const e of marked) e.classList.add('lesson-mark')
   check()
 }
@@ -107,32 +116,12 @@ watchEffect(() =>
   emit('squares', step.value?.squares?.(game.value) ?? []),
 )
 
-// The page scrolls and the panel stands clear of the card by its height.
-let height = -1
-function measure() {
-  const now = card.value?.offsetHeight ?? 0
-  if (now === height) return
-  height = now
-  const root = document.documentElement
-  root.style.setProperty('--lesson', now + 'px')
-  root.classList.toggle('lesson-on', now > 0)
-  // The large map fits itself to the room that is left.
-  window.dispatchEvent(new Event('resize'))
-}
-const watcher = new ResizeObserver(measure)
-watch(card, (now, before) => {
-  if (before) watcher.unobserve(before)
-  if (now) watcher.observe(now)
-  void nextTick(measure)
-})
 let timer = 0
 onMounted(() => {
-  if (card.value) watcher.observe(card.value)
   timer = window.setInterval(point, 250)
 })
 onUnmounted(() => {
   clearInterval(timer)
-  watcher.disconnect()
 })
 </script>
 
@@ -164,16 +153,14 @@ onUnmounted(() => {
 
 <style>
 .lesson {
-  position: sticky;
-  top: 0;
-  z-index: 6;
+  flex: none;
   display: flex;
   align-items: center;
   gap: 8px 24px;
-  max-height: 45vh;
-  max-height: 45dvh;
+  max-height: 34vh;
+  max-height: 34dvh;
   overflow-y: auto;
-  padding: 8px max(4vw, (100vw - 1320px) / 2);
+  padding: 8px 14px;
   background: #fbefc9;
   color: #223d35;
   border-bottom: 3px solid #b44317;
@@ -223,19 +210,10 @@ onUnmounted(() => {
   outline: 3px solid #b44317 !important;
   outline-offset: 2px;
 }
-html.lesson-on {
-  scroll-padding-top: var(--lesson);
-}
-@media (min-width: 901px) {
-  html.lesson-on aside {
-    top: calc(var(--lesson) + 8px);
-    max-height: calc(100vh - 72px - var(--lesson));
-  }
-}
 @media (max-width: 900px) {
   .lesson {
     display: block;
-    padding: 6px 4vw;
+    padding: 6px 10px;
   }
   .lesson .acts {
     justify-content: flex-start;

@@ -1,3 +1,4 @@
+import { squareCount } from './supply.ts'
 // What every place on the map makes and buys, for the Resources switch.
 import { industryType } from './growth.ts'
 import { townGoods, type Cargo, type Industry } from './market.ts'
@@ -41,9 +42,7 @@ export function wares(sim: Simulation, state: State, only: Cargo | null): Spot[]
     const built = state.stations[i] >= 0
     const p = built ? state.stations[i] : sim.towns[i].p
     const area = sim.areaOf(state, i)
-    const people = sim
-      .townsWithin(p, built ? state.reach[i] : 1)
-      .reduce((sum, town) => sum + state.people[town], 0)
+    const people = squareCount(sim.squaresWithin(state, p, built ? state.reach[i] : 1))
     const all = !state.complex && people >= moderateCity
     if (all && !only) {
       at(p).all = true

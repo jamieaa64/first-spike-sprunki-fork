@@ -1,3 +1,4 @@
+import { squareCount } from '../src/supply.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
@@ -53,7 +54,8 @@ test('riders and pay follow the station, not the middle of the town', () => {
   assert.ok(sim.layTrack(s, line))
   assert.ok(sim.placeStation(s, p, 2))
   assert.equal(s.stations[mill], p)
-  assert.equal(sim.crowd(s, mill), 6)
+  // The larger area takes in all four of its squares.
+  assert.equal(sim.crowd(s, mill), 4)
   assert.ok(sim.placeStation(s, towns[pine].p, 1))
   const pay = (state) =>
     sim.forecast(state, shuttle(pine, mill, 'Mail'), 'american').loads[0][0].pay
@@ -77,7 +79,8 @@ test('a country station that grows over a town takes on its people', () => {
   assert.deepEqual(sim.townsWithin(s.stations[i], 3), [pine, mill])
   assert.ok(sim.places(s)[pine].hidden && sim.places(s)[mill].hidden)
   assert.ok(!sim.places(s)[i].rural)
-  assert.equal(sim.crowd(s, i), 2 * (s.people[pine] + s.people[mill]))
+  assert.equal(sim.crowd(s, i), squareCount(sim.squaresWithin(s, s.stations[i], 3)))
+  assert.ok(sim.crowd(s, i) > s.people[mill])
   // Nobody waits at the towns themselves any more.
   assert.ok(!s.passengers.waiting[pine])
   sim.tick(s, 60)

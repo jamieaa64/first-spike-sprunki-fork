@@ -1,18 +1,16 @@
 // Towns, farms and stations as they stand now: names, people, markets and who
 // serves them.
-import { yields } from '../supply.ts'
+import { yields, squareCount, type Blocks } from '../supply.ts'
 import type { Traffic } from '../pay.ts'
 import { period, months, periodMonths } from '../books.ts'
 import { type Catchment, markets as makeMarkets } from '../market.ts'
 import type { Track, State } from './state.ts'
 import { seats } from '../passengers.ts'
-import { stationSize } from '../stations.ts'
 import { pace } from '../finance.ts'
 import type { LandPart } from './land.ts'
 import type { CoveragePart } from './coverage.ts'
 
 export function createPlaces({
-  span,
   terrain,
   gap,
   towns,
@@ -22,6 +20,8 @@ export function createPlaces({
   distance,
   inhabited,
   townsWithin,
+  blockAt,
+  blocksWithin,
   profile,
   profiles,
 }: LandPart & CoveragePart) {
@@ -30,8 +30,21 @@ export function createPlaces({
 
   const settled = (s: State, i: number) => !!towns[i] && inhabited(s.people, i)
 
-  const settledWithin = (s: State, p: number, reach: number) =>
+  // The towns whose middle is in an area, nearest first.
+  const middlesWithin = (s: State, p: number, reach: number) =>
     townsWithin(p, reach).filter((i) => settled(s, i))
+  // Those with any square in it.
+  const settledWithin = (s: State, p: number, reach: number) =>
+    [
+      ...new Set([
+        ...middlesWithin(s, p, reach),
+        ...blocksWithin(p, reach, s.sites, s.people).towns,
+      ]),
+    ].sort((a, b) => distance(p, towns[a].p) - distance(p, towns[b].p))
+
+  const squareAt = (s: State, p: number) => blockAt(p, s.sites, s.people)?.kind
+  const squaresWithin = (s: State, p: number, reach: number) =>
+    blocksWithin(p, reach, s.sites, s.people).blocks
 
   const isTown = (s: State, i: number) =>
     s.stations[i] >= 0
@@ -51,13 +64,14 @@ export function createPlaces({
   const spot = (s: State, i: number) =>
     s.stations[i] >= 0 ? s.stations[i] : towns[i].p
 
-  // The sizes of the towns that send their people here.
-  const sizesAt = (s: State, i: number) =>
+  // The town squares that a station takes in, or that a depot in the middle of
+  // the town would.
+  const squaresOf = (s: State, i: number): Blocks =>
     s.stations[i] >= 0
-      ? townsWithin(s.stations[i], s.reach[i]).map((town) => s.people[town])
-      : towns[i] && !taken(s, i)
-        ? [s.people[i]]
-        : []
+      ? squaresWithin(s, s.stations[i], s.reach[i])
+      : settled(s, i) && !taken(s, i)
+        ? squaresWithin(s, towns[i].p, 1)
+        : { village: 0, city: 0 }
 
   // Everything a train can stop at or a station could serve, for display. The
   // towns and places come first, then the stations away from all of them.
@@ -167,17 +181,14 @@ export function createPlaces({
       .filter((_, i) => settled(s, i))
       .reduce((t, u) => (distance(u.p, p) < distance(t.p, p) ? u : t)).name
 
-  // How many people a station draws. Larger stations draw more.
-  const draw = (reach: number) => stationSize(reach)?.riders ?? 1
-  const crowd = (s: State, i: number) =>
-    sizesAt(s, i).reduce((sum, size) => sum + size, 0) * draw(s.reach[i])
+  const crowd = (s: State, i: number) => squareCount(squaresOf(s, i))
 
-  // What a station of some size makes for each year of normal trade, by the
-  // sizes of the towns it serves.
-  const madeAt = (area: Catchment, sizes: number[], reach = 1) =>
-    yields(area, sizes, draw(reach), span)
+  // What a station makes for each year of normal trade, by the town squares in
+  // its area.
+  const madeAt = (area: Catchment, people: Blocks) =>
+    yields(area, people, terrain ? 1 : 2)
   const makes = (s: State, i: number, area = areaOf(s, i)) =>
-    madeAt(area, sizesAt(s, i), s.reach[i])
+    madeAt(area, squaresOf(s, i))
 
   // Carloads for each year at the present pace of trade.
   const yearly = (s: State, i: number) => {
@@ -191,6 +202,10 @@ export function createPlaces({
     inReach,
     settled,
     settledWithin,
+    middlesWithin,
+    squareAt,
+    squaresWithin,
+    squaresOf,
     isTown,
     taken,
     nameOf,

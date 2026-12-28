@@ -6,9 +6,9 @@
 
 On the Build tab, drag from the end of your line or tap the next square. Go back over it to take it up. Nothing is paid until you press Build track.
 
-A line can start and end on any land and can branch off your own track. Running over your own track again is free. You cannot share or cross a rival’s track.
+A line can start and end on any land and can branch off your own track, though not in the middle of a bridge or ferry. Running over your own track again is free. You cannot share or cross a rival’s track.
 
-Land in towns costs more than open country, and the middle of a large town costs the most. A line that stops at the edge of a town is cheaper, and a depot there still serves it.
+A square of a town costs more to build on than open country, and a city square most. A line that stops at the edge of a town is cheaper, and a station there serves the squares in its area.
 
 ## Hills and grades
 

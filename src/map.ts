@@ -246,6 +246,30 @@ export function launch(
     rect(a - 2, b - 4, 18, 6, '#9d4628')
     rect(a + 1, b - 7, 12, 4, '#ce6532')
   }
+  // A village square is two cottages in the open. A city square is paved and
+  // full of buildings, so a town's size shows from any distance.
+  function village() {
+    house(4, 11)
+    house(21, 22)
+  }
+  function city() {
+    rect(0, 0, size, size, '#ebe5d6')
+    rect(0, 19, size, 3, '#8b8a86')
+    rect(19, 0, 3, size, '#8b8a86')
+    const walls = ['#8f2f22', '#3f4f63', '#b5652e']
+    const lots = [
+      [1, 4, 8, 14], [10, 1, 8, 17], [23, 2, 8, 16], [32, 6, 7, 12],
+      [1, 25, 8, 14], [10, 28, 8, 11], [23, 24, 8, 15], [32, 27, 7, 12],
+    ]
+    lots.forEach(([a, b, w, h], i) => {
+      const wall = walls[i % 3]
+      rect(a, b, w, h, wall)
+      rect(a, b, w, 2, '#33302b')
+      for (let y = b + 4; y < b + h - 2; y += 4)
+        for (let x = a + 1; x < a + w - 1; x += 3)
+          rect(x, y, 2, 2, '#ffe9ae')
+    })
+  }
   // Cache the illustrated board until a town grows or industry changes.
   let painted: Board | undefined
   // Draws the squares from `left` and `top`, `wide` across and `tall` down.
@@ -311,7 +335,7 @@ export function launch(
       (_, i) => cell(left + (i % wide), top + Math.floor(i / wide)),
     )
     for (const p of squares) {
-      const { ground, level, houses, site } = tiles[p]
+      const { ground, level, block, site } = tiles[p]
       // Each square scatters its details the same way in every drawing.
       seed = ((scenario.seed + p * 7919) % 2147483646) + 1
       rand(1)
@@ -389,8 +413,8 @@ export function launch(
           if (j === 0) rect(a + 3, b - 4, 2, 2, '#fff6ba')
         }
       }
-      if (houses) house(4, 11)
-      if (houses > 1) house(21, 22)
+      if (block === 'village') village()
+      if (block === 'city') city()
       if (site) {
         // A workshop, grain barn, mine or timber yard behind the town marker.
         rect(4, 12, 32, 18, '#72533c')
@@ -440,7 +464,7 @@ export function launch(
     squares.every(
       (p) =>
         before[p].ground === tiles[p].ground &&
-        before[p].houses === tiles[p].houses &&
+        before[p].block === tiles[p].block &&
         before[p].site === tiles[p].site,
     )
   function sketch(tiles: Board) {
@@ -455,8 +479,13 @@ export function launch(
       Plain: '#c7bf80',
     }
     ctx.setTransform(sheetSize, 0, 0, sheetSize, 0, 0)
-    tiles.forEach(({ ground }, p) => {
+    tiles.forEach(({ ground, block }, p) => {
       rect(x(p), y(p), 1, 1, colors[ground])
+      if (block === 'village') rect(x(p) + 0.25, y(p) + 0.25, 0.5, 0.5, '#b5502c')
+      if (block === 'city') {
+        rect(x(p), y(p), 1, 1, '#ebe5d6')
+        rect(x(p) + 0.125, y(p) + 0.125, 0.75, 0.75, '#8f2f22')
+      }
       if (ground !== 'Mountain') return
       rect(x(p) + 0.25, y(p) + 0.35, 0.5, 0.5, '#6b6048')
       rect(x(p) + 0.375, y(p) + 0.2, 0.25, 0.3, '#e4dbc0')
@@ -575,18 +604,40 @@ export function launch(
     this.scale.setGameSize(view.width, view.height)
     texture = this.textures.createCanvas('valley', view.width, view.height)!
     this.input.addPointer(1)
+    // A turn of the wheel belongs to the part of the page it began over, even if
+    // the page slides or the pointer strays before it ends. So the map does not
+    // zoom in the middle of scrolling something else.
+    let turn: { at: number; over: 'map' | 'panel' | 'page' } | null = null
+    const settle = (event: WheelEvent) => {
+      const { target } = event
+      const over =
+        target === this.game.canvas
+          ? 'map'
+          : target instanceof Element && target.closest('aside')
+            ? 'panel'
+            : 'page'
+      const same = turn && event.timeStamp - turn.at < 250
+      turn = { at: event.timeStamp, over: same ? turn!.over : over }
+    }
+    addEventListener('wheel', settle, { capture: true, passive: true })
+    this.game.events.once('destroy', () =>
+      removeEventListener('wheel', settle, { capture: true }),
+    )
     this.game.canvas.addEventListener(
       'wheel',
       (event) => {
+        // The page goes on scrolling under the pointer. Over the map the wheel
+        // never starts to scroll it.
+        if (turn?.over === 'page' && !event.ctrlKey) return
+        event.preventDefault()
+        if (turn?.over === 'panel' && !event.ctrlKey) return
         const box = this.game.canvas.getBoundingClientRect()
         const lines = event.deltaMode === 1 ? 20 : 1
-        // At either end the page scrolls instead.
-        const zoomed = zoomTo(
+        zoomTo(
           camera.zoom * Math.exp(-event.deltaY * lines * 0.002),
           ((event.clientX - box.left) / box.width) * view.width,
           ((event.clientY - box.top) / box.height) * view.height,
         )
-        if (zoomed || event.ctrlKey) event.preventDefault()
       },
       { passive: false },
     )
@@ -1729,8 +1780,8 @@ export function launch(
     zoomOut: () => zoomTo(camera.zoom / zoomStep),
     showAll: () => zoomTo(farthest),
     // From the whole map, closes in on the player's line until nothing of the
-    // view is empty.
-    fill() {
+    // view is empty, or closer if asked.
+    fill(zoom = 0) {
       if (!wholeMap()) return
       const track = state.track
       const middle = (at: (p: number) => number, none: number) =>
@@ -1739,7 +1790,7 @@ export function launch(
           : none
       const x = middle(px, width / 2)
       const y = middle(py, height / 2)
-      camera.zoom = Math.max(view.width / width, view.height / height)
+      camera.zoom = Math.max(zoom, view.width / width, view.height / height)
       camera.x = x - view.width / camera.zoom / 2
       camera.y = y - view.height / camera.zoom / 2
       clampCamera()

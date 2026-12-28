@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { cityBlocks } from '../src/supply.ts'
 import { createSimulation, shuttle } from '../src/sim.ts'
-import { bend, eastern, southAfrica, valley } from '../src/scenarios.ts'
+import { scenarios, bend, eastern, southAfrica, startingIn, valley } from '../src/scenarios.ts'
 import { months } from '../src/books.ts'
 import {
   companies,
@@ -29,8 +30,12 @@ const gap = (p, q) =>
   Math.max(Math.abs(col(p) - col(q)), Math.abs(row(p) - row(q)))
 const distance = (a, b) =>
   (4 * Math.hypot(towns[a].x - towns[b].x, towns[a].y - towns[b].y)) / 40
+const squares = (i) => sim.squaresWithin(sim.fresh(), towns[i].p, 1)
 const income = (a, b) =>
-  routeIncome(distance(a, b), towns[a].demand + towns[b].demand)
+  routeIncome(
+    distance(a, b),
+    cityBlocks(squares(a)) + cityBlocks(squares(b)),
+  )
 // What a rival pays for a month of track, depots and trains.
 const bill = ({ routes, stations }) =>
   Math.round(
@@ -194,7 +199,7 @@ test('no rival appears in the first year or before the player has a station', ()
 test('Cedar Bend has room for two rivals and the valley for one', () => {
   const most = (scenario) => {
     const world = createSimulation({ ...scenario, secondsPerMonth: 1 })
-    const s = world.fresh(10000000, 2)
+    const s = world.fresh(10000000, 3)
     const [a, b] = world.towns
     assert.ok(world.build(s, [a.p, b.p]))
     world.tick(s, 600)
@@ -929,7 +934,7 @@ test('stockholders who lose patience close a rival, and pay out its shares', () 
 })
 
 test('on a large map no rival opens or builds a line that loses money', () => {
-  const world = createSimulation(southAfrica)
+  const world = createSimulation(startingIn(southAfrica, 1870))
   const s = world.fresh(20000000, 1)
   s.shares.treasury = s.shares.total / 2
   const at = (name) => world.towns.find((t) => t.name === name).p
@@ -987,4 +992,51 @@ test('a rival with the money for a majority takes a weaker one over', () => {
   assert.ok(buyer.stations[ironHill] >= 0 && buyer.stations[mill] >= 0)
   assert.ok(s.books.reduce((n, b) => n + b.shares, 0) > 0)
   reloads(s)
+})
+
+test('a rival never branches off in the middle of a bridge', () => {
+  for (const id of ['western-usa', 'india', 'cedar-bend']) {
+    const world = createSimulation(scenarios.find((s) => s.id === id))
+    for (const seed of [1, 2]) {
+      const s = world.fresh(20000000, seed)
+      s.competition = 'friendly'
+      s.shares.treasury = s.shares.total / 2
+      // The player's station lets rivals in.
+      s.stations[0] = world.towns[0].p
+      s.opened[0] = 0
+      world.tick(s, 20 * 12 * world.scenario.secondsPerMonth)
+      for (const { routes } of s.rivals) {
+        const pieces = new Map()
+        for (const [a, b] of routes.flatMap(({ edges }) => edges)) {
+          const piece = [a, b].sort((p, q) => p - q).join()
+          for (const p of [a, b])
+            if (world.water(p)) pieces.set(p, (pieces.get(p) ?? new Set()).add(piece))
+        }
+        for (const [p, set] of pieces) assert.ok(set.size <= 2, id + ' ' + p)
+      }
+    }
+  }
+})
+
+test('the player cannot branch off a bridge either', () => {
+  const world = createSimulation(scenarios.find((s) => s.id === 'western-usa'))
+  const wet = (p) => world.water(p) && !world.sea(p)
+  const s = world.fresh(20000000)
+  let tried = 0
+  for (let row = 5; row < world.rows - 5 && !tried; row++)
+    for (let col = 5; col < world.cols - 5 && !tried; col++) {
+      const p = world.cell(col, row)
+      const [west, east, north] = [
+        world.cell(col - 1, row),
+        world.cell(col + 1, row),
+        world.cell(col, row - 1),
+      ]
+      if (!wet(p) || [west, east].some(world.water) || world.sea(north)) continue
+      const over = world.survey(s, [west, p, east])
+      if (!world.layTrack(s, [west, p, east])) continue
+      assert.equal(over.edges.length, 2)
+      tried++
+      assert.equal(world.layTrack(s, [p, north]), false)
+    }
+  assert.equal(tried, 1)
 })

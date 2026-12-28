@@ -98,6 +98,7 @@ test('deliver once, return empty, resume from save', () => {
 test('all five towns reachable and payments independent of frame rate', () => {
   const s = fresh()
   s.competition = 'off'
+  s.cash = 5000000
   for (const [i, j, cargo] of [
     [0, 1, 'Timber'],
     [1, 2, 'Lumber'],

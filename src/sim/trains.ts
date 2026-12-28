@@ -9,6 +9,7 @@ import {
   type TrainType,
   copyStops,
   couple,
+  firstCars,
   changeTime,
   maxCars,
   readyToLeave,
@@ -65,6 +66,7 @@ export function createTrains({
   pathLength,
   covered,
   signalTrains,
+  signal,
   segment,
   service,
   startingShop,
@@ -99,6 +101,8 @@ export function createTrains({
     const at = stops.findIndex((stop) => stop.town === shop)
     const next = stops[(at + 1) % stops.length].town
     const path = pathBetween(s, shop, next)
+    // A new train is built with its cars.
+    const cars = at < 0 ? [] : couple([], firstCars(stops, at))
     const train: Train = {
       id: s.nextTrain++,
       name: '',
@@ -112,6 +116,7 @@ export function createTrains({
       stops: copyStops(stops),
       type,
       via: -1,
+      sent: -1,
       at,
       moving: false,
       last: s.stations[shop],
@@ -127,10 +132,9 @@ export function createTrains({
         s,
         path,
         engineModel(engine)!,
-        stops[at]?.cars.length ?? 0,
+        cars.length,
       ),
-      // A new train is built with its cars.
-      cars: at < 0 ? [] : couple([], stops[at].cars, stops[at].drop),
+      cars,
       revenue: 0,
       trips: 0,
       receipts: [0, 0],
@@ -167,13 +171,18 @@ export function createTrains({
   // Loading waits until the cars are changed.
   function stand(s: State, t: Train, second: number) {
     let next = t.stops[0].town
+    // One sent elsewhere waits for no more loads.
+    const away =
+      t.sent >= 0 && route(s, here(t), s.stations[t.sent]).length > 1
+    if (!away) t.sent = -1
     if (t.at >= 0) {
       const { calls, i } = itinerary(s, t)
       const stop = calls[i]
       next = calls[(i + 1) % calls.length].town
       if (t.type !== 'limited') readdress(s, t, calls, i)
       // A closed buyer can leave loads aboard for longer than was planned.
-      const cars = couple(t.cars, stop.cars, stop.drop).slice(0, maxCars)
+      const listed = t.cars.length ? stop.cars : firstCars(calls, i)
+      const cars = couple(t.cars, listed, stop.drop).slice(0, maxCars)
       t.changing = Math.min(
         longestStand,
         Math.max(0, t.changing - 1) + changeTime(t.cars, cars),
@@ -188,7 +197,7 @@ export function createTrains({
           (supplies(s, stop.town).includes(cargo) &&
             destination(s, calls, i, cargo) >= 0),
       )
-      if (t.paused || !readyToLeave(stop.wait, hopeful)) return
+      if (t.paused || (!away && !readyToLeave(stop.wait, hopeful))) return
     } else {
       t.changing = 0
       t.cars = t.cars.filter((car) => car.load)
@@ -202,7 +211,7 @@ export function createTrains({
       for (const { cargo, load } of t.cars)
         if (load?.from === town)
           s.wars[town].service[0] += load.amount / carSize(cargo)
-    t.path = route(s, here(t), s.stations[next])
+    t.path = route(s, here(t), s.stations[away ? t.sent : next])
     t.duration = tripTime(s, t.path, engineModel(t.engine)!, t.cars.length)
     t.elapsed = 0
     t.moving = true
@@ -337,11 +346,71 @@ export function createTrains({
     for (const car of t.cars) if (!keeps(car)) unload(s, t, car)
     t.stops = copyStops(stops)
     t.type = type
+    if (t.moving) t.sent = -1
     // The stop it is at, or the one before the station ahead.
     const n = calls.length
     const place = found < 0 ? null : calls[(found + (t.moving ? n - 1 : 0)) % n]
     t.at = place?.at ?? (t.moving ? -2 : -1)
     t.via = place?.via ? place.town : -1
+    return true
+  }
+
+  // Where a train on the line can be turned: the square ahead of it, or the
+  // signal it waits at, and the square behind that.
+  function turningPoint(s: State, t: Train) {
+    let k = t.path.indexOf(t.last)
+    if (t.held === null) {
+      const along = covered(s, t, t.elapsed / t.duration)
+      // Never past the signal ahead, which has not let it by.
+      const end = t.path.indexOf(segment(s, t).to.p)
+      k++
+      while (k < end && pathLength(t.path.slice(0, k + 1)) < along) k++
+    }
+    return { k, squares: [t.path[k], t.path[k - 1] ?? t.path[k + 1]] }
+  }
+
+  function wayTo(s: State, t: Train, town: number) {
+    const end = s.stations[town]
+    if (!(end >= 0)) return []
+    const from = t.moving ? turningPoint(s, t).squares : [here(t)]
+    return (
+      from.map((p) => (p === end ? [] : route(s, p, end))).find((path) => path.length > 1) ?? []
+    )
+  }
+
+  function sendError(s: State, t: Train, town: number) {
+    if (!(s.stations[town] >= 0)) return 'You have no station there.'
+    if (t.broken) return 'This train has broken down. Wait until it runs again.'
+    const bound = t.moving ? t.path.at(-1) : here(t)
+    if (bound === s.stations[town])
+      return t.moving ? 'It is on its way there now.' : 'It is there now.'
+    if (!wayTo(s, t, town).length) return 'No track leads there from this train.'
+    return ''
+  }
+
+  // Sends a train to any station of the railway, as the original's change of
+  // destination and priority orders do. One on the line turns where it is, and
+  // one at a station leaves as soon as its cars are ready. It then goes on with
+  // its route.
+  function send(s: State, id: number, town: number) {
+    const t = s.trains.find((t) => t.id === id)
+    if (!t || sendError(s, t, town)) return false
+    if (t.moving) {
+      const path = wayTo(s, t, town)
+      const { k } = turningPoint(s, t)
+      countRun(s, t, pathLength(t.path.slice(0, k + 1)))
+      const [start] = path
+      // It asks again before it enters another block.
+      const stop = t.held !== null || signal(s, start)
+      t.path = path
+      t.elapsed = 0
+      t.duration = tripTime(s, path, engineModel(t.engine)!, t.cars.length)
+      t.last = start
+      t.held = stop ? (t.held ?? Math.floor(s.time)) : null
+      if (stop) t.forced = false
+      t.aside = false
+    }
+    t.sent = town
     return true
   }
 
@@ -413,8 +482,7 @@ export function createTrains({
   }
 
   // Counts the leg just run, before anything is unloaded.
-  function countRun(s: State, t: Train) {
-    const length = pathLength(t.path)
+  function countRun(s: State, t: Train, length = pathLength(t.path)) {
     const run = length * t.cars.length
     const loaded =
       length *
@@ -443,7 +511,17 @@ export function createTrains({
     const next = (t.at + 1) % t.stops.length
     // One more than it stands, as this second counts.
     t.changing = stopTime + 1
-    if (t.at === -2) t.at = -1
+    if (t.sent >= 0) {
+      const n = t.stops.length
+      const from = Math.max(-1, t.at) + 1
+      const turn = t.stops.findIndex((_, k) => t.stops[(from + k) % n].town === town)
+      t.via = -1
+      if (turn >= 0) t.at = (from + turn) % n
+      else if (t.at < 0) t.at = -1
+      else t.via = town
+      t.sent = -1
+      sellHere(s, t, town)
+    } else if (t.at === -2) t.at = -1
     else if (t.type !== 'limited' && t.stops[next].town !== town) {
       t.via = town
       t.changing = callTime + 1
@@ -491,9 +569,26 @@ export function createTrains({
       })
   }
 
+  // A train sent out of turn sells whatever the town takes, wherever it was bound.
+  function sellHere(s: State, t: Train, town: number) {
+    for (const { cargo, load } of t.cars) {
+      if (!load || load.to === town || load.from === town) continue
+      if (cargo === 'Passengers') {
+        if (areaOf(s, town).riders) load.to = town
+      } else if (areaOf(s, town).buys.includes(cargo)) {
+        const [old, now] = [s.markets[load.to].orders, s.markets[town].orders]
+        old[cargo] = Math.min(maxOrders, old[cargo] + load.amount)
+        now[cargo] = Math.max(0, now[cargo] - load.amount)
+        load.to = town
+      }
+    }
+  }
+
   // The fastest trip so far earns the train a name. Waits count, and so does a
   // roundabout line, because the distance is straight. Empty trains do not.
   function timeTrip(s: State, t: Train, town: number, second: number) {
+    // One that was turned on the line did not set out from a station.
+    if (!s.stations.includes(t.path[0])) return
     if (!t.cars.some((car) => car.load?.to === town)) return
     const squares = distance(t.path[0], here(t))
     const speed = squares / Math.max(1, second - t.left)
@@ -649,6 +744,8 @@ export function createTrains({
     rerouteError,
     losses,
     reroute,
+    sendError,
+    send,
     age,
     serviced,
     yearlyUpkeep,

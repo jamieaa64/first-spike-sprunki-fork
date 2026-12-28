@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim.ts'
 import { eastern, valley } from '../src/scenarios.ts'
 import { maxTrains } from '../src/trains.ts'
-import { depots, findDepots, oldAge, roster, services } from '../src/roster.ts'
+import { depots, findDepots, fullCars, oldAge, roster, services } from '../src/roster.ts'
 
 const [pine, mill] = [0, 1]
 function railway(scenario = valley, cash = 1e6) {
@@ -176,4 +176,11 @@ test('stations are found by name and cargo, and sorted', () => {
   assert.equal(names({ sorting: 'Coal' }), 'ACB')
   assert.equal(names({ sorting: 'wasted' }), 'CAB')
   assert.equal(names({ attention: true }), 'C')
+})
+
+test('full cars are told in whole cars, not as a share', () => {
+  assert.equal(fullCars(30, 40, 4), '3 of 4')
+  assert.equal(fullCars(0, 40, 2), '0 of 2')
+  assert.equal(fullCars(0, 0, 2), '–')
+  assert.equal(fullCars(5, 10, 0), '–')
 })

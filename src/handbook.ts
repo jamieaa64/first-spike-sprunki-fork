@@ -103,7 +103,7 @@ export const ground: [name: string, color: string, about: string][] = [
 
 // Which chapter the "?" on each side panel opens.
 export const tabHelp = {
-  inspect: { name: 'Inspect map', chapter: 'map' },
+  inspect: { name: 'Inspect', chapter: 'map' },
   build: { name: 'Build', chapter: 'track' },
   trains: { name: 'Trains', chapter: 'trains' },
   signals: { name: 'Signals', chapter: 'signals' },
@@ -149,6 +149,7 @@ export function chapters(f: Facts): Chapter[] {
           text: [
             `You run a railway on ${f.title}, starting in ${f.year}. You lay track, put stations on it and buy trains. Trains carry things from where they are made to where they are wanted, and you are paid on arrival.`,
             `You can go broke. You can also be replaced by your stockholders or bought out by a rival. Nothing here promises that a line will pay.`,
+            'Your stockholders want the railway to grow. A few lines that pay are a start, not the end of the job.',
             'Lessons, in the Menu, let you try the basics on a small map, one step at a time.',
             'The game opens paused. Look around, build, then choose 1×, 2× or 5× to start the clock. You can build and buy while it is paused.',
           ],
@@ -187,7 +188,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'The ground',
           text: [
-            'Point at a square, tap it in Inspect map, or move the square cursor with the arrow keys. The strip under the map says what is there.',
+            'Point at a square, tap it in Inspect, or move the square cursor with the arrow keys. The strip under the map says what is there.',
             'Grid shows the edges of the squares. While you build, the numbers on the ground are heights.',
           ],
           picture: 'land',
@@ -196,6 +197,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Towns, stations and rivals',
           text: [
+            'Each step of a town’s size is a square of its own. A village square has two cottages in the open, and a city square is paved and full of buildings. A town’s squares are scattered around its marker, more of them near it. From far out they show as small dots and solid ones.',
             'A small square marks a town or an outlying place. Once you have a station there it gets a red roof. A rival’s station has the rival’s color on its roof, and its track is drawn in that color too.',
             'A P on a station means a priority shipment can be picked up there, and a D is where it must go. A ½ means a rate war.',
           ],
@@ -216,6 +218,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Moving around',
           text: [
             'Drag to move the map. Scroll or pinch to zoom, or use the − and + buttons. Whole map shows all of it.',
+            'Over the map the wheel zooms. Over the panel beside it, the wheel scrolls the panel.',
             'Far out, the map shows only names, track, trains and land. Goods and waiting loads appear closer in. A small overview in the corner frames what you see; choose a spot in it to go there.',
             ...(f.region
               ? [
@@ -235,10 +238,10 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Laying track',
           text: [
             'On the Build tab, drag from the end of your line or tap the next square. Go back over it to take it up. Nothing is paid until you press Build track.',
-            'A line can start and end on any land and can branch off your own track. Running over your own track again is free. You cannot share or cross a rival’s track.',
+            'A line can start and end on any land and can branch off your own track, though not in the middle of a bridge or ferry. Running over your own track again is free. You cannot share or cross a rival’s track.',
             ...(f.region
               ? [
-                  'Land in towns costs more than open country, and the middle of a large town costs the most. A line that stops at the edge of a town is cheaper, and a depot there still serves it.',
+                  'A square of a town costs more to build on than open country, and a city square most. A line that stops at the edge of a town is cheaper, and a station there serves the squares in its area.',
                 ]
               : []),
           ],
@@ -304,8 +307,9 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Where and how big',
           text: [
-            'A station goes on any square of your own track. It serves what lies in its reach: it needs the middle of a town there to draw passengers and mail, and industries in reach sell and buy there.',
+            'A station goes on any square of your own track. It serves what lies in its area: the village and city squares there send passengers and mail, and industries there sell and buy. A square outside the area gives nothing.',
             `Two stations may not share a square of reach. ${fewStations}`,
+            'A larger station takes in more squares. That matters where a town spreads past a depot. Look at the outline on the map before you pay, and count what falls inside it.',
             'To enlarge one, pick it with the Station tool or use Markets. It grows one size at a time and costs the full price of the larger size.',
           ],
           table: {
@@ -355,13 +359,22 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Stops and cars',
           text: [
-            `A route has two to ${number(maxStops)} stops, and a train pulls up to ${number(maxCars)} cars. Each stop lists the cars the train leaves with. No list means keep the same cars. Choose No cars at a stop, or Remove all cars, to leave with none; loaded cars stay aboard until they are delivered.`,
+            `A route has two to ${number(maxStops)} stops, and a train pulls up to ${number(maxCars)} cars. Each stop lists the cars the train leaves with. No list means keep the same cars. A car you add joins at every stop with a list, so it stays on all the way round. Remove it at a stop to leave it there. Choose No cars at a stop, or Remove all cars, to leave with none; loaded cars stay aboard until they are delivered.`,
             'A train stands at each stop to unload and load, so short lines spend much of their time at stations. Longer lines get more running out of each train.',
             'Cars are free, but changing them takes more time. Empty cars slow a train as much as full ones. Freight trains come home empty unless you list something for the way back.',
             'Each stop has a rule for leaving: At once, even if empty, With at least one load, or When every car is full.',
             ...(f.region ? [] : [`This map runs up to ${maxTrains} trains.`]),
           ],
           words: 'cars consist wait full load buy dispatch remove drop empty',
+        },
+        {
+          heading: 'Sending a train elsewhere',
+          text: [
+            'A train can be sent to any of your stations at any time. Use Go here now on one of its stops, or Send to… for a station off its route.',
+            'On the line it turns where it is, though never past a signal that has not let it by. At a station it leaves as soon as its cars are ready, without waiting for loads.',
+            'It sells there whatever the town buys, then takes up its route again. A train that has broken down cannot be sent.',
+          ],
+          words: 'destination divert turn priority order redirect go here',
         },
         {
           heading: 'Local, through, express, limited',
@@ -433,17 +446,13 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'What a town buys',
           text: [
             f.region
-              ? 'Every town with a station sends passengers and mail, but only larger ones buy them. As a rule a town of size three buys passengers, and one of size four also buys mail and goods. A smaller one buys only what its own works use. The towns a station serves count together.'
+              ? 'Every town square in a station’s area sends passengers and mail, but buying them takes more. As a rule three squares in the area buy passengers, and four also buy mail and goods. With fewer, a station buys only what its own works use.'
               : 'Every town with a station takes and sends passengers and mail.',
-            ...(f.region
-              ? [
-                  'A city sends far more than a village. A place of size three sends a load of mail once in years, and one twice as large sends several times as much. Markets tells what a town sends before you build there.',
-                ]
-              : []),
+            'A city sends far more than a village. The game calls each place a village, a town, a city or a large city by its size. A village seldom has a load of mail, and a city sends many times as much. Markets tells what a place sends.',
             `${f.region ? 'Larger towns' : 'Towns'} also buy ${lower([...townGoods.filter((c) => [...f.raws, ...f.works].some((k) => k.makes === c)), ...f.local]) || 'goods'} once somebody makes them, and what their own works use. A town that makes a thing still buys it from another.`,
             f.complex
               ? 'You are playing a complex economy: a station buys only what its town and industries need.'
-              : `You are playing a basic economy: a station that serves a town of size ${number(moderateCity)} or more buys every kind of freight on the map.`,
+              : `You are playing a basic economy: a station with ${number(moderateCity)} or more town squares in its area buys every kind of freight on the map.`,
           ],
           words: 'demand buyer sell basic complex economy market',
         },
@@ -596,7 +605,9 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'The stockholders and the report',
           text: [
             `Every ${periodYears} years a fiscal period ends. A card gives the news, Books shows the two-year report, and the share price is set from what you own and what you took in.`,
-            `The stockholders judge it. After ${number(warning)} poor meetings on balance they warn you, and after ${number(patience)} they replace you and the game ends.`,
+            `The stockholders judge it, and what they want is growth. A share price well up since they last looked pleases them. One that stands still angers them, however much cash you hold, and one that has fallen never pleases.`,
+            'Past success buys no patience for later. To keep them content, keep finding new towns and traffic. A larger station, more trains and new industry help too where there is traffic for them.',
+            `After ${number(warning)} poor meetings on balance they warn you, and after ${number(patience)} they replace you and the game ends. Holding half of your own shares stops that.`,
           ],
           words: 'report annual fiscal dismissed fired warning',
         },
@@ -623,6 +634,7 @@ export function chapters(f: Facts): Chapter[] {
               : f.rivals === 'friendly'
                 ? 'Your rivals are friendly: they leave your towns alone. None appears in the first year.'
                 : 'Your rivals are cutthroat: they also build into your towns. None appears in the first year.',
+            'After the first year another railroad may open now and then, so the good towns are not yours for ever. Those that open build at their own pace, the cutthroat ones faster.',
             'A rival has money, track and stations. Its trains are not shown and take no cargo from you. The Rivals tab lists each company.',
             'A rival pays for track, depots, upkeep and interest as you do, and has stockholders who may close it if it does badly. Its towns are then free.',
             'Rivals also fight each other over a town, and you cannot build there until one has it. A rich one may buy up a weaker one, and you are paid for any shares you hold in it.',

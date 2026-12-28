@@ -11,12 +11,12 @@ import { tunnelPrice, longestTunnel, tunnelDepth } from '../tunnels.ts'
 import { bridgeType, bridgeTypes, type BridgeKind } from '../bridges.ts'
 import { pace } from '../finance.ts'
 import { doublingRate, type Block } from '../signals.ts'
-import { villageBlocks } from '../supply.ts'
 import { catalog } from '../engines.ts'
 import { depot } from '../stations.ts'
 import { achieve } from './achievements.ts'
 import { milesPerSquare, whole } from '../units.ts'
 import type { LandPart } from './land.ts'
+import type { CoveragePart } from './coverage.ts'
 import type { RoutesPart } from './routes.ts'
 import type { SignalsPart } from './signals.ts'
 
@@ -44,7 +44,7 @@ export function createTrack({
   heights,
   sea,
   valid,
-  near,
+  blockAt,
   towns,
   terrain,
   year,
@@ -57,7 +57,11 @@ export function createTrack({
   blocks,
   occupants,
   clear,
-}: LandPart & StatePart & RoutesPart & SignalsPart) {
+}: LandPart &
+  Pick<CoveragePart, 'blockAt'> &
+  StatePart &
+  RoutesPart &
+  SignalsPart) {
   const each = lineScale ?? milesPerSquare
   // Railroads may not share or cross each other's track. They can only meet in
   // a station.
@@ -70,6 +74,19 @@ export function createTrack({
       (distance(u, v) > 1 && known.has(key(cell(x(u), y(v)), cell(x(v), y(u)))))
   }
 
+  // A bridge or ferry has no room for a junction, so no square of water may have
+  // more than two pieces of track.
+  function branchesOnWater(lines: readonly (Edge | Track)[]) {
+    const pieces = new Map<number, number>()
+    return lines.some(([a, b]) =>
+      [a, b].some((p) => {
+        if (!water(p)) return false
+        pieces.set(p, (pieces.get(p) ?? 0) + 1)
+        return pieces.get(p)! > 2
+      }),
+    )
+  }
+
   const rivalLines = (s: State) =>
     s.rivals.flatMap((rival) => rival.routes.flatMap((route) => route.edges))
 
@@ -77,20 +94,11 @@ export function createTrack({
   const plainCost = (u: number, v: number) =>
     (distance(u, v) > 1 ? 15000 : 10000) * span
 
-  // What the land of a square costs above open country, against it. On a large map
-  // the middle of a town is its best block, and its other blocks are spread over
-  // the squares around it. On the small ones the plain price covers towns too.
+  // What the land of a square costs above open country, against it. On the small
+  // maps the plain price covers towns too.
   function townLand(s: State, p: number) {
-    const i = near(p)
-    const size = terrain && i >= 0 && !towns[i].rural ? s.people[i] : 0
-    if (!size) return 0
-    const city = Math.max(0, size - villageBlocks)
-    if (p === towns[i].p) return (city ? cityLand : villageLand) - 1
-    const [villages, others] = [size - city - (city ? 0 : 1), Math.max(0, city - 1)]
-    const share = Math.min(1, 8 / (villages + others || 1))
-    return (
-      (share * (villages * (villageLand - 1) + others * (cityLand - 1))) / 8
-    )
+    const kind = terrain && blockAt(p, s.sites, s.people)?.kind
+    return kind ? (kind === 'city' ? cityLand : villageLand) - 1 : 0
   }
   // A tunnel passes under it.
   const landCost = (s: State, u: number, v: number) =>
@@ -317,6 +325,8 @@ export function createTrack({
       return "You cannot cross a rival's track."
     if (edges.some((edge) => edge.some((p) => inTunnel(s, p))))
       return 'Track cannot cross or join a tunnel.'
+    if (branchesOnWater([...s.track, ...edges]))
+      return 'Track cannot branch off on a bridge or ferry.'
     return bridges && bridgeType(bridge).year > year(s)
       ? 'That bridge is not for sale yet.'
       : ''

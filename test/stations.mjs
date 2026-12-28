@@ -257,11 +257,11 @@ const unchanged = (s, action) => {
 
 test('each larger station costs its full price', () => {
   assert.deepEqual(
-    stationSizes.map((z) => [z.price, z.upkeep, z.riders]),
+    stationSizes.map((z) => [z.price, z.upkeep]),
     [
-      [50000, 2000, 1],
-      [100000, 3000, 1.5],
-      [200000, 4000, 2],
+      [50000, 2000],
+      [100000, 3000],
+      [200000, 4000],
     ],
   )
   const s = valleyLine()
@@ -314,11 +314,12 @@ test('station areas may not share a tile', () => {
 test('larger stations draw more passengers and cost more to keep', () => {
   const s = valleyLine()
   const crowds = () => s.stations.map((_, i) => calm.crowd(s, i))
-  assert.deepEqual(crowds(), [6, 4, 3, 9, 2, 0, 0, 0])
+  // A depot takes in the town squares beside it, and a larger one those farther out.
+  assert.deepEqual(crowds(), [3, 2, 2, 5, 1, 0, 0, 0])
   calm.enlarge(s, pine)
   calm.enlarge(s, mill)
   calm.enlarge(s, mill)
-  assert.deepEqual(crowds(), [9, 8, 3, 9, 2, 0, 0, 0])
+  assert.deepEqual(crowds(), [6, 4, 2, 5, 1, 0, 0, 0])
   calm.tick(s, s.calendar.secondsPerMonth - s.time)
   // A station and a terminal, plus six segments of track.
   const yearly = 3000 + 4000 + 4 * s.track.length * upkeep.segment

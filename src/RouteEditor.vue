@@ -63,8 +63,20 @@ const others = (i: number) => {
   const useful = choices(i)
   return props.cargos.filter((cargo) => !useful.includes(cargo))
 }
-const couple = (i: number, cargo: Traffic) =>
-  change(i, { cars: [...stops.value[i].cars, cargo], drop: false })
+// A car added to a train stays on it all the way round, so every other stop that
+// lists its cars gets it too. A stop that keeps the same cars has it anyway, and
+// one that leaves with no cars was meant to.
+function couple(i: number, cargo: Traffic) {
+  const bare = stops.value.every((stop) => stop.drop)
+  const joins = stops.value[i].cars.length > 0
+  stops.value = stops.value.map((stop, j) => {
+    if (i === j) return { ...stop, cars: [...stop.cars, cargo], drop: false }
+    if (bare) return { ...stop, drop: false }
+    return joins && stop.cars.length
+      ? { ...stop, cars: [...stop.cars, cargo] }
+      : stop
+  })
+}
 // The train leaves every stop with no empty cars. Loaded cars stay until
 // they are delivered.
 const dropAll = () =>

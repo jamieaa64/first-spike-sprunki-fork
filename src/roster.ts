@@ -223,3 +223,8 @@ export function findDepots(
     })
     .sort((a, b) => inOrder(a, b) || a.name.localeCompare(b.name))
 }
+
+// How many cars of a train run full on average, such as "2 of 3". Both amounts
+// are sums over the distance run, one for each car.
+export const fullCars = (loaded: number, run: number, cars: number) =>
+  run && cars ? `${Math.round((loaded / run) * cars)} of ${cars}` : '–'

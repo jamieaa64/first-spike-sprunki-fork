@@ -17,18 +17,23 @@ import {
 import { engineModel, type Engine } from './engines'
 import type { Simulation, State } from './sim'
 import { trainTypes, type Train } from './trains'
+import Cars from './Cars.vue'
 
 const props = defineProps<{
   sim: Simulation
   state: State
   groups: Group[]
   shop: Engine[]
+  // The train whose page is open beside the list.
+  selected?: number
   money: (x: number) => string
   status: (t: Train) => string
   consist: (t: Train) => string
 }>()
 const emit = defineEmits<{
   view: [id: number]
+  // Shows it on the map.
+  locate: [id: number]
   edit: [ids: number[]]
   another: [train: Train]
   replace: [ids: number[], engine: string]
@@ -153,20 +158,35 @@ function replaceShown() {
       </p>
     </details>
     <template v-for="g in listed.slice(0, most)" :key="g.key">
-      <button
+      <div
         v-if="g.trains.length === 1"
-        class="row line"
-        @click="emit('view', g.trains[0].id)"
+        class="entry"
+        :class="{ on: g.trains[0].id === selected }"
       >
-        <span
-          ><b>{{ g.trains[0].name || '№ ' + g.trains[0].id }} · {{ route(g.trains[0]) }}</b
-          ><br />{{ consist(g.trains[0]) }} · {{ status(g.trains[0])
-          }}<b v-if="g.trains[0].priority"> · Priority aboard</b
-          ><em v-if="g.troubles.has(g.trains[0].id)"
-            ><br />{{ g.troubles.get(g.trains[0].id)!.join(' · ') }}</em
-          ></span
-        ><span>{{ money(net(g.trains[0])) }}</span>
-      </button>
+        <button
+          class="row line"
+          :aria-current="g.trains[0].id === selected || undefined"
+          @click="emit('view', g.trains[0].id)"
+        >
+          <b class="number"
+            >{{ g.trains[0].id }}<i v-if="g.troubles.has(g.trains[0].id)"> !</i></b
+          ><Cars :cars="g.trains[0].cars" /><span class="about"
+            ><b>{{ g.trains[0].name ? g.trains[0].name + ' · ' : '' }}{{ route(g.trains[0]) }}</b
+            ><br />{{ consist(g.trains[0]) }} · {{ status(g.trains[0])
+            }}<b v-if="g.trains[0].priority"> · Priority aboard</b
+            ><em v-if="g.troubles.has(g.trains[0].id)"
+              ><br />{{ g.troubles.get(g.trains[0].id)!.join(' · ') }}</em
+            ></span
+          ><span class="net">{{ money(net(g.trains[0])) }}</span>
+        </button>
+        <button
+          class="locate"
+          :aria-label="'Show train ' + g.trains[0].id + ' on the map'"
+          @click="emit('locate', g.trains[0].id)"
+        >
+          Show on map
+        </button>
+      </div>
       <template v-else>
         <button
           class="row line"
@@ -207,20 +227,35 @@ function replaceShown() {
               {{ money(bill(g.trains, model)) }}
             </button>
           </div>
-          <button
+          <div
             v-for="t in g.trains.slice(0, mostTrains)"
             :key="t.id"
-            class="row line"
-            @click="emit('view', t.id)"
+            class="entry"
+            :class="{ on: t.id === selected }"
           >
-            <span
-              ><b>{{ t.name || '№ ' + t.id }}</b> · {{ engineModel(t.engine)!.name }} ·
-              {{ status(t) }}<b v-if="t.priority"> · Priority aboard</b
-              ><em v-if="g.troubles.has(t.id)"
-                ><br />{{ g.troubles.get(t.id)!.join(' · ') }}</em
-              ></span
-            ><span>{{ money(net(t)) }}</span>
-          </button>
+            <button
+              class="row line"
+              :aria-current="t.id === selected || undefined"
+              @click="emit('view', t.id)"
+            >
+              <b class="number"
+                >{{ t.id }}<i v-if="g.troubles.has(t.id)"> !</i></b
+              ><Cars :cars="t.cars" /><span class="about"
+                ><b v-if="t.name">{{ t.name }} · </b>{{ engineModel(t.engine)!.name }} ·
+                {{ status(t) }}<b v-if="t.priority"> · Priority aboard</b
+                ><em v-if="g.troubles.has(t.id)"
+                  ><br />{{ g.troubles.get(t.id)!.join(' · ') }}</em
+                ></span
+              ><span class="net">{{ money(net(t)) }}</span>
+            </button>
+            <button
+              class="locate"
+              :aria-label="'Show train ' + t.id + ' on the map'"
+              @click="emit('locate', t.id)"
+            >
+              Show on map
+            </button>
+          </div>
           <button
             v-if="g.trains.length > mostTrains"
             @click="mostTrains += step"
@@ -265,14 +300,55 @@ function replaceShown() {
   font-weight: normal;
   line-height: 1.5;
 }
-.line span:last-child {
-  flex: none;
-}
 .line em {
   color: #a83e1d;
 }
-.line:hover em {
+.line:hover em,
+.on > .line em,
+.line:hover i,
+.on > .line i {
   color: inherit;
+}
+.line > * {
+  flex: none;
+}
+.line > .about,
+.line > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.line .number {
+  min-width: 34px;
+}
+.line .number i {
+  color: #a83e1d;
+}
+.line .cars {
+  min-width: 62px;
+}
+.line .net {
+  font-variant-numeric: tabular-nums;
+}
+/* A line of a list, and beside it the way to the map. */
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #dacdae;
+}
+.entry .row {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 7px;
+  border: 0;
+}
+.locate {
+  flex: none;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.entry.on .locate {
+  border-color: #bfa872;
 }
 .group {
   border-left: 4px solid #c9b48e;

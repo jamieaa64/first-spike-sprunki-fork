@@ -41,7 +41,7 @@
 
 ### How geography becomes traffic
 
-Tile index = column + row × scenario width. Coordinates start at zero. Each tile occupies 40 logical pixels. A town's placement square extends one tile in all directions, including diagonals. A station's collection square extends one, two or three tiles by size. They have different centers. A depot on a town's edge can reach a producer two tiles from the town center. No two collection squares may share a tile.
+Tile index = column + row × scenario width. Coordinates start at zero. Each tile occupies 40 logical pixels. Each step of a town's size is one square, laid out by `plan` in [sim/coverage.ts](../src/sim/coverage.ts) and counted for an area by `blocksWithin`. The layout follows the list of industries, which the squares avoid. A station's collection square extends one, two or three tiles by size. They have different centers. A depot on a town's edge can reach a producer two tiles from the town center. No two collection squares may share a tile.
 
 Unbuilt towns use center profiles. After construction, use the actual stations when calling `options(a, b, state.stations)`. That call assumes depots, so pass `profiles` the reach as well when size matters. Omitting stations silently gives a center estimate. Coverage is cached by tile and reach for each list of sites. When an industry opens or closes, replace `s.sites` with a new array and never change it in place. Read one place with `areaOf`. Reading all of them with `areasOf` is slow on a region.
 
@@ -78,7 +78,7 @@ A train that stops loads again each second until it may leave. Only an arrival t
 - `priceOfTrack` follows the economy and prices purchases. `edgeCost` is the normal price used for net worth.
 - A rival's cash is its own and is not in the books. Money between it and the player goes through the `shares` account.
 - All cash changes go through `post` in [state.ts](../src/sim/state.ts), which also records them in the open month. Never change `cash` directly.
-- Station size sets upkeep and how many riders and how much mail it draws. A delivery cannot fill finished goods past capacity.
+- Station size sets upkeep and which town squares give it riders and mail. A delivery cannot fill finished goods past capacity.
 - Cash changes on construction, towers, second track, enlargement, shops, dispatch, engine replacement, paid arrivals and month ends. Pause and repaint cannot generate money.
 
 ## A change checklist

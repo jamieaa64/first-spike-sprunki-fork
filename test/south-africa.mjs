@@ -16,7 +16,9 @@ import { oddNews, solemn, visitor } from '../src/surprises.ts'
 import { projection } from '../scripts/projection.mjs'
 import { regions } from '../scripts/regions.mjs'
 
-const sim = createSimulation(southAfrica)
+// Most of these begin where its history does, before the gold.
+const early = startingIn(southAfrica, 1870)
+const sim = createSimulation(early)
 const town = (name) => sim.towns.findIndex((t) => t.name === name)
 const at = (name) => sim.towns[town(name)].p
 const year = 12 * southAfrica.secondsPerMonth
@@ -155,6 +157,8 @@ test('industries keep to their own part of the country', () => {
 
 test('each first year has its cities, trades and a first line it can pay for', () => {
   assert.deepEqual(southAfrica.starts, [1870, 1886, 1925, 1975])
+  // It opens with the gold rush.
+  assert.equal(southAfrica.year, 1886)
   for (const first of southAfrica.starts) {
     const scenario = startingIn(southAfrica, first)
     const game = createSimulation(scenario)

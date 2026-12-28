@@ -6,6 +6,8 @@
 
 Your rivals are friendly: they leave your towns alone. None appears in the first year.
 
+After the first year another railroad may open now and then, so the good towns are not yours for ever. Those that open build at their own pace, the cutthroat ones faster.
+
 A rival has money, track and stations. Its trains are not shown and take no cargo from you. The Rivals tab lists each company.
 
 A rival pays for track, depots, upkeep and interest as you do, and has stockholders who may close it if it does badly. Its towns are then free.

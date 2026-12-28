@@ -1,3 +1,5 @@
+import { blocksOfTown, squareCount } from '../src/supply.ts'
+import { board } from '../src/board.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createSimulation, shuttle } from '../src/sim.ts'
@@ -58,26 +60,70 @@ test('a place sends what its yearly figures say, in any state of trade', () => {
       s.reach[pine] = reach
       s.climate = climate
       const yearly = still.yearly(s, pine)
-      const drawn = [1, 1.5, 2][reach - 1] * pace(climate)
-      near(yearly.Mail, drawn * townMail(size, 4))
-      near(yearly.Passengers, drawn * townRiders(size, 4))
+      const drawn = still.squaresWithin(s, s.stations[pine], reach)
+      near(yearly.Mail, pace(climate) * townMail(drawn))
+      near(yearly.Passengers, pace(climate) * townRiders(drawn))
       const sent = made(s, pine, 4 * normalYear)
       for (const kind of Object.keys(yearly))
         near(sent[kind] / 4, yearly[kind])
     }
 })
 
-test('small places send little, and a city of six far more than two of three', () => {
-  assert.equal(townMail(0), 0)
-  assert.ok(townMail(3) < 0.2 && townRiders(3) < 0.5)
-  assert.ok(townMail(6) > 3 * 2 * townMail(3))
-  assert.ok(townRiders(6) > 1.5 * 2 * townRiders(3))
-  // Towns that share a station are counted one by one.
-  const west = createSimulation(scenarios.find((s) => s.id === 'western-usa'))
-  const area = west.coverage(west.towns[0].p, 1)
-  assert.equal(west.madeAt(area, [3, 3]).Mail, 2 * townMail(3))
-  // A square of a small map stands for several, so its towns are all city.
-  assert.ok(still.madeAt(still.coverage(still.towns[pine].p, 1), [3]).Mail > 0.8)
+test('small places send little, and a city of nine far more than three of three', () => {
+  const [none, three, nine] = [0, 3, 9].map(blocksOfTown)
+  assert.equal(townMail(none), 0)
+  assert.ok(townMail(three) < 0.2 && townRiders(three) < 0.5)
+  assert.ok(townMail(nine) > 2 * 3 * townMail(three))
+  assert.ok(townRiders(nine) > 1.4 * 3 * townRiders(three))
+})
+
+test('a station serves the town squares in its area and none outside', () => {
+  for (const id of ['western-usa', 'england', 'iron-valley']) {
+    const world = createSimulation(scenarios.find((s) => s.id === id))
+    const s = world.fresh(undefined, 5)
+    // Counted on the map as it is drawn.
+    const tiles = board(world, s)
+    const drawn = (p, reach) => {
+      const seen = { village: 0, city: 0 }
+      tiles.forEach(({ block }, q) => {
+        if (block && world.gap(p, q) <= reach) seen[block]++
+      })
+      return seen
+    }
+    let more = 0
+    world.towns.forEach(({ p, rural }, i) => {
+      if (rural || !s.people[i]) return
+      for (const reach of [1, 2, 3])
+        assert.deepEqual(world.squaresWithin(s, p, reach), drawn(p, reach))
+      if (squareCount(drawn(p, 2)) > squareCount(drawn(p, 1))) more++
+    })
+    assert.ok(more > 0, id)
+    // The whole of every town is on the map.
+    const [people, blocks] = [
+      s.people.reduce((a, b) => a + b, 0),
+      tiles.filter(({ block }) => block).length,
+    ]
+    assert.ok(people - blocks <= 2 && blocks <= people, `${id} ${people} ${blocks}`)
+  }
+})
+
+test('a town adds a square for each step it grows, and keeps those it has', () => {
+  const west = createSimulation(western)
+  const s = west.fresh(undefined, 5)
+  const i = west.towns.findIndex(({ name }) => name === 'Chicago')
+  const squares = () =>
+    board(west, s).flatMap(({ block }, p) =>
+      block && west.gap(p, west.towns[i].p) <= 5 ? [p] : [],
+    )
+  s.people.fill(0)
+  let before = []
+  for (let size = 1; size <= 20; size++) {
+    s.people[i] = size
+    const now = squares()
+    assert.equal(now.length, size)
+    assert.ok(before.every((p) => now.includes(p)))
+    before = now
+  }
 })
 
 test('one more camp gives as much again', () => {
@@ -86,7 +132,7 @@ test('one more camp gives as much again', () => {
   const site = s.sites.find(({ kind }) => kind === 'camp')
   // The list is replaced, never changed.
   s.sites = [...s.sites, { ...site }]
-  assert.equal(still.yearly(s, pine).Timber, one.Timber + 4 * siteYield('Timber'))
+  assert.equal(still.yearly(s, pine).Timber, one.Timber + 2 * siteYield('Timber'))
 })
 
 test('farms, camps and mines send no mail or riders', () => {
@@ -198,7 +244,10 @@ test('on a large map only larger towns buy passengers, and larger ones still mai
   }
   assert.deepEqual(at(2), [true, false, false, false])
   assert.deepEqual(at(3), [true, true, false, false])
-  assert.deepEqual(at(4), [true, true, true, true])
+  // Its fourth square is out of a depot's reach, but not a station's.
+  assert.deepEqual(at(4), [true, true, false, false])
+  const { buys } = sim.coverage(sim.towns[i].p, 2, s.sites, s.people)
+  assert.ok(buys.includes('Mail') && buys.includes('Merchandise'))
   // A works in a small town still takes what it uses.
   s.people[i] = 1
   s.sites = [{ p: sim.towns[i].p, kind: 'steelworks', paid: 0 }]

@@ -5,6 +5,7 @@ import Loads from './Loads.vue'
 import Trade from './Trade.vue'
 import type { Traffic } from './pay.ts'
 import { perYear } from './units.ts'
+import { placeKind } from './supply.ts'
 import { seats } from './passengers.ts'
 import type { Simulation, State } from './sim'
 
@@ -17,7 +18,17 @@ const props = defineProps<{
   buys: Cargo[]
 }>()
 const built = computed(() => props.state.stations[props.i] >= 0)
+const kind = computed(() => {
+  const size = props.state.people[props.i]
+  return props.area.town && size ? placeKind(size) : ''
+})
 const whole = (n: number) => (n && n < 1 ? 'under 1' : String(Math.round(n)))
+// In whole cars. A village can send less than one a year.
+const carriedOf = ({ best, yearly }: { best: number; yearly: number }) => {
+  const all = Math.max(1, Math.round(yearly))
+  const n = Math.min(all, Math.floor(best + 0.05))
+  return `You carried ${n} of ${all} ${all === 1 ? 'car' : 'cars'}`
+}
 const rows = computed(() => {
   const { sim, state, i, area } = props
   const made = sim.yearly(state, i)
@@ -53,6 +64,7 @@ const rows = computed(() => {
           : String(waiting),
         loads: people ? waiting / seats : waiting,
         gauge: yearly > 0,
+        yearly,
         share,
         best,
         carried,
@@ -65,6 +77,7 @@ const rows = computed(() => {
 </script>
 <template>
   <div class="supply">
+    <p v-if="kind"><b>{{ kind }}</b></p>
     <Trade
       :sites="area.sites"
       :buys="buys"
@@ -93,13 +106,13 @@ const rows = computed(() => {
           v-if="r.gauge"
           class="gauge"
           role="img"
-          :aria-label="`You carry ${Math.round(100 * r.share)}% of it`"
+          :aria-label="carriedOf(r)"
         >
           <span :style="{ width: 100 * r.share + '%', background: r.color }"></span>
         </div>
         <small
           >{{
-            r.gauge ? `You carry ${Math.round(100 * r.share)}%` : `${whole(r.best)} carried`
+            r.gauge ? carriedOf(r) : `${whole(r.best)} carried`
           }}
           <template v-if="Math.round(r.lost)">
             · {{ whole(r.lost) }} wasted</template

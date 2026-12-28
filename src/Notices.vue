@@ -9,7 +9,8 @@ const props = defineProps<{
   over: HTMLElement | null
 }>()
 const at = ref('')
-const folded = ref(false)
+// A phone has little map to spare, so there they wait behind their button.
+const folded = ref(matchMedia('(max-width: 900px), (max-height: 500px)').matches)
 // The one chosen, or else the first that asks for something.
 const current = computed(() =>
   props.items.includes(at.value)
@@ -24,17 +25,22 @@ const next = () =>
 <template>
   <Teleport :to="over ?? 'body'" :disabled="!over">
     <div v-if="items.length" class="notices" :class="{ over }">
-      <div v-if="over" class="notices-bar">
+      <div v-if="over" class="notices-bar" :class="{ folded }">
         <button
           v-if="!folded && items.length > 1"
           aria-label="Next notice"
           :title="`Notice ${items.indexOf(current) + 1} of ${items.length}`"
           @click="next"
         >
-          {{ items.indexOf(current) + 1 }} of {{ items.length }} · Next ›
+          {{ items.indexOf(current) + 1 }} of {{ items.length }} ›
         </button>
-        <button :aria-expanded="!folded" @click="folded = !folded">
-          {{ folded ? `Show notices · ${items.length}` : 'Hide notices' }}
+        <button
+          :aria-expanded="!folded"
+          :aria-label="folded ? undefined : 'Hide notices'"
+          :title="folded ? undefined : 'Hide notices'"
+          @click="folded = !folded"
+        >
+          {{ folded ? `Show notices · ${items.length}` : '×' }}
         </button>
       </div>
       <div
@@ -61,7 +67,7 @@ const next = () =>
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
-  width: min(540px, calc(100% - 156px));
+  width: min(330px, calc(100% - 16px));
   max-height: min(60%, 420px);
   pointer-events: none;
 }
@@ -70,6 +76,14 @@ const next = () =>
   gap: 4px;
   pointer-events: auto;
 }
+/* Open, they sit in the corner of the notice itself. */
+.notices-bar:not(.folded) {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  gap: 0;
+}
 .notices .notices-bar button {
   padding: 4px 10px;
   font-size: 13px;
@@ -77,29 +91,46 @@ const next = () =>
   color: #223d35;
   border-color: #534735;
 }
+.notices .notices-bar:not(.folded) button {
+  padding: 3px 6px;
+  background: none;
+  border: 0;
+  font-size: 12px;
+}
+/* Each is a title, some words under it, and then its buttons. */
 .notices.over .notice {
   align-self: stretch;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: #fff9e7;
-  border: 1px solid #534735;
+  background: #f0c04a;
+  color: #28382d;
+  border: 2px solid #87341a;
   box-shadow: 0 6px 18px #14231d80;
   pointer-events: auto;
 }
 .notices.over .notice > * {
-  margin: 0;
-}
-/* The card is its own box in the page, and fills this one. */
-.notices.over .notice > .period-card {
   max-width: none;
+  margin: 0;
+  padding: 10px 14px;
+  background: none;
   border: 0;
 }
-/* A scene plays in the same place for a moment. */
-main:has(.moment:not(.docked)) .notices.over {
-  visibility: hidden;
+.notice > * > b:first-child {
+  display: block;
+  margin-right: 62px;
 }
-.notices.over .notice > details {
-  padding: 2px 12px;
+.notices .notice p {
+  margin: 4px 0 8px;
+  line-height: 1.45;
+}
+.notices .notice .novelty > button {
+  margin-right: 4px;
+  padding: 7px 9px;
+  font-size: 13px;
+}
+/* A scene plays in the same place for a moment. */
+main:has(.sheet .moment) .notices.over {
+  visibility: hidden;
 }
 </style>

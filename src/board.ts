@@ -21,43 +21,13 @@ export function board(sim: Simulation, state: State) {
   )
   // Most of a region is a little above the sea, so only real hills are drawn.
   const rise = scenario.terrain ? 2 : 0
-  const houses = new Map<number, number>()
-  const lots = [
-    [-1, 0],
-    [1, 0],
-    [0, -1],
-    [0, 1],
-    [-1, -1],
-    [1, -1],
-    [-1, 1],
-    [1, 1],
-  ]
-  towns.forEach(({ col, row, rural }, i) => {
-    if (rural) return
-    let left = state.people[i]
-    for (const [a, b] of lots) {
-      if (!left) break
-      const p = sim.cell(col + a, row + b)
-      if (
-        x(p) !== col + a ||
-        p < 0 ||
-        p >= cols * rows ||
-        sim.water(p) ||
-        sites.has(p) ||
-        sim.hills(p)
-      )
-        continue
-      const count = Math.min(left, 2)
-      houses.set(p, count)
-      left -= count
-    }
-  })
   let seed = scenario.seed
   return Array.from({ length: cols * rows }, (_, p) => {
     const n = (seed = (seed * 16807) % 2147483647) % 100
     const level = sim.height(p)
     const town = centers.get(p)
     const site = sites.get(p)
+    const block = sim.squareAt(state, p)
     const ground = sim.sea(p)
       ? 'Open water'
       : sim.water(p)
@@ -66,14 +36,14 @@ export function board(sim: Simulation, state: State) {
         ? 'Mountain'
         : level > rise
           ? 'Hill'
-          : houses.has(p) || town || site
+          : block || town || site
             ? 'Plain'
             : fields.has(p) && n < 76
               ? 'Cropland'
               : n < 30 + 14 * Math.sin(x(p) * 1.4 + y(p) * 0.8)
                 ? 'Woodland'
                 : 'Meadow'
-    return { ground, level, site, town, houses: houses.get(p) ?? 0 } as const
+    return { ground, level, site, town, block } as const
   })
 }
 export type Board = ReturnType<typeof board>
@@ -103,10 +73,10 @@ export function squareInfo(
   tiles: Board,
   p: number,
 ) {
-  const { ground, level, site, town, houses } = tiles[p]
+  const { ground, level, site, town, block } = tiles[p]
   const parts = [ground, 'Height ' + level]
   if (town) parts.push(town.name)
-  if (houses) parts.push('Houses')
+  if (block) parts.push(block === 'city' ? 'City block' : 'Village')
   if (site) parts.push(site.output ? site.name + ' → ' + site.output : site.name)
   if (state.towers.includes(p)) parts.push('Signal tower')
   const lines = state.track.filter(([a, b]) => a === p || b === p)
