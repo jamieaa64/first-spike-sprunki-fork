@@ -112,7 +112,7 @@ export const tabHelp = {
   build: { name: 'Build', chapter: 'track' },
   trains: { name: 'Trains', chapter: 'trains' },
   signals: { name: 'Signals', chapter: 'signals' },
-  markets: { name: 'Markets', chapter: 'pay' },
+  markets: { name: 'Stations', chapter: 'pay' },
   rivals: { name: 'Rivals', chapter: 'rivals' },
   shares: { name: 'Shares & bonds', chapter: 'money' },
   books: { name: 'Books', chapter: 'money' },
@@ -163,9 +163,9 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Your first line, step by step',
           text: [
-            'On the Build tab, choose Track. Drag from a town, or tap square after square, then press Build track.',
-            'Choose Station, pick a size, then a square of your own track. Do this at both ends. Your first station comes with an engine shop, where new trains are built.',
-            'On the Trains tab, pick a line under What to ship, check the stops and cars, then press Buy & dispatch. Start the clock.',
+            'Press Build track above the map. Drag from a town, or tap square after square, then press the red Build track button.',
+            'Press Station, pick a size, then a square of your own track. Do this at both ends. Your first station comes with an engine shop, where new trains are built.',
+            'Open Trains at the top of the page, pick a line under What to ship, check the stops and cars, then press Buy & dispatch. Start the clock.',
           ],
           words: 'tutorial how to begin',
         },
@@ -179,7 +179,7 @@ export function chapters(f: Facts): Chapter[] {
                   'Small towns send little and buy no passengers, mail or goods. Look for two larger ones, or for freight and a works that uses it.',
                 ]
               : []),
-            'Read the figures on the Build tab before you place a station. They say what it would pick up each year and what it would buy. A pair that sends nothing to each other earns nothing.',
+            'Press Station and read the figures beside the map before you build one. They say what it would pick up each year and what it would buy. A pair that sends nothing to each other earns nothing.',
             'Leave some cash in hand. Before your first train runs, the game holds back enough for an engine and the stations you still need, but it does not hold back anything for bad luck.',
           ],
           words: 'advice first run money',
@@ -242,7 +242,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Laying track',
           text: [
-            'On the Build tab, drag from the end of your line or tap the next square. Go back over it to take it up. Nothing is paid until you press Build track.',
+            'Press Build track above the map. Drag from the end of your line or tap the next square. Go back over it to take it up. Nothing is paid until you press Build track.',
             'A line can start and end on any land and can branch off your own track, though not in the middle of a bridge or ferry. Running over your own track again is free. You cannot share or cross a rival’s track.',
             'Track runs straight through a station. Lines turn or branch off outside it, and a new station needs a straight piece of track or the end of a line.',
             'One line can branch off at a square, from straight track and at a gentle angle. Track cannot cross your own or turn back on itself. To let trains leave a spur both ways, join it to the line twice, in a triangle.',
@@ -259,7 +259,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Hills and grades',
           text: [
-            `Trains slow down on every climb. They lose nothing on the level or going down. From ${steepGrade}% the Build tab warns you and marks the steep pieces in red.`,
+            `Trains slow down on every climb. They lose nothing on the level or going down. From ${steepGrade}% the panel warns you and the map marks the steep pieces in red.`,
             'Long trains and weak engines suffer most. Bending a line around a hill often beats going over it. The way up can take longer than the way back.',
           ],
           words: 'slope climb steep mountain slow',
@@ -267,7 +267,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Tunnels',
           text: [
-            `When a line crosses a mountain, the Build tab may offer a tunnel. Run straight at the mountain and well past it, and come out on ground no higher than one of the ends.`,
+            `When a line crosses a mountain, the panel may offer a tunnel. Run straight at the mountain and well past it, and come out on ground no higher than one of the ends.`,
             `A tunnel is level and dear. It carries one track, is at most ${number(longestTunnel)} pieces long, and nothing can join it between its mouths.`,
           ],
           words: 'bore mountain',
@@ -275,8 +275,8 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Bridges and floods',
           text: [
-            `A line over a river needs a bridge, chosen on the Build tab. A bridge goes straight over one river square, with land on both sides, and cannot turn. After the first ${number(floodGrace)} years, a flood may wash one out, except on the ${levels[0].name} level.`,
-            'To swap a bridge for a stronger one, pick it on the Signals tab. You pay the whole price of the new one.',
+            `A line over a river needs a bridge, chosen as you lay the line. A bridge goes straight over one river square, with land on both sides, and cannot turn. After the first ${number(floodGrace)} years, a flood may wash one out, except on the ${levels[0].name} level.`,
+            'To swap a bridge for a stronger one, press Signals above the map and choose it. You pay the whole price of the new one.',
             'Open water takes a ferry instead. It is very slow and carries one track.',
           ],
           table: {
@@ -294,7 +294,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Double track',
           text: [
-            `Second track on the Build tab lays another track beside yours, square by square. It costs ${doublingRate === 0.5 ? 'half' : 'part'} of what the first did and doubles the upkeep.`,
+            `Second track, above the map, lays another track beside yours, square by square. It costs ${doublingRate === 0.5 ? 'half' : 'part'} of what the first did and doubles the upkeep.`,
             'With signals on, double track lets two trains into a block, and lets trains meet. Trestles, tunnels, ferries and right angle turns keep one track.',
           ],
           words: 'second two tracks passing',
@@ -319,7 +319,7 @@ export function chapters(f: Facts): Chapter[] {
             'A station goes on any square of your own track. It serves what lies in its area: the village and city squares there send passengers and mail, and industries there sell and buy. A square outside the area gives nothing.',
             `Two stations may not share a square of reach. ${fewStations}`,
             'A larger station takes in more squares. That matters where a town spreads past a depot. Look at the outline on the map before you pay, and count what falls inside it.',
-            'To enlarge one, pick it with the Station tool or use Markets. It grows one size at a time and costs the full price of the larger size.',
+            'To enlarge one, pick it with the Station tool or open its page under Stations. It grows one size at a time and costs the full price of the larger size.',
           ],
           table: {
             head: ['Size', 'Reach', 'Price', 'Upkeep a year'],
@@ -336,7 +336,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Shops',
           text: [
-            `Your first station has an engine shop. More cost ${money(engineShopPrice)} each, from Markets. A new train is built at a stop with a shop, or at the nearest shop and runs to its route empty.`,
+            `Your first station has an engine shop. More cost ${money(engineShopPrice)} each, on a station’s page. A new train is built at a stop with a shop, or at the nearest shop and runs to its route empty.`,
             `A maintenance shop costs ${money(shopPrice)}. Trains passing through it, or through an engine shop, cost half as much for their age and break down far less, until the current fiscal period ends.`,
           ],
           words: 'engine maintenance repair service',
@@ -345,7 +345,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Other buildings',
           text: [
             'A restaurant or a hotel earns money from every passenger who arrives. A post office, cold store, livestock pens or goods warehouse keeps some kinds of cargo from going to waste.',
-            'All of them are bought on the Markets tab, and none can be added in a town at war. Buy them only where the traffic is there to pay for them.',
+            'All of them are bought on a station’s page, and none can be added in a town at war. Buy them only where the traffic is there to pay for them.',
           ],
           words: 'hotel restaurant post office cold store warehouse pens waste',
         },
@@ -406,7 +406,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Looking after them',
           text: [
-            'Change a route or its cars right on the train’s page. Undo takes a change back. The list under the map groups trains that do the same work, and Needs attention shows the ones in trouble.',
+            'Change a route or its cars right on the train’s page. Undo takes a change back. The list on the Trains page groups trains that do the same work, and Needs attention shows the ones in trouble.',
             'Buy another like this copies a train. Retire train removes it: what is aboard earns nothing and there is no refund.',
             'A route needs stations joined by track, and an engine shop it can reach.',
           ],
@@ -457,7 +457,7 @@ export function chapters(f: Facts): Chapter[] {
             f.region
               ? 'Every town square in a station’s area sends passengers and mail, but buying them takes more. As a rule three squares in the area buy passengers, and four also buy mail and goods. With fewer, a station buys only what its own works use.'
               : 'Every town with a station takes and sends passengers and mail.',
-            'A city sends far more than a village. The game calls each place a village, a town, a city or a large city by its size. A village seldom has a load of mail, and a city sends many times as much. Markets tells what a place sends.',
+            'A city sends far more than a village. The game calls each place a village, a town, a city or a large city by its size. A village seldom has a load of mail, and a city sends many times as much. A station’s page tells what it sends.',
             `${f.region ? 'Larger towns' : 'Towns'} also buy ${lower(f.local.filter((c) => [...f.raws, ...f.works].some((k) => k.makes === c))) || 'goods'} once somebody makes them. A town that makes a thing still buys it from another.`,
             f.say(
               'Everything else sells only where the industry that uses it stands: coal at a steel mill, steel at a factory. A town without that industry does not want it.',
@@ -471,7 +471,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Waiting and wasting',
           text: [
-            'What waits at a station is slowly lost, mail fastest and bulk goods slowest. Loads past the room of a station are lost too. Markets shows what was wasted.',
+            'What waits at a station is slowly lost, mail fastest and bulk goods slowest. Loads past the room of a station are lost too. A station’s page shows what was wasted.',
             'A good service moves things before they spoil.',
           ],
           words: 'waste spoil lost store',
@@ -547,7 +547,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Hold and Proceed',
           text: [
-            'On the Signals tab you can set a signal by hand. Hold stops every train until you change it. Proceed lets the next one in at once, whatever is there.',
+            'Press Signals above the map and choose a station or tower to set a signal by hand. Hold stops every train until you change it. Proceed lets the next one in at once, whatever is there.',
             'Proceed is the only way two trains can collide. A crash destroys the trains, and shippers withdraw every load of the same kinds of cargo.',
           ],
           words: 'manual override crash',
@@ -561,7 +561,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Choosing one',
           text: [
-            'Locomotives, above the map, shows every engine this map sells, with its speed on the level and on a climb. Speeds are in mph.',
+            'Locomotives, in the Menu, shows every engine this map sells, with its speed on the level and on a climb. Speeds are in mph.',
             'Fast engines suit mail and passengers. Strong ones keep their speed with many cars and on hills, and suit long freight trains.',
             'New engines come on sale as the years pass, and old ones leave the shop. A train keeps running the one it has.',
           ],
@@ -579,7 +579,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Replacing one',
           text: [
-            'Replace, on a train’s page, gives it a new engine at once, wherever it is. Loads stay aboard. You pay the full price and get nothing for the old one. The list under the map can replace many together.',
+            'Replace, on a train’s page, gives it a new engine at once, wherever it is. Loads stay aboard. You pay the full price and get nothing for the old one. The list on the Trains page can replace many together.',
           ],
           words: 'renew new engine',
         },
@@ -647,7 +647,7 @@ export function chapters(f: Facts): Chapter[] {
                 ? 'Your rivals are friendly: they leave your towns alone. None appears in the first year.'
                 : 'Your rivals are cutthroat: they also build into your towns. None appears in the first year.',
             'After the first year another railroad may open now and then, so the good towns are not yours for ever. Those that open build at their own pace, the cutthroat ones faster.',
-            'A rival has money, track and stations. Its trains are not shown and take no cargo from you. The Rivals tab lists each company.',
+            'A rival has money, track and stations. Its trains are not shown and take no cargo from you. The Rivals page lists each company.',
             'A rival pays for track, depots, upkeep and interest as you do, and has stockholders who may close it if it does badly. Its towns are then free.',
             'Rivals also fight each other over a town, and you cannot build there until one has it. A rich one may buy up a weaker one, and you are paid for any shares you hold in it.',
             'You cannot share or cross a rival’s track. You meet only in a station: to build into a town it serves, end your line on its station and put yours there.',

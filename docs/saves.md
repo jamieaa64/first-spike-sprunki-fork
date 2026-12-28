@@ -14,7 +14,7 @@ The game writes after purchases, about every two seconds, on page hide and befor
 
 ## Files
 
-**Save to file** below the map and in the menu downloads the railway as JSON. **Load from file** opens one, on any device, and goes to its map. Under **Save to file** the menu tells how far this railway had come at its last file, or that it has none. It is kept under the map's ID and `:filed`, and cannot tell whether the browser finished the download. [files.ts](../src/saving/files.ts) reads it through the same `restore` as a stored save, so a file from another version, for another map or with damage is refused and nothing changes. Loading asks before it replaces a railway that is under way, or a stored save that cannot be read. The railway it replaces is kept as an [earlier copy](#earlier-copies). Files above 20 MB are refused.
+**Save to file** in the menu downloads the railway as JSON. **Load from file** opens one, on any device, and goes to its map. Under **Save to file** the menu tells how far this railway had come at its last file, or that it has none. It is kept under the map's ID and `:filed`, and cannot tell whether the browser finished the download. [files.ts](../src/saving/files.ts) reads it through the same `restore` as a stored save, so a file from another version, for another map or with damage is refused and nothing changes. Loading asks before it replaces a railway that is under way, or a stored save that cannot be read. The railway it replaces is kept as an [earlier copy](#earlier-copies). Files above 20 MB are refused.
 
 ## Another device
 

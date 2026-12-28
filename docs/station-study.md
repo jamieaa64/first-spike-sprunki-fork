@@ -1,6 +1,6 @@
 # Station study: what a station tells you
 
-[Handbook](README.md) · Research and proposals. Nothing here is built. A companion to the [interface study](interface-study.md), which covers trains.
+[Handbook](README.md) · Research and proposals of 2026-12-27. All five proposals were built that day, and the screen has since been rearranged. See the [screen](operations.md#the-screen) as it is now. A companion to the [interface study](interface-study.md), which covers trains.
 
 ## Summary
 
@@ -255,4 +255,4 @@ Calls here (8):  № 3 [cars]   № 6 [cars]   № 10 [cars] ...
 - Our measurements come from one built-up test railway, one map and two window sizes. The rate war in it was set up by hand.
 - Nobody was watched playing. The causes of confusion are our best reading.
 
-Last updated: 2026-12-27 by Claude
+Last updated: 2026-12-28 by Claude

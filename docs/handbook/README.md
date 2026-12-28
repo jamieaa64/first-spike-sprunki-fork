@@ -1,6 +1,6 @@
 # The Handbook
 
-How to play First Spike, as told in the game itself. In the game, choose **Handbook** above the map, or **?** at the top of a panel.
+How to play First Spike, as told in the game itself. In the game, choose **Handbook** in the **Menu**, or **?** at the top of a panel or page.
 
 The Handbook in the game follows the map and rules you play with. These pages are for a new game on Eastern USA, beginning in 1830, on the easiest level, with friendly rivals and the complex economy. Years, freight, money and some rules differ elsewhere.
 

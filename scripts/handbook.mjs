@@ -33,7 +33,7 @@ export function pages(wiki = false) {
   const made = {
     [wiki ? 'Home.md' : 'README.md']: [
       ...(wiki ? [] : ['# The Handbook']),
-      'How to play First Spike, as told in the game itself. In the game, choose **Handbook** above the map, or **?** at the top of a panel.',
+      'How to play First Spike, as told in the game itself. In the game, choose **Handbook** in the **Menu**, or **?** at the top of a panel or page.',
       `The Handbook in the game follows the map and rules you play with. These pages are for a new game on ${map.title}, beginning in ${map.year}, on the easiest level, with friendly rivals and the complex economy. Years, freight, money and some rules differ elsewhere.`,
       contents,
       wiki

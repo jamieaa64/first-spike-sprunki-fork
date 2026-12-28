@@ -8,7 +8,7 @@ This page follows the code in the order things happen in a game. Each section na
 
 The game has three layers.
 
-- The **simulation** holds the rules: [sim.ts](../src/sim/sim.ts), its seventeen parts in `src/sim/`, and helper files beside it such as [pay.ts](../src/rules/pay.ts). It has no Vue, Phaser or browser code.
+- The **simulation** holds the rules: [sim.ts](../src/sim/sim.ts), its parts in `src/sim/`, and helper files beside it such as [pay.ts](../src/rules/pay.ts). It has no Vue, Phaser or browser code.
 - **The interface**, [App.vue](../src/App.vue), creates a railway, drives the clock, saves the game, and holds the panels and buttons. Larger panels have their own `.vue` files.
 - **The map**, [map.ts](../src/map/map.ts), draws the railway on a Phaser canvas and reports clicks and drags back to `App.vue`.
 
@@ -28,7 +28,7 @@ Most player actions come in pairs. A quote or error function (`trackQuote`, `sta
 | [sim/coverage.ts](../src/sim/coverage.ts) | What a station at a square would reach, and the industries a new game starts with |
 | [sim/state.ts](../src/sim/state.ts) | `fresh`, the `State` type, `version`, and the helpers `post`, `year`, `random` and `report` |
 | [sim/places.ts](../src/sim/places.ts) | Towns, farms and stations as they are now: names, people and markets |
-| [sim/routes.ts](../src/sim/routes.ts) | Path search, tunnels, climbs and travel time |
+| [sim/routes.ts](../src/sim/routes.ts) | Path search, where trains may turn, tunnels, climbs and travel time |
 | [sim/signals.ts](../src/sim/signals.ts) | Blocks, towers and which train goes next |
 | [sim/track.ts](../src/sim/track.ts) | Laying track, bridges, tunnels and second track, with their prices |
 | [sim/stations.ts](../src/sim/stations.ts) | Placing and enlarging stations, shops, and the start of a rate war |
@@ -59,7 +59,7 @@ A square is a single number, `column + row × cols`. `x`, `y` and `cell` convert
 There are two kinds of map.
 
 - **Small maps** give a formula for the river and the hills. Their towns and industries are listed by hand.
-- **Regions**, so far Eastern USA, Western USA, England, Central Europe, Japan, South Africa and Australia, have a `terrain` list with one string for each row: a digit is a height, `=` a river and `~` the sea or a lake. The files in [regions](../src/maps/regions/eastern-usa.ts) are written by [region.mjs](../scripts/region.mjs) from public map and census data and the choices in [regions.mjs](../scripts/regions.mjs), so change those and not the files.
+- **Regions**, the nine large maps of real places, have a `terrain` list with one string for each row: a digit is a height, `=` a river and `~` the sea or a lake. The files in [regions](../src/maps/regions/eastern-usa.ts) are written by [region.mjs](../scripts/region.mjs) from public map and census data and the choices in [regions.mjs](../scripts/regions.mjs), so change those and not the files.
 
 Code that treats them differently checks `terrain`, which a small map does not have.
 
@@ -84,11 +84,11 @@ The game starts paused. The clock is short:
 const now = performance.now(),
   dt = Math.min(1, (now - last) / 1000)
 last = now
-if (speed.value && !guide.value && !document.hidden && !state.ending) {
-  tick(state, dt * speed.value)
-  frame.value = state.ending ? null : reel.advance(dt)
-}
+const rate = clockSpeed(speed.value, !!page.value)
+if (rate && !state.ending) engineRoom.tick(railway, dt * rate, hear)
 ```
+
+It returns before that while a guide, the menu or the Handbook is open, or the browser tab is hidden. `clockSpeed` is 0 while a page covers the map. The screen reads a copy of the state that [live.ts](../src/screens/live.ts) refreshes four times a second.
 
 `reel` comes from [moments.ts](../src/screens/moments.ts), which watches the state and queues the short illustrations for first departures, new engines, bridges and milestones.
 
@@ -113,7 +113,7 @@ The same file has four helpers that every part uses. `post` changes the cash and
 
 ## Laying track
 
-On the Build tab, clicking and dragging collect a list of squares in `points`, which belongs to the interface and not to the state. `lay` in [board.ts](../src/map/board.ts) accepts only a square next to the end of the line, and going back over the line takes it up.
+With **Build track** open, clicking and dragging collect a list of squares in `points`, which belongs to the interface and not to the state. `lay` in [board.ts](../src/map/board.ts) accepts only a square next to the end of the line, and going back over the line takes it up.
 
 The rules are in [sim/track.ts](../src/sim/track.ts). `App.vue` asks for `trackQuote` as the line changes. It calls `measure`, which finds the pieces not yet built and adds up `priceOfTrack` for each. The price depends on diagonals, water, mountains, tunnels and the state of the economy. `trackError` rejects open water, a rival's track, the inside of a tunnel, a bridge not yet for sale, and any new track after a bankruptcy. `budgetError` keeps enough money back for a first engine and the stations it needs.
 
@@ -123,7 +123,7 @@ The rules are in [sim/track.ts](../src/sim/track.ts). `App.vue` asks for `trackQ
 
 **Tunnels** are an option on the same quote. `bores` looks along the line for straight runs where the ground between two mouths is high enough. [tunnels.ts](../src/rules/tunnels.ts) has the limits and the price. A tunnel carries one track, and nothing may join it between its mouths.
 
-**Second track** covers a whole block at a time, with `doubleTrack`. `doublingError` refuses a block with a trestle or a tunnel in it.
+**Second track** is laid square by square, or a whole block at a time with `doubleTrack`. `doublingError` refuses a block with a trestle or a tunnel in it.
 
 **Taking up track** is in [sim/removal.ts](../src/sim/removal.ts). `stretches` finds the pieces that run from a square to the next signal, switch or end of the line. `removalQuote` prices the land and refuses if a train needs the track. `removeTrack` does it.
 

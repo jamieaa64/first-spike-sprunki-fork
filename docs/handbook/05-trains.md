@@ -39,7 +39,7 @@ A Limited suits large towns far apart. A Local suits a line of small places. Sta
 
 ## Looking after them
 
-Change a route or its cars right on the train’s page. Undo takes a change back. The list under the map groups trains that do the same work, and Needs attention shows the ones in trouble.
+Change a route or its cars right on the train’s page. Undo takes a change back. The list on the Trains page groups trains that do the same work, and Needs attention shows the ones in trouble.
 
 Buy another like this copies a train. Retire train removes it: what is aboard earns nothing and there is no refund.
 

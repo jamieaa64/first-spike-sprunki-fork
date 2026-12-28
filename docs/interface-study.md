@@ -1,6 +1,6 @@
 # Interface study: fewer clicks
 
-[Handbook](README.md) · Research and proposals. Nothing here is built. Stations have their own [station study](station-study.md).
+[Handbook](README.md) · Research and proposals of 2026-12-27. The five steps were built that day, and the screen has since been rearranged again. See the [screen](operations.md#the-screen) as it is now. Stations have their own [station study](station-study.md).
 
 ## Summary
 
@@ -320,4 +320,4 @@ Steps 1 to 3 are small and remove much of the scrolling. Play after step 4 befor
 - The original's counts were worked out from the sources, not played.
 - Our counts were not timed with a real player. Some were worked out from the code and not clicked through: groups of identical trains, swapping stops, copying a single train, and totals for 14 trains.
 
-Last updated: 2026-12-27 by Claude
+Last updated: 2026-12-28 by Claude

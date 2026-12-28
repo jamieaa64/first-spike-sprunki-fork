@@ -35,7 +35,7 @@ The line to Fairfield is the cheaper one. The starting money pays for the whole 
 The same untouched valley. The eight steps are:
 
 1. Turn on **Resources** and see who makes and buys what.
-2. Draw two lines, compare **New track** with what **Markets** says each town supplies, and clear them.
+2. Draw two lines, compare **New track** with what each town's page says it supplies, and clear them.
 3. Lay track to Mill Creek through the square south-east of Pine Ridge's middle and build a depot there, so that it takes grain from the farm as well as timber. A depot in the middle of the town can be [upgraded](#station-placement) instead.
 4. Buy a train for mail that also takes timber and grain from Pine Ridge, so it has mail to bring back.
 5. Turn on **Loads** and run the clock until the timber arrives.
@@ -48,7 +48,7 @@ The same untouched valley. The eight steps are:
 Starts two years into a railroad with signals on: one single track from Pine Ridge to Mill Creek with a depot at each end, and a mail train, a passenger train and two timber trains. They hold each other up enough to raise the [stuck trains](operations.md#signals) notice. The seven steps are:
 
 1. Find a train that is held.
-2. See where they wait, on the **Signals** tab.
+2. See where they wait, with **Signals**.
 3. Build a signal tower halfway along.
 4. Lay a second track.
 5. Compare the share of the year held at signals.
@@ -75,15 +75,15 @@ In the test the last full year before the lesson loses money and the first full 
 
 ## First run in Iron Valley
 
-Use **Grid** above the map to show or hide the squares. Point at a square to see its terrain, buildings and station coverage. The first departure, bridge crossings, locomotive introductions and railway milestones trigger [short animated scenes](operations.md#railway-scenes). **Locomotives** pauses the clock and shows the engines the map sells.
+Use **Grid** above the map to show or hide the squares. Point at a square to see its terrain, buildings and station coverage. The first departure, bridge crossings, locomotive introductions and railway milestones trigger [short animated scenes](operations.md#railway-scenes). **Locomotives** in the menu pauses the clock and shows the engines the map sells.
 
-Each new game deals the towns' industries out afresh, so towns make and buy different things each time. The towns, the river, the hills and the outlying farms, camps and mines stay where they are. The Build tab suggests a first run for the map you have, which on the standard layout of Iron Valley is timber from Birch Camp to Mill Creek. The steps below start at Pine Ridge instead and use the standard layout, which you can open with `?scenario=iron-valley&layout=standard` in the address before starting a new game.
+Each new game deals the towns' industries out afresh, so towns make and buy different things each time. The towns, the river, the hills and the outlying farms, camps and mines stay where they are. The **Build track** panel suggests a first run for the map you have, which on the standard layout of Iron Valley is timber from Birch Camp to Mill Creek. The steps below start at Pine Ridge instead and use the standard layout, which you can open with `?scenario=iron-valley&layout=standard` in the address before starting a new game.
 
-1. In Build, press on Pine Ridge and drag a line to Mill Creek, or tap one square after another. You choose every square, so go around hills or take the short way over them. Press Build track to pay for it.
-2. Place a station on your track at each town. Choose a depot, station or terminal. The blue outline shows what it would reach. Undo takes up the last piece of a line you have not paid for, and Clear discards it. Track can start on any land or branch off your own line.
-3. In Trains, choose Timber from Pine Ridge under **What to ship** and dispatch an American with a log flat. Timber deliveries feed the Mill Creek paper mill. Watch the animated train and check net earnings after upkeep. Select **Inspect** to open trains, stations and track directly. Choose **Find buyers** after the mill produces paper.
+1. Press **Build track**, then press on Pine Ridge and drag a line to Mill Creek, or tap one square after another. You choose every square, so go around hills or take the short way over them. Press the red **Build track** button to pay for it.
+2. Press **Station** and place one on your track at each town. Choose a depot, station or terminal. The blue outline shows what it would reach. Undo takes up the last piece of a line you have not paid for, and Clear discards it. Track can start on any land or branch off your own line.
+3. Open **Trains** and choose Timber from Pine Ridge under **What to ship** and dispatch an American with a log flat. Timber deliveries feed the Mill Creek paper mill. Watch the animated train and check net earnings after upkeep. Select **Inspect** to open trains, stations and track directly. **Show buyers on the map**, on a train's page, marks who takes its freight.
 4. Once you have enough cash, build from Mill Creek to Kingsport. Dispatch a paper car carrying paper. It waits for stock if the paper mill has none.
-5. In Markets, choose a connected buyer for the food that Kingsport mills from grain. Expand to Fairfield and Iron Hill. Serve all five towns with completed deliveries to win.
+5. Under **What to ship**, choose a connected buyer for the food that Kingsport mills from grain. Expand to Fairfield and Iron Hill. Serve all five towns with completed deliveries to win.
 
 A town counts after a paid passenger trip or freight delivery with that town as either end.
 
@@ -103,11 +103,11 @@ Every pair also supports mail. See [trains and routes](operations.md#trains-and-
 
 ## Passengers
 
-In Markets, under **Start a passenger train to**, pick a connected town. The Trains tab opens with a coach at both stops. One shuttle serves both directions, and each coach seats 20. Riders wait for the next train, wherever it goes, and some give up each month. Passenger trips never count toward a freight contract.
+On a station's page, under **Start a passenger train to**, pick a connected town. The **Trains** page opens with a coach at both stops. One shuttle serves both directions, and each coach seats 20. Riders wait for the next train, wherever it goes, and some give up each month. Passenger trips never count toward a freight contract.
 
 ## Station placement
 
-Run track over a gold tile on the east edge of Pine Ridge and place the station there to collect grain from a nearby farm as well as timber. Check the preview before building. A new depot serves its tile and the eight neighbors, and can later be [enlarged](operations.md#stations-and-engine-shops). Markets shows center estimates until you place a station.
+Run track over a gold tile on the east edge of Pine Ridge and place the station there to collect grain from a nearby farm as well as timber. Check the preview before building. A new depot serves its tile and the eight neighbors, and can later be [enlarged](operations.md#stations-and-engine-shops). A town's page shows center estimates until you place a station.
 
 ## Cedar Bend
 

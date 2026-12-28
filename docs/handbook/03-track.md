@@ -4,7 +4,7 @@
 
 ## Laying track
 
-On the Build tab, drag from the end of your line or tap the next square. Go back over it to take it up. Nothing is paid until you press Build track.
+Press Build track above the map. Drag from the end of your line or tap the next square. Go back over it to take it up. Nothing is paid until you press Build track.
 
 A line can start and end on any land and can branch off your own track, though not in the middle of a bridge or ferry. Running over your own track again is free. You cannot share or cross a rival’s track.
 
@@ -20,21 +20,21 @@ A square of a town costs more to build on than open country, and a city square m
 
 ## Hills and grades
 
-Trains slow down on every climb. They lose nothing on the level or going down. From 1.5% the Build tab warns you and marks the steep pieces in red.
+Trains slow down on every climb. They lose nothing on the level or going down. From 1.5% the panel warns you and the map marks the steep pieces in red.
 
 Long trains and weak engines suffer most. Bending a line around a hill often beats going over it. The way up can take longer than the way back.
 
 ## Tunnels
 
-When a line crosses a mountain, the Build tab may offer a tunnel. Run straight at the mountain and well past it, and come out on ground no higher than one of the ends.
+When a line crosses a mountain, the panel may offer a tunnel. Run straight at the mountain and well past it, and come out on ground no higher than one of the ends.
 
 A tunnel is level and dear. It carries one track, is at most nine pieces long, and nothing can join it between its mouths.
 
 ## Bridges and floods
 
-A line over a river needs a bridge, chosen on the Build tab. A bridge goes straight over one river square, with land on both sides, and cannot turn. After the first five years, a flood may wash one out, except on the Branch line level.
+A line over a river needs a bridge, chosen as you lay the line. A bridge goes straight over one river square, with land on both sides, and cannot turn. After the first five years, a flood may wash one out, except on the Branch line level.
 
-To swap a bridge for a stronger one, pick it on the Signals tab. You pay the whole price of the new one.
+To swap a bridge for a stronger one, press Signals above the map and choose it. You pay the whole price of the new one.
 
 Open water takes a ferry instead. It is very slow and carries one track.
 
@@ -46,7 +46,7 @@ Open water takes a ferry instead. It is very slow and carries one track.
 
 ## Double track
 
-Second track on the Build tab lays another track beside yours, square by square. It costs half of what the first did and doubles the upkeep.
+Second track, above the map, lays another track beside yours, square by square. It costs half of what the first did and doubles the upkeep.
 
 With signals on, double track lets two trains into a block, and lets trains meet. Trestles, tunnels, ferries and right angle turns keep one track.
 

@@ -16,11 +16,11 @@ The game opens paused. Look around, build, then choose 1×, 2× or 5× to start 
 
 ## Your first line, step by step
 
-On the Build tab, choose Track. Drag from a town, or tap square after square, then press Build track.
+Press Build track above the map. Drag from a town, or tap square after square, then press the red Build track button.
 
-Choose Station, pick a size, then a square of your own track. Do this at both ends. Your first station comes with an engine shop, where new trains are built.
+Press Station, pick a size, then a square of your own track. Do this at both ends. Your first station comes with an engine shop, where new trains are built.
 
-On the Trains tab, pick a line under What to ship, check the stops and cars, then press Buy & dispatch. Start the clock.
+Open Trains at the top of the page, pick a line under What to ship, check the stops and cars, then press Buy & dispatch. Start the clock.
 
 ## Choosing a first route
 
@@ -30,7 +30,7 @@ Freight such as timber, coal or ore suits a short line. Mail and passengers pay 
 
 Small towns send little and buy no passengers, mail or goods. Look for two larger ones, or for freight and a works that uses it.
 
-Read the figures on the Build tab before you place a station. They say what it would pick up each year and what it would buy. A pair that sends nothing to each other earns nothing.
+Press Station and read the figures beside the map before you build one. They say what it would pick up each year and what it would buy. A pair that sends nothing to each other earns nothing.
 
 Leave some cash in hand. Before your first train runs, the game holds back enough for an engine and the stations you still need, but it does not hold back anything for bad luck.
 

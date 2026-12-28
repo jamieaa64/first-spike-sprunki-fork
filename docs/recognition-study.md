@@ -1,6 +1,6 @@
 # Recognition study: would a player of the original know this game?
 
-[Handbook](README.md) · Research and proposals of 2026-12-27. The owner had 1 to 5 built that day, except that the large map is a switch and off at first. The [operating guide](operations.md) tells how they work now. "Current behavior" below is from before. It follows the [interface study](interface-study.md) on clicking and the [station study](station-study.md).
+[Handbook](README.md) · Research and proposals of 2026-12-27. The owner had 1 to 5 built that day, and the large map is now the only [layout](operations.md#the-screen). The [operating guide](operations.md) tells how they work now. "Current behavior" below is from before. It follows the [interface study](interface-study.md) on clicking and the [station study](station-study.md).
 
 ## Summary
 
@@ -138,4 +138,4 @@ Browsers use F1, F3, F5 and others, so the original's own keys would misfire. A 
 - The order of the pages at the end of two years.
 - Whether a large map draws fast enough on an old computer. It must be measured when built.
 
-Last updated: 2026-12-27 by Claude
+Last updated: 2026-12-28 by Claude

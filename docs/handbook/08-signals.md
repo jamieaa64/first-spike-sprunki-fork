@@ -16,7 +16,7 @@ To let trains pass, build a signal tower ($25,000) to split a long block, or lay
 
 ## Hold and Proceed
 
-On the Signals tab you can set a signal by hand. Hold stops every train until you change it. Proceed lets the next one in at once, whatever is there.
+Press Signals above the map and choose a station or tower to set a signal by hand. Hold stops every train until you change it. Proceed lets the next one in at once, whatever is there.
 
 Proceed is the only way two trains can collide. A crash destroys the trains, and shippers withdraw every load of the same kinds of cargo.
 

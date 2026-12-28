@@ -57,3 +57,11 @@ Already live from earlier the same day: the source sorted into folders, and the 
 - Closed, as the user decided: money from nothing by moving a rival's cash and trading its shares, and by declaring bankruptcy again and again with cash hidden in a rival. See [operations](../docs/operations.md#bankruptcy).
 - Trains no longer turn back at a plain switch, as the user decided. They use a triangle, or run on to a station or signal tower. Routes are now searched by square and heading, which also ended the slightly slower ways found by testing. Save version 57.
 - Commits 1bdebc3 and 0f94259 also contain artwork that Codex was working on at the time.
+
+## Documentation refresh, 2026-12-28
+
+- The docs, the Handbook in the game and the credits now use the names on the present screen: pages in the header, tools above the map, the rest in **Menu**. [The screen](../docs/operations.md#the-screen) replaces the old section on the large map.
+- [Testing](../docs/testing.md) lists every test file, and its browser checks are in order with one number each. The browser checks were reworded, not run again.
+- Dated studies keep their findings and say that the screen has changed since.
+- The credits add Vercel Blob and the Vue plugin for Vite.
+- The pictures in the README predate Codex's new map drawings.

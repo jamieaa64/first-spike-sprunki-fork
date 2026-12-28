@@ -20,7 +20,7 @@ A new station pays double until the current fiscal period ends. A town at war pa
 
 Every town square in a station’s area sends passengers and mail, but buying them takes more. As a rule three squares in the area buy passengers, and four also buy mail and goods. With fewer, a station buys only what its own works use.
 
-A city sends far more than a village. The game calls each place a village, a town, a city or a large city by its size. A village seldom has a load of mail, and a city sends many times as much. Markets tells what a place sends.
+A city sends far more than a village. The game calls each place a village, a town, a city or a large city by its size. A village seldom has a load of mail, and a city sends many times as much. A station’s page tells what it sends.
 
 Larger towns also buy food, paper and merchandise once somebody makes them. A town that makes a thing still buys it from another.
 
@@ -30,7 +30,7 @@ You are playing a complex economy: a station buys only what its town and industr
 
 ## Waiting and wasting
 
-What waits at a station is slowly lost, mail fastest and bulk goods slowest. Loads past the room of a station are lost too. Markets shows what was wasted.
+What waits at a station is slowly lost, mail fastest and bulk goods slowest. Loads past the room of a station are lost too. A station’s page shows what was wasted.
 
 A good service moves things before they spoil.
 

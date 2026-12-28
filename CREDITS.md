@@ -16,10 +16,11 @@ Real railways, locomotives and trains appear under their historical names. No ra
 | [EventEmitter3](https://github.com/primus/eventemitter3), by Arnout Kazemier | MIT |
 | [Vue](https://vuejs.org), by Yuxi (Evan) You | MIT |
 | [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator), by Kazuhiko Arase | MIT |
-| [Vite](https://vite.dev) and [TypeScript](https://www.typescriptlang.org), used to build | MIT and Apache 2.0 |
+| [Vercel Blob](https://github.com/vercel/storage), by Vercel, used on the server to carry a railway to another device | Apache 2.0 |
+| [Vite](https://vite.dev) with its [Vue plugin](https://github.com/vitejs/vite-plugin-vue), and [TypeScript](https://www.typescriptlang.org), used to build | MIT and Apache 2.0 |
 | [rails](https://github.com/bluddy/rails), by Yotam Barnoy, a remake we studied for rules and values | MIT |
 
-Their notices are in [licenses.txt](public/licenses.txt), which is published with the game.
+The notices for what the game itself contains or draws on are in [licenses.txt](public/licenses.txt), which is published with it. The build tools and the server package are not part of what the browser loads.
 
 ## Maps and figures
 

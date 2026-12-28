@@ -14,7 +14,7 @@ First Spike is a single-player browser game about building a railroad company. T
 | How hard is each map, and which lines pay? | [Balance study](balance.md) | Past figures, kept as history |
 | Why is my train held? | [Signals](operations.md#signals) | Current rules and a measured comparison |
 | How do I hold a town against a rival? | [Rivals and rate wars](operations.md#rivals-and-rate-wars) | Current rules and trial results |
-| How do bonds, shares and takeovers work? | [Bonds, stock and takeovers](operations.md#bonds-stock-and-takeovers) | Buy 600 shares |
+| How do bonds, shares and takeovers work? | [Bonds, stock and takeovers](operations.md#bonds-stock-and-takeovers) | Current rules, with a worked purchase of 60,000 shares |
 | Can a rival take my railway? | [Takeovers](operations.md#takeovers) and [the economy](operations.md#the-economy) | How to stop one, and what a boom changes |
 | Where can I ship goods? | [Scenario atlas](atlas.md) | All centered town pairs and alternate depot coverage |
 | How do I design a new map? | [Scenario authoring](scenarios.md) | Configuration and playability checks |
@@ -50,7 +50,7 @@ First Spike is a single-player browser game about building a railroad company. T
 | Add another train or a passing track? | [Dispatch](dispatch.md), partly built | Hold opposing traffic until the last coach clears |
 | Lose the company or merge another? | [Companies](companies.md), mostly built | What is still proposed |
 
-The opening examples follow the current rules. The [survey fix](https://github.com/keiserjb/first-spike/commit/a08d4b001a00a28c3f9a69e73e635d0eaa7073ee) exposes town demand in the preview. Rates fall, engines age and new models arrive as the calendar advances. The Books tab shows the operating result after upkeep.
+The opening examples follow the current rules. The [survey fix](https://github.com/keiserjb/first-spike/commit/a08d4b001a00a28c3f9a69e73e635d0eaa7073ee) exposes town demand in the preview. Rates fall, engines age and new models arrive as the calendar advances. The **Books** page shows the operating result after upkeep.
 
 ## Keeping this useful
 

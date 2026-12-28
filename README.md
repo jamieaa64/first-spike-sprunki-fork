@@ -44,16 +44,16 @@ Every railway opens with 1,000,000, half of it borrowed. The nine large maps use
 
 1. Open the game and press a key to start the opening. Press again to skip it.
 2. Choose **New railroad**. Pick Iron Valley for a short first game, then **Lay the first rail**.
-3. In **Build**, drag a line between two towns and press **Build track**.
-4. Place a station on your track at each town.
-5. In **Trains**, buy an engine and its cars. The Build tab suggests a good first run.
+3. Press **Build track** above the map, drag a line between two towns, then press the red **Build track** button.
+4. Press **Station** and place one on your track at each town.
+5. Open **Trains** and buy an engine and its cars. The panel beside the map suggests a good first run.
 6. The game starts paused. Choose **1×**, **2×** or **5×** to run the clock.
 
 The [first game walkthrough](docs/first-game.md) takes you through all of Iron Valley.
 
 ## Features
 
-- Track with bridges, tunnels, hills, second tracks and [signals](docs/operations.md#signals). Japan has ferries.
+- Track with bridges, tunnels, hills, second tracks and [signals](docs/operations.md#signals). Japan has ferries. Trains turn at stations, at signal towers or around a triangle of track.
 - 168 [locomotives](docs/operations.md#engines) of real types, sold by their years in the United States, Britain, Europe, Japan, South Africa, Australia, South America and India.
 - [Local, Through, Express and Limited trains](docs/operations.md#train-types). A Local calls at every station on its line.
 - Passengers, mail and freight, with [production chains](docs/operations.md#new-industries) that grow as the years pass.
@@ -61,7 +61,7 @@ The [first game walkthrough](docs/first-game.md) takes you through all of Iron V
 - [Bonds, shares and takeovers](docs/operations.md#bonds-stock-and-takeovers).
 - Booms and panics, breakdowns, floods, priority shipments and named trains.
 - Four [difficulty levels](docs/operations.md#difficulty-and-retirement), from a 40 to a 100 year career.
-- An opening, music and sound effects in the manner of a PC game of about 1990. Press **M** or **Sound off** to silence them. See [opening and sound](docs/opening.md).
+- An opening, music and sound effects in the manner of a PC game of about 1990. Press **M**, or **Sound on** in the menu, to silence them. See [opening and sound](docs/opening.md).
 - Play by mouse, keyboard or touch. The [accessibility and mobile check](docs/accessibility.md) lists what still falls short.
 
 ![The locomotive guide, open at the blue streamlined A4 with its price and speeds, beside a list of older British engines.](docs/images/locomotives.png)
