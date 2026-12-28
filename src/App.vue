@@ -2867,7 +2867,7 @@ onUnmounted(() => {
                 Drag from the end of the line, or tap the next square. Go back over
                 the line to take it up. Drag anywhere else to move the map.
               </p>
-              <p>
+              <p class="keys">
                 On a keyboard, move with the arrow keys and Q, E, Z, C. Hold Shift to
                 lay track.
               </p>

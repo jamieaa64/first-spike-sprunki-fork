@@ -899,3 +899,50 @@ p {
     height: 40px;
   }
 }
+/* A phone held upright: most of the screen is for the map, and the tools fade
+   out at the edge to show that there are more. */
+@media (max-width: 560px) and (min-height: 501px) {
+  .tools.away {
+    display: none;
+  }
+  .tools {
+    margin-bottom: 3px;
+    padding-right: 28px;
+    mask-image: linear-gradient(to left, transparent, #000 28px);
+  }
+  aside {
+    max-height: 31vh;
+    max-height: 31dvh;
+  }
+  .fold-card {
+    min-height: 32px;
+  }
+  .screens button,
+  .options > button,
+  .tools button,
+  .tools select {
+    min-height: 36px;
+  }
+  .card .buy {
+    padding: 9px;
+  }
+}
+/* On its side every tool fits in the row. */
+@media (max-height: 500px) {
+  .tools {
+    gap: 8px;
+  }
+  .tools button {
+    padding: 6px 5px;
+    font-size: 12px;
+  }
+}
+@media (pointer: coarse) {
+  .tools select {
+    width: 118px;
+    padding: 0 4px;
+  }
+  .keys {
+    display: none;
+  }
+}
