@@ -185,7 +185,7 @@ function scrap(id: number) {
         {{
           state.markets[i].stock[made] === 1 ? 'load' : 'loads'
         }}
-        of {{ made }}. {{ lookFor(made) }}
+        of {{ ui.called(made) }}. {{ lookFor(made) }}
         <button @click="viewCargo(made)">
           Show buyers on the map
         </button>

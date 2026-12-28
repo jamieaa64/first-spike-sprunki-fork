@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useUi } from './ui'
 import { computed, onUnmounted, shallowRef, watch } from 'vue'
 import { makesOf, options, rawOf, turnsOf, type Catchment } from '../rules/market'
 import { carSize, shuttle } from '../rules/trains'
@@ -11,6 +12,7 @@ const props = defineProps<{
   engine: string
   areas: Catchment[]
 }>()
+const { called } = useUi()
 const emit = defineEmits<{ ship: [from: number, to: number, cargo: Traffic] }>()
 type Shipment = { from: number; to: number; cargo: Traffic }
 
@@ -194,7 +196,7 @@ const name = (i: number) => props.sim.nameOf(props.state, i)
       class="ship"
       @click="emit('ship', s.from, s.to, s.cargo)"
     >
-      <b>{{ s.cargo }}</b> {{ name(s.from) }}
+      <b>{{ called(s.cargo) }}</b> {{ name(s.from) }}
       {{ twoWay(s.cargo) ? '↔' : '→' }}
       {{ name(s.to) }}<br />
       <strong
@@ -213,14 +215,14 @@ const name = (i: number) => props.sim.nameOf(props.state, i)
         <b v-if="d.expires"> · bonus expires</b>
       </span>
       <span v-if="s.needs"
-        >Bring {{ s.needs }} to {{ name(s.from) }} first.</span
+        >Bring {{ called(s.needs) }} to {{ name(s.from) }} first.</span
       >
     </button>
   </component>
   <details v-if="later.length">
     <summary>Freight you could carry with more track</summary>
     <p v-for="s in later" :key="s.cargo + s.from + '-' + s.to">
-      <b>{{ s.cargo }}</b> {{ name(s.from) }} → {{ name(s.to) }}
+      <b>{{ called(s.cargo) }}</b> {{ name(s.from) }} → {{ name(s.to) }}
     </p>
   </details>
 </template>

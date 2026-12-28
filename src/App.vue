@@ -107,6 +107,7 @@ import Trade from './screens/Trade.vue'
 import Chain from './screens/Chain.vue'
 import { copies, keepCopy, type Copy } from './saving/copies'
 import { collected, linked } from './saving/carry'
+import { called as calledIn } from './rules/iron'
 import { desks, frontPage, type Desk, type Story } from './rules/press'
 import {
   type Cargo,
@@ -359,8 +360,9 @@ const traded = computed(() =>
   ),
 )
 // Who buys a cargo, as places to look for and not as a list of cities.
+const called = (text: string) => calledIn(text, year.value)
 const names = (list: { name: string }[], word = 'or') => {
-  const all = [...new Set(list.map(({ name }) => name.toLowerCase()))]
+  const all = [...new Set(list.map(({ name }) => called(name).toLowerCase()))]
   const last = all.pop()
   return all.length ? `${all.join(', ')} ${word} ${last}` : (last ?? '')
 }
@@ -396,10 +398,10 @@ const hint = computed(() => {
   const first = sim.opening(state)
   if (!first) return ''
   const { from, to, cargo, product, next } = first
-  const start = `Start with ${cargo.toLowerCase()} from ${towns.value[from].name} to ${towns.value[to].name}.`
+  const start = `Start with ${called(cargo).toLowerCase()} from ${towns.value[from].name} to ${towns.value[to].name}.`
   if (!next) return start
-  const on = `${start} Take ${product.toLowerCase()} on to ${towns.value[next.town].name}`
-  return next.makes ? `${on} to make ${next.makes.toLowerCase()}.` : `${on}, which buys it.`
+  const on = `${start} Take ${called(product).toLowerCase()} on to ${towns.value[next.town].name}`
+  return next.makes ? `${on} to make ${called(next.makes).toLowerCase()}.` : `${on}, which buys it.`
 })
 const inspecting = computed(() => tab.value === 'inspect')
 // The opening plays once a visit. After that, Menu opens straight to its menu.
@@ -813,8 +815,8 @@ function found(kind: string) {
   const reached = state.stations.findIndex((at, i) => at >= 0 && sim.inReach(state, i, p))
   message.value =
     reached >= 0
-      ? `${site.name} built. ${towns.value[reached].name} station reaches it.`
-      : `${site.name} built. It needs a station close by.`
+      ? `${called(site.name)} built. ${towns.value[reached].name} station reaches it.`
+      : `${called(site.name)} built. It needs a station close by.`
   save()
 }
 // Whether a click on the map chooses a piece of track already built.
@@ -1149,7 +1151,7 @@ function aboard(t: Train) {
     if (load) counts.set(cargo, (counts.get(cargo) ?? 0) + load.amount)
   return (
     [...counts]
-      .map(([c, n]) => n + ' ' + (c === 'Passengers' ? 'riders' : c))
+      .map(([c, n]) => n + ' ' + (c === 'Passengers' ? 'riders' : called(c)))
       .join(', ') || 'Empty'
   )
 }
@@ -1157,7 +1159,7 @@ function aboard(t: Train) {
 function carrying(t: Train) {
   const cars = consist(t).replaceAll(' × ', ' ').toLowerCase()
   const loads = new Set(t.cars.flatMap(({ cargo, load }) => (load ? [cargo] : [])))
-  return t.cars.length ? `${cars} · ${[...loads].join(', ') || 'Empty'}` : cars
+  return t.cars.length ? `${cars} · ${called([...loads].join(', ')) || 'Empty'}` : cars
 }
 // Where it is, for the card. What holds it up is told in full.
 const whereabouts = (t: Train) =>
@@ -1191,12 +1193,12 @@ function status(t: Train) {
   const { cargo } = short
   const to = short.load?.to ?? sim.destination(state, calls, i, cargo)
   if (to < 0)
-    return towns.value[town].name + ' · ' + aboard(t) + ' · No buyer for ' + cargo
+    return towns.value[town].name + ' · ' + aboard(t) + ' · No buyer for ' + called(cargo)
   const reason =
     cargo === 'Passengers' || !state.markets[town].stock[cargo]
-      ? cargo
+      ? called(cargo)
       : !state.markets[to].orders[cargo]
-        ? cargo + ' orders from ' + towns.value[to].name
+        ? called(cargo) + ' orders from ' + towns.value[to].name
         : 'warehouse space at ' + towns.value[to].name
   return towns.value[town].name + ' · ' + aboard(t) + ' · Waiting for ' + reason
 }
@@ -2078,6 +2080,7 @@ provide(uiKey, {
   wayTo,
   names,
   a,
+  called,
   status,
   whereabouts,
   consist,
@@ -2387,7 +2390,7 @@ onUnmounted(() => {
           "
         >
           <option value="">All freight</option>
-          <option v-for="c in traded" :value="c">{{ c }}</option>
+          <option v-for="c in traded" :value="c">{{ called(c) }}</option>
         </select>
         <span class="zoom" role="group" aria-label="Map zoom">
           <button aria-label="Zoom out" title="Zoom out" @click="map?.zoomOut()">
@@ -2776,7 +2779,7 @@ onUnmounted(() => {
                   </p>
                   <p v-if="prospect.length && upgrading < 0">
                     <b>To pick up each year, in carloads:</b>
-                    {{ prospect.map(([kind, n]) => `${kind} ${n}`).join(' · ') }}.
+                    {{ prospect.map(([kind, n]) => `${called(kind)} ${n}`).join(' · ') }}.
                   </p>
                   <Trade
                     v-if="stationPlan.serves.length || stationArea.sites.length"
@@ -2820,10 +2823,10 @@ onUnmounted(() => {
                 <p v-if="plot < 0" class="tip">No place chosen yet.</p>
                 <div v-for="v in ventures" :key="v.id">
                   <button :disabled="!!v.quote.error" @click="found(v.id)">
-                    {{ v.name }} · {{ money(v.quote.price) }}
+                    {{ called(v.name) }} · {{ money(v.quote.price) }}
                   </button>
                   <p>
-                    It {{ tradeOf(v) }}.
+                    It {{ called(tradeOf(v)) }}.
                     {{ plot >= 0 ? v.quote.error : '' }}
                   </p>
                 </div>
@@ -3009,15 +3012,15 @@ onUnmounted(() => {
               />
             </template>
             <template v-else>
-                <h2>{{ selectedSite?.name ?? cargo ?? 'Inspect the railway' }}</h2>
+                <h2>{{ called(selectedSite?.name ?? cargo ?? 'Inspect the railway') }}</h2>
                 <p v-if="selectedSite">
-                  It {{ tradeOf(selectedSite) }}.
+                  It {{ called(tradeOf(selectedSite)) }}.
                   <button
                     v-for="[need] in turnsOf(selectedSite)"
                     :key="need"
                     @click="inspectCargo(need)"
                   >
-                    Find {{ need }}
+                    Find {{ called(need) }}
                   </button>
                 </p>
                 <Chain
@@ -3039,7 +3042,7 @@ onUnmounted(() => {
                 </p>
                 <template v-for="c in traded">
                   <button v-if="c !== cargo" class="row" @click="inspectCargo(c)">
-                    {{ c }} <span>{{ names(madeBy(c)) }}</span>
+                    {{ called(c) }} <span>{{ names(madeBy(c)) }}</span>
                   </button>
                 </template>
               <template v-if="!cargo && !selectedSite">

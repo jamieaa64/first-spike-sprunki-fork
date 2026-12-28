@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // What a station buys and which industries stand in its area. The same for one
 // already built and for one only planned.
+import { useUi } from './ui'
 import { computed } from 'vue'
 import { goods, tradeOf, type Cargo, type Industry } from '../rules/market.ts'
 
@@ -14,6 +15,7 @@ const props = defineProps<{
   // Carloads wanted now, once there is a station.
   orders?: Partial<Record<Cargo, number>>
 }>()
+const { called } = useUi()
 const works = computed(() => {
   const counts = new Map<Industry, number>()
   for (const site of props.sites) counts.set(site, (counts.get(site) ?? 0) + 1)
@@ -27,7 +29,7 @@ const works = computed(() => {
       <b>Buys</b>
       <span v-if="riders"><i style="background: #243f5a"></i>Passengers</span>
       <span v-for="c in buys" :key="c"
-        ><i :style="{ background: goods[c].color }"></i>{{ c
+        ><i :style="{ background: goods[c].color }"></i>{{ called(c)
         }}<template v-if="orders">
           · {{ orders[c] ? 'wants ' + orders[c] : 'has enough' }}</template
         ></span
@@ -37,8 +39,8 @@ const works = computed(() => {
     <p v-if="town && !riders">The town is too small to buy passengers, mail or goods.</p>
     <p v-if="works.length">
       <template v-for="([site, n], k) in works" :key="site.id"
-        ><br v-if="k" /><b>{{ site.name }}{{ n > 1 ? ' × ' + n : '' }}</b
-        >{{ ' ' + tradeOf(site) }}</template
+        ><br v-if="k" /><b>{{ called(site.name) }}{{ n > 1 ? ' × ' + n : '' }}</b
+        >{{ ' ' + called(tradeOf(site)) }}</template
       >
     </p>
     <p v-else>No industry in reach.</p>

@@ -80,7 +80,7 @@ const callers = useCallers(ui, () => props.i)
     :town="area.town"
   />
   <p v-if="cargo">
-    Gold marks suppliers of {{ cargo }} and blue marks buyers.
+    Gold marks suppliers of {{ ui.called(cargo) }} and blue marks buyers.
   </p>
   <p v-if="built && !callers.length" class="tip">No trains call here.</p>
   <TrainStrip

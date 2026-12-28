@@ -1,7 +1,8 @@
 // Floods, washed out bridges, breakdowns and collisions.
+import { called } from '../rules/iron.ts'
 import type { Edge, State, StatePart } from './state.ts'
 import { floodsStrike } from '../rules/career.ts'
-import { months } from '../rules/books.ts'
+import { date, months } from '../rules/books.ts'
 import { floodGrace, bridgeType, type BridgeKind } from '../rules/bridges.ts'
 import { breakdownChance, engineModel, repairTime } from '../engines/engines.ts'
 import type { Train } from '../rules/trains.ts'
@@ -191,7 +192,7 @@ export function createAccidents({
       what +
         (lost.size
           ? ' Shippers have withdrawn all ' +
-            [...lost].join(' and ').toLowerCase() +
+            called([...lost].join(' and '), date(s.calendar, second).year).toLowerCase() +
             ' from the railway.'
           : ''),
       second,

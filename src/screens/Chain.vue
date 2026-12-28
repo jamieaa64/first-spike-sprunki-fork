@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The nearest places for the next step of a chain: where the material of an
 // industry comes from, and where what it makes is bought.
+import { useUi } from './ui'
 import { computed } from 'vue'
 import { makesOf, turnsOf, type Cargo, type Catchment, type Industry } from '../rules/market.ts'
 import type { Simulation, State } from '../sim/sim'
@@ -15,6 +16,7 @@ const props = defineProps<{
   here?: number
   areas: Catchment[]
 }>()
+const { called } = useUi()
 const emit = defineEmits<{ view: [i: number] }>()
 
 const most = 3
@@ -30,7 +32,7 @@ function nearest(trades: (area: Catchment) => boolean) {
 }
 const steps = computed(() => {
   const step = (text: string, c: Cargo, trades: (area: Catchment) => boolean) => ({
-    text,
+    text: called(text),
     cargo: c,
     towns: nearest(trades),
   })

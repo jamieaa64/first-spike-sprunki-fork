@@ -1,4 +1,5 @@
 <script lang="ts">
+import { useUi } from './ui'
 import { ref } from 'vue'
 // Kept while the other list is shown.
 const search = ref('')
@@ -28,6 +29,7 @@ const props = defineProps<{
   // The station whose page is open beside the list.
   selected?: number
 }>()
+const { called } = useUi()
 const emit = defineEmits<{ view: [i: number]; locate: [i: number] }>()
 
 const step = 25
@@ -97,7 +99,7 @@ const region = !!props.sim.scenario.terrain
           {{ text }}
         </option>
         <optgroup label="Most waiting of one kind">
-          <option v-for="c in kinds" :value="c">Most {{ c }}</option>
+          <option v-for="c in kinds" :value="c">Most {{ called(c) }}</option>
         </optgroup>
       </select>
       <button
@@ -140,7 +142,7 @@ const region = !!props.sim.scenario.terrain
         ><span v-if="buys(d)">Buys {{ buys(d) }}</span
         ><span v-if="d.wasted.length"
           >Wasted in a year:
-          {{ d.wasted.map((w) => w.loads + ' ' + w.cargo).join(', ') }}</span
+          {{ d.wasted.map((w) => w.loads + ' ' + called(w.cargo)).join(', ') }}</span
         ><em v-if="d.troubles.length">{{ d.troubles.join(' · ') }}</em></span
       ><span>{{ d.trains }} {{ d.trains === 1 ? 'train' : 'trains' }}</span>
     </button>

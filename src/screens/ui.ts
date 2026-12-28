@@ -19,6 +19,8 @@ export type Ui = {
   wayTo: (p: number, q: number) => string
   names: (list: { name: string }[], word?: string) => string
   a: (text: string) => string
+  // The name of a cargo or an industry in this year.
+  called: (text: string) => string
   status: (t: Train) => string
   carrying: (t: Train) => string
   whereabouts: (t: Train) => string

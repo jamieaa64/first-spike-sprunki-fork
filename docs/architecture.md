@@ -18,6 +18,7 @@
 | [market.ts](../src/rules/market.ts) | Commodity catalog, what each industry needs and makes, eligible orders and production | Stocks are carloads. An industry may turn several goods into others (`turns`) or send a second raw good (`more`), so ask `makesOf`, `needsOf`, `turnsOf` and `rawOf`, and `becomes` for a delivery, and never read `input` and `output` alone. Several sites can contribute to a single depot market. No two works in one area may take the same material |
 | [grades.ts](../src/rules/grades.ts) | Heights from a scenario's hills, and how much a climb slows a train | A train's place on its leg follows from the time of each segment, so use `covered` and not distance |
 | [tunnels.ts](../src/rules/tunnels.ts) | The price and limits of a tunnel | Whether a segment is level depends on the track, so `effort` needs the state |
+| [iron.ts](../src/rules/iron.ts) | Calls steel iron before 1870 | Only words on screen and in the news pass through `called`. Stored names stay Steel and `steelworks` |
 | [growth.ts](../src/rules/growth.ts) | Rates and limits for growing towns and changing industries | The simulation replaces the list of industries through `setSites`, so that station areas are worked out again |
 | [engines.ts](../src/engines/engines.ts) | Engine models, sale dates, upkeep rates and breakdown chances | A model's ID never changes. Never remove one that a save could hold |
 | [pay.ts](../src/rules/pay.ts) | Pay classes and the rate for a load or rider | Pure function of traffic, distance, time and year. Called at delivery and for quotes |

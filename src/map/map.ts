@@ -1,5 +1,6 @@
 import { waiting, type Board } from './board'
 import { industryType } from '../rules/growth.ts'
+import { called } from '../rules/iron'
 import { goods, makesOf, turnsOf, type Cargo, type Catchment, type Industry } from '../rules/market'
 import { seats } from '../rules/passengers'
 import type { Block } from '../rules/signals'
@@ -1140,7 +1141,8 @@ export function launch(
       if (!resources) rect(a - 9, b - 9, 18, 18, industryColor(industry))
       ctx.font = 'bold 15px Georgia'
       ctx.textAlign = 'center'
-      const labelWidth = ctx.measureText(industry.name).width + 10
+      const name = called(industry.name, sim.year(state))
+      const labelWidth = ctx.measureText(name).width + 10
       hit(a - 14, b - 14, 28, 28, { p, cargo: makesOf(industry)[0] })
       // The marks say what it trades, and need the room.
       if (far || resources) continue
@@ -1150,7 +1152,7 @@ export function launch(
         cargo: makesOf(industry)[0],
       })
       ctx.fillStyle = '#fff4cf'
-      ctx.fillText(industry.name, a, b - 21)
+      ctx.fillText(name, a, b - 21)
     }
     state.rivals.forEach(({ routes }, i) => {
       for (const { edges } of routes)
@@ -1295,8 +1297,8 @@ export function launch(
         far || hidden
           ? []
           : [
-              made && !built && { text: 'Makes ' + cargo, color: '#ffdc65' },
-              wanted && { text: 'Buys ' + cargo, color: '#b8f5ff' },
+              made && !built && { text: called('Makes ' + cargo, sim.year(state)), color: '#ffdc65' },
+              wanted && { text: called('Buys ' + cargo, sim.year(state)), color: '#b8f5ff' },
             ].filter((line) => !!line)
       if (made || wanted) {
         ctx.strokeStyle = made ? '#ffdc65' : '#b8f5ff'

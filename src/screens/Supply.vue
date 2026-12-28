@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useUi } from './ui'
 import { computed } from 'vue'
 import { cargoNames, goods, turnsOf, type Cargo, type Catchment } from '../rules/market.ts'
 import Loads from './Loads.vue'
@@ -17,6 +18,7 @@ const props = defineProps<{
   // What it buys that somebody on this map makes.
   buys: Cargo[]
 }>()
+const { called } = useUi()
 const built = computed(() => props.state.stations[props.i] >= 0)
 const kind = computed(() => {
   const size = props.state.people[props.i]
@@ -56,7 +58,7 @@ const rows = computed(() => {
         supply: yearly
           ? perYear(yearly)
           : works.length
-            ? `made here from ${[...new Set(works)].join(' or ')}`
+            ? called(`made here from ${[...new Set(works)].join(' or ')}`)
             : 'no longer made here',
         trend: grows && crowd && now !== crowd ? (now > crowd ? '▲ growing' : '▼ shrinking') : '',
         waiting: people
@@ -93,7 +95,7 @@ const rows = computed(() => {
     <div v-for="r in rows" :key="r.kind" class="kind">
       <div class="line">
         <i :style="{ background: r.color }"></i>
-        <b>{{ r.kind }}</b>
+        <b>{{ called(r.kind) }}</b>
         <span
           >{{ r.supply }} <em v-if="r.trend">{{ r.trend }}</em></span
         >

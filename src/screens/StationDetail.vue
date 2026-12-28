@@ -200,13 +200,13 @@ const shownOf = <T,>(all: T[]) =>
   </details>
   <template v-for="site in new Set(area.sites)">
     <p>
-      {{ site.name }}
+      {{ ui.called(site.name) }}
       {{
         area.sites.filter((other) => other === site).length > 1
           ? '× ' + area.sites.filter((other) => other === site).length
           : ''
       }}
-      {{ tradeOf(site) }}.
+      {{ ui.called(tradeOf(site)) }}.
     </p>
     <Chain
       :sim="sim"
@@ -219,7 +219,7 @@ const shownOf = <T,>(all: T[]) =>
     />
     <div v-for="made in makesOf(site)" :key="made" class="buyers">
       <button @click="viewCargo(made)">
-        Show buyers of {{ made }}
+        Show buyers of {{ ui.called(made) }}
       </button>
       <button
         v-for="{ name, j } in shownOf(
@@ -235,7 +235,7 @@ const shownOf = <T,>(all: T[]) =>
     </div>
     <div v-if="turnsOf(site).length" class="buyers">
       <button v-for="[need] in turnsOf(site)" :key="need" @click="viewCargo(need)">
-        Find {{ need }}
+        Find {{ ui.called(need) }}
       </button>
     </div>
   </template>

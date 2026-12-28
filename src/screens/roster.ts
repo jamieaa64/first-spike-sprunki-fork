@@ -217,6 +217,7 @@ export function findDepots(
     .filter((d) => {
       if (attention && !d.troubles.length) return false
       const text = [d.name, ...d.goods.map(({ cargo }) => cargo), ...d.buys]
+        .map((word) => (word === 'Steel' ? 'Steel Iron' : word))
         .join(' ')
         .toLowerCase()
       return words.every((word) => text.includes(word))

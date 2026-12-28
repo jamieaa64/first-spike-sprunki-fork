@@ -24,7 +24,7 @@ A city sends far more than a village. The game calls each place a village, a tow
 
 Larger towns also buy food, paper and merchandise once somebody makes them. A town that makes a thing still buys it from another.
 
-Everything else sells only where the industry that uses it stands: coal at a steel mill, steel at a factory. A town without that industry does not want it.
+Everything else sells only where the industry that uses it stands: coal at an ironworks, iron at a factory. A town without that industry does not want it.
 
 You are playing a complex economy: a station buys only what its town and industries need.
 

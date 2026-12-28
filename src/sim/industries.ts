@@ -1,4 +1,5 @@
 // Industries that open and close, and cities that are founded and grow.
+import { called, steelYear } from '../rules/iron.ts'
 import {
   type Site,
   industryType,
@@ -65,6 +66,8 @@ export function createIndustries(
   }: LandPart & CoveragePart & StatePart & PlacesPart & StationsPart,
 ) {
   const common = new Set(scenario.common)
+  const named = (s: State, { name }: { name: string }, second: number) =>
+    called(name, date(s.calendar, second).year).toLowerCase()
 
   // The shortest first freight run on the map, which suits a first railway, and where
   // the goods can go after that. Null once no mill can be fed.
@@ -281,7 +284,7 @@ export function createIndustries(
             : open.length
               ? 'It needs a town close by.'
               : rival
-                ? `No room, or another buyer of ${input.toLowerCase()} is too close.`
+                ? `No room, or another buyer of ${called(input, date(s.calendar, s.time).year).toLowerCase()} is too close.`
                 : 'There is no suitable site.'
     return { price, p, error }
   }
@@ -337,7 +340,7 @@ export function createIndustries(
           if (p === undefined) continue
           setSites(s, [...s.sites, { p, kind: kind.id, paid: 0 }])
           if (!placed++)
-            words.push(`${kind.name.toLowerCase()} near ${nearest(s, p)}`)
+            words.push(`${named(s, kind, second)} near ${nearest(s, p)}`)
         }
       }
       if (!words.length) continue
@@ -369,7 +372,7 @@ export function createIndustries(
     for (const { kind, p } of closed)
       report(
         s,
-        `The ${industryType(kind).name.toLowerCase()} near ${nearest(s, p)} has closed.`,
+        `The ${named(s, industryType(kind), second)} near ${nearest(s, p)} has closed.`,
         second,
       )
   }
@@ -388,7 +391,7 @@ export function createIndustries(
     const open = kindsIn(year).filter(({ id }) => !fading(id, year))
     const late = terrain ? open.filter(({ id }) => !common.has(id)) : []
     const kind = pick(late.length && random(s) < 0.5 ? late : open)!
-    const label = kind.name.toLowerCase()
+    const label = named(s, kind, second)
     if (event === 'open') {
       const town = pick(towns.filter((t, i) => !t.rural && settled(s, i)))
       const p = town && pick(openLand(s, town.p, kind.id))
@@ -409,7 +412,7 @@ export function createIndustries(
       ),
     )
     if (!old) return
-    const was = industryType(old.kind).name.toLowerCase()
+    const was = named(s, industryType(old.kind), second)
     const rest = s.sites.filter((site) => site !== old)
     if (event === 'close') {
       setSites(s, rest)
@@ -436,7 +439,7 @@ export function createIndustries(
     setSites(s, [...rest, { ...old, kind: kind.id }])
     report(
       s,
-      `The ${was} near ${nearest(s, old.p)} has become a ${label}.`,
+      `The ${was} near ${nearest(s, old.p)} has become ${label.startsWith('iron') ? 'an' : 'a'} ${label}.`,
       second,
     )
   }
@@ -460,7 +463,7 @@ export function createIndustries(
       setSites(s, [...s.sites, { p, kind: kind.id, paid: 0 }])
       return report(
         s,
-        `${name} is growing, and has a new ${kind.name.toLowerCase()}.`,
+        `${name} is growing, and has a new ${named(s, kind, second)}.`,
         second,
       )
     }
@@ -523,6 +526,8 @@ export function createIndustries(
     const { active } = s
     s.active = null
     const early = months(s.calendar, second) < settledYears * 12
+    if (date(s.calendar, second).year === steelYear && s.sites.some(({ kind }) => kind === 'steelworks'))
+      report(s, 'Steel takes the place of iron. The ironworks are steel mills from now on.', second)
     // New kinds come first, before a new city brings one of them by itself.
     if (!early) introduce(s, second)
     if (terrain) growCities(s, second)

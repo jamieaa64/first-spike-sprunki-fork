@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // What the marks of the Resources switch mean, and a list of the drawings.
+import { useUi } from '../screens/ui'
 import { computed } from 'vue'
 import { icon, type Picture } from './cargo-icons.ts'
 import type { Cargo } from '../rules/market.ts'
@@ -10,6 +11,7 @@ const props = defineProps<{
   // Whether this is a basic economy.
   basic: boolean
 }>()
+const { called } = useUi()
 const picture = (p: Picture, frame = false) => icon(p, frame).toDataURL()
 const sample = computed(() => props.cargos[0] ?? 'Grain')
 </script>
@@ -34,7 +36,7 @@ const sample = computed(() => props.cargos[0] ?? 'Grain')
       <summary>Which drawing is which</summary>
       <ul>
         <li v-for="c in cargos" :key="c">
-          <img :src="picture(c)" alt="" /> {{ c }}
+          <img :src="picture(c)" alt="" /> {{ called(c) }}
         </li>
       </ul>
     </details>

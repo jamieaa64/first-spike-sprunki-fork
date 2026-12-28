@@ -26,11 +26,11 @@ A chain pays at every step, but each step needs its own trains, and a works with
 | --- | --- | --- |
 | Flour mill | Grain | Food |
 | Paper mill | Timber | Paper |
-| Steel mill | Coal | Steel |
-| Factory | Steel | Merchandise |
+| Ironworks | Coal | Iron |
+| Factory | Iron | Merchandise |
 | Packing plant | Livestock | Food |
 | Harbor | Grain | Food |
-| Harbor | Coal | Steel |
+| Harbor | Coal | Iron |
 
 ## The map changes
 
@@ -38,6 +38,6 @@ After the first two years, towns can grow and industries come and go, each Janua
 
 If a buyer or a supplier on a route closes, the train keeps running with empty cars until you change it.
 
-You can also pay for an industry yourself, to put a missing link beside your line, such as a steel mill near coal. Press Industry above the map and choose a place. You earn from hauling its goods, and like any other it can close or change later.
+You can also pay for an industry yourself, to put a missing link beside your line, such as an ironworks near coal. Press Industry above the map and choose a place. You earn from hauling its goods, and like any other it can close or change later.
 
 [‹ What cargo pays](06-pay.md) · [Signals and passing ›](08-signals.md)

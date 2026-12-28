@@ -1008,6 +1008,8 @@ A route stays as it is when a supplier or buyer on it closes. Loads already unde
 
 Every map has the same small economy under different names: about nine kinds of freight beside mail and passengers, as in the original (M 82, and the World Economies charts of its Player Aid Card). Something from the land becomes something a town buys, coal becomes steel and steel becomes goods, and harbors trade by sea. All of it is there from the start. What arrives later is oil in Eastern USA, in 1860, power plants on every map but England and Europe, in 1882, and South Africa's gold, in 1886 with Johannesburg. The small maps have no power plants or harbors, and on two of them cattle come in 1874.
 
+**Iron before steel.** Until 1870 steel goes by the name of iron, and a steel mill by the name of ironworks. In January 1870 the news says that steel has taken over. Only the words change. The tables below use the later names.
+
 Farms, camps and mines stand on the land, with mines and camps on high ground first. Works stand on the squares of a town: one in the middle, and one more for every five squares, so a great city holds several. A town that reaches five squares, and every fifth after that, gains a works it did not have. Harbors stand by the sea and landings by a river, each close to a city.
 
 **Eastern USA.** Its people buy food, paper and merchandise.

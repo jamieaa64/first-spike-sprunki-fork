@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useUi } from './ui'
 import { computed, ref } from 'vue'
 import type { Simulation, State } from '../sim/sim'
 import { goods } from '../rules/market'
@@ -15,6 +16,7 @@ const props = defineProps<{
   // Shows a stop's choices of cars only when asked, for a train's own page.
   compact?: boolean
 }>()
+const { called } = useUi()
 const opened = ref(-1)
 // The parent owns the list. Every change replaces it.
 const stops = defineModel<Stop[]>({ required: true })
@@ -51,7 +53,7 @@ const between = (i: number) =>
     .map(({ town }) => props.sim.nameOf(props.state, town))
     .join(', ')
 const carName = (cargo: Traffic) =>
-  cargo === 'Passengers' ? 'Coach' : goods[cargo].car + ' · ' + cargo
+  cargo === 'Passengers' ? 'Coach' : goods[cargo].car + ' · ' + called(cargo)
 const money = (n: number) =>
   (props.sim.scenario.currency ?? '$') +
   n.toLocaleString('en-US', {
@@ -254,7 +256,7 @@ const uncouple = (i: number, k: number) =>
       v-for="load in !compact || opened === i ? forecast?.loads[i] : []"
       class="tip"
     >
-      {{ load.cargo }} to {{ sim.nameOf(state, load.to) }} ·
+      {{ called(load.cargo) }} to {{ sim.nameOf(state, load.to) }} ·
       {{ money(load.pay) }}
       {{ load.cargo === 'Passengers' ? 'a rider' : 'a car' }} ·
       <template v-if="load.cargo !== payClass(load.cargo)"

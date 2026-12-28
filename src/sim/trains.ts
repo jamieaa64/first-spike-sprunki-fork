@@ -27,6 +27,7 @@ import { achieve } from './achievements.ts'
 import { months, period, date } from '../rules/books.ts'
 import { engineModel, upkeep, forSale } from '../engines/engines.ts'
 import { type Traffic, rate } from '../rules/pay.ts'
+import { called } from '../rules/iron.ts'
 import { becomes, capacity, maxOrders } from '../rules/market.ts'
 import { carries } from '../rules/priority.ts'
 import { count, queueLimit } from '../rules/supply.ts'
@@ -657,7 +658,7 @@ export function createTrains({
       achieve(
         s,
         second,
-        `First ${cargo.toLowerCase()} delivered, to ${nameOf(s, to)}.`,
+        `First ${called(cargo, year(s)).toLowerCase()} delivered, to ${nameOf(s, to)}.`,
         { town: to },
       )
     if (cargo === 'Passengers') {

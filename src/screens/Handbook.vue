@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The booklet that came in the box: a list of chapters, one of them open, and a
 // way to find a word. See handbook.ts.
+import { called } from '../rules/iron'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { chapters, factsOf, ground, search } from './handbook.ts'
 import { icon } from '../map/cargo-icons.ts'
@@ -159,7 +160,7 @@ onMounted(() => {
             </ul>
             <div v-else-if="s.picture === 'cargo'" class="icons">
               <span v-for="c in goodsShown" :key="c"
-                ><img :src="picture(c)" alt="" /> {{ c }}</span
+                ><img :src="picture(c)" alt="" /> {{ called(c, sim.year(state)) }}</span
               >
             </div>
             <div v-else-if="s.picture === 'chain' && chain" class="icons">

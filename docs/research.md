@@ -100,7 +100,7 @@ South Africa opens in 1886 rather than 1870, which stays a choice. Hardly any li
 | | Textiles | Textile mill | Two city squares |
 | | Fertilizer | See nitrates | Four villages |
 
-Ours follows them except where the original is odd or the game plays better: oil waits until 1860 in Eastern USA and power plants until 1882, nitrates come from pits and not from sheep, English harbors and landings also buy coal, as its supplement says they shipped, and one size of town buys all goods. The rule for every map is that each cargo has a buyer from the day it appears.
+Ours follows them except where the original is odd or the game plays better: oil waits until 1860 in Eastern USA and power plants until 1882, nitrates come from pits and not from sheep, English harbors and landings also buy coal, as its supplement says they shipped, and one size of town buys all goods. The rule for every map is that each cargo has a buyer from the day it appears. The original has steel from its first day, in 1830 too (M 80, 84–85), and no iron as a freight. Ours calls it iron until 1870, by the owner's choice, because it fits history (`src/rules/iron.ts`).
 
 These points differ or are our own:
 

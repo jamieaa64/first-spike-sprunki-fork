@@ -15,6 +15,7 @@ import {
   maxTrains,
 } from '../rules/trains.ts'
 import { type Traffic, rate } from '../rules/pay.ts'
+import { called } from '../rules/iron.ts'
 import { cargoNames } from '../rules/market.ts'
 import { engineModel, forSale } from '../engines/engines.ts'
 import { date } from '../rules/books.ts'
@@ -191,9 +192,9 @@ export function createSchedules({
     const i = listed(calls, at)
     const { town } = calls[i]
     if (!supplies(s, town).includes(cargo))
-      return nameOf(s, town) + ' does not supply ' + cargo + '.'
+      return nameOf(s, town) + ' does not supply ' + called(cargo, year(s)) + '.'
     return destination(s, calls, i, cargo) < 0
-      ? 'No other stop buys ' + cargo + '.'
+      ? 'No other stop buys ' + called(cargo, year(s)) + '.'
       : ''
   }
   const idleCars = (s: State, stops: Stop[], type: TrainType = 'limited') => {

@@ -1,5 +1,6 @@
 import { bridgeType } from '../rules/bridges.ts'
 import { industryType } from '../rules/growth.ts'
+import { called } from '../rules/iron.ts'
 import { cargoNames, makesOf, type Catchment } from '../rules/market.ts'
 import type { Simulation, State } from '../sim/sim.ts'
 
@@ -77,7 +78,10 @@ export function squareInfo(
   const parts = [ground, 'Height ' + level]
   if (town) parts.push(town.name)
   if (block) parts.push(block === 'city' ? 'City block' : 'Village')
-  if (site) parts.push(makesOf(site).length ? site.name + ' → ' + makesOf(site).join(', ') : site.name)
+  if (site)
+    parts.push(
+      called([site.name, makesOf(site).join(', ')].filter(Boolean).join(' → '), sim.year(state)),
+    )
   if (state.towers.includes(p)) parts.push('Signal tower')
   const lines = state.track.filter(([a, b]) => a === p || b === p)
   if (lines.length)

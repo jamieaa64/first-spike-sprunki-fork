@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The route and cars of one train, changed right on its page. Each change
 // takes effect at once, unless it is not a route yet or would lose a load.
+import { useUi } from './ui'
 import { computed, ref, watch } from 'vue'
 import RouteEditor from './RouteEditor.vue'
 import type { Simulation, State } from '../sim/sim'
@@ -13,6 +14,7 @@ const props = defineProps<{
   train: Train
   cargos: Traffic[]
 }>()
+const { called } = useUi()
 const emit = defineEmits<{ changed: [] }>()
 
 type Route = { stops: Stop[]; type: TrainType }
@@ -51,7 +53,7 @@ const lost = computed(() => {
     .map(([cargo, n]) =>
       cargo === 'Passengers'
         ? n + (n === 1 ? ' rider' : ' riders')
-        : n + (n === 1 ? ' load' : ' loads') + ' of ' + cargo.toLowerCase(),
+        : n + (n === 1 ? ' load' : ' loads') + ' of ' + called(cargo).toLowerCase(),
     )
     .join(' and ')
 })
