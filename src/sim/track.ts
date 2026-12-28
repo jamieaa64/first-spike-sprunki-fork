@@ -88,7 +88,7 @@ export function createTrack({
   }
 
   // As in the original, a bridge runs straight over one river square, from land to
-  // land (M 52). It may cross at 45 degrees, as in R. Older track is left alone.
+  // land (M 52). It may cross at 45 degrees. Older track is left alone.
   function crookedBridge(laid: readonly Track[], edges: Edge[]) {
     const river = (p: number) => water(p) && !sea(p)
     const over = new Set(edges.flat().filter(river))

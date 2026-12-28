@@ -16,13 +16,13 @@ type Land = {
   homes?: Record<string, number[]>
 }
 // The share of cities that begin with a works, with a farm, camp or mine on their
-// edge, and with one a short way off.
+// edge, and, each of two times, with one a short way off, which may be a field.
 const worksShare = 0.75
 const edgeShare = 0.1
-const nearShare = 0.3
-// Farms, camps and mines on a whole region, about as many as the original's
-// maps have. Most lie in open country, wherever the land suits them.
-const producers = 200
+const nearShare = 0.6
+// Farms, camps and mines on a whole region. The owner wanted more than the 200 or
+// so of the original's maps. Many lie in open country, wherever the land suits them.
+const producers = 260
 // How far from any town the open country begins.
 const openCountry = 4
 // The share of works, and of raw producers, that go to the late kinds, those
@@ -228,7 +228,8 @@ export function dealResources(
   for (const { p } of towns) used.add(p)
   for (const { p } of shuffled) {
     if (random() < edgeShare) scatter(p, 1, 1)
-    if (random() < nearShare) scatter(p, 2, 7)
+    for (let i = 0; i < 2; i++)
+      if (random() < nearShare && scatter(p, 2, 7) >= 0 && random() < fieldShare) field(sites.at(-1)!.p)
   }
   // A city founded later brings only what is around it.
   if (before.length) return sites

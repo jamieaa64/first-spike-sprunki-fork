@@ -240,10 +240,10 @@ test('a western railway earns money and meets rivals', () => {
   const s = west.fresh(undefined, 3)
   west.shuffleIndustries(s)
   s.competition = 'friendly'
-  const { from, to } = west.opening(s)
+  const { from, to, cargo } = west.opening(s)
   const ends = [from, to].map((i) => west.towns[i].p)
   assert.ok(west.build(s, ends))
-  assert.ok(west.dispatch(s, shuttle(from, to, 'Passengers'), 'american'))
+  assert.ok(west.dispatch(s, shuttle(from, to, cargo), 'american'))
   west.tick(s, 480)
   assert.ok(s.trains[0].revenue > 0)
   s.shares.treasury = s.shares.total / 2

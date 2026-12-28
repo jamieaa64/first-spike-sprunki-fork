@@ -26,6 +26,7 @@ const numbers = (groups) => groups.map(({ trains }) => trains.map((t) => t.id))
 
 test('a region has no limit on trains or stations', () => {
   const { sim, s } = railway(eastern, 1e8)
+  sim.shuffleIndustries(s)
   const first = sim.opening(s)
   assert.ok(sim.build(s, [sim.towns[first.from].p, sim.towns[first.to].p]))
   const engine = sim.service(

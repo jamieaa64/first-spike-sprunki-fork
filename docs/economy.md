@@ -11,13 +11,13 @@ This page puts what we know about money in one place: the original game of 1990,
 - **Our first small line behaves much the same.** On similar lines most of ours also ended poorer.
 - **Our big cities are the clearest difference.** They start with far more city squares than the original's, so a line between two of them is worth much more. That fits the complaint that three cities make good money and leave no reason to expand.
 - **Later games stop one good line from paying for ever.** In *Railroad Tycoon II* a town pays less for a cargo you bring too much of, and running costs outgrow income. Ours does neither. As far as we know, nor did the original.
-- **We have not compared the middle of the game.** Nobody has played the original up to three cities and set it beside ours. That is the largest gap in what we know.
+- **In the original a good first line pays well, and growing eats the money.** Five cities in ten years took cash from $1,000,000 down to $47,000 and back to $880,000, with no new bond. See [five cities](#five-cities-in-the-original).
 
 ## How sure we are
 
 | Source | What it is | Trust |
 | --- | --- | --- |
-| The original | The 1990 game, played by us in a browser for three short stretches | Most. It is the real thing, but we saw little of it |
+| The original | The 1990 game, played by us in a browser for four short stretches | Most. It is the real thing, but we saw little of it |
 | The manual | Printed with the game | High. It explains rules but gives few figures |
 | Rails | A free remake by one programmer, whose code we can read | Good. It is full of exact figures, but it is that programmer's reading of the original |
 | Players and magazines | Articles from 1990, posts from 1993, a history of the game | Good for how it felt and what worked. Few exact figures |
@@ -42,6 +42,17 @@ This page puts what we know about money in one place: the original game of 1990,
 | Its last year | $28,000 |
 
 The train earned money. The company still lost it, because of upkeep and interest. The opening bond alone costs about $200,000 over ten years.
+
+## Five cities in the original
+
+We played a longer game on the easiest level, with friendly rivals. The first line joined two good cities 15 squares apart.
+
+- **It paid at once:** $129,000 in ten months.
+- **Each new city emptied the bank.** Cash fell to $47,000 after the fifth.
+- **Money was short once,** for eight months. A bond would have helped but was not needed.
+- **After building stopped, cash piled up,** to $880,000 by 1876. The receipts did not rise.
+
+So on the easiest level the original was comfortable for a careful player with a good first line, and slow for one with a poor line. This is one game. The [play notes](original-play-notes.md#five-cities-in-ten-years) have the figures.
 
 ## The same test in ours
 
@@ -69,7 +80,7 @@ The original's line falls in the middle of ours. So prices, pay and upkeep are n
 | Pay | Long, fast trips pay best, most of all for mail and passengers. Rates fall over the years | An exact formula | Rails' formula, without its speeding up and slowing down |
 | Supply | A depot reported 3 carloads of mail a year, but about half a carload arrived | Close to what arrived | Rails' amounts |
 | Small places | A village sends a little and buys no passengers or mail | The same | The same on large maps |
-| Cars | Free, as the owner remembers | $5,000 each | Free |
+| Cars | Free | $5,000 each | Free |
 | Upkeep | $4,000 to $9,000 a year for the trains we saw | Its own figures | $1,500 a year for a new engine with one car, more with age |
 | Bonds | Each costs more than the last | The same. None at 9% or more | The same |
 | Stockholders | Fire a president who disappoints them | Patient. Past success counts for a long time | Less patient, at the owner's wish |
@@ -171,11 +182,11 @@ These are ideas, not plans. Each would need the owner's yes.
 
 None of these brings us closer to the original. The first answers the complaint about three cities most directly, but it would be a departure.
 
-Charging for cars is not on the list. Rails, FreeRails' notes and Iron Road all give $5,000 a car, and one purchase of ours in the original seemed to agree. The owner played the original and says that cars cost nothing, and that is settled for ours.
+Charging for cars is not on the list. Rails, FreeRails' notes and Iron Road all give $5,000 a car. The owner remembers them as free, and in our longest game of the original they were.
 
 ## What we still do not know
 
-- How the original feels with three, five or ten cities. This matters most.
+- How the original feels on the harder levels, and with ten cities or more.
 - How fast its rivals grow, and how often they attack.
 - When a player of the original first needs a second bond. The 1990 article suggests within six to eight years.
 - Whether more trains on a line collect more there.
@@ -183,7 +194,7 @@ Charging for cars is not on the list. Rails, FreeRails' notes and Iron Road all 
 
 ## A sensible next step
 
-Play the original past its first line, to three cities, and write down the bank balance each year and when money ran out. Do the same in ours. Then change the one thing that differs most, and let the owner play it before changing anything else. How it plays decides, not a table.
+The owner plays the present version on past three cities, with more farms and mines near the towns, and says where it goes slack. Then change one thing and play again. How it plays decides, not a table.
 
 ## Where the details are
 

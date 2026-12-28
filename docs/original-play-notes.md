@@ -37,6 +37,31 @@ A second game on the same map, from February 1866 to April 1876, with one line b
 - **It happens beside towns.** 86 of the 96 new squares touched a town, and none was farther than eight squares from one.
 - **Towns nobody serves** gained 0.6 squares each in an area of 7 × 7, from an average of 9.7. One of the two served towns gained four and the other none. Two depots are too few to say whether service makes a town grow. R's code says that a station with traffic is tried first.
 
+### Five cities in ten years
+
+A third game on the same map and settings, from January 1866 to May 1876. The line ran from La Crosse to Milwaukee, Green Bay, Wausau and Chicago, with four trains. All money came from mail and passengers.
+
+| Date | Cash | Cities | Trains |
+| --- | ---: | ---: | ---: |
+| January 1866 | $1,000,000 | 0 | 0 |
+| February 1866 | $499,000 | 2 | 1 |
+| July 1867 | $137,000 | 4 | 3 |
+| November 1868 | $47,000 | 5 | 4 |
+| April 1870 | $130,000 | 5 | 4 |
+| July 1872 | $500,000 | 5 | 4 |
+| May 1876 | $880,000 | 5 | 4 |
+
+- **A good first line paid at once.** La Crosse and Milwaukee, about 15 squares apart and with four and five city squares in reach, brought in $129,000 in ten months. The first two years brought in $410,000 and cost about $80,000 to run.
+- **Growing used up the money.** Cash was short once: Chicago needed about $290,000 with $217,000 in hand, and saving took eight months. No bond was sold beyond the opening one.
+- **Income did not grow with the railroad.** Two-year receipts were $410,000, $330,000, $380,000, $440,000 and $280,000. All trains started at one station and shared what waited there, which may explain part of it.
+- **Upkeep crept up.** Trains cost $6,000 in the first two years and $34,000 in the last two.
+- **Chicago was poor again,** with six village squares and one city square in reach. Its train earned $5,000 to $22,000 in two years.
+- **Adding cars cost nothing.** An engine cost $30,000 with any cars.
+- **Rivals.** Three had appeared by the end of 1867. One was gone by 1872 and another had taken its place. A rate war was declared in Wausau in July 1867, although the rivals were friendly. Their track came near.
+- **Bridges.** One river square can be crossed straight or at 45 degrees. Where the next square was river too, the game refused with "Bridge too long!".
+
+This is one game, on the easiest level, with good times for much of it.
+
 ## December 26, 2026: Eastern USA, 1830
 
 Easiest level, no collisions, basic economy, friendly rivals, played for about three years.
@@ -58,7 +83,7 @@ Easiest level, no collisions, basic economy, friendly rivals, played for about t
 - **Rated speed** of the Grasshopper on a grade of 0, 2 and 3%: 20, 13 and 10 mph with one car, 15, 10 and 8 with two, 12, 8 and 7 with three. Trains with light or empty cars went faster than rated. Speed is shown in steps of 5 mph, and a train took time to gather it after a station.
 - **Grades.** Building stopped to warn at 1.50, 1.75 and 2.25%, up or down. The steepest also offered a tunnel. Survey prints a height on each square.
 - **Meeting on single track.** The coal train waited, with the words "waiting at siding", while the passenger train passed. No siding was drawn.
-- **A car seems to cost $5,000.** Cash fell by $20,000 for a $10,000 engine and two cars.
+- **Cost of cars.** Cash fell by $20,000 for a $10,000 engine and two cars. In the longer game of December 27 cars cost nothing, as the owner remembers.
 
 ## Not seen yet
 
