@@ -348,6 +348,9 @@ export function createSaves(
           Number.isFinite(rival.holders?.average) &&
           rival.holders.average > 0 &&
           Number.isSafeInteger(rival.holders.anger) &&
+          Number.isSafeInteger(rival.given) &&
+          rival.given >= 0 &&
+          typeof rival.moved === 'boolean' &&
           Number.isSafeInteger(rival.revenue) &&
           rival.revenue >= 0,
       )
@@ -460,6 +463,7 @@ export function createSaves(
       t.at < n &&
       t.at >= (t.moving ? -2 : -1) &&
       t.path.length > 1 &&
+      (!t.moving || t.path[t.step] === t.last) &&
       t.path.every(valid) &&
       t.path.slice(1).every((p, i) => built.has(key(t.path[i], p))) &&
       s.stations.includes(t.path.at(-1)!) &&

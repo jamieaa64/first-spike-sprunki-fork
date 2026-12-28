@@ -155,12 +155,19 @@ export function createFinance(
   }
 
   const bankruptError = (s: State) =>
-    s.bonds.length ? '' : 'There are no bonds to be relieved of.'
+    s.receivership
+      ? 'Repay every bond first. The last bankruptcy is not over.'
+      : s.bonds.length
+        ? ''
+        : 'There are no bonds to be relieved of.'
 
-  // Cash repays what it can, half of the other bonds are written off, and the
+  // Money put into a railroad the player controls comes back first. Cash repays
+  // what it can, half of the other bonds are written off, and the
   // company's own shares are lost.
   function declareBankruptcy(s: State) {
     if (bankruptError(s)) return false
+    for (const rival of s.rivals)
+      takeCash(s, rival.id, Math.max(0, Math.min(rival.given, rival.cash)))
     while (repayBond(s));
     s.bonds.sort((a, b) => a - b)
     s.bonds.length = Math.ceil(s.bonds.length / 2)
@@ -245,6 +252,10 @@ export function createFinance(
     return rival && { shares: rival.shares, held: rival.held, own: rival.held }
   }
 
+  // Money moved in or out sways the price, so trading on it would pay for nothing.
+  const movedError =
+    'You have moved its money. Its shares can be traded again after the next stockholders’ meeting.'
+
   function stockQuote(s: State, id: string, buying: boolean) {
     const stock = holding(s, id)
     if (!stock) return { price: 0, amount: 0, error: 'No such railroad.' }
@@ -261,7 +272,9 @@ export function createFinance(
     )
     const amount = Math.round(price * lot)
     const rival = s.rivals.find((r) => r.id === id)
-    const error = !buying
+    const error = rival?.moved
+      ? movedError
+      : !buying
       ? ''
       : rival && oneTooMany(s, rival)
         ? 'This level allows no more holdings in other railroads.'
@@ -304,7 +317,7 @@ export function createFinance(
   function tender(s: State, id: string) {
     const rival = s.rivals.find((r) => r.id === id)
     const cost = rival && tenderCost(rival)
-    if (!rival || !cost || cost > s.cash || oneTooMany(s, rival)) return false
+    if (!rival || !cost || rival.moved || cost > s.cash || oneTooMany(s, rival)) return false
     const had = controls(rival)
     post(s, 'shares', -cost)
     rival.held = rival.shares.total
@@ -324,10 +337,12 @@ export function createFinance(
   // Moves money from a railroad the player controls, or to it if negative.
   function takeCash(s: State, id: string, amount = transferSize) {
     const rival = s.rivals.find((r) => r.id === id)
-    if (!rival || !controls(rival) || !Number.isSafeInteger(amount))
+    if (!rival || !controls(rival) || !Number.isSafeInteger(amount) || !amount)
       return false
     if (amount > 0 ? rival.cash < amount : s.cash < -amount) return false
     rival.cash -= amount
+    rival.given = Math.max(0, rival.given - amount)
+    rival.moved = true
     // Buyers see the money go, so the shares lose or gain what it was worth.
     const { shares } = rival
     shares.price = Math.max(
@@ -385,6 +400,7 @@ export function createFinance(
         rival.shares.total,
       )
       rival.revenue = 0
+      rival.moved = false
       // Its stockholders judge it as the player's do, once it has had a whole
       // fiscal period.
       const age = month - rival.founded

@@ -28,6 +28,6 @@ Win, and deliveries there pay double for a period and the rival loses its lines 
 
 Cutthroat rivals may buy your shares. If one gets more than half, the game ends. Holding half of them yourself stops it.
 
-You can buy a rival’s shares too. More than half gives control, and it then takes your orders. The difficulty level limits how many railroads you may hold shares in.
+You can buy a rival’s shares too. More than half gives control, and it then takes your orders. Once you give it money or take some, its shares cannot be traded until the stockholders next meet. The difficulty level limits how many railroads you may hold shares in.
 
 [‹ Money, bonds and shares](10-money.md) · [Things that go wrong ›](12-trouble.md)

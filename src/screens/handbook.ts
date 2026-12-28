@@ -246,6 +246,7 @@ export function chapters(f: Facts): Chapter[] {
             'A line can start and end on any land and can branch off your own track, though not in the middle of a bridge or ferry. Running over your own track again is free. You cannot share or cross a rival’s track.',
             'Track runs straight through a station. Lines turn or branch off outside it, and a new station needs a straight piece of track or the end of a line.',
             'One line can branch off at a square, from straight track and at a gentle angle. Track cannot cross your own or turn back on itself. To let trains leave a spur both ways, join it to the line twice, in a triangle.',
+            'A train cannot turn back at a switch. Without a triangle it runs on to the next station or signal tower, turns there and comes back. It does not stop to load.',
             'A right angle is the sharpest turn. Trains slow down there, and it carries one track. Two gentle bends are quicker.',
             ...(f.region
               ? [
@@ -379,7 +380,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Sending a train elsewhere',
           text: [
             'A train can be sent to any of your stations at any time. Use Go here now on one of its stops, or Send to… for a station off its route.',
-            'On the line it turns where it is, though never past a signal that has not let it by. At a station it leaves as soon as its cars are ready, without waiting for loads.',
+            'On the line it runs on until it can turn, at a station, a signal tower or a triangle. At a station it leaves as soon as its cars are ready, without waiting for loads.',
             'It sells there whatever the town buys, then takes up its route again. A train that has broken down cannot be sent.',
           ],
           words: 'destination divert turn priority order redirect go here',
@@ -627,7 +628,7 @@ export function chapters(f: Facts): Chapter[] {
           text: [
             `Upkeep can push your cash below nothing. Each December you then pay ${overdraftRate * 100}% of the shortfall, and you can buy nothing without cash.`,
             'Act early. Retire trains that earn less than they cost, sell a bond, and stop building lines that do not pay.',
-            'Declare bankruptcy, on Shares & bonds, pays what cash it can and writes off half the other bonds. You lose the shares in your treasury, and cannot borrow or lay track while any bond is left.',
+            'Declare bankruptcy, on Shares & bonds, first takes back money you gave to railroads you control. It pays what cash it can and writes off half the other bonds. You lose the shares in your treasury, and cannot borrow, lay track or declare again while any bond is left.',
           ],
           words: 'broke bankrupt debt overdraft negative loss',
         },
@@ -666,7 +667,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Takeovers',
           text: [
             'Cutthroat rivals may buy your shares. If one gets more than half, the game ends. Holding half of them yourself stops it.',
-            'You can buy a rival’s shares too. More than half gives control, and it then takes your orders. The difficulty level limits how many railroads you may hold shares in.',
+            'You can buy a rival’s shares too. More than half gives control, and it then takes your orders. Once you give it money or take some, its shares cannot be traded until the stockholders next meet. The difficulty level limits how many railroads you may hold shares in.',
           ],
           words: 'shares buy control merger',
         },

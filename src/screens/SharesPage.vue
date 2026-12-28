@@ -13,7 +13,7 @@ const player = 'player'
 function bankrupt() {
   if (
     !confirm(
-      'Declare bankruptcy? Cash repays what bonds it can and half of the rest are written off. You lose your treasury shares, and cannot lay track until every bond is repaid.',
+      'Declare bankruptcy? Money you gave to railroads you control comes back, and cash repays what bonds it can and half of the rest are written off. You lose your treasury shares, and cannot lay track until every bond is repaid.',
     )
   )
     return
@@ -118,7 +118,7 @@ const confidence = computed(() => {
           }}
           a year
         </button>
-        <button v-if="state.bonds.length" @click="bankrupt">
+        <button v-if="!sim.bankruptError(state)" @click="bankrupt">
           Declare bankruptcy
         </button>
       </div>

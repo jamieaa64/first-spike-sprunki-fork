@@ -118,7 +118,7 @@ test('a first line in pounds earns money, meets rivals and reloads', () => {
   // Over the Rhine at a place where a straight bridge fits.
   const { p } = sim.towns[a]
   const north = -europe.cols
-  assert.ok(sim.build(s, [p, p + north, p + 3 * north + 2, sim.towns[b].p]))
+  assert.ok(sim.build(s, [p, p + north, p + 4 * north + 2, sim.towns[b].p]))
   assert.equal(sim.dispatch(s, shuttle(a, b, 'Passengers'), 'american'), false)
   assert.ok(sim.dispatch(s, shuttle(a, b, 'Passengers'), 'de-glehn'))
   assert.equal(sim.money(1500), '£1,500')

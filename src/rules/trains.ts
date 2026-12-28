@@ -75,6 +75,8 @@ export type Train = {
   // The station or signal tower a moving train last passed or stopped at, and
   // the second it began to wait there for the next block. Null while it runs.
   last: number
+  // Where that is on its path, which can pass a square twice to turn around.
+  step: number
   held: number | null
   // Whether it entered this block on a Proceed signal. Only then can it collide.
   forced: boolean

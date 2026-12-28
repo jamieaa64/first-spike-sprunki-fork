@@ -82,11 +82,12 @@ export function createSignals({
     let along = 0
     return path.flatMap((p, i) => {
       if (i) along += effort(path[i - 1], p, isTunnel(s, path[i - 1], p), pull, path[i - 2])
-      if (i === path.length - 1) return [{ p, time: duration }]
+      if (i === path.length - 1) return [{ p, i, time: duration }]
       if (i && !signal(s, p)) return []
       return [
         {
           p,
+          i,
           time: Math.min(duration - 1, Math.floor((along / total) * duration)),
         },
       ]
@@ -96,7 +97,7 @@ export function createSignals({
   // The stretch between two signals that a train is on, or waits to enter.
   function segment(s: State, t: Train) {
     const all = marks(s, t)
-    const i = all.findIndex(({ p }) => p === t.last)
+    const i = all.findIndex((mark) => mark.i === t.step)
     return { from: all[i], to: all[i + 1] }
   }
 
@@ -106,16 +107,16 @@ export function createSignals({
     if (!t.moving) return
     const all = marks(s, t)
     if (t.held !== null) {
-      if (all.some(({ p }) => p === t.last)) return
+      if (all.some(({ i }) => i === t.step)) return
       t.held = null
     }
-    t.last = all
-      .filter(({ time }) => time <= t.elapsed)
-      .at(-1)!.p
+    const { p, i } = all.filter(({ time }) => time <= t.elapsed).at(-1)!
+    t.last = p
+    t.step = i
   }
 
   const blockAhead = (s: State, t: Train) =>
-    blocks(s).at(t.last, t.path[t.path.indexOf(t.last) + 1])
+    blocks(s).at(t.last, t.path[t.step + 1])
 
   // Trains running in a block. Those waiting at its signals are clear of it.
   const occupants = (s: State, block?: Block) =>
@@ -136,7 +137,7 @@ export function createSignals({
   function traffic(s: State) {
     const map = blocks(s)
     const ahead = (t: Train) =>
-      map.at(t.last, t.path[t.path.indexOf(t.last) + 1])
+      map.at(t.last, t.path[t.step + 1])
     const running = new Map<Block | undefined, number>()
     const count = (block: Block | undefined, n: number) =>
       running.set(block, (running.get(block) ?? 0) + n)
@@ -157,7 +158,7 @@ export function createSignals({
     )
     for (const t of s.trains.filter((t) => t.held !== null).sort(turns))
       while (t.held !== null && !t.paused) {
-        const next = t.path[t.path.indexOf(t.last) + 1]
+        const next = t.path[t.step + 1]
         const order = s.dispatcher ? orderAt(s, t.last, next) : undefined
         if (order === 'hold') break
         const block = ahead(t)
@@ -170,6 +171,7 @@ export function createSignals({
         if (to.time > from.time) break
         count(block, -1)
         t.last = to.p
+        t.step = to.i
         t.held = second
         t.forced = false
       }
@@ -226,7 +228,7 @@ export function createSignals({
     for (const t of s.trains) {
       if (t.held === null || t.paused) continue
       const p = t.last
-      const q = t.path[t.path.indexOf(p) + 1]
+      const q = t.path[t.step + 1]
       const block = map.at(p, q)
       if (orderAt(s, p, q) === 'hold') continue
       if (block?.edges.some(([a, b]) => washed(s, a, b))) continue

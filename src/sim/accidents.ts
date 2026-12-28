@@ -73,7 +73,7 @@ export function createAccidents({
     )
     // Trains still at the platform may leave another way.
     for (const t of s.trains)
-      if (t.moving && t.held !== null && t.last === t.path[0]) {
+      if (t.moving && t.held !== null && !t.step) {
         t.path = route(s, t.path[0], t.path.at(-1)!)
         t.duration = tripTime(s, t.path, engineModel(t.engine)!, t.cars.length)
       }
@@ -103,7 +103,7 @@ export function createAccidents({
     const start = at(t.elapsed),
       end = at(Math.min(t.elapsed + 1, segment(s, t).to.time))
     let along = 0
-    const first = t.path.indexOf(t.last)
+    const first = t.step
     return t.path.slice(1).some((p, i) => {
       const from = along
       along += distance(t.path[i], p)

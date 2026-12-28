@@ -60,12 +60,13 @@ export function createRoutes({
     return route(s, s.stations[a], s.stations[b])
   }
 
-  // Trains ask for the same routes again and again. The answers hold until
-  // more track is laid or a flood takes a bridge.
+  // Trains ask for the same routes again and again. The answers hold until track,
+  // stations or towers change or a flood takes a bridge.
   const routes = new WeakMap<
     object,
     {
-      length: number
+      id: string
+      turns: Set<number>
       washout: Edge[] | null
       paths: Map<number, number[]>
       // The whole railway, and what a flood has left of it.
@@ -74,11 +75,14 @@ export function createRoutes({
     }
   >()
 
-  function route(s: State, start: number, end: number) {
+  // The quickest way. A train out on the line came from the square before.
+  function route(s: State, start: number, end: number, before = -1) {
+    const now = [s.track.length, ...s.stations, ...s.towers].join()
     let known = routes.get(s.track)
-    if (known?.length !== s.track.length || known.washout !== s.washout) {
+    if (known?.id !== now || known.washout !== s.washout) {
       known = {
-        length: s.track.length,
+        id: now,
+        turns: new Set([...s.stations, ...s.towers]),
         washout: s.washout,
         paths: new Map(),
         whole: graph(s.track),
@@ -86,12 +90,13 @@ export function createRoutes({
       }
       routes.set(s.track, known)
     }
-    const id = start * cols * rows + end
+    const size = cols * rows
+    const id = ((before + 1) * size + start) * size + end
     let path = known.paths.get(id)
     if (!path) {
       // Around a washed out bridge if possible. Otherwise trains wait for it.
-      path = search(known.open, start, end)
-      if (!path.length && s.washout) path = search(known.whole, start, end)
+      path = search(known.open, known.turns, start, end, before)
+      if (!path.length && s.washout) path = search(known.whole, known.turns, start, end, before)
       known.paths.set(id, path)
     }
     return [...path]
@@ -161,29 +166,50 @@ export function createRoutes({
   }
 
   // The quickest way for an ordinary train, which can go around a hill. Every
-  // train takes it, whatever its engine. Each square keeps one best way to it, so
-  // a train may miss a slightly quicker way that arrives at a switch from elsewhere.
-  function search(links: Graph, start: number, end: number): number[] {
+  // train takes it, whatever its engine. A train turns by a right angle at most,
+  // except at a station or a signal tower, where it can go back. So what counts is
+  // the square and the one before it, and a way can pass a square twice.
+  function search(
+    links: Graph,
+    turns: Set<number>,
+    start: number,
+    end: number,
+    before: number,
+  ): number[] {
     if (!valid(start) || !valid(end) || start === end) return []
-    const dist = new Map([[start, 0]]),
+    const size = cols * rows
+    const state = (from: number, p: number) => (from + 1) * size + p
+    const first = state(before, start)
+    const dist = new Map([[first, 0]]),
       prev = new Map<number, number>(),
-      open = new Set([start])
+      open = new Set([first]),
+      done = new Set<number>()
     while (open.size) {
-      const p = [...open].reduce((i, j) =>
-        dist.get(i)! < dist.get(j)! ? i : j,
-      )
+      let at = -1
+      for (const i of open) if (at < 0 || dist.get(i)! < dist.get(at)!) at = i
+      const p = at % size
+      const from = Math.floor(at / size) - 1
       if (p === end) {
         const path = [p]
-        while (path[0] !== start) path.unshift(prev.get(path[0])!)
+        for (let i = at; i !== first; ) {
+          i = prev.get(i)!
+          path.unshift(i % size)
+        }
         return path
       }
-      open.delete(p)
+      open.delete(at)
+      done.add(at)
       for (const [n, tunnel] of links.get(p) ?? []) {
-        const d = dist.get(p)! + effort(p, n, tunnel, ordinary, prev.get(p))
-        if (d < (dist.get(n) ?? Infinity)) {
-          dist.set(n, d)
-          prev.set(n, p)
-          open.add(n)
+        if (from >= 0 && !turns.has(p) && turnAt(from, p, n) > 2) continue
+        const next = state(p, n)
+        if (done.has(next)) continue
+        const d =
+          dist.get(at)! +
+          effort(p, n, tunnel, ordinary, from < 0 ? undefined : from)
+        if (d < (dist.get(next) ?? Infinity)) {
+          dist.set(next, d)
+          prev.set(next, at)
+          open.add(next)
         }
       }
     }

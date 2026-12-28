@@ -36,6 +36,6 @@ Upkeep can push your cash below nothing. Each December you then pay 12% of the s
 
 Act early. Retire trains that earn less than they cost, sell a bond, and stop building lines that do not pay.
 
-Declare bankruptcy, on Shares & bonds, pays what cash it can and writes off half the other bonds. You lose the shares in your treasury, and cannot borrow or lay track while any bond is left.
+Declare bankruptcy, on Shares & bonds, first takes back money you gave to railroads you control. It pays what cash it can and writes off half the other bonds. You lose the shares in your treasury, and cannot borrow, lay track or declare again while any bond is left.
 
 [‹ Locomotives](09-engines.md) · [Rivals ›](11-rivals.md)

@@ -91,7 +91,7 @@ const disputes = computed(
           </button>
           <button
             v-else
-            :disabled="sim.tenderCost(rival) > state.cash"
+            :disabled="rival.moved || sim.tenderCost(rival) > state.cash"
             @click="
               deal(
                 sim.tender(state, rival.id),
@@ -103,12 +103,16 @@ const disputes = computed(
             {{ money(sim.tenderCost(rival)) }}
           </button>
           <button
-            :disabled="!rival.held"
+            :disabled="!rival.held || rival.moved"
             @click="tradeShares(rival.id, rival.name, false)"
           >
             Sell {{ whole(lot) }} · {{ money(quoteStock(rival.id, false).amount) }}
           </button>
         </div>
+        <p v-if="rival.moved" class="tip">
+          You have moved its money. Its shares can be traded again after the next
+          stockholders’ meeting.
+        </p>
         <template v-if="sim.controls(rival)">
           <div class="buyers">
             <button

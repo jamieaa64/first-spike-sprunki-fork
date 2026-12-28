@@ -16,7 +16,7 @@ Each stop has a rule for leaving: At once, even if empty, With at least one load
 
 A train can be sent to any of your stations at any time. Use Go here now on one of its stops, or Send to… for a station off its route.
 
-On the line it turns where it is, though never past a signal that has not let it by. At a station it leaves as soon as its cars are ready, without waiting for loads.
+On the line it runs on until it can turn, at a station, a signal tower or a triangle. At a station it leaves as soon as its cars are ready, without waiting for loads.
 
 It sells there whatever the town buys, then takes up its route again. A train that has broken down cannot be sent.
 

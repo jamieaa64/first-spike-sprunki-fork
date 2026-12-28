@@ -54,7 +54,6 @@ Already live from earlier the same day: the source sorted into folders, and the 
 ## Later on 2026-12-28: faults found by testing
 
 - Fixed: removal could leave a hairpin or half a bridge, a ferry line could end at sea, a train rerouted under way could crash track removal or make a save that would not load, and sending a train back and forth moved it for nothing. On a phone, the reason a line is refused and the choice of which way to remove now show above the button.
-- Open, for the user to decide: money can be made from nothing by giving cash to a controlled rival, selling its shares, taking the cash back and buying the shares again. Bankruptcy can be declared several times in a row, halving the bonds each time, while cash is hidden in a rival.
-- Open, for the user to decide: trains may still turn back at a plain switch. In the remake they run on to the next station or signal tower. The manual pages read do not say.
-- Known: a train may choose a slightly slower way where a sharp turn at a switch is involved.
+- Closed, as the user decided: money from nothing by moving a rival's cash and trading its shares, and by declaring bankruptcy again and again with cash hidden in a rival. See [operations](../docs/operations.md#bankruptcy).
+- Trains no longer turn back at a plain switch, as the user decided. They use a triangle, or run on to a station or signal tower. Routes are now searched by square and heading, which also ended the slightly slower ways found by testing. Save version 57.
 - Commits 1bdebc3 and 0f94259 also contain artwork that Codex was working on at the time.

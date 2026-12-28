@@ -39,6 +39,7 @@ export function createSchedules({
   premium,
   spot,
   pathBetween,
+  networks,
   tripTime,
   pathLength,
   here,
@@ -163,8 +164,13 @@ export function createSchedules({
     const next = (i: number) => stops[(i + 1) % stops.length].town
     if (stops.some((stop, i) => stop.town === next(i)))
       return 'Choose a different town for each stop in a row.'
-    if (stops.some((stop, i) => !pathBetween(s, stop.town, next(i)).length))
-      return 'Connect every stop by track first.'
+    const cut = stops.findIndex((stop, i) => !pathBetween(s, stop.town, next(i)).length)
+    if (cut >= 0) {
+      const network = networks(s)
+      return network[stops[cut].town] === network[next(cut)]
+        ? 'Trains cannot turn sharply at a switch to reach the next stop. Join the lines in a triangle, or add a station or signal tower where they can turn back.'
+        : 'Connect every stop by track first.'
+    }
     if (!stops.every((stop) => ['none', 'any', 'full'].includes(stop.wait)))
       return 'Choose when to leave each stop.'
     if (stops.every((stop) => !stop.cars.length && !stop.drop))

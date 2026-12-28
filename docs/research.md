@@ -120,7 +120,7 @@ Track can run anywhere on land and branch off the player's own line. A station o
 - A station can stand on any square of the player's track, as in the original, as long as its area does not overlap another's (M 56–58). As in the original, it takes in the village and city squares inside its area and nothing of a town outside it. A depot's area is 3 × 3 squares, a station's 5 × 5 and a terminal's 7 × 7. The rule follows the manual on station areas, the owner's recollection and the [local display](original-play-notes.md) of the original. Fares follow the distance between the stations.
 - The manual shows the shapes track can and cannot take (M 50–51), and since December 28, 2026 ours are the same for the player: turns up to 90 degrees, one branch to a square at 45 degrees from straight track, no Y or T on one square, no crossing. Track laid by scripts and by rivals is not checked.
 - Tight curves slow trains (M 50) and 90 degree curves cannot be double tracked (M 54). R (`backend_low.ml`, `train.ml`) gives a right angle twice the time of level track where an engine works at its limit, and a 45 degree bend half as much more. We use its figure for right angles and let gentle bends cost nothing, because the manual names only tight curves, the owner remembers only 90 degrees, and our lines have many small bends.
-- Trains may turn back at a switch, slowly. The owner remembers that the original needed a triangle, a station or a signal tower for that. This is open.
+- Trains turn back only at a station or a signal tower, since December 28, 2026. The owner remembers this from the original. R does the same (`track_graph.ml`, `backend_low.ml`): a train runs on past the switch, turns at the next station or tower without a scheduled stop, and comes back. The manual pages on track and signals (M 50–52, 89–92) do not say, so it is not confirmed for the original. R finds this out at the switch. Our trains plan the whole way before they leave.
 - The manual (M 51) and R ask for straight track under a station, and so do we since December 28, 2026. Bends and switches go outside it. Rivals' lines may still turn at their stations.
 
 ### Tunnels
@@ -383,7 +383,7 @@ Cars are free, and changing them takes time. The owner remembers the original th
 - New bonds cost more with each bond outstanding and in worse climates. None can be sold once the rate reaches 9 percent (M 96–97).
 - Shareholders judge the average return on investment over five years. The president cannot be fired while the treasury holds at least half the stock (M 96).
 - Cash may go negative. A company that ends the year below zero is charged 12 percent of the shortfall (M 98). This is a simple model for the emergency credit rule that [modernization](modernization.md#before-enabling-expenses) leaves open.
-- Bankruptcy is available at any time. It bars new track until cash is positive and the remaining bonds are repaid (M 98).
+- Bankruptcy is available at any time. It bars new track until cash is positive and the remaining bonds are repaid (M 98). Two limits are ours, to stop money from nothing: no second bankruptcy while bonds from the last one are left, and money parked in a controlled railroad comes back first. For the same reason a railroad's shares cannot be traded between a move of its money and the next stockholders' meeting.
 
 ## Recommended changes to the build order
 

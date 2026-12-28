@@ -68,6 +68,8 @@ function rival(s, routes, cash = -1000000) {
     founded: 0,
     holders: { average: 5, anger: 0 },
     held: 0,
+    given: 0,
+    moved: false,
     stake: 0,
     shares: { total: 100000, treasury: 0, price: 5 },
   }

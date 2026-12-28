@@ -700,6 +700,8 @@ export function createRivals(
       revenue: 0,
       bonds: [openingRate],
       held: 0,
+      given: 0,
+      moved: false,
       stake: 0,
       shares: { total: sharesIssued, treasury: 0, price },
       founded: months(s.calendar, second),

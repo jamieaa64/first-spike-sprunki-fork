@@ -69,6 +69,8 @@ function rival(s, { cash = 0, bonds = [], held = 0, treasury = 0 } = {}) {
     founded: 0,
     holders: { average: 10, anger: 0 },
     held,
+    given: 0,
+    moved: false,
     stake: 0,
     shares: { total: 100000, treasury, price: 10 },
   })
@@ -775,6 +777,8 @@ function raider(s, { cash = 3000000, stake = 0, held = 0, company = 0 } = {}) {
     founded: 0,
     holders: { average: 10, anger: 0 },
     held,
+    given: 0,
+    moved: false,
     stake,
     shares: { total: 100000, treasury: 0, price: 10 },
   })
@@ -1104,4 +1108,36 @@ test('random games with every financial action keep the books', () => {
     'dismissed',
   ])
     assert.ok(seen[name] > 2, name + ' ' + JSON.stringify(seen))
+})
+
+test('moving a rival’s money stops trade in its shares until the next meeting', () => {
+  const s = game()
+  build(s, pine, mill)
+  const it = rival(s, { cash: 900000, held: 60000, treasury: 40000 })
+  assert.ok(sim.takeCash(s, id, -100000))
+  assert.deepEqual([it.given, it.moved], [100000, true])
+  assert.match(sim.stockQuote(s, id, false).error, /next stockholders/)
+  refused(s, () => sim.tradeStock(s, id, false))
+  refused(s, () => sim.tradeStock(s, id, true))
+  refused(s, () => sim.tender(s, id))
+  reloads(s)
+  sim.tick(s, 24)
+  assert.equal(it.moved, false)
+  assert.ok(sim.tradeStock(s, id, false))
+})
+
+test('bankruptcy counts money given to a rival, and cannot be repeated', () => {
+  const s = game()
+  build(s, pine, mill)
+  rival(s, { cash: 0, held: 60000 })
+  s.bonds = [4, 5, 6, 7]
+  fund(s, 1000000)
+  assert.ok(sim.takeCash(s, id, -1000000))
+  assert.ok(sim.declareBankruptcy(s))
+  assert.deepEqual([s.cash, s.rivals[0].cash, s.rivals[0].given], [0, 0, 0])
+  assert.equal(s.bonds.length, 1)
+  assert.match(sim.bankruptError(s), /not over/)
+  refused(s, () => sim.declareBankruptcy(s))
+  balanced(s)
+  reloads(s)
 })

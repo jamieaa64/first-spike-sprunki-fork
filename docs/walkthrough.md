@@ -166,7 +166,7 @@ The rest is in [sim/trains.ts](../src/sim/trains.ts). `dispatch` charges the pri
 
 ## Finding the way
 
-[sim/routes.ts](../src/sim/routes.ts) finds the path for each leg with `route`. It looks for the quickest way and not the shortest. A climb costs time ([grades.ts](../src/rules/grades.ts)), so a train may go around a hill, while bridges and tunnels are level. If a flood has taken a bridge, it looks for a way around, and otherwise the train waits.
+[sim/routes.ts](../src/sim/routes.ts) finds the path for each leg with `route`. It looks for the quickest way and not the shortest. A climb costs time ([grades.ts](../src/rules/grades.ts)), so a train may go around a hill, while bridges and tunnels are level. A train turns by a right angle at most, except at a station or signal tower, so the search keeps track of the square a train came from, and a path can pass a square twice. `step` on the train says where on the path it is. If a flood has taken a bridge, it looks for a way around, and otherwise the train waits.
 
 `tripTime` turns the path, the engine and the number of cars into whole seconds, using `travelSeconds` in [engines.ts](../src/engines/engines.ts). `covered` does the reverse: how far along the path a train is after part of that time.
 

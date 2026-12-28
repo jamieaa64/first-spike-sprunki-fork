@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 56
+[Handbook](README.md) · Version 57
 
 ## Finding the correct railway
 
@@ -54,7 +54,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 56 | Any other value is rejected |
+| `version` | Save format, 57 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
@@ -104,6 +104,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `years` | Length of the career | At least the level's. A running game has served fewer |
 | `complex` | Whether stations buy only what is needed there | True or false |
 | `points`, `unsignalled` | Difficulty points for the years served, and whether signals were off at any time this year | No more than 20 points for each year served |
+| Rival `given`, `moved` | Money the player gave it and has not taken back, and whether any moved since the last meeting | `given` is a whole number, 0 or more |
 | Rival `revenue`, `bonds`, `shares`, `held`, `stake` | Receipts since the last meeting, its bonds, its stock, the shares the player holds and the player's shares it holds | `held` plus treasury cannot pass the total, nor can all stakes plus the player's treasury |
 | `news` | Null, or `second` and `text` of the latest event, and its `stories` if any, each with a `desk` and `text` for the newspapers | Drives the on-screen message |
 | `papers[]` | Up to 11 earlier reports in the form of `news` | Newest first |
@@ -124,6 +125,7 @@ Each train stores the following.
 | `type`, `via` | `local`, `through`, `express` or `limited`, and the town index of the one it is at or last left since the stop in `at`, or −1 |
 | `path[]`, `elapsed`, `duration` | Tiles of the current leg and progress along it in seconds. A waiting train keeps the leg that brought it |
 | `cars[]` | Cargo and `load`, which is null or `from`, `to`, `amount` and `since`, the second of pickup. |
+| `step` | Where `last` is on the train's path, because a path can pass a square twice to turn around | While the train moves, the path has `last` there |
 | `last`, `held` | The station or tower tile a moving train last passed or stopped at, and the second it began waiting there. `held` is null while it runs | A running train must be between `last` and the next signal |
 | `forced` | Whether a running train entered its block on a Proceed signal | Always false for one that waits |
 | `aside` | Whether the train has pulled over for one of a higher class | Only for a running train while signals are off |

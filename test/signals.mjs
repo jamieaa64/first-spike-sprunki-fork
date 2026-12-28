@@ -76,7 +76,7 @@ function crowding(s) {
   const map = blocks(s),
     count = new Map()
   for (const t of s.trains.filter(running)) {
-    const block = map.of(t.last, t.path[t.path.indexOf(t.last) + 1])
+    const block = map.of(t.last, t.path[t.step + 1])
     count.set(block, (count.get(block) ?? 0) + 1)
   }
   return [...count].filter(([block, n]) => n > map.capacity(block))

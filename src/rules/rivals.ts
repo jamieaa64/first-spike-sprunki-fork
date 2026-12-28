@@ -29,6 +29,10 @@ export type Rival = {
   holders: Holders
   // Shares the player holds. More than half gives control.
   held: number
+  // What the player has given it and not taken back, and whether money has gone
+  // either way since its stockholders last met. No shares change hands after that.
+  given: number
+  moved: boolean
   // Shares of the player's railway it holds. More than half ends the game.
   stake: number
 }

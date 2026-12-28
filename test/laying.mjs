@@ -179,3 +179,20 @@ test('a ferry cannot end at sea by going out and back', () => {
   const s = europe.fresh(6000000)
   assert.match(europe.trackQuote(s, [1412, 130, 1412]).error, /land on both sides/)
 })
+
+test('a train turns back at a station or signal tower, never at a switch', () => {
+  const s = sim.fresh(60000000)
+  const [west, east, south] = [cell(4, 5), cell(14, 5), cell(11, 8)]
+  assert.ok(sim.layTrack(s, [west, east]))
+  // The spur leaves toward the southeast, so only trains from the west can take it.
+  assert.ok(sim.layTrack(s, [cell(8, 5), south]))
+  const way = (from, to) => sim.route(s, from, to)
+  assert.deepEqual(way(west, south).length, 8)
+  assert.deepEqual(way(east, south), [])
+  // A tower beyond the switch lets it turn, and it passes the switch twice.
+  assert.ok(sim.buildTower(s, cell(6, 5)))
+  const path = way(east, south)
+  assert.equal(path.filter((p) => p === cell(8, 5)).length, 2)
+  assert.equal(path.filter((p) => p === cell(6, 5)).length, 1)
+  assert.equal(path.at(-1), south)
+})

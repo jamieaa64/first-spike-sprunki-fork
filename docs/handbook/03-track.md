@@ -12,6 +12,8 @@ Track runs straight through a station. Lines turn or branch off outside it, and 
 
 One line can branch off at a square, from straight track and at a gentle angle. Track cannot cross your own or turn back on itself. To let trains leave a spur both ways, join it to the line twice, in a triangle.
 
+A train cannot turn back at a switch. Without a triangle it runs on to the next station or signal tower, turns there and comes back. It does not stop to load.
+
 A right angle is the sharpest turn. Trains slow down there, and it carries one track. Two gentle bends are quicker.
 
 A square of a town costs more to build on than open country, and a city square most. A line that stops at the edge of a town is cheaper, and a station there serves the squares in its area.

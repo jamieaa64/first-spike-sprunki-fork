@@ -20,7 +20,7 @@ const until = (sim, s, done) => {
 }
 const out = (t) => t.moving && t.held === null && t.elapsed > 1
 
-test('a train on the line turns where it is', () => {
+test('a train on the line runs on to a station to turn, without jumping', () => {
   const { sim, s, t, a, b } = line()
   until(sim, s, () => out(t) && t.path.at(-1) === s.stations[b])
   const was = sim.position(s, t)
@@ -28,6 +28,7 @@ test('a train on the line turns where it is', () => {
   const now = sim.position(s, t)
   assert.ok(Math.hypot(now.x - was.x, now.y - was.y) < 1.5)
   assert.equal(t.path.at(-1), s.stations[a])
+  assert.ok(t.path.includes(s.stations[b]))
   assert.doesNotThrow(() => sim.restore(JSON.stringify(s)))
   until(sim, s, () => !t.moving)
   assert.equal(t.path.at(-1), s.stations[a])
@@ -116,7 +117,7 @@ test('trains sent about at random stay on the track, apart and loadable', () => 
       const seen = new Set()
       for (const t of s.trains) {
         if (!t.moving || t.held !== null || t.forced) continue
-        const block = blocks.at(t.last, t.path[t.path.indexOf(t.last) + 1])
+        const block = blocks.at(t.last, t.path[t.step + 1])
         assert.ok(block && (block.double || !seen.has(block)), `game ${game} second ${second}`)
         seen.add(block)
       }

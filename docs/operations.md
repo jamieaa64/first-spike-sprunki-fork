@@ -885,13 +885,13 @@ To change several trains at once, use **Change route of all** in the list. It co
 
 A train can be sent to any station of your railroad at any time, out of turn. Use **Go here now** on one of its stops, or **Send to…** for a station off its route.
 
-- A train on the line turns where it is, at the next square. It never goes past a signal that has not let it by.
+- A train on the line runs on until it can [turn](#hills-and-grades): at a station or signal tower, or around a triangle. It passes a station on the way without stopping.
 - A train at a station leaves as soon as its cars are ready, without waiting for loads.
 - Where it arrives it sells whatever that town buys, wherever the load was bound.
 - If the town is on its route it carries on from that stop. Otherwise it goes on to the stop it had next.
 - A train that has broken down cannot be sent. Changing the route of a moving train calls the order off.
 
-The original's manual has this under Changing Destinations and Priority Orders (M 76–77): a train goes to another scheduled stop, or to a city off its list, and then takes up its route where it left off. Turning at once on the line is our reading, because the manual does not say when the order takes effect.
+The original's manual has this under Changing Destinations and Priority Orders (M 76–77): a train goes to another scheduled stop, or to a city off its list, and then takes up its route where it left off. The manual does not say when the order takes effect or where the train turns. Ours takes the new way at once and turns by the same rule as any other train.
 
 ### How pay is set
 
@@ -1284,7 +1284,7 @@ It is very slow: about 10 mph, whatever engine is aboard. Use it where the way a
 
 You lay every square of a line on the **Build** tab. Drag from the end of the line, tap the next square, or hold Shift with a direction key. Going back over the line takes it up. Nothing is paid until you press Build track. A line can start and end on any land, and can branch off your own track, though not in the middle of a bridge or ferry: Build answers "Track cannot branch off on a bridge or ferry." Track runs straight through your stations: at most two pieces meet at one, opposite each other, and a new station cannot go on a bend or switch. Lines turn or branch off from the next square. Rivals' own lines do not follow these rules.
 
-The shapes are the original's (M 50–51). A line turns by a right angle at most. One line may branch off at a square, at 45 degrees from straight track. Track cannot cross your own, on a square or between squares. A spur joined to the line twice, in a triangle, lets trains leave it both ways without a sharp turn. A right angle takes an ordinary train twice as long as a straight square, and weak engines with long trains longer still. Gentle bends cost nothing.
+The shapes are the original's (M 50–51). A line turns by a right angle at most. One line may branch off at a square, at 45 degrees from straight track. Track cannot cross your own, on a square or between squares. A spur joined to the line twice, in a triangle, lets trains leave it both ways. A train never turns by more than a right angle on the line, so it cannot turn back at a switch. Without a triangle it runs on to the next station or signal tower, turns there and comes back, without stopping to load. If there is none, the route is refused and the reason given. A right angle takes an ordinary train twice as long as a straight square, and weak engines with long trains longer still. Gentle bends cost nothing.
 
 Until your first train runs, the game keeps back the price of an engine and of any depots you still need.
 
@@ -1553,13 +1553,13 @@ When a new station joins an existing railway and the stockholders are content, t
 
 ### Bankruptcy
 
-**Declare bankruptcy** needs at least one bond. Cash repays as many as it can. Half of those left are written off, rounding in the lender's favor, and the cheaper ones remain. You lose your treasury shares, a rival loses any it holds in you without payment, the company is back to 100,000 shares, and each later bond costs a point more. While any bond is left you cannot borrow, lay track or add a second track. Repaying them all ends this.
+**Declare bankruptcy** needs at least one bond, and cannot be used again until every bond left by the last one is repaid. Money you gave to a railroad you control, and have not taken back, returns first, as far as that railroad still has it. Cash repays as many as it can. Half of those left are written off, rounding in the lender's favor, and the cheaper ones remain. You lose your treasury shares, a rival loses any it holds in you without payment, the company is back to 100,000 shares, and each later bond costs a point more. While any bond is left you cannot borrow, lay track or add a second track. Repaying them all ends this.
 
 ### A rival's shares
 
 The **Rivals** tab buys and sells rival shares by the same rules. A rival opens with 100,000 shares and one $500,000 bond. It repays the bond once it holds $1,400,000. It buys its own shares, 10,000 a month, when it holds $4,000,000 or when you hold more than it does, keeping $100,000 back. A cutthroat one does so only when you hold more. Once the public has none left, you can buy all the rest at twice the price.
 
-More than half of a rival's shares gives control. It then waits for your orders. You can take or give $100,000, have it repay its bond, or order it to build from one of its towns to a town with no railroad. A controlled rival still earns, but it no longer competes in a rate war. The war and its half rates last until a council gives you the town, which takes some carloads of your own. If it loses its last line, your shares are gone.
+More than half of a rival's shares gives control. It then waits for your orders. You can take or give $100,000. That moves its share price, so its shares cannot be traded again until the next stockholders' meeting. You can also have it repay its bond, or order it to build from one of its towns to a town with no railroad. A controlled rival still earns, but it no longer competes in a rate war. The war and its half rates last until a council gives you the town, which takes some carloads of your own. If it loses its last line, your shares are gone.
 
 Money you take from a controlled railroad lowers its share price at once by what it was worth to each share. Money you give raises it.
 
