@@ -16,11 +16,10 @@ import { createSimulation, shuttle, type Simulation } from './sim/sim'
 import { live, through } from './screens/live'
 import TrainList from './screens/TrainList.vue'
 import TrainStrip from './screens/TrainStrip.vue'
-import RailwayFrieze from './screens/RailwayFrieze.vue'
+import HeaderBar from './screens/HeaderBar.vue'
 import { picture } from './map/cargo-icons'
 import { services } from './screens/roster'
 import StationList from './screens/StationList.vue'
-import { nameLimit } from './sim/state.ts'
 import {
   carSize,
   copyStops,
@@ -607,9 +606,7 @@ const receive = (text: string, code: string) =>
     'This railway was made by another version of the game and cannot be opened.',
     () => collected(code),
   )
-const picker = ref<HTMLInputElement>()
-async function loadFile() {
-  const input = picker.value!
+async function loadFile(input: HTMLInputElement) {
   const file = input.files?.[0]
   if (!file) return
   const text = file.size > largest ? '' : await file.text().catch(() => '')
@@ -1069,7 +1066,6 @@ function showResources() {
 let reel = moments(engineRoom, railway)
 // Moves with every step of the clock, for what has to run smoothly.
 const clockTime = ref(railway.time)
-const still = matchMedia('(prefers-reduced-motion: reduce)')
 const frame = shallowRef<ReturnType<typeof reel.advance>>(null)
 function skipMoment() {
   reel.skip()
@@ -1504,6 +1500,8 @@ function stepStation(step: number) {
   market.value = i
   map?.look(state.stations[i])
 }
+// The bar over the map, which holds the Menu and the file to load.
+const header = ref<InstanceType<typeof HeaderBar>>()
 // Escape closes a page, and [ and ] show the train or station before and after.
 function screenKey(event: KeyboardEvent) {
   if (event.defaultPrevented || event.repeat) return
@@ -1516,7 +1514,7 @@ function screenKey(event: KeyboardEvent) {
     return
   }
   if (event.key === 'Escape') {
-    if (menu.value) return closeOptions()
+    if (header.value?.menu) return header.value.closeOptions()
     if (ordered.value !== null) return pickTrain(ordered.value)
     if (picking.value) return donePicking()
     if (page.value) closePage()
@@ -1530,18 +1528,6 @@ function screenKey(event: KeyboardEvent) {
     else if (!page.value || page.value === 'trains') stepTrain(step)
     return
   }
-}
-// What can still be read when the game is over.
-const afterEnding = (id: Tab) => ['trains', 'markets', 'books'].includes(id)
-// The small menu at the end of the bar.
-const menu = ref(false)
-const menuBox = ref<HTMLElement>()
-function closeOptions() {
-  menu.value = false
-  menuBox.value?.querySelector('button')?.focus({ preventScroll: true })
-}
-function outside(event: Event) {
-  if (menu.value && !menuBox.value?.contains(event.target as Node)) menu.value = false
 }
 // Shows a town or station on the map, with its card.
 function inspectTown(i: number) {
@@ -1781,21 +1767,6 @@ function buy() {
     cargo.value = null
   }
   save()
-}
-const unnamed = 'New railroad'
-// The name being typed, or null.
-const renaming = ref<string | null>(null)
-const nameField = ref<HTMLInputElement>()
-function startRenaming() {
-  renaming.value = state.name
-  nextTick(() => nameField.value?.select())
-}
-function rename(keep: boolean) {
-  // Leaving the field after Enter or Escape comes here again.
-  if (renaming.value === null) return
-  if (keep) sim.nameRailroad(state, renaming.value)
-  renaming.value = null
-  if (keep) save()
 }
 const result = computed(() => sim.retirement(state))
 const takings = computed(() => embezzled(state.books))
@@ -2229,7 +2200,6 @@ onMounted(() => {
   window.addEventListener('keydown', muteKey)
   window.addEventListener('keydown', screenKey)
   window.addEventListener('popstate', popped)
-  window.addEventListener('pointerdown', outside)
 })
 onUnmounted(() => {
   map?.game.destroy(true)
@@ -2245,202 +2215,49 @@ onUnmounted(() => {
   window.removeEventListener('keydown', muteKey)
   window.removeEventListener('keydown', screenKey)
   window.removeEventListener('popstate', popped)
-  window.removeEventListener('pointerdown', outside)
 })
 </script>
 
 <template>
   <div class="app">
-    <header>
-      <img class="spike" :src="'./icon.svg'" alt="" />
-      <form v-if="renaming !== null" @submit.prevent="rename(true)">
-        <input
-          ref="nameField"
-          v-model="renaming"
-          aria-label="Name of your railroad"
-          :placeholder="unnamed"
-          :maxlength="nameLimit"
-          @keydown.esc="rename(false)"
-          @blur="rename(true)"
-        />
-      </form>
-      <h1 v-else>
-        <button
-          :title="`${state.name || unnamed} · Rename your railroad`"
-          @click="startRenaming"
-        >
-          {{ state.name || unnamed }}
-        </button>
-      </h1>
-      <RailwayFrieze :region="scenario.id" :time="still.matches ? 0 : state.time" />
-      <small class="date">{{ today }}</small>
-      <div class="cash">
-        <small>Treasury</small><strong>{{ money(state.cash) }}</strong>
-      </div>
-      <div class="speeds" role="group" aria-label="Game speed">
-        <button
-          v-for="v in [0, 1, 2, 5]"
-          :key="v"
-          :class="{ on: speed === v }"
-          :aria-pressed="speed === v"
-          @click="speed = v"
-        >
-          {{ v ? v + '×' : 'Pause' }}
-        </button>
-      </div>
-      <span class="break"></span>
-      <nav class="screens" aria-label="Pages">
-        <button :class="{ on: !page }" :aria-pressed="!page" @click="closePage">
-          Map
-        </button>
-        <button
-          v-for="p in pages"
-          :key="p.id"
-          :class="{ on: page === p.id }"
-          :aria-pressed="page === p.id"
-          :disabled="!!state.ending && !afterEnding(p.id)"
-          @click="toggle(p.id)"
-        >
-          {{ p.id === 'shares' ? 'Shares' : p.name
-          }}<span v-if="p.id === 'shares'" class="long">&nbsp;&amp; bonds</span
-          ><span v-if="counts[p.id]" class="long">&nbsp;· {{ counts[p.id] }}</span
-          ><i v-if="p.id === 'books' && unread" class="new" title="New report"
-            >new</i
-          >
-        </button>
-      </nav>
-      <div ref="menuBox" class="options">
-        <button :aria-expanded="menu" @click="menu = !menu">Menu</button>
-        <div v-if="menu" class="choices">
-          <button aria-haspopup="dialog" @click="((menu = false), openMenu())">
-            Main menu
-          </button>
-          <button aria-haspopup="dialog" @click="((menu = false), openMenu('new'))">
-            New game
-          </button>
-          <button @click="((menu = false), saveFile())">Save to file</button>
-          <button @click="((menu = false), picker?.click())">Load from file</button>
-          <button
-            :class="{ fresh: novelties.length }"
-            aria-haspopup="dialog"
-            @click="((menu = false), seeLocomotives())"
-          >
-            Locomotives{{ novelties.length ? ' · ' + novelties.length + ' new' : '' }}
-          </button>
-          <button aria-haspopup="dialog" @click="((menu = false), (booklet = 'map'))">
-            Icon guide
-          </button>
-          <button aria-haspopup="dialog" @click="((menu = false), (booklet = ''))">
-            Handbook
-          </button>
-          <button title="Sound on or off (M)" @click="mute">
-            {{ quiet ? 'Sound off' : 'Sound on' }}
-          </button>
-          <label
-            >Map
-            <select v-model="nextMap" class="scenario">
-              <option v-for="s in scenarios" :value="s.id">
-                {{ s.title }}{{ s.terrain ? '' : ` · ${s.towns.length} towns` }}
-              </option>
-            </select></label
-          >
-          <button v-if="nextMap !== scenario.id" @click="switchMap">
-            Open map
-          </button>
-          <p>
-            {{
-              elsewhere
-                ? 'Autosave off · open in another tab'
-                : saved
-                  ? 'Autosaves in this browser'
-                  : 'Autosave off · existing save unavailable'
-            }}
-          </p>
-        </div>
-      </div>
-      <div class="tools" :class="{ away: page }">
-        <div class="view" role="group" aria-label="Build">
-        <button
-          :class="{ on: inspecting }"
-          :aria-pressed="inspecting"
-          @click="show('inspect')"
-        >
-          Inspect
-        </button>
-        <button
-          v-for="(name, id) in tools"
-          :key="id"
-          :class="{ on: surveying && (tool === id || (removing && id === 'track')) }"
-          :aria-pressed="surveying && (tool === id || (removing && id === 'track'))"
-          @click="build(id)"
-        >
-          {{ name }}
-        </button>
-        <button
-          class="signals"
-          :class="{ on: tab === 'signals' }"
-          :aria-pressed="tab === 'signals'"
-          :title="
-            state.dispatcher
-              ? 'Signals are on. Trains wait at red signals'
-              : 'Signals are off. Trains pass without them'
-          "
-          @click="show('signals')"
-        >
-          Signals
-        </button>
-        </div>
-        <div class="view" role="group" aria-label="View">
-        <button :class="{ on: grid }" :aria-pressed="grid" @click="grid = !grid">
-          Grid
-        </button>
-        <button
-          :class="{ on: loads }"
-          :aria-pressed="loads"
-          title="Draw what waits at each of your stations"
-          @click="showLoads"
-        >
-          Loads
-        </button>
-        <button
-          :class="{ on: resources }"
-          :aria-pressed="resources"
-          title="Mark what every place makes and buys"
-          @click="showResources"
-        >
-          Resources
-        </button>
-        <select
-          aria-label="Highlight freight"
-          :value="inspecting ? (cargo ?? '') : ''"
-          @change="
-            inspectCargo(
-              (($event.target as HTMLSelectElement).value as Cargo) || null,
-            )
-          "
-        >
-          <option value="">All freight</option>
-          <option v-for="c in traded" :value="c">{{ called(c) }}</option>
-        </select>
-        <span class="zoom" role="group" aria-label="Map zoom">
-          <button aria-label="Zoom out" title="Zoom out" @click="map?.zoomOut()">
-            −
-          </button>
-          <button aria-label="Zoom in" title="Zoom in" @click="map?.zoomIn()">
-            +
-          </button>
-          <button @click="map?.showAll()">Whole map</button>
-        </span>
-        </div>
-      </div>
-      <input
-        ref="picker"
-        type="file"
-        accept=".json,application/json"
-        hidden
-        @change="loadFile"
-      />
-    </header>
+    <HeaderBar
+      ref="header"
+      v-model:speed="speed"
+      v-model:grid="grid"
+      v-model:next-map="nextMap"
+      :map-id="scenario.id"
+      :today="today"
+      :nav="{ page, unread, counts }"
+      :menu-state="{ novelties: novelties.length, quiet, elsewhere, saved }"
+      :view="{
+        tab,
+        tools,
+        tool,
+        inspecting,
+        surveying,
+        removing,
+        cargo,
+        loads,
+        resources,
+      }"
+      @close-page="closePage"
+      @toggle="toggle"
+      @show="show"
+      @build="build"
+      @open-menu="openMenu"
+      @save-file="saveFile"
+      @load-file="loadFile"
+      @see-locomotives="seeLocomotives"
+      @handbook="booklet = $event"
+      @mute="mute"
+      @switch-map="switchMap"
+      @show-loads="showLoads"
+      @show-resources="showResources"
+      @inspect-cargo="inspectCargo"
+      @zoom-out="map?.zoomOut()"
+      @zoom-in="map?.zoomIn()"
+      @show-all="map?.showAll()"
+    />
     <p v-if="elsewhere" role="alert" class="tip alarm">
       <b>This map is open in another tab or window.</b> This one has stopped, and
       saves nothing, so that the two do not overwrite each other.
@@ -3374,7 +3191,7 @@ onUnmounted(() => {
     @close="closeMenu"
     @open="openRailway"
     @save-file="saveFile"
-    @load-file="picker?.click()"
+    @load-file="header?.pickFile()"
     :copies="
       earlier.map((c) => ({
         ...c,
