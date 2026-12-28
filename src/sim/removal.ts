@@ -20,6 +20,8 @@ export function createRemoval({
   tripTime,
   signal,
   settle,
+  turnAt,
+  water,
   plainCost,
   landCost,
   routeError,
@@ -30,7 +32,7 @@ export function createRemoval({
   TrackPart &
   SchedulesPart) {
   // The stretches of track that touch a tile. Each runs on until the next
-  // signal, switch or end of the line.
+  // signal, switch or end of the line. A bridge goes whole.
   function stretches(s: State, p: number) {
     const ends = new Map<number, Track[]>()
     for (const line of s.track)
@@ -47,7 +49,7 @@ export function createRemoval({
         lines.push(line)
         for (const q of [line[0], line[1]]) {
           const met = ends.get(q)!
-          if (signal(s, q) || met.length !== 2) continue
+          if ((signal(s, q) && !water(q)) || met.length !== 2) continue
           for (const next of met)
             if (!seen.has(next)) {
               seen.add(next)
@@ -58,6 +60,14 @@ export function createRemoval({
       return [lines]
     })
   }
+
+  // Whether only a branch and the wrong half of its main line would be left at a
+  // switch, a shape that cannot be laid.
+  const leavesHairpin = (track: Track[], gone: Track[]) =>
+    [...new Set(gone.flatMap(([a, b]) => [a, b]))].some((p) => {
+      const left = track.flatMap(([a, b]) => (a === p ? [b] : b === p ? [a] : []))
+      return left.length === 2 && turnAt(left[0], p, left[1]) > 2
+    })
 
   // The land is sold. What was built on it is not.
   function removalQuote(s: State, p: number, q: number) {
@@ -77,7 +87,9 @@ export function createRemoval({
     }
     let error = lines.some(([a, b]) => washed(s, a, b))
       ? 'Wait until the bridge is rebuilt.'
-      : ''
+      : leavesHairpin(rest.track, lines)
+        ? 'What is left would turn back on itself. Remove the branch first.'
+        : ''
     for (const t of s.trains) {
       if (error) break
       const { town } = t.stops[(t.at + 1) % t.stops.length]

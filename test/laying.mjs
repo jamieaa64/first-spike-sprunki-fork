@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation, shuttle } from '../src/sim/sim.ts'
 import { engineModel } from '../src/engines/engines.ts'
-import { valley } from '../src/maps/scenarios.ts'
+import { scenarios, valley } from '../src/maps/scenarios.ts'
 
 const sim = createSimulation(valley)
 const { towns, cell } = sim
@@ -149,4 +149,33 @@ test('a triangle lets trains leave a spur both ways', () => {
     for (let i = 2; i < path.length; i++)
       assert.ok(sim.turnAt(...path.slice(i - 2, i + 1)) < 2)
   }
+})
+
+test('removing track never leaves a hairpin', () => {
+  const s = sim.fresh(6000000)
+  const p = cell(8, 5)
+  assert.ok(sim.layTrack(s, [cell(6, 5), cell(10, 5)]))
+  assert.ok(sim.layTrack(s, [p, cell(9, 6)]))
+  assert.match(sim.removalQuote(s, p, cell(7, 5)).error, /branch first/)
+  assert.equal(sim.removeTrack(s, p, cell(7, 5)), false)
+  assert.ok(sim.removeTrack(s, p, cell(9, 6)))
+  assert.ok(sim.removeTrack(s, p, cell(7, 5)))
+  assert.equal(s.track.length, 0)
+})
+
+test('a bridge half doubled is removed whole', () => {
+  const s = sim.fresh(6000000)
+  const river = [...Array(valley.cols * valley.rows).keys()].find(
+    (p) => sim.water(p) && !sim.water(p - 1) && !sim.water(p + 1),
+  )
+  assert.ok(sim.layTrack(s, [river - 2, river + 2], 'masonry'))
+  assert.ok(sim.doubleAlong(s, [river - 1, river]))
+  assert.ok(sim.removeTrack(s, river, river + 1))
+  assert.ok(!s.track.some(([a, b]) => a === river || b === river))
+})
+
+test('a ferry cannot end at sea by going out and back', () => {
+  const europe = createSimulation(scenarios.find(({ id }) => id === 'europe'))
+  const s = europe.fresh(6000000)
+  assert.match(europe.trackQuote(s, [1412, 130, 1412]).error, /land on both sides/)
 })

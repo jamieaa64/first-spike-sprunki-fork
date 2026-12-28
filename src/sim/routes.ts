@@ -162,7 +162,7 @@ export function createRoutes({
 
   // The quickest way for an ordinary train, which can go around a hill. Every
   // train takes it, whatever its engine. Each square keeps one best way to it, so
-  // where two ways differ by no more than a turn it may pick the other.
+  // a train may miss a slightly quicker way that arrives at a switch from elsewhere.
   function search(links: Graph, start: number, end: number): number[] {
     if (!valid(start) || !valid(end) || start === end) return []
     const dist = new Map([[start, 0]]),

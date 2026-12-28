@@ -126,11 +126,19 @@ export function createTrack({
       )
     )
       return 'Track cannot cross your own track.'
-    for (const p of new Set(edges.flat())) {
-      if (s.stations.includes(p) && !straightAt(lines, p))
+    const touched = new Map<number, (Edge | Track)[]>(
+      edges.flat().map((p) => [p, []]),
+    )
+    for (const line of lines) {
+      touched.get(line[0])?.push(line)
+      touched.get(line[1])?.push(line)
+    }
+    for (const [p, met] of touched) {
+      if (s.stations.includes(p) && !straightAt(met, p))
         return 'Track runs straight through a station. Turn or branch off outside it.'
-      const met = lines.filter(([a, b]) => a === p || b === p)
       const ends = met.map(([a, b]) => (a === p ? b : a))
+      if (water(p) && ends.length < 2)
+        return 'A bridge or ferry must reach land on both sides.'
       if (ends.length > 3)
         return 'Track cannot cross your own track, and only one line can branch off at a square.'
       if (ends.length === 3) {
@@ -154,7 +162,8 @@ export function createTrack({
     return ''
   }
 
-  // The squares where a line turns at a right angle.
+  // The squares where a line turns at a right angle, or more sharply where a branch
+  // is all that was left of a switch.
   const corners = new WeakMap<object, { length: number; squares: Set<number> }>()
   function sharpTurns(s: State) {
     let known = corners.get(s.track)
@@ -167,7 +176,7 @@ export function createTrack({
         length: s.track.length,
         squares: new Set(
           [...ends].flatMap(([p, met]) =>
-            met.length === 2 && turnAt(met[0], p, met[1]) === 2 ? [p] : [],
+            met.length === 2 && turnAt(met[0], p, met[1]) >= 2 ? [p] : [],
           ),
         ),
       }
