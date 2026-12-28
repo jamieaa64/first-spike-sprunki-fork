@@ -24,7 +24,7 @@ A tunnel is level and dear. It carries one track, is at most nine pieces long, a
 
 ## Bridges and floods
 
-A line over a river needs a bridge, chosen on the Build tab. After the first five years, a flood may wash one out, except on the Branch line level.
+A line over a river needs a bridge, chosen on the Build tab. A bridge goes straight over one river square, with land on both sides, and cannot turn. After the first five years, a flood may wash one out, except on the Branch line level.
 
 To swap a bridge for a stronger one, pick it on the Signals tab. You pay the whole price of the new one.
 

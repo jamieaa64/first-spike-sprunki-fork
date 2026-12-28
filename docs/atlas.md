@@ -95,11 +95,11 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Stillwater ↔ Norwood | $780,000 | 0 / 5 | 51s | $1,892.35 | — | Timber |
 | Stillwater ↔ Brandt | $680,000 | 0 / 5 | 44s | $1,735.21 | — | — |
 | Stillwater ↔ Linden | $820,000 | 0 / 0 | 52s | $2,197.79 | — | — |
-| Stillwater ↔ Eastmoor | $1,290,000 | 2 / 5 | — | — | Lumber | Grain |
+| Stillwater ↔ Eastmoor | $1,330,000 | 2 / 5 | — | — | Lumber | Grain |
 | Stillwater ↔ Halloway | $1,390,000 | 2 / 5 | — | — | Lumber | — |
 | Stillwater ↔ Dunmore | $1,490,000 | 2 / 0 | — | — | — | Timber |
 | Stillwater ↔ Vesper | $1,810,000 | 2 / 0 | — | — | — | — |
-| Stillwater ↔ Quarry Bend | $1,750,000 | 2 / 5 | — | — | — | — |
+| Stillwater ↔ Quarry Bend | $1,790,000 | 2 / 5 | — | — | — | — |
 | Stillwater ↔ Sable Creek | $1,670,000 | 2 / 5 | — | — | — | — |
 | Stillwater ↔ Union Fork | $2,050,000 | 2 / 5 | — | — | Lumber | Grain |
 | Stillwater ↔ Garrison | $2,270,000 | 2 / 9 | — | — | — | Timber |
@@ -107,7 +107,7 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Stillwater ↔ Pike Camp | $440,000 | 0 / 0 | 26s | — | — | Timber |
 | Stillwater ↔ Long Acre | $680,000 | 0 / 0 | 42s | — | — | Grain |
 | Stillwater ↔ Fen Camp | $1,270,000 | 2 / 2 | — | — | — | Timber |
-| Stillwater ↔ Prairie Farm | $1,930,000 | 2 / 5 | — | — | — | Grain |
+| Stillwater ↔ Prairie Farm | $1,970,000 | 2 / 5 | — | — | — | Grain |
 | Stillwater ↔ Tall Pines | $2,510,000 | 2 / 8 | — | — | — | Timber |
 | Stillwater ↔ Low Meadow | $1,570,000 | 2 / 0 | — | — | — | Grain |
 | Colby ↔ Marlow | $500,000 | 0 / 0 | 30s | $1,358.91 | Grain | Furniture |
@@ -126,7 +126,7 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Colby ↔ Sable Creek | $1,930,000 | 2 / 0 | — | — | Grain | Lumber |
 | Colby ↔ Union Fork | $2,390,000 | 2 / 0 | — | — | — | — |
 | Colby ↔ Garrison | $2,410,000 | 2 / 5 | — | — | Grain | — |
-| Colby ↔ Cape Orchard | $2,550,000 | 2 / 5 | — | — | Grain | Furniture |
+| Colby ↔ Cape Orchard | $2,590,000 | 2 / 5 | — | — | Grain | Furniture |
 | Marlow ↔ Redfield | $500,000 | 0 / 0 | 29s | $1,394.27 | Furniture | — |
 | Marlow ↔ Ashford | $480,000 | 0 / 0 | 29s | $1,359.50 | — | Lumber |
 | Marlow ↔ Port Lomas | $900,000 | 0 / 0 | 58s | $2,219.62 | — | — |
@@ -136,16 +136,16 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Marlow ↔ Linden | $560,000 | 0 / 0 | 34s | $1,445.58 | Furniture | Coal |
 | Marlow ↔ Eastmoor | $1,310,000 | 2 / 0 | — | — | Furniture | Grain |
 | Marlow ↔ Halloway | $1,170,000 | 2 / 0 | — | — | — | — |
-| Marlow ↔ Dunmore | $1,230,000 | 2 / 0 | — | — | Furniture | — |
+| Marlow ↔ Dunmore | $1,270,000 | 2 / 0 | — | — | Furniture | — |
 | Marlow ↔ Vesper | $1,550,000 | 2 / 0 | — | — | Furniture | Coal |
-| Marlow ↔ Quarry Bend | $1,770,000 | 2 / 0 | — | — | Furniture | Coal |
+| Marlow ↔ Quarry Bend | $1,810,000 | 2 / 0 | — | — | Furniture | Coal |
 | Marlow ↔ Sable Creek | $1,610,000 | 2 / 0 | — | — | — | Lumber |
 | Marlow ↔ Union Fork | $2,070,000 | 2 / 0 | — | — | Furniture | Grain |
 | Marlow ↔ Garrison | $2,010,000 | 2 / 5 | — | — | Furniture | — |
 | Marlow ↔ Cape Orchard | $2,125,000 | 1 / 5 | — | — | — | — |
 | Marlow ↔ Upper Pit | $600,000 | 0 / 0 | 36s | — | — | Coal |
 | Marlow ↔ Long Acre | $340,000 | 0 / 0 | 17s | — | — | Grain |
-| Marlow ↔ Gray Pit | $1,450,000 | 2 / 0 | — | — | — | Coal |
+| Marlow ↔ Gray Pit | $1,490,000 | 2 / 0 | — | — | — | Coal |
 | Marlow ↔ Prairie Farm | $1,750,000 | 2 / 0 | — | — | — | Grain |
 | Marlow ↔ Low Meadow | $1,290,000 | 2 / 0 | — | — | — | Grain |
 | Redfield ↔ Ashford | $480,000 | 0 / 0 | 28s | $1,287.44 | Timber | — |
@@ -158,7 +158,7 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Redfield ↔ Halloway | $1,570,000 | 2 / 0 | — | — | — | Furniture |
 | Redfield ↔ Dunmore | $1,390,000 | 2 / 0 | — | — | — | — |
 | Redfield ↔ Vesper | $1,710,000 | 2 / 0 | — | — | Timber | — |
-| Redfield ↔ Quarry Bend | $2,170,000 | 2 / 0 | — | — | Timber | — |
+| Redfield ↔ Quarry Bend | $2,210,000 | 2 / 0 | — | — | Timber | — |
 | Redfield ↔ Sable Creek | $2,010,000 | 2 / 0 | — | — | Timber | — |
 | Redfield ↔ Union Fork | $2,470,000 | 2 / 0 | — | — | — | Grain |
 | Redfield ↔ Garrison | $2,290,000 | 2 / 5 | — | — | — | — |
@@ -172,12 +172,12 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Ashford ↔ Brandt | $800,000 | 0 / 0 | 51s | $2,002.10 | — | — |
 | Ashford ↔ Linden | $500,000 | 0 / 0 | 29s | $1,336.22 | — | — |
 | Ashford ↔ Eastmoor | $1,450,000 | 2 / 0 | — | — | Lumber | Grain |
-| Ashford ↔ Halloway | $1,335,000 | 3 / 0 | — | — | Lumber | — |
+| Ashford ↔ Halloway | $1,310,000 | 2 / 0 | — | — | Lumber | — |
 | Ashford ↔ Dunmore | $1,050,000 | 2 / 0 | — | — | — | Timber |
-| Ashford ↔ Vesper | $1,355,000 | 3 / 0 | — | — | — | — |
+| Ashford ↔ Vesper | $1,330,000 | 2 / 0 | — | — | — | — |
 | Ashford ↔ Quarry Bend | $1,935,000 | 3 / 0 | — | — | — | — |
 | Ashford ↔ Sable Creek | $1,750,000 | 2 / 0 | — | — | — | — |
-| Ashford ↔ Union Fork | $2,235,000 | 3 / 0 | — | — | Lumber | Grain |
+| Ashford ↔ Union Fork | $2,210,000 | 2 / 0 | — | — | Lumber | Grain |
 | Ashford ↔ Garrison | $2,030,000 | 2 / 4 | — | — | — | Timber |
 | Ashford ↔ Cape Orchard | $1,930,000 | 2 / 5 | — | — | Lumber | — |
 | Ashford ↔ Pike Camp | $1,120,000 | 0 / 0 | — | — | — | Timber |
@@ -212,7 +212,7 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Cutler ↔ Dunmore | $1,430,000 | 2 / 0 | — | — | Grain | — |
 | Cutler ↔ Vesper | $1,430,000 | 2 / 0 | — | — | Grain | — |
 | Cutler ↔ Quarry Bend | $2,290,000 | 2 / 0 | — | — | Grain | — |
-| Cutler ↔ Sable Creek | $2,155,000 | 3 / 0 | — | — | Grain | Lumber |
+| Cutler ↔ Sable Creek | $2,130,000 | 2 / 0 | — | — | Grain | Lumber |
 | Cutler ↔ Union Fork | $2,590,000 | 2 / 0 | — | — | — | — |
 | Cutler ↔ Garrison | $2,385,000 | 1 / 4 | — | — | Grain | — |
 | Cutler ↔ Cape Orchard | $2,110,000 | 2 / 4 | — | — | Grain | Furniture |
@@ -228,14 +228,14 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Norwood ↔ Garrison | $1,830,000 | 2 / 0 | — | — | — | — |
 | Norwood ↔ Cape Orchard | $1,945,000 | 1 / 4 | — | — | — | Furniture |
 | Norwood ↔ Long Acre | $920,000 | 0 / 0 | 61s | — | — | Grain |
-| Norwood ↔ Prairie Farm | $1,490,000 | 2 / 0 | — | — | — | Grain |
-| Norwood ↔ Low Meadow | $1,555,000 | 3 / 0 | — | — | — | Grain |
+| Norwood ↔ Prairie Farm | $1,530,000 | 2 / 0 | — | — | — | Grain |
+| Norwood ↔ Low Meadow | $1,570,000 | 2 / 0 | — | — | — | Grain |
 | Brandt ↔ Linden | $480,000 | 0 / 0 | 29s | $1,359.50 | — | — |
 | Brandt ↔ Eastmoor | $830,000 | 2 / 0 | 50s | $1,920.70 | Lumber | Grain |
 | Brandt ↔ Halloway | $810,000 | 2 / 0 | 49s | $1,962.90 | Lumber | — |
 | Brandt ↔ Dunmore | $910,000 | 2 / 0 | 54s | $2,276.70 | — | Timber |
 | Brandt ↔ Vesper | $1,290,000 | 2 / 0 | — | — | — | — |
-| Brandt ↔ Quarry Bend | $1,290,000 | 2 / 0 | — | — | — | — |
+| Brandt ↔ Quarry Bend | $1,330,000 | 2 / 0 | — | — | — | — |
 | Brandt ↔ Sable Creek | $1,130,000 | 2 / 0 | — | — | — | — |
 | Brandt ↔ Union Fork | $1,590,000 | 2 / 0 | — | — | Lumber | Grain |
 | Brandt ↔ Garrison | $1,690,000 | 2 / 4 | — | — | — | Timber |
@@ -306,7 +306,7 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Quarry Bend ↔ Garrison | $960,000 | 0 / 0 | 62s | $2,366.92 | — | Timber |
 | Quarry Bend ↔ Cape Orchard | $1,360,000 | 0 / 0 | — | — | Coal | Furniture |
 | Quarry Bend ↔ Pike Camp | $1,630,000 | 2 / 4 | — | — | — | Timber |
-| Quarry Bend ↔ Long Acre | $1,715,000 | 3 / 0 | — | — | — | Grain |
+| Quarry Bend ↔ Long Acre | $1,690,000 | 2 / 0 | — | — | — | Grain |
 | Quarry Bend ↔ Fen Camp | $1,020,000 | 0 / 0 | — | — | — | Timber |
 | Quarry Bend ↔ Prairie Farm | $640,000 | 0 / 0 | 40s | — | — | Grain |
 | Quarry Bend ↔ Tall Pines | $1,260,000 | 0 / 0 | — | — | — | Timber |
@@ -315,7 +315,7 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Sable Creek ↔ Garrison | $700,000 | 0 / 0 | 43s | $1,816.94 | — | Timber |
 | Sable Creek ↔ Cape Orchard | $1,040,000 | 0 / 0 | — | — | Lumber | — |
 | Sable Creek ↔ Pike Camp | $1,790,000 | 2 / 4 | — | — | — | Timber |
-| Sable Creek ↔ Long Acre | $1,530,000 | 2 / 0 | — | — | — | Grain |
+| Sable Creek ↔ Long Acre | $1,570,000 | 2 / 0 | — | — | — | Grain |
 | Sable Creek ↔ Fen Camp | $820,000 | 0 / 0 | 52s | — | — | Timber |
 | Sable Creek ↔ Prairie Farm | $360,000 | 0 / 0 | 19s | — | — | Grain |
 | Sable Creek ↔ Tall Pines | $940,000 | 0 / 0 | 60s | — | — | Timber |
@@ -327,7 +327,7 @@ Start with timber from Harrow to Stillwater. Take the lumber on to Marlow to mak
 | Garrison ↔ Prairie Farm | $440,000 | 0 / 0 | 25s | — | — | Grain |
 | Garrison ↔ Low Meadow | $1,380,000 | 0 / 3 | — | — | — | Grain |
 | Cape Orchard ↔ Upper Pit | $2,050,000 | 2 / 2 | — | — | — | Coal |
-| Cape Orchard ↔ Long Acre | $1,910,000 | 2 / 5 | — | — | — | Grain |
+| Cape Orchard ↔ Long Acre | $1,950,000 | 2 / 5 | — | — | — | Grain |
 | Cape Orchard ↔ Gray Pit | $800,000 | 0 / 3 | 51s | — | — | Coal |
 | Cape Orchard ↔ Prairie Farm | $820,000 | 0 / 0 | 54s | — | — | Grain |
 | Cape Orchard ↔ Low Meadow | $1,080,000 | 0 / 4 | — | — | — | Grain |
@@ -367,13 +367,13 @@ Start with timber from Pine Ridge to Mill Creek. Take lumber to Kingsport to mak
 | Pine Ridge ↔ Fairfield | $460,000 | 0 / 0 | 27s | $1,259.98 | — | Grain |
 | Pine Ridge ↔ Kingsport | $890,000 | 2 / 0 | 55s | $2,027.60 | — | Furniture |
 | Pine Ridge ↔ Iron Hill | $670,000 | 2 / 0 | 39s | $1,830.07 | Timber | — |
-| Pine Ridge ↔ Meadow Farm | $890,000 | 2 / 0 | 56s | — | — | Grain |
+| Pine Ridge ↔ Meadow Farm | $930,000 | 2 / 0 | 58s | — | — | Grain |
 | Mill Creek ↔ Fairfield | $340,000 | 0 / 0 | 18s | $1,035.82 | Lumber | Grain |
 | Mill Creek ↔ Kingsport | $570,000 | 2 / 0 | 32s | $1,347.56 | Lumber | — |
-| Mill Creek ↔ Iron Hill | $535,000 | 3 / 0 | 26s | $1,256.80 | — | — |
+| Mill Creek ↔ Iron Hill | $510,000 | 2 / 0 | 26s | $1,256.80 | — | — |
 | Mill Creek ↔ Birch Camp | $320,000 | 0 / 0 | 17s | — | — | Timber |
 | Mill Creek ↔ Meadow Farm | $610,000 | 2 / 0 | 35s | — | — | Grain |
-| Fairfield ↔ Kingsport | $690,000 | 2 / 0 | 41s | $1,769.12 | Grain | Furniture |
+| Fairfield ↔ Kingsport | $730,000 | 2 / 0 | 44s | $1,677.35 | Grain | Furniture |
 | Fairfield ↔ Iron Hill | $725,000 | 1 / 0 | 44s | $1,785.56 | Grain | — |
 | Kingsport ↔ Iron Hill | $420,000 | 0 / 0 | 25s | $1,127.14 | Furniture | Coal |
 | Kingsport ↔ Meadow Farm | $300,000 | 0 / 0 | 15s | — | — | Grain |
@@ -420,7 +420,7 @@ Haul timber from Greenbank to Alder Mill. Bridge the river to supply Easton with
 | Westfield ↔ Dale | $660,000 | 0 / 1 | 41s | $1,668.25 | — | Grain |
 | Westfield ↔ Easton | $870,000 | 2 / 2 | 53s | $2,009.36 | Coal | Furniture |
 | Westfield ↔ Larch | $830,000 | 2 / 4 | 51s | $2,236.75 | — | Timber |
-| Westfield ↔ Granary | $1,090,000 | 2 / 4 | — | — | — | Grain |
+| Westfield ↔ Granary | $1,130,000 | 2 / 4 | — | — | — | Grain |
 | Westfield ↔ Coal Bluff | $1,145,000 | 1 / 3 | — | — | — | — |
 | Westfield ↔ Spruce Camp | $320,000 | 0 / 4 | 18s | — | — | Timber |
 | Westfield ↔ South Farm | $905,000 | 1 / 1 | 57s | — | — | Grain |

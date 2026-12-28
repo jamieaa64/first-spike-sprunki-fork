@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createSimulation } from '../src/sim.ts'
-import { valley } from '../src/scenarios.ts'
+import { valley, western } from '../src/scenarios.ts'
 import { bridgeType } from '../src/bridges.ts'
 
 const sim = createSimulation(valley)
@@ -147,4 +147,50 @@ test('floods spare the first five years, then take trestles most often', () => {
     stone = count('masonry')
   assert.ok(wood > 80 && wood < 220, String(wood))
   assert.ok(stone > 3 && stone < 45, String(stone))
+})
+
+test('a bridge goes straight over one river square, from land to land', () => {
+  const { cols, rows, terrain } = western
+  const dry = (col, row) => !'=~'.includes(terrain[row][col])
+  const wet = (col, row) => terrain[row][col] === '='
+  const find = (fits) => {
+    for (let row = 2; row < rows - 2; row++)
+      for (let col = 2; col < cols - 6; col++) if (fits(col, row)) return [col, row]
+  }
+  const west = createSimulation(western)
+  const quote = (...squares) =>
+    west.trackQuote(west.fresh(), squares.map(([col, row]) => row * cols + col)).error
+  const refusal = /straight over one river square/
+  const [a, b] = find((c, r) => wet(c, r) && dry(c - 1, r) && dry(c + 1, r) && dry(c + 1, r + 1))
+  assert.equal(quote([a - 1, b], [a, b], [a + 1, b]), '')
+  assert.match(quote([a - 1, b], [a, b], [a + 1, b + 1]), refusal)
+  // At 45 degrees it is as straight as any other.
+  const [c, d] = find((c, r) => wet(c, r) && dry(c - 1, r - 1) && dry(c + 1, r + 1))
+  assert.equal(quote([c - 1, d - 1], [c, d], [c + 1, d + 1]), '')
+  const [e, f] = find((c, r) => dry(c - 1, r) && wet(c, r) && wet(c + 1, r) && dry(c + 2, r))
+  assert.match(quote([e - 1, f], [e + 2, f]), refusal)
+})
+
+test('rivals keep to the same bridges', () => {
+  const west = createSimulation(western)
+  const s = west.fresh(1000000, 3)
+  west.shuffleIndustries(s)
+  s.competition = 'friendly'
+  s.shares.treasury = s.shares.total / 2
+  const at = (name) => west.towns.find((t) => t.name === name).p
+  assert.ok(west.build(s, [at('Chicago'), at('Milwaukee')]))
+  let crossings = 0
+  for (let year = 0; year < 25; year++) {
+    west.tick(s, 12 * s.calendar.secondsPerMonth)
+    for (const { routes } of s.rivals)
+      for (const { edges } of routes)
+        for (let i = 0; i < edges.length; i++) {
+          const over = edges[i][1]
+          if (!west.water(over)) continue
+          crossings++
+          assert.equal(edges[i][0] + edges[i + 1][1], 2 * over)
+          assert.ok(!west.water(edges[i][0]) && !west.water(edges[i + 1][1]))
+        }
+  }
+  assert.ok(crossings > 0)
 })

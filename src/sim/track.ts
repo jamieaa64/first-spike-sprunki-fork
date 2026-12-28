@@ -87,6 +87,22 @@ export function createTrack({
     )
   }
 
+  // As in the original, a bridge runs straight over one river square, from land to
+  // land (M 52). It may cross at 45 degrees, as in R. Older track is left alone.
+  function crookedBridge(laid: readonly Track[], edges: Edge[]) {
+    const river = (p: number) => water(p) && !sea(p)
+    const over = new Set(edges.flat().filter(river))
+    if (!over.size) return false
+    const banks = new Map<number, number[]>()
+    for (const [a, b] of [...laid, ...edges])
+      for (const [p, q] of [[a, b], [b, a]])
+        if (over.has(p)) banks.set(p, [...(banks.get(p) ?? []), q])
+    return [...banks].some(
+      ([p, ends]) =>
+        ends.some(water) || ends.length !== 2 || ends[0] + ends[1] !== 2 * p,
+    )
+  }
+
   const rivalLines = (s: State) =>
     s.rivals.flatMap((rival) => rival.routes.flatMap((route) => route.edges))
 
@@ -248,6 +264,22 @@ export function createTrack({
     return found
   }
 
+  // Where a long line would turn on a bridge, moves the bank before or after it so
+  // that the bridge is straight.
+  function straighten(run: number[]) {
+    const dry = (p: number) => valid(p) && !water(p)
+    const joins = (p: number, q: number | undefined) =>
+      q !== undefined && distance(p, q) < 2 && p !== q
+    for (let i = 1; i < run.length - 1; i++) {
+      const [before, over, after] = [run[i - 1], run[i], run[i + 1]]
+      if (!water(over) || sea(over) || before + after === 2 * over) continue
+      const [far, close] = [2 * over - before, 2 * over - after]
+      if (dry(before) && dry(far) && joins(far, run[i + 2])) run[i + 1] = far
+      else if (dry(after) && dry(close) && joins(close, run[i - 2]))
+        run[i - 1] = close
+    }
+  }
+
   // What a line through these squares costs. Distant squares are joined by a
   // digital straight line. Shared edges are paid for once.
   function measure(
@@ -263,13 +295,14 @@ export function createTrack({
         dx = x(b) - x(a),
         dy = y(b) - y(a)
       const steps = Math.max(Math.abs(dx), Math.abs(dy))
-      for (let j = 1; j <= steps; j++)
-        squares.push(
-          cell(
-            Math.round(x(a) + (dx * j) / steps),
-            Math.round(y(a) + (dy * j) / steps),
-          ),
-        )
+      const run = Array.from({ length: steps + 1 }, (_, j) =>
+        cell(
+          Math.round(x(a) + (dx * j) / steps),
+          Math.round(y(a) + (dy * j) / steps),
+        ),
+      )
+      straighten(run)
+      squares.push(...run.slice(1))
     }
     const tunnels = tunnel ? bores(s, squares) : []
     const under = new Set(
@@ -327,6 +360,8 @@ export function createTrack({
       return 'Track cannot cross or join a tunnel.'
     if (branchesOnWater([...s.track, ...edges]))
       return 'Track cannot branch off on a bridge or ferry.'
+    if (crookedBridge(s.track, edges))
+      return 'A bridge must go straight over one river square, from land to land.'
     return bridges && bridgeType(bridge).year > year(s)
       ? 'That bridge is not for sale yet.'
       : ''

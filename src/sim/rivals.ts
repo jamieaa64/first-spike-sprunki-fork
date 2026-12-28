@@ -238,7 +238,8 @@ export function createRivals(
     )
     const wanted = new Set(to)
     const cost = new Map([[from, 0]]),
-      previous = new Map<number, number>(),
+      // The square before each one, and the river square bridged between them.
+      previous = new Map<number, { from: number; over?: number }>(),
       done = new Set<number>(),
       open = queue()
     open.push(from, 0)
@@ -254,14 +255,36 @@ export function createRivals(
             row = y(u) + dy
           if (col < 0 || row < 0 || col >= cols || row >= rows) continue
           if (col < west || row < north || col > east || row > south) continue
-          const v = cell(col, row)
-          if (done.has(v) || sea(v) || blocked(u, v, ends)) continue
-          if ((wet.has(u) || wet.has(v)) && !laid.has(key(u, v))) continue
-          const sum =
-            cost.get(u)! + (laid.has(key(u, v)) ? 0 : priceOfTrack(s, u, v))
+          const next = cell(col, row)
+          if (sea(next) || blocked(u, next, ends)) continue
+          let v = next
+          let over: number | undefined
+          if (water(next)) {
+            // A bridge goes straight on to land on the far side.
+            const [farCol, farRow] = [col + dx, row + dy]
+            if (farCol < 0 || farRow < 0 || farCol >= cols || farRow >= rows)
+              continue
+            over = next
+            v = cell(farCol, farRow)
+            if (water(v) || blocked(over, v, ends)) continue
+          }
+          if (done.has(v)) continue
+          const pieces: Edge[] =
+            over === undefined
+              ? [[u, v]]
+              : [
+                  [u, over],
+                  [over, v],
+                ]
+          const fresh = pieces.filter(([a, b]) => !laid.has(key(a, b)))
+          if (over !== undefined && wet.has(over) && fresh.length) continue
+          const sum = fresh.reduce(
+            (n, [a, b]) => n + priceOfTrack(s, a, b),
+            cost.get(u)!,
+          )
           if (sum < (cost.get(v) ?? Infinity)) {
             cost.set(v, sum)
-            previous.set(v, u)
+            previous.set(v, { from: u, over })
             open.push(v, sum)
           }
         }
@@ -269,8 +292,12 @@ export function createRivals(
     return to.map((end) => {
       if (!previous.has(end)) return null
       const edges: Edge[] = []
-      for (let p = end; p !== from; p = previous.get(p)!)
-        edges.unshift([previous.get(p)!, p])
+      for (let p = end; p !== from; ) {
+        const { from: u, over } = previous.get(p)!
+        if (over === undefined) edges.unshift([u, p])
+        else edges.unshift([u, over], [over, p])
+        p = u
+      }
       return { edges, cost: cost.get(end)! }
     })
   }

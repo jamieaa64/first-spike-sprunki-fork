@@ -873,7 +873,8 @@ test('on a large map a rival sells a bond to reach a town, up to three', () => {
   const s = world.fresh(10000000, 1)
   s.shares.treasury = s.shares.total / 2
   const at = (name) => world.towns.find((t) => t.name === name).p
-  assert.ok(world.build(s, [at('New York'), at('Philadelphia')]))
+  const philadelphia = at('Philadelphia')
+  assert.ok(world.build(s, [at('New York'), philadelphia + 2, philadelphia]))
   let most = 0
   for (let n = 0; n < 12 * 12; n++) {
     const before = new Map(s.rivals.map((r) => [r.id, r.bonds.length]))

@@ -81,7 +81,8 @@ test('rivers can be bridged, and ferries cross open water slowly', () => {
   assert.equal(river.ferries, 0)
   // Straight from New York to Philadelphia lies some open water.
   const [from, to] = ['New York', 'Philadelphia'].map(town)
-  const ends = [from, to].map((i) => sim.towns[i].p)
+  const [start, end] = [from, to].map((i) => sim.towns[i].p)
+  const ends = [start, end + 2, end]
   const line = sim.trackQuote(s, ends)
   assert.equal(line.error, '')
   assert.ok(line.ferries > 0)

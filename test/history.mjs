@@ -99,8 +99,12 @@ test('deliveries, a named train and rivals are remembered and stay small', () =>
   const towns = ['Baltimore', 'Philadelphia', 'New York', 'Hartford', 'Boston'].map(
     (n) => sim.towns.findIndex((t) => t.name === n),
   )
-  for (let i = 1; i < towns.length; i++)
-    assert.ok(sim.build(s, [sim.towns[towns[i - 1]].p, sim.towns[towns[i]].p]))
+  const [baltimore, philadelphia, ...north] = towns.map((i) => sim.towns[i].p)
+  // Out of Philadelphia straight over the river.
+  assert.ok(sim.build(s, [baltimore, philadelphia]))
+  assert.ok(sim.build(s, [philadelphia, philadelphia + 2, north[0]]))
+  for (let i = 1; i < north.length; i++)
+    assert.ok(sim.build(s, [north[i - 1], north[i]]))
   sim.buildEngineShop(s, towns[0])
   for (let i = 1; i < towns.length; i++)
     sim.dispatch(s, shuttle(towns[0], towns[i], i % 2 ? 'Passengers' : 'Mail'), 'best-friend')

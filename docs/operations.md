@@ -1218,7 +1218,7 @@ A tunnel costs $40,000 for each straight square and $56,569 for each diagonal on
 
 ### Bridges and floods
 
-A line that crosses the river needs a bridge. Choose its kind on the **Build** tab when you survey the line. The price is for each segment over the river, on top of the track, and most crossings have two, which makes the original's prices of $50,000, $200,000 and $400,000 (M 52). It follows the [economy](#the-economy).
+A line that crosses the river needs a bridge. It goes straight over one river square, from land to land, with no turn on the water, as in the original (M 52). It may cross at 45 degrees, as in R; the manual does not say. Rivals keep the same rule. Choose its kind on the **Build** tab when you survey the line. The price is for each segment over the river, on top of the track, and most crossings have two, which makes the original's prices of $50,000, $200,000 and $400,000 (M 52). It follows the [economy](#the-economy).
 
 | Bridge | Price a segment | On sale | Tracks | Chance of a washout each year |
 | --- | ---: | --- | --- | --- |

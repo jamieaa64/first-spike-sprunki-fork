@@ -266,7 +266,7 @@ export function chapters(f: Facts): Chapter[] {
         {
           heading: 'Bridges and floods',
           text: [
-            `A line over a river needs a bridge, chosen on the Build tab. After the first ${number(floodGrace)} years, a flood may wash one out, except on the ${levels[0].name} level.`,
+            `A line over a river needs a bridge, chosen on the Build tab. A bridge goes straight over one river square, with land on both sides, and cannot turn. After the first ${number(floodGrace)} years, a flood may wash one out, except on the ${levels[0].name} level.`,
             'To swap a bridge for a stronger one, pick it on the Signals tab. You pay the whole price of the new one.',
             'Open water takes a ferry instead. It is very slow and carries one track.',
           ],
