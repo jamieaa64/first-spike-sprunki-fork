@@ -753,14 +753,6 @@ p {
     left: 8px;
     max-width: calc(100% - 16px);
   }
-  /* A browser zooms in on a field with smaller letters. */
-  input:not([type='checkbox'], [type='radio']),
-  select,
-  .tools select,
-  .card select,
-  .finder input {
-    font-size: 16px;
-  }
 }
 /* Upright: the panel is between the map and the foot of the screen. */
 @media (max-width: 900px) and (min-height: 501px) {
@@ -872,7 +864,28 @@ p {
     font-size: 12px;
   }
 }
+/* A tablet held upright has room for the tools in two rows, so none is cut off. */
+@media (min-width: 561px) and (max-width: 900px) and (min-height: 501px) {
+  .tools {
+    flex-wrap: wrap;
+  }
+}
+@media (pointer: coarse), (max-width: 900px), (max-height: 500px) {
+  /* A browser zooms in on a field with smaller letters, and stays so. */
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  .tools select,
+  .card select,
+  .finder input {
+    font-size: 16px;
+  }
+}
 @media (pointer: coarse) {
+  /* Two quick taps on a button must not zoom the page. */
+  button,
+  select {
+    touch-action: manipulation;
+  }
   button,
   .tools button,
   .buyers button,
