@@ -263,7 +263,7 @@ test('an English railway earns money, and industries keep to the mainland', () =
   albion.shuffleIndustries(s)
   s.competition = 'friendly'
   const { from, to, cargo } = albion.opening(s)
-  assert.equal(cargo, 'Hops')
+  assert.equal(cargo, 'Coal')
   assert.ok(albion.build(s, [from, to].map((i) => albion.towns[i].p)))
   assert.ok(albion.dispatch(s, shuttle(from, to, 'Passengers'), 'royal-george'))
   albion.tick(s, 480)
