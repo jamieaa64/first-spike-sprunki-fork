@@ -44,12 +44,18 @@ const feedGap = 3
 
 // From this height up a region has more mines and timber.
 export const highGround = 3
-// Harbors stand this close to the sea, and landings to a river.
-const shore = { coast: 2, river: 1 }
+// Harbors stand at the edge of the sea and landings at that of a river, each at
+// least this far from the next of its kind.
+const portGap = 8
+const isPort = ({ land }: Pick<Industry, 'land'>) =>
+  land === 'coast' || land === 'river'
+// Whether another of this kind is too close, by its distance.
+export const crowded = (kind: Industry, away: number) =>
+  isPort(kind) && away < portGap
 
 const commonRaws = () => ['farm', 'camp', 'mine'].map(industryType)
-// Works stand in the towns: those with an input, and power plants and shipyards,
-// which only buy. The others lie around them.
+// Works stand in the towns: those with an input, glass works, and power plants and
+// shipyards, which only buy. The others lie around them.
 export const isWorks = ({ input, output, land, city }: Industry) =>
   !!input || !!city || (!output && !land)
 // By the sea every second industry is a harbor, where a map has them.
@@ -83,10 +89,10 @@ export function suited(
   if (!land) return true
   if (land === 'high' || land === 'low')
     return height(p) >= highGround === (land === 'high')
-  const [reach, wet] = [shore[land], land === 'coast' ? sea : river]
+  const wet = land === 'coast' ? sea : river
   const [col, row] = [p % cols, Math.floor(p / cols)]
-  for (let j = Math.max(0, row - reach); j <= Math.min(rows - 1, row + reach); j++)
-    for (let i = Math.max(0, col - reach); i <= Math.min(cols - 1, col + reach); i++)
+  for (let j = Math.max(0, row - 1); j <= Math.min(rows - 1, row + 1); j++)
+    for (let i = Math.max(0, col - 1); i <= Math.min(cols - 1, col + 1); i++)
       if (wet(j * cols + i)) return true
   return false
 }
@@ -114,10 +120,16 @@ export function dealResources(
   // Works keep clear of others that use the same material, of what feeds them and of what they
   // feed.
   const fits = (p: number, kind: string) => {
-    const { input, output } = industryType(kind)
+    const type = industryType(kind)
+    const { input, output } = type
+    let beside = 0
     return sites.every((site) => {
       const other = industryType(site.kind)
       const apart = gap(site.p, p)
+      if (site.kind === kind) {
+        if (crowded(type, apart)) return false
+        if (apart <= 1 && ++beside >= fieldSize) return false
+      }
       if (input && other.input === input && apart <= 2 * feedGap) return false
       const linked =
         (input && other.output === input) || (output && other.input === output)
@@ -155,8 +167,15 @@ export function dealResources(
     const north = p < (cols * rows) / 4
     const mine = high ? 0.45 : 0.15
     const camp = high || north ? 0.45 : 0.3
-    const pick = random()
-    return pick < mine ? 'mine' : pick < mine + camp ? 'camp' : 'farm'
+    // Each by its share, among those that belong here.
+    const shares = [
+      ['mine', mine],
+      ['camp', camp],
+      ['farm', 1 - mine - camp],
+    ] as const
+    const here = shares.filter(([kind]) => suited(industryType(kind), p, land))
+    let pick = random() * here.reduce((sum, [, share]) => sum + share, 0)
+    return here.find(([, share]) => (pick -= share) < 0)?.[0]
   }
   const open = (col: number, row: number) => {
     const p = row * cols + col
@@ -186,6 +205,7 @@ export function dealResources(
   // More producers of the kind just placed, side by side with it.
   const field = (middle: number) => {
     const { kind } = sites.at(-1)!
+    if (isPort(industryType(kind))) return
     let left = 1 + Math.floor(random() * (fieldSize - 1))
     for (const j of [-1, 0, 1])
       for (const i of [-1, 0, 1]) {
@@ -216,7 +236,7 @@ export function dealResources(
     if (recent && add(p, recent)) continue
     if (common) {
       const works = common
-        .filter((kind) => kind.input && atHome(kind, p, land))
+        .filter((kind) => isWorks(kind) && atHome(kind, p, land))
         .map(({ id }) => ({ id, order: random() }))
         .sort((a, b) => a.order - b.order)
       works.some(({ id }) => add(p, id))

@@ -1,3 +1,10 @@
+import {
+  easternHomes,
+  englandHomes,
+  europeHomes,
+  japanHomes,
+  westernHomes,
+} from './homes.ts'
 import type { Cargo, Industry } from './market.ts'
 import type { Stock } from './engines.ts'
 import { historicSize } from './growth.ts'
@@ -334,6 +341,8 @@ const glassworks: Industry = {
   name: 'Glass works',
   output: 'Merchandise',
   buys: ['Mail'],
+  // It stands in a town, though nothing has to be brought to it.
+  city: true,
 }
 // Japan's own industries. Coal, timber, copper, oil and steel are shared with the
 // other maps.
@@ -1077,6 +1086,7 @@ export const eastern: Scenario = {
     powerplant: 1882,
     autos: 1908,
   },
+  homes: easternHomes,
   cols: 256,
   rows: 192,
   seed: 1830,
@@ -1119,6 +1129,7 @@ export const western: Scenario = {
     refinery: 1895,
     autos: 1915,
   },
+  homes: westernHomes,
   cols: 256,
   rows: 192,
   seed: 1866,
@@ -1181,6 +1192,7 @@ export const england: Scenario = {
   stock: 'britain',
   companies: britishCompanies,
   currency: '£',
+  homes: englandHomes,
   cols: 256,
   rows: 192,
   seed: 1828,
@@ -1220,6 +1232,7 @@ export const europe: Scenario = {
     'harbor',
   ],
   later: { well: 1910, refinery: 1910, autos: 1920, factory: 1950 },
+  homes: europeHomes,
   cols: 256,
   rows: 192,
   seed: 1900,
@@ -1279,6 +1292,7 @@ export const japan: Scenario = {
   stock: 'japan',
   companies: japaneseCompanies,
   currency: '¥',
+  homes: japanHomes,
   cols: 256,
   rows: 192,
   seed: 1872,

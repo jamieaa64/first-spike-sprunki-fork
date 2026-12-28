@@ -44,6 +44,7 @@ This map covers the country from the Atlantic to Kansas City and from Montréal 
 - Cities follow their size in history. One with paid deliveries every year grows faster and can pass it. One without a railway tends to lag.
 - You can lay track and place a station where a city will be. When it is founded, your station serves it and takes its name.
 - Farms, camps, mines, sawmills and workshops are in new places in every game. A new city brings some of its own.
+- **Industries keep to their own country.** Coal lies in and beyond the Appalachians, cotton in the South, cattle in the Midwest and oil from Pennsylvania to Indiana and near the Gulf.
 - The economy starts with those five and has fifteen kinds by 1910. See [new industries](#new-industries).
 - Up to three rivals open lines. Each starts from one of the better pairs of cities and builds to others close by.
 - From far away, names give way to each other. Cities with a railway come first, then the largest. While building, the first click from far away moves closer.
@@ -97,6 +98,7 @@ A later game opens with the cities at their size for that year, the industries t
 This map runs from Chicago, St. Louis and New Orleans to the Pacific, and from Seattle and Duluth to northern Mexico. It begins in 1866. A square is eight miles across. It works like Eastern USA, with these differences:
 
 - Of its 110 cities, 68 are there at the start, and most are in the east or near the Pacific. Cheyenne, Reno, Phoenix, Spokane and others appear when they are founded.
+- **Industries keep to their own country,** as on Eastern USA. Cattle are on the plains and in Texas, timber in the north and the north-west, and ore in the mountains.
 - Cattle ranches, packing plants, ore mines and smelters are there from the start. Ore mines are always on high ground, and ranches, cotton farms and orchards on low ground.
 - Trips due east or west pay double, and trips due north or south pay half. Other directions fall between.
 - The rate on a new bond goes up with every second bond, not every one.
@@ -110,6 +112,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Of its 109 towns, 106 are there at the start. Middlesbrough, Crewe and Barrow appear when they are founded.
 - Money is in pounds. The amounts are the same as in dollars on the other maps.
 - The shops sell [British engines](research.md#british-locomotives). At the start there is only the Royal George, which is slow. The Planet follows in 1830.
+- **Industries keep to their own country.** Coal lies in the north, the Midlands, South Wales and central Scotland, cotton mills in Lancashire and hops in Kent and the West Midlands.
 - The industries are England's own. Harbors on the coast send cotton inland and buy merchandise, textiles and coal for export, even with no town in reach. Hop gardens supply breweries. Coal feeds steel mills, and steel feeds factories. Glass works make merchandise from nothing brought in. Cotton feeds textile mills.
 - Besides the usual town goods, the [larger towns](#what-a-town-buys) buy beer and livestock.
 - Salt mines and chemical works arrive in 1840, and automobile plants in 1905.
@@ -121,6 +124,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 **Current behavior.** This map runs from the Atlantic coast of France to Poland and Hungary, and from Denmark to northern Italy. It begins in 1900. A square is five and a half miles across. Money is in pounds. It works like Eastern USA, with these differences:
 
 - All 109 cities are there from the start. Great Britain, Ireland and the other islands have no towns or industries, so Copenhagen is not on the map.
+- **Industries keep to their own country,** such as coal in the Ruhr and Silesia and vineyards from the Loire to Hungary.
 - The raw goods are coal, wool, grapes and nitrates. Steel mills, woolen mills, wineries and chemical works use them, and arms works take steel. Textiles, wine, arms and coal find buyers in towns or works, and fertilizer goes to sheep farms and vineyards. Harbors on a coast or lake send wool and buy wine and arms.
 - Oil wells and refineries arrive in 1910, automobile plants in 1920 and factories in 1950.
 - It has its own [engines](#engines-of-central-europe) and three rivals of its own.
@@ -135,6 +139,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Of its 109 cities, 102 are there at the start. Tomakomai, Wakkanai, Obihiro, Iwamizawa, Asahikawa, Kitami and Nayoro, all in Hokkaido, appear when they are founded.
 - **The islands are apart.** Only a [ferry](#ferries) joins them. The shortest crossings are Shimonoseki to Kokura, Okayama to Takamatsu and Aomori to Hakodate, and the last is long. A ferry alone earns little, so make it part of a longer line, or build a separate railway on each island. Rivals never cross the sea.
 - **The mountains fill the middle.** The plains lie along the coasts. A line from Tokyo to Osaka by the coast is far easier than one through Matsumoto or Takayama.
+- **Industries keep to their own country,** such as coal in Kyushu and Hokkaido, tea in the south and silk in the mountains.
 - Silk goes the longest way: silk farms send cocoons to silk mills, and those send silk to weavers, who make textiles. Rice goes to sake breweries. Harbors bring in cotton for the textile mills and buy silk, tea and coal, even with no town in reach. Besides the usual town goods, the [larger towns](#what-a-town-buys) buy rice, sake, tea, fish and silk.
 - **Silk fades after 1930.** Each year some silk farms, silk mills and silk weavers close, and no new ones open by themselves. The last of each stays, and you can still build your own, at your own risk. A game from 1955 begins with only a few.
 - Tea and silk farms stand on high ground and rice farms on low ground. Fishing ports, harbors, shipyards and oil terminals stand by the sea.
@@ -1023,7 +1028,7 @@ New kinds of industry arrive over the years. Each map has its own, in the years 
 | Power plant | | | 1882 | 1892 | |
 | Automobile plant | Steel | Automobiles | 1908 | 1915 | |
 
-Harbors and river landings buy grain and coal, even with no town in reach. Harbors stand within two squares of the sea, and also bring in merchandise. Landings stand beside a river and send nothing by rail. A power plant stands in or near a city, buys coal, oil and timber, and sends nothing by rail.
+Harbors and river landings buy grain and coal, even with no town in reach. Harbors stand at the edge of the sea or a lake, and also bring in merchandise. Landings stand beside a river and send nothing by rail. A power plant stands in or near a city, buys coal, oil and timber, and sends nothing by rail.
 
 Kinds of the same year arrive together in January, never before the third year of a game, and the news names a place for each. A small map gets one of each and a region gets several. Mills stand more than three tiles from their suppliers and buyers. If there is no room, they try again the next January. After that they open, close and change like the others.
 

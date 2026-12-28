@@ -247,7 +247,8 @@ test('the town table matches the map, and uses no unlicensed counts', () => {
 })
 
 test('a short line earns pounds, meets rivals and reloads', () => {
-  const s = sim.fresh(undefined, 7)
+  // Rivals never come in about half of the games with friendly ones. They do here.
+  const s = sim.fresh(undefined, 1)
   sim.shuffleIndustries(s)
   s.competition = 'friendly'
   const [a, b] = [town('Melbourne'), town('Geelong')]

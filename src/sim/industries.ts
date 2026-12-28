@@ -17,7 +17,7 @@ import {
 import { markets as makeMarkets } from '../market.ts'
 import { commonKinds, industries, type Scenario } from '../scenarios.ts'
 import { date, months } from '../books.ts'
-import { dealResources, fadeChance, isWorks, suited } from '../resources.ts'
+import { crowded, dealResources, fadeChance, isWorks, suited } from '../resources.ts'
 import type { State, StatePart } from './state.ts'
 import type { PlacesPart } from './places.ts'
 import type { LandPart } from './land.ts'
@@ -218,6 +218,9 @@ export function createIndustries(
           !hills(p) &&
           !taken.has(p) &&
           suits(s, p, kind) &&
+          !s.sites.some(
+            (site) => site.kind === kind && crowded(industryType(kind), gap(p, site.p)),
+          ) &&
           works.every((site) => gap(p, site.p) > worksGap),
       )
       .sort((a, b) => distance(a, center) - distance(b, center) || a - b)
@@ -383,6 +386,7 @@ export function createIndustries(
     if (
       kind.id === old.kind ||
       !suits(s, old.p, kind.id) ||
+      rest.some((site) => site.kind === kind.id && crowded(kind, gap(site.p, old.p))) ||
       (kind.input &&
         rest.some(
           (site) =>
