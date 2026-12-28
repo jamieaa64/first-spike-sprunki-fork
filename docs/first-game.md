@@ -95,9 +95,9 @@ On the standard layout of Iron Valley:
 | --- | --- | --- | --- |
 | Pine Ridge | Timber | Logging camp | Mill Creek |
 | Mill Creek | Paper, food | Timber, grain | Every other town |
-| Fairfield | Grain | Farm | Mill Creek, Kingsport |
-| Kingsport | Food | Grain | Every other town |
-| Iron Hill | Coal | Coal mine | Kingsport, where it becomes steel |
+| Fairfield | Grain, merchandise | Farm, steel | Mill Creek and Kingsport for grain, every other town for merchandise |
+| Kingsport | Food, steel | Grain, coal | Every other town for food, Fairfield for steel |
+| Iron Hill | Coal | Coal mine | Kingsport |
 
 Every pair also supports mail. See [trains and routes](operations.md#trains-and-routes) and [how pay is set](operations.md#how-pay-is-set).
 
@@ -113,4 +113,4 @@ Run track over a gold tile on the east edge of Pine Ridge and place the station 
 
 On the standard layout, start with Greenbank timber bound for Alder Mill. Extend across the river and sell the paper in Easton. Use mail to connect towns without matching industrial demand. An eastern station at Easton reaches a mine, much as at Pine Ridge.
 
-Last updated: 2026-12-27 by Claude
+Last updated: 2026-12-28 by Claude

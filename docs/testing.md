@@ -163,6 +163,7 @@ Unless a check says otherwise, add `?scenario=iron-valley&layout=standard` to th
 | B92 | In a short window, turn the wheel over the map past full zoom both ways, then over the side panel to its ends, then start over the page and keep turning as the map slides under the pointer | Over the map only the zoom changes and the page stays. Over the panel only the panel scrolls. The turn begun over the page goes on scrolling the page |
 | B93 | On Western USA compare a small town with a large one, zoomed in and on the whole map | Each step of size is a square: cottages for village squares, paved and built up for city squares, scattered around the marker. On the whole map they are small and solid dots |
 | B94 | With a train on the line, use **Go here now** on the stop behind it, then **Send to…** a station off its route | It turns where it is without jumping. It sells what the town buys, then takes up its route |
+| B95 | On a real iPad in Safari, held upright and then on its side, open a large map, tap the **All freight** list and a name field, then press **Whole map** | Every tool is in sight, nothing runs off the screen, and the page does not stay zoomed in. Until now this was only checked in Chrome at iPad sizes |
 
 The [operating example](operations.md#follow-the-first-coach) uses time zero. For exact numerical comparisons run the automated case. A human can spend several simulated seconds navigating menus before pausing.
 
@@ -195,4 +196,4 @@ Use a short title naming the decision that failed. Include map, starting cash, o
 
 The first calendar release needs tests for a leap across multiple closes, a tariff change during a journey, replacement on return, reserved cash during reload and a low-cash recovery path. The [modernization fixtures](modernization.md) supply the expected behavior. Keep these future tests distinct from the current release evidence.
 
-Last updated: 2026-12-27 by Claude
+Last updated: 2026-12-28 by Claude

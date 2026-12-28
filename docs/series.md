@@ -97,7 +97,7 @@ Missing from this list although the original had them: Grasshopper, Norris, Chal
 | --- | --- | --- |
 | Original | Named trains | Built, see the [operating guide](operations.md#named-trains) |
 | Original | Restaurants and hotels | Built, see the [operating guide](operations.md#restaurants-and-hotels) |
-| Original | Harbors, river landings and power plants on the USA maps | Built, see [new industries](operations.md#new-industries) |
+| Original | Harbors, river landings and power plants on the USA maps | Built, by the original's [economy charts](research.md#dos-map-and-animation-observations), see [new industries](operations.md#new-industries) |
 | Original | Mallet | Built, for the USA maps |
 | II | Rocket, Deltic, Shay, Big Boy, GG1 and Eurostar | Built, with [their real years](research.md#locomotives) |
 | II, 3 | Japan | Built, see the [operating guide](operations.md#japan), with [its own locomotives](research-japan.md#4-locomotives-and-trainsets). A tunnel under the Tsugaru Strait, the bridges to Shikoku and a separate high-speed line are ideas, listed in [the research](research-japan.md#not-built) |
@@ -116,4 +116,4 @@ Missing from this list although the original had them: Grasshopper, Norris, Chal
 
 Not planned: 3D, and cargo that travels without trains.
 
-Last updated: 2026-12-27 by Claude
+Last updated: 2026-12-28 by Claude

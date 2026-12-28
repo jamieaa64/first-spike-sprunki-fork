@@ -58,4 +58,4 @@ When a rule changes, update the worked example and the test that checks it. When
 
 If a source and the build disagree, describe them separately. For example, the [passenger audit](inventory.md#passenger-audit) records evidence about journey time. The [operating guide](operations.md#what-a-ticket-pays) gives the actual equation used here.
 
-Last updated: 2026-12-27 by Claude
+Last updated: 2026-12-28 by Claude

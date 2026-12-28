@@ -18,7 +18,7 @@
 - **Sizes for 1856.** Bombay's is from [a count of 1849](https://econexchange.substack.com/p/understanding-bombay-population-in), read in a secondary account. The other 108 are estimates of ours, scaled back with judgment from the first census. There was no census to check them against. The guesses for 1872 to 1891 were not replaced.
 - **Cargo.** Jute is new. It is paid and supplied as cotton is.
 - **Industries.** Cotton farms and tea gardens stand on any ground, since Berar's plateau is high and Assam's valley low. Sheep, wool, silk, fertilizer and paper were left out from the start. Sugar, rice, coffee, timber, gold, ore, oil and cars were taken out on 2026-12-28.
-- **Dates.** Steel mills and factories arrive in 1912. Jute farms are there from the start.
+- **Dates.** Steel mills and factories are there from the start, as on every map since 2026-12-28, although Tata's first steel came in 1912. Jute farms are there from the start.
 - **Engines.** The map sells its own twenty-six, see [the locomotive research](research-india-engines.md).
 - **News.** A line with only a year is printed in December. The influenza of 1918 is left out, as disease is on other maps. The dates were checked against the linked Wikipedia articles on 2026-12-27. The death counts and other details were not all checked again.
 - **Tales.** The research's lines, with no literal time. The shared tale about a cow is not told on this map.
@@ -342,4 +342,4 @@ I found no India map in any Railroad Tycoon game. The [series notes](series.md) 
 - The terms of the census spreadsheets.
 - The rivals' names.
 
-Last updated: 2026-12-27 by Claude
+Last updated: 2026-12-28 by Claude

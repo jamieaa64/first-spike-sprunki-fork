@@ -271,9 +271,9 @@ The populations are for each city proper, from census and official figures as gi
 
 **Industries.** Silk, fish, rice and sake are Japan's own here, and the rest is shared with the other maps. The [research](research-japan.md#5-industries) cites sources for silk, coal and steel. The other trades are general knowledge. These points are ours:
 
-- The arrival years are close to real events and mostly not checked. Steel follows the Yawata works of 1901.
+- Steel mills, factories, ore mines and copper works are there from the start, although the Yawata works opened only in 1901. Since 2026-12-28 every map has the same economy from its first day, by the owner's choice.
 - Industries are dealt out anew in each game, each within its own part of the country.
-- Silk shrinks after 1930, when its price collapsed in the Depression. The rate is ours: each silk farm or mill has an 8% chance of closing each year, and none open by themselves. The month of the news line is ours too. As on the other maps, later kinds also slowly take the place of old ones.
+- Silk shrinks after 1930, when its price collapsed in the Depression. The rate is ours: each silk farm or mill has an 8% chance of closing each year, and none open by themselves. The month of the news line is ours too. 
 - Silk, sake and fish are paid as fast freight, and cocoons and rice as slow freight.
 
 **Money.** Yen on screen, with the same amounts as in dollars elsewhere. In 1872 a yen was worth about a dollar. The great inflation after 1945 is left out. This is a deliberate liberty.
@@ -304,7 +304,7 @@ Sizes between those years are drawn evenly. The counts of 1945 are not used. Kok
 
 **Industries.** The places are close to where each trade stood, by the lists of towns in [scenarios.ts](../src/maps/scenarios.ts). These points are ours:
 
-- The [research](research-south-africa.md#5-industries-and-cargo) cites sources for gold, diamonds, steel and coal fuel. Most other arrival years are from general knowledge and not checked. Coal starts in 1880 and steel in 1934 with the Pretoria works.
+- The [research](research-south-africa.md#5-industries-and-cargo) cites sources for gold, diamonds and steel. Coal and steel are there from the start, although the Pretoria works date from 1934, so that the economy is the same on every map. Gold still waits for Johannesburg.
 - A gold mine crushes its own ore on the spot, so it sends metal and needs no smelter. Copper, iron and platinum are all "ore".
 - Diamonds travelled in tiny amounts. Here they come in carloads like everything else.
 - Diamonds are paid as fast freight. Sugar, wine, fruit, cattle and fish were taken out on 2026-12-28.
@@ -492,7 +492,7 @@ First Spike caps the calculated retirement score at lifetime operating receipts.
 
 - **Gauges** are left out. One company would not have built three of them. The news has a line when rails meet at Albury and when one gauge joins the capitals.
 - **No new cargo.** Wool, wheat, coal, timber and gold are already in the game. Ore, sugar, wine, fruit and cattle were taken out on 2026-12-28.
-- **Factories wait until 1915.** The research proposed 1901, but a factory here needs steel, and the first steel mill comes in 1915.
+- **Steel mills and factories are there from the start,** although the first real ones came about 1915, so that the economy is the same on every map.
 - **Harbor.** Australia has a harbor of its own, like South Africa's without diamonds, so that no harbor offers to buy what the map does not have.
 - **Gold** fades after 1918, and woolen mills after 1975. The second year is an estimate. Wool itself does not fade.
 - **Money.** Pounds, and dollars for a game begun in 1966 or later, as the South African map changes to rand. No first year is that late, so every game keeps pounds, although the news reports the change. The figures are never doubled.
@@ -519,4 +519,4 @@ The figures are in [australia.mjs](../scripts/australia.mjs), and with a source 
 - Victorian Places and Queensland Places reserve all rights. Only single census figures were taken. Figures read from scanned census tables may have wrong digits.
 - Sizes between the years are drawn evenly and stay level after the last count.
 
-Last updated: 2026-12-27 by Claude
+Last updated: 2026-12-28 by Claude

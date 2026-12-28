@@ -26,7 +26,7 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 
 ## A region
 
-**Current behavior.** Eastern USA, Western USA, England, Central Europe, Japan, South Africa and Australia are regions: large maps of real places. They set these fields, and leave `river`, `hills`, `knolls`, `places` and `sites` empty.
+**Current behavior.** Eastern USA, Western USA, England, Central Europe, Japan, South Africa, Australia, South America and India are regions: large maps of real places. They set these fields, and leave `river`, `hills`, `knolls`, `places` and `sites` empty.
 
 | Field | What it holds |
 | --- | --- |
@@ -77,7 +77,7 @@ South Africa's cities, rivers and founding years are in [south-africa.mjs](../sc
 - **Rivers.** Natural Earth gives the Orange, Vaal, Limpopo, Caledon, Tugela, Great Kei, Gourits, Pongola, Maputo and the western Olifants. The Great Fish, Breede, Mzimvubu, Lepelle and Komati were laid by hand from town to town. Rivers that are dry for much of the year, among them the Molopo, Auob, Marico, Notwani and Mogalakwena, are left out along with the salt pans, because the game would make each of them a wall of water.
 - **Decades.** It writes 16 decades of sizes, so a game from 1975 follows its cities to 2020.
 - **Heights.** NOAA's ETOPO1 at every minute, from the ERDDAP server `coastwatch.pfeg.noaa.gov`, dataset `etopo180.csv0`, latitude −37 to −20 and longitude 12 to 38, saved as `etopo-africa.csv`.
-- **Homes.** Gold, diamonds, coal, ore, sugar, wine, fruit, fish, timber, farms, steel, cars and coal fuel stand only within 14 squares of the towns listed for them. At the start of a game, and when a town is founded, those kinds are placed first: raw producers at up to four of their towns, and one works of each kind. So Johannesburg brings gold when it is founded in 1886.
+- **Homes.** Kinds with a list there, such as gold, diamonds, coal, timber, farms and steel mills, stand only within 14 squares of the towns listed for them. At the start of a game, and when a town is founded, those kinds are placed first: raw producers at up to four of their towns, and one works of each kind. So Johannesburg brings gold when it is founded in 1886.
 
 [Research](research.md#south-africa) describes its city figures.
 
@@ -114,7 +114,7 @@ A new game shuffles the industries listed in `sites`. Those in `places` stay. Se
 
 In Cedar Bend, choose Westfield and Easton in an otherwise empty survey on a fresh map. Westfield is of size three and Easton ten. The centered route quotes $870,000 for the two depots and construction in normal times. An American adds $30,000, leaving $100,000 of the opening $1,000,000.
 
-Westfield can ship ore to Easton. Easton lists food as a potential return product, but the flour mill needs inbound grain before it has any to ship. The atlas lists market compatibility. Check current stock in Markets. Existing track or stations can also make an in-progress player's construction quote smaller.
+The [atlas](atlas.md) lists what the two trade on the standard layout. Easton lists food as a potential return product, but the flour mill needs inbound grain before it has any to ship. The atlas lists market compatibility. Check current stock in Markets. Existing track or stations can also make an in-progress player's construction quote smaller.
 
 ## Limits to keep in mind
 
@@ -123,4 +123,4 @@ Westfield can ship ore to Easton. Easton lists food as a potential return produc
 - Width and town order are part of the [save format](saves.md). Use a new scenario ID for incompatible experiments or raise the save version.
 - Provide different stable site identities before adding ownership, closures or investment. For those proposals see [the changing world](world.md).
 
-Last updated: 2026-12-26 by Claude
+Last updated: 2026-12-28 by Claude

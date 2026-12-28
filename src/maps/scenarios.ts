@@ -52,8 +52,9 @@ export const industries: Industry[] = [
   { id: 'seaport', name: 'Harbor', output: 'Merchandise', turns: [['Grain', 'Food'], ['Coal', 'Steel']], land: 'coast' },
   { id: 'landing', name: 'River landing', takes: ['Grain', 'Coal'], land: 'river' },
   { id: 'powerplant', name: 'Power plant', turns: [['Coal', 'Steel'], ['Timber', 'Paper'], ['Oil', 'Merchandise']], price: 1000000 },
-  // On the maps the original never had it only burns.
-  { id: 'powerstation', name: 'Power station', takes: ['Coal', 'Timber'], price: 1000000 },
+  // The same on the maps the original never had, without what they lack.
+  { id: 'powerstation', name: 'Power plant', turns: [['Coal', 'Steel']], takes: ['Timber'], price: 1000000 },
+  { id: 'coalplant', name: 'Power plant', turns: [['Coal', 'Steel']], price: 1000000 },
   // Europe's own.
   { id: 'sheepfarm', name: 'Sheep farm', output: 'Wool', price: 200000 },
   { id: 'woolmill', name: 'Woolen mill', input: 'Wool', output: 'Textiles', price: 400000 },
@@ -82,24 +83,24 @@ export const industries: Industry[] = [
   { id: 'mulberry', name: 'Silk farm', output: 'Cocoons', land: 'high', price: 400000 },
   { id: 'silkmill', name: 'Silk mill', input: 'Cocoons', output: 'Silk', price: 400000 },
   { id: 'fishery', name: 'Fishing port', output: 'Fish', land: 'coast' },
-  { id: 'treatyport', name: 'Harbor', output: 'Merchandise', takes: ['Silk', 'Coal'], land: 'coast' },
+  { id: 'treatyport', name: 'Harbor', output: 'Merchandise', turns: [['Coal', 'Steel']], takes: ['Silk'], land: 'coast' },
   // South Africa's and Australia's own. A gold mine crushes its own ore, so it
   // sends out bullion.
   { id: 'goldmine', name: 'Gold mine', output: 'Metal', takes: ['Coal', 'Timber'] },
   { id: 'diamondmine', name: 'Diamond mine', output: 'Diamonds', takes: ['Coal', 'Timber'] },
   { id: 'cutter', name: 'Diamond works', input: 'Diamonds', output: 'Merchandise', price: 600000 },
-  { id: 'exportharbor', name: 'Harbor', output: 'Merchandise', takes: ['Wool', 'Metal', 'Diamonds', 'Coal'], land: 'coast' },
-  { id: 'woolport', name: 'Harbor', output: 'Merchandise', takes: ['Wool', 'Metal', 'Grain', 'Coal'], land: 'coast' },
+  { id: 'exportharbor', name: 'Harbor', output: 'Merchandise', turns: [['Coal', 'Steel']], takes: ['Wool', 'Metal', 'Diamonds'], land: 'coast' },
+  { id: 'woolport', name: 'Harbor', output: 'Merchandise', turns: [['Grain', 'Food'], ['Coal', 'Steel']], takes: ['Wool', 'Metal'], land: 'coast' },
   // South America's own. An ore pit stands on any ground.
   { id: 'coffeeestate', name: 'Coffee estate', output: 'Coffee', price: 400000 },
   { id: 'orepit', name: 'Ore mine', output: 'Ore' },
-  { id: 'coffeeport', name: 'Harbor', output: 'Merchandise', takes: ['Coffee', 'Grain', 'Nitrates', 'Ore', 'Coal'], land: 'coast' },
+  { id: 'coffeeport', name: 'Harbor', output: 'Merchandise', turns: [['Grain', 'Food'], ['Coal', 'Steel']], takes: ['Coffee', 'Nitrates', 'Ore'], land: 'coast' },
   // India's own. Its cotton and tea grow on high ground and low.
   { id: 'uplandcotton', name: 'Cotton farm', output: 'Cotton', price: 400000 },
   { id: 'jutefarm', name: 'Jute farm', output: 'Jute', land: 'low', price: 400000 },
   { id: 'jutemill', name: 'Jute mill', input: 'Jute', output: 'Textiles', price: 400000 },
   { id: 'valleyteagarden', name: 'Tea garden', output: 'Tea', price: 400000 },
-  { id: 'juteport', name: 'Harbor', output: 'Merchandise', takes: ['Jute', 'Cotton', 'Tea', 'Grain', 'Coal'], land: 'coast' },
+  { id: 'juteport', name: 'Harbor', output: 'Merchandise', turns: [['Grain', 'Food'], ['Coal', 'Steel']], takes: ['Jute', 'Cotton', 'Tea'], land: 'coast' },
 ]
 // The industries that a map has from its first year.
 export const commonKinds = ({ common }: { common: string[] }) =>
@@ -561,8 +562,8 @@ export const japan: Scenario = {
   id: 'japan',
   title: 'Japan',
   starts: [1872, 1910, 1930, 1955],
-  common: ['mine', 'paddy', 'sakebrewery', 'mulberry', 'silkmill', 'fishery', 'treatyport'],
-  later: { oremine: 1877, smelter: 1877, steelworks: 1901, factory: 1901 },
+  common: ['mine', 'paddy', 'sakebrewery', 'mulberry', 'silkmill', 'fishery', 'oremine', 'smelter', 'steelworks', 'factory', 'treatyport'],
+  later: { coalplant: 1882 },
   wants: ['Sake', 'Fish', 'Silk', 'Merchandise'],
   // The price of silk collapsed in the Depression, and nylon followed.
   fades: { mulberry: 1930, silkmill: 1930 },
@@ -594,8 +595,8 @@ export const southAfrica: Scenario = {
   id: 'south-africa',
   title: 'South Africa',
   starts: [1870, 1886, 1925, 1975],
-  common: ['farm', 'flourmill', 'camp', 'sheepfarm', 'exportharbor'],
-  later: { diamondmine: 1870, mine: 1880, goldmine: 1886, powerstation: 1909, cutter: 1928, steelworks: 1934, factory: 1934 },
+  common: ['farm', 'flourmill', 'camp', 'sheepfarm', 'mine', 'steelworks', 'factory', 'exportharbor'],
+  later: { diamondmine: 1870, cutter: 1870, powerstation: 1882, goldmine: 1886 },
   wants: ['Food', 'Merchandise'],
   homes: {
     camp: [
@@ -658,8 +659,8 @@ export const australia: Scenario = {
   id: 'australia',
   title: 'Australia',
   starts: [1855, 1885, 1925, 1955],
-  common: ['farm', 'flourmill', 'camp', 'sheepfarm', 'goldmine', 'mine', 'woolport'],
-  later: { woolmill: 1868, steelworks: 1915, factory: 1915, powerstation: 1921 },
+  common: ['farm', 'flourmill', 'camp', 'sheepfarm', 'goldmine', 'mine', 'woolmill', 'steelworks', 'factory', 'woolport'],
+  later: { powerstation: 1882 },
   wants: ['Food', 'Textiles', 'Merchandise'],
   // Gold mines and woolen mills dwindle after these years.
   fades: { goldmine: 1918, woolmill: 1975 },
@@ -723,8 +724,8 @@ export const southAmerica: Scenario = {
   id: 'south-america',
   title: 'South America',
   starts: [1870, 1890, 1910, 1950],
-  common: ['coffeeestate', 'ranch', 'farm', 'flourmill', 'mine', 'coffeeport'],
-  later: { packer: 1870, nitratepit: 1870, orepit: 1870, landing: 1870, steelworks: 1946, factory: 1946 },
+  common: ['coffeeestate', 'ranch', 'farm', 'flourmill', 'mine', 'steelworks', 'factory', 'coffeeport'],
+  later: { packer: 1870, nitratepit: 1870, orepit: 1870, landing: 1870, coalplant: 1882 },
   wants: ['Coffee', 'Food', 'Merchandise'],
   // Nitrate pits close after the synthetic kind, and coffee estates after the
   // price fell.
@@ -754,7 +755,7 @@ export const southAmerica: Scenario = {
       'fray-bentos', 'montevideo', 'buenos-aires', 'rosario', 'zarate',
       'bahia-blanca', 'pelotas',
     ],
-    steelworks: ['volta-redonda', 'concepcion', 'san-nicolas'],
+    steelworks: ['volta-redonda', 'concepcion', 'san-nicolas', 'rosario', 'buenos-aires', 'sao-paulo'],
   },
   mainland: true,
   stock: 'southamerica',
@@ -784,8 +785,8 @@ export const india: Scenario = {
   starts: [1856, 1881, 1911, 1951],
   // Cane comes with its mills, and oil with its refineries, so that nothing is
   // grown or drilled without a buyer.
-  common: ['uplandcotton', 'jutefarm', 'farm', 'flourmill', 'valleyteagarden', 'mine', 'juteport'],
-  later: { jutemill: 1856, textiles: 1856, steelworks: 1912, factory: 1912 },
+  common: ['uplandcotton', 'jutefarm', 'farm', 'flourmill', 'valleyteagarden', 'mine', 'steelworks', 'factory', 'juteport'],
+  later: { jutemill: 1856, textiles: 1856, coalplant: 1882 },
   wants: ['Food', 'Textiles', 'Tea', 'Merchandise'],
   homes: {
     jutefarm: [

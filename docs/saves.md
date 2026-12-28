@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 54
+[Handbook](README.md) · Version 56
 
 ## Finding the correct railway
 
@@ -54,7 +54,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 54 | Any other value is rejected |
+| `version` | Save format, 56 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
@@ -144,4 +144,4 @@ A load's `amount` counts riders in a coach and is one carload otherwise. Riders 
 2. Add each new field to the checks in `restore`, and to the tables above.
 3. Test that a running game reloads unchanged, partway through a trip, and that another version is rejected.
 
-Last updated: 2026-12-27 by Claude
+Last updated: 2026-12-28 by Claude

@@ -136,7 +136,7 @@ export function createIndustries(
         const { sites, seed } = deal(s.seed)
         s.seed = seed
         s.sites = sites
-        if (fairStart(s)) {
+        if (fairStart(s, attempt < 40)) {
           s.markets = makeMarkets(areasOf(s))
           return
         }
@@ -174,7 +174,9 @@ export function createIndustries(
 
   // Works stand in a town and apart from what feeds them, so goods have to
   // travel. The first freight run is short and leaves money for an engine.
-  function fairStart(s: State) {
+  // A crowded map can seldom keep every works apart from its suppliers as well, so
+  // that is not asked for ever.
+  function fairStart(s: State, apart = true) {
     if (!everyKind(s)) return false
     const first = opening(s)
     return (
@@ -182,7 +184,7 @@ export function createIndustries(
       first.length <= firstRun &&
       first.pays >= 1 &&
       isDry(survey(s, [towns[first.from].p, towns[first.to].p])) &&
-      s.sites.every(({ p, kind }) => {
+      (!apart || s.sites.every(({ p, kind }) => {
         const { input } = industryType(kind)
         return (
           !input ||
@@ -193,7 +195,7 @@ export function createIndustries(
                 gap(p, other.p) > worksGap / 2,
             ))
         )
-      })
+      }))
     )
   }
 

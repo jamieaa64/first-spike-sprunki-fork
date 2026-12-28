@@ -15,7 +15,7 @@
 | Owner | Owns | Important constraint |
 | --- | --- | --- |
 | [scenarios.ts](../src/maps/scenarios.ts) | Map dimensions, start funds, terrain, town demand, sites, optional contract | Town array order and width are part of the save format |
-| [market.ts](../src/rules/market.ts) | Commodity catalog, industry inputs, eligible orders and production | Stocks are carloads. Several sites can contribute to a single depot market. No two works in one area may take the same material |
+| [market.ts](../src/rules/market.ts) | Commodity catalog, what each industry needs and makes, eligible orders and production | Stocks are carloads. An industry may turn several goods into others (`turns`) or send a second raw good (`more`), so ask `makesOf`, `needsOf`, `turnsOf` and `rawOf`, and `becomes` for a delivery, and never read `input` and `output` alone. Several sites can contribute to a single depot market. No two works in one area may take the same material |
 | [grades.ts](../src/rules/grades.ts) | Heights from a scenario's hills, and how much a climb slows a train | A train's place on its leg follows from the time of each segment, so use `covered` and not distance |
 | [tunnels.ts](../src/rules/tunnels.ts) | The price and limits of a tunnel | Whether a segment is level depends on the track, so `effort` needs the state |
 | [growth.ts](../src/rules/growth.ts) | Rates and limits for growing towns and changing industries | The simulation replaces the list of industries through `setSites`, so that station areas are worked out again |
@@ -94,4 +94,4 @@ A train that stops loads again each second until it may leave. Only an arrival t
 
 Run `npm test` and `npm run build` under Node 24. The build runs TypeScript and Vite. Play through the changed controls in a browser as well. Simulation tests do not exercise Vue bindings or canvas input.
 
-Last updated: 2026-12-27 by Claude
+Last updated: 2026-12-28 by Claude
