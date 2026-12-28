@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { industryType, siteRadius } from './rules/growth.ts'
-import type { BridgeKind } from './rules/bridges'
 import {
   watch,
   computed,
@@ -45,11 +44,8 @@ import ShipList from './screens/ShipList.vue'
 import CareerScore from './screens/CareerScore.vue'
 import { career, type Level } from './rules/career.ts'
 import { catalog, engineModel, type Stock } from './engines/engines'
-import { averageMph, miles, perYear, speeds } from './rules/units'
-import {
-  stationSize,
-  stationSizes,
-} from './rules/stations'
+import { averageMph, miles, speeds } from './rules/units'
+import { stationSize } from './rules/stations'
 import { payClass, type Traffic } from './rules/pay'
 import {
   date,
@@ -63,7 +59,7 @@ import {
 } from './rules/finance'
 import { scenarios, startingIn } from './maps/scenarios'
 import { launch, viewSize, type MapTarget } from './map/map'
-import { board, lay, squareInfo } from './map/board'
+import { board, squareInfo } from './map/board'
 import { moments } from './screens/moments'
 import Arrivals from './screens/Arrivals.vue'
 import {
@@ -97,7 +93,8 @@ import BooksPage from './screens/BooksPage.vue'
 import RivalsPage from './screens/RivalsPage.vue'
 import SharesPage from './screens/SharesPage.vue'
 import SignalsCard from './screens/SignalsCard.vue'
-import RemoveCard from './screens/RemoveCard.vue'
+import BuildPanel from './screens/BuildPanel.vue'
+import { buildingKey, useBuilding } from './screens/building.ts'
 import StationDetail from './screens/StationDetail.vue'
 import Stepper from './screens/Stepper.vue'
 import TownCard from './screens/TownCard.vue'
@@ -105,7 +102,6 @@ import TrainCard from './screens/TrainCard.vue'
 import TrainDetail from './screens/TrainDetail.vue'
 import WhoMakes from './screens/WhoMakes.vue'
 import ResourceLegend from './map/ResourceLegend.vue'
-import Trade from './screens/Trade.vue'
 import Chain from './screens/Chain.vue'
 import { copies, keepCopy, type Copy } from './saving/copies'
 import { collected, linked } from './saving/carry'
@@ -204,12 +200,10 @@ const sim = through(
   ],
 )
 const {
-  stakes,
   networks,
   service,
   dispatch,
   near,
-  coverage,
   options,
   replaceEngine,
 } = sim
@@ -306,23 +300,12 @@ const settled = computed(() =>
     .map(({ name, rural }, i) => ({ name, rural, i }))
     .filter(({ rural, i }) => !rural && sim.settled(state, i)),
 )
-const byName = computed(() =>
-  [...settled.value].sort((a, b) => a.name.localeCompare(b.name)),
-)
 // The station whose area takes in a square, or the place beside it.
 function stationAt(p: number) {
   const i = state.stations.findIndex((_, i) => sim.inReach(state, i, p))
   return i >= 0 ? i : near(p)
 }
-function enlarge(town: number) {
-  const { name } = larger(town)
-  if (!sim.enlarge(state, town)) return
-  message.value = `${towns.value[town].name} now has a ${name.toLowerCase()}.`
-  save()
-}
-const larger = (town: number) => stationSize(state.reach[town] + 1)
-const points = ref<number[]>([]),
-  tab = ref<
+const tab = ref<
     | 'inspect'
     | 'build'
     | 'trains'
@@ -332,8 +315,6 @@ const points = ref<number[]>([]),
     | 'signals'
     | 'rivals'
   >(state.trains.length ? 'inspect' : 'build'),
-  // The square chosen for signals.
-  spot = ref(-1),
   message = ref('')
 // The route on the Trains tab: a new train's, or the one being changed.
 const planType = ref<TrainType>('local')
@@ -788,79 +769,8 @@ function useEngine(id: string) {
   guide.value = null
   nextTick(() => document.getElementById('engine')?.focus())
 }
-const surveying = computed(() => tab.value === 'build')
-// What is being built.
-const tools = { track: 'Build track', double: 'Second track', station: 'Station', industry: 'Industry' }
-// Removing track is the other half of Build track, chosen on its card.
-type Building = keyof typeof tools | 'remove'
-const tool = ref<Building>('track')
-const laying = computed(() => surveying.value && tool.value === 'track')
-const siting = computed(() => surveying.value && tool.value === 'station')
-const doubling = computed(() => surveying.value && tool.value === 'double')
-const removing = computed(() => surveying.value && tool.value === 'remove')
-// The stretches of track at the chosen square, and the one marked to go.
-const stretches = computed(() =>
-  removing.value && spot.value >= 0 ? sim.stretches(state, spot.value) : [],
-)
-const branch = ref(0)
-watch([spot, tool], () => (branch.value = 0))
-// Paying for an industry: the place the player chose, and what could go there.
-const founding = computed(() => surveying.value && tool.value === 'industry')
-const plot = ref(-1)
-const ventures = computed(() =>
-  founding.value
-    ? sim
-        .kinds(state)
-        .filter(({ price }) => price)
-        .map((kind) => ({ ...kind, quote: sim.investQuote(state, plot.value, kind.id) }))
-    : [],
-)
-function found(kind: string) {
-  const { p } = sim.investQuote(state, plot.value, kind)
-  if (!sim.invest(state, plot.value, kind)) return
-  sound.effect('hammer')
-  plot.value = -1
-  const site = industryType(kind)
-  const reached = state.stations.findIndex((at, i) => at >= 0 && sim.inReach(state, i, p))
-  message.value =
-    reached >= 0
-      ? `${called(site.name)} built. ${towns.value[reached].name} station reaches it.`
-      : `${called(site.name)} built. It needs a station close by.`
-  save()
-}
 // Whether a click on the map chooses a piece of track already built.
 const choosing = computed(() => tab.value === 'signals')
-// The pieces along a line of squares that could have a second track.
-const second = computed(() =>
-  sim.doubleQuote(state, doubling.value ? points.value : []),
-)
-const drawing = computed(() => laying.value || doubling.value)
-watch(tool, (now, before) => {
-  if (now === 'double' || before === 'double') points.value = []
-})
-const onTrack = (p: number) =>
-  state.track.some(([a, b]) => a === p || b === p)
-// A second track follows the first, one square at a time.
-function follow(p: number) {
-  const line = points.value
-  const at = line.indexOf(p)
-  if (at >= 0) return line.slice(0, at + 1)
-  const end = line.at(-1)
-  return state.track.some(
-    ([a, b]) => (a === end && b === p) || (b === end && a === p),
-  )
-    ? [...line, p]
-    : null
-}
-function layDouble() {
-  if (!sim.doubleAlong(state, points.value)) return
-  sound.effect('hammer')
-  points.value = []
-  message.value = 'Second track laid. Trains wait for each other where it ends.'
-  save()
-}
-const stationReach = ref(1)
-const stationSpot = ref(-1)
 // Lists worked out from them stay as they are until something here changes.
 const industry = computed<ReturnType<typeof sim.areasOf>>((before) => {
   const now = sim.areasOf(state)
@@ -884,61 +794,56 @@ const freightPaths = computed(() => {
   })
   return paths
 })
-const bridge = ref<BridgeKind>('trestle')
-const tunnel = ref(false)
-const [surface, bored] = [false, true].map((under) =>
-  computed(() =>
-    sim.trackQuote(state, points.value, bridge.value, under),
-  ),
-)
-const quote = computed(() => (tunnel.value ? bored.value : surface.value))
-// Each line starts over the hills.
-watch(
-  () => points.value.length,
-  (n) => {
-    if (!n) tunnel.value = false
-  },
-)
-const stationPlan = computed(() =>
-  sim.stationQuote(state, stationSpot.value, stationReach.value),
-)
-// The station already at the chosen square, which can only be upgraded.
-const upgrading = computed(() => state.stations.indexOf(stationSpot.value))
-const outlineReach = computed(() => {
-  const i = upgrading.value
-  if (stationSpot.value < 0 || i < 0) return stationReach.value
-  return state.reach[i] + (larger(i) ? 1 : 0)
-})
-// The town squares that a size takes in here, such as "2 village and 6 city
-// squares".
-function squaresIn(p: number, reach: number) {
-  const { village, city } = sim.squaresWithin(state, p, reach)
-  const kinds = [village && `${village} village`, city && `${city} city`].filter(Boolean)
-  return kinds.length
-    ? kinds.join(' and ') + (village + city === 1 ? ' square' : ' squares')
-    : 'no town squares'
-}
-// What a station here would have to pick up, in carloads for each year.
-const prospect = computed(() =>
-  Object.entries(
-    sim.madeAt(
-      stationArea.value,
-      sim.squaresWithin(state, stationSpot.value, stationReach.value),
-    ),
-  ).map(([kind, n]) => [kind, perYear(n * pace(state.climate))]),
-)
-const stationArea = computed(() =>
-  coverage(
-    stationSpot.value,
-    stationReach.value,
-    state.sites,
-    state.people,
-    state.complex,
-  ),
-)
 const network = computed(() => networks(state))
 const connected = (a: number, b: number) =>
   network.value[a] >= 0 && network.value[a] === network.value[b]
+// The square the map cursor is on.
+const square = ref(-1)
+const building = useBuilding({
+  sim,
+  state,
+  tab,
+  message,
+  sound,
+  towns,
+  called,
+  stationAt,
+  connected,
+  save,
+  show,
+  choose,
+  square,
+  map: () => map,
+  propose,
+  planTrain,
+})
+provide(buildingKey, building)
+const {
+  points,
+  spot,
+  surveying,
+  tools,
+  tool,
+  laying,
+  siting,
+  doubling,
+  removing,
+  founding,
+  drawing,
+  stretches,
+  branch,
+  plot,
+  second,
+  stationSpot,
+  outlineReach,
+  bridge,
+  quote,
+  joinedBy,
+  build,
+  surveyFrom,
+  chooseToBuild,
+  extend,
+} = building
 const edited = computed(() => state.trains.find((t) => t.id === editing.value))
 const changing = computed(() => {
   const ids = new Set([editing.value, ...others.value])
@@ -1080,7 +985,6 @@ const ground = computed(() =>
   ].join('|'),
 )
 const tiles = computed(() => (void ground.value, board(engineRoom, railway)))
-const square = ref(-1)
 const description = computed(() =>
   square.value < 0 ? '' : squareInfo(sim, state, tiles.value, square.value),
 )
@@ -1127,7 +1031,6 @@ const goal = computed(() => sim.objective(state))
 // Choosing in a list only picks a map or city. A button beside it acts, since
 // typing a letter in a list already changes the choice.
 const nextMap = ref(scenario.id)
-const nextCity = ref<number | ''>('')
 function switchMap() {
   const url = new URL(location.href)
   url.searchParams.set('scenario', nextMap.value)
@@ -1229,14 +1132,6 @@ function edit(t: Train, all: number[] = []) {
   planType.value = t.type
   planTrain()
 }
-function undo() {
-  points.value.pop()
-  message.value = ''
-}
-function clearSurvey() {
-  points.value = []
-  message.value = ''
-}
 function save() {
   // The player has just changed something, or time has passed.
   refresh()
@@ -1329,15 +1224,6 @@ function pickStops() {
 function donePicking() {
   picking.value = false
   reveal()
-}
-// Two stations that the last work joined, to offer a train for.
-const joinedBy = ref<[a: number, b: number] | null>(null)
-// The building tools stand in one row with the others.
-function build(id: Building) {
-  if (tab.value !== 'build') show('build')
-  tool.value = id
-  joinedBy.value = null
-  message.value = ''
 }
 function useSignals(on: boolean) {
   sim.setDispatcher(state, on)
@@ -1558,19 +1444,6 @@ function inspectCargo(c: Cargo | null) {
     reveal()
   }
 }
-function startAt(i: number) {
-  const [p] = stakes(state, [towns.value[i].p])
-  choose(p)
-  square.value = p
-  map?.look(p, true)
-  // The arrow keys lay track next.
-  const box = document.getElementById('map')
-  box?.focus({ preventScroll: true })
-}
-function surveyFrom(i: number) {
-  build('track')
-  startAt(i)
-}
 // The trains that shared the spot where the map was clicked.
 const stack = ref<number[]>([])
 function openStacked(id: number, trains: number[]) {
@@ -1623,102 +1496,7 @@ function choose(p: number) {
     else plan.value = [...plan.value, { town: i, cars: [], wait: 'none' }]
     return
   }
-  if (removing.value) {
-    spot.value = onTrack(p) ? p : -1
-    if (spot.value < 0) message.value = 'Choose a piece of your own track.'
-    return
-  }
-  if (siting.value) {
-    // Anywhere in a station's area chooses that station.
-    stationSpot.value = i >= 0 && state.stations[i] >= 0 ? state.stations[i] : p
-    return
-  }
-  if (founding.value) {
-    plot.value = p
-    return
-  }
-  if (points.value.length) {
-    if (!extend(p))
-      message.value = doubling.value
-        ? 'Follow your track one square at a time from the end of the line.'
-        : 'Lay track one square at a time from the end of the line.'
-    return
-  }
-  if (doubling.value && !onTrack(p)) message.value = 'Start on your own track.'
-  else if (sim.water(p)) message.value = 'Start on land.'
-  else points.value = [p]
-}
-function extend(p: number, drag = false) {
-  const next = doubling.value
-    ? follow(p)
-    : lay(sim, points.value, p, drag)
-  if (!next) return false
-  if (next.length !== points.value.length || next.at(-1) !== points.value.at(-1))
-    points.value = next
-  message.value = ''
-  return true
-}
-function construct() {
-  const path = points.value
-  if (!sim.layTrack(state, path, bridge.value, tunnel.value)) return
-  sound.effect('hammer')
-  points.value = []
-  const [a, b] = [stationAt(path[0]), stationAt(path.at(-1)!)]
-  const spot = nextSpot(path)
-  if (spot >= 0) {
-    tool.value = 'station'
-    stationSpot.value = spot
-    message.value = 'Track built. Now place a station on it.'
-  } else if (a >= 0 && b >= 0 && a !== b && connected(a, b)) offerService(a, b)
-  else message.value = 'Track built.'
-  save()
-}
-// The best square on a line for a station it still lacks, last place first.
-function nextSpot(path: number[]) {
-  const open = path.filter((p) => {
-    const i = near(p)
-    return (
-      i >= 0 &&
-      state.stations[i] < 0 &&
-      !towns.value[i].hidden &&
-      !sim.water(p) &&
-      sim.straightAt(state.track, p)
-    )
-  })
-  const last = open.at(-1)
-  if (last === undefined) return -1
-  const [center] = stakes(state, [towns.value[near(last)].p])
-  return open.includes(center) ? center : last
-}
-function placeStation() {
-  const { town } = stationPlan.value
-  const before = state.stations.findIndex((p) => p >= 0)
-  if (!sim.placeStation(state, stationSpot.value, stationReach.value)) return
-  sound.effect('hammer')
-  stationSpot.value = -1
-  const other = towns.value.findIndex((_, i) => i !== town && connected(town, i))
-  if (other >= 0) offerService(other, town, towns.value[town].name + ' has a station.')
-  else {
-    // A first line usually ends at a second place.
-    if (before < 0) stationSpot.value = nextSpot(state.track.flatMap(([a, b]) => [a, b]))
-    message.value = towns.value[town].name + ' has a station.'
-  }
-  save()
-}
-// The first line goes straight on to its first train. Later ones only offer it,
-// so that building is not broken off by a page.
-function offerService(a: number, b: number, done = 'Track built.') {
-  if (!state.trains.length) return startService(a, b)
-  joinedBy.value = [a, b]
-  message.value = done
-}
-function startService(a: number, b: number) {
-  const first = sim.opening(state)
-  // Suggest the train the hint describes when this is its line.
-  if (first && [a, b].includes(first.from) && [a, b].includes(first.to))
-    propose(first.from, first.to, first.cargo)
-  else propose(a, b)
-  planTrain()
+  chooseToBuild(p)
 }
 function changeAll() {
   const all = changing.value.map(({ id }) => id)
@@ -1982,12 +1760,6 @@ watch(
 )
 watch(tab, (now) => {
   if (now === 'books') unread.value = false
-})
-// The rival whose town this station would contest.
-const provoked = computed(() => {
-  const { serves, error } = stationPlan.value
-  if (error) return undefined
-  return serves.map((town) => sim.rivalAt(state, town)).find(Boolean)
 })
 // Drop withdrawn models from the dispatch form.
 watch(shop, (now) => {
@@ -2549,314 +2321,7 @@ onUnmounted(() => {
               :spot="spot"
               @signals="useSignals"
             />
-            <template v-else-if="surveying">
-              <p v-if="joinedBy" class="tip">
-                <b>{{ towns[joinedBy[0]].name }} and {{ towns[joinedBy[1]].name }} are joined.</b>
-                <button @click="startService(joinedBy[0], joinedBy[1])">Plan a train</button>
-              </p>
-              <p v-if="hint && !state.trains.length" class="tip">{{ hint }}</p>
-              <div v-if="tool === 'track' || removing" class="buyers" role="group" aria-label="Track">
-                <button
-                  v-for="[id, name] in [
-                    ['track', 'Lay track'],
-                    ['remove', 'Remove track'],
-                  ] as const"
-                  :key="id"
-                  :class="{ on: tool === id }"
-                  :aria-pressed="tool === id"
-                  @click="build(id)"
-                >
-                  {{ name }}
-                </button>
-              </div>
-              <template v-if="siting && upgrading >= 0 && stationSpot >= 0">
-                <h2>
-                  {{ towns[upgrading].name }}
-                  {{ stationSize(state.reach[upgrading]).name.toLowerCase() }}
-                </h2>
-                <template v-if="larger(upgrading)">
-                  <p>
-                    The blue outline shows what a
-                    {{ larger(upgrading).name.toLowerCase() }} would take in:
-                    <b>{{ squaresIn(stationSpot, state.reach[upgrading] + 1) }}</b>,
-                    where it now takes in
-                    {{ squaresIn(stationSpot, state.reach[upgrading]) }}. Upkeep
-                    rises from
-                    {{ money(stationSize(state.reach[upgrading]).upkeep) }} to
-                    {{ money(larger(upgrading).upkeep) }} a year.
-                  </p>
-                  <p v-if="sim.enlargeError(state, upgrading)">
-                    {{ sim.enlargeError(state, upgrading) }}
-                  </p>
-                  <button
-                    class="buy"
-                    :disabled="!!sim.enlargeError(state, upgrading)"
-                    @click="enlarge(upgrading)"
-                  >
-                    Upgrade to {{ larger(upgrading).name.toLowerCase() }} ·
-                    {{ money(larger(upgrading).price) }}
-                  </button>
-                </template>
-                <p v-else>This is the largest size.</p>
-                <p>
-                  <button @click="stationSpot = -1">Place another station</button>
-                </p>
-              </template>
-              <template v-else-if="siting">
-                <h2>Place a station</h2>
-                <p>
-                  Choose a size, then any square of your track. The blue outline
-                  shows what it would take in. Passengers and mail come only from
-                  the village and city squares inside it. Choose a station you own to
-                  upgrade it.
-                </p>
-                <div class="buyers" role="group" aria-label="Station size">
-                  <button
-                    v-for="(size, i) in stationSizes"
-                    :key="size.name"
-                    :class="{ on: stationReach === i + 1 }"
-                    :aria-pressed="stationReach === i + 1"
-                    @click="stationReach = i + 1"
-                  >
-                    {{ size.name }} · {{ money(size.price) }}
-                  </button>
-                </div>
-                <p>
-                  Upkeep {{ money(stationSize(stationReach)!.upkeep) }} a year. Larger
-                  stations draw more passengers and mail, and may not overlap another
-                  station's area.
-                </p>
-                <template v-if="stationSpot >= 0">
-                  <p role="status">
-                    This {{ stationSize(stationReach)!.name.toLowerCase() }} takes in
-                    <b>{{ squaresIn(stationSpot, stationReach) }}</b>.
-                  </p>
-                  <p v-if="stationPlan.town >= 0">
-                    <b>{{ stationPlan.name }}</b>
-                    <template v-if="stationPlan.serves.length > 1">
-                      · Serves
-                      {{ stationPlan.serves.map((i) => towns[i].name).join(' and ') }}
-                    </template>
-                  </p>
-                  <p v-if="prospect.length && upgrading < 0">
-                    <b>To pick up each year, in carloads:</b>
-                    {{ prospect.map(([kind, n]) => `${called(kind)} ${n}`).join(' · ') }}.
-                  </p>
-                  <Trade
-                    v-if="stationPlan.serves.length || stationArea.sites.length"
-                    :sites="stationArea.sites"
-                    :buys="stationArea.buys.filter(orderly)"
-                    :riders="stationArea.riders"
-                    :town="stationArea.town"
-                  />
-                  <p
-                    v-if="
-                      !stationPlan.error &&
-                      !stationPlan.serves.length &&
-                      !stationArea.sites.length
-                    "
-                    class="tip"
-                  >
-                    Nothing to pick up here. A larger station may reach a town or an
-                    industry.
-                  </p>
-                  <p v-if="provoked" class="tip">
-                    This starts a rate war with {{ provoked.name }}.
-                  </p>
-                  <p v-if="stationPlan.error">{{ stationPlan.error }}</p>
-                </template>
-                <button
-                  class="buy"
-                  :disabled="stationSpot < 0 || !!stationPlan.error"
-                  @click="placeStation"
-                >
-                  Build {{ stationSize(stationReach)!.name.toLowerCase() }} ·
-                  {{ money(stationSize(stationReach)!.price) }}
-                </button>
-              </template>
-              <template v-else-if="founding">
-                <h2>Pay for an industry</h2>
-                <p>
-                  Choose a place on the map. Your engineers find a site inside the blue
-                  outline. Farms and mines stand on open land, and works beside a town. Like
-                  any other, it can close or change later.
-                </p>
-                <p v-if="plot < 0" class="tip">No place chosen yet.</p>
-                <div v-for="v in ventures" :key="v.id">
-                  <button :disabled="!!v.quote.error" @click="found(v.id)">
-                    {{ called(v.name) }} · {{ money(v.quote.price) }}
-                  </button>
-                  <p>
-                    It {{ called(tradeOf(v)) }}.
-                    {{ plot >= 0 ? v.quote.error : '' }}
-                  </p>
-                </div>
-              </template>
-              <RemoveCard
-                v-else-if="removing"
-                v-model:branch="branch"
-                :spot="spot"
-                :stretches="stretches"
-                @removed="spot = -1"
-              />
-              <template v-else-if="doubling">
-                <h2>Lay a second track</h2>
-                <p v-if="!points.length">Start anywhere on your own track.</p>
-                <p v-else>
-                  Drag along your track from the end of the line, or tap the next
-                  square. Go back over the line to take it up. Drag anywhere else to
-                  move the map.
-                </p>
-                <p>
-                  <button :disabled="!points.length" @click="undo">Undo</button>
-                  <button :disabled="!points.length" @click="clearSurvey">Clear</button>
-                </p>
-                <div class="row">
-                  Second track · {{ trackMiles(second.lines) }}<b>{{ money(second.cost) }}</b>
-                </div>
-                <p>
-                  Wooden bridges, tunnels, ferries and right angle turns keep one track. Trains can meet
-                  or pass where there are two, and wait for each other where the
-                  second one ends.
-                </p>
-                <p v-if="points.length > 1 && second.error">{{ second.error }}</p>
-                <button
-                  class="buy"
-                  :disabled="points.length < 2 || !!second.error"
-                  @click="layDouble"
-                >
-                  Build second track
-                </button>
-              </template>
-              <template v-else>
-              <h2>Lay track</h2>
-              <p v-if="points.length > 1 && quote.error">{{ quote.error }}</p>
-              <p v-if="quote.sharp" class="tip">
-                <b>{{ quote.sharp }} right angle {{ quote.sharp === 1 ? 'turn' : 'turns' }}.</b>
-                Trains slow down there, and no second track can be laid around
-                {{ quote.sharp === 1 ? 'it' : 'them' }}. Two gentle bends are quicker.
-              </p>
-              <p v-if="!points.length">
-                Start on any land, or branch off your own track. Stations come
-                afterwards.
-              </p>
-              <p v-else>
-                Drag from the end of the line, or tap the next square. Go back over
-                the line to take it up. Drag anywhere else to move the map.
-              </p>
-              <p class="keys">
-                On a keyboard, move with the arrow keys and Q, E, Z, C. Hold Shift to
-                lay track.
-              </p>
-              <h3 v-if="!points.length">Start at</h3>
-              <select
-                v-if="!points.length && region"
-                aria-label="City to start at"
-                v-model="nextCity"
-              >
-                <option value="" disabled>Choose a city</option>
-                <option v-for="{ name, i } in byName" :key="i" :value="i">
-                  {{ state.stations[i] >= 0 ? '◆ ' : '' }}{{ name }}
-                </option>
-              </select>
-              <button
-                v-if="!points.length && region"
-                :disabled="nextCity === ''"
-                @click="nextCity !== '' && startAt(nextCity)"
-              >
-                Start here
-              </button>
-              <div v-else-if="!points.length" class="towns">
-                <button
-                  v-for="(t, i) in towns"
-                  v-show="!t.hidden"
-                  :key="i"
-                  @click="startAt(i)"
-                >
-                  {{ state.stations[i] >= 0 ? '◆ ' : '' }}{{ t.name }}
-                </button>
-              </div>
-              <p>
-                <button :disabled="!points.length" @click="undo">Undo</button>
-                <button :disabled="!points.length" @click="clearSurvey">Clear</button>
-              </p>
-              <div class="row">
-                New track · {{ trackMiles(quote.edges)
-                }}<b>{{ money(quote.cost) }}</b>
-              </div>
-              <p>
-                {{ economy }} {{ quote.bridges }} bridge
-                {{ quote.bridges === 1 ? 'section' : 'sections' }} ·
-                {{ quote.grades }} mountain
-                {{ quote.grades === 1 ? 'section' : 'sections' }}
-              </p>
-              <p v-if="quote.land" class="tip">
-                Land in towns adds {{ money(quote.land) }}. The middle of a large town
-                costs the most.
-              </p>
-              <p v-if="quote.steep.length" class="tip warning" role="status">
-                <b
-                  >Steep grade: {{ quote.steepest.toFixed(1) }}% on
-                  {{ quote.steep.length }}
-                  {{ quote.steep.length === 1 ? 'section' : 'sections' }}.</b
-                >
-                Long trains and weak engines will crawl up the parts marked red on the
-                map. The numbers there are heights, so bend the line around the high
-                ones.
-              </p>
-              <p v-else-if="quote.steepest" class="tip">
-                <b>Steepest grade {{ quote.steepest.toFixed(1) }}%.</b> Trains slow
-                down a little going up it.
-              </p>
-              <label v-if="bored.tunnels.length"
-                >Hills<select v-model="tunnel">
-                  <option :value="false">
-                    Track over the top · {{ money(surface.cost) }} for the line
-                  </option>
-                  <option :value="true">
-                    {{
-                      bored.tunnels.length === 1
-                        ? 'Tunnel'
-                        : bored.tunnels.length + ' tunnels'
-                    }}
-                    · {{ money(bored.cost) }} for the line
-                  </option>
-                </select></label
-              >
-              <p v-if="bored.tunnels.length">
-                A tunnel is level, so trains keep their speed. It carries one track,
-                and nothing can join it inside.
-              </p>
-              <p v-else-if="quote.grades">
-                To tunnel, run straight at the mountain and come out on ground no
-                higher than one of the ends.
-              </p>
-              <label v-if="quote.bridges"
-                >Bridge<select v-model="bridge">
-                  <option v-for="b in sim.bridgesForSale(state)" :value="b.id">
-                    {{ b.name }} · {{ money(b.price) }} a section ·
-                    {{ b.double ? 'one or two tracks' : 'one track only' }}
-                  </option>
-                </select></label
-              >
-              <p v-if="quote.ferries" class="tip">
-                <b
-                  >{{ quote.ferries }} ferry
-                  {{ quote.ferries === 1 ? 'section' : 'sections' }}.</b
-                >
-                Trains cross open water by ferry. It is very slow, whatever the
-                engine, and carries one track.
-              </p>
-              <p v-if="quote.bridges">
-                Floods wash out wooden trestles most often and stone arches hardly
-                ever.
-              </p>
-              <button class="buy" :disabled="!!quote.error" @click="construct">
-                Build track · {{ money(quote.cost) }}
-              </button>
-              <p>Running over your own track again is free.</p>
-              </template>
-            </template>
+            <BuildPanel v-else-if="surveying" :hint="hint" :region="region" />
             <template v-else-if="market !== null">
               <Stepper
                 v-if="openStop >= 0"
