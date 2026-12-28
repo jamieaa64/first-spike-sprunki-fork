@@ -2905,6 +2905,12 @@ onUnmounted(() => {
               </template>
               <template v-else>
               <h2>Lay track</h2>
+              <p v-if="points.length > 1 && quote.error">{{ quote.error }}</p>
+              <p v-if="quote.sharp" class="tip">
+                <b>{{ quote.sharp }} right angle {{ quote.sharp === 1 ? 'turn' : 'turns' }}.</b>
+                Trains slow down there, and no second track can be laid around
+                {{ quote.sharp === 1 ? 'it' : 'them' }}. Two gentle bends are quicker.
+              </p>
               <p v-if="!points.length">
                 Start on any land, or branch off your own track. Stations come
                 afterwards.
@@ -2977,11 +2983,6 @@ onUnmounted(() => {
                 <b>Steepest grade {{ quote.steepest.toFixed(1) }}%.</b> Trains slow
                 down a little going up it.
               </p>
-              <p v-if="quote.sharp" class="tip">
-                <b>{{ quote.sharp }} right angle {{ quote.sharp === 1 ? 'turn' : 'turns' }}.</b>
-                Trains slow down there, and no second track can be laid around
-                {{ quote.sharp === 1 ? 'it' : 'them' }}. Two gentle bends are quicker.
-              </p>
               <label v-if="bored.tunnels.length"
                 >Hills<select v-model="tunnel">
                   <option :value="false">
@@ -3025,7 +3026,6 @@ onUnmounted(() => {
                 Floods wash out wooden trestles most often and stone arches hardly
                 ever.
               </p>
-              <p v-if="points.length > 1 && quote.error">{{ quote.error }}</p>
               <button class="buy" :disabled="!!quote.error" @click="construct">
                 Build track · {{ money(quote.cost) }}
               </button>
