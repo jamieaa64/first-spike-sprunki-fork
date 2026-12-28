@@ -26,9 +26,11 @@ A chain pays at every step, but each step needs its own trains, and a works with
 | --- | --- | --- |
 | Flour mill | Grain | Food |
 | Paper mill | Timber | Paper |
-| Packing plant | Livestock | Food |
 | Steel mill | Coal | Steel |
 | Factory | Steel | Merchandise |
+| Packing plant | Livestock | Food |
+| Harbor | Grain | Food |
+| Harbor | Coal | Steel |
 
 ## The map changes
 

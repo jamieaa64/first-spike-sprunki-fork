@@ -5,6 +5,7 @@ import TrainRoute from './TrainRoute.vue'
 import TrainScene from '../engines/TrainScene.vue'
 import { engineModel } from '../engines/engines'
 import { profile } from '../engines/locomotives'
+import { turnsOf } from '../rules/market'
 import type { Traffic } from '../rules/pay'
 import type { Train } from '../rules/trains'
 import { copyStops } from '../rules/trains'
@@ -174,18 +175,18 @@ function scrap(id: number) {
         .callsOn(state, train.stops, train.type)
         .map((s) => s.town),
     )">
-    <template v-for="site in areas[i].sites">
+    <template v-for="made in new Set(areas[i].sites.flatMap(turnsOf).map(([, c]) => c))">
       <p
-        v-if="site.input && state.markets[i].stock[site.output]"
+        v-if="state.markets[i].stock[made]"
         class="tip"
       >
         {{ towns[i].name }} has
-        {{ state.markets[i].stock[site.output] }}
+        {{ state.markets[i].stock[made] }}
         {{
-          state.markets[i].stock[site.output] === 1 ? 'load' : 'loads'
+          state.markets[i].stock[made] === 1 ? 'load' : 'loads'
         }}
-        of {{ site.output }}. {{ lookFor(site.output) }}
-        <button @click="viewCargo(site.output)">
+        of {{ made }}. {{ lookFor(made) }}
+        <button @click="viewCargo(made)">
           Show buyers on the map
         </button>
       </p>

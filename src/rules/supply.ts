@@ -1,4 +1,4 @@
-import { cargoNames, capacity, type Cargo, type Catchment, type Market } from './market.ts'
+import { cargoNames, capacity, rawOf, type Cargo, type Catchment, type Market } from './market.ts'
 import { payClass, classes, type Traffic } from './pay.ts'
 import { seats } from './passengers.ts'
 
@@ -78,8 +78,7 @@ export function yields(
   rich = 1,
 ): Yield {
   const made: Yield = {}
-  for (const { input, output } of area.sites)
-    if (!input && output) made[output] = (made[output] ?? 0) + siteYield(output) * rich
+  for (const c of area.sites.flatMap(rawOf)) made[c] = (made[c] ?? 0) + siteYield(c) * rich
   if (squareCount(people)) {
     made.Mail = townMail(people)
     made.Passengers = townRiders(people)

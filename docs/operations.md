@@ -115,7 +115,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - **Industries keep to their own country.** Coal lies in the north, the Midlands, South Wales and central Scotland, cotton mills in Lancashire and hops in Kent and the West Midlands.
 - The industries are England's own. Harbors send cotton inland to the textile mills, and harbors and river landings buy merchandise and coal, even with no town in reach. Hop gardens supply breweries. Coal feeds steel mills, and steel feeds factories. Glass works make merchandise from nothing brought in.
 - The [larger towns](#what-a-town-buys) buy beer, livestock and textiles.
-- All its industries are there from the start, as in the original.
+- All its industries are there from the start, as in the original. Harbors also bring in hops.
 - Ireland, France and the Isle of Man show on the map. They have no towns, rivals or industries.
 - Towns stand close together, so most runs are short.
 - There is no bonus and no pay by direction.
@@ -1006,7 +1006,7 @@ A route stays as it is when a supplier or buyer on it closes. Loads already unde
 
 ### New industries
 
-Every map has the same small economy under different names: about nine kinds of freight beside mail and passengers, as in the original (M 82, and the World Economies charts of its Player Aid Card). The American maps, England and Europe have the original's industries from the start, except oil in Eastern USA before 1860 and power plants before 1882 or 1892. On the other maps an industry never appears before its year. A new game holds only what existed when it begins.
+Every map has the same small economy under different names: about nine kinds of freight beside mail and passengers, as in the original (M 82, and the World Economies charts of its Player Aid Card). The American maps, England and Europe have the original's industries from the start, except oil in Eastern USA before 1860 and power plants before 1882. On the other maps an industry never appears before its year. A new game holds only what existed when it begins.
 
 Farms, camps and mines stand on the land, with mines and camps on high ground first. Works stand on the squares of a town: one in the middle, and one more for every five squares, so a great city holds several. A town that reaches five squares, and every fifth after that, gains a works it did not have. Harbors stand by the sea and landings by a river, each close to a city.
 
@@ -1023,11 +1023,11 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Coal mine |  | Coal | the start |
 | Steel mill | Coal | Steel | the start |
 | Factory | Steel | Merchandise | the start |
-| Harbor | Grain, Coal | Merchandise | the start |
+| Harbor | Grain, Coal | Merchandise, Food, Steel | the start |
 | River landing | Grain, Coal |  | the start |
 | Oil well |  | Oil | 1860 |
 | Refinery | Oil | Merchandise | 1860 |
-| Power plant | Coal, Oil, Timber |  | 1882 |
+| Power plant | Coal, Timber, Oil | Steel, Paper, Merchandise | 1882 |
 
 **Western USA.** Its people buy food, paper and merchandise.
 
@@ -1044,9 +1044,9 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Factory | Steel | Merchandise | the start |
 | Oil well |  | Oil | the start |
 | Refinery | Oil | Merchandise | the start |
-| Harbor | Grain, Coal | Merchandise | the start |
+| Harbor | Grain, Coal | Merchandise, Food, Steel | the start |
 | River landing | Grain, Coal |  | the start |
-| Power plant | Coal, Oil, Timber |  | 1892 |
+| Power plant | Coal, Timber, Oil | Steel, Paper, Merchandise | 1882 |
 
 **England.** Its people buy beer, livestock and textiles.
 
@@ -1057,7 +1057,7 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Factory | Steel | Merchandise | the start |
 | Salt mine |  | Chemicals | the start |
 | Chemical works | Chemicals | Merchandise | the start |
-| Harbor | Merchandise, Coal | Cotton | the start |
+| Harbor | Merchandise, Coal | Cotton, Hops | the start |
 | River landing | Merchandise, Coal |  | the start |
 | Textile mill | Cotton | Textiles | the start |
 | Hop garden |  | Hops | the start |
@@ -1080,7 +1080,7 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Nitrate pit |  | Nitrates | the start |
 | Chemical works | Nitrates | Fertilizer | the start |
 | Harbor | Wine, Armaments | Wool | the start |
-| Power plant | Coal, Nitrates |  | the start |
+| Power plant | Coal, Nitrates | Steel, Fertilizer | the start |
 
 **Japan.** Its people buy sake, fish, silk and merchandise.
 
@@ -1110,7 +1110,7 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Diamond mine | Coal, Timber | Diamonds | 1870 |
 | Coal mine |  | Coal | 1880 |
 | Gold mine | Coal, Timber | Metal | 1886 |
-| Power plant | Coal, Oil, Timber |  | 1909 |
+| Power station | Coal, Timber |  | 1909 |
 | Diamond works | Diamonds | Merchandise | 1928 |
 | Steel mill | Coal | Steel | 1934 |
 | Factory | Steel | Merchandise | 1934 |
@@ -1129,7 +1129,7 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Woolen mill | Wool | Textiles | 1868 |
 | Steel mill | Coal | Steel | 1915 |
 | Factory | Steel | Merchandise | 1915 |
-| Power plant | Coal, Oil, Timber |  | 1921 |
+| Power station | Coal, Timber |  | 1921 |
 
 **South America.** Its people buy coffee, food and merchandise.
 
@@ -1173,10 +1173,10 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Logging camp |  | Timber | the start |
 | Coal mine |  | Coal | the start |
 | Paper mill | Timber | Paper | the start |
+| Steel mill | Coal | Steel | the start |
+| Factory | Steel | Merchandise | the start |
 | Cattle ranch |  | Livestock | 1874 |
 | Packing plant | Livestock | Food | 1874 |
-| Steel mill | Coal | Steel | 1875 |
-| Factory | Steel | Merchandise | 1875 |
 
 **Iron Valley.** Its people buy food, paper and merchandise.
 
@@ -1187,8 +1187,8 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Logging camp |  | Timber | the start |
 | Coal mine |  | Coal | the start |
 | Paper mill | Timber | Paper | the start |
-| Steel mill | Coal | Steel | 1875 |
-| Factory | Steel | Merchandise | 1875 |
+| Steel mill | Coal | Steel | the start |
+| Factory | Steel | Merchandise | the start |
 
 **Cedar Bend.** Its people buy food, paper and merchandise.
 
@@ -1199,14 +1199,14 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Logging camp |  | Timber | the start |
 | Coal mine |  | Coal | the start |
 | Paper mill | Timber | Paper | the start |
+| Steel mill | Coal | Steel | the start |
+| Factory | Steel | Merchandise | the start |
 | Cattle ranch |  | Livestock | 1874 |
 | Packing plant | Livestock | Food | 1874 |
-| Steel mill | Coal | Steel | 1875 |
-| Factory | Steel | Merchandise | 1875 |
 
-A power plant only asks for what its map can make. Kinds that arrive in the same year come together in January, never before the third year of a game, and the news names a place for each. On a region about three industries open, close or change each year.
+A harbor or power plant in the United States or Europe turns several goods into others: coal into steel, grain into food at an American harbor, timber into paper and oil into merchandise at an American power plant, and nitrates into fertilizer at a European one. Landings only ship away. Kinds that arrive in the same year come together in January, never before the third year of a game, and the news names a place for each. On a region about three industries open, close or change each year.
 
-Our additions to the original's three economies are the names on the other maps, the years, the flour mills, and the coal that harbors and landings take in England.
+Our additions to the original's three economies are the names on the other maps, the later years, and the coal that harbors and landings take in England.
 
 ### What a town buys
 

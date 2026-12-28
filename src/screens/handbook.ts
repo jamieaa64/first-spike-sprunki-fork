@@ -23,6 +23,7 @@ import { doublingRate, towerPrice } from '../rules/signals.ts'
 import { kept } from '../saving/copies.ts'
 import { moderateCity } from '../sim/coverage.ts'
 import { settledYears } from '../rules/growth.ts'
+import { rawOf, turnsOf } from '../rules/market.ts'
 import type { Simulation, State } from '../sim/sim.ts'
 
 // What changes from one game to the next.
@@ -58,11 +59,11 @@ export function factsOf(sim: Simulation, state: State): Facts {
     level: state.level,
     rivals: state.competition,
     most: sim.scenario.rivals,
-    raws: kinds.flatMap(({ name, input, output }) =>
-      !input && output ? [{ name, makes: output }] : [],
+    raws: kinds.flatMap((kind) =>
+      rawOf(kind).length ? [{ name: kind.name, makes: rawOf(kind).join(', ') }] : [],
     ),
-    works: kinds.flatMap(({ name, input, output }) =>
-      input ? [{ name, takes: input, makes: output! }] : [],
+    works: kinds.flatMap((kind) =>
+      turnsOf(kind).map(([takes, makes]) => ({ name: kind.name, takes, makes })),
     ),
     local: [...sim.scenario.wants],
   }

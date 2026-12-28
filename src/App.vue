@@ -112,6 +112,10 @@ import {
   type Cargo,
   cargoNames,
   goods,
+  makesOf,
+  needsOf,
+  tradeOf,
+  turnsOf,
 } from './rules/market'
 const request = new URLSearchParams(location.search)
 const wholeMap =
@@ -351,7 +355,7 @@ const routeTrouble = ({ stops, type }: Train) =>
   sim.idleCars(state, stops, type).flat().join(' ')
 const traded = computed(() =>
   cargoNames.filter(
-    (c) => c !== 'Mail' && present.value.some(({ output }) => output === c),
+    (c) => c !== 'Mail' && present.value.some((site) => makesOf(site).includes(c)),
   ),
 )
 // Who buys a cargo, as places to look for and not as a list of cities.
@@ -362,9 +366,7 @@ const names = (list: { name: string }[], word = 'or') => {
 }
 const a = (text: string) => (/^[aeiou]/.test(text) ? 'an ' : 'a ') + text
 function lookFor(c: Cargo) {
-  const works = present.value.filter(
-    ({ input, takes }) => input === c || takes?.includes(c),
-  )
+  const works = present.value.filter((site) => needsOf(site).includes(c))
   const anywhere = scenario.wants.includes(c)
   const said = [
     works.length && `Look for ${a(names(works))}.`,
@@ -375,9 +377,11 @@ function lookFor(c: Cargo) {
   return said.join(' ') || 'Nobody here buys it yet.'
 }
 const madeBy = (c: Cargo) =>
-  present.value.filter(({ output }) => output === c)
+  present.value.filter((site) => makesOf(site).includes(c))
 const madeFrom = (c: Cargo) => {
-  const inputs = madeBy(c).flatMap(({ input }) => input ?? [])
+  const inputs = madeBy(c).flatMap((site) =>
+    turnsOf(site).flatMap(([need, made]) => (made === c ? need : [])),
+  )
   return inputs.length ? ', out of ' + names(inputs.map((name) => ({ name }))) : ''
 }
 const orderly = (c: Cargo) => c === 'Mail' || traded.value.includes(c)
@@ -2819,13 +2823,7 @@ onUnmounted(() => {
                     {{ v.name }} · {{ money(v.quote.price) }}
                   </button>
                   <p>
-                    {{
-                      v.input
-                        ? `Turns ${v.input.toLowerCase()} into ${v.output!.toLowerCase()}.`
-                        : v.output
-                          ? `Makes ${v.output.toLowerCase()}.`
-                          : `Buys ${v.takes?.filter(orderly).join(', ').toLowerCase()}.`
-                    }}
+                    It {{ tradeOf(v) }}.
                     {{ plot >= 0 ? v.quote.error : '' }}
                   </p>
                 </div>
@@ -3013,18 +3011,13 @@ onUnmounted(() => {
             <template v-else>
                 <h2>{{ selectedSite?.name ?? cargo ?? 'Inspect the railway' }}</h2>
                 <p v-if="selectedSite">
-                  {{
-                    selectedSite.input
-                      ? 'Turns ' + selectedSite.input + ' into ' + selectedSite.output
-                      : selectedSite.output
-                        ? 'Makes ' + selectedSite.output
-                        : 'Buys ' + selectedSite.takes?.join(', ')
-                  }}.
+                  It {{ tradeOf(selectedSite) }}.
                   <button
-                    v-if="selectedSite.input"
-                    @click="inspectCargo(selectedSite.input)"
+                    v-for="[need] in turnsOf(selectedSite)"
+                    :key="need"
+                    @click="inspectCargo(need)"
                   >
-                    Find {{ selectedSite.input }}
+                    Find {{ need }}
                   </button>
                 </p>
                 <Chain

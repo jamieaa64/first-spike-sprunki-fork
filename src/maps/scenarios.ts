@@ -36,22 +36,24 @@ const farm: Industry = { id: 'farm', name: 'Farm', output: 'Grain', price: 40000
 const mine: Industry = { id: 'mine', name: 'Coal mine', output: 'Coal', hills: true, price: 200000 }
 const flourmill: Industry = { id: 'flourmill', name: 'Flour mill', input: 'Grain', output: 'Food', price: 400000 }
 const papermill: Industry = { id: 'papermill', name: 'Paper mill', input: 'Timber', output: 'Paper', price: 400000 }
+const steelworks: Industry = { id: 'steelworks', name: 'Steel mill', input: 'Coal', output: 'Steel', price: 600000 }
+const factory: Industry = { id: 'factory', name: 'Factory', input: 'Steel', output: 'Merchandise', price: 800000 }
 export const industries: Industry[] = [
-  camp, farm, mine, flourmill, papermill,
+  camp, farm, mine, flourmill, papermill, steelworks, factory,
   // Shared by most maps.
   { id: 'ranch', name: 'Cattle ranch', output: 'Livestock', land: 'low', price: 200000 },
   { id: 'packer', name: 'Packing plant', input: 'Livestock', output: 'Food', price: 400000 },
-  { id: 'steelworks', name: 'Steel mill', input: 'Coal', output: 'Steel', price: 600000 },
-  { id: 'factory', name: 'Factory', input: 'Steel', output: 'Merchandise', price: 800000 },
   { id: 'well', name: 'Oil well', output: 'Oil', price: 400000 },
   { id: 'refinery', name: 'Refinery', input: 'Oil', output: 'Merchandise', price: 600000 },
   { id: 'oremine', name: 'Ore mine', output: 'Ore', land: 'high' },
   { id: 'smelter', name: 'Copper works', input: 'Ore', output: 'Merchandise', price: 400000 },
-  // They ship goods away, and harbors bring goods in. A power plant burns what it
-  // can get.
-  { id: 'seaport', name: 'Harbor', output: 'Merchandise', takes: ['Grain', 'Coal'], land: 'coast' },
+  // The original's American harbors and power plants, by its economy chart. A
+  // landing only ships goods away.
+  { id: 'seaport', name: 'Harbor', output: 'Merchandise', turns: [['Grain', 'Food'], ['Coal', 'Steel']], land: 'coast' },
   { id: 'landing', name: 'River landing', takes: ['Grain', 'Coal'], land: 'river' },
-  { id: 'powerplant', name: 'Power plant', takes: ['Coal', 'Oil', 'Timber'], price: 1000000 },
+  { id: 'powerplant', name: 'Power plant', turns: [['Coal', 'Steel'], ['Timber', 'Paper'], ['Oil', 'Merchandise']], price: 1000000 },
+  // On the maps the original never had it only burns.
+  { id: 'powerstation', name: 'Power station', takes: ['Coal', 'Timber'], price: 1000000 },
   // Europe's own.
   { id: 'sheepfarm', name: 'Sheep farm', output: 'Wool', price: 200000 },
   { id: 'woolmill', name: 'Woolen mill', input: 'Wool', output: 'Textiles', price: 400000 },
@@ -61,10 +63,10 @@ export const industries: Industry[] = [
   { id: 'chemworks', name: 'Chemical works', input: 'Nitrates', output: 'Fertilizer', price: 600000 },
   { id: 'armsworks', name: 'Arms works', input: 'Steel', output: 'Armaments', price: 800000 },
   { id: 'fort', name: 'Fort', takes: ['Armaments'], city: true },
-  { id: 'powerhouse', name: 'Power plant', takes: ['Coal', 'Nitrates'], price: 1000000 },
+  { id: 'powerhouse', name: 'Power plant', turns: [['Coal', 'Steel'], ['Nitrates', 'Fertilizer']], price: 1000000 },
   { id: 'harbor', name: 'Harbor', output: 'Wool', takes: ['Wine', 'Armaments'], land: 'coast' },
-  // England's own. The original also brings hops in by sea, but ours grow at home.
-  { id: 'dock', name: 'Harbor', output: 'Cotton', takes: ['Merchandise', 'Coal'], land: 'coast' },
+  // England's own. Coal was its chief export.
+  { id: 'dock', name: 'Harbor', output: 'Cotton', more: ['Hops'], takes: ['Merchandise', 'Coal'], land: 'coast' },
   { id: 'wharf', name: 'River landing', takes: ['Merchandise', 'Coal'], land: 'river' },
   { id: 'textiles', name: 'Textile mill', input: 'Cotton', output: 'Textiles', price: 400000 },
   { id: 'hopgarden', name: 'Hop garden', output: 'Hops', land: 'low', price: 400000 },
@@ -203,8 +205,8 @@ export type Scenario = {
 export const valley: Scenario = {
   id: 'iron-valley',
   title: 'Iron Valley',
-  common: ['farm', 'flourmill', 'camp', 'mine', 'papermill'],
-  later: { steelworks: 1875, factory: 1875 },
+  common: ['farm', 'flourmill', 'camp', 'mine', 'papermill', 'steelworks', 'factory'],
+  later: {},
   wants: ['Food', 'Paper', 'Merchandise'],
   cols: 22,
   rows: 14,
@@ -242,14 +244,16 @@ export const valley: Scenario = {
     site(18, 10, flourmill),
     site(16, 3, mine),
     site(5, 3, farm),
+    site(18, 11, steelworks),
+    site(5, 12, factory),
   ],
 }
 
 export const bend: Scenario = {
   id: 'cedar-bend',
   title: 'Cedar Bend',
-  common: ['farm', 'flourmill', 'camp', 'mine', 'papermill'],
-  later: { ranch: 1874, packer: 1874, steelworks: 1875, factory: 1875 },
+  common: ['farm', 'flourmill', 'camp', 'mine', 'papermill', 'steelworks', 'factory'],
+  later: { ranch: 1874, packer: 1874 },
   wants: ['Food', 'Paper', 'Merchandise'],
   cols: 28,
   rows: 17,
@@ -295,14 +299,16 @@ export const bend: Scenario = {
     site(25, 6, farm),
     site(23, 14, mine),
     site(20, 9, mine),
+    site(25, 7, steelworks),
+    site(10, 14, factory),
   ],
 }
 // The large map. A western range and an eastern one each leave a way around.
 export const territory: Scenario = {
   id: 'great-divide',
   title: 'Great Divide',
-  common: ['farm', 'flourmill', 'camp', 'mine', 'papermill'],
-  later: { ranch: 1874, packer: 1874, steelworks: 1875, factory: 1875 },
+  common: ['farm', 'flourmill', 'camp', 'mine', 'papermill', 'steelworks', 'factory'],
+  later: { ranch: 1874, packer: 1874 },
   wants: ['Food', 'Paper', 'Merchandise'],
   cols: 64,
   rows: 40,
@@ -386,6 +392,10 @@ export const territory: Scenario = {
     site(56, 32, flourmill),
     site(25, 33, farm),
     site(40, 17, mine),
+    site(24, 14, steelworks),
+    site(58, 10, steelworks),
+    site(14, 18, factory),
+    site(38, 8, factory),
   ],
 }
 // A city's size in a year. It is 0 until the city is founded.
@@ -440,7 +450,7 @@ export const western: Scenario = {
   title: 'Western USA',
   starts: [1866, 1890, 1920],
   common: ['farm', 'flourmill', 'ranch', 'packer', 'camp', 'papermill', 'mine', 'steelworks', 'factory', 'well', 'refinery', 'seaport', 'landing'],
-  later: { powerplant: 1892 },
+  later: { powerplant: 1882 },
   wants: ['Food', 'Paper', 'Merchandise'],
   homes: westernHomes,
   cols: 256,
@@ -585,7 +595,7 @@ export const southAfrica: Scenario = {
   title: 'South Africa',
   starts: [1870, 1886, 1925, 1975],
   common: ['farm', 'flourmill', 'camp', 'sheepfarm', 'exportharbor'],
-  later: { diamondmine: 1870, mine: 1880, goldmine: 1886, powerplant: 1909, cutter: 1928, steelworks: 1934, factory: 1934 },
+  later: { diamondmine: 1870, mine: 1880, goldmine: 1886, powerstation: 1909, cutter: 1928, steelworks: 1934, factory: 1934 },
   wants: ['Food', 'Merchandise'],
   homes: {
     camp: [
@@ -649,7 +659,7 @@ export const australia: Scenario = {
   title: 'Australia',
   starts: [1855, 1885, 1925, 1955],
   common: ['farm', 'flourmill', 'camp', 'sheepfarm', 'goldmine', 'mine', 'woolport'],
-  later: { woolmill: 1868, steelworks: 1915, factory: 1915, powerplant: 1921 },
+  later: { woolmill: 1868, steelworks: 1915, factory: 1915, powerstation: 1921 },
   wants: ['Food', 'Textiles', 'Merchandise'],
   // Gold mines and woolen mills dwindle after these years.
   fades: { goldmine: 1918, woolmill: 1975 },
@@ -676,7 +686,7 @@ export const australia: Scenario = {
       'traralgon',
     ],
     steelworks: ['newcastle', 'wollongong', 'lithgow', 'whyalla'],
-    powerplant: [
+    powerstation: [
       'moe', 'traralgon', 'lithgow', 'newcastle', 'muswellbrook',
       'port-augusta', 'ipswich',
     ],

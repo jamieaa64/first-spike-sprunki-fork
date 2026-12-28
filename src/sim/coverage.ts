@@ -7,6 +7,7 @@ import { stationSizes } from '../rules/stations.ts'
 import {
   type Catchment,
   catchment,
+  makesOf,
   options as marketOptions,
   type Cargo,
 } from '../rules/market.ts'
@@ -56,7 +57,7 @@ export function createCoverage(
   }
 
   // Whatever this map can ever make.
-  const made = new Set(kindsIn(scenario, Infinity).flatMap(({ output }) => output ?? []))
+  const made = new Set(kindsIn(scenario, Infinity).flatMap(makesOf))
   const offered = (
     sites: Parameters<typeof catchment>[0],
     rural: boolean,

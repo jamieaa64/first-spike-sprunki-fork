@@ -27,7 +27,7 @@ import { achieve } from './achievements.ts'
 import { months, period, date } from '../rules/books.ts'
 import { engineModel, upkeep, forSale } from '../engines/engines.ts'
 import { type Traffic, rate } from '../rules/pay.ts'
-import { capacity, maxOrders } from '../rules/market.ts'
+import { becomes, capacity, maxOrders } from '../rules/market.ts'
 import { carries } from '../rules/priority.ts'
 import { count, queueLimit } from '../rules/supply.ts'
 import { amenities, amenityKinds } from '../rules/stations.ts'
@@ -154,7 +154,7 @@ export function createTrains({
   function available(s: State, from: number, to: number, cargo: Traffic) {
     if (cargo === 'Passengers') return s.passengers.waiting[from]
     const buyer = s.markets[to],
-      made = areaOf(s, to).sites.find((f) => f.input === cargo)?.output
+      made = becomes(areaOf(s, to).sites, cargo)
     const inTransit = s.trains
       .flatMap((t) => t.cars)
       .filter((car) => car.cargo === cargo && car.load?.to === to).length
@@ -671,7 +671,7 @@ export function createTrains({
       if (spend) post(s, 'lodging', (amount * spend))
     } else {
       const buyer = s.markets[to]
-      const made = areaOf(s, to).sites.find((f) => f.input === cargo)?.output
+      const made = becomes(areaOf(s, to).sites, cargo)
       buyer.delivered[cargo] += amount
       // Goods returned by a changed train can have filled the warehouse since.
       if (made)

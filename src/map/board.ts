@@ -1,6 +1,6 @@
 import { bridgeType } from '../rules/bridges.ts'
 import { industryType } from '../rules/growth.ts'
-import { cargoNames, type Catchment } from '../rules/market.ts'
+import { cargoNames, makesOf, type Catchment } from '../rules/market.ts'
 import type { Simulation, State } from '../sim/sim.ts'
 
 // A square's ground and buildings share one description with the map key.
@@ -77,7 +77,7 @@ export function squareInfo(
   const parts = [ground, 'Height ' + level]
   if (town) parts.push(town.name)
   if (block) parts.push(block === 'city' ? 'City block' : 'Village')
-  if (site) parts.push(site.output ? site.name + ' → ' + site.output : site.name)
+  if (site) parts.push(makesOf(site).length ? site.name + ' → ' + makesOf(site).join(', ') : site.name)
   if (state.towers.includes(p)) parts.push('Signal tower')
   const lines = state.track.filter(([a, b]) => a === p || b === p)
   if (lines.length)

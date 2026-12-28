@@ -2,7 +2,7 @@
 // The nearest places for the next step of a chain: where the material of an
 // industry comes from, and where what it makes is bought.
 import { computed } from 'vue'
-import type { Cargo, Catchment, Industry } from '../rules/market.ts'
+import { makesOf, turnsOf, type Cargo, type Catchment, type Industry } from '../rules/market.ts'
 import type { Simulation, State } from '../sim/sim'
 import { miles } from '../rules/units.ts'
 
@@ -29,15 +29,14 @@ function nearest(trades: (area: Catchment) => boolean) {
     .slice(0, most)
 }
 const steps = computed(() => {
-  const { input, output } = props.site
   const step = (text: string, c: Cargo, trades: (area: Catchment) => boolean) => ({
     text,
     cargo: c,
     towns: nearest(trades),
   })
   return [
-    ...(input ? [step('Get ' + input + ' from', input, (a) => a.outputs.includes(input))] : []),
-    ...(output ? [step('Take ' + output + ' to', output, (a) => a.buys.includes(output))] : []),
+    ...turnsOf(props.site).map(([c]) => step('Get ' + c + ' from', c, (a) => a.outputs.includes(c))),
+    ...makesOf(props.site).map((c) => step('Take ' + c + ' to', c, (a) => a.buys.includes(c))),
   ]
 })
 </script>

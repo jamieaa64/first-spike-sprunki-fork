@@ -38,13 +38,13 @@ test('small maps gain only their own industries, in time', () => {
     }
 })
 test('a kind cannot be paid for before its year or on another map', () => {
-  const { sim, s } = world(valley, 1)
+  const { sim, s } = world(bend, 1)
   assert.ok(sim.build(s, [sim.towns[0].p, sim.towns[1].p]))
-  assert.match(sim.investQuote(s, sim.towns[0].p, 'steelworks').error, /cannot be built/)
-  assert.ok(!sim.kinds(s).some(({ id }) => id === 'steelworks'))
-  s.calendar.year = 1880
-  assert.ok(sim.kinds(s).some(({ id }) => id === 'steelworks'))
   assert.match(sim.investQuote(s, sim.towns[0].p, 'packer').error, /cannot be built/)
+  assert.ok(!sim.kinds(s).some(({ id }) => id === 'packer'))
+  s.calendar.year = 1880
+  assert.ok(sim.kinds(s).some(({ id }) => id === 'packer'))
+  assert.match(sim.investQuote(s, sim.towns[0].p, 'brewery').error, /cannot be built/)
 })
 test('Eastern USA has all but oil and power from the start, and those in their years', () => {
   const { sim, s } = world(eastern, 5)
@@ -125,7 +125,7 @@ test('a drawn map of any size changes few industries a year', () => {
 test('harbors, river landings and power plants serve the big American maps', () => {
   for (const [map, power] of [
     [eastern, 1882],
-    [western, 1892],
+    [western, 1882],
   ]) {
     const { sim, s } = world(map, 5)
     const some = (kind) => s.sites.filter((site) => site.kind === kind)
@@ -141,10 +141,10 @@ test('harbors, river landings and power plants serve the big American maps', () 
   for (const map of [valley, bend, territory]) assert.ok(!map.later.landing)
   // Each buys for itself, far from any town, and only the harbor sells.
   const alone = (kind) => catchment([industryType(kind)], true)
-  assert.deepEqual(alone('seaport').buys, ['Grain', 'Coal', 'Timber'])
-  assert.deepEqual(alone('seaport').outputs, ['Merchandise'])
-  assert.deepEqual(alone('landing').buys, ['Grain', 'Coal', 'Timber'])
+  assert.deepEqual(alone('seaport').buys, ['Grain', 'Coal'])
+  assert.deepEqual(alone('seaport').outputs, ['Merchandise', 'Food', 'Steel'])
+  assert.deepEqual(alone('landing').buys, ['Grain', 'Coal'])
   assert.deepEqual(alone('landing').outputs, [])
-  assert.deepEqual(alone('powerplant').buys, ['Coal', 'Oil', 'Timber'])
+  assert.deepEqual(alone('powerplant').buys, ['Coal', 'Timber', 'Oil'])
 })
 

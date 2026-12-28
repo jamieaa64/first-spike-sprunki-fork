@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { cargoNames, goods, type Cargo, type Catchment } from '../rules/market.ts'
+import { cargoNames, goods, turnsOf, type Cargo, type Catchment } from '../rules/market.ts'
 import Loads from './Loads.vue'
 import Trade from './Trade.vue'
 import type { Traffic } from '../rules/pay.ts'
@@ -42,8 +42,8 @@ const rows = computed(() => {
       : state.markets[i].stock[kind]
     const carried = taken[0][kind] ?? 0
     const last = taken[1][kind] ?? 0
-    const works = area.sites.find((s) => s.input && s.output === kind)
-    if (!made[kind] && !waiting && !works && !carried && !last) return []
+    const works = people ? [] : area.sites.flatMap(turnsOf).filter(([, c]) => c === kind).map(([c]) => c)
+    if (!made[kind] && !waiting && !works.length && !carried && !last) return []
     const yearly = made[kind] ?? 0
     // Last year's work shows how the line does until this year has its own.
     const best = Math.max(carried, last)
@@ -55,8 +55,8 @@ const rows = computed(() => {
         color: people ? '#243f5a' : goods[kind].color,
         supply: yearly
           ? perYear(yearly)
-          : works
-            ? `made here from ${works.input}`
+          : works.length
+            ? `made here from ${[...new Set(works)].join(' or ')}`
             : 'no longer made here',
         trend: grows && crowd && now !== crowd ? (now > crowd ? '▲ growing' : '▼ shrinking') : '',
         waiting: people

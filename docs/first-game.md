@@ -97,7 +97,7 @@ On the standard layout of Iron Valley:
 | Mill Creek | Paper, food | Timber, grain | Every other town |
 | Fairfield | Grain | Farm | Mill Creek, Kingsport |
 | Kingsport | Food | Grain | Every other town |
-| Iron Hill | Coal | Coal mine | A steel mill, from 1875 |
+| Iron Hill | Coal | Coal mine | Kingsport, where it becomes steel |
 
 Every pair also supports mail. See [trains and routes](operations.md#trains-and-routes) and [how pay is set](operations.md#how-pay-is-set).
 

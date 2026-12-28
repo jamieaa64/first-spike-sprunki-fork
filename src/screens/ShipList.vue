@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, shallowRef, watch } from 'vue'
-import { options, type Catchment } from '../rules/market'
+import { makesOf, options, rawOf, turnsOf, type Catchment } from '../rules/market'
 import { carSize, shuttle } from '../rules/trains'
 import type { Traffic } from '../rules/pay'
 import type { Simulation, State } from '../sim/sim'
@@ -88,15 +88,15 @@ const rank = (state: State, list: Shipment[]) =>
       const worth = trip / seconds
       const waiting = directions[0].waiting
       // A mill or workshop has nothing to send until it is fed.
-      const makers = props.areas[from].sites.filter((s) => s.output === cargo)
+      const makers = props.areas[from].sites.filter((s) => cargo !== 'Passengers' && makesOf(s).includes(cargo))
       const needs =
         waiting ||
         cargo === 'Passengers' ||
         state.markets[from].stock[cargo] ||
         !makers.length ||
-        makers.some((s) => !s.input)
+        makers.some((s) => rawOf(s).includes(cargo))
           ? ''
-          : makers[0].input
+          : turnsOf(makers[0]).find(([, made]) => made === cargo)![0]
       return {
         ...shipment,
         directions,

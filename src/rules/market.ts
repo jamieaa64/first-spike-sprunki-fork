@@ -55,10 +55,42 @@ export type Industry = {
   city?: true
   // What it buys for itself, even with no town in reach.
   takes?: Cargo[]
+  // Raw goods it sends beside its output.
+  more?: Cargo[]
+  // What else it turns into something, each with what comes of it. A harbor or a
+  // power plant does this with several goods, as on the original's charts.
+  turns?: [Cargo, Cargo][]
 } & ( // A works turns its input into its output. Others make something from
   // nothing, or only buy.
   { input: Cargo; output: Cargo } | { input?: undefined; output?: Cargo }
 )
+// Everything an industry turns into something else.
+export const turnsOf = ({ input, output, turns = [] }: Industry): [Cargo, Cargo][] =>
+  input ? [[input, output], ...turns] : turns
+// What it sends without being brought anything.
+export const rawOf = ({ input, output, more = [] }: Industry): Cargo[] =>
+  input || !output ? more : [output, ...more]
+export const makesOf = (industry: Industry): Cargo[] => [
+  ...new Set([...rawOf(industry), ...turnsOf(industry).map(([, made]) => made)]),
+]
+export const needsOf = (industry: Industry): Cargo[] => [
+  ...new Set([...turnsOf(industry).map(([need]) => need), ...(industry.takes ?? [])]),
+]
+// What a cargo becomes where these industries stand, if anything.
+export const becomes = (sites: Industry[], cargo: Cargo) =>
+  sites.flatMap(turnsOf).find(([need]) => need === cargo)?.[1]
+// Such as "makes merchandise and turns grain into food".
+export function tradeOf(industry: Industry) {
+  const list = (all: string[]) =>
+    all.length > 1 ? all.slice(0, -1).join(', ') + ' and ' + all.at(-1) : all[0]
+  const { takes = [] } = industry
+  const raw = rawOf(industry)
+  return list([
+    ...(raw.length ? ['makes ' + list(raw).toLowerCase()] : []),
+    ...turnsOf(industry).map(([a, b]) => `turns ${a} into ${b}`.toLowerCase()),
+    ...(takes.length ? ['buys ' + list(takes).toLowerCase()] : []),
+  ])
+}
 export const capacity = 12
 export const maxOrders = 6
 export type Catchment = ReturnType<typeof catchment>
@@ -72,11 +104,11 @@ export function catchment(
   // Whether the towns are large enough to buy passengers, and mail and goods.
   { riders, goods } = { riders: true, goods: true },
 ) {
-  const outputs = Array.from(new Set(sites.flatMap(({ output }) => output ?? [])))
+  const outputs = Array.from(new Set(sites.flatMap(makesOf)))
   const buys = Array.from(
     new Set<Cargo>([
       ...(rural || !goods ? [] : (['Mail', ...wants] as const)),
-      ...sites.flatMap(({ input, takes = [] }) => (input ? [input, ...takes] : takes)),
+      ...sites.flatMap(needsOf),
     ]),
   )
   // Every town sends passengers and mail.
@@ -102,7 +134,7 @@ export function markets(industry: Catchment[]) {
         ? site.town
           ? 1
           : 0
-        : site.sites.some((f) => f.output === c && !f.input)
+        : site.sites.some((f) => rawOf(f).includes(c))
           ? 1
           : 0,
     ),

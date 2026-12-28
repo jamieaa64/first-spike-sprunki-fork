@@ -1,6 +1,6 @@
 import { waiting, type Board } from './board'
 import { industryType } from '../rules/growth.ts'
-import { goods, type Cargo, type Catchment, type Industry } from '../rules/market'
+import { goods, makesOf, turnsOf, type Cargo, type Catchment, type Industry } from '../rules/market'
 import { seats } from '../rules/passengers'
 import type { Block } from '../rules/signals'
 import { isSteam, profile } from '../engines/locomotives'
@@ -420,7 +420,7 @@ export function launch(
         rect(4, 12, 32, 18, '#72533c')
         rect(5, 13, 30, 14, industryColor(site))
         rect(2, 8, 36, 5, '#573b30')
-        if (site.input) rect(28, 2, 5, 11, '#433d34')
+        if (turnsOf(site).length) rect(28, 2, 5, 11, '#433d34')
         else rect(7, 5, 26, 4, '#9d472c')
         rect(6, 16, 4, 5, '#ffdb89')
         rect(30, 16, 4, 5, '#ffdb89')
@@ -1122,11 +1122,11 @@ export function launch(
         const at = beside(p)
         if (!at) continue
         // A roof and a chimney tell it from the marker, whose color is close.
-        if (industry.input) rect(at.a + 4, at.b - 17, 5, 8, '#433d34')
+        if (turnsOf(industry).length) rect(at.a + 4, at.b - 17, 5, 8, '#433d34')
         rect(at.a - 9, at.b - 9, 18, 18, '#28382d')
         rect(at.a - 6, at.b - 5, 12, 11, industryColor(industry))
         rect(at.a - 12, at.b - 11, 24, 6, '#573b30')
-        hit(at.a - 11, at.b - 11, 22, 22, { p, cargo: industry.output })
+        hit(at.a - 11, at.b - 11, 22, 22, { p, cargo: makesOf(industry)[0] })
         continue
       }
       const a = px(p),
@@ -1141,13 +1141,13 @@ export function launch(
       ctx.font = 'bold 15px Georgia'
       ctx.textAlign = 'center'
       const labelWidth = ctx.measureText(industry.name).width + 10
-      hit(a - 14, b - 14, 28, 28, { p, cargo: industry.output })
+      hit(a - 14, b - 14, 28, 28, { p, cargo: makesOf(industry)[0] })
       // The marks say what it trades, and need the room.
       if (far || resources) continue
       rect(a - labelWidth / 2, b - 36, labelWidth, 20, '#28382d')
       hit(a - labelWidth / 2, b - 36, labelWidth, 20, {
         p,
-        cargo: industry.output,
+        cargo: makesOf(industry)[0],
       })
       ctx.fillStyle = '#fff4cf'
       ctx.fillText(industry.name, a, b - 21)

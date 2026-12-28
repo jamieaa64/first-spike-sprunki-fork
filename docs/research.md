@@ -71,7 +71,38 @@ South Africa opens in 1886 rather than 1870, which stays a choice. Hardly any li
 
 **Named trains** (M 68). A train that sets a speed record between two stops can be named, in up to 24 letters, and earns 25% more from passengers. The name can change only after another record, and goes with the train. Ours follows all of that. R (`player.ml`, `backend_low.ml`) keeps one record for the whole railroad and asks for a clear margin. We do the same, with a margin of 10% chosen by us. The original interrupts play to ask for the name. Ours offers it and lets the game go on.
 
-**The original's rules for the West** (M 82, 97, 150). East–west cargo pays double and north–south half, bond rates are lower, and a line from east of the Mississippi to the Pacific earns $1,000,000. Ours has all three on Western USA. As in R (`player.ml`), the bond rate counts bonds in pairs. These points differ or are our own:
+**The original's rules for the West** (M 82, 97, 150). East–west cargo pays double and north–south half, bond rates are lower, and a line from east of the Mississippi to the Pacific earns $1,000,000. Ours has all three on Western USA. As in R (`player.ml`), the bond rate counts bonds in pairs. **The original's economy charts.** From the World Economies charts of the [Player Aid Cards](https://dosdays.co.uk/media/games/rails/RailroadTycoon-PlayerAidCards.pdf). One chart serves both American maps, and none gives a year for anything. R leaves some of this out, such as the plant that turns grain into food, so the charts come first.
+
+| Map | Cargo | From | To |
+| --- | --- | --- | --- |
+| United States | Livestock | Ranch | Stockyard, which makes food |
+| | Grain | Grain elevator | Food plant or harbor, which make food, or landing |
+| | Wood | Lumber mill | Paper mill or power plant, which make paper |
+| | Coal | Mine | Steel mill, power plant or harbor, which make steel, or landing |
+| | Petroleum | Well | Refinery or power plant, which make goods |
+| | Steel | See coal | Factory, which makes goods |
+| | Goods | Factory, refinery, harbor | Four villages |
+| | Food, paper | See above | Two city squares |
+| England | Hops | Grain elevator, harbor | Brewery, which makes beer |
+| | Cotton | Harbor | Textile mill |
+| | Chemicals | Salt mine | Chemical plant, which makes goods |
+| | Coal, steel | Mine, steel mill | Steel mill, factory |
+| | Goods | Glass works, factory, chemical plant | Harbor, landing |
+| | Livestock, textiles | Sheep farm, textile mill | Two city squares |
+| | Beer | Brewery | Four villages |
+| Europe | Grapes | Vineyard | Winery |
+| | Wine | Winery | Harbor, two city squares |
+| | Wool | Sheep farm, harbor | Textile mill |
+| | Nitrates | Sheep farm | Chemical or power plant, which make fertilizer |
+| | Coal | Mine | Steel mill or power plant, which make steel |
+| | Steel | See coal | Factory, which makes arms |
+| | Arms | Factory | Fort, harbor |
+| | Textiles | Textile mill | Two city squares |
+| | Fertilizer | See nitrates | Four villages |
+
+Ours follows them except where the original is odd or the game plays better: oil waits until 1860 in Eastern USA and power plants until 1882, nitrates come from pits and not from sheep, English harbors and landings also buy coal, as its supplement says they shipped, and one size of town buys all goods. The rule for every map is that each cargo has a buyer from the day it appears.
+
+These points differ or are our own:
 
 - Pay by direction follows the manual's figures. R (`train.ml`) counts one and a half times the distance across and half the distance up or down, and stops once the line is joined. Ours stays, since the manual names no end.
 - R pays the bonus when stations stand far enough east and west, joined or not (`backend.ml`). We ask for connected track, as the manual's words do, and list the cities that count.
@@ -388,7 +419,7 @@ These points differ or are our own:
 - Track costs $10,000 a square, or $15,000 on a diagonal. That is R's track with open land under it.
 - Land in towns costs more, as the manual says (M 49) and by R's shares: 1 for open land, 5 for a village and 10 for a city (`tile.ml`, `tilemap.ml`). Both price each square by what stands on it, and so do we on the large maps. R's prices for farmland, industries and water are left out. So are towns on the small maps.
 - A town's blocks are part village and part city, which send what they do in R (`tile.ml`). The original's reference card agrees that a city block sends far more than a village, and the manual says that a village alone is not worth a railway (M 83). Taking the first three blocks as village is ours.
-- **The economy follows the original's three.** Each of its maps has 11 cargos (M 82). R (`goods.ml`, `tile.ml`) gives their pattern: people buy a few goods, every industry buys its own material, and a delivery turns into the next good where that industry stands. We had about 40 kinds, with lists of what each town bought. On 2026-12-28 they were cut to that pattern on every map. Three things are ours: flour mills, which turn grain into food on every map that grows it (in R grain goes only to harbors and river landings, and there are too few of those here), later years for industries that did not exist when a map begins (oil and power plants on the American maps, more on the maps the original never had), and the towns that buy goods are told by size alone, where the original asks for several villages for some goods and two city blocks for others.
+- **The economy follows the original's three**, by the charts below. Read them before changing what an industry takes or makes.
 - A large map has about 260 farms, camps, mines and harbors, some near towns and the rest in open country. On 2026-12-27 they had been cut to 200 and moved away from towns, which left too little near a first line, and the owner asked for more. R (`mapgen.ml`) scatters 160 coal mines, lumber mills and oil wells over each American map, beside the ranches, grain elevators and harbors of its own land.
 - Whether a town buys passengers, mail and goods depends on its size, as the original's reference card and R (`station.ml`) have it, and as [play confirmed](original-play-notes.md) for a village. A station there must want 64 of a cargo. A village wants 16 of passengers and 8 of mail, a city block 32 of each. Three squares in a station’s area stand for the limit for passengers and four for mail and goods. Lowering them on thinly settled maps is ours, as is asking the same size for mail and all goods.
 - A new station opens with a quarter of a year's supply, as in R (`station.ml`), rounded to whole loads.

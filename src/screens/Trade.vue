@@ -2,7 +2,7 @@
 // What a station buys and which industries stand in its area. The same for one
 // already built and for one only planned.
 import { computed } from 'vue'
-import { goods, type Cargo, type Industry } from '../rules/market.ts'
+import { goods, tradeOf, type Cargo, type Industry } from '../rules/market.ts'
 
 const props = defineProps<{
   sites: Industry[]
@@ -38,15 +38,7 @@ const works = computed(() => {
     <p v-if="works.length">
       <template v-for="([site, n], k) in works" :key="site.id"
         ><br v-if="k" /><b>{{ site.name }}{{ n > 1 ? ' × ' + n : '' }}</b
-        >{{
-          site.input
-            ? ' turns ' + site.input + ' into ' + site.output
-            : site.output
-              ? ' makes ' + site.output
-              : site.takes
-                ? ' buys ' + site.takes.join(', ')
-                : ''
-        }}</template
+        >{{ ' ' + tradeOf(site) }}</template
       >
     </p>
     <p v-else>No industry in reach.</p>

@@ -1,7 +1,7 @@
 import { squareCount } from '../rules/supply.ts'
 // What every place on the map makes and buys, for the Resources switch.
 import { industryType } from '../rules/growth.ts'
-import type { Cargo, Industry } from '../rules/market.ts'
+import { makesOf, needsOf, type Cargo } from '../rules/market.ts'
 import { moderateCity } from '../sim/coverage.ts'
 import type { Simulation, State } from '../sim/sim.ts'
 
@@ -19,7 +19,7 @@ export type Spot = {
 // the industry, and what a town buys beside that is at the town.
 export function wares(sim: Simulation, state: State, only: Cargo | null): Spot[] {
   const made = new Set(
-    state.sites.flatMap(({ kind }) => industryType(kind).output ?? []),
+    state.sites.flatMap(({ kind }) => makesOf(industryType(kind))),
   )
   const everywhere = sim.scenario.wants
   const spots = new Map<number, Spot>()
@@ -30,12 +30,10 @@ export function wares(sim: Simulation, state: State, only: Cargo | null): Spot[]
   const add = (list: Cargo[], c: Cargo) => {
     if (c !== 'Mail' && (!only || c === only) && !list.includes(c)) list.push(c)
   }
-  const own = ({ input, takes = [] }: Industry) =>
-    input ? [input, ...takes] : takes
   for (const { p, kind } of state.sites) {
     const industry = industryType(kind)
-    if (industry.output) add(at(p).makes, industry.output)
-    for (const c of own(industry)) if (made.has(c)) add(at(p).buys, c)
+    for (const c of makesOf(industry)) add(at(p).makes, c)
+    for (const c of needsOf(industry)) if (made.has(c)) add(at(p).buys, c)
   }
   sim.places(state).forEach(({ hidden, absent, rural }, i) => {
     if (hidden || absent || rural) return
@@ -49,7 +47,7 @@ export function wares(sim: Simulation, state: State, only: Cargo | null): Spot[]
       return
     }
     for (const c of area.buys) {
-      if (!made.has(c) || area.sites.some((site) => own(site).includes(c)))
+      if (!made.has(c) || area.sites.some((site) => needsOf(site).includes(c)))
         continue
       if (only || !everywhere.includes(c)) add(at(p).buys, c)
     }

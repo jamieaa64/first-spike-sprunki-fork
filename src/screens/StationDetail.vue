@@ -5,7 +5,7 @@ import { computed, ref, watch } from 'vue'
 import Chain from './Chain.vue'
 import Supply from './Supply.vue'
 import TrainStrip from './TrainStrip.vue'
-import type { Cargo } from '../rules/market'
+import { makesOf, tradeOf, turnsOf, type Cargo } from '../rules/market'
 import {
   amenities,
   amenityKinds,
@@ -206,9 +206,7 @@ const shownOf = <T,>(all: T[]) =>
           ? '× ' + area.sites.filter((other) => other === site).length
           : ''
       }}
-      ·
-      <span v-if="site.input">{{ site.input }} → </span
-      >{{ site.output ?? 'Buys ' + site.takes?.join(', ') }}
+      {{ tradeOf(site) }}.
     </p>
     <Chain
       :sim="sim"
@@ -219,23 +217,25 @@ const shownOf = <T,>(all: T[]) =>
       :areas="areas"
       @view="openStation"
     />
-    <div v-if="site.output" class="buyers">
-      <button @click="viewCargo(site.output)">
-        Show buyers on the map
-      </button>
-      <button v-if="site.input" @click="viewCargo(site.input)">
-        Find {{ site.input }}
+    <div v-for="made in makesOf(site)" :key="made" class="buyers">
+      <button @click="viewCargo(made)">
+        Show buyers of {{ made }}
       </button>
       <button
         v-for="{ name, j } in shownOf(
-          destinations(i, site.output).filter(({ j }) =>
+          destinations(i, made).filter(({ j }) =>
             connected(i, j),
           ),
         )"
         :key="j"
-        @click="planTrade(i, j, site.output!)"
+        @click="planTrade(i, j, made)"
       >
         Start a train to {{ name }}
+      </button>
+    </div>
+    <div v-if="turnsOf(site).length" class="buyers">
+      <button v-for="[need] in turnsOf(site)" :key="need" @click="viewCargo(need)">
+        Find {{ need }}
       </button>
     </div>
   </template>
