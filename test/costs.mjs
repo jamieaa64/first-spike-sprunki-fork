@@ -217,6 +217,8 @@ test('the British shops always have an engine, from 1828 past 1970', () => {
 test('land in a town costs more than open country, on the large maps', () => {
   const west = createSimulation(scenarios.find(({ id }) => id === 'western-usa'))
   const s = west.fresh()
+  // A farm at the door would take the place of a town square.
+  s.sites = []
   const p = west.towns.findIndex(({ name }) => name === 'Chicago')
   const { p: center } = west.towns[p]
   const beside = center - 1

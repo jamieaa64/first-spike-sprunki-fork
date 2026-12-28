@@ -22,6 +22,7 @@ import {
   crowded,
   dealResources,
   fadeChance,
+  isFixed,
   isWorks,
   squaresPerWorks,
   suited,
@@ -388,7 +389,9 @@ export function createIndustries(
     // On a region half of the changes bring kinds that came after the start, so
     // the old economy gives way to the new.
     const { year } = date(s.calendar, second)
-    const open = kindsIn(year).filter(({ id }) => !fading(id, year))
+    const open = kindsIn(year).filter(
+      (kind) => !fading(kind.id, year) && !isFixed(kind, scenario.homes),
+    )
     const late = terrain ? open.filter(({ id }) => !common.has(id)) : []
     const kind = pick(late.length && random(s) < 0.5 ? late : open)!
     const label = named(s, kind, second)
@@ -403,6 +406,7 @@ export function createIndustries(
       s.sites.filter(
         (site) =>
           !towns.some((t) => t.rural && t.p === site.p) &&
+          !isFixed(industryType(site.kind), scenario.homes) &&
           // On a region the newer kinds do not turn back into the old ones.
           (event === 'close' ||
             !terrain ||

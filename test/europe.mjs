@@ -38,7 +38,7 @@ test('every city of Europe stands on the mainland', () => {
     sim.towns.filter(({ p }) => !seen.has(p)).map(({ name }) => name),
     [],
   )
-  // No industry is dealt where track cannot go, and harbors keep to the coast.
+  // No industry is dealt where track cannot go, and harbors keep to the water.
   for (const seed of [1, 2, 3, 4, 5]) {
     const s = sim.fresh(undefined, seed)
     sim.shuffleIndustries(s)
@@ -47,7 +47,9 @@ test('every city of Europe stands on the mainland', () => {
       assert.ok(!sim.water(p) && seen.has(p), kind)
       if (kind !== 'harbor') continue
       const near = [...Array(25).keys()].some((i) =>
-        sim.sea(sim.cell(sim.x(p) + (i % 5) - 2, sim.y(p) + Math.floor(i / 5) - 2)),
+        '~='.includes(
+          europe.terrain[sim.y(p) + Math.floor(i / 5) - 2][sim.x(p) + (i % 5) - 2],
+        ),
       )
       assert.ok(near)
     }

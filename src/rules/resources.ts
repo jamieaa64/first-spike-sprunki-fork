@@ -57,6 +57,12 @@ const portReach = 3
 const ports = 12
 const isPort = ({ land }: Pick<Industry, 'land'>) =>
   land === 'coast' || land === 'river'
+// Ports of a kind that the map gives to certain cities. There is one at each of
+// them, always in the same place, and it never closes, changes or moves.
+export const isFixed = (
+  kind: Pick<Industry, 'id' | 'land'>,
+  homes?: Record<string, unknown>,
+) => isPort(kind) && !!homes?.[kind.id]
 // Whether another of this kind is too close, by its distance.
 export const crowded = (kind: Industry, away: number) =>
   isPort(kind) && away < portGap
@@ -92,6 +98,7 @@ export function suited(
   p: number,
   { cols, rows, height, sea, river, homes, settled }: Omit<Land, 'water'>,
 ) {
+  if (isFixed({ id, land }, homes)) return false
   if (!atHome({ id }, p, { cols, homes })) return false
   if (!land) return true
   if (land === 'high' || land === 'low')
@@ -199,6 +206,39 @@ export function dealResources(
           left--
       }
   }
+  // The nearest square to a city by the water that its port needs, clear of the
+  // squares beside its middle if there is one. A sea port that
+  // the sea does not reach stands on its river.
+  const berth = (p: number, port: Industry) => {
+    const [col, row] = [p % cols, Math.floor(p / cols)]
+    const near = Array.from({ length: (2 * portReach + 1) ** 2 }, (_, i) => [
+      (i % (2 * portReach + 1)) - portReach,
+      Math.floor(i / (2 * portReach + 1)) - portReach,
+    ])
+      .sort(
+        ([a, b], [c, d]) =>
+          Number(Math.max(Math.abs(a), Math.abs(b)) < 2) -
+            Number(Math.max(Math.abs(c), Math.abs(d)) < 2) ||
+          a * a + b * b - c * c - d * d,
+      )
+      .map(([i, j]) => open(col + i, row + j))
+      .filter((q) => q >= 0 && q !== p && !land.settled.includes(q))
+    const beside = (wet: (q: number) => boolean) =>
+      near.find((q) =>
+        [-1, 0, 1].some((j) => [-1, 0, 1].some((i) => wet(q + j * cols + i))),
+      )
+    return (port.land === 'coast' ? beside(land.sea) : undefined) ?? beside(land.river)
+  }
+  for (const kind of kinds) {
+    if (!isFixed(kind, land.homes)) continue
+    for (const { p } of towns) {
+      if (!land.homes![kind.id].includes(p)) continue
+      const q = berth(p, kind)
+      if (q === undefined) continue
+      sites.push({ p: q, kind: kind.id, paid: 0 })
+      used.add(q)
+    }
+  }
   const shuffled = towns
     .map(({ p, size }) => ({ p, size, order: random() }))
     .sort((a, b) => a.order - b.order)
@@ -206,7 +246,7 @@ export function dealResources(
   // come first: one works of each, and raw producers at a few of their own towns.
   for (const kind of kinds) {
     const own = land.homes?.[kind.id]
-    if (!own) continue
+    if (!own || isFixed(kind, land.homes)) continue
     let left = isWorks(kind) ? 1 : homeProducers
     for (const { p } of shuffled.filter(({ p }) => own.includes(p))) {
       const placed = isWorks(kind)
@@ -241,7 +281,7 @@ export function dealResources(
   if (before.length) return sites
   // A few of every kind are sure to be there, near towns where the land suits
   // them. Harbors and landings would seldom turn up in open country.
-  const raws = kinds.filter((kind) => !isWorks(kind))
+  const raws = kinds.filter((kind) => !isWorks(kind) && !isFixed(kind, land.homes))
   for (const kind of raws) {
     const port = isPort(kind)
     let left =

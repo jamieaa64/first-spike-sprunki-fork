@@ -68,7 +68,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [south-america.mjs](../test/south-america.mjs) | The South America map: terrain, climbs, industries and first years |
 | [region.mjs](../test/region.mjs) | Rules every large map shares, tested on Eastern USA: terrain, first years, ferries and dealt industries |
 | [frontier.mjs](../test/frontier.mjs) | The Western USA map: which side each town is on, pay by direction and bond rates |
-| [homes.mjs](../test/homes.mjs) | Industries that keep to one part of a map |
+| [homes.mjs](../test/homes.mjs) | Industries that keep to one part of a map, and ports that never move |
 | [economy.mjs](../test/economy.mjs) | What towns buy, and industries the player pays for |
 | [costs.mjs](../test/costs.mjs) | Upkeep, interest on an overdraft, and which engine wins with few or many cars |
 | [pay.mjs](../test/pay.mjs) | How distance, speed and the year set pay for each class |

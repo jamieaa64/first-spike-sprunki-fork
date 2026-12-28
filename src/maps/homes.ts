@@ -5,12 +5,6 @@
 type Homes = Record<string, string[]>
 
 export const westernHomes: Homes = {
-  // Not on the Great Salt Lake.
-  seaport: [
-    'chicago', 'milwaukee', 'green-bay', 'duluth', 'new-orleans', 'galveston',
-    'houston', 'corpus-christi', 'san-diego', 'los-angeles', 'santa-barbara',
-    'san-francisco', 'san-jose', 'seattle', 'tacoma',
-  ],
   mine: [
     'chicago', 'peoria', 'springfield', 'st-louis', 'quincy', 'des-moines',
     'davenport', 'jefferson-city', 'kansas-city', 'st-joseph', 'topeka',
@@ -297,11 +291,6 @@ export const japanHomes: Homes = {
     'utsunomiya', 'fukushima', 'koriyama', 'yonezawa', 'yamagata', 'sendai',
     'morioka', 'gifu', 'nagoya', 'toyohashi', 'maizuru', 'toyooka', 'tottori',
     'himeji', 'okayama', 'kumamoto',
-  ],
-  treatyport: [
-    'yokohama', 'tokyo', 'nagoya', 'yokkaichi', 'osaka', 'kobe', 'shimonoseki',
-    'kokura', 'nagasaki', 'kagoshima', 'tsuruga', 'niigata', 'hakodate', 'muroran',
-    'otaru',
   ],
   oremine: [
     'niihama', 'hitachi', 'utsunomiya', 'akita', 'noshiro', 'morioka', 'kamaishi',

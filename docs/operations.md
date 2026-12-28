@@ -1014,7 +1014,7 @@ Every map has the same small economy under different names: about nine kinds of 
 
 **Iron before steel.** Until 1870 steel goes by the name of iron, and a steel mill by the name of ironworks. In January 1870 the news says that steel has taken over. Only the words change. The tables below use the later names.
 
-Farms, camps and mines stand on the land, with mines and camps on high ground first. Works stand on the squares of a town: one in the middle, and one more for every five squares, so a great city holds several. A town that reaches five squares, and every fifth after that, gains a works it did not have. Harbors stand by the sea and landings by a river, each close to a city.
+Farms, camps and mines stand on the land, with mines and camps on high ground first. Works stand on the squares of a town: one in the middle, and one more for every five squares, so a great city holds several. A town that reaches five squares, and every fifth after that, gains a works it did not have. Harbors stand by the sea and landings by a river, each at a city that was known for its port. They are in the same place in every game, never close or change, and cannot be built. A city founded later brings its port with it. A sea port up a river, such as London or Hamburg, stands on the river. The lists are ours, in [ports.ts](../src/maps/ports.ts). Fishing ports are dealt anew, like farms.
 
 **Eastern USA.** Its people buy food, paper and merchandise.
 
@@ -1086,6 +1086,7 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Nitrate pit |  | Nitrates | the start |
 | Chemical works | Nitrates | Fertilizer | the start |
 | Harbor | Wine, Armaments | Wool | the start |
+| River landing | Coal, Wine |  | the start |
 | Power plant | Coal, Nitrates | Steel, Fertilizer | the start |
 
 **Japan.** Its people buy sake, fish, silk and merchandise.
@@ -1136,6 +1137,7 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Steel mill | Coal | Steel | the start |
 | Factory | Steel | Merchandise | the start |
 | Harbor | Grain, Coal, Wool, Metal | Merchandise, Food, Steel | the start |
+| River landing | Wool, Grain |  | the start |
 | Power plant | Coal, Timber | Steel | 1882 |
 
 **South America.** Its people buy coffee, food and merchandise.
@@ -1169,6 +1171,7 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Steel mill | Coal | Steel | the start |
 | Factory | Steel | Merchandise | the start |
 | Harbor | Grain, Coal, Jute, Cotton, Tea | Merchandise, Food, Steel | the start |
+| River landing | Grain, Jute, Coal |  | the start |
 | Jute mill | Jute | Textiles | 1856 |
 | Textile mill | Cotton | Textiles | 1856 |
 | Power plant | Coal | Steel | 1882 |
@@ -1215,7 +1218,7 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 
 Outside England, power plants turn coal into steel. American ones also turn timber into paper and oil into merchandise, and European ones nitrates into fertilizer. Harbors turn coal into steel, except in England and Europe, and grain into food where the map has grain, except in South Africa. Landings only ship away. Kinds that arrive in the same year come together in January, never before the third year of a game, and the news names a place for each. On a region about three industries open, close or change each year.
 
-Our additions to the original's three economies are the names on the other maps, the few later years, and the coal that harbors and landings take in England.
+Our additions to the original's three economies are the names on the other maps, the few later years, the river landings of Central Europe, Australia, India and South America, and the coal that harbors and landings take in England.
 
 ### What a town buys
 

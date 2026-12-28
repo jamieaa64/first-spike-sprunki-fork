@@ -5,6 +5,17 @@ import {
   japanHomes,
   westernHomes,
 } from './homes.ts'
+import {
+  australiaPorts,
+  easternPorts,
+  englandPorts,
+  europePorts,
+  indiaPorts,
+  japanPorts,
+  southAfricaPorts,
+  southAmericaPorts,
+  westernPorts,
+} from './ports.ts'
 import type { Cargo, Industry } from '../rules/market.ts'
 import type { Stock } from '../engines/engines.ts'
 import { historicSize } from '../rules/growth.ts'
@@ -101,6 +112,10 @@ export const industries: Industry[] = [
   { id: 'jutemill', name: 'Jute mill', input: 'Jute', output: 'Textiles', price: 400000 },
   { id: 'valleyteagarden', name: 'Tea garden', output: 'Tea', price: 400000 },
   { id: 'juteport', name: 'Harbor', output: 'Merchandise', turns: [['Grain', 'Food'], ['Coal', 'Steel']], takes: ['Jute', 'Cotton', 'Tea'], land: 'coast' },
+  // Our own, as the original has landings only in America and England.
+  { id: 'rhinequay', name: 'River landing', takes: ['Coal', 'Wine'], land: 'river' },
+  { id: 'ghat', name: 'River landing', takes: ['Grain', 'Jute', 'Coal'], land: 'river' },
+  { id: 'paddlewharf', name: 'River landing', takes: ['Wool', 'Grain'], land: 'river' },
 ]
 // The industries that a map has from its first year.
 export const commonKinds = ({ common }: { common: string[] }) =>
@@ -425,7 +440,7 @@ export const eastern: Scenario = {
   common: ['farm', 'flourmill', 'ranch', 'packer', 'camp', 'papermill', 'mine', 'steelworks', 'factory', 'seaport', 'landing'],
   later: { well: 1860, refinery: 1860, powerplant: 1882 },
   wants: ['Food', 'Paper', 'Merchandise'],
-  homes: easternHomes,
+  homes: { ...easternHomes, ...easternPorts },
   cols: 256,
   rows: 192,
   seed: 1830,
@@ -453,7 +468,7 @@ export const western: Scenario = {
   common: ['farm', 'flourmill', 'ranch', 'packer', 'camp', 'papermill', 'mine', 'steelworks', 'factory', 'well', 'refinery', 'seaport', 'landing'],
   later: { powerplant: 1882 },
   wants: ['Food', 'Paper', 'Merchandise'],
-  homes: westernHomes,
+  homes: { ...westernHomes, ...westernPorts },
   cols: 256,
   rows: 192,
   seed: 1866,
@@ -506,7 +521,7 @@ export const england: Scenario = {
   stock: 'britain',
   companies: britishCompanies,
   currency: '£',
-  homes: englandHomes,
+  homes: { ...englandHomes, ...englandPorts },
   cols: 256,
   rows: 192,
   seed: 1828,
@@ -532,10 +547,10 @@ export const europe: Scenario = {
   title: 'Central Europe',
   mainland: true,
   starts: [1900, 1925, 1950],
-  common: ['mine', 'steelworks', 'armsworks', 'fort', 'sheepfarm', 'woolmill', 'vineyard', 'winery', 'nitratepit', 'chemworks', 'harbor', 'powerhouse'],
+  common: ['mine', 'steelworks', 'armsworks', 'fort', 'sheepfarm', 'woolmill', 'vineyard', 'winery', 'nitratepit', 'chemworks', 'harbor', 'rhinequay', 'powerhouse'],
   later: {},
   wants: ['Wine', 'Textiles', 'Fertilizer'],
-  homes: europeHomes,
+  homes: { ...europeHomes, ...europePorts },
   cols: 256,
   rows: 192,
   seed: 1900,
@@ -571,7 +586,7 @@ export const japan: Scenario = {
   stock: 'japan',
   companies: japaneseCompanies,
   currency: '¥',
-  homes: japanHomes,
+  homes: { ...japanHomes, ...japanPorts },
   cols: 256,
   rows: 192,
   seed: 1872,
@@ -599,6 +614,7 @@ export const southAfrica: Scenario = {
   later: { diamondmine: 1870, cutter: 1870, powerstation: 1882, goldmine: 1886 },
   wants: ['Food', 'Merchandise'],
   homes: {
+    ...southAfricaPorts,
     camp: [
       'george', 'knysna', 'pietermaritzburg', 'estcourt', 'port-shepstone',
       'kokstad', 'umtata', 'king-williams-town', 'butterworth', 'grahamstown',
@@ -659,12 +675,13 @@ export const australia: Scenario = {
   id: 'australia',
   title: 'Australia',
   starts: [1855, 1885, 1925, 1955],
-  common: ['farm', 'flourmill', 'camp', 'sheepfarm', 'goldmine', 'mine', 'woolmill', 'steelworks', 'factory', 'woolport'],
+  common: ['farm', 'flourmill', 'camp', 'sheepfarm', 'goldmine', 'mine', 'woolmill', 'steelworks', 'factory', 'woolport', 'paddlewharf'],
   later: { powerstation: 1882 },
   wants: ['Food', 'Textiles', 'Merchandise'],
   // Gold mines and woolen mills dwindle after these years.
   fades: { goldmine: 1918, woolmill: 1975 },
   homes: {
+    ...australiaPorts,
     goldmine: [
       'ballarat', 'bendigo', 'castlemaine', 'maryborough', 'ararat', 'stawell',
       'beechworth', 'bathurst', 'orange', 'mudgee', 'forbes', 'young', 'gympie',
@@ -731,6 +748,7 @@ export const southAmerica: Scenario = {
   // price fell.
   fades: { nitratepit: 1920, coffeeestate: 1929 },
   homes: {
+    ...southAmericaPorts,
     coffeeestate: [
       'vassouras', 'volta-redonda', 'taubate', 'campinas', 'ribeirao-preto',
       'araraquara', 'bauru', 'botucatu', 'londrina', 'presidente-prudente',
@@ -785,10 +803,11 @@ export const india: Scenario = {
   starts: [1856, 1881, 1911, 1951],
   // Cane comes with its mills, and oil with its refineries, so that nothing is
   // grown or drilled without a buyer.
-  common: ['uplandcotton', 'jutefarm', 'farm', 'flourmill', 'valleyteagarden', 'mine', 'steelworks', 'factory', 'juteport'],
+  common: ['uplandcotton', 'jutefarm', 'farm', 'flourmill', 'valleyteagarden', 'mine', 'steelworks', 'factory', 'juteport', 'ghat'],
   later: { jutemill: 1856, textiles: 1856, coalplant: 1882 },
   wants: ['Food', 'Textiles', 'Tea', 'Merchandise'],
   homes: {
+    ...indiaPorts,
     jutefarm: [
       'dacca', 'mymensingh', 'comilla', 'sylhet', 'barisal', 'rangpur',
       'siliguri', 'gauhati',
@@ -812,10 +831,6 @@ export const india: Scenario = {
     factory: [
       'calcutta', 'bombay', 'madras', 'cawnpore', 'jamshedpur', 'bangalore',
       'lahore', 'karachi',
-    ],
-    juteport: [
-      'bombay', 'calcutta', 'madras', 'karachi', 'cochin', 'vizagapatam',
-      'chittagong',
     ],
   },
   mainland: true,

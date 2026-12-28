@@ -222,7 +222,7 @@ test('the towns that come later come in their years', () => {
 })
 
 test('a short line earns, meets rivals and reloads', () => {
-  const s = sim.fresh(undefined, 7)
+  const s = sim.fresh(undefined, 6)
   sim.shuffleIndustries(s)
   s.competition = 'friendly'
   const [from, to] = [town('Bombay'), town('Poona')]
