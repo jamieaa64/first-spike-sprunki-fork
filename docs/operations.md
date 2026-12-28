@@ -1015,7 +1015,6 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Industry | Takes | Makes | From |
 | --- | --- | --- | ---: |
 | Farm |  | Grain | the start |
-| Flour mill | Grain | Food | the start |
 | Cattle ranch |  | Livestock | the start |
 | Packing plant | Livestock | Food | the start |
 | Logging camp |  | Timber | the start |
@@ -1034,7 +1033,6 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | Industry | Takes | Makes | From |
 | --- | --- | --- | ---: |
 | Farm |  | Grain | the start |
-| Flour mill | Grain | Food | the start |
 | Logging camp |  | Timber | the start |
 | Coal mine |  | Coal | the start |
 | Cattle ranch |  | Livestock | the start |
