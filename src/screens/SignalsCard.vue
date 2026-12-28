@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Signals, second track, bridges and removal at the chosen square of track.
+// Signals, second track and bridges at the chosen square of track.
 import { computed } from 'vue'
 import { bridgeType, type BridgeKind } from '../rules/bridges'
 import { towerPrice, type Order } from '../rules/signals'
@@ -50,36 +50,6 @@ const spotSignals = computed(() => {
 function setSignal(q: number, order: Order | null) {
   if (sim.setSignal(state, props.spot, q, order)) save()
 }
-const spotStretches = computed(() =>
-  props.spot >= 0
-    ? sim.stretches(state, props.spot).map((lines) => {
-        const [a, b] = lines.find(
-          ([a, b]) => a === props.spot || b === props.spot,
-        )!
-        const q = a === props.spot ? b : a
-        return {
-          q,
-          way: wayTo(props.spot, q),
-          ...sim.removalQuote(state, props.spot, q),
-        }
-      })
-    : [],
-)
-function removeStretch({
-  q,
-  lines,
-  price,
-}: (typeof spotStretches.value)[number]) {
-  if (
-    !confirm(
-      `Take up ${trackMiles(lines)} of track? The land brings ${money(price)}. Building them again costs the full price.`,
-    )
-  )
-    return
-  if (!sim.removeTrack(state, props.spot, q)) return
-  say('Track removed.')
-  save()
-}
 // What a second track would leave out.
 const partly = ({ edges, room }: (typeof spotBlocks.value)[number]) =>
   room.length && edges.some((line) => !line[3] && !room.some((r) => r[0] === line[0] && r[1] === line[1]))
@@ -128,7 +98,7 @@ function doubleBlock(block: (typeof spotBlocks.value)[number]) {
   </p>
   <p v-if="spot < 0" class="tip">
     Choose a piece of track or a station on the map. There you can lay a second
-    track, change a bridge, build a signal tower or take up track.
+    track, change a bridge or build a signal tower.
   </p>
   <template v-else>
     <p v-if="!spotBlocks.length">There is no track on this square.</p>
@@ -170,22 +140,6 @@ function doubleBlock(block: (typeof spotBlocks.value)[number]) {
           Replace with {{ b.name.toLowerCase() }} · {{ money(b.price) }}
         </button>
         <p v-if="b.error">{{ b.error }}</p>
-      </template>
-    </div>
-    <div v-if="spotStretches.length" class="market">
-      <b>Take up track</b>
-      <template v-for="stretch in spotStretches">
-        <p>
-          {{ trackMiles(stretch.lines)
-          }}{{ spotStretches.length > 1 ? ' going ' + stretch.way : '' }}
-        </p>
-        <button
-          :disabled="!!stretch.error"
-          @click="removeStretch(stretch)"
-        >
-          Remove · land brings {{ money(stretch.price) }}
-        </button>
-        <p v-if="stretch.error">{{ stretch.error }}</p>
       </template>
     </div>
     <div v-if="spotSignals.length && state.dispatcher" class="market">

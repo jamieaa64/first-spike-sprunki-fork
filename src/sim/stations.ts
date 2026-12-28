@@ -57,6 +57,7 @@ export function createStations({
   measure,
   trackError,
   addTrack,
+  straightAt,
 }: LandPart &
   CoveragePart &
   StatePart &
@@ -139,6 +140,8 @@ export function createStations({
         ? 'Stations go on your own track.'
         : inTunnel(s, p)
           ? 'No stations in tunnels.'
+          : !straightAt(s.track, p)
+            ? 'Stations go on straight track, away from bends and switches.'
           : townsWithin(p, reach).some((t) => contested(s, t))
             ? crowdedOut
           : s.stations[town] >= 0

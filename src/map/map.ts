@@ -82,6 +82,8 @@ export function launch(
     laying: boolean
     // Laying a second track beside the first.
     doubling: boolean
+    // Choosing track to take up. The edges are what would go.
+    removing: boolean
     // A station or an industry being placed: whether it is a station, where, and
     // how far around it to outline.
     siting: boolean
@@ -734,7 +736,7 @@ export function launch(
       // From far away a square is too small to choose for building, so the
       // first click comes closer.
       if (
-        (plan().building || plan().doubling) &&
+        (plan().building || plan().doubling || plan().removing) &&
         (narrow > 1
           ? camera.zoom < farAway * narrow
           : region && camera.zoom < sheetZoom)
@@ -1045,6 +1047,7 @@ export function launch(
       tunnels,
       steep,
       building,
+      removing,
       siting,
       site,
       reach,
@@ -1206,7 +1209,16 @@ export function launch(
       rect(px(p) - 5, py(p) - 7, 10, 9, '#fef6d9')
       rect(px(p) - 9, py(p) - 11, 18, 4, '#ad391d')
     }
-    for (const edge of edges) rail(edge, true)
+    if (removing) {
+      ctx.beginPath()
+      for (const [a, b] of edges) {
+        ctx.moveTo(px(a), py(a))
+        ctx.lineTo(px(b), py(b))
+      }
+      ctx.strokeStyle = '#e0241a'
+      ctx.lineWidth = Math.max(12, 6 / zoom)
+      ctx.stroke()
+    } else for (const edge of edges) rail(edge, true)
     for (const squares of tunnels)
       for (let i = 1; i < squares.length; i++)
         bore([squares[i - 1], squares[i]], true)

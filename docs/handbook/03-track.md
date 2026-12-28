@@ -8,6 +8,8 @@ On the Build tab, drag from the end of your line or tap the next square. Go back
 
 A line can start and end on any land and can branch off your own track, though not in the middle of a bridge or ferry. Running over your own track again is free. You cannot share or cross a rival’s track.
 
+Track runs straight through a station. Lines turn or branch off outside it, and a new station needs a straight piece of track or the end of a line.
+
 A square of a town costs more to build on than open country, and a city square most. A line that stops at the edge of a town is cheaper, and a station there serves the squares in its area.
 
 ## Hills and grades
@@ -42,9 +44,9 @@ Second track on the Build tab lays another track beside yours, square by square.
 
 With signals on, double track lets two trains into a block, and lets trains meet. Trestles, tunnels and ferries keep one track.
 
-## Taking track up
+## Removing track
 
-Choose a piece of track on the Signals tab to remove a stretch. You get back only the value of the land, about a third of the price of plain track there.
+Press Build track above the map, then Remove track, and choose a piece of your track. The part marked red goes, up to the next station, tower, switch or end of the line. You get back only the value of the land, about a third of the price of plain track there.
 
 Track stays while a train needs it.
 

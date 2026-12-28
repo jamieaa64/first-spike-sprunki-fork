@@ -65,3 +65,27 @@ test('a large station may not overlap its neighbor', () => {
   assert.match(sim.stationQuote(s, line[1], 3).error, /Too close/)
   assert.equal(sim.stationQuote(s, line[1], 2).error, '')
 })
+
+test('track runs straight through a station', () => {
+  const s = sim.fresh(6000000)
+  const p = cell(6, 6)
+  assert.ok(sim.layTrack(s, [cell(5, 6), p]))
+  assert.ok(sim.placeStation(s, p, 1))
+  for (const q of [cell(6, 7), cell(7, 7), cell(7, 5), cell(5, 7)])
+    assert.match(sim.trackQuote(s, [p, q]).error, /straight through a station/)
+  // A line may not turn at it on the way past either.
+  assert.match(sim.trackQuote(s, [cell(7, 6), p, cell(6, 7)]).error, /straight/)
+  assert.ok(sim.layTrack(s, [p, cell(8, 6)]))
+  // Nothing more fits there, but a line can branch off beside it.
+  assert.match(sim.trackQuote(s, [p, cell(6, 7)]).error, /straight/)
+  assert.ok(sim.layTrack(s, [cell(7, 6), cell(7, 8)]))
+  assert.doesNotThrow(() => sim.restore(JSON.stringify(s)))
+})
+
+test('a station needs straight track or the end of a line', () => {
+  const s = sim.fresh(6000000)
+  assert.ok(sim.layTrack(s, [cell(4, 6), cell(6, 6), cell(6, 8)]))
+  assert.match(sim.stationQuote(s, cell(6, 6), 1).error, /straight track/)
+  assert.equal(sim.stationQuote(s, cell(5, 6), 1).error, '')
+  assert.equal(sim.stationQuote(s, cell(6, 8), 1).error, '')
+})

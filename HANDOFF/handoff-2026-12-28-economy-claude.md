@@ -25,6 +25,9 @@
 - **Phone:** held upright, the map was a thin strip and an empty band stood above every page. Both are fixed, and the tools fade at the edge to show there are more. Held sideways, every tool fits.
 - The docs, handbook and atlas match the game.
 
+- **Removing track** is in the Build track panel, as a switch between Lay track and Remove track. The map marks in red what would go. It is no longer on the Signals tab. The owner asked for it there and not as a button above the map.
+- **Track runs straight through the player's stations.** No bends or branches at one, whether the track or the station comes first (`straightAt` in `src/sim/track.ts`). Rivals' own lines do not follow this rule.
+
 Already live from earlier the same day: the source sorted into folders, and the **Industry** button for paying for an industry at any suitable place.
 
 ## For whoever changes the code

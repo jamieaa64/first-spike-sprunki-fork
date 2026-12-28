@@ -51,7 +51,7 @@ test('a large station away from a town serves it under its name', () => {
 test('riders and pay follow the station, not the middle of the town', () => {
   const s = sim.fresh(6000000)
   const p = cell(7, 6)
-  assert.ok(sim.layTrack(s, line))
+  assert.ok(sim.layTrack(s, [line[0], cell(6, 6), cell(8, 6), line[1]]))
   assert.ok(sim.placeStation(s, p, 2))
   assert.equal(s.stations[mill], p)
   // The larger area takes in all four of its squares.

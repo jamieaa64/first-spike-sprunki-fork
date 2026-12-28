@@ -103,6 +103,21 @@ export function createTrack({
     )
   }
 
+  // Track runs straight through a station (R, trackmap.ml). At most two pieces meet
+  // there, one opposite the other, so lines branch off outside it.
+  function straightAt(lines: readonly (Edge | Track)[], p: number) {
+    const ends = lines.flatMap(([a, b]) => (a === p ? [b] : b === p ? [a] : []))
+    return ends.length < 2 || (ends.length === 2 && ends[0] + ends[1] === 2 * p)
+  }
+
+  // Whether new track would bend or branch at one of the player's stations.
+  const bendsAtStation = (s: State, edges: Edge[]) => {
+    const lines = [...s.track, ...edges]
+    return [...new Set(edges.flat())].some(
+      (p) => s.stations.includes(p) && !straightAt(lines, p),
+    )
+  }
+
   const rivalLines = (s: State) =>
     s.rivals.flatMap((rival) => rival.routes.flatMap((route) => route.edges))
 
@@ -402,6 +417,9 @@ export function createTrack({
         : [points[0], points.at(-1)!].some(water)
           ? 'Start and finish on land.'
           : trackError(s, points, line, bridge) ||
+            (bendsAtStation(s, line.edges)
+              ? 'Track runs straight through a station. Turn or branch off outside it.'
+              : '') ||
             (!line.cost
               ? 'There is already track here.'
               : budgetError(s, line.cost, Math.max(0, 2 - stationCount(s))))
@@ -553,6 +571,7 @@ export function createTrack({
 
   return {
     trespass,
+    straightAt,
     plainCost,
     landCost,
     edgeCost,

@@ -179,8 +179,8 @@ const first: Lesson = {
     {
       id: 'extend',
       title: 'Reach the next town',
-      what: 'Press Back to the map. The paper mill now has paper. Lay track from Mill Creek to Fairfield and put a depot at Fairfield.',
-      why: 'Fairfield buys paper. Kingsport buys it too, but that line is longer, dearer and crosses the river.',
+      what: 'Press Back to the map. The paper mill now has paper. Lay track to Fairfield, starting on your line just short of the station at Mill Creek, and put a depot at Fairfield.',
+      why: 'Track runs straight through a station, so lines turn or branch off outside it. Fairfield buys paper. Kingsport buys it too, but that line is longer, dearer and crosses the river.',
       mark: tool('Build track'),
       squares: towns(mill, fairfield),
       done: (g) => linked(g, mill, fairfield) || linked(g, mill, kingsport),
@@ -361,7 +361,7 @@ const money: Lesson = {
     const { sim, state, at, order } = railway(1_400_000)
     order(sim.sellBond(state))
     // A line begun toward Kingsport and never finished.
-    order(sim.layTrack(state, [at[mill], sim.cell(15, 9)]))
+    order(sim.layTrack(state, [at[mill], sim.cell(10, 8), sim.cell(14, 8), sim.cell(15, 9)]))
     order(sim.dispatch(state, shuttle(pine, mill, 'Paper'), 'american'))
     sim.tick(state, 11)
     const hoppers = Array<'Grain'>(4).fill('Grain')
@@ -429,11 +429,11 @@ const money: Lesson = {
     {
       id: 'spur',
       title: 'Take up unused track',
-      what: 'A line runs east from Mill Creek and stops short. On the map press Signals, tap a ringed square, then press Remove.',
+      what: 'A line runs east from Mill Creek and stops short. Press Build track above the map, then Remove track on the card beside it. Tap the ringed square and press Remove this track.',
       why: 'Track costs upkeep, used or not. Its land brings back part of the price.',
-      mark: ['.card button', 'Remove'],
-      way: [tool('Signals')],
-      squares: (g) => [g.sim.cell(12, 8), g.sim.cell(15, 9)],
+      mark: ['.card button', 'Remove this track'],
+      way: [['.card button', 'Remove track'], tool('Build track')],
+      squares: (g) => [g.sim.cell(15, 9)],
       done: (g) => !g.state.track.some((line) => line.slice(0, 2).includes(g.sim.cell(15, 9))),
       after: 'The line is gone, and the land is sold.',
     },

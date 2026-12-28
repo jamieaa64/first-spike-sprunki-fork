@@ -1278,7 +1278,7 @@ It is very slow: about 10 mph, whatever engine is aboard. Use it where the way a
 
 ### Hills and grades
 
-You lay every square of a line on the **Build** tab. Drag from the end of the line, tap the next square, or hold Shift with a direction key. Going back over the line takes it up. Nothing is paid until you press Build track. A line can start and end on any land, and can branch off your own track, though not in the middle of a bridge or ferry: Build answers "Track cannot branch off on a bridge or ferry." Until your first train runs, the game keeps back the price of an engine and of any depots you still need.
+You lay every square of a line on the **Build** tab. Drag from the end of the line, tap the next square, or hold Shift with a direction key. Going back over the line takes it up. Nothing is paid until you press Build track. A line can start and end on any land, and can branch off your own track, though not in the middle of a bridge or ferry: Build answers "Track cannot branch off on a bridge or ferry." Track runs straight through your stations: at most two pieces meet at one, opposite each other, and a new station cannot go on a bend or switch. Lines turn or branch off from the next square. Rivals' own lines do not follow this rule. Until your first train runs, the game keeps back the price of an engine and of any depots you still need.
 
 Trains slow down on every climb and lose nothing on the level or going down (M 51). While you survey, the numbers on the map are heights. One step up over one tile is a grade of 1%, and a diagonal is a little gentler. Bridges are level.
 
@@ -1301,7 +1301,7 @@ Mountains are the steepest ground. They cost no more to build on, but trains los
 
 ### Taking up track
 
-Choose a piece of track on the **Signals** tab to remove it. A whole stretch goes at once, up to the next station, tower, switch or end of the line. As in the original (M 54), you get back only the value of the land: a third of what plain track costs there [today](#the-economy). Bridges, tunnels and second tracks bring nothing.
+Press **Build track** above the map, then **Remove track** in its panel, and choose a piece of your track. The map marks in red what would go. Where several stretches meet, choose which way. A whole stretch goes at once, up to the next station, tower, switch or end of the line. As in the original (M 54), you get back only the value of the land: a third of what plain track costs there [today](#the-economy). Bridges, tunnels and second tracks bring nothing.
 
 Track stays while a train is on its way over it, while a train's route has no other way, or while its bridge is washed out. The panel names the train. Stations stay when their track goes. A tower goes with the last of its track.
 

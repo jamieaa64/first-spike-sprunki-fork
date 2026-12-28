@@ -70,7 +70,8 @@ test('the first railroad, with room for one mistake', () => {
   assert.ok(sim.dispatch(state, shuttle(0, 1, 'Passengers'), 'american'))
   read('earns', () => Object.assign(game, { tab: 'trains', train: 1 }))
   step('extend', () => {
-    assert.ok(sim.layTrack(state, [P[1], P[2]]))
+    assert.equal(sim.layTrack(state, [P[1], P[2]]), false)
+    assert.ok(sim.layTrack(state, [sim.cell(8, 6), sim.cell(8, 8), P[2]]))
     assert.ok(sim.placeStation(state, P[2], 1))
   })
   step('paper', () => {
@@ -98,7 +99,7 @@ test('Kingsport can be reached instead, after waiting for the money', () => {
   sim.placeStation(state, P[0], 1)
   sim.dispatch(state, shuttle(0, 1, 'Timber'), 'american')
   run(() => state.markets[1].delivered.Timber)
-  assert.ok(sim.layTrack(state, [P[1], P[3]]))
+  assert.ok(sim.layTrack(state, [P[1], sim.cell(10, 8), sim.cell(14, 8), P[3]]))
   assert.ok(sim.placeStation(state, P[3], 1))
   assert.ok(sim.dispatch(state, shuttle(1, 3, 'Paper'), 'american'))
 })

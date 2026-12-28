@@ -96,6 +96,7 @@ import BooksPage from './screens/BooksPage.vue'
 import RivalsPage from './screens/RivalsPage.vue'
 import SharesPage from './screens/SharesPage.vue'
 import SignalsCard from './screens/SignalsCard.vue'
+import RemoveCard from './screens/RemoveCard.vue'
 import StationDetail from './screens/StationDetail.vue'
 import Stepper from './screens/Stepper.vue'
 import TownCard from './screens/TownCard.vue'
@@ -791,10 +792,19 @@ function useEngine(id: string) {
 const surveying = computed(() => tab.value === 'build')
 // What is being built.
 const tools = { track: 'Build track', double: 'Second track', station: 'Station', industry: 'Industry' }
-const tool = ref<keyof typeof tools>('track')
+// Removing track is the other half of Build track, chosen on its card.
+type Building = keyof typeof tools | 'remove'
+const tool = ref<Building>('track')
 const laying = computed(() => surveying.value && tool.value === 'track')
 const siting = computed(() => surveying.value && tool.value === 'station')
 const doubling = computed(() => surveying.value && tool.value === 'double')
+const removing = computed(() => surveying.value && tool.value === 'remove')
+// The stretches of track at the chosen square, and the one marked to go.
+const stretches = computed(() =>
+  removing.value && spot.value >= 0 ? sim.stretches(state, spot.value) : [],
+)
+const branch = ref(0)
+watch([spot, tool], () => (branch.value = 0))
 // Paying for an industry: the place the player chose, and what could go there.
 const founding = computed(() => surveying.value && tool.value === 'industry')
 const plot = ref(-1)
@@ -1324,7 +1334,7 @@ function donePicking() {
 // Two stations that the last work joined, to offer a train for.
 const joinedBy = ref<[a: number, b: number] | null>(null)
 // The building tools stand in one row with the others.
-function build(id: keyof typeof tools) {
+function build(id: Building) {
   if (tab.value !== 'build') show('build')
   tool.value = id
   joinedBy.value = null
@@ -1624,6 +1634,11 @@ function choose(p: number) {
     else plan.value = [...plan.value, { town: i, cars: [], wait: 'none' }]
     return
   }
+  if (removing.value) {
+    spot.value = onTrack(p) ? p : -1
+    if (spot.value < 0) message.value = 'Choose a piece of your own track.'
+    return
+  }
   if (siting.value) {
     // Anywhere in a station's area chooses that station.
     stationSpot.value = i >= 0 && state.stations[i] >= 0 ? state.stations[i] : p
@@ -1673,7 +1688,13 @@ function construct() {
 function nextSpot(path: number[]) {
   const open = path.filter((p) => {
     const i = near(p)
-    return i >= 0 && state.stations[i] < 0 && !towns.value[i].hidden && !sim.water(p)
+    return (
+      i >= 0 &&
+      state.stations[i] < 0 &&
+      !towns.value[i].hidden &&
+      !sim.water(p) &&
+      sim.straightAt(state.track, p)
+    )
   })
   const last = open.at(-1)
   if (last === undefined) return -1
@@ -2131,7 +2152,7 @@ onMounted(() => {
       square: square.value,
       points: drawing.value
         ? points.value
-        : choosing.value && spot.value >= 0
+        : (choosing.value || removing.value) && spot.value >= 0
           ? [spot.value]
           : [],
       tunnels: laying.value ? quote.value.tunnels : [],
@@ -2140,7 +2161,8 @@ onMounted(() => {
         ? quote.value.edges
         : doubling.value
           ? second.value.lines.map(([a, b]): [number, number] => [a, b])
-          : [],
+          : (stretches.value[branch.value] ?? []).map(([a, b]): [number, number] => [a, b]),
+      removing: removing.value,
       building: laying.value || siting.value,
       laying: laying.value,
       doubling: doubling.value,
@@ -2340,8 +2362,8 @@ onUnmounted(() => {
         <button
           v-for="(name, id) in tools"
           :key="id"
-          :class="{ on: surveying && tool === id }"
-          :aria-pressed="surveying && tool === id"
+          :class="{ on: surveying && (tool === id || (removing && id === 'track')) }"
+          :aria-pressed="surveying && (tool === id || (removing && id === 'track'))"
           @click="build(id)"
         >
           {{ name }}
@@ -2708,6 +2730,20 @@ onUnmounted(() => {
                 <button @click="startService(joinedBy[0], joinedBy[1])">Plan a train</button>
               </p>
               <p v-if="hint && !state.trains.length" class="tip">{{ hint }}</p>
+              <div v-if="tool === 'track' || removing" class="buyers" role="group" aria-label="Track">
+                <button
+                  v-for="[id, name] in [
+                    ['track', 'Lay track'],
+                    ['remove', 'Remove track'],
+                  ] as const"
+                  :key="id"
+                  :class="{ on: tool === id }"
+                  :aria-pressed="tool === id"
+                  @click="build(id)"
+                >
+                  {{ name }}
+                </button>
+              </div>
               <template v-if="siting && upgrading >= 0 && stationSpot >= 0">
                 <h2>
                   {{ towns[upgrading].name }}
@@ -2831,6 +2867,13 @@ onUnmounted(() => {
                   </p>
                 </div>
               </template>
+              <RemoveCard
+                v-else-if="removing"
+                v-model:branch="branch"
+                :spot="spot"
+                :stretches="stretches"
+                @removed="spot = -1"
+              />
               <template v-else-if="doubling">
                 <h2>Lay a second track</h2>
                 <p v-if="!points.length">Start anywhere on your own track.</p>

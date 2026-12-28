@@ -118,7 +118,7 @@ Track can run anywhere on land and branch off the player's own line. A station o
 
 - A line is priced as a whole and paid for when the player presses Build track. R charges for each piece as it is laid.
 - A station can stand on any square of the player's track, as in the original, as long as its area does not overlap another's (M 56–58). As in the original, it takes in the village and city squares inside its area and nothing of a town outside it. A depot's area is 3 × 3 squares, a station's 5 × 5 and a terminal's 7 × 7. The rule follows the manual on station areas, the owner's recollection and the [local display](original-play-notes.md) of the original. Fares follow the distance between the stations.
-- R asks for straight track under a station. We allow bends and switches.
+- R asks for straight track under a station, and so do we since December 28, 2026. Bends and switches go outside it. Rivals' lines may still turn at their stations.
 
 ### Tunnels
 
