@@ -105,20 +105,20 @@ export function createCoverage(
   const centers = towns.map(({ p }) => p)
 
   // The land, with the towns that some kinds keep to, those that are there yet.
-  const settledLand = (people: number[]) =>
-    scenario.homes
-      ? {
-          ...land,
-          homes: Object.fromEntries(
-            Object.entries(scenario.homes).map(([kind, ids]) => [
-              kind,
-              towns.flatMap(({ id, p }, i) =>
-                ids.includes(id) && people[i] ? [p] : [],
-              ),
-            ]),
+  const settledLand = (people: number[]) => ({
+    ...land,
+    settled: towns.flatMap(({ p }, i) => (people[i] ? [p] : [])),
+    homes:
+      scenario.homes &&
+      Object.fromEntries(
+        Object.entries(scenario.homes).map(([kind, ids]) => [
+          kind,
+          towns.flatMap(({ id, p }, i) =>
+            ids.includes(id) && people[i] ? [p] : [],
           ),
-        }
-      : land
+        ]),
+      ),
+  })
 
   // The industries of a region, and the seed that follows. A trade that has been
   // shrinking for years has fewer left.

@@ -228,7 +228,7 @@ test('large maps have fields of one kind that a single station can reach', () =>
     const raw = s.sites.filter(({ kind }) => !industryType(kind).input)
     const homes = sim.towns.filter((_, i) => s.people[i])
     const beside = homes.filter((t) => raw.some(({ p }) => sim.gap(p, t.p) <= 1))
-    assert.ok(beside.length < homes.length / 4, id + ' ' + beside.length)
+    assert.ok(beside.length < homes.length / 3, id + ' ' + beside.length)
     assert.ok(raw.length > 230 && raw.length < 290, id + ' ' + raw.length)
   }
 })

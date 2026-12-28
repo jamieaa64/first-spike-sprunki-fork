@@ -1028,7 +1028,7 @@ New kinds of industry arrive over the years. Each map has its own, in the years 
 | Power plant | | | 1882 | 1892 | |
 | Automobile plant | Steel | Automobiles | 1908 | 1915 | |
 
-Harbors and river landings buy grain and coal, even with no town in reach. Harbors stand at the edge of the sea or a lake, and also bring in merchandise. Landings stand beside a river and send nothing by rail. A power plant stands in or near a city, buys coal, oil and timber, and sends nothing by rail.
+Harbors and river landings buy grain and coal, even with no town in reach. Both stand close to a city, near enough for one terminal to reach both. Harbors stand at the edge of the sea or a lake, and also bring in merchandise. Landings stand beside a river and send nothing by rail. A power plant stands in or near a city, buys coal, oil and timber, and sends nothing by rail.
 
 Kinds of the same year arrive together in January, never before the third year of a game, and the news names a place for each. A small map gets one of each and a region gets several. Mills stand more than three tiles from their suppliers and buyers. If there is no room, they try again the next January. After that they open, close and change like the others.
 

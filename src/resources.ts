@@ -14,6 +14,8 @@ type Land = {
   // Kinds that keep to one part of the map, with the squares of the towns there
   // that have been founded. Other kinds can go anywhere.
   homes?: Record<string, number[]>
+  // The squares of all towns that have been founded.
+  settled: number[]
 }
 // The share of cities that begin with a works, with a farm, camp or mine on their
 // edge, and, each of two times, with one a short way off, which may be a field.
@@ -47,6 +49,11 @@ export const highGround = 3
 // Harbors stand at the edge of the sea and landings at that of a river, each at
 // least this far from the next of its kind.
 const portGap = 8
+// They serve a city, so one stands this near, within reach of the same terminal.
+const portReach = 3
+// How many of each kind there are, as far as the coast and the cities allow. The
+// original's western map has 12 harbors.
+const ports = 12
 const isPort = ({ land }: Pick<Industry, 'land'>) =>
   land === 'coast' || land === 'river'
 // Whether another of this kind is too close, by its distance.
@@ -83,7 +90,7 @@ export const atHome = (
 export function suited(
   { id, land }: Pick<Industry, 'id' | 'land'>,
   p: number,
-  { cols, rows, height, sea, river, homes }: Omit<Land, 'water'>,
+  { cols, rows, height, sea, river, homes, settled }: Omit<Land, 'water'>,
 ) {
   if (!atHome({ id }, p, { cols, homes })) return false
   if (!land) return true
@@ -91,6 +98,14 @@ export function suited(
     return height(p) >= highGround === (land === 'high')
   const wet = land === 'coast' ? sea : river
   const [col, row] = [p % cols, Math.floor(p / cols)]
+  if (
+    !settled.some(
+      (q) =>
+        Math.max(Math.abs((q % cols) - col), Math.abs(Math.floor(q / cols) - row)) <=
+        portReach,
+    )
+  )
+    return false
   for (let j = Math.max(0, row - 1); j <= Math.min(rows - 1, row + 1); j++)
     for (let i = Math.max(0, col - 1); i <= Math.min(cols - 1, col + 1); i++)
       if (wet(j * cols + i)) return true
@@ -257,10 +272,13 @@ export function dealResources(
   // them. Harbors and landings would seldom turn up in open country.
   const raws = [...(common ?? commonRaws()), ...late].filter((kind) => !isWorks(kind))
   for (const kind of raws) {
-    let left = homeProducers - sites.filter((site) => site.kind === kind.id).length
+    const port = isPort(kind)
+    let left =
+      (port ? ports : homeProducers) -
+      sites.filter((site) => site.kind === kind.id).length
     for (const { p } of shuffled) {
       if (left <= 0) break
-      if (scatter(p, 2, 7, kind) >= 0) left--
+      if (scatter(p, 2, port ? portReach : 7, kind) >= 0) left--
     }
   }
   const settled = towns.map(({ p }) => p)

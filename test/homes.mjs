@@ -46,6 +46,10 @@ test('industries stand where they belong, at the start and years later', () => {
           assert.ok(atHome(type, p, { cols, homes }), label + ' ' + kind)
           if (type.land !== 'coast' && type.land !== 'river') continue
           assert.ok(touches(p, type.land === 'coast' ? '~' : '='), label + ' ' + kind)
+          assert.ok(
+            sim.towns.some((t, i) => s.people[i] && sim.gap(p, t.p) <= 3),
+            label + ' ' + kind + ' far from a city',
+          )
           // Harbors and landings never stand side by side.
           for (const other of s.sites)
             if (other.p !== p && other.kind === kind)
