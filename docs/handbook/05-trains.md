@@ -4,7 +4,7 @@
 
 ## Stops and cars
 
-A route has two to four stops, and a train pulls up to eight cars. Each stop lists the cars the train leaves with. No list means keep the same cars. A car you add joins at every stop with a list, so it stays on all the way round. Remove it at a stop to leave it there. Choose No cars at a stop, or Remove all cars, to leave with none; loaded cars stay aboard until they are delivered.
+A route has two to four stops, and a train pulls up to eight cars. Each stop lists the cars the train leaves with. No list means keep the same cars. A car you add at one stop changes only that stop’s list. To bring it along from another stop, add it there too. Choose No cars at a stop, or Remove all cars, to leave with none; loaded cars stay aboard until they are delivered.
 
 A train stands at each stop to unload and load, so short lines spend much of their time at stations. Longer lines get more running out of each train.
 
