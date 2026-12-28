@@ -9,8 +9,10 @@ import {
   provide,
   ref,
 } from 'vue'
-import { createSimulation, type Simulation } from './sim/sim'
-import { live, through } from './screens/live'
+import { createSimulation } from './sim/sim'
+import { monthName, useRailway } from './screens/railway.ts'
+import { useKeeping } from './screens/keeping.ts'
+import { useClock } from './screens/clock.ts'
 import TrainStrip from './screens/TrainStrip.vue'
 import HeaderBar from './screens/HeaderBar.vue'
 import { picture } from './map/cargo-icons'
@@ -28,14 +30,11 @@ import Handbook from './screens/Handbook.vue'
 import { tabHelp } from './screens/handbook.ts'
 import Intro from './screens/Intro.vue'
 import { sounds } from './screens/sound'
-import { fileName, largest, readFile } from './saving/files'
 import { solemn } from './rules/surprises'
-import { isSteam, profile } from './engines/locomotives'
 import CareerScore from './screens/CareerScore.vue'
-import { career, type Level } from './rules/career.ts'
+import { career } from './rules/career.ts'
 import { catalog, type Stock } from './engines/engines'
 import { miles } from './rules/units'
-import type { Traffic } from './rules/pay'
 import {
   date,
   embezzled,
@@ -46,7 +45,7 @@ import {
   normalClimate,
   pace,
 } from './rules/finance'
-import { scenarios, startingIn } from './maps/scenarios'
+import { scenarios } from './maps/scenarios'
 import { launch, viewSize, type MapTarget } from './map/map'
 import { board, squareInfo } from './map/board'
 import { useScenes } from './screens/scenes.ts'
@@ -55,14 +54,12 @@ import Arrivals from './screens/Arrivals.vue'
 import RailwayMoment from './screens/RailwayMoment.vue'
 import Newspaper from './screens/Newspaper.vue'
 import Lesson from './screens/Lesson.vue'
-import { lessonOf } from './screens/lesson.ts'
 import MapNotices from './screens/MapNotices.vue'
 import SquareKey from './screens/SquareKey.vue'
 import { noticesKey, useNotices } from './screens/notices.ts'
 import { usePaper } from './screens/paper.ts'
 import { useFit } from './screens/fit.ts'
 import {
-  clockSpeed,
   isPage,
   pageOf,
   pages,
@@ -89,8 +86,7 @@ import TownCard from './screens/TownCard.vue'
 import TrainCard from './screens/TrainCard.vue'
 import ResourceLegend from './map/ResourceLegend.vue'
 import Chain from './screens/Chain.vue'
-import { copies, keepCopy, type Copy } from './saving/copies'
-import { collected, linked } from './saving/carry'
+import { linked } from './saving/carry'
 import { called as calledIn } from './rules/iron'
 import {
   type Cargo,
@@ -100,140 +96,49 @@ import {
   tradeOf,
   turnsOf,
 } from './rules/market'
-const request = new URLSearchParams(location.search)
-const wholeMap =
-  scenarios.find((s) => s.id === request.get('scenario')) ?? scenarios[0]
-// The year a saved railway began in, or the one asked for in the address.
-function firstYear() {
-  try {
-    const { start } = JSON.parse(localStorage.getItem(wholeMap.id + ':save')!)
-    if (start) return Number(start)
-  } catch {
-    // The save is missing or damaged. Restoring it reports the damage.
-  }
-  return Number(request.get('start'))
-}
-const scenario = startingIn(wholeMap, firstYear())
-const engineRoom = createSimulation(scenario)
-// Chosen before a new game, as in the original.
-const rivalry = ref<Competition>('friendly')
+const game = useRailway()
+const { scenario, engineRoom, rivalry, mostRivals, difficulty, complex, railway, state, sim } = game
+// Paused at first, so there is time to look at the map.
+const speed = ref(0)
+const message = ref('')
+const {
+  saved,
+  blocked,
+  elsewhere,
+  unreadable,
+  playHere,
+  save,
+  earlier,
+  listCopies,
+  copyYear,
+  restoreCopy,
+  described,
+  underWay,
+  openRailway,
+  nextMap,
+  switchMap,
+  saveFile,
+  loadFile,
+  filed,
+  carried,
+  noteCarried,
+  sending,
+  describe,
+  receive,
+  learn,
+  begin,
+  reset,
+  watchPage,
+  leavePage,
+} = useKeeping({ game, speed, message, closeMenu, clearScreen })
 const competitionNames: Record<Competition, string> = {
   off: 'No rivals',
   friendly: 'Friendly rivals',
   cutthroat: 'Cutthroat rivals',
 }
-const mostRivals = ref(scenario.rivals)
-const difficulty = ref<Level>('branch')
-const complex = ref(true)
-// The year the next new game begins in.
-const begins = ref(scenario.year)
-const newGame = (engineRoom: Simulation) => {
-  const s = engineRoom.fresh(undefined, Math.floor(Math.random() * 2 ** 32))
-  s.complex = complex.value
-  // The worked examples and browser checks use the maps as they were drawn.
-  if (request.get('layout') !== 'standard') engineRoom.shuffleIndustries(s)
-  s.competition = rivalry.value
-  s.mostRivals = Math.min(mostRivals.value, engineRoom.scenario.rivals)
-  engineRoom.setLevel(s, difficulty.value)
-  return s
-}
-const key = scenario.id + ':save'
-// The clock and the map use the railway itself. The rest of the screen reads it
-// through `state`, which is refreshed a few times a second and after each order.
-const railway = newGame(engineRoom)
-const link = live(railway)
-const { view: state, refresh } = link
-const sim = through(
-  engineRoom,
-  link,
-  [
-    'dispatch',
-    'reroute',
-    'send',
-    'replaceEngine',
-    'nameTrain',
-    'retire',
-    'pause',
-    'layTrack',
-    'placeStation',
-    'buildTower',
-    'buildShop',
-    'buildAmenity',
-    'buildEngineShop',
-    'enlarge',
-    'doubleTrack',
-    'doubleAlong',
-    'upgradeBridge',
-    'removeTrack',
-    'setSignal',
-    'setDispatcher',
-    'invest',
-    'nameRailroad',
-    'endCareer',
-    'embezzle',
-    'sellBond',
-    'repayBond',
-    'refinance',
-    'repayRivalBond',
-    'declareBankruptcy',
-    'acceptOffer',
-    'tradeStock',
-    'tender',
-    'takeCash',
-    'orderTrack',
-  ],
-)
-const { networks, near } = sim
-// Paused at first, so there is time to look at the map.
-const speed = ref(0),
-  saved = ref(true),
-  blocked = ref(false)
-let unreadable = false
-try {
-  const raw = localStorage.getItem(key)
-  unreadable = raw !== null
-  if (raw) Object.assign(railway, engineRoom.restore(raw))
-} catch {
-  blocked.value = true
-  saved.value = false
-}
-// Two tabs with the same map would save over each other, so the one opened last
-// has it. The other stops, and leaves the save alone.
-const elsewhere = ref(false)
-const tabs = 'BroadcastChannel' in window ? new BroadcastChannel('first-spike') : null
-const claim = (id: string) => tabs?.postMessage(id)
-if (tabs)
-  tabs.onmessage = ({ data }) => {
-    if (data !== scenario.id || elsewhere.value) return
-    elsewhere.value = blocked.value = true
-    speed.value = 0
-  }
-claim(scenario.id)
-const playHere = () => location.reload()
-// A page brought back by the Back button is as old as when it was left.
-function revive(event: PageTransitionEvent) {
-  if (event.persisted) location.reload()
-}
-// Asks the browser not to clear the save when it runs out of room. Asked at a
-// click and only with a railway to lose, since some browsers ask the player.
-async function hold() {
-  if (!state.track.length) return
-  window.removeEventListener('click', hold)
-  try {
-    if (!(await navigator.storage.persisted())) await navigator.storage.persist()
-  } catch {
-    // The save stays as safe as it was.
-  }
-}
-rivalry.value = state.competition
-mostRivals.value = state.mostRivals ?? scenario.rivals
-complex.value = state.complex
-difficulty.value = state.level
-const { money } = sim
+const { money, networks, near } = sim
 const year = computed(() => sim.year(state))
 const shop = computed(() => catalog(year.value, sim.stock))
-const monthName = ({ year, month }: { year: number; month: number }) =>
-  new Date(2000, month).toLocaleString('en-US', { month: 'long' }) + ' ' + year
 const today = computed(() => {
   return monthName(date(state.calendar, state.time))
 })
@@ -291,8 +196,7 @@ const tab = ref<
     | 'shares'
     | 'signals'
     | 'rivals'
-  >(state.trains.length ? 'inspect' : 'build'),
-  message = ref('')
+  >(state.trains.length ? 'inspect' : 'build')
 const selectedId = ref<number | undefined>(state.trains[0]?.id)
 const selected = computed(() =>
   state.trains.find((t) => t.id === selectedId.value),
@@ -400,293 +304,6 @@ function closeMenu() {
   } catch {
     // Without storage it plays again next time.
   }
-}
-// Earlier copies, for the menu. A browser may have no room for them.
-const earlier = ref<Copy[]>([])
-async function listCopies() {
-  earlier.value = await copies().catch(() => [])
-}
-listCopies()
-// Copies the railway saved on a map, if there is one worth it. Returns whether
-// the player may go on and replace it.
-async function setAside(id: string) {
-  // One that cannot be read is kept apart, by `reset`.
-  if (id === scenario.id && unreadable && blocked.value) return true
-  const s = storedOn(id)
-  if (!s) return true
-  try {
-    await keepCopy({ ...described(s), map: id, why: 'replaced', data: JSON.stringify(s) })
-    return true
-  } catch {
-    return confirm('This browser cannot keep a copy of your present railway. Replace it anyway?')
-  }
-}
-const described = (s: typeof railway) => ({
-  name: s.name,
-  when: monthName(date(s.calendar, s.time)),
-})
-// One copy as each year begins.
-let copied = sim.year(state)
-function copyYear() {
-  const now = sim.year(state)
-  if (now === copied) return
-  copied = now
-  if (now > scenario.year && state.track.length)
-    keepCopy({
-      ...described(railway),
-      map: scenario.id,
-      why: 'year',
-      data: JSON.stringify(railway),
-    }).catch(() => {
-      // The next year tries again. The railway itself is saved as usual.
-    })
-}
-async function restoreCopy(key: number) {
-  const copy = earlier.value.find((c) => c.key === key)
-  if (copy)
-    await replaceWith(
-      copy.data,
-      (title) => `Go back to ${copy.when} in ${title}? Your present railway there is kept as a copy.`,
-      'This copy was made by another version of the game and cannot be opened.',
-    )
-}
-// The railway saved on a map, unless there is none or nothing has been done.
-function storedOn(id: string): typeof railway | null {
-  try {
-    const s = JSON.parse(localStorage.getItem(id + ':save')!)
-    return s && (s.time || s.track.length) ? s : null
-  } catch {
-    return null
-  }
-}
-// The railways under way, this map's first.
-function underWay() {
-  return scenarios
-    .flatMap(({ id, title }) => {
-      const s = storedOn(id)
-      return s ? [{ id, title, year: date(s.calendar, s.time).year }] : []
-    })
-    .sort((a, b) => +(b.id === scenario.id) - +(a.id === scenario.id))
-}
-function openRailway(id: string) {
-  closeMenu()
-  if (id === scenario.id) return
-  save()
-  visit(id)
-}
-function visit(id: string, start?: number) {
-  const url = new URL(location.href)
-  url.searchParams.set('scenario', id)
-  if (start) url.searchParams.set('start', String(start))
-  else url.searchParams.delete('start')
-  location.assign(url)
-}
-// Keeps a copy of this railway as a file.
-function saveFile() {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(railway)], { type: 'application/json' }),
-  )
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName(railway)
-  link.click()
-  noteFile(scenario.id, described(railway).when)
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
-}
-// How far the railway had come when it was last saved to a file, for the menu.
-const filedKey = (id: string) => id + ':filed'
-const filed = ref('')
-// When the railway was sent to another device, so that the player does not go on
-// with the older of the two by mistake.
-const carriedKey = (id: string) => id + ':carried'
-const carried = ref('')
-function readNote() {
-  try {
-    filed.value = localStorage.getItem(filedKey(scenario.id)) ?? ''
-    carried.value = localStorage.getItem(carriedKey(scenario.id)) ?? ''
-  } catch {
-    filed.value = carried.value = ''
-  }
-}
-readNote()
-// Another railway on the map has no file yet, and has not been sent anywhere.
-function noteFile(id: string, when = '') {
-  try {
-    if (when) localStorage.setItem(filedKey(id), when)
-    else {
-      localStorage.removeItem(filedKey(id))
-      localStorage.removeItem(carriedKey(id))
-      // Nor does a lesson go on with another railway.
-      localStorage.removeItem(id + ':lesson')
-    }
-  } catch {
-    // The menu then says that there is no file.
-  }
-  readNote()
-}
-function noteCarried(when: string) {
-  carried.value = when
-  try {
-    if (when) localStorage.setItem(carriedKey(scenario.id), when)
-    else localStorage.removeItem(carriedKey(scenario.id))
-  } catch {
-    // The reminder lasts as long as the page.
-  }
-}
-const aboutRailway = (title: string, s: typeof railway) =>
-  [title, described(s).when, s.trains.length === 1 ? '1 train' : `${s.trains.length} trains`].join(', ')
-// Nothing to send without track, nor from a page that no longer saves.
-const sending = computed(() =>
-  state.track.length && !blocked.value
-    ? {
-        about: aboutRailway(scenario.title, railway),
-        data: () => JSON.stringify(railway),
-      }
-    : null,
-)
-function describe(text: string) {
-  const { title, data } = readFile(text)
-  return aboutRailway(title, JSON.parse(data))
-}
-const receive = (text: string, code: string) =>
-  replaceWith(
-    text,
-    (title) =>
-      `Replace your railway in ${title} with the one from the other device? Your present one is kept as a copy.`,
-    'This railway was made by another version of the game and cannot be opened.',
-    () => collected(code),
-  )
-async function loadFile(input: HTMLInputElement) {
-  const file = input.files?.[0]
-  if (!file) return
-  const text = file.size > largest ? '' : await file.text().catch(() => '')
-  // So that the same file can be picked again.
-  input.value = ''
-  await replaceWith(
-    text,
-    (title) => `Replace your railway in ${title} with the one in the file?`,
-    'This file is not a railway that this game can open. Nothing has changed.',
-    (id, s) => noteFile(id, described(s).when),
-  )
-}
-// Opens a railway from elsewhere in place of the one on its map.
-async function replaceWith(
-  text: string,
-  question: (title: string) => string,
-  refusal: string,
-  // Once it is safely stored.
-  opened?: (id: string, s: typeof railway) => void,
-) {
-  let found: ReturnType<typeof readFile>
-  try {
-    found = readFile(text)
-  } catch {
-    alert(refusal)
-    return
-  }
-  const { id, title, data } = found
-  save()
-  const damaged = id === scenario.id && unreadable && blocked.value
-  if (
-    (damaged || underWay().some((s) => s.id === id)) &&
-    !confirm(question(title))
-  )
-    return
-  if (!(await setAside(id))) return
-  claim(id)
-  try {
-    localStorage.setItem(id + ':save', data)
-    noteFile(id)
-  } catch {
-    alert('This browser has no room to keep the railway. Nothing has changed.')
-    return
-  }
-  // Nothing may save the old railway over it on the way out.
-  blocked.value = true
-  opened?.(id, JSON.parse(data))
-  closeMenu()
-  visit(id)
-}
-// A lesson starts from a railway of its own, in place of the one on its map.
-const lessonSquares = ref<number[]>([])
-const learn = (lesson: string) =>
-  replaceWith(
-    JSON.stringify(lessonOf(lesson)!.prepare()),
-    (title) =>
-      `Start the lesson in place of your railway in ${title}? Your present one is kept as a copy.`,
-    'The lesson could not be started.',
-    (map) =>
-      localStorage.setItem(
-        map + ':lesson',
-        JSON.stringify({ id: lesson, step: 0, read: [] }),
-      ),
-  )
-// A new game from the menu, on this map or another.
-async function begin(
-  id: string,
-  first: number,
-  level: Level,
-  rivals: Competition,
-  most: number,
-  needs: boolean,
-) {
-  complex.value = needs
-  difficulty.value = level
-  rivalry.value = rivals
-  mostRivals.value = most
-  if (id === scenario.id) {
-    begins.value = first
-    // An untouched railway needs no question.
-    if (await reset(!state.time && !state.track.length)) closeMenu()
-    return
-  }
-  const other = scenarios.find((s) => s.id === id)!
-  let raw: string | null = null
-  try {
-    raw = localStorage.getItem(id + ':save')
-  } catch {
-    // Without storage there is nothing to replace.
-  }
-  if (
-    raw &&
-    underWay().some((s) => s.id === id) &&
-    !confirm(`Start over and replace your railway in ${other.title}?`)
-  )
-    return
-  save()
-  if (!(await setAside(id))) return
-  claim(id)
-  noteFile(id)
-  try {
-    localStorage.setItem(
-      id + ':save',
-      JSON.stringify(newGame(createSimulation(startingIn(other, first)))),
-    )
-  } catch {
-    message.value = 'This browser has no room to save another railway.'
-    closeMenu()
-    return
-  }
-  closeMenu()
-  visit(id, first)
-}
-// What the railway sounds like. Each sound waits its turn, so that a large
-// railway is no noisier than a small one.
-const running = new WeakMap<Train, boolean>()
-const whistle = (id: string) =>
-  isSteam(id) ? 'steam' : profile(id).electric ? 'electric' : 'diesel'
-let takings0 = railway.earned + railway.passengers.fares
-function listen() {
-  let leaving: Train | undefined
-  for (const t of railway.trains) {
-    const now = t.moving && t.held === null
-    if (now && running.get(t) === false && t.last === t.path[0]) leaving = t
-    running.set(t, now)
-  }
-  const takings = railway.earned + railway.passengers.fares
-  if (takings > takings0) sound.effect('cash', 3)
-  takings0 = takings
-  if (leaving) sound.effect(whistle(leaving.engine), 9, 'whistle')
 }
 // Straight to the newest one that the player has not looked at.
 function seeLocomotives() {
@@ -889,8 +506,8 @@ function showResources() {
     // It still changes for this visit.
   }
 }
-// Moves with every step of the clock, for what has to run smoothly.
-const clockTime = ref(railway.time)
+// The squares the lesson marks on the map.
+const lessonSquares = ref<number[]>([])
 const { frame, advance, crossing, skipMoment, rewind, docked } = useScenes({
   sim: engineRoom,
   railway,
@@ -949,34 +566,6 @@ function moveSquare(event: KeyboardEvent) {
   if (extending) extend(square.value)
 }
 const goal = computed(() => sim.objective(state))
-// Choosing in a list only picks a map or city. A button beside it acts, since
-// typing a letter in a list already changes the choice.
-const nextMap = ref(scenario.id)
-function switchMap() {
-  const url = new URL(location.href)
-  url.searchParams.set('scenario', nextMap.value)
-  url.searchParams.delete('start')
-  save()
-  if (
-    !saved.value &&
-    !confirm('This railway could not be saved. Leave anyway?')
-  ) {
-    nextMap.value = scenario.id
-    return
-  }
-  location.assign(url)
-}
-function save() {
-  // The player has just changed something, or time has passed.
-  refresh()
-  if (blocked.value) return
-  try {
-    localStorage.setItem(key, JSON.stringify(railway))
-    saved.value = true
-  } catch {
-    saved.value = false
-  }
-}
 // The tool or page to go to. A page leaves what is beside the map as it is.
 function show(next: Tab) {
   picking.value = false
@@ -1304,72 +893,26 @@ function leave() {
   sim.endCareer(state)
   save()
 }
-// Returns whether a new game began.
-async function reset(sure = false) {
-  if (sure || confirm('Start over and replace your current railway?')) {
-    save()
-    if (!(await setAside(scenario.id))) return false
-    claim(scenario.id)
-    noteFile(scenario.id)
-    let backup = ''
-    if (unreadable)
-      try {
-        const raw = localStorage.getItem(key)
-        if (raw) {
-          backup = key + ':backup-' + Date.now()
-          localStorage.setItem(backup, raw)
-        }
-      } catch {
-        // Without storage there is nothing to overwrite. With it, a failed
-        // copy must leave the original save alone.
-        if (unreadable) {
-          message.value =
-            'Could not back up the unreadable save, so nothing was replaced.'
-          return false
-        }
-      }
-    if (begins.value !== scenario.year) {
-      // Cities, industries and prices all differ, so the page starts over.
-      const later = newGame(createSimulation(startingIn(wholeMap, begins.value)))
-      // Nothing may save the old railway over it on the way out.
-      blocked.value = true
-      try {
-        localStorage.setItem(key, JSON.stringify(later))
-      } catch {
-        // Without storage the address alone carries the year.
-      }
-      request.set('scenario', wholeMap.id)
-      request.set('start', String(begins.value))
-      location.search = request.toString()
-      return true
-    }
-    Object.assign(state, newGame(engineRoom))
-    notices.value?.clear()
-    periodCard.value = null
-    copied = sim.year(state)
-    square.value = -1
-    rewind()
-    joinedBy.value = null
-    spot.value = -1
-    selectedId.value = undefined
-    cargo.value = null
-    bridge.value = 'trestle'
-    points.value = []
-    stationSpot.value = -1
-    plot.value = -1
-    tool.value = 'track'
-    speed.value = 0
-    show('build')
-    engine.value = shop.value[0].id
-    meet()
-    proposeFirst()
-    blocked.value = unreadable = elsewhere.value = false
-    if (backup)
-      message.value = 'The unreadable save was kept as ' + backup + '.'
-    save()
-    return true
-  }
-  return false
+// What the screen shows of the railway before, cleared for a new game.
+function clearScreen() {
+  notices.value?.clear()
+  periodCard.value = null
+  square.value = -1
+  rewind()
+  joinedBy.value = null
+  spot.value = -1
+  selectedId.value = undefined
+  cargo.value = null
+  bridge.value = 'trestle'
+  points.value = []
+  stationSpot.value = -1
+  plot.value = -1
+  tool.value = 'track'
+  speed.value = 0
+  show('build')
+  engine.value = shop.value[0].id
+  meet()
+  proposeFirst()
 }
 const waiting = useNotices({
   sim,
@@ -1409,7 +952,7 @@ const { wanted, paper, foldPaper, heard, paperTown, unread } = usePaper({
 })
 proposeFirst()
 const display = viewSize(sim)
-let map: ReturnType<typeof launch> | undefined, timer: number, clock: number
+let map: ReturnType<typeof launch> | undefined
 const { over, fit, watchRoom } = useFit(
   display,
   (width, height) => map?.resize(width, height),
@@ -1510,6 +1053,19 @@ provide(uiKey, {
   planLike: another,
   compareEngines,
 })
+const { clockTime, startClock, stopClock } = useClock({
+  game,
+  speed,
+  sound,
+  hear,
+  frame,
+  advance,
+  held: () =>
+    !!(elsewhere.value || guide.value || replaying.value || booklet.value !== null || intro.value),
+  page: () => !!page.value,
+  save,
+  copyYear,
+})
 onMounted(() => {
   map = launch(
     engineRoom,
@@ -1557,39 +1113,8 @@ onMounted(() => {
   // Wrapping controls move the canvas without resizing it, and the next tap
   // must still find its square, even on a paused railway.
   watchRoom()
-  let last = performance.now(),
-    drawn = 0
-  clock = window.setInterval(() => {
-    const now = performance.now(),
-      dt = Math.min(1, (now - last) / 1000)
-    last = now
-    if (elsewhere.value || guide.value || replaying.value || booklet.value !== null || intro.value || document.hidden) return
-    const rate = clockSpeed(speed.value, !!page.value)
-    if (rate && !state.ending) {
-      engineRoom.tick(railway, dt * rate, hear)
-      clockTime.value = railway.time
-      if (now - drawn >= 250 || railway.ending) {
-        drawn = now
-        refresh()
-        listen()
-      }
-    }
-    // A scene that has begun also ends while the game is paused.
-    if (!page.value && (speed.value || frame.value)) {
-      const scene = frame.value?.scene
-      frame.value = state.ending ? null : advance(dt)
-      const next = frame.value?.scene
-      if (next && next !== scene && next.kind === 'debut')
-        sound.effect(whistle(next.engine), 9, 'whistle')
-    }
-  }, 40)
-  timer = window.setInterval(() => {
-    save()
-    copyYear()
-  }, 2000)
-  window.addEventListener('pagehide', save)
-  window.addEventListener('pageshow', revive)
-  window.addEventListener('click', hold)
+  startClock()
+  watchPage()
   window.addEventListener('keydown', secretKey)
   // Browsers allow sound only after a key or click.
   window.addEventListener('pointerdown', sound.wake)
@@ -1600,12 +1125,8 @@ onMounted(() => {
 })
 onUnmounted(() => {
   map?.game.destroy(true)
-  clearInterval(timer)
-  clearInterval(clock)
-  window.removeEventListener('pagehide', save)
-  window.removeEventListener('pageshow', revive)
-  window.removeEventListener('click', hold)
-  tabs?.close()
+  stopClock()
+  leavePage()
   window.removeEventListener('keydown', secretKey)
   window.removeEventListener('pointerdown', sound.wake)
   window.removeEventListener('keydown', sound.wake)
@@ -1662,7 +1183,7 @@ onUnmounted(() => {
     </p>
     <p v-else-if="blocked" role="alert" class="tip alarm">
       {{
-        unreadable
+        unreadable()
           ? 'Your saved railway could not be read. It has not been changed. Nothing you do now is saved until you choose New game, which keeps a copy of the unreadable save.'
           : 'This browser is blocking storage, so this railway will not be saved.'
       }}
