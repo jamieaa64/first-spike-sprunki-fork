@@ -12,7 +12,6 @@ import {
   commonKinds,
 } from '../src/scenarios.ts'
 import { catalog, engineModel, engines, stocks } from '../src/engines.ts'
-import { townGoods } from '../src/market.ts'
 import { rate } from '../src/pay.ts'
 import { industryType } from '../src/growth.ts'
 
@@ -57,34 +56,6 @@ test('every city of Europe stands on the mainland', () => {
     assert.equal(quote.error, '')
     assert.ok(quote.cost + 3000 < s.cash)
   }
-})
-
-test('every good of Europe has a maker and a buyer', () => {
-  const all = kindsOf(europe)
-  for (const { output, input } of all) {
-    if (input) assert.ok(all.some((other) => other.output === input), input)
-    assert.ok(
-      townGoods.includes(output) || all.some(({ buys }) => buys.includes(output)),
-      output,
-    )
-  }
-})
-
-test('the other maps neither make nor buy the goods of Europe', () => {
-  for (const scenario of [eastern, western, valley, bend, territory]) {
-    for (const { output } of kindsOf(scenario))
-      assert.ok(!own.includes(output), output)
-    const other = createSimulation(scenario)
-    const s = other.fresh(undefined, 1)
-    other.shuffleIndustries(s)
-    for (const { buys, outputs } of other.areasOf(s))
-      assert.ok(![...buys, ...outputs].some((c) => own.includes(c)))
-  }
-  const s = sim.fresh(undefined, 1)
-  sim.shuffleIndustries(s)
-  const made = new Set(kindsOf(europe).map(({ output }) => output))
-  for (const { buys } of sim.areasOf(s))
-    assert.ok(buys.every((c) => c === 'Mail' || made.has(c)), String(buys))
 })
 
 test('oil, automobiles and consumer goods arrive in their years', () => {

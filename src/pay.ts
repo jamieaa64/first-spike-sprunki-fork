@@ -15,20 +15,15 @@ export const classes = [
 const classOf: Record<Traffic, number> = {
   Mail: 0,
   Passengers: 1,
-  Furniture: 2,
   Merchandise: 2,
   Food: 2,
-  Fruit: 2,
   Textiles: 2,
-  Automobiles: 2,
   Livestock: 2,
-  Lumber: 3,
   Grain: 3,
   Steel: 3,
   Metal: 3,
   Cotton: 3,
   Paper: 3,
-  Fuel: 3,
   Timber: 4,
   Coal: 4,
   Oil: 4,
@@ -52,11 +47,8 @@ const classOf: Record<Traffic, number> = {
   Rice: 3,
   // South Africa's own.
   Diamonds: 2,
-  Sugar: 3,
-  Cane: 4,
   // South America's own.
   Coffee: 3,
-  Yerba: 3,
   // India's own. It goes by the load, as cotton does.
   Jute: 3,
 }

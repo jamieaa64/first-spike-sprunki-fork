@@ -33,11 +33,11 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 | terrain | One string for each row and one character for each square. `0` to `9` is a height, `=` a river and `~` the sea or a lake. Heights of five and more are mountains |
 | frontier | Optional. Turns on pay by direction and cheaper bonds, and lists the towns on each side and the bonus for joining them |
 | stock, currency | Optional. Which list of engines the shop sells, and the sign shown before money |
-| common | Optional. The kinds of industry there from the start, in place of the usual ones |
+| common | The kinds of industry there from the start |
 | companies | Optional. Rivals with names of their own |
 | milesPerSquare | How long a square reads on screen. The small maps use two |
 | later | The year each other industry arrives |
-| townBuys | Optional. What towns buy beside the town goods |
+| wants | What the people of its towns buy beside mail and passengers |
 | mainland | Optional. Keeps industries to land with a town on it, be it one island or several |
 | homes | Optional. For each kind of industry that keeps to one part of the map, the IDs of the towns it stands around. Kinds left out can go anywhere |
 | newCurrency | Optional. A year and a sign, for games that begin in that year or later. The sign never changes during a game |
@@ -114,7 +114,7 @@ A new game shuffles the industries listed in `sites`. Those in `places` stay. Se
 
 In Cedar Bend, choose Westfield and Easton in an otherwise empty survey on a fresh map. Westfield is of size three and Easton ten. The centered route quotes $870,000 for the two depots and construction in normal times. An American adds $30,000, leaving $100,000 of the opening $1,000,000.
 
-Westfield can ship ore to Easton. Easton lists furniture as a potential return product, but the workshop needs inbound lumber before it has any furniture to ship. The atlas lists market compatibility. Check current stock in Markets. Existing track or stations can also make an in-progress player's construction quote smaller.
+Westfield can ship ore to Easton. Easton lists food as a potential return product, but the flour mill needs inbound grain before it has any furniture to ship. The atlas lists market compatibility. Check current stock in Markets. Existing track or stations can also make an in-progress player's construction quote smaller.
 
 ## Limits to keep in mind
 

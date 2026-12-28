@@ -216,7 +216,7 @@ test('in a basic economy a moderate city buys everything', () => {
   const needs = wants()
   assert.ok(!needs.includes('Timber'))
   s.complex = false
-  for (const cargo of ['Timber', 'Lumber', 'Furniture', 'Mail'])
+  for (const cargo of ['Timber', 'Paper', 'Food', 'Mail'])
     assert.ok(wants().includes(cargo), cargo)
   s.people[kingsport] = 2
   assert.deepEqual(wants(), needs)

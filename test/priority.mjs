@@ -209,7 +209,7 @@ test('a rerouted carrier keeps it to the next station', () => {
   sim.tick(s, 2)
   const stops = [
     { town: pine, cars: ['Timber'], wait: 'none' },
-    { town: mill, cars: ['Lumber'], wait: 'none' },
+    { town: mill, cars: ['Paper'], wait: 'none' },
     { town: kingsport, cars: [], wait: 'none' },
   ]
   assert.ok(sim.reroute(s, t.id, stops))

@@ -16,7 +16,7 @@ import {
   type StationSorting,
 } from './roster'
 import Loads from './Loads.vue'
-import { cargoNames, goods, townGoods, type Cargo, type Catchment } from './market'
+import { cargoNames, goods, type Cargo, type Catchment } from './market'
 import { seats } from './passengers'
 import { stationSize } from './stations'
 import type { Simulation, State } from './sim'
@@ -72,8 +72,7 @@ const waitingAt = ({ goods: freight, mail, riders }: Depot) => [
 // worth a line. On a large one it matters which towns do.
 const everyday = new Set<string>([
   'Mail',
-  ...townGoods,
-  ...(props.sim.scenario.townBuys ?? []),
+  ...props.sim.scenario.wants,
 ])
 const buys = (d: Depot) =>
   [

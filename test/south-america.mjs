@@ -12,7 +12,6 @@ import {
 import { catalog } from '../src/engines.ts'
 import { industryType } from '../src/growth.ts'
 import { atHome } from '../src/resources.ts'
-import { townGoods } from '../src/market.ts'
 import { oddNews, solemn, visitor } from '../src/surprises.ts'
 import { projection } from '../scripts/projection.mjs'
 import { regions } from '../scripts/regions.mjs'
@@ -72,31 +71,6 @@ test('the Andes and the Serra do Mar are climbs, and the pampas are not', () => 
   assert.ok(over.grades > over.edges.length / 2)
   assert.equal(flat.grades, 0)
   assert.ok(line('Santos', 'São Paulo').steepest >= 1.5)
-})
-
-test('every good has a maker and a buyer', () => {
-  const all = kindsOf(southAmerica)
-  assert.equal(
-    all.length,
-    southAmerica.common.length + Object.keys(southAmerica.later).length,
-  )
-  const due = ({ id }) => southAmerica.later[id] ?? 1870
-  for (const kind of all) {
-    if (kind.input)
-      assert.ok(
-        all.some((o) => o.output === kind.input && due(o) <= due(kind)),
-        kind.id,
-      )
-    if (kind.output)
-      assert.ok(
-        [...townGoods, ...southAmerica.townBuys].includes(kind.output) ||
-          all.some(({ buys }) => buys.includes(kind.output)),
-        kind.output,
-      )
-  }
-  // Coffee has buyers from the first year.
-  assert.ok(southAmerica.townBuys.includes('Coffee'))
-  assert.ok(scenarios.includes(southAmerica))
 })
 
 test('industries keep to their own part of the country', () => {

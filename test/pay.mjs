@@ -7,7 +7,7 @@ import { createSimulation, shuttle } from '../src/sim.ts'
 import { valley } from '../src/scenarios.ts'
 
 // One traffic from each class, most sensitive first.
-const order = ['Mail', 'Passengers', 'Furniture', 'Lumber', 'Timber']
+const order = ['Mail', 'Passengers', 'Food', 'Paper', 'Timber']
 const falls = (values) => values.every((v, i) => i === 0 || v < values[i - 1])
 
 const real = (c, year) => rate(c, 10, 30, year, 1872, 4)

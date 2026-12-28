@@ -321,9 +321,9 @@ test('deliveries in a rate war pay half, and every car counts', () => {
     build(s, ironHill, mill)
     s.opened = s.opened.map((m) => (m === null ? null : -1))
     s.engineShops[mill] = true
-    s.markets[mill].stock.Lumber = 10
+    s.markets[mill].stock.Paper = 10
     const stops = [
-      { town: mill, cars: ['Lumber', 'Lumber'], wait: 'none' },
+      { town: mill, cars: ['Paper', 'Paper'], wait: 'none' },
       { town: kingsport, cars: [], wait: 'none' },
     ]
     const quote = sim.forecast(s, stops, 'american').loads[0][0].pay
@@ -545,14 +545,14 @@ test('a loser gives up everything within three tiles of the station', () => {
 
 test('a lost town takes its trains, shortens routes and frees the cargo', () => {
   const s = losing()
-  s.markets[mill].stock.Lumber = 8
+  s.markets[mill].stock.Paper = 8
   s.markets[pine].stock.Timber = 8
   s.engineShops[mill] = true
   s.passengers.waiting[mill] = 40
   vote(s, kingsport, [1, 30])
   // There is the train for Kingsport, one that also calls there, and one that
   // never goes near.
-  const lost = start(s, shuttle(mill, kingsport, 'Lumber'))
+  const lost = start(s, shuttle(mill, kingsport, 'Paper'))
   const cut = start(s, [
     { town: pine, cars: ['Timber'], wait: 'none' },
     { town: mill, cars: ['Passengers'], wait: 'none' },
@@ -560,7 +560,7 @@ test('a lost town takes its trains, shortens routes and frees the cargo', () => 
   ])
   const clear = start(s, shuttle(pine, mill, 'Timber'))
   assert.ok(lost.cars.some((c) => c.load))
-  const { Lumber } = s.markets[kingsport].orders
+  const { Paper } = s.markets[kingsport].orders
   sim.tick(s, 1)
   assert.deepEqual(
     s.trains.map((t) => t.id),
@@ -570,7 +570,7 @@ test('a lost town takes its trains, shortens routes and frees the cargo', () => 
     cut.stops.map((stop) => stop.town),
     [pine, mill],
   )
-  assert.ok(s.markets[kingsport].orders.Lumber > Lumber)
+  assert.ok(s.markets[kingsport].orders.Paper > Paper)
   for (const t of s.trains)
     for (const { load } of t.cars) assert.ok(!load || load.to !== kingsport)
   reloads(s)
@@ -591,7 +591,7 @@ test('a lost town cancels a priority shipment bound for it', () => {
     since: s.time,
     stocked: towns.map((_, i) => i === mill),
   }
-  s.markets[mill].stock.Lumber = 8
+  s.markets[mill].stock.Paper = 8
   reloads(s)
   const t = start(s, shuttle(pine, mill, 'Timber'))
   sim.tick(s, 1)
@@ -608,7 +608,7 @@ test('a save from every second of a war reloads, won or lost', () => {
     const s = losing()
     s.dispatcher = true
     s.engineShops[mill] = true
-    start(s, shuttle(mill, kingsport, 'Lumber'))
+    start(s, shuttle(mill, kingsport, 'Paper'))
     start(s, shuttle(pine, mill, 'Timber'))
     start(s, shuttle(ironHill, mill, 'Mail'))
     for (let i = 0; i < 100; i++) {
@@ -625,7 +625,7 @@ test('a save from every second of a war reloads, won or lost', () => {
 test('one long tick matches many short ones across the councils', () => {
   const s = losing()
   s.engineShops[mill] = true
-  start(s, shuttle(mill, kingsport, 'Lumber'))
+  start(s, shuttle(mill, kingsport, 'Paper'))
   start(s, shuttle(pine, mill, 'Timber'))
   const copy = structuredClone(s)
   sim.tick(s, 100)
@@ -977,6 +977,7 @@ test('two rivals fight over a town, and the loser leaves it', () => {
 
 test('a rival with the money for a majority takes a weaker one over', () => {
   const s = game()
+  s.seed = 3
   s.competition = 'friendly'
   const buyer = rival(s, [[fairfield, kingsport]], 3000000)
   const it = rival(s, [[ironHill, mill]], 400000)

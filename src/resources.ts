@@ -17,8 +17,12 @@ type Land = {
   // The squares of all towns that have been founded.
   settled: number[]
 }
-// The share of cities that begin with a works, with a farm, camp or mine on their
-// edge, and, each of two times, with one a short way off, which may be a field.
+// A city has room for one works, and for one more with every so many squares, so
+// a great city holds several, as in the original. This share of the places is
+// taken when a game begins.
+export const squaresPerWorks = 5
+// The share of cities that begin with a farm, camp or mine on their edge, and,
+// each of two times, with one a short way off, which may be a field.
 const worksShare = 0.75
 const edgeShare = 0.1
 const nearShare = 0.6
@@ -27,9 +31,6 @@ const nearShare = 0.6
 const producers = 260
 // How far from any town the open country begins.
 const openCountry = 4
-// The share of works, and of raw producers, that go to the late kinds, those
-// that only some maps have.
-const lateShare = 0.4
 const countryside = 14
 // Some producers of one kind lie together, such as a coalfield, for the player to
 // seek out. The share of places in open country that are fields, and the most
@@ -40,8 +41,8 @@ const fieldSize = 4
 const homeProducers = 4
 // The chance each year that a works or farm in a shrinking trade closes.
 export const fadeChance = 0.08
-// Works and what feeds them stand further apart than this, so that goods have
-// to travel. Works of one kind keep twice the distance.
+// A works and the farms or mines that feed it stand further apart than this, so
+// that goods have to travel. Works of one kind keep twice the distance.
 const feedGap = 3
 
 // From this height up a region has more mines and timber.
@@ -60,7 +61,6 @@ const isPort = ({ land }: Pick<Industry, 'land'>) =>
 export const crowded = (kind: Industry, away: number) =>
   isPort(kind) && away < portGap
 
-const commonRaws = () => ['farm', 'camp', 'mine'].map(industryType)
 // Works stand in the towns: those with an input, glass works, and power plants and
 // shipyards, which only buy. The others lie around them.
 export const isWorks = ({ input, output, land, city }: Industry) =>
@@ -113,16 +113,14 @@ export function suited(
 }
 
 export function dealResources(
-  towns: { p: number }[],
+  towns: { p: number; size: number }[],
   land: Land,
   random: () => number,
+  // The kinds that the map has by now.
+  kinds: Industry[],
   // What is there already, and squares where nothing can go.
   before: Site[] = [],
   blocked: number[] = [],
-  // Kinds that only some maps have, and that have arrived.
-  late: Industry[] = [],
-  // The everyday kinds, on a map that has its own.
-  common?: Industry[],
 ): Site[] {
   const { cols, rows, height, water } = land
   const sites = [...before]
@@ -132,8 +130,8 @@ export function dealResources(
       Math.abs((p % cols) - (q % cols)),
       Math.abs(Math.floor(p / cols) - Math.floor(q / cols)),
     )
-  // Works keep clear of others that use the same material, of what feeds them and of what they
-  // feed.
+  // Works keep clear of others that use the same material, and of the farms and
+  // mines that feed them. A steel mill and a factory can share a city.
   const fits = (p: number, kind: string) => {
     const type = industryType(kind)
     const { input, output } = type
@@ -147,20 +145,10 @@ export function dealResources(
       }
       if (input && other.input === input && apart <= 2 * feedGap) return false
       const linked =
-        (input && other.output === input) || (output && other.input === output)
+        (input && !other.input && other.output === input) ||
+        (!input && output && other.input === output)
       return !linked || apart > feedGap
     })
-  }
-  // One of the late kinds, or none. Raw producers also need the right ground.
-  const newcomer = (works: boolean, p: number) => {
-    const kinds = late.filter(
-      (kind) =>
-        isWorks(kind) === works &&
-        (works && !kind.city ? atHome(kind, p, land) : suited(kind, p, land)),
-    )
-    return kinds.length && random() < lateShare
-      ? pickRaw(kinds, random)
-      : undefined
   }
   const add = (p: number, kind: string) => {
     if (!fits(p, kind)) return false
@@ -168,29 +156,11 @@ export function dealResources(
     used.add(p)
     return true
   }
-  // High ground has mines and timber, low ground farms, the north more timber.
+  // High ground has mines and timber first, and low ground a bit of everything.
   const raw = (p: number) => {
-    const recent = newcomer(false, p)
-    if (recent) return recent
-    if (common) {
-      return pickRaw(
-        common.filter((kind) => !isWorks(kind) && suited(kind, p, land)),
-        random,
-      )
-    }
-    const high = height(p) >= highGround
-    const north = p < (cols * rows) / 4
-    const mine = high ? 0.45 : 0.15
-    const camp = high || north ? 0.45 : 0.3
-    // Each by its share, among those that belong here.
-    const shares = [
-      ['mine', mine],
-      ['camp', camp],
-      ['farm', 1 - mine - camp],
-    ] as const
-    const here = shares.filter(([kind]) => suited(industryType(kind), p, land))
-    let pick = random() * here.reduce((sum, [, share]) => sum + share, 0)
-    return here.find(([, share]) => (pick -= share) < 0)?.[0]
+    const here = kinds.filter((kind) => !isWorks(kind) && suited(kind, p, land))
+    const upland = height(p) >= highGround ? here.filter(({ hills }) => hills) : []
+    return pickRaw(upland.length ? upland : here, random)
   }
   const open = (col: number, row: number) => {
     const p = row * cols + col
@@ -230,11 +200,11 @@ export function dealResources(
       }
   }
   const shuffled = towns
-    .map(({ p }) => ({ p, order: random() }))
+    .map(({ p, size }) => ({ p, size, order: random() }))
     .sort((a, b) => a.order - b.order)
   // Kinds that keep to one part of the map would seldom turn up by chance, so they
   // come first: one works of each, and raw producers at a few of their own towns.
-  for (const kind of [...(common ?? []), ...late]) {
+  for (const kind of kinds) {
     const own = land.homes?.[kind.id]
     if (!own) continue
     let left = isWorks(kind) ? 1 : homeProducers
@@ -245,21 +215,22 @@ export function dealResources(
       if (placed && !--left) break
     }
   }
-  for (const { p } of shuffled) {
-    if (random() >= worksShare || used.has(p)) continue
-    const recent = newcomer(true, p)
-    if (recent && add(p, recent)) continue
-    if (common) {
-      const works = common
-        .filter((kind) => isWorks(kind) && atHome(kind, p, land))
+  // The works of a city stand on its own squares: one in the middle, and any
+  // others around it.
+  for (const { p, size } of shuffled)
+    for (let n = 0; n < 1 + Math.floor(size / squaresPerWorks); n++) {
+      if (random() >= worksShare) continue
+      const around = [-1, 0, 1]
+        .flatMap((j) => [-1, 0, 1].map((i) => open((p % cols) + i, Math.floor(p / cols) + j)))
+        .filter((q) => q >= 0)
+      const q = used.has(p) ? around[Math.floor(random() * around.length)] : p
+      if (q === undefined) continue
+      kinds
+        .filter((kind) => isWorks(kind) && atHome(kind, q, land))
         .map(({ id }) => ({ id, order: random() }))
         .sort((a, b) => a.order - b.order)
-      works.some(({ id }) => add(p, id))
-      continue
+        .some(({ id }) => add(q, id))
     }
-    const kind = random() < 0.55 ? 'sawmill' : 'workshop'
-    if (!add(p, kind)) add(p, kind === 'sawmill' ? 'workshop' : 'sawmill')
-  }
   for (const { p } of towns) used.add(p)
   for (const { p } of shuffled) {
     if (random() < edgeShare) scatter(p, 1, 1)
@@ -270,7 +241,7 @@ export function dealResources(
   if (before.length) return sites
   // A few of every kind are sure to be there, near towns where the land suits
   // them. Harbors and landings would seldom turn up in open country.
-  const raws = [...(common ?? commonRaws()), ...late].filter((kind) => !isWorks(kind))
+  const raws = kinds.filter((kind) => !isWorks(kind))
   for (const kind of raws) {
     const port = isPort(kind)
     let left =

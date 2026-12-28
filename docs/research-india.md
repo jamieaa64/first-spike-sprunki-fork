@@ -1,5 +1,7 @@
 # India map research
 
+**Note, 2026-12-28.** The trades proposed here were cut to about nine kinds of freight, as on the original's maps. [New industries](operations.md#new-industries) lists what the map has now.
+
 **Current behavior.** The map is built. The sections from [Verdict first](#verdict-first) on are what was written before, on 2026-12-26, and are now background. Where they differ from the next section, the next section is right. The town figures, as the map uses them, are in [india-cities.csv](data/india-cities.csv) and [india.mjs](../scripts/india.mjs). Locomotives are researched separately.
 
 **How to read this.** **[F]** = fact with a source. **[E]** = my estimate or measurement. **[S]** = my suggestion. **[U]** = unchecked, from general knowledge. Most [F] links are Wikipedia articles, read as saved text by searching for the relevant sentences, not cover to cover.

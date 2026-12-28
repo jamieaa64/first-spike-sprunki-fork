@@ -46,7 +46,7 @@ test('industries open, close and change, and one of each kind always stays', () 
       for (let i = 0; i < 60; i++) {
         const { sites } = s
         world.tick(s, year)
-        for (const kind of ['camp', 'sawmill', 'farm', 'workshop', 'mine'])
+        for (const kind of ['camp', 'papermill', 'farm', 'flourmill', 'mine'])
           assert.ok(count(s, kind) >= 1, kind)
         for (const { col, row } of scenario.places)
           assert.ok(s.sites.some(({ p }) => p === world.cell(col, row)))
@@ -55,8 +55,10 @@ test('industries open, close and change, and one of each kind always stays', () 
         // New kinds arrive beside whatever else the year brings.
         if (/New industry has arrived/.test(s.news.text)) continue
         const step = s.sites.length - sites.length
+        // A growing town can gain a works beside what else the year brings.
+        if (/has a new/.test(s.news.text) || step > 1) continue
         seen.add(step)
-        const word = { 1: /New /, 0: /has become a /, '-1': /has closed/ }
+        const word = { 1: /New |has a new/, 0: /has become a /, '-1': /has closed/ }
         assert.match(s.news.text, word[step])
       }
       assert.deepEqual(plain(world.restore(JSON.stringify(s))), plain(s))
@@ -109,7 +111,7 @@ test('a load under way is paid for after its buyer closes', () => {
   assert.ok(sim.dispatch(s, shuttle(pine, mill, 'Timber'), 'american'))
   const [t] = s.trains
   while (!t.moving) sim.tick(s, 1)
-  close(s, 'sawmill')
+  close(s, 'papermill')
   const { earned } = s
   // An empty train turns round within a second, so watch the receipts.
   for (let i = 0; i < 30 && s.earned === earned; i++) sim.tick(s, 1)
@@ -121,49 +123,46 @@ test('a load under way is paid for after its buyer closes', () => {
   reloads(s)
 })
 
-test('an industry can be paid for near a station', () => {
+test('an industry can be paid for at a place on the map', () => {
   const s = line()
-  const { price, p, error } = sim.investQuote(s, pine, 'workshop')
+  const { price, p, error } = sim.investQuote(s, sim.towns[pine].p, 'flourmill')
   assert.equal(error, '')
-  assert.equal(price, 600000)
+  assert.equal(price, 400000)
   const { cash } = s
   const worth = sim.worth(s)
-  assert.ok(sim.invest(s, pine, 'workshop'))
+  assert.ok(sim.invest(s, sim.towns[pine].p, 'flourmill'))
   assert.equal(s.cash, cash - price)
   assert.equal(sim.worth(s), worth)
-  assert.deepEqual(plain(s.sites.at(-1)), { p, kind: 'workshop', paid: price })
+  assert.deepEqual(plain(s.sites.at(-1)), { p, kind: 'flourmill', paid: price })
   const [dx, dy] = [sim.x, sim.y].map((f) =>
     Math.abs(f(p) - f(s.stations[pine])),
   )
   assert.ok(Math.max(dx, dy) <= siteRadius)
-  assert.ok(sim.supplies(s, pine).includes('Furniture'))
-  assert.equal(s.markets[pine].orders.Lumber, 6)
-  assert.ok(sim.dispatch(s, shuttle(mill, pine, 'Lumber'), 'american'))
-  // One workshop is enough for a station.
-  assert.match(sim.investQuote(s, pine, 'workshop').error, /too close/)
+  // One flour mill is enough for a town.
+  assert.match(sim.investQuote(s, sim.towns[pine].p, 'flourmill').error, /too close/)
   reloads(s)
 })
 
-test('an industry needs a station, money and a suitable kind', () => {
+test('an industry needs a town, money and a suitable kind', () => {
   const s = line()
-  const refused = (town, kind, error) => {
+  const refused = (p, kind, error) => {
     const before = plain(s)
-    assert.match(sim.investQuote(s, town, kind).error, error)
-    assert.equal(sim.invest(s, town, kind), false)
+    assert.match(sim.investQuote(s, p, kind).error, error)
+    assert.equal(sim.invest(s, p, kind), false)
     assert.deepEqual(plain(s), before)
   }
-  refused(fairfield, 'farm', /station first/)
-  refused(pine, 'mine', /cannot be built/)
-  refused(mill, 'sawmill', /too close/)
+  refused(-1, 'farm', /Choose a place/)
+  refused(sim.towns[pine].p, 'ranch', /cannot be built/)
+  refused(sim.towns[mill].p, 'papermill', /too close/)
   s.books.at(-1).construction -= s.cash - 100000
   s.cash = 100000
-  refused(pine, 'camp', /Insufficient funds/)
+  refused(sim.towns[pine].p, 'camp', /Insufficient funds/)
 })
 
 test('new industries stand on open land', () => {
   const s = line()
-  while (!sim.investQuote(s, mill, 'farm').error && s.cash > 5000)
-    assert.ok(sim.invest(s, mill, 'farm'))
+  while (!sim.investQuote(s, sim.towns[mill].p, 'farm').error && s.cash > 5000)
+    assert.ok(sim.invest(s, sim.towns[mill].p, 'farm'))
   const places = s.sites.map(({ p }) => p)
   assert.equal(new Set(places).size, places.length)
   for (const { p, paid } of s.sites)

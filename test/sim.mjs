@@ -101,9 +101,9 @@ test('all five towns reachable and payments independent of frame rate', () => {
   s.cash = 5000000
   for (const [i, j, cargo] of [
     [0, 1, 'Timber'],
-    [1, 2, 'Lumber'],
-    [1, 3, 'Lumber'],
-    [3, 4, 'Furniture'],
+    [1, 2, 'Paper'],
+    [1, 3, 'Paper'],
+    [3, 4, 'Food'],
   ]) {
     assert.ok(build(s, [towns[i].p, towns[j].p]))
     assert.ok(dispatch(s, shuttle(i, j, cargo), 'american'))

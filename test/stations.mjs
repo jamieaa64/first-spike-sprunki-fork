@@ -482,23 +482,23 @@ test('a delivery into a full warehouse stays within capacity', () => {
   const s = valleyLine()
   build(s, mill, kingsport, calm)
   s.engineShops[mill] = true
-  s.markets[mill].stock.Lumber = 12
+  s.markets[mill].stock.Paper = 12
   s.markets[pine].stock.Timber = 6
-  // Lumber waits at Mill Creek for a seventh car while timber is on the way.
+  // Paper waits at Mill Creek for a seventh car while timber is on the way.
   start(
     s,
     [
-      { town: mill, cars: Array(7).fill('Lumber'), wait: 'full' },
+      { town: mill, cars: Array(7).fill('Paper'), wait: 'full' },
       { town: kingsport, cars: [], wait: 'none' },
     ],
     calm,
   )
   start(s, shuttle(pine, mill, 'Timber', 6), calm)
-  // Retiring it returns its lumber to a warehouse the timber will fill.
+  // Retiring it returns its paper to a warehouse the timber will fill.
   assert.ok(calm.retire(s, 1))
   for (let i = 0; i < 40; i++) {
     calm.tick(s, 1)
-    assert.ok(s.markets[mill].stock.Lumber <= 12)
+    assert.ok(s.markets[mill].stock.Paper <= 12)
     calm.restore(JSON.stringify(s))
   }
   assert.ok(s.markets[mill].delivered.Timber > 0)
@@ -562,6 +562,7 @@ test('loads a changed route no longer carries go back to the station', () => {
 test('a quote uses pickup year and the bonus left at each arrival', () => {
   const s = line()
   sim.tick(s, 27)
+  s.priority = null
   for (const i of [pine, mill]) s.markets[i].stock.Mail = 4
   const stops = shuttle(pine, mill, 'Mail')
   const { loads } = sim.forecast(s, stops, 'american')

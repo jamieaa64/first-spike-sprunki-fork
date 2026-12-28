@@ -8,15 +8,9 @@ const art: Record<Picture, string> = {
   // Two logs below and one on top, seen from the end.
   Timber:
     '.......... ...nnnn... ..n#ww#n.. ..n#ww#n.. ...nnnn... .nnnnnnnn. n#ww#n#ww# n#ww#n#ww# .nnnn.nnnn ..........',
-  // Stacked planks.
-  Lumber:
-    '.......... .########. .nnnnnnnn. .......... ########## nnnnnnnnnn .......... .########. .nnnnnnnn. ..........',
   // An ear of wheat.
   Grain:
     '....##.... ..#.##.#.. ..##..##.. ...#nn#... .##.nn.##. ..##nn##.. ....nn.... ....nn.... ....nn.... ....nn....',
-  // A chair.
-  Furniture:
-    '.##....... .##....... .##....... .##....... .#######.. .########. .##...###. .##....##. .##....##. .##....##.',
   // A heap.
   Coal: '.......... .......... ....##.... ...#w##... ..####.##. .#w####w## .#####.### ##.####### ########## ..........',
   // A girder.
@@ -39,21 +33,13 @@ const art: Record<Picture, string> = {
   // A written sheet.
   Paper:
     '.wwwwww... .wwwwwww#. .wkkkw.##. .wwwwwwww. .wkkkkkkw. .wwwwwwww. .wkkkkkkw. .wwwwwwww. .wkkkkwww. .wwwwwwww.',
-  // A motorcar.
-  Automobiles:
-    '.......... .......... ...#####.. ..#ww#ww#. ..#ww#ww#. ########## ########## #kk####kk# .kk....kk. ..........',
   // A cart of ore.
   Ore: '.......... ...##.##.. .###w####. .#w#####w. kkkkkkkkkk .kwwwwwwk. .kkkkkkkk. ..kkkkkk.. ..ww..ww.. ..ww..ww..',
   // Stacked ingots.
   Metal:
     '.......... .......... ...wwww... ..######.. ..######.. .......... wwww..wwww #####..### ########## ..........',
-  // An apple.
-  Fruit:
-    '.....n.... ....ngg... ..##n###.. .#w######. #ww####### #w######## ########## .########. .########. ..###.##..',
   // A drum.
   Oil: '..kkkkkk.. .k######k. .kkkkkkkk. .########. .wwwwwwww. .########. .########. .wwwwwwww. .########. ..######..',
-  // A can with a spout.
-  Fuel: '.kk....... .kk.###... ..#####... .########. .#w####w#. .##w##w##. .###ww###. .##w##w##. .#w####w#. .########.',
   // A letter.
   Mail: '.......... .......... ########## #w######w# ##w####w## ###w##w### ####ww#### ########## ########## ..........',
   // A sheep.
@@ -92,20 +78,12 @@ const art: Record<Picture, string> = {
   Tea: '...w..w... ..w..w.... ...w..w... .......... wwwwwwww.. w######www w######w.w .w####www. ..wwww.... wwwwwwww..',
   // A fish.
   Fish: '.......... .......... ...####... #.######.. ##.####k#. ########## ##.######. #..#####.. ....##.... ..........',
-  // Canes with their joints.
-  Cane: 'g..g..g... .g.g.g..g. ..##..##g. ..##..##.. ..kk..##.. ..##..kk.. ..##..##.. ..kk..##.. ..##..kk.. ..##..##..',
-  // Two lumps and one on top.
-  Sugar:
-    '.......... ...####... ...#ww#... ...#ww#... ...####... #####.#### #wwk#.#wwk #wwk#.#wwk #kkk#.#kkk ##########',
   // A cut stone.
   Diamonds:
     '.......... ..######.. .#ww##ww#. #ww####ww# ########## .#w####w#. ..#w##w#.. ...#ww#... ....##.... ..........',
   // A bean.
   Coffee:
     '.......... ...####... ..####k##. .###kk###. .##kk####. .###kk###. .####kk##. .###kk###. ..#k####.. ...####...',
-  // A gourd with its straw.
-  Yerba:
-    '.......ww. ......ww.. .....ww... .kkkkwkkk. ..######.. .########. .##w#####. .##w#####. ..######.. ...####...',
   // A strapped bale.
   Jute: '.......... .#k####k#. ##k####k## ##k####k## ##k####k## ##k####k## ##k####k## ##k####k## .#k####k#. ..........',
   // A star, for a place that buys everything.

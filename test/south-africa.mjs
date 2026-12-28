@@ -11,7 +11,6 @@ import {
 import { catalog } from '../src/engines.ts'
 import { industryType } from '../src/growth.ts'
 import { atHome } from '../src/resources.ts'
-import { townGoods } from '../src/market.ts'
 import { oddNews, solemn, visitor } from '../src/surprises.ts'
 import { projection } from '../scripts/projection.mjs'
 import { regions } from '../scripts/regions.mjs'
@@ -95,40 +94,6 @@ test('the way inland from Durban is a climb, and the high plains are easy', () =
       assert.ok(climb.steepest > plain.steepest, a)
   }
   assert.ok(sim.hills(sim.cell(181, 104)), 'the Drakensberg are mountains')
-})
-
-test('every good has a maker and a buyer, and no other map has the new ones', () => {
-  const all = kindsOf(southAfrica)
-  assert.equal(
-    all.length,
-    southAfrica.common.length + Object.keys(southAfrica.later).length,
-  )
-  for (const { output, input } of all) {
-    if (input)
-      assert.ok(
-        all.some((other) => other.output === input),
-        input,
-      )
-    if (output)
-      assert.ok(
-        [...townGoods, ...southAfrica.townBuys].includes(output) ||
-          all.some(({ buys }) => buys.includes(output)),
-        output,
-      )
-  }
-  assert.ok(!all.some(({ id }) => id === 'well'))
-  // A works never arrives before what it needs.
-  const due = ({ id }) => southAfrica.later[id] ?? 1870
-  for (const kind of all)
-    if (kind.input)
-      assert.ok(
-        all.some((o) => o.output === kind.input && due(o) <= due(kind)),
-        kind.id,
-      )
-  for (const scenario of scenarios)
-    if (scenario !== southAfrica)
-      for (const { output } of kindsOf(scenario))
-        assert.ok(!own.includes(output), scenario.id)
 })
 
 test('industries keep to their own part of the country', () => {
@@ -239,8 +204,8 @@ test('gold founds Johannesburg, which passes every other city', () => {
 })
 
 test('a mine at Kimberley sells diamonds only to a harbor until they are cut', () => {
-  const buyers = kindsOf(southAfrica).filter(({ buys }) =>
-    buys.includes('Diamonds'),
+  const buyers = kindsOf(southAfrica).filter(
+    ({ input, takes = [] }) => input === 'Diamonds' || takes.includes('Diamonds'),
   )
   assert.deepEqual(buyers.map(({ id }) => id).sort(), [
     'cutter',

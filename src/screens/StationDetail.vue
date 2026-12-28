@@ -1,11 +1,10 @@
 <script setup lang="ts">
-// One station or town in full: what it supplies and buys, its shops, trains to
-// start and industries to pay for.
+// One station or town in full: what it supplies and buys, its shops and trains
+// to start.
 import { computed, ref, watch } from 'vue'
 import Chain from '../Chain.vue'
 import Supply from '../Supply.vue'
 import TrainStrip from '../TrainStrip.vue'
-import { industryType, siteRadius } from '../growth.ts'
 import type { Cargo } from '../market'
 import {
   amenities,
@@ -35,17 +34,6 @@ watch(
 )
 
 const larger = (town: number) => stationSize(state.reach[town] + 1)
-const ventures = (town: number) =>
-  sim
-    .kinds(state)
-    .filter(({ price, input }) => price && !(input && towns.value[town].rural))
-    .map((type) => ({ ...type, quote: sim.investQuote(state, town, type.id) }))
-const inReach = (town: number, p: number) => sim.inReach(state, town, p)
-function invest(town: number, kind: string) {
-  if (!sim.invest(state, town, kind)) return
-  say(`${industryType(kind).name} built near ${towns.value[town].name}.`)
-  save()
-}
 function improve(
   town: number,
   add: (s: State, town: number) => boolean,
@@ -257,30 +245,5 @@ const shownOf = <T,>(all: T[]) =>
   >
     Show every destination
   </button>
-  <details
-    v-if="state.stations[i] >= 0"
-  >
-    <summary>Pay for a new industry</summary>
-    <p>
-      Your engineers pick a site within {{ siteRadius }} squares. Like
-      any other, it can close or change later.
-    </p>
-    <template
-      v-for="{ id, name, input, output, takes, quote } in ventures(i)"
-    >
-      <button :disabled="!!quote.error" @click="invest(i, id)">
-        {{ name }} · {{ money(quote.price) }}
-      </button>
-      <p>
-        {{ input ? input + ' → ' : '' }}{{ output ?? 'Buys ' + takes?.join(', ') }}.
-        {{
-          quote.error ||
-          (inReach(i, quote.p)
-            ? ''
-            : 'The site is outside this station’s area.')
-        }}
-      </p>
-    </template>
-  </details>
   </div>
 </template>

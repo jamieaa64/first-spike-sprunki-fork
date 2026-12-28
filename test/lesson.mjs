@@ -73,14 +73,14 @@ test('the first railroad, with room for one mistake', () => {
     assert.ok(sim.layTrack(state, [P[1], P[2]]))
     assert.ok(sim.placeStation(state, P[2], 1))
   })
-  step('lumber', () => {
-    assert.ok(state.markets[1].stock.Lumber > 0, 'no lumber to carry')
-    assert.ok(sim.dispatch(state, shuttle(1, 2, 'Lumber'), 'american'))
+  step('paper', () => {
+    assert.ok(state.markets[1].stock.Paper > 0, 'no paper to carry')
+    assert.ok(sim.dispatch(state, shuttle(1, 2, 'Paper'), 'american'))
   })
   step('second', () =>
     assert.ok(sim.dispatch(state, shuttle(0, 1, 'Timber'), 'american')),
   )
-  run(() => state.markets[2].delivered.Lumber)
+  run(() => state.markets[2].delivered.Paper)
   read('meet')
   read('books', () => (game.tab = 'books'))
   read('onward')
@@ -100,7 +100,7 @@ test('Kingsport can be reached instead, after waiting for the money', () => {
   run(() => state.markets[1].delivered.Timber)
   assert.ok(sim.layTrack(state, [P[1], P[3]]))
   assert.ok(sim.placeStation(state, P[3], 1))
-  assert.ok(sim.dispatch(state, shuttle(1, 3, 'Lumber'), 'american'))
+  assert.ok(sim.dispatch(state, shuttle(1, 3, 'Paper'), 'american'))
 })
 
 test('trains in each other’s way wait less with each thing built', () => {

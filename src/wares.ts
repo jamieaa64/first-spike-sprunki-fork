@@ -1,7 +1,7 @@
 import { squareCount } from './supply.ts'
 // What every place on the map makes and buys, for the Resources switch.
 import { industryType } from './growth.ts'
-import { townGoods, type Cargo, type Industry } from './market.ts'
+import type { Cargo, Industry } from './market.ts'
 import { moderateCity } from './sim/coverage.ts'
 import type { Simulation, State } from './sim.ts'
 
@@ -21,7 +21,7 @@ export function wares(sim: Simulation, state: State, only: Cargo | null): Spot[]
   const made = new Set(
     state.sites.flatMap(({ kind }) => industryType(kind).output ?? []),
   )
-  const everywhere = [...townGoods, ...(sim.scenario.townBuys ?? [])]
+  const everywhere = sim.scenario.wants
   const spots = new Map<number, Spot>()
   const at = (p: number) => {
     if (!spots.has(p)) spots.set(p, { p, makes: [], buys: [], all: false })

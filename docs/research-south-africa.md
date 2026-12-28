@@ -1,5 +1,7 @@
 # South Africa map research
 
+**Note, 2026-12-28.** The trades proposed here were cut to about nine kinds of freight, as on the original's maps. [New industries](operations.md#new-industries) lists what the map has now.
+
 **Background and proposals.** This was gathered on 2026-12-26, before the map was built. What the game now does is in the [operating guide](operations.md#south-africa), and the choices behind it are in [research](research.md#south-africa). Much here is still unchecked: read the marks on each claim. Suggestions that differ from the guide were not followed.
 
 Companion file: [south-africa-cities.csv](data/south-africa-cities.csv), rewritten since, with 893 figures for 117 places.

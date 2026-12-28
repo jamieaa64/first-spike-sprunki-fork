@@ -23,7 +23,7 @@ test('worlds use their own coordinates, terrain, industries and saves', () => {
   assert.equal(b.cell(1, 1), 29)
   assert.ok(b.hills(b.cell(3, 3)))
   assert.equal(b.options(1, 2)[0], 'Timber')
-  assert.equal(a.options(1, 2)[0], 'Lumber')
+  assert.equal(a.options(1, 2)[0], 'Paper')
   // Eight towns, then three industries.
   assert.equal(other.stations.length, 11)
   assert.throws(() => a.restore(JSON.stringify(other)))
@@ -52,8 +52,8 @@ test('Cedar Bend can be won from starting cash, with people as well as freight',
     if (cargo) assert.ok(sim.dispatch(s, shuttle(a, b, cargo), 'american'))
   }
   route(1, 2, 'Timber')
-  route(2, 4, 'Lumber')
-  route(4, 6, 'Furniture')
+  route(2, 4, 'Paper')
+  route(4, 6, 'Food')
   assert.ok(!sim.objective(s).won)
   for (const [a, b] of [
     [0, 1],

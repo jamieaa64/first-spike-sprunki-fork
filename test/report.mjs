@@ -84,7 +84,7 @@ test('the parts add up to worth in a busy game', () => {
   assert.ok(sim.buildShop(s, mill))
   assert.ok(sim.sellBond(s))
   const site = sim.towns[mill].p + 1
-  s.sites = [...s.sites, { p: site, kind: 'sawmill', paid: 1234 }]
+  s.sites = [...s.sites, { p: site, kind: 'papermill', paid: 1234 }]
   sim.tick(s, 4 * twoYears)
   const [rival] = s.rivals
   assert.ok(rival)
@@ -99,7 +99,7 @@ test('the parts add up to worth in a busy game', () => {
     assets.reduce((n, a) => n + held[a], s.cash) - held.bonds,
   )
   assert.equal(netWorth(s.cash, held), sim.worth(s))
-  s.sites = [...s.sites, { p: site + 1, kind: 'sawmill', paid: 500 }]
+  s.sites = [...s.sites, { p: site + 1, kind: 'papermill', paid: 500 }]
   assert.equal(sim.holdings(s).industries, held.industries + 500)
 })
 

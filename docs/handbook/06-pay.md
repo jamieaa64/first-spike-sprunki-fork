@@ -6,7 +6,7 @@
 
 Pay depends on the straight distance between the two stations, not on how long your track is, and on how quickly the load got there. Waiting, detours, climbs and long trains all cut it.
 
-Mail pays the most for speed, then passengers, then fast freight such as food and furniture. Timber, coal, oil and ore care least, and suit a short line.
+Mail pays the most for speed, then passengers, then fast freight such as food and merchandise. Timber, coal, oil and ore care least, and suit a short line.
 
 Rates fall a little every January, because customers expect faster trains. Costs do not fall, so an engine that paid well once may stop paying.
 
@@ -22,7 +22,9 @@ Every town square in a station’s area sends passengers and mail, but buying th
 
 A city sends far more than a village. The game calls each place a village, a town, a city or a large city by its size. A village seldom has a load of mail, and a city sends many times as much. Markets tells what a place sends.
 
-Larger towns also buy merchandise once somebody makes them, and what their own works use. A town that makes a thing still buys it from another.
+Larger towns also buy food and merchandise once somebody makes them. A town that makes a thing still buys it from another.
+
+Everything else sells only where the industry that uses it stands: coal at a steel mill, steel at a factory. A town without that industry does not want it.
 
 You are playing a complex economy: a station buys only what its town and industries need.
 

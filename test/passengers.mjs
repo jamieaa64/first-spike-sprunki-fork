@@ -93,7 +93,7 @@ test('an eastern depot serves the farm alongside the logging camp', () => {
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Grain'), 'american'))
   assert.ok(sim.dispatch(s, shuttle(0, 1, 'Timber'), 'american'))
   sim.tick(s, s.trains[0].duration)
-  assert.equal(s.markets[1].stock.Lumber, 1)
+  assert.equal(s.markets[1].stock.Paper, 1)
   assert.equal(s.markets[1].delivered.Grain, 1)
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
 })

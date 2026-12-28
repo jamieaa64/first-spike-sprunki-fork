@@ -91,13 +91,13 @@ test('a country station that grows over a town takes on its people', () => {
 test('a works in open country takes the material it uses', () => {
   const s = railway()
   const p = cell(6, 5)
-  s.sites = [...s.sites, { p: cell(6, 4), kind: 'sawmill', paid: 0 }]
+  s.sites = [...s.sites, { p: cell(6, 4), kind: 'papermill', paid: 0 }]
   assert.ok(sim.placeStation(s, p, 1))
   const i = towns.length
   assert.ok(sim.dispatch(s, shuttle(pine, i, 'Timber'), 'american'))
   sim.tick(s, 40)
   assert.ok(s.markets[i].delivered.Timber)
-  assert.ok(s.markets[i].stock.Lumber)
+  assert.ok(s.markets[i].stock.Paper)
   assert.doesNotThrow(() => reload(s))
 })
 

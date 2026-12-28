@@ -22,7 +22,7 @@ The towns' industries are the standard layout. There are no rivals and signals a
 6. Watch the first delivery.
 7. Read the train's receipts, upkeep and net.
 8. Extend the line to Fairfield (Kingsport also counts).
-9. Buy a train for lumber.
+9. Buy a train for paper.
 10. Add a second timber train.
 11. Read what trains do when they meet with signals off.
 12. Read the books.
@@ -59,7 +59,7 @@ In the test the trains stand held over half of the time at the start, about a fi
 
 ### Money trouble
 
-Starts two years into a railroad that loses money: two bonds, a train with a Stake car for lumber where only timber is cut, a second with Hoppers where there is no grain, and a line toward Kingsport that was never finished. The nine steps are:
+Starts two years into a railroad that loses money: two bonds, a train with a Paper car for paper where only timber is cut, a second with Hoppers where there is no grain, and a line toward Kingsport that was never finished. The nine steps are:
 
 1. Read the operating result on **Books**.
 2. Find a train that earns nothing.
@@ -81,9 +81,9 @@ Each new game deals the towns' industries out afresh, so towns make and buy diff
 
 1. In Build, press on Pine Ridge and drag a line to Mill Creek, or tap one square after another. You choose every square, so go around hills or take the short way over them. Press Build track to pay for it.
 2. Place a station on your track at each town. Choose a depot, station or terminal. The blue outline shows what it would reach. Undo takes up the last piece of a line you have not paid for, and Clear discards it. Track can start on any land or branch off your own line.
-3. In Trains, choose Timber from Pine Ridge under **What to ship** and dispatch an American with a log flat. Timber deliveries feed the Mill Creek sawmill. Watch the animated train and check net earnings after upkeep. Select **Inspect** to open trains, stations and track directly. Choose **Find buyers** after the mill produces lumber.
-4. Once you have enough cash, build from Mill Creek to Kingsport. Dispatch a stake car carrying lumber. It waits for stock if the sawmill has none.
-5. In Markets, choose a connected buyer for Kingsport furniture. A boxcar can carry it back to Pine Ridge via Mill Creek. Expand to Fairfield and Iron Hill. Serve all five towns with completed deliveries to win.
+3. In Trains, choose Timber from Pine Ridge under **What to ship** and dispatch an American with a log flat. Timber deliveries feed the Mill Creek paper mill. Watch the animated train and check net earnings after upkeep. Select **Inspect** to open trains, stations and track directly. Choose **Find buyers** after the mill produces paper.
+4. Once you have enough cash, build from Mill Creek to Kingsport. Dispatch a paper car carrying paper. It waits for stock if the paper mill has none.
+5. In Markets, choose a connected buyer for the food that Kingsport mills from grain. Expand to Fairfield and Iron Hill. Serve all five towns with completed deliveries to win.
 
 A town counts after a paid passenger trip or freight delivery with that town as either end.
 
@@ -93,17 +93,17 @@ On the standard layout of Iron Valley:
 
 | Town | Output | Requires | Buyers |
 | --- | --- | --- | --- |
-| Pine Ridge | Timber | Logging camp | Mill Creek, Iron Hill |
-| Mill Creek | Lumber | Timber | Fairfield, Kingsport |
-| Fairfield | Grain | Farm | Pine Ridge, Mill Creek, Kingsport, Iron Hill |
-| Kingsport | Furniture | Lumber | Pine Ridge, Fairfield, Iron Hill |
-| Iron Hill | Coal | Coal mine | Kingsport |
+| Pine Ridge | Timber | Logging camp | Mill Creek |
+| Mill Creek | Paper, food | Timber, grain | Every other town |
+| Fairfield | Grain | Farm | Mill Creek, Kingsport |
+| Kingsport | Food | Grain | Every other town |
+| Iron Hill | Coal | Coal mine | A steel mill, from 1875 |
 
 Every pair also supports mail. See [trains and routes](operations.md#trains-and-routes) and [how pay is set](operations.md#how-pay-is-set).
 
 ## Passengers
 
-In Markets, under **Start a passenger train to**, pick a connected town. The Trains tab opens with a coach at both stops. One shuttle serves both directions, and each coach seats 20. Riders wait for the next train, wherever it goes, and some give up each month. Passenger trips never count toward a furniture contract.
+In Markets, under **Start a passenger train to**, pick a connected town. The Trains tab opens with a coach at both stops. One shuttle serves both directions, and each coach seats 20. Riders wait for the next train, wherever it goes, and some give up each month. Passenger trips never count toward a freight contract.
 
 ## Station placement
 
@@ -111,6 +111,6 @@ Run track over a gold tile on the east edge of Pine Ridge and place the station 
 
 ## Cedar Bend
 
-On the standard layout, start with Greenbank timber bound for Alder Mill. Extend across the river to Easton, then deliver furniture to Granary. Use mail to connect towns without matching industrial demand. An eastern station at Easton reaches a mine, much as at Pine Ridge.
+On the standard layout, start with Greenbank timber bound for Alder Mill. Extend across the river and sell the paper in Easton. Use mail to connect towns without matching industrial demand. An eastern station at Easton reaches a mine, much as at Pine Ridge.
 
 Last updated: 2026-12-27 by Claude

@@ -641,12 +641,15 @@ test('cargo taken back at the departure signal leaves the war count', () => {
     build(s, ironHill, kingsport)
     build(s, mill, ironHill)
     s.engineShops[kingsport] = true
-    // Furniture for Pine Ridge, with a call at Mill Creek first.
-    s.markets[kingsport].stock.Furniture = 8
+    // Timber for Mill Creek, with a call at Iron Hill first.
+    s.sites = s.sites.map((site) =>
+      site.p === sim.towns[kingsport].p ? { ...site, kind: 'camp' } : site,
+    )
+    s.markets[kingsport].stock.Timber = 8
     const stops = [
-      { town: kingsport, cars: ['Furniture'], wait: 'none' },
+      { town: kingsport, cars: ['Timber'], wait: 'none' },
+      { town: ironHill, cars: [], wait: 'none' },
       { town: mill, cars: [], wait: 'none' },
-      { town: pine, cars: [], wait: 'none' },
     ]
     assert.ok(sim.dispatch(s, stops, 'american'))
     const first = s.wars[kingsport].service[0]
@@ -656,7 +659,7 @@ test('cargo taken back at the departure signal leaves the war count', () => {
     assert.ok(t.moving && t.held !== null)
     assert.ok(s.wars[kingsport].service[0] > first)
     if (act === 'retire') sim.retire(s, t.id)
-    else assert.ok(sim.reroute(s, t.id, shuttle(mill, ironHill, 'Mail')))
+    else assert.ok(sim.reroute(s, t.id, shuttle(ironHill, kingsport, 'Mail')))
     assert.ok(Math.abs(s.wars[kingsport].service[0] - first) < 1e-9, act)
     reloads(s)
   }

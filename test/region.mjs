@@ -263,7 +263,7 @@ test('an English railway earns money, and industries keep to the mainland', () =
   albion.shuffleIndustries(s)
   s.competition = 'friendly'
   const { from, to, cargo } = albion.opening(s)
-  assert.equal(cargo, 'Coal')
+  assert.equal(cargo, 'Hops')
   assert.ok(albion.build(s, [from, to].map((i) => albion.towns[i].p)))
   assert.ok(albion.dispatch(s, shuttle(from, to, 'Passengers'), 'royal-george'))
   albion.tick(s, 480)
@@ -279,11 +279,10 @@ test('a harbor buys for export with no town in reach, and the towns buy beer', (
   const kind = (id) => industryType(id)
   assert.deepEqual(catchment([kind('dock')], true).buys, [
     'Merchandise',
-    'Textiles',
     'Coal',
   ])
   const town = (scenario) =>
-    catchment([], false, scenario.townBuys).buys.filter((c) =>
+    catchment([], false, scenario.wants).buys.filter((c) =>
       ['Beer', 'Livestock'].includes(c),
     )
   assert.deepEqual(town(england), ['Beer', 'Livestock'])

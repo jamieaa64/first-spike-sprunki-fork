@@ -1,5 +1,7 @@
 # Australia map research
 
+**Note, 2026-12-28.** The trades proposed here were cut to about nine kinds of freight, as on the original's maps. [New industries](operations.md#new-industries) lists what the map has now.
+
 **Background and proposals.** Gathered on 2026-12-26, before the map was built. What the game now does is in the [operating guide](operations.md#australia), and the choices and departures are in [research](research.md#australia). The engines are in [the research for Australian locomotives](research-australia-engines.md).
 
 The table of towns is now [australia-cities.csv](data/australia-cities.csv). It drops every populstat figure described below, so the counts of section 3 are of the research table, not of the game's.

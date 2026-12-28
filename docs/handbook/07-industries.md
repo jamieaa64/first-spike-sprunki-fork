@@ -19,12 +19,11 @@ Few lie beside a town. Most are out in open country, some of them several togeth
 
 A works turns what you bring into something else, which you can carry on. Deliver the raw goods first; the made goods then wait at the same station.
 
-A chain pays at every step, but each step needs its own trains, and a works with nothing arriving makes nothing. A station page names the nearest places that send what it needs and buy what it makes.
+A chain pays at every step, but each step needs its own trains, and a works with nothing arriving makes nothing. Great cities hold several works, and gain more as they grow. A station page names the nearest places that send what it needs and buy what it makes.
 
 | Works | Takes | Makes |
 | --- | --- | --- |
-| Sawmill | Timber | Lumber |
-| Workshop | Lumber | Furniture |
+| Flour mill | Grain | Food |
 
 ## The map changes
 
@@ -32,6 +31,6 @@ After the first two years, towns can grow and industries come and go, each Janua
 
 If a buyer or a supplier on a route closes, the train keeps running with empty cars until you change it.
 
-You can also pay for a new industry at your own station, on the Markets tab. You earn from hauling its goods.
+You can also pay for an industry yourself, to put a missing link beside your line, such as a steel mill near coal. Press Industry above the map and choose a place. You earn from hauling its goods, and like any other it can close or change later.
 
 [‹ What cargo pays](06-pay.md) · [Signals and passing ›](08-signals.md)

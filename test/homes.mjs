@@ -57,9 +57,10 @@ test('industries stand where they belong, at the start and years later', () => {
         }
       }
       check('start')
-      const centers = new Set(sim.towns.map(({ p }) => p))
+      // Works stand inside their city.
       for (const { p, kind } of s.sites)
-        if (isWorks(industryType(kind))) assert.ok(centers.has(p), region.id + ' ' + kind)
+        if (isWorks(industryType(kind)))
+          assert.ok(sim.towns.some((t) => sim.gap(t.p, p) <= 1), region.id + ' ' + kind)
       s.competition = 'off'
       s.shares.treasury = s.shares.total / 2
       sim.tick(s, 240 * 15)

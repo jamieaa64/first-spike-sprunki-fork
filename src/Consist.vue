@@ -70,23 +70,19 @@ const smoke = computed(() =>
           car.cargo === 'Passengers' ||
           [
             'Mail',
-            'Furniture',
             'Merchandise',
             'Food',
-            'Fruit',
             'Metal',
             'Livestock',
             'Cotton',
             'Textiles',
             'Paper',
-            'Automobiles',
             'Wool',
             'Wine',
             'Armaments',
             'Fertilizer',
             'Beer',
             'Coffee',
-            'Yerba',
             'Jute',
           ].includes(car.cargo)
         "
@@ -119,7 +115,7 @@ const smoke = computed(() =>
       </g>
       <g v-else>
         <rect
-          v-if="car.cargo === 'Oil' || car.cargo === 'Fuel'"
+          v-if="car.cargo === 'Oil'"
           x="4"
           y="74"
           width="122"
@@ -131,7 +127,7 @@ const smoke = computed(() =>
         />
         <g v-else-if="car.load">
           <g
-            v-if="['Timber', 'Lumber', 'Steel'].includes(car.cargo)"
+            v-if="['Timber', 'Steel'].includes(car.cargo)"
             stroke="#513327"
             stroke-width="2"
           >

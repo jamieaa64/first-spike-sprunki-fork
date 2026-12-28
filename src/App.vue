@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { industryType } from './growth.ts'
+import { industryType, siteRadius } from './growth.ts'
 import type { BridgeKind } from './bridges'
 import {
   watch,
@@ -112,7 +112,6 @@ import {
   type Cargo,
   cargoNames,
   goods,
-  townGoods,
 } from './market'
 const request = new URLSearchParams(location.search)
 const wholeMap =
@@ -355,8 +354,6 @@ const traded = computed(() =>
     (c) => c !== 'Mail' && present.value.some(({ output }) => output === c),
   ),
 )
-// What towns here buy, if they are large enough.
-const localGoods = [...townGoods, ...(scenario.townBuys ?? [])]
 // Who buys a cargo, as places to look for and not as a list of cities.
 const names = (list: { name: string }[], word = 'or') => {
   const all = [...new Set(list.map(({ name }) => name.toLowerCase()))]
@@ -368,18 +365,12 @@ function lookFor(c: Cargo) {
   const works = present.value.filter(
     ({ input, takes }) => input === c || takes?.includes(c),
   )
-  const towns = present.value.filter(
-    (kind) => kind.buys.includes(c) && !works.includes(kind),
-  )
-  const anywhere = localGoods.includes(c)
+  const anywhere = scenario.wants.includes(c)
   const said = [
     works.length && `Look for ${a(names(works))}.`,
     anywhere &&
       `${region ? 'Larger towns buy' : 'Every town buys'} it${works.length ? ' too' : ''}.`,
     !anywhere && !state.complex && 'Larger towns buy it.',
-    !anywhere &&
-      towns.length &&
-      `${works.length ? 'It also sells' : 'It sells'} in ${region ? 'larger ' : ''}towns with ${a(names(towns))}.`,
   ].filter(Boolean)
   return said.join(' ') || 'Nobody here buys it yet.'
 }
@@ -402,9 +393,9 @@ const hint = computed(() => {
   if (!first) return ''
   const { from, to, cargo, product, next } = first
   const start = `Start with ${cargo.toLowerCase()} from ${towns.value[from].name} to ${towns.value[to].name}.`
-  return next
-    ? `${start} Take ${product.toLowerCase()} on to ${towns.value[next.town].name} to make ${next.makes.toLowerCase()}.`
-    : start
+  if (!next) return start
+  const on = `${start} Take ${product.toLowerCase()} on to ${towns.value[next.town].name}`
+  return next.makes ? `${on} to make ${next.makes.toLowerCase()}.` : `${on}, which buys it.`
 })
 const inspecting = computed(() => tab.value === 'inspect')
 // The opening plays once a visit. After that, Menu opens straight to its menu.
@@ -793,11 +784,35 @@ function useEngine(id: string) {
 }
 const surveying = computed(() => tab.value === 'build')
 // What is being built.
-const tools = { track: 'Build track', double: 'Second track', station: 'Station' }
+const tools = { track: 'Build track', double: 'Second track', station: 'Station', industry: 'Industry' }
 const tool = ref<keyof typeof tools>('track')
 const laying = computed(() => surveying.value && tool.value === 'track')
 const siting = computed(() => surveying.value && tool.value === 'station')
 const doubling = computed(() => surveying.value && tool.value === 'double')
+// Paying for an industry: the place the player chose, and what could go there.
+const founding = computed(() => surveying.value && tool.value === 'industry')
+const plot = ref(-1)
+const ventures = computed(() =>
+  founding.value
+    ? sim
+        .kinds(state)
+        .filter(({ price }) => price)
+        .map((kind) => ({ ...kind, quote: sim.investQuote(state, plot.value, kind.id) }))
+    : [],
+)
+function found(kind: string) {
+  const { p } = sim.investQuote(state, plot.value, kind)
+  if (!sim.invest(state, plot.value, kind)) return
+  sound.effect('hammer')
+  plot.value = -1
+  const site = industryType(kind)
+  const reached = state.stations.findIndex((at, i) => at >= 0 && sim.inReach(state, i, p))
+  message.value =
+    reached >= 0
+      ? `${site.name} built. ${towns.value[reached].name} station reaches it.`
+      : `${site.name} built. It needs a station close by.`
+  save()
+}
 // Whether a click on the map chooses a piece of track already built.
 const choosing = computed(() => tab.value === 'signals')
 // The pieces along a line of squares that could have a second track.
@@ -1608,6 +1623,10 @@ function choose(p: number) {
     stationSpot.value = i >= 0 && state.stations[i] >= 0 ? state.stations[i] : p
     return
   }
+  if (founding.value) {
+    plot.value = p
+    return
+  }
   if (points.value.length) {
     if (!extend(p))
       message.value = doubling.value
@@ -1820,6 +1839,7 @@ async function reset(sure = false) {
     bridge.value = 'trestle'
     points.value = []
     stationSpot.value = -1
+    plot.value = -1
     tool.value = 'track'
     speed.value = 0
     show('build')
@@ -2118,8 +2138,8 @@ onMounted(() => {
       laying: laying.value,
       doubling: doubling.value,
       siting: siting.value,
-      site: siting.value ? stationSpot.value : -1,
-      reach: outlineReach.value,
+      site: siting.value ? stationSpot.value : founding.value ? plot.value : -1,
+      reach: founding.value ? siteRadius : outlineReach.value,
       inspecting: inspecting.value,
       selected: shownTrain.value,
       cargo: inspecting.value ? cargo.value : null,
@@ -2785,6 +2805,30 @@ onUnmounted(() => {
                   Build {{ stationSize(stationReach)!.name.toLowerCase() }} ·
                   {{ money(stationSize(stationReach)!.price) }}
                 </button>
+              </template>
+              <template v-else-if="founding">
+                <h2>Pay for an industry</h2>
+                <p>
+                  Choose a place on the map. Your engineers find a site inside the blue
+                  outline. Farms and mines stand on open land, and works beside a town. Like
+                  any other, it can close or change later.
+                </p>
+                <p v-if="plot < 0" class="tip">No place chosen yet.</p>
+                <div v-for="v in ventures" :key="v.id">
+                  <button :disabled="!!v.quote.error" @click="found(v.id)">
+                    {{ v.name }} · {{ money(v.quote.price) }}
+                  </button>
+                  <p>
+                    {{
+                      v.input
+                        ? `Turns ${v.input.toLowerCase()} into ${v.output!.toLowerCase()}.`
+                        : v.output
+                          ? `Makes ${v.output.toLowerCase()}.`
+                          : `Buys ${v.takes?.filter(orderly).join(', ').toLowerCase()}.`
+                    }}
+                    {{ plot >= 0 ? v.quote.error : '' }}
+                  </p>
+                </div>
               </template>
               <template v-else-if="doubling">
                 <h2>Lay a second track</h2>

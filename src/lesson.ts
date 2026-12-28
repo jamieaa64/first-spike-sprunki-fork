@@ -119,7 +119,7 @@ const first: Lesson = {
       id: 'track',
       title: 'Lay track',
       what: 'Press Build track above the map. Drag from Pine Ridge to Mill Creek, or choose Pine Ridge under Start at and tap one square after another. Then press the red Build track button.',
-      why: 'Pine Ridge cuts timber and the sawmill at Mill Creek buys it. On a small screen the first tap on the map only comes closer.',
+      why: 'Pine Ridge cuts timber and the paper mill at Mill Creek buys it. On a small screen the first tap on the map only comes closer.',
       mark: tool('Build track'),
       squares: towns(pine, mill),
       done: (g) => joined(g, pine, mill),
@@ -179,23 +179,23 @@ const first: Lesson = {
     {
       id: 'extend',
       title: 'Reach the next town',
-      what: 'Press Back to the map. The sawmill now has lumber. Lay track from Mill Creek to Fairfield and put a depot at Fairfield.',
-      why: 'Fairfield buys lumber. Kingsport buys it too, but that line is longer, dearer and crosses the river.',
+      what: 'Press Back to the map. The paper mill now has paper. Lay track from Mill Creek to Fairfield and put a depot at Fairfield.',
+      why: 'Fairfield buys paper. Kingsport buys it too, but that line is longer, dearer and crosses the river.',
       mark: tool('Build track'),
       squares: towns(mill, fairfield),
       done: (g) => linked(g, mill, fairfield) || linked(g, mill, kingsport),
       after: 'The line is extended.',
     },
     {
-      id: 'lumber',
-      title: 'Carry the lumber',
-      what: 'On the Trains page press Plan a train. Under What to ship, choose Lumber from Mill Creek. It may be under “more”. Then press Buy & dispatch.',
+      id: 'paper',
+      title: 'Carry the paper',
+      what: 'On the Trains page press Plan a train. Under What to ship, choose Paper from Mill Creek. It may be under “more”. Then press Buy & dispatch.',
       why: 'One load passed on to the town that needs it is paid a second time.',
-      mark: ['.page button.ship', 'Lumber Mill Creek'],
+      mark: ['.page button.ship', 'Paper Mill Creek'],
       way: [plan, ['.card button', 'Plan a train'], page('Trains')],
       done: (g) =>
-        [fairfield, kingsport].some((to) => runs(g, mill, to, 'Lumber').length),
-      after: 'A second train is at work, with a Stake car for lumber.',
+        [fairfield, kingsport].some((to) => runs(g, mill, to, 'Paper').length),
+      after: 'A second train is at work, with a Paper car for paper.',
     },
     {
       id: 'second',
@@ -362,7 +362,7 @@ const money: Lesson = {
     order(sim.sellBond(state))
     // A line begun toward Kingsport and never finished.
     order(sim.layTrack(state, [at[mill], sim.cell(15, 9)]))
-    order(sim.dispatch(state, shuttle(pine, mill, 'Lumber'), 'american'))
+    order(sim.dispatch(state, shuttle(pine, mill, 'Paper'), 'american'))
     sim.tick(state, 11)
     const hoppers = Array<'Grain'>(4).fill('Grain')
     order(
@@ -392,7 +392,7 @@ const money: Lesson = {
       id: 'find',
       title: 'Find a train that earns nothing',
       what: 'On the Trains page choose train № 1. Look at Receipts and Full cars.',
-      why: 'Train № 1 pulls a Stake car for lumber, but Pine Ridge cuts timber. It never gets a load, and still costs upkeep.',
+      why: 'Train № 1 pulls a Paper car for paper, but Pine Ridge cuts timber. It never gets a load, and still costs upkeep.',
       mark: page('Trains'),
       ready: unpaid,
       after: 'An empty train is all cost.',
@@ -400,7 +400,7 @@ const money: Lesson = {
     {
       id: 'car',
       title: 'Give it the right car',
-      what: 'On the page of train № 1, at stop 1, press + Car, then + Log flat. Then press Stake car · Lumber × to remove it.',
+      what: 'On the page of train № 1, at stop 1, press + Car, then + Log flat. Then press Paper car · Paper × to remove it.',
       why: 'Changing cars costs nothing. Timber rides on a Log flat, and Mill Creek buys it.',
       mark: ['.page button', '+ Car'],
       way: [page('Trains')],

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createSimulation } from '../src/sim.ts'
 import { scenarios, valley } from '../src/scenarios.ts'
-import { cargoNames, townGoods } from '../src/market.ts'
+import { cargoNames } from '../src/market.ts'
 import { industryType } from '../src/growth.ts'
 import { rowsOf } from '../src/cargo-icons.ts'
 import { wares } from '../src/wares.ts'
@@ -21,15 +21,13 @@ test('each industry is marked with what it makes and uses, once', () => {
   }
   for (const { buys } of spots) assert.equal(new Set(buys).size, buys.length)
   for (const part of ['makes', 'buys']) assert.ok(!all(spots, part).has('Mail'))
-  for (const c of townGoods) assert.ok(!all(spots, 'buys').has(c))
+  for (const c of ['Paper', 'Merchandise']) assert.ok(!all(spots, 'buys').has(c))
 })
 
-test('a town is marked with what its industries bring it to buy', () => {
+test('a closed industry takes its marks with it', () => {
   const s = sim.fresh(1e7)
   const farm = s.sites.find(({ kind }) => kind === 'farm')
-  const town = sim.towns.find(({ p, rural }) => !rural && sim.distance(p, farm.p) < 1.5)
-  assert.ok(at(wares(sim, s, null), town.p).buys.includes('Furniture'))
-  // A closed industry takes its marks with it.
+  assert.ok(at(wares(sim, s, null), farm.p).makes.includes('Grain'))
   s.sites = s.sites.filter((site) => site !== farm)
   assert.ok(!at(wares(sim, s, null), farm.p)?.makes.includes('Grain'))
 })

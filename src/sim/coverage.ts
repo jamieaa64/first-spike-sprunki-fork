@@ -11,7 +11,7 @@ import {
   type Cargo,
 } from '../market.ts'
 import type { Traffic } from '../pay.ts'
-import { commonKinds, industries, type Scenario } from '../scenarios.ts'
+import { kindsIn, type Scenario } from '../scenarios.ts'
 import type { LandPart } from './land.ts'
 import { type Blocks, squareCount, villageBlocks } from '../supply.ts'
 
@@ -55,28 +55,19 @@ export function createCoverage(
     river: (p: number) => water(p) && !sea(p),
   }
 
-  // On a map with its own industries, towns buy only what it can ever make.
-  const made = new Set(
-    [
-      ...commonKinds(scenario),
-      ...industries.filter(({ id }) => id in scenario.later),
-    ].flatMap(({ output }) => output ?? []),
-  )
-  const wanted = (cargo: Cargo) =>
-    cargo === 'Mail' ||
-    made.has(cargo) ||
-    !scenario.common
+  // Whatever this map can ever make.
+  const made = new Set(kindsIn(scenario, Infinity).flatMap(({ output }) => output ?? []))
   const offered = (
     sites: Parameters<typeof catchment>[0],
     rural: boolean,
     everything = false,
     size = Infinity,
   ) => {
-    const area = catchment(sites, rural, scenario.townBuys, {
+    const area = catchment(sites, rural, scenario.wants, {
       riders: everything || size >= buyingSize.riders,
       goods: everything || size >= buyingSize.goods,
     })
-    const buys = area.buys.filter(wanted)
+    const buys = area.buys.filter((c) => c === 'Mail' || made.has(c))
     return {
       ...area,
       buys: everything ? [...new Set<Cargo>([...buys, 'Mail', ...made])] : buys,
@@ -129,13 +120,12 @@ export function createCoverage(
       return next.value
     }
     const dealt = dealResources(
-      towns.filter(({ demand }) => demand),
+      towns.flatMap(({ p, demand }) => (demand ? [{ p, size: demand }] : [])),
       settledLand(towns.map(({ demand }) => demand)),
       draw,
+      kindsIn(scenario, scenario.year),
       [],
       towns.filter(({ demand }) => !demand).map(({ p }) => p),
-      industries.filter(({ id }) => scenario.later[id] <= scenario.year),
-      scenario.common && commonKinds(scenario),
     )
     const kept = new Set<string>()
     const sites = dealt.filter(({ kind }) => {

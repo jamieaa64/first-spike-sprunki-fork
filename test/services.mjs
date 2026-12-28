@@ -131,13 +131,13 @@ test('each stop sets the consist that leaves it', () => {
   const s = network()
   const stops = [
     stop(pine, ['Timber', 'Timber']),
-    stop(mill, ['Lumber', 'Mail', 'Mail']),
+    stop(mill, ['Paper', 'Mail', 'Mail']),
     stop(kingsport, ['Mail']),
   ]
   const t = start(s, stops)
   assert.deepEqual(cargoes(t), ['Timber', 'Timber'])
   arrive(s, t, mill)
-  assert.deepEqual(cargoes(t), ['Lumber', 'Mail', 'Mail'])
+  assert.deepEqual(cargoes(t), ['Paper', 'Mail', 'Mail'])
   arrive(s, t, kingsport)
   assert.deepEqual(cargoes(t), ['Mail'])
   arrive(s, t, pine)
@@ -218,16 +218,16 @@ test('a full passenger car fills up over several seconds', () => {
 
 test('freight can be carried both ways', () => {
   const s = network()
-  s.markets[kingsport].stock.Furniture = 3
+  s.markets[kingsport].stock.Food = 3
   const t = start(s, [
     stop(fairfield, ['Grain'], 'any'),
-    stop(kingsport, ['Furniture'], 'any'),
+    stop(kingsport, ['Food'], 'any'),
   ])
   arrive(s, t, kingsport)
   assert.equal(s.markets[kingsport].delivered.Grain, 1)
-  assert.deepEqual(loads(t), [['Furniture', kingsport, fairfield, 1]])
+  assert.deepEqual(loads(t), [['Food', kingsport, fairfield, 1]])
   arrive(s, t, fairfield)
-  assert.equal(s.markets[fairfield].delivered.Furniture, 1)
+  assert.equal(s.markets[fairfield].delivered.Food, 1)
 })
 
 test('pay drops while a load waits for the rest of the train', () => {
@@ -477,10 +477,10 @@ test('a new engine takes over a moving or waiting train where it is', () => {
   assert.deepEqual(sim.position(s, w), place)
   assert.deepEqual(sim.restore(JSON.stringify(s)), s)
   // Waiting at the far end of a leg.
-  // Nothing brings timber to Mill Creek, so it never has lumber to load.
+  // Nothing brings timber to Mill Creek, so it never has paper to load.
   const m = start(s, [
     stop(pine, ['Mail']),
-    stop(mill, ['Lumber'], 'full'),
+    stop(mill, ['Paper'], 'full'),
     stop(kingsport),
   ])
   until(s, () => !m.moving && m.elapsed > 0)
@@ -508,13 +508,13 @@ function busy() {
   s.passengers.waiting[pine] = 33
   start(s, [
     stop(pine, ['Timber', 'Mail', 'Passengers'], 'any'),
-    stop(mill, ['Lumber', 'Passengers', 'Mail'], 'any'),
-    stop(kingsport, ['Furniture', 'Passengers'], 'none'),
+    stop(mill, ['Paper', 'Passengers', 'Mail'], 'any'),
+    stop(kingsport, ['Food', 'Passengers'], 'none'),
     stop(fairfield, ['Grain', 'Mail'], 'full'),
   ])
   start(s, shuttle(pine, mill, 'Passengers', 2), 'ten-wheeler')
-  start(s, shuttle(mill, kingsport, 'Lumber', 3))
-  start(s, [stop(pine, ['Timber', 'Timber'], 'full'), stop(ironHill)])
+  start(s, shuttle(mill, kingsport, 'Paper', 3))
+  start(s, [stop(pine, ['Timber', 'Timber'], 'full'), stop(mill)])
   return s
 }
 // Player actions on fixed seconds, the same for every way of stepping.

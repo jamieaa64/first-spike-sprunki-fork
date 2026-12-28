@@ -16,6 +16,7 @@ import {
   wasted,
   wasting,
 } from '../src/supply.ts'
+import { isWorks } from '../src/resources.ts'
 import { industryType } from '../src/growth.ts'
 import { seats } from '../src/passengers.ts'
 import { settle } from './support/settle.mjs'
@@ -225,7 +226,7 @@ test('large maps have fields of one kind that a single station can reach', () =>
     )
     assert.ok(best >= 3, id)
     // Few towns have one at the door. The rest is to be looked for.
-    const raw = s.sites.filter(({ kind }) => !industryType(kind).input)
+    const raw = s.sites.filter(({ kind }) => !isWorks(industryType(kind)))
     const homes = sim.towns.filter((_, i) => s.people[i])
     const beside = homes.filter((t) => raw.some(({ p }) => sim.gap(p, t.p) <= 1))
     assert.ok(beside.length < homes.length / 3, id + ' ' + beside.length)

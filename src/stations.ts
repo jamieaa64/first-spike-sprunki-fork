@@ -30,7 +30,7 @@ export const amenities: Record<
     name: 'Cold store',
     price: 25000,
     spend: 0,
-    keeps: ['Food', 'Fruit', 'Fish', 'Grapes', 'Wine', 'Beer', 'Sake'],
+    keeps: ['Food', 'Fish', 'Grapes', 'Wine', 'Beer', 'Sake'],
   },
   pens: {
     name: 'Livestock pens',
@@ -44,9 +44,7 @@ export const amenities: Record<
     spend: 0,
     keeps: [
       'Merchandise',
-      'Furniture',
       'Textiles',
-      'Automobiles',
       'Paper',
       'Armaments',
       'Silk',

@@ -51,33 +51,28 @@ test('partial loads reserve stock and orders at purchase and pay on delivery onl
   assert.equal(loads(t), 2)
   assert.equal(s.markets[1].orders.Timber, 0)
   assert.equal(s.markets[0].stock.Timber, 1)
-  assert.ok(run(s, 0, 4, 'american', 'Timber', 4))
-  assert.equal(loads(s.trains[1]), 1)
   const d = t.duration
   tick(s, d - 1)
   assert.equal(s.earned, 0)
   tick(s, 1)
   assert.equal(s.earned, 2 * rate('Timber', Math.hypot(6, 4), d, 1872, 1872, 4))
-  assert.equal(s.markets[1].stock.Lumber, 2)
+  assert.equal(s.markets[1].stock.Paper, 2)
   assert.equal(loads(t), 0)
 })
-test('one load moves through sawmill, furniture workshop and retail market', () => {
+test('timber becomes paper, and the paper is sold in a town', () => {
   const s = network()
   for (const [a, b, c] of [
     [0, 1, 'Timber'],
-    [1, 3, 'Lumber'],
-    [3, 2, 'Furniture'],
+    [1, 3, 'Paper'],
   ])
     assert.ok(run(s, a, b, 'american', c))
-  const [t, m, w] = s.trains
-  assert.equal(loads(m) + loads(w), 0)
+  const [t, m] = s.trains
+  assert.equal(loads(m), 0)
   tick(s, t.duration)
   assert.equal(loads(m), 1)
-  assert.equal(s.markets[1].stock.Lumber, 0)
+  assert.equal(s.markets[1].stock.Paper, 0)
   tick(s, m.duration)
-  assert.equal(loads(w), 1)
-  tick(s, w.duration)
-  assert.equal(s.markets[2].delivered.Furniture, 1)
+  assert.equal(s.markets[3].delivered.Paper, 1)
   assert.equal(
     s.earned,
     s.trains.reduce((total, t) => total + t.revenue, 0),
@@ -85,7 +80,7 @@ test('one load moves through sawmill, furniture workshop and retail market', () 
 })
 test('orders recover and warehouse capacity throttles an upstream train', () => {
   const s = network()
-  s.markets[1].stock.Lumber = 12
+  s.markets[1].stock.Paper = 12
   s.markets[1].orders.Timber = 0
   run(s, 0, 1, 'american', 'Timber', 4)
   tick(s, 7)
@@ -95,17 +90,17 @@ test('orders recover and warehouse capacity throttles an upstream train', () => 
   tick(s, 1)
   assert.equal(s.markets[1].orders.Timber, 1)
   assert.equal(loads(s.trains[0]), 0)
-  s.markets[1].stock.Lumber = 11
+  s.markets[1].stock.Paper = 11
   tick(s, 1)
   assert.equal(loads(s.trains[0]), 1)
   tick(s, 1000)
-  assert.ok(s.markets[1].stock.Lumber <= 12)
+  assert.ok(s.markets[1].stock.Paper <= 12)
 })
 test('irregular frames and mid-trip save preserve inventory and payments', () => {
   let s = network()
   run(s, 0, 1, 'ten-wheeler', 'Timber', 3)
-  run(s, 1, 3, 'american', 'Lumber', 4)
-  run(s, 3, 2, 'ten-wheeler', 'Furniture', 3)
+  run(s, 1, 3, 'american', 'Paper', 4)
+  run(s, 3, 2, 'ten-wheeler', 'Food', 3)
   const other = structuredClone(s)
   for (let j = 0; j < 100; j++) {
     tick(s, 0.03)

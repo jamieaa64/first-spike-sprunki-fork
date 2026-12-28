@@ -81,7 +81,8 @@ export function launch(
     laying: boolean
     // Laying a second track beside the first.
     doubling: boolean
-    // A station being placed: whether one is, where, and how far it reaches.
+    // A station or an industry being placed: whether it is a station, where, and
+    // how far around it to outline.
     siting: boolean
     site: number
     reach: number
@@ -1430,27 +1431,27 @@ export function launch(
             !state.stations.some((_, i) => inReach(state, i, p)))
         )
           ctx.strokeRect(x(p) * size + 5, y(p) * size + 5, size - 10, size - 10)
-      if (site >= 0) {
-        const left = Math.max(0, x(site) - reach),
-          top = Math.max(0, y(site) - reach),
-          right = Math.min(cols, x(site) + reach + 1),
-          bottom = Math.min(rows, y(site) + reach + 1)
-        const area = [left, top, right - left, bottom - top].map(
-          (n) => n * size,
-        ) as [number, number, number, number]
-        ctx.fillStyle = '#2f6fb538'
-        ctx.fillRect(...area)
-        ctx.strokeStyle = '#1f5fa8'
-        ctx.lineWidth = 4
-        ctx.strokeRect(...area)
-        ctx.beginPath()
-        ctx.arc(px(site), py(site), 11, 0, Math.PI * 2)
-        ctx.fillStyle = '#1f5fa8'
-        ctx.fill()
-        ctx.strokeStyle = '#fff6cf'
-        ctx.lineWidth = 3
-        ctx.stroke()
-      }
+    }
+    if (site >= 0) {
+      const left = Math.max(0, x(site) - reach),
+        top = Math.max(0, y(site) - reach),
+        right = Math.min(cols, x(site) + reach + 1),
+        bottom = Math.min(rows, y(site) + reach + 1)
+      const area = [left, top, right - left, bottom - top].map(
+        (n) => n * size,
+      ) as [number, number, number, number]
+      ctx.fillStyle = '#2f6fb538'
+      ctx.fillRect(...area)
+      ctx.strokeStyle = '#1f5fa8'
+      ctx.lineWidth = 4
+      ctx.strokeRect(...area)
+      ctx.beginPath()
+      ctx.arc(px(site), py(site), 11, 0, Math.PI * 2)
+      ctx.fillStyle = '#1f5fa8'
+      ctx.fill()
+      ctx.strokeStyle = '#fff6cf'
+      ctx.lineWidth = 3
+      ctx.stroke()
     }
     // The squares the next piece of track can go to.
     if (building && points.length) {

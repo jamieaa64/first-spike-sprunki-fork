@@ -21,7 +21,6 @@ import {
 import { lossRadius, type Competition } from './rivals.ts'
 import { doublingRate, towerPrice } from './signals.ts'
 import { kept } from './copies.ts'
-import { townGoods } from './market.ts'
 import { moderateCity } from './sim/coverage.ts'
 import { settledYears } from './growth.ts'
 import type { Simulation, State } from './sim.ts'
@@ -65,7 +64,7 @@ export function factsOf(sim: Simulation, state: State): Facts {
     works: kinds.flatMap(({ name, input, output }) =>
       input ? [{ name, takes: input, makes: output! }] : [],
     ),
-    local: [...(sim.scenario.townBuys ?? [])],
+    local: [...sim.scenario.wants],
   }
 }
 
@@ -422,7 +421,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'What decides the fee',
           text: [
             'Pay depends on the straight distance between the two stations, not on how long your track is, and on how quickly the load got there. Waiting, detours, climbs and long trains all cut it.',
-            'Mail pays the most for speed, then passengers, then fast freight such as food and furniture. Timber, coal, oil and ore care least, and suit a short line.',
+            'Mail pays the most for speed, then passengers, then fast freight such as food and merchandise. Timber, coal, oil and ore care least, and suit a short line.',
             'Rates fall a little every January, because customers expect faster trains. Costs do not fall, so an engine that paid well once may stop paying.',
             ...(f.frontier
               ? [
@@ -449,7 +448,8 @@ export function chapters(f: Facts): Chapter[] {
               ? 'Every town square in a station’s area sends passengers and mail, but buying them takes more. As a rule three squares in the area buy passengers, and four also buy mail and goods. With fewer, a station buys only what its own works use.'
               : 'Every town with a station takes and sends passengers and mail.',
             'A city sends far more than a village. The game calls each place a village, a town, a city or a large city by its size. A village seldom has a load of mail, and a city sends many times as much. Markets tells what a place sends.',
-            `${f.region ? 'Larger towns' : 'Towns'} also buy ${lower([...townGoods.filter((c) => [...f.raws, ...f.works].some((k) => k.makes === c)), ...f.local]) || 'goods'} once somebody makes them, and what their own works use. A town that makes a thing still buys it from another.`,
+            `${f.region ? 'Larger towns' : 'Towns'} also buy ${lower(f.local.filter((c) => [...f.raws, ...f.works].some((k) => k.makes === c))) || 'goods'} once somebody makes them. A town that makes a thing still buys it from another.`,
+            'Everything else sells only where the industry that uses it stands: coal at a steel mill, steel at a factory. A town without that industry does not want it.',
             f.complex
               ? 'You are playing a complex economy: a station buys only what its town and industries need.'
               : `You are playing a basic economy: a station with ${number(moderateCity)} or more town squares in its area buys every kind of freight on the map.`,
@@ -490,7 +490,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Works and chains',
           text: [
             'A works turns what you bring into something else, which you can carry on. Deliver the raw goods first; the made goods then wait at the same station.',
-            'A chain pays at every step, but each step needs its own trains, and a works with nothing arriving makes nothing. A station page names the nearest places that send what it needs and buy what it makes.',
+            'A chain pays at every step, but each step needs its own trains, and a works with nothing arriving makes nothing. Great cities hold several works, and gain more as they grow. A station page names the nearest places that send what it needs and buy what it makes.',
           ],
           table: {
             head: ['Works', 'Takes', 'Makes'],
@@ -504,7 +504,7 @@ export function chapters(f: Facts): Chapter[] {
           text: [
             `After the first ${number(settledYears)} years, towns can grow and industries come and go, each January. ${f.region ? 'New kinds of industry arrive as the years pass, so the tables above grow.' : 'New kinds arrive as the years pass, so the tables above grow.'}`,
             'If a buyer or a supplier on a route closes, the train keeps running with empty cars until you change it.',
-            'You can also pay for a new industry at your own station, on the Markets tab. You earn from hauling its goods.',
+            'You can also pay for an industry yourself, to put a missing link beside your line, such as a steel mill near coal. Press Industry above the map and choose a place. You earn from hauling its goods, and like any other it can close or change later.',
           ],
           words: 'growth close open invest build industry',
         },

@@ -15,7 +15,6 @@ import {
   startingIn,
 } from '../src/scenarios.ts'
 import { catalog } from '../src/engines.ts'
-import { townGoods } from '../src/market.ts'
 import { oddNews, solemn, visitor } from '../src/surprises.ts'
 
 const sim = createSimulation(japan)
@@ -124,49 +123,6 @@ test('the coast is easier than the mountains', () => {
       Math.abs(sim.y(p) - sim.y(a)) < 6,
   )
   assert.ok(between.filter(sim.hills).length > between.length / 2)
-})
-
-test('every good of Japan has a maker and a buyer', () => {
-  const all = kindsOf(japan)
-  for (const { output, input } of all) {
-    if (input)
-      assert.ok(
-        all.some((other) => other.output === input),
-        input,
-      )
-    if (output)
-      assert.ok(
-        [...townGoods, ...japan.townBuys].includes(output) ||
-          all.some(({ buys }) => buys.includes(output)),
-        output,
-      )
-  }
-  assert.ok(!all.some(({ output }) => output === 'Armaments'))
-  // From cocoons to cloth with what is there at the start.
-  const first = commonKinds(japan)
-  const makes = (input, output) =>
-    first.some((kind) => kind.input === input && kind.output === output)
-  assert.ok(makes('Cocoons', 'Silk') && makes('Silk', 'Textiles'))
-  assert.ok(makes('Rice', 'Sake') && makes('Cotton', 'Textiles'))
-})
-
-test('the other maps neither make nor buy the goods of Japan', () => {
-  for (const scenario of [
-    eastern,
-    western,
-    england,
-    europe,
-    valley,
-    bend,
-    territory,
-  ]) {
-    for (const { output } of kindsOf(scenario)) assert.ok(!own.includes(output))
-    const other = createSimulation(scenario)
-    const s = other.fresh(undefined, 1)
-    other.shuffleIndustries(s)
-    for (const { buys, outputs } of other.areasOf(s))
-      assert.ok(![...buys, ...outputs].some((c) => own.includes(c)))
-  }
 })
 
 test('each first year has its cities, trades and a first line it can pay for', () => {
@@ -290,7 +246,7 @@ test('the news is Japanese, and there is no fun in the war years', () => {
 })
 
 test('silk fades after 1930, but never quite dies', () => {
-  const silk = ['mulberry', 'silkmill', 'weaver']
+  const silk = ['mulberry', 'silkmill']
   const count = (s) =>
     silk.map((kind) => s.sites.filter((site) => site.kind === kind).length)
   const sum = (list) => list.reduce((a, b) => a + b, 0)

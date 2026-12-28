@@ -51,13 +51,13 @@ test('a rural station sends raw goods and nothing else', () => {
   assert.deepEqual(copy(sim.restore(JSON.stringify(s))), copy(s))
 })
 
-test('timber from a camp feeds the sawmill and pays', () => {
+test('timber from a camp feeds the papermill and pays', () => {
   const s = line(camp, mill)
   assert.ok(sim.dispatch(s, shuttle(camp, mill, 'Timber'), 'american'))
   sim.tick(s, 60)
   assert.ok(s.earned > 0)
   assert.ok(s.markets[mill].delivered.Timber > 0)
-  assert.ok(s.markets[mill].stock.Lumber > 0)
+  assert.ok(s.markets[mill].stock.Paper > 0)
   // The mill counts as served. The camp is not a town.
   assert.equal(sim.objective(s).served, 1)
   assert.equal(sim.objective(s).total, 5)
@@ -113,11 +113,11 @@ test('rivals stay in the towns', () => {
   }
 })
 
-test('ore travels the whole map to the workshop', () => {
+test('paper travels farther than its timber did', () => {
   const s = line(pit, mill)
   assert.ok(sim.build(s, [s.stations[mill], sim.towns[kingsport].p], 'masonry'))
-  const far = sim.forecast(s, shuttle(pit, kingsport, 'Coal'), 'american')
-  const near = sim.forecast(s, shuttle(mill, kingsport, 'Lumber'), 'american')
-  assert.ok(far.loads[0][0].pay > near.loads[0][0].pay)
+  const far = sim.forecast(s, shuttle(mill, kingsport, 'Paper'), 'american')
+  assert.ok(far.loads[0][0].pay > 0)
+  // Nobody wants coal before there is steel.
   assert.ok(sim.idleCars(s, shuttle(pit, mill, 'Coal'))[0][0])
 })

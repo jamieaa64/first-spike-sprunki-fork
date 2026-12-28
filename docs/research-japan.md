@@ -1,5 +1,7 @@
 # Japan map research
 
+**Note, 2026-12-28.** The trades proposed here were cut to about nine kinds of freight, as on the original's maps. [New industries](operations.md#new-industries) lists what the map has now.
+
 The map is **built**. What the game does now is in the [operating guide](operations.md#japan) and in [research](research.md#japan). A research helper gathered the notes below on 2026-12-26, before the work, and much of it is unchecked: read the marks on each claim, and check a fact again before using it. The engines and game values below are proposals.
 
 ## Checked while building

@@ -162,7 +162,7 @@ test('the pictures and the words use what the game draws and says', () => {
     'Buy another like this',
     'Retire train',
     'Needs attention',
-    'Pay for a new industry',
+    'Pay for an industry',
     'Declare bankruptcy',
     'Refinance',
     'Retire now',

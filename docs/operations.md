@@ -43,9 +43,9 @@ This map covers the country from the Atlantic to Kansas City and from Montréal 
 - The map fills in as the country was settled. In 1830 the large cities are on the coast and a few rivers, and most places inland are villages. Chicago, Atlanta, Kansas City and fifteen others are not there yet. The news reports each one when it is founded.
 - Cities follow their size in history. One with paid deliveries every year grows faster and can pass it. One without a railway tends to lag.
 - You can lay track and place a station where a city will be. When it is founded, your station serves it and takes its name.
-- Farms, camps, mines, sawmills and workshops are in new places in every game. A new city brings some of its own.
-- **Industries keep to their own country.** Coal lies in and beyond the Appalachians, cotton in the South, cattle in the Midwest and oil from Pennsylvania to Indiana and near the Gulf.
-- The economy starts with those five and has fifteen kinds by 1910. See [new industries](#new-industries).
+- Farms, camps, mines and works are in new places in every game. A new city brings some of its own.
+- **Industries keep to their own country.** Coal lies in and beyond the Appalachians, cattle in the Midwest and oil from Pennsylvania to Indiana and near the Gulf.
+- The economy starts small and gains paper, steel, oil and power as the years pass. See [new industries](#new-industries).
 - Up to three rivals open lines. Each starts from one of the better pairs of cities and builds to others close by.
 - From far away, names give way to each other. Cities with a railway come first, then the largest. While building, the first click from far away moves closer.
 - Under **Start at**, choose a city by name and press **Start here**. Markets lists your own stations. Choose any city on the map to see what it makes and buys.
@@ -98,8 +98,8 @@ A later game opens with the cities at their size for that year, the industries t
 This map runs from Chicago, St. Louis and New Orleans to the Pacific, and from Seattle and Duluth to northern Mexico. It begins in 1866. A square is eight miles across. It works like Eastern USA, with these differences:
 
 - Of its 110 cities, 68 are there at the start, and most are in the east or near the Pacific. Cheyenne, Reno, Phoenix, Spokane and others appear when they are founded.
-- **Industries keep to their own country,** as on Eastern USA. Cattle are on the plains and in Texas, timber in the north and the north-west, and ore in the mountains.
-- Cattle ranches, packing plants, ore mines and smelters are there from the start. Ore mines are always on high ground, and ranches, cotton farms and orchards on low ground.
+- **Industries keep to their own country,** as on Eastern USA. Cattle are on the plains and in Texas, and timber in the north and the north-west.
+- Cattle ranches and packing plants are there from the start. Ranches are always on low ground.
 - Trips due east or west pay double, and trips due north or south pay half. Other directions fall between.
 - The rate on a new bond goes up with every second bond, not every one.
 - One line that joins a city east of the Mississippi to one on the Pacific earns $1,000,000, once. In the east that is Chicago, Milwaukee, Green Bay, La Crosse, Peoria, Quincy, Memphis, Vicksburg, Baton Rouge or New Orleans. St. Louis is on the near bank and does not count. In the west it is Seattle, Tacoma, San Francisco, Santa Barbara, Los Angeles or San Diego. Both need a station, joined by your own track.
@@ -113,9 +113,9 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Money is in pounds. The amounts are the same as in dollars on the other maps.
 - The shops sell [British engines](research.md#british-locomotives). At the start there is only the Royal George, which is slow. The Planet follows in 1830.
 - **Industries keep to their own country.** Coal lies in the north, the Midlands, South Wales and central Scotland, cotton mills in Lancashire and hops in Kent and the West Midlands.
-- The industries are England's own. Harbors on the coast send cotton inland and buy merchandise, textiles and coal for export, even with no town in reach. Hop gardens supply breweries. Coal feeds steel mills, and steel feeds factories. Glass works make merchandise from nothing brought in. Cotton feeds textile mills.
-- Besides the usual town goods, the [larger towns](#what-a-town-buys) buy beer and livestock.
-- Salt mines and chemical works arrive in 1840, and automobile plants in 1905.
+- The industries are England's own. Harbors send cotton inland to the textile mills, and harbors and river landings buy merchandise and coal, even with no town in reach. Hop gardens supply breweries. Coal feeds steel mills, and steel feeds factories. Glass works make merchandise from nothing brought in.
+- The [larger towns](#what-a-town-buys) buy beer, livestock and textiles.
+- Salt mines and chemical works arrive in 1840, and steel mills and factories in 1858.
 - Ireland, France and the Isle of Man show on the map. They have no towns, rivals or industries.
 - Towns stand close together, so most runs are short.
 - There is no bonus and no pay by direction.
@@ -125,8 +125,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 
 - All 109 cities are there from the start. Great Britain, Ireland and the other islands have no towns or industries, so Copenhagen is not on the map.
 - **Industries keep to their own country,** such as coal in the Ruhr and Silesia and vineyards from the Loire to Hungary.
-- The raw goods are coal, wool, grapes and nitrates. Steel mills, woolen mills, wineries and chemical works use them, and arms works take steel. Textiles, wine, arms and coal find buyers in towns or works, and fertilizer goes to sheep farms and vineyards. Harbors on a coast or lake send wool and buy wine and arms.
-- Oil wells and refineries arrive in 1910, automobile plants in 1920 and factories in 1950.
+- The raw goods are coal, wool, grapes and nitrates. Steel mills, woolen mills, wineries and chemical works use them, and arms works take steel. Larger towns buy wine, textiles and fertilizer. Forts and harbors buy arms, and harbors also buy wine and send wool.
 - It has its own [engines](#engines-of-central-europe) and three rivals of its own.
 - There are no western rules: trips pay the same in every direction.
 - The two world wars change nothing on the railway. The game only goes [quiet](#surprises).
@@ -139,11 +138,11 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Of its 109 cities, 102 are there at the start. Tomakomai, Wakkanai, Obihiro, Iwamizawa, Asahikawa, Kitami and Nayoro, all in Hokkaido, appear when they are founded.
 - **The islands are apart.** Only a [ferry](#ferries) joins them. The shortest crossings are Shimonoseki to Kokura, Okayama to Takamatsu and Aomori to Hakodate, and the last is long. A ferry alone earns little, so make it part of a longer line, or build a separate railway on each island. Rivals never cross the sea.
 - **The mountains fill the middle.** The plains lie along the coasts. A line from Tokyo to Osaka by the coast is far easier than one through Matsumoto or Takayama.
-- **Industries keep to their own country,** such as coal in Kyushu and Hokkaido, tea in the south and silk in the mountains.
-- Silk goes the longest way: silk farms send cocoons to silk mills, and those send silk to weavers, who make textiles. Rice goes to sake breweries. Harbors bring in cotton for the textile mills and buy silk, tea and coal, even with no town in reach. Besides the usual town goods, the [larger towns](#what-a-town-buys) buy rice, sake, tea, fish and silk.
-- **Silk fades after 1930.** Each year some silk farms, silk mills and silk weavers close, and no new ones open by themselves. The last of each stays, and you can still build your own, at your own risk. A game from 1955 begins with only a few.
-- Tea and silk farms stand on high ground and rice farms on low ground. Fishing ports, harbors, shipyards and oil terminals stand by the sea.
-- Ore mines and smelters arrive in 1877, paper mills in 1889, power plants in 1895, steel mills and shipyards in 1901, factories in 1915, oil terminals and refineries in 1950, automobile plants in 1952 and electronics works in 1958.
+- **Industries keep to their own country,** such as coal in Kyushu and Hokkaido and silk in the mountains.
+- Silk farms send cocoons to silk mills, and their silk goes to the [larger towns](#what-a-town-buys) and the harbors. Rice goes to sake breweries. Those towns also buy sake, fish and merchandise.
+- **Silk fades after 1930.** Each year some silk farms and silk mills close, and no new ones open by themselves. The last of each stays, and you can still build your own, at your own risk. A game from 1955 begins with only a few.
+- Silk farms stand on high ground and rice farms on low ground. Fishing ports and harbors stand by the sea.
+- Ore mines and copper works arrive in 1877, steel mills in 1901 and factories in 1915.
 - It has three rivals of its own. Its shops sell [its own engines](#engines-of-japan).
 - The wars change nothing on the railway beyond the [quiet years](#surprises), and no game begins between 1937 and 1950. Smaller islands show on the map without towns. Okinawa is not on it.
 
@@ -154,10 +153,10 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Of its 117 cities, 85 are there at the start, Kimberley and Johannesburg among them. Welkom, Sasolburg and Secunda appear in the twentieth century. Maseru, Molepolole, Kanye, Lourenço Marques and Windhoek are there from the start and can be served like any other. A game from 1870 has 65, and Kimberley arrives in 1871 and Johannesburg in 1886.
 - Money is in pounds in games that begin before 1961, and in rand in a game from 1975. It stays the same for the whole game.
 - **The coast and the high plains are far apart.** Mountains stand behind Durban and Cape Town, and trains climb far more slowly there than inland. The Karoo and the high plains are flat and easy to cross, but towns there are far apart.
-- **Industries keep to their own country.** Vineyards stand in the south-west, sugar around Durban and to the north of it, diamonds around Kimberley and coal in the north-east. Sheep farms and cattle ranches can be anywhere.
-- **Gold** arrives with Johannesburg in 1886, the year the map opens. A gold mine sends out metal, and buys coal, timber, grain and merchandise from the first day. The nearest harbors are hundreds of miles away, so the race is to reach it.
+- **Industries keep to their own country.** Diamonds lie around Kimberley and coal in the north-east. Sheep farms can be anywhere.
+- **Gold** arrives with Johannesburg in 1886, the year the map opens. A gold mine sends out metal, and buys coal and timber from the first day. The nearest harbors are hundreds of miles away, so the race is to reach it.
 - **Diamonds** go to a harbor, and from 1928 also to a diamond works. A mine digs few loads at a time, like any other, and a diamond pays as fast freight.
-- Harbors buy wool, wine, sugar, diamonds, metal, ore, coal, grain and fruit, even with no town in reach, and bring in merchandise. Besides the usual town goods, the [larger towns](#what-a-town-buys) buy wine, sugar and fish.
+- Harbors buy wool, diamonds, metal and coal, even with no town in reach, and bring in merchandise. The [larger towns](#what-a-town-buys) buy food and merchandise.
 - There are no oil wells. Oil comes in by sea from 1954, and from 1955 fuel is also made from coal.
 - It has three rivals of its own. Its shops sell [its own engines](#engines-of-south-africa).
 - The wars change nothing on the railway beyond the [quiet years](#surprises).
@@ -170,9 +169,9 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Money is in pounds. All four first years come before 1966, so a game keeps pounds to its end.
 - **The mountains run close behind the east coast.** Lines from Sydney and Brisbane climb to get inland. The plains behind are flat.
 - **Tasmania is across the sea** and can be run as a small railway of its own. A line to it is a long ferry.
-- **Industries keep to their own country**, such as wheat, wool, coal, ore, sugar, wine and fruit. An ore mine stands on any ground.
+- **Industries keep to their own country**, such as wheat, wool, gold and coal.
 - **Gold dwindles.** Gold mines begin to close after 1918, and woolen mills after 1975. The last of each stays.
-- Harbors buy wool, wine, sugar, metal, ore, coal, grain and fruit, even with no town in reach, and bring in merchandise. Besides the usual town goods, the [larger towns](#what-a-town-buys) buy sugar and wine.
+- Harbors buy wool, metal, grain and coal, even with no town in reach, and bring in merchandise. The [larger towns](#what-a-town-buys) buy food, textiles and merchandise.
 - The colonies' different track gauges are left out, so a train never changes its cars at a border.
 - It has three rivals of its own. Its shops sell [its own locomotives](#engines-of-australia).
 - The wars change nothing on the railway beyond the [quiet years](#surprises). The news tells of them in a plain line when each begins and ends.
@@ -185,9 +184,9 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - Money is in dollars. They are the game's own and not any country's.
 - **The Andes are a wall.** Crossing them is a long, slow climb through dear mountain track. The way by Uspallata, between Los Andes and Mendoza, is lower than the peaks beside it. The line from Santos to São Paulo is a stiff climb.
 - **The lower Paraná can be bridged from the first year**, although in life it had no bridge for a century. A line across the Plata estuary is a ferry.
-- **Coffee** has buyers from the first year: every town, and the harbors. Yerba mate comes from Paraguay, Misiones and southern Brazil.
+- **Coffee** has buyers from the first year: every larger town, and the harbors.
 - **Trades change.** Nitrate pits begin to close after 1920 and coffee estates after 1929. The last of each stays.
-- Harbors buy coffee, wool, wine, sugar, nitrates, metal, ore, grain and yerba, even with no town in reach, and bring in merchandise. Besides the usual town goods, the [larger towns](#what-a-town-buys) buy coffee, wine, sugar and yerba.
+- Harbors buy coffee, grain, nitrates, ore and coal, even with no town in reach, and bring in merchandise. The [larger towns](#what-a-town-buys) buy coffee, food and merchandise.
 - The three track gauges are left out.
 - It has three rivals of its own. Its shops sell [its own locomotives](#engines-of-south-america).
 - The wars change nothing on the railway beyond the [quiet years](#surprises).
@@ -204,7 +203,7 @@ This map covers England, Wales and the south of Scotland, with real coasts, hill
 - **The Western Ghats** stand behind Bombay. The climbs to Poona and Nasik are the first problem of the map.
 - **The Himalaya** is a high wall along the north. Simla, Darjeeling and Srinagar are up in it.
 - **Jute** grows in Bengal and Assam. A jute mill near Calcutta turns it into textiles, which the larger towns buy.
-- Harbors buy jute, cotton, tea, coffee, grain, rice, sugar and ore, even with no town in reach, and bring in merchandise. Besides the usual town goods, the [larger towns](#what-a-town-buys) buy tea, sugar and rice.
+- Harbors buy jute, cotton, tea, grain and coal, even with no town in reach, and bring in merchandise. The [larger towns](#what-a-town-buys) buy food, textiles, tea and merchandise.
 - Track gauges are left out.
 - It has three rivals of its own. Its shops sell [its own engines](#engines-of-india).
 - The wars change nothing on the railway beyond the [quiet years](#surprises).
@@ -898,8 +897,8 @@ Every kind of traffic belongs to one of five classes, as in the original game. T
 | --- | --- | --- |
 | Mail | Mail | Every town of a small map, [larger towns](#what-a-town-buys) of a large one |
 | Passengers | Passengers | Every town of a small map, [larger towns](#what-a-town-buys) of a large one |
-| Fast freight | Furniture, livestock, food, merchandise, textiles, automobiles | Workshop receiving lumber, and [later industries](#new-industries) |
-| Slow freight | Lumber, grain | Sawmill receiving timber, farm |
+| Fast freight | Food, livestock, merchandise, textiles, beer, wine | Works, ranches and harbors, see [industries](#new-industries) |
+| Slow freight | Grain, paper, steel, cotton | Farms, paper mills and steel mills |
 | Bulk freight | Timber, coal, oil | Logging camp, coal mine, oil well |
 
 These are normal 1872 rates for one carload, or one rider for passengers, with no waiting. A [new station](#new-stations) doubles them, which at the start of a new game means every destination. The short line is Pine Ridge to Mill Creek, about seven tiles, at 23 seconds by American and 15 by Ten-Wheeler. The long one is twenty tiles, at 64 and 40 seconds.
@@ -908,8 +907,8 @@ These are normal 1872 rates for one carload, or one rider for passengers, with n
 | --- | ---: | ---: | ---: | ---: |
 | Mail | $26,339 | $40,386 | $62,702 | $100,323 |
 | Passengers | $1,185 | $1,664 | $2,420 | $3,519 |
-| Furniture | $27,212 | $33,590 | $47,365 | $59,829 |
-| Lumber and grain | $30,162 | $34,319 | $44,301 | $51,152 |
+| Food | $27,212 | $33,590 | $47,365 | $59,829 |
+| Paper and grain | $30,162 | $34,319 | $44,301 | $51,152 |
 | Timber and ore | $32,586 | $35,434 | $39,849 | $43,756 |
 
 Bulk is the best use of a short line. Mail and passengers repay long lines and fast engines.
@@ -923,15 +922,15 @@ Pay is worked out at delivery. It uses the rates of the pickup year and the time
 | Roster message or symptom | What to inspect | Action |
 | --- | --- | --- |
 | Waiting for Timber, Grain or Ore | A site makes only so many loads [a year](#what-there-is-to-carry) | Check whether other trains took the stock first, change the stop's leaving rule, or look for a place with more sites |
-| Waiting for Lumber or Furniture | The processor needs an incoming delivery. What waits too long wastes away | Check the upstream train and its destination |
+| Waiting for Paper or Food | The mill needs an incoming delivery. What waits too long wastes away | Check the upstream train and its destination |
 | Waiting for orders from a town | Each freight gets one new order every eight seconds, up to six. Mail orders fill up each time | Look for a second buyer |
 | Waiting for warehouse space at a town | Finished goods and inbound raw loads can already account for all 12 spaces | Move the finished product to another town |
 | Held at a town or a signal tower | Another train is in the block ahead | Add a tower, lay a second track or retire a train |
 | Paused | The train was told to stop | Choose **Resume** on the train's page |
 | Few riders on the return | Each direction has its own demand | Compare both platforms under Markets before adding capacity |
-| Furniture progress stays at zero | Making furniture fills a warehouse | Deliver the furniture to a buyer |
+| Paper progress stays at zero | Making paper fills a warehouse | Deliver the paper to a town |
 
-In Cedar Bend a complete chain runs from Greenbank to Alder Mill to Easton to Granary. You can dispatch lumber or furniture before the factory has an incoming service. The train then waits or runs empty until there is stock. Other towns can count toward the eight-town goal through passenger or mail service. The ten furniture deliveries remain a separate condition.
+In Cedar Bend a complete chain runs from Greenbank to Alder Mill to Easton. You can dispatch paper before the mill has an incoming service. The train then waits or runs empty until there is stock. Other towns can count toward the eight-town goal through passenger or mail service. The ten paper deliveries remain a separate condition.
 
 See the [simulation](../src/sim.ts), [route rules](../src/trains.ts), [freight rules](../src/market.ts) and [passenger rules](../src/passengers.ts) for the calculations.
 
@@ -1007,174 +1006,264 @@ A route stays as it is when a supplier or buyer on it closes. Loads already unde
 
 ### New industries
 
-New kinds of industry arrive over the years. Each map has its own, in the years below. Western USA begins with those of 1866, and Eastern USA with those of 1830.
+Every map has the same small economy under different names: about nine kinds of freight beside mail and passengers, as in the original (M 82, and the World Economies charts of its Player Aid Card). An industry never appears before its year. A new game holds only what existed when it begins.
 
-| Industry | Takes | Makes | Eastern USA | Western USA | Small maps |
-| --- | --- | --- | ---: | ---: | --- |
-| Harbor | | Merchandise | 1830 | 1866 | |
-| River landing | | | 1830 | 1866 | |
-| Cattle ranch | | Livestock | 1865 | 1866 | 1874: Great Divide, Cedar Bend |
-| Packing plant | Livestock | Food | 1865 | 1866 | 1874: Great Divide, Cedar Bend |
-| Ore mine | | Ore | | 1866 | |
-| Smelter | Ore | Metal | | 1866 | |
-| Cotton farm | | Cotton | 1840 | 1875 | |
-| Textile mill | Cotton | Textiles | 1840 | 1875 | |
-| Steel mill | Coal | Steel | 1875 | 1881 | 1875: Great Divide, Iron Valley |
-| Factory | Steel | Merchandise | 1875 | 1881 | 1875: Great Divide, Iron Valley |
-| Orchard | | Fruit | | 1888 | |
-| Paper mill | Timber | Paper | 1870 | 1890 | |
-| Oil well | | Oil | 1860 | 1895 | |
-| Refinery | Oil | Fuel | 1860 | 1895 | |
-| Power plant | | | 1882 | 1892 | |
-| Automobile plant | Steel | Automobiles | 1908 | 1915 | |
+Farms, camps and mines stand on the land, with mines and camps on high ground first. Works stand on the squares of a town: one in the middle, and one more for every five squares, so a great city holds several. A town that reaches five squares, and every fifth after that, gains a works it did not have. Harbors stand by the sea and landings by a river, each close to a city.
 
-Harbors and river landings buy grain and coal, even with no town in reach. Both stand close to a city, near enough for one terminal to reach both. Harbors stand at the edge of the sea or a lake, and also bring in merchandise. Landings stand beside a river and send nothing by rail. A power plant stands in or near a city, buys coal, oil and timber, and sends nothing by rail.
+**Eastern USA.** Its people buy food, paper and merchandise.
 
-Kinds of the same year arrive together in January, never before the third year of a game, and the news names a place for each. A small map gets one of each and a region gets several. Mills stand more than three tiles from their suppliers and buyers. If there is no room, they try again the next January. After that they open, close and change like the others.
-
-England has its own set. It opens with coal mines, steel mills, factories, harbors, textile mills, hop gardens, breweries, sheep farms and glass works.
-
-| Industry | Takes | Makes | Arrives |
+| Industry | Takes | Makes | From |
 | --- | --- | --- | ---: |
-| Salt mine | | Chemicals | 1840 |
+| Farm |  | Grain | the start |
+| Flour mill | Grain | Food | the start |
+| Logging camp |  | Timber | the start |
+| Coal mine |  | Coal | the start |
+| Harbor | Grain, Coal, Timber | Merchandise | the start |
+| River landing | Grain, Coal, Timber |  | the start |
+| Oil well |  | Oil | 1860 |
+| Refinery | Oil | Merchandise | 1860 |
+| Cattle ranch |  | Livestock | 1865 |
+| Packing plant | Livestock | Food | 1865 |
+| Paper mill | Timber | Paper | 1870 |
+| Steel mill | Coal | Steel | 1875 |
+| Factory | Steel | Merchandise | 1875 |
+| Power plant | Coal, Oil, Timber |  | 1882 |
+
+**Western USA.** Its people buy food, paper and merchandise.
+
+| Industry | Takes | Makes | From |
+| --- | --- | --- | ---: |
+| Farm |  | Grain | the start |
+| Flour mill | Grain | Food | the start |
+| Logging camp |  | Timber | the start |
+| Coal mine |  | Coal | the start |
+| Cattle ranch |  | Livestock | the start |
+| Packing plant | Livestock | Food | the start |
+| Harbor | Grain, Coal, Timber | Merchandise | the start |
+| River landing | Grain, Coal, Timber |  | the start |
+| Steel mill | Coal | Steel | 1881 |
+| Factory | Steel | Merchandise | 1881 |
+| Paper mill | Timber | Paper | 1890 |
+| Power plant | Coal, Oil, Timber |  | 1892 |
+| Oil well |  | Oil | 1895 |
+| Refinery | Oil | Merchandise | 1895 |
+
+**England.** Its people buy beer, livestock and textiles.
+
+| Industry | Takes | Makes | From |
+| --- | --- | --- | ---: |
+| Coal mine |  | Coal | the start |
+| Harbor | Merchandise, Coal | Cotton | the start |
+| River landing | Merchandise, Coal |  | the start |
+| Textile mill | Cotton | Textiles | the start |
+| Hop garden |  | Hops | the start |
+| Brewery | Hops | Beer | the start |
+| Sheep farm |  | Livestock | the start |
+| Glass works |  | Merchandise | the start |
+| Salt mine |  | Chemicals | 1840 |
 | Chemical works | Chemicals | Merchandise | 1840 |
-| Automobile plant | Steel | Automobiles | 1905 |
+| Steel mill | Coal | Steel | 1858 |
+| Factory | Steel | Merchandise | 1858 |
 
-### What a town buys
+**Central Europe.** Its people buy wine, textiles and fertilizer.
 
-On a small map every town buys passengers, mail and the town goods. On a large one it depends on the number of town squares in a station's area:
-
-| Squares | Buys |
-| --- | --- |
-| Under 3 | Only what its own works and harbors use |
-| 3 | Passengers too |
-| 4 or more | Passengers, mail, the town goods and what its works ask for |
-
-Every town still sends passengers and mail, so a village can fill a train to a city, which comes back empty. Trade says what a place buys before you build there. On a map with few large towns at the start these sizes are lower, so that at least eight pairs of towns within 20 squares buy passengers and at least five towns buy goods. That concerns South Africa, and the first years of Australia and South America. In a basic economy a town of size three buys everything.
-
-The town goods are food, fruit, merchandise, metal, fuel, textiles, paper and automobiles. A town that makes one still buys it. The map label leaves these out unless you choose the cargo in **All freight**. Coal has buyers from the start: any town with a workshop.
-
-On a region about three industries open, close or change each year. Half of the time the new one is a kind from this table, and such a kind does not turn back into an early one. So the old economy slowly gives way to the new.
-
-Central Europe starts with mines, steel mills, arms works, sheep farms, woolen mills, vineyards, wineries, nitrate pits, chemical works and harbors. Its later kinds are oil wells and refineries in 1910, automobile plants in 1920 and factories in 1950.
-
-Japan starts with logging camps, coal mines, rice farms, sake breweries, silk farms, silk mills, silk weavers, tea gardens, fishing ports, harbors and textile mills. These come later:
-
-| Industry | Takes | Makes | Arrives |
+| Industry | Takes | Makes | From |
 | --- | --- | --- | ---: |
-| Ore mine | | Ore | 1877 |
-| Smelter | Ore | Metal | 1877 |
-| Paper mill | Timber | Paper | 1889 |
-| Power plant | | | 1895 |
+| Coal mine |  | Coal | the start |
+| Steel mill | Coal | Steel | the start |
+| Arms works | Steel | Armaments | the start |
+| Fort | Armaments |  | the start |
+| Sheep farm |  | Wool | the start |
+| Woolen mill | Wool | Textiles | the start |
+| Vineyard |  | Grapes | the start |
+| Winery | Grapes | Wine | the start |
+| Nitrate pit |  | Nitrates | the start |
+| Chemical works | Nitrates | Fertilizer | the start |
+| Harbor | Wine, Armaments | Wool | the start |
+| Power plant | Coal, Nitrates |  | the start |
+
+**Japan.** Its people buy sake, fish, silk and merchandise.
+
+| Industry | Takes | Makes | From |
+| --- | --- | --- | ---: |
+| Coal mine |  | Coal | the start |
+| Rice farm |  | Rice | the start |
+| Sake brewery | Rice | Sake | the start |
+| Silk farm |  | Cocoons | the start |
+| Silk mill | Cocoons | Silk | the start |
+| Fishing port |  | Fish | the start |
+| Harbor | Silk, Coal | Merchandise | the start |
+| Ore mine |  | Ore | 1877 |
+| Copper works | Ore | Merchandise | 1877 |
 | Steel mill | Coal | Steel | 1901 |
-| Shipyard | | | 1901 |
 | Factory | Steel | Merchandise | 1915 |
-| Oil terminal | | Oil | 1950 |
-| Refinery | Oil | Fuel | 1950 |
-| Automobile plant | Steel | Automobiles | 1952 |
-| Electronics works | Metal | Merchandise | 1958 |
 
-A shipyard buys steel, timber and coal, and sends nothing by rail.
+**South Africa.** Its people buy food and merchandise.
 
-India starts with cotton farms, jute farms, jute mills, textile mills, rice farms, farms, flour mills, logging camps, sawmills, wagon works, tea gardens, coffee estates, coal mines and harbors. These come later:
-
-| Industry | Takes | Makes | Arrives |
+| Industry | Takes | Makes | From |
 | --- | --- | --- | ---: |
-| Gold mine | | Metal | 1880 |
-| Sugar farm | | Cane | 1881 |
-| Sugar mill | Cane | Sugar | 1881 |
-| Oil well | | Oil | 1901 |
-| Refinery | Oil | Fuel | 1901 |
-| Ore mine | | Ore | 1911 |
-| Steel mill | Coal | Steel | 1912 |
-| Factory | Steel | Merchandise | 1912 |
-| Automobile plant | Steel | Automobiles | 1951 |
-
-South America starts with coffee estates, cattle ranches, sheep farms, farms, logging camps, sawmills, wagon works, vineyards, wineries, coal mines and harbors. These come later:
-
-| Industry | Takes | Makes | Arrives |
-| --- | --- | --- | ---: |
-| Nitrate pit | | Nitrates | 1870 |
-| Ore mine | | Ore | 1870 |
-| Smelter | Ore | Metal | 1870 |
-| Yerba grove | | Yerba | 1870 |
-| River landing | | | 1870 |
-| Sugar farm | | Cane | 1877 |
-| Sugar mill | Cane | Sugar | 1877 |
-| Flour mill | Grain | Food | 1878 |
-| Packing plant | Livestock | Food | 1883 |
-| Woolen mill | Wool | Textiles | 1885 |
-| Cotton farm | | Cotton | 1885 |
-| Textile mill | Cotton | Textiles | 1885 |
-| Oil well | | Oil | 1918 |
-| Refinery | Oil | Fuel | 1925 |
-| Steel mill | Coal | Steel | 1946 |
-| Factory | Steel | Merchandise | 1946 |
-| Automobile plant | Steel | Automobiles | 1946 |
-
-Australia starts with sheep farms, farms, flour mills, logging camps, sawmills, wagon works, gold mines, coal mines, vineyards, wineries and harbors. These come later:
-
-| Industry | Takes | Makes | Arrives |
-| --- | --- | --- | ---: |
-| Ore mine | | Ore | 1855 |
-| Smelter | Ore | Metal | 1861 |
-| Sugar farm | | Cane | 1867 |
-| Sugar mill | Cane | Sugar | 1867 |
-| Woolen mill | Wool | Textiles | 1868 |
-| Cattle ranch | | Livestock | 1880 |
-| Packing plant | Livestock | Food | 1880 |
-| Orchard | | Fruit | 1887 |
-| Jam factory | Sugar | Food | 1890 |
-| Factory | Steel | Merchandise | 1915 |
-| Steel mill | Coal | Steel | 1915 |
-| Power plant | Coal | | 1921 |
-| Auto plant | Steel | Autos | 1925 |
-| Paper mill | Lumber | Paper | 1936 |
-| Oil port | | Oil | 1954 |
-| Refinery | Oil | Fuel | 1954 |
-
-South Africa starts, in 1886, with logging camps, sawmills, wagon works, sheep farms, farms, flour mills, sugar farms, sugar mills, jam factories, vineyards, wineries, harbors, diamond mines, ore mines, coal mines and gold mines. A game from 1870 has no coal mines until 1880 and no gold mines until 1886. These come later:
-
-| Industry | Takes | Makes | Arrives |
-| --- | --- | --- | ---: |
-| Woolen mill | Wool | Textiles | 1891 |
-| Orchard | | Fruit | 1892 |
-| Cattle ranch | | Livestock | 1899 |
-| Packing plant | Livestock | Food | 1899 |
-| Fishing port | | Fish | 1902 |
-| Power plant | | | 1909 |
-| Smelter | Ore | Metal | 1920 |
+| Farm |  | Grain | the start |
+| Flour mill | Grain | Food | the start |
+| Logging camp |  | Timber | the start |
+| Sheep farm |  | Wool | the start |
+| Harbor | Wool, Metal, Diamonds, Coal | Merchandise | the start |
+| Diamond mine | Coal, Timber | Diamonds | 1870 |
+| Coal mine |  | Coal | 1880 |
+| Gold mine | Coal, Timber | Metal | 1886 |
+| Power plant | Coal, Oil, Timber |  | 1909 |
 | Diamond works | Diamonds | Merchandise | 1928 |
 | Steel mill | Coal | Steel | 1934 |
 | Factory | Steel | Merchandise | 1936 |
-| Paper mill | Timber | Paper | 1938 |
-| Automobile plant | Steel | Automobiles | 1939 |
-| Oil terminal | | Oil | 1954 |
-| Refinery | Oil | Fuel | 1954 |
-| Coal fuel plant | Coal | Fuel | 1955 |
 
-A sugar farm sends cane to a sugar mill, and that sends sugar to a jam factory, a town or a harbor. A wagon works makes merchandise from lumber.
+**Australia.** Its people buy food, textiles and merchandise.
 
-You can pay for an industry yourself. Open **Pay for a new industry** at a station on the **Markets** tab. Your engineers use the nearest open land within three tiles, so the site can be outside a depot's area. The panel warns you first.
+| Industry | Takes | Makes | From |
+| --- | --- | --- | ---: |
+| Farm |  | Grain | the start |
+| Flour mill | Grain | Food | the start |
+| Logging camp |  | Timber | the start |
+| Sheep farm |  | Wool | the start |
+| Gold mine | Coal, Timber | Metal | the start |
+| Coal mine |  | Coal | the start |
+| Harbor | Wool, Metal, Grain, Coal | Merchandise | the start |
+| Woolen mill | Wool | Textiles | 1868 |
+| Steel mill | Coal | Steel | 1915 |
+| Factory | Steel | Merchandise | 1915 |
+| Power plant | Coal, Oil, Timber |  | 1921 |
+
+**South America.** Its people buy coffee, food and merchandise.
+
+| Industry | Takes | Makes | From |
+| --- | --- | --- | ---: |
+| Coffee estate |  | Coffee | the start |
+| Cattle ranch |  | Livestock | the start |
+| Farm |  | Grain | the start |
+| Coal mine |  | Coal | the start |
+| Harbor | Coffee, Grain, Nitrates, Ore, Coal | Merchandise | the start |
+| Packing plant | Livestock | Food | 1870 |
+| Nitrate pit |  | Nitrates | 1870 |
+| Ore mine |  | Ore | 1870 |
+| River landing | Grain, Coal, Timber |  | 1870 |
+| Flour mill | Grain | Food | 1878 |
+| Steel mill | Coal | Steel | 1946 |
+| Factory | Steel | Merchandise | 1946 |
+
+**India.** Its people buy food, textiles, tea and merchandise.
+
+| Industry | Takes | Makes | From |
+| --- | --- | --- | ---: |
+| Cotton farm |  | Cotton | the start |
+| Jute farm |  | Jute | the start |
+| Farm |  | Grain | the start |
+| Flour mill | Grain | Food | the start |
+| Tea garden |  | Tea | the start |
+| Coal mine |  | Coal | the start |
+| Harbor | Jute, Cotton, Tea, Grain, Coal | Merchandise | the start |
+| Jute mill | Jute | Textiles | 1856 |
+| Textile mill | Cotton | Textiles | 1856 |
+| Steel mill | Coal | Steel | 1912 |
+| Factory | Steel | Merchandise | 1912 |
+
+**Great Divide.** Its people buy food, paper and merchandise.
+
+| Industry | Takes | Makes | From |
+| --- | --- | --- | ---: |
+| Farm |  | Grain | the start |
+| Flour mill | Grain | Food | the start |
+| Logging camp |  | Timber | the start |
+| Coal mine |  | Coal | the start |
+| Paper mill | Timber | Paper | the start |
+| Cattle ranch |  | Livestock | 1874 |
+| Packing plant | Livestock | Food | 1874 |
+| Steel mill | Coal | Steel | 1875 |
+| Factory | Steel | Merchandise | 1875 |
+
+**Iron Valley.** Its people buy food, paper and merchandise.
+
+| Industry | Takes | Makes | From |
+| --- | --- | --- | ---: |
+| Farm |  | Grain | the start |
+| Flour mill | Grain | Food | the start |
+| Logging camp |  | Timber | the start |
+| Coal mine |  | Coal | the start |
+| Paper mill | Timber | Paper | the start |
+| Steel mill | Coal | Steel | 1875 |
+| Factory | Steel | Merchandise | 1875 |
+
+**Cedar Bend.** Its people buy food, paper and merchandise.
+
+| Industry | Takes | Makes | From |
+| --- | --- | --- | ---: |
+| Farm |  | Grain | the start |
+| Flour mill | Grain | Food | the start |
+| Logging camp |  | Timber | the start |
+| Coal mine |  | Coal | the start |
+| Paper mill | Timber | Paper | the start |
+| Cattle ranch |  | Livestock | 1874 |
+| Packing plant | Livestock | Food | 1874 |
+| Steel mill | Coal | Steel | 1875 |
+| Factory | Steel | Merchandise | 1875 |
+
+A power plant only asks for what its map can make. Kinds that arrive in the same year come together in January, never before the third year of a game, and the news names a place for each. On a region about three industries open, close or change each year.
+
+Our additions to the original's three economies are the names on the other maps, the years, and the timber that harbors and landings take, so that logging camps have a buyer before there are paper mills.
+
+### What a town buys
+
+A station buys what stands in its area. The people of a town want mail and the few goods listed for the map above. Everything else sells only where the industry that uses it stands: coal at a steel mill, steel at a factory. A town without that industry does not want it.
+
+On a small map every town buys. On a large one it depends on the number of town squares in a station's area:
+
+| Squares | Buys |
+| --- | --- |
+| Under 3 | Only what its own industries use |
+| 3 | Passengers too |
+| 4 or more | Passengers, mail and the goods its people want |
+
+Every town still sends passengers and mail. On a map with few large towns at the start these sizes are lower, so that at least eight pairs of towns within 20 squares buy passengers and at least five towns buy goods. In a basic economy a town of size three buys everything.
+
+### Paying for an industry
+
+Press **Industry** above the map and choose a place. Your engineers find a site within three squares of it, as in the original (M 86). No station is needed first. Farms and mines need open land, and works a town within three squares. An industry that keeps to one part of the country can only be built there, one that has not arrived yet cannot be built at all, and two that use the same material stand more than six squares apart.
 
 | Industry | Price |
-| --- | --- |
-| Logging camp | $200,000 |
-| Farm | $200,000 |
-| Sawmill | $200,000 |
-| Workshop | $600,000 |
-| Cotton farm, cattle ranch | $200,000 |
-| Textile mill, packing plant, paper mill | $400,000 |
-| Refinery, steel mill, factory | $600,000 |
-| Automobile plant | $1,000,000 |
+| --- | ---: |
+| Logging camp | 200,000 |
+| Farm | 400,000 |
+| Coal mine | 200,000 |
+| Flour mill | 400,000 |
+| Paper mill | 400,000 |
+| Cattle ranch | 200,000 |
+| Packing plant | 400,000 |
+| Steel mill | 600,000 |
+| Factory | 800,000 |
+| Oil well | 400,000 |
+| Refinery | 600,000 |
+| Copper works | 400,000 |
+| Power plant | 1,000,000 |
+| Sheep farm | 200,000 |
+| Woolen mill | 400,000 |
+| Vineyard | 400,000 |
+| Winery | 400,000 |
+| Chemical works | 600,000 |
+| Arms works | 800,000 |
+| Textile mill | 400,000 |
+| Hop garden | 400,000 |
+| Brewery | 400,000 |
+| Salt mine | 200,000 |
+| Glass works | 400,000 |
+| Rice farm | 400,000 |
+| Sake brewery | 400,000 |
+| Silk farm | 400,000 |
+| Silk mill | 400,000 |
+| Diamond works | 600,000 |
+| Coffee estate | 400,000 |
+| Cotton farm | 400,000 |
+| Jute farm | 400,000 |
+| Jute mill | 400,000 |
+| Tea garden | 400,000 |
 
-On England the prices are in pounds. A hop garden or sheep farm costs £200,000, a brewery or glass works £400,000 and a chemical works £600,000.
-
-On Japan they are in yen. A rice farm, silk farm, tea garden, fishing port or sake brewery costs ¥200,000, a silk mill or weaver ¥400,000, a shipyard ¥600,000 and an electronics works ¥1,000,000. Harbors and oil terminals cannot be built.
-
-On South Africa they are in the money of the game. A sugar farm or flour mill costs 200,000, a sugar mill, jam factory or wagon works 400,000, a diamond works 600,000 and a coal fuel plant 1,000,000. An industry that keeps to one part of the country can only be built there.
-
-Mines and oil wells cannot be built, nor can a kind that has not arrived yet or does not belong to the map. Two industries that use the same material have to stand more than six tiles apart. What you paid counts in the company's net worth until the industry closes. You earn from hauling its goods, not from the industry itself.
+The prices follow R (`tile.ml`), in the money of the map. Harbors and landings cannot be built. What you paid counts in the company's net worth until the industry closes. You earn from hauling its goods, not from the industry itself, and it can close or change like any other.
 
 ### Ferries
 

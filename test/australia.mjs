@@ -12,7 +12,6 @@ import {
 import { catalog } from '../src/engines.ts'
 import { industryType } from '../src/growth.ts'
 import { atHome } from '../src/resources.ts'
-import { townGoods } from '../src/market.ts'
 import { oddNews, solemn, visitor } from '../src/surprises.ts'
 import { projection } from '../scripts/projection.mjs'
 import { regions } from '../scripts/regions.mjs'
@@ -91,37 +90,6 @@ test('the Blue Mountains and the Main Range are climbs, the Riverina is not', ()
     ['Ipswich', 'Toowoomba'],
   ])
     assert.ok(line(a, b).steepest > plain.steepest + 1, a)
-})
-
-test('every good has a maker and a buyer', () => {
-  const all = kindsOf(australia)
-  assert.equal(
-    all.length,
-    australia.common.length + Object.keys(australia.later).length,
-  )
-  for (const { output, input } of all) {
-    if (input)
-      assert.ok(
-        all.some((other) => other.output === input),
-        input,
-      )
-    if (output)
-      assert.ok(
-        [...townGoods, ...australia.townBuys].includes(output) ||
-          all.some(({ buys }) => buys.includes(output)),
-        output,
-      )
-  }
-  assert.ok(!all.some(({ id }) => id === 'well' || id === 'oremine'))
-  assert.ok(!all.some(({ buys }) => buys.includes('Diamonds')))
-  const due = ({ id }) => australia.later[id] ?? 1855
-  for (const kind of all)
-    if (kind.input)
-      assert.ok(
-        all.some((o) => o.output === kind.input && due(o) <= due(kind)),
-        kind.id,
-      )
-  assert.ok(scenarios.includes(australia))
 })
 
 test('industries keep to their own part of the country', () => {

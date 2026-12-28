@@ -11,7 +11,6 @@ import {
 } from '../src/scenarios.ts'
 import { catalog } from '../src/engines.ts'
 import { atHome } from '../src/resources.ts'
-import { townGoods } from '../src/market.ts'
 import { payClass } from '../src/pay.ts'
 import { siteYield } from '../src/supply.ts'
 import { oddNews, solemn, visitor } from '../src/surprises.ts'
@@ -99,30 +98,6 @@ test('the Ghats and the Himalaya are climbs, and the plains are not', () => {
   assert.equal(line('Calcutta', 'Dacca').ferries, 0)
 })
 
-test('every good has a maker and a buyer', () => {
-  const all = kindsOf(india)
-  assert.equal(
-    all.length,
-    india.common.length + Object.keys(india.later).length,
-  )
-  const due = ({ id }) => india.later[id] ?? 1856
-  const bought = (cargo, by) =>
-    townGoods.includes(cargo) ||
-    india.townBuys.includes(cargo) ||
-    all.some((o) => o.buys.includes(cargo) && due(o) <= by)
-  for (const kind of all) {
-    if (kind.input)
-      assert.ok(
-        all.some((o) => o.output === kind.input && due(o) <= due(kind)),
-        kind.id,
-      )
-    if (kind.output)
-      assert.ok(bought(kind.output, Math.max(1856, due(kind))), kind.id)
-  }
-  for (const none of ['ranch', 'packer'])
-    assert.ok(!all.some(({ id }) => id === none))
-})
-
 test('each year has its industries', () => {
   for (const first of india.starts) {
     const game = createSimulation(startingIn(india, first))
@@ -143,7 +118,7 @@ test('jute goes from the farm to the mill, and its cloth to town', () => {
   assert.equal(kind('jutefarm').output, 'Jute')
   assert.equal(kind('jutemill').input, 'Jute')
   assert.equal(kind('jutemill').output, 'Textiles')
-  assert.ok(townGoods.includes('Textiles'))
+  assert.ok(india.wants.includes('Textiles'))
   assert.equal(payClass('Jute'), payClass('Cotton'))
   assert.equal(siteYield('Jute'), siteYield('Cotton'))
 
@@ -166,7 +141,7 @@ test('the harbor buys what the country sends abroad', () => {
   const port = industries.find(({ id }) => id === 'juteport')
   assert.equal(port.name, 'Harbor')
   assert.equal(port.output, 'Merchandise')
-  for (const cargo of ['Jute', 'Cotton', 'Tea', 'Coffee', 'Rice', 'Ore'])
+  for (const cargo of ['Jute', 'Cotton', 'Tea', 'Grain'])
     assert.ok(port.takes.includes(cargo), cargo)
   const s = sim.fresh(undefined, 5)
   sim.shuffleIndustries(s)

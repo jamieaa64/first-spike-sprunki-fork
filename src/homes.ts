@@ -54,39 +54,10 @@ export const westernHomes: Homes = {
     'dallas', 'waco', 'austin', 'san-antonio', 'denver', 'salt-lake-city',
     'portland', 'san-francisco', 'los-angeles',
   ],
-  oremine: [
-    'denver', 'colorado-springs', 'pueblo', 'durango', 'grand-junction', 'helena',
-    'butte', 'missoula', 'boise', 'spokane', 'salt-lake-city', 'ogden', 'provo',
-    'reno', 'elko', 'las-vegas', 'sacramento', 'tucson', 'phoenix', 'flagstaff',
-    'el-paso', 'santa-fe', 'albuquerque', 'rapid-city',
-  ],
-  smelter: [
-    'denver', 'pueblo', 'durango', 'helena', 'butte', 'great-falls',
-    'salt-lake-city', 'ogden', 'provo', 'reno', 'sacramento', 'san-francisco',
-    'tacoma', 'el-paso', 'tucson', 'rapid-city', 'omaha', 'kansas-city', 'joplin',
-    'st-louis',
-  ],
-  plantation: [
-    'memphis', 'little-rock', 'fort-smith', 'vicksburg', 'shreveport',
-    'baton-rouge', 'new-orleans', 'dallas', 'fort-worth', 'waco', 'austin',
-    'houston', 'san-antonio', 'corpus-christi', 'abilene', 'lubbock',
-    'oklahoma-city', 'tulsa', 'phoenix', 'fresno', 'bakersfield',
-  ],
-  textiles: [
-    'memphis', 'little-rock', 'vicksburg', 'shreveport', 'new-orleans', 'dallas',
-    'fort-worth', 'waco', 'austin', 'houston', 'galveston', 'san-antonio',
-    'st-louis', 'chicago', 'milwaukee',
-  ],
   steelworks: [
     'chicago', 'milwaukee', 'peoria', 'st-louis', 'kansas-city', 'duluth', 'pueblo',
     'provo', 'houston', 'san-francisco', 'los-angeles', 'san-bernardino',
     'portland', 'seattle',
-  ],
-  orchard: [
-    'los-angeles', 'san-bernardino', 'san-diego', 'santa-barbara', 'san-jose',
-    'sacramento', 'stockton', 'fresno', 'bakersfield', 'medford', 'eugene', 'salem',
-    'portland', 'yakima', 'walla-walla', 'spokane', 'boise', 'grand-junction',
-    'corpus-christi',
   ],
   papermill: [
     'green-bay', 'milwaukee', 'la-crosse', 'duluth', 'minneapolis', 'chicago',
@@ -103,11 +74,6 @@ export const westernHomes: Homes = {
     'galveston', 'corpus-christi', 'shreveport', 'baton-rouge', 'new-orleans',
     'los-angeles', 'bakersfield', 'san-francisco', 'casper', 'denver',
     'salt-lake-city', 'kansas-city', 'st-louis', 'chicago',
-  ],
-  autos: [
-    'chicago', 'milwaukee', 'st-louis', 'kansas-city', 'minneapolis', 'omaha',
-    'des-moines', 'memphis', 'dallas', 'denver', 'seattle', 'san-francisco',
-    'los-angeles',
   ],
 }
 
@@ -143,18 +109,6 @@ export const easternHomes: Homes = {
     'kansas-city', 'chicago', 'milwaukee', 'madison', 'la-crosse', 'minneapolis',
     'detroit', 'lansing', 'grand-rapids',
   ],
-  plantation: [
-    'raleigh', 'fayetteville', 'new-bern', 'charlotte', 'columbia', 'charleston',
-    'augusta', 'savannah', 'macon', 'atlanta', 'montgomery', 'birmingham',
-    'huntsville', 'mobile', 'pensacola', 'tallahassee', 'jackson', 'vicksburg',
-    'natchez', 'baton-rouge', 'new-orleans', 'memphis', 'little-rock',
-  ],
-  textiles: [
-    'boston', 'worcester', 'providence', 'concord', 'portsmouth', 'portland',
-    'norwich', 'hartford', 'new-haven', 'new-york', 'utica', 'trenton',
-    'philadelphia', 'baltimore', 'richmond', 'lynchburg', 'greensboro', 'charlotte',
-    'columbia', 'augusta', 'macon', 'atlanta', 'knoxville', 'huntsville',
-  ],
   well: [
     'pittsburgh', 'erie', 'buffalo', 'elmira', 'wheeling', 'parkersburg',
     'columbus', 'dayton', 'fort-wayne', 'toledo', 'lansing', 'saginaw', 'lexington',
@@ -189,12 +143,6 @@ export const easternHomes: Homes = {
     'harrisburg', 'reading', 'philadelphia', 'trenton', 'baltimore', 'detroit',
     'toledo', 'columbus', 'cincinnati', 'chicago', 'milwaukee', 'st-louis',
     'birmingham', 'chattanooga',
-  ],
-  autos: [
-    'detroit', 'lansing', 'saginaw', 'grand-rapids', 'toledo', 'cleveland',
-    'fort-wayne', 'indianapolis', 'dayton', 'cincinnati', 'columbus', 'buffalo',
-    'toronto', 'chicago', 'milwaukee', 'st-louis', 'kansas-city', 'louisville',
-    'atlanta',
   ],
 }
 
@@ -255,10 +203,6 @@ export const englandHomes: Homes = {
     'liverpool', 'warrington', 'manchester', 'chester', 'crewe', 'stoke',
     'birmingham', 'bristol', 'swansea', 'hull', 'newcastle', 'sunderland', 'durham',
     'middlesbrough', 'glasgow',
-  ],
-  autos: [
-    'coventry', 'birmingham', 'wolverhampton', 'oxford', 'luton', 'derby',
-    'manchester', 'liverpool', 'crewe', 'bristol', 'southampton', 'london',
   ],
 }
 
@@ -325,22 +269,6 @@ export const europeHomes: Homes = {
     'brussels', 'antwerp', 'rotterdam', 'milan', 'turin', 'vienna', 'linz',
     'budapest', 'prague', 'ostrava', 'katowice', 'krakow', 'szczecin', 'gdansk',
   ],
-  well: [
-    'hanover', 'groningen', 'strasbourg', 'bordeaux', 'krakow', 'kosice', 'vienna',
-    'milan', 'bologna', 'szeged', 'pecs',
-  ],
-  refinery: [
-    'hamburg', 'bremen', 'hanover', 'cologne', 'karlsruhe', 'leipzig', 'rotterdam',
-    'antwerp', 'le-havre', 'rouen', 'nantes', 'bordeaux', 'marseille', 'strasbourg',
-    'genoa', 'venice', 'trieste', 'rijeka', 'vienna', 'bratislava', 'budapest',
-    'krakow', 'katowice',
-  ],
-  autos: [
-    'paris', 'lille', 'rennes', 'lyon', 'turin', 'milan', 'stuttgart', 'mannheim',
-    'frankfurt', 'munich', 'nuremberg', 'cologne', 'dortmund', 'kassel', 'hanover',
-    'bremen', 'berlin', 'leipzig', 'antwerp', 'basel', 'prague', 'pilsen', 'brno',
-    'graz', 'gyor', 'warsaw',
-  ],
 }
 
 export const japanHomes: Homes = {
@@ -370,26 +298,10 @@ export const japanHomes: Homes = {
     'morioka', 'gifu', 'nagoya', 'toyohashi', 'maizuru', 'toyooka', 'tottori',
     'himeji', 'okayama', 'kumamoto',
   ],
-  weaver: [
-    'kyoto', 'toyooka', 'hikone', 'fukui', 'kanazawa', 'toyama', 'nagaoka',
-    'takada', 'tsuruoka', 'yonezawa', 'fukushima', 'koriyama', 'utsunomiya',
-    'maebashi', 'hachioji', 'tokyo', 'kofu', 'gifu', 'toyohashi', 'fukuoka',
-  ],
-  teagarden: [
-    'shizuoka', 'hamamatsu', 'numazu', 'odawara', 'gifu', 'tsu', 'yokkaichi', 'ise',
-    'nara', 'kyoto', 'kochi', 'fukuoka', 'kurume', 'saga', 'nagasaki', 'kumamoto',
-    'nobeoka', 'miyazaki', 'miyakonojo', 'kagoshima',
-  ],
   treatyport: [
     'yokohama', 'tokyo', 'nagoya', 'yokkaichi', 'osaka', 'kobe', 'shimonoseki',
     'kokura', 'nagasaki', 'kagoshima', 'tsuruga', 'niigata', 'hakodate', 'muroran',
     'otaru',
-  ],
-  textiles: [
-    'tokyo', 'yokohama', 'hamamatsu', 'toyohashi', 'nagoya', 'gifu', 'tsu',
-    'yokkaichi', 'kyoto', 'nara', 'osaka', 'wakayama', 'kobe', 'himeji', 'okayama',
-    'fukuyama', 'hiroshima', 'matsuyama', 'niihama', 'fukuoka', 'kurume',
-    'kumamoto',
   ],
   oremine: [
     'niihama', 'hitachi', 'utsunomiya', 'akita', 'noshiro', 'morioka', 'kamaishi',
@@ -401,36 +313,8 @@ export const japanHomes: Homes = {
     'kamaishi', 'hachinohe', 'muroran', 'toyama', 'osaka', 'okayama', 'kokura',
     'omuta', 'oita',
   ],
-  papermill: [
-    'tomakomai', 'kushiro', 'asahikawa', 'hachinohe', 'ishinomaki', 'iwaki',
-    'tokyo', 'numazu', 'shizuoka', 'nagoya', 'yonago', 'tokushima', 'niihama',
-    'yatsushiro', 'nobeoka',
-  ],
   steelworks: [
     'kokura', 'muroran', 'kamaishi', 'tokyo', 'yokohama', 'chiba', 'nagoya',
     'osaka', 'kobe', 'wakayama', 'himeji', 'hiroshima', 'kure', 'fukuyama', 'oita',
-  ],
-  shipyard: [
-    'nagasaki', 'sasebo', 'kure', 'hiroshima', 'shimonoseki', 'okayama', 'kobe',
-    'osaka', 'tsu', 'yokohama', 'tokyo', 'maizuru', 'hakodate',
-  ],
-  oilport: [
-    'tokyo', 'yokohama', 'chiba', 'nagoya', 'yokkaichi', 'osaka', 'wakayama',
-    'tokushima', 'okayama', 'kure', 'shimonoseki', 'kokura', 'oita', 'niigata',
-    'akita', 'muroran', 'tomakomai',
-  ],
-  refinery: [
-    'tokyo', 'yokohama', 'chiba', 'nagoya', 'yokkaichi', 'osaka', 'wakayama',
-    'okayama', 'kure', 'shimonoseki', 'oita', 'niigata', 'akita', 'muroran',
-    'tomakomai',
-  ],
-  autos: [
-    'tokyo', 'yokohama', 'utsunomiya', 'maebashi', 'hamamatsu', 'toyohashi',
-    'nagoya', 'osaka', 'okayama', 'hiroshima',
-  ],
-  electronics: [
-    'tokyo', 'yokohama', 'hitachi', 'maebashi', 'sendai', 'nagano', 'ueda',
-    'matsumoto', 'kofu', 'nagoya', 'kyoto', 'osaka', 'kobe', 'kumamoto', 'oita',
-    'miyazaki',
   ],
 }
