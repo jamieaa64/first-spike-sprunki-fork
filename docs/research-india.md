@@ -17,8 +17,8 @@
 - **Towns.** All 121 of the table found room, and Chandigarh was added from [Wikipedia](https://en.wikipedia.org/wiki/Chandigarh), 122 in all. Names follow the Imperial Gazetteer as far as we know its spellings, which were not checked one by one. The modern name is the last column of the table.
 - **Sizes for 1856.** Bombay's is from [a count of 1849](https://econexchange.substack.com/p/understanding-bombay-population-in), read in a secondary account. The other 108 are estimates of ours, scaled back with judgment from the first census. There was no census to check them against. The guesses for 1872 to 1891 were not replaced.
 - **Cargo.** Jute is new. It is paid and supplied as cotton is.
-- **Industries.** Cotton farms and tea gardens of this map stand on any ground, since Berar's plateau is too high and Assam's valley too low for the other maps' kinds. Sheep, wool, silk, fertilizer and paper are left out.
-- **Dates.** Sugar mills arrive with the cane in 1881, not in 1932, so that cane always has a buyer. Oil wells wait until 1901, when the refinery arrives. Jute farms are there from the start.
+- **Industries.** Cotton farms and tea gardens stand on any ground, since Berar's plateau is high and Assam's valley low. Sheep, wool, silk, fertilizer and paper were left out from the start. Sugar, rice, coffee, timber, gold, ore, oil and cars were taken out on 2026-12-28.
+- **Dates.** Steel mills and factories arrive in 1912. Jute farms are there from the start.
 - **Engines.** The map sells its own twenty-six, see [the locomotive research](research-india-engines.md).
 - **News.** A line with only a year is printed in December. The influenza of 1918 is left out, as disease is on other maps. The dates were checked against the linked Wikipedia articles on 2026-12-27. The death counts and other details were not all checked again.
 - **Tales.** The research's lines, with no literal time. The shared tale about a cow is not told on this map.

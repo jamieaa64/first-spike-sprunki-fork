@@ -196,7 +196,7 @@ signalTrains(s, i)
 countWaits(s)
 ```
 
-A train that arrives in `advance` gets its time to stand in `changing`: `stopTime` at a stop on its list and `callTime` at a station on the way, both in [trains.ts](../src/rules/trains.ts). A mill has its lumber ready in the second the timber arrives, but the train that brought it loads only when that time is over. Trains earlier in `s.trains` get first claim on scarce stock.
+A train that arrives in `advance` gets its time to stand in `changing`: `stopTime` at a stop on its list and `callTime` at a station on the way, both in [trains.ts](../src/rules/trains.ts). A mill has its paper ready in the second the timber arrives, but the train that brought it loads only when that time is over. Trains earlier in `s.trains` get first claim on scarce stock.
 
 `stand` couples the stop's cars, counts `changing` down with a second more for each car changed, and does nothing else until it reaches zero. Then it loads each car with `board` (limited by `available`), and checks `readyToLeave`. If the train may go, it takes the route to the next stop and sets `moving`, with `held` set to this second.
 

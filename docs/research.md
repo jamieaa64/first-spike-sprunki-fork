@@ -226,7 +226,7 @@ The years were checked in search results and not in the full articles. The paint
 
 The remake's `region.ml` (R) gives Britain and Europe the same money sign, stored as `\`, and the United States `$`. We read this as the place where the original's font holds the pound sign, and use £ on Central Europe. The amounts are the same as in dollars, so a pound here buys what a dollar does. No exchange rates or European inflation are modeled. R's European map starts in 1900, as ours does. R also doubles distances there; we do not.
 
-The goods follow the original's European economy (M, supplement and reference card) and R: wool to textiles, grapes to wine, nitrates to fertilizer and steel to arms. Each of our industries makes one thing, so R's forts and power plants are left out. Towns buy arms and wine instead. The world wars are not modeled.
+The goods follow the original's European economy (M, supplement and reference card) and R: wool to textiles, grapes to wine, nitrates to fertilizer and steel to arms. Forts buy the arms, and larger towns buy wine, textiles and fertilizer. The world wars are not modeled.
 
 ### City figures
 
@@ -238,12 +238,12 @@ The populations are for each city proper, from census and official figures as gi
 
 **The map.** It is turned by 15 degrees, which lets a square be 4.35 miles in place of about 5.5. Coasts come from Natural Earth and heights from ETOPO1. [Scenario authoring](scenarios.md#a-region) lists what was done by hand: one square of water, fifteen rivers and Lake Biwa.
 
-**Industries.** Silk, tea, fish, rice and sake are Japan's own here, and the rest is shared with the other maps. The [research](research-japan.md#5-industries) cites sources for silk, coal and steel. The other trades are general knowledge. These points are ours:
+**Industries.** Silk, fish, rice and sake are Japan's own here, and the rest is shared with the other maps. The [research](research-japan.md#5-industries) cites sources for silk, coal and steel. The other trades are general knowledge. These points are ours:
 
-- The arrival years are close to real events and mostly not checked. Steel follows the Yawata works of 1901. Textile mills are there from the start, because a spinning mill ran at Kagoshima in 1867.
-- Industries are dealt out anew in each game, so silk or coal can turn up where Japan had none. High ground, low ground and the sea are the only limits.
-- Silk shrinks after 1930, when its price collapsed in the Depression. The rate is ours: each silk farm, mill or weaver has an 8% chance of closing each year, and none open by themselves. The month of the news line is ours too. As on the other maps, later kinds also slowly take the place of old ones.
-- Silk, tea, sake and fish are paid as fast freight, and cocoons and rice as slow freight.
+- The arrival years are close to real events and mostly not checked. Steel follows the Yawata works of 1901.
+- Industries are dealt out anew in each game, each within its own part of the country.
+- Silk shrinks after 1930, when its price collapsed in the Depression. The rate is ours: each silk farm or mill has an 8% chance of closing each year, and none open by themselves. The month of the news line is ours too. As on the other maps, later kinds also slowly take the place of old ones.
+- Silk, sake and fish are paid as fast freight, and cocoons and rice as slow freight.
 
 **Money.** Yen on screen, with the same amounts as in dollars elsewhere. In 1872 a yen was worth about a dollar. The great inflation after 1945 is left out. This is a deliberate liberty.
 
@@ -273,11 +273,10 @@ Sizes between those years are drawn evenly. The counts of 1945 are not used. Kok
 
 **Industries.** The places are close to where each trade stood, by the lists of towns in [scenarios.ts](../src/maps/scenarios.ts). These points are ours:
 
-- The [research](research-south-africa.md#5-industries-and-cargo) cites sources for gold, diamonds, steel and coal fuel. Most other arrival years are from general knowledge and not checked. Coal starts in 1880, steel in 1934 with the Pretoria works, and coal fuel in 1955 with Sasolburg.
+- The [research](research-south-africa.md#5-industries-and-cargo) cites sources for gold, diamonds, steel and coal fuel. Most other arrival years are from general knowledge and not checked. Coal starts in 1880 and steel in 1934 with the Pretoria works.
 - A gold mine crushes its own ore on the spot, so it sends metal and needs no smelter. Copper, iron and platinum are all "ore".
-- Sugar goes to a jam factory, so that a first game has a chain with a finished product.
 - Diamonds travelled in tiny amounts. Here they come in carloads like everything else.
-- Sugar and diamonds are paid as fast freight and cane as slow freight, with diamonds a class higher than sugar.
+- Diamonds are paid as fast freight. Sugar, wine, fruit, cattle and fish were taken out on 2026-12-28.
 
 **Money.** Pounds on screen, with the same amounts as elsewhere, as in England. The rand replaced the pound in February 1961 at two to the pound. A game that begins before then keeps pounds to its end, and one from 1975 has rand from its start. The figures are never doubled. This is a deliberate liberty.
 
@@ -309,7 +308,7 @@ The manual compares a Ten-Wheeler hauling a short passenger train with a Consoli
 
 ### Pay as built
 
-[pay.ts](../src/rules/pay.ts) follows the structure described above: a distance term that weakens from mail to bulk, a speed compared with a standard that rises every year, and a general decline. Lumber stands beside the original's slow freight, furniture beside manufactured goods, and grain, timber and ore keep the classes R gives grain, wood and coal.
+[pay.ts](../src/rules/pay.ts) follows the structure described above: a distance term that weakens from mail to bulk, a speed compared with a standard that rises every year, and a general decline. Merchandise is the original's manufactured goods, and grain, timber and ore keep the classes R gives grain, wood and coal.
 
 Three values are ours. A full car of any class earns on one scale, so the original's 25 percent bonus for mail is left out. One tile counts as four of the original's, because our maps are small. Without that, bulk beats mail even on the longest line.
 
@@ -442,9 +441,8 @@ First Spike caps the calculated retirement score at lifetime operating receipts.
 - **Figures.** 284 are counts, 28 cover a wider area and 387 are estimates of ours. 111 of those estimates are a 1990 size for every town, so that a game begun in 1950 still grows. Most towns simply got their last figure times 2.2; fifteen large cities got a rounded guess of their own. None is a count.
 - **Brazil's municipal counts** of 1872 to 1920 took in the country around a town. For 23 towns they are replaced by estimates, worked back from the town count of 1940.
 - **Towns with no count.** 21 still have none, mostly Argentine. A short search on 2026-12-26 found no town figures to replace the guesses.
-- **Cargo.** Coffee is new, and yerba mate as one small producer. Nitrates, copper as "ore", quebracho as timber and soy as grain use what the game has.
-- **Vineyards** of this map may stand on high ground, since Mendoza is too high for the other maps' kind.
-- **Dates.** Cars wait until 1946, not 1919, because a car plant here needs steel. Coffee estates close after 1929, which the research did not propose. Nitrates fade after 1920.
+- **Cargo.** Coffee is new. Nitrates, copper as "ore" and soy as grain use what the game has. Yerba mate, sugar, wine, wool and timber were taken out on 2026-12-28.
+- **Dates.** Coffee estates close after 1929, which the research did not propose. Nitrates fade after 1920.
 - **Engines.** The British ones are sold until the map has its own.
 - **News.** A line whose month we could not confirm is given November in the list, so that it is printed in December. The news and the quiet years follow the research. The tales are a rhea, capybaras and a parrot of our own. The seventh-son tale is left out.
 - **Rivals.** Cordillera Austral, Tres Ríos and Serra & Mar, and their presidents, are invented. One search for "Serra & Mar" found no such company, which is not proof.
@@ -462,7 +460,7 @@ First Spike caps the calculated retirement score at lifetime operating receipts.
 **Choices and departures.**
 
 - **Gauges** are left out. One company would not have built three of them. The news has a line when rails meet at Albury and when one gauge joins the capitals.
-- **No new cargo.** Wool, wheat, coal, ore, gold, sugar, wine, fruit and the rest are already in the game. Silver, lead and zinc are "ore". Rice is left out.
+- **No new cargo.** Wool, wheat, coal, timber and gold are already in the game. Ore, sugar, wine, fruit and cattle were taken out on 2026-12-28.
 - **Factories wait until 1915.** The research proposed 1901, but a factory here needs steel, and the first steel mill comes in 1915.
 - **Harbor.** Australia has a harbor of its own, like South Africa's without diamonds, so that no harbor offers to buy what the map does not have.
 - **Gold** fades after 1918, and woolen mills after 1975. The second year is an estimate. Wool itself does not fade.

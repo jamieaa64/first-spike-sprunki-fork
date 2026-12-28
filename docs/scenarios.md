@@ -91,7 +91,7 @@ Australia's towns, rivers and founding years are in [australia.mjs](../scripts/a
 
 [Research](research.md#australia) describes its town figures.
 
-A new layout of industries is dealt again until every kind due by the first year is on the map. An industry with `city` stands in a city even though it needs a certain kind of land, such as a shipyard by the sea.
+A new layout of industries is dealt again until every kind due by the first year is on the map. An industry with `city` stands in a city even though it needs a certain kind of land, such as a harbor by the sea.
 
 A region has no goal of serving every town. It also changes how rivals plan, as described in the [operating guide](operations.md#eastern-usa).
 
@@ -108,13 +108,13 @@ A region has no goal of serving every town. It also changes how rivals plan, as 
 
 ## Shuffled industries
 
-A new game shuffles the industries listed in `sites`. Those in `places` stay. See [the rules](operations.md#a-new-map-each-game). Give a new map enough towns within nine squares of each other, and at least one camp and one sawmill, or it falls back to the layout as drawn.
+A new game shuffles the industries listed in `sites`. Those in `places` stay. See [the rules](operations.md#a-new-map-each-game). Give a new map enough towns within nine squares of each other, and at least one farm, camp or mine with works that use what it makes, or it falls back to the layout as drawn.
 
 ## A worked survey check
 
 In Cedar Bend, choose Westfield and Easton in an otherwise empty survey on a fresh map. Westfield is of size three and Easton ten. The centered route quotes $870,000 for the two depots and construction in normal times. An American adds $30,000, leaving $100,000 of the opening $1,000,000.
 
-Westfield can ship ore to Easton. Easton lists food as a potential return product, but the flour mill needs inbound grain before it has any furniture to ship. The atlas lists market compatibility. Check current stock in Markets. Existing track or stations can also make an in-progress player's construction quote smaller.
+Westfield can ship ore to Easton. Easton lists food as a potential return product, but the flour mill needs inbound grain before it has any to ship. The atlas lists market compatibility. Check current stock in Markets. Existing track or stations can also make an in-progress player's construction quote smaller.
 
 ## Limits to keep in mind
 

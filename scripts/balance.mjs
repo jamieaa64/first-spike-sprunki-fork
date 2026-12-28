@@ -270,8 +270,8 @@ if (valley) {
 
   const chain = [
     [0, 1, 'Timber'],
-    [1, 3, 'Lumber'],
-    [3, 0, 'Furniture'],
+    [1, 3, 'Paper'],
+    [3, 0, 'Food'],
   ]
   const stages = chain.map((_, i) => {
     const s = railway(sim, 1, 5 * bondValue)
@@ -286,8 +286,8 @@ if (valley) {
     return {
       services: i + 1,
       timber: s.markets[1].delivered.Timber,
-      lumber: s.markets[3].delivered.Lumber,
-      furniture: s.markets[0].delivered.Furniture,
+      paper: s.markets[3].delivered.Paper,
+      food: s.markets[0].delivered.Food,
       gained: s.cash - cash,
     }
   })

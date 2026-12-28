@@ -226,7 +226,7 @@ The game opens paused, whether it is new or resumed, so there is time to look at
 
 After dispatch, select a train or car on the map, or choose it in the [train list](#the-train-list). The close-up shows the engine and the nearest cars. Pausing the game freezes the scene. The reduced motion setting hides the close-up, steam and floating receipts. **Net** subtracts actual monthly train upkeep from receipts including priority fees. Track, stations, purchases and financing stay in the company books.
 
-**Inspect** returns to inspection after surveying, editing stops or setting signals. Select a station or its name to see the trains that call, stock, orders and nearby industries. Choose a commodity on a map label or in **All freight** to show suppliers in gold, buyers in blue and connecting track in gold. Unbuilt towns assume a centered depot. Outlying sites need a station within reach. After delivering timber, try **Find buyers** for the resulting lumber.
+**Inspect** returns to inspection after surveying, editing stops or setting signals. Select a station or its name to see the trains that call, stock, orders and nearby industries. Choose a commodity on a map label or in **All freight** to show suppliers in gold, buyers in blue and connecting track in gold. Unbuilt towns assume a centered depot. Outlying sites need a station within reach. After delivering timber, try **Find buyers** for the resulting paper.
 
 Red shading marks the worst congested block. Select track to review its capacity, improvements and signal controls. Build, Trains and Signals keep their own map actions while those panels are open.
 
@@ -282,8 +282,8 @@ The first months empty the platforms, and after that the coach carries what the 
 
 A new game shuffles the industries in and beside the towns. The same industries appear, in different places. Farms, camps and mines away from the towns stay, because they are named for what they make. Three rules keep every start playable:
 
-- Mills and workshops stand in a town, and away from the industry that feeds them, so goods have to travel.
-- There is a timber run to a sawmill of nine squares or less.
+- Works stand in a town, and away from the industry that feeds them, so goods have to travel.
+- There is a run of nine squares or less from a farm, camp or mine to works that use what it makes.
 - That run, two depots and an engine fit the opening cash.
 
 The Build tab names that run. The worked examples in this handbook and the [atlas](atlas.md) use the standard layout. Add `?layout=standard` to the address and start a new game to follow them.
@@ -784,7 +784,7 @@ The map shows only names, so that it stays easy to read. **Loads** above the map
 
 **Who makes what** at the top of Markets lists each cargo, where it comes from and which industry to look for to sell it. **Inspect** and each station say the same. They do not list cities, so finding a buyer is up to you.
 
-**What to ship** at the top of Trains lists everything your track can carry now. Each row estimates receipts for a one-car round trip with the chosen engine, ranked by receipts per second, with the time it stands at both ends counted. It uses the current queue up to capacity for each direction, with the full-car quote beside it. It leaves out replenishment, competing pickups, waits and costs. A mill or workshop with nothing to send names the cargo it needs. Choosing a line plans a new train. Freight that needs more track is listed below.
+**What to ship** at the top of Trains lists everything your track can carry now. Each row estimates receipts for a one-car round trip with the chosen engine, ranked by receipts per second, with the time it stands at both ends counted. It uses the current queue up to capacity for each direction, with the full-car quote beside it. It leaves out replenishment, competing pickups, waits and costs. A mill with nothing to send names the cargo it needs. Choosing a line plans a new train. Freight that needs more track is listed below.
 
 ## Trains and routes
 
