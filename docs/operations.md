@@ -1016,14 +1016,14 @@ Farms, camps and mines stand on the land, with mines and camps on high ground fi
 | --- | --- | --- | ---: |
 | Farm |  | Grain | the start |
 | Flour mill | Grain | Food | the start |
+| Cattle ranch |  | Livestock | the start |
+| Packing plant | Livestock | Food | the start |
 | Logging camp |  | Timber | the start |
 | Coal mine |  | Coal | the start |
 | Harbor | Grain, Coal, Timber | Merchandise | the start |
 | River landing | Grain, Coal, Timber |  | the start |
 | Oil well |  | Oil | 1860 |
 | Refinery | Oil | Merchandise | 1860 |
-| Cattle ranch |  | Livestock | 1865 |
-| Packing plant | Livestock | Food | 1865 |
 | Paper mill | Timber | Paper | 1870 |
 | Steel mill | Coal | Steel | 1875 |
 | Factory | Steel | Merchandise | 1875 |

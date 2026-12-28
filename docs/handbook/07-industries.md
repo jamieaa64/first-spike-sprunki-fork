@@ -13,6 +13,7 @@ Few lie beside a town. Most are out in open country, some of them several togeth
 | Logging camp | Timber |
 | Farm | Grain |
 | Coal mine | Coal |
+| Cattle ranch | Livestock |
 | Harbor | Merchandise |
 
 ## Works and chains
@@ -24,6 +25,7 @@ A chain pays at every step, but each step needs its own trains, and a works with
 | Works | Takes | Makes |
 | --- | --- | --- |
 | Flour mill | Grain | Food |
+| Packing plant | Livestock | Food |
 
 ## The map changes
 
