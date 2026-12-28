@@ -118,7 +118,6 @@ export function launch(
     hills,
     height: level,
     industry,
-    coverage,
     areasOf,
     traffic,
     jams,
@@ -1088,16 +1087,6 @@ export function launch(
     }
     if (building) {
       for (const p of shown) {
-        if (sim.settled(state, near(p)) && !water(p) && state.stations[near(p)] < 0)
-          rect(
-            px(p) - 20,
-            py(p) - 20,
-            size,
-            size,
-            coverage(p, siting ? reach : 1, state.sites, state.people, state.complex).sites.length > 1
-              ? '#ffae21bb'
-              : '#fff09c66',
-          )
         // As in the original's survey, each number is the height of its tile.
         // Low ground on a region is close to level, so it goes without.
         if (level(p) > (region ? 2 : 0) && !far) {
@@ -1236,11 +1225,6 @@ export function launch(
       if (absent || !seen(x, y, 200)) return []
       const p = state.stations[i],
         built = p >= 0
-      if (!built && building && !hidden) {
-        ctx.strokeStyle = '#fff4c3'
-        ctx.lineWidth = 2
-        ctx.strokeRect(x - 59, y - 59, 118, 118)
-      }
       const rival = state.rivals.findIndex(({ stations }) => stations[i] >= 0)
       const q = built ? p : (state.rivals[rival]?.stations[i] ?? -1)
       const a = q >= 0 ? px(q) : x,
