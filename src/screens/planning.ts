@@ -83,10 +83,10 @@ export function usePlanning({
     const back = !cargo && !goods(a, b) && goods(b, a)
     const load = back || cargo || goods(a, b) || 'Mail'
     const [from, to] = back ? [b, a] : [a, b]
-    const { riders, buys } = areas.value[from]
+    const { town, buys } = areas.value[from]
     const returns =
       areas.value[to].town &&
-      (load === 'Passengers' ? riders : load === 'Mail' && buys.includes('Mail'))
+      (load === 'Passengers' ? town : load === 'Mail' && buys.includes('Mail'))
     plan.value = shuttle(from, to, load, 1, returns)
     // New trains are Locals, as in the original, but freight goes to its buyer.
     planType.value =

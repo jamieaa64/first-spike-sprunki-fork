@@ -99,7 +99,7 @@ const {
         v-if="stationPlan.serves.length || stationArea.sites.length"
         :sites="stationArea.sites"
         :buys="stationArea.buys.filter(orderly)"
-        :riders="stationArea.riders"
+        :goods="stationArea.goods"
         :town="stationArea.town"
       />
       <p

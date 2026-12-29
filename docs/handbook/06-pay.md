@@ -18,7 +18,7 @@ A new station pays double until the current fiscal period ends. A town at war pa
 
 ## What a town buys
 
-Every town square in a station’s area sends passengers and mail, but buying them takes more. As a rule three squares in the area buy passengers, and four also buy mail and goods. With fewer, a station buys only what its own works use.
+Every town square in a station’s area sends passengers and mail, and every town buys them. Goods for its people take a larger town, as a rule four squares in the area. With fewer, a station buys no other freight than what its own industries use.
 
 A city sends far more than a village. The game calls each place a village, a town, a city or a large city by its size. A village seldom has a load of mail, and a city sends many times as much. A station’s page tells what it sends.
 

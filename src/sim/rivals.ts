@@ -126,7 +126,6 @@ export function createRivals(
     distance,
     span,
     favor,
-    buyingSize,
     gap,
     nowhere,
     random,
@@ -318,11 +317,11 @@ export function createRivals(
       : to
 
   // What two towns send each other, counted in city blocks. As for the player,
-  // a town sends nothing to one that is too small to buy, and a depot takes in
-  // only the squares around the middle.
+  // a depot takes in only the squares around the middle, and nobody travels to a
+  // town that is not founded yet.
   const demand = (s: State, a: number, b: number) => {
     const sends = (from: number, to: number) =>
-      s.people[to] >= buyingSize.riders
+      s.people[to]
         ? cityBlocks(blocksWithin(towns[from].p, 1, s.sites, s.people).blocks)
         : 0
     return sends(a, b) + sends(b, a)

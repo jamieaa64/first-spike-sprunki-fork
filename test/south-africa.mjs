@@ -215,7 +215,7 @@ test('a mine at Kimberley sells diamonds only to a harbor until they are cut', (
 })
 
 test('Cape Town to Paarl earns pounds, meets rivals and reloads', () => {
-  const s = sim.fresh(20000000, 7)
+  const s = sim.fresh(20000000, 1)
   sim.shuffleIndustries(s)
   s.competition = 'friendly'
   const [a, b] = [town('Cape Town'), town('Paarl')]

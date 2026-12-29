@@ -233,27 +233,27 @@ test('large maps have fields of one kind that a single station can reach', () =>
     assert.ok(raw.length > 230 && raw.length < 290, id + ' ' + raw.length)
   }
 })
-test('on a large map only larger towns buy passengers, and larger ones still mail and goods', () => {
+test('on a large map every town buys passengers and mail, and only larger ones goods', () => {
   const sim = createSimulation(western)
   const s = sim.fresh(undefined, 3)
   const i = sim.towns.findIndex(({ name }) => name === 'Peoria')
   s.sites = []
   const at = (size) => {
     s.people[i] = size
-    const { town, riders, buys } = sim.areaOf(s, i)
-    return [town, riders, buys.includes('Mail'), buys.includes('Merchandise')]
+    const { town, goods, buys } = sim.areaOf(s, i)
+    return [town, goods, buys.includes('Mail'), buys.includes('Merchandise')]
   }
-  assert.deepEqual(at(2), [true, false, false, false])
-  assert.deepEqual(at(3), [true, true, false, false])
+  assert.deepEqual(at(1), [true, false, true, false])
+  assert.deepEqual(at(3), [true, false, true, false])
   // Its fourth square is out of a depot's reach, but not a station's.
-  assert.deepEqual(at(4), [true, true, false, false])
+  assert.deepEqual(at(4), [true, false, true, false])
   const { buys } = sim.coverage(sim.towns[i].p, 2, s.sites, s.people)
   assert.ok(buys.includes('Mail') && buys.includes('Merchandise'))
   // A works in a small town still takes what it uses.
   s.people[i] = 1
   s.sites = [{ p: sim.towns[i].p, kind: 'steelworks', paid: 0 }]
   const { input } = sim.areaOf(s, i).sites[0]
-  assert.deepEqual(sim.areaOf(s, i).buys, [input])
+  assert.deepEqual(sim.areaOf(s, i).buys, ['Mail', input])
 })
 test('every start has towns to run passengers between that the opening cash can join', () => {
   for (const scenario of scenarios.filter(({ terrain }) => terrain))
@@ -261,7 +261,7 @@ test('every start has towns to run passengers between that the opening cash can 
       const sim = createSimulation(startingIn(scenario, year))
       const s = sim.fresh()
       const buyers = sim.towns.flatMap(({ p, rural }, i) =>
-        !rural && sim.areaOf(s, i).riders ? [p] : [],
+        !rural && sim.areaOf(s, i).town ? [p] : [],
       )
       const joined = buyers.some((a, n) =>
         buyers

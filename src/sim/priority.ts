@@ -71,7 +71,7 @@ export function createPriority(
             network[i] === network[from] &&
             isTown(s, i) &&
             (cargo === 'Passengers'
-              ? areaOf(s, i).riders
+              ? areaOf(s, i).town
               : areaOf(s, i).buys.includes(cargo)),
         ),
       )

@@ -578,7 +578,7 @@ export function createTrains({
     for (const { cargo, load } of t.cars) {
       if (!load || load.to === town || load.from === town) continue
       if (cargo === 'Passengers') {
-        if (areaOf(s, town).riders) load.to = town
+        if (areaOf(s, town).town) load.to = town
       } else if (areaOf(s, town).buys.includes(cargo)) {
         const [old, now] = [s.markets[load.to].orders, s.markets[town].orders]
         old[cargo] = Math.min(maxOrders, old[cargo] + load.amount)

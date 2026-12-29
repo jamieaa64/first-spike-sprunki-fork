@@ -33,7 +33,7 @@ function listShipments(state: State) {
     for (let to = 0; to < towns.length; to++) {
       if (from === to || towns[from].hidden || towns[to].hidden) continue
       if (!listed(from, to)) continue
-      if (areas[from].town && areas[to].riders)
+      if (areas[from].town && areas[to].town)
         all.push({ from, to, cargo: 'Passengers' })
       for (const cargo of options(areas[from], areas[to]))
         all.push({ from, to, cargo })
@@ -49,7 +49,7 @@ function twoWay(cargo: Traffic) {
 const goesBack = ({ from, to, cargo }: Shipment) =>
   props.areas[to].town &&
   (cargo === 'Passengers'
-    ? props.areas[from].riders
+    ? props.areas[from].town
     : cargo === 'Mail' && props.areas[from].buys.includes('Mail'))
 const run = (s: Shipment) => shuttle(s.from, s.to, s.cargo, 1, goesBack(s))
 const connected = (state: State, s: Shipment) =>

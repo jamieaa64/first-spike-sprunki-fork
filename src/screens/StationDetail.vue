@@ -65,7 +65,7 @@ function destinations(i: number, cargo?: Cargo) {
         i !== j &&
         !hidden &&
         listed(i, j) &&
-        (cargo ? areas.value[j].buys.includes(cargo) : areas.value[j].riders),
+        (cargo ? areas.value[j].buys.includes(cargo) : areas.value[j].town),
     )
   if (!region) return all
   const { p } = towns.value[i]

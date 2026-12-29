@@ -101,18 +101,18 @@ export function catchment(
   rural = false,
   // What the people of one map buy.
   wants: Cargo[] = [],
-  // Whether the towns are large enough to buy passengers, and mail and goods.
-  { riders, goods } = { riders: true, goods: true },
+  // Whether the towns are large enough to buy those goods.
+  goods = true,
 ) {
   const outputs = Array.from(new Set(sites.flatMap(makesOf)))
   const buys = Array.from(
     new Set<Cargo>([
-      ...(rural || !goods ? [] : (['Mail', ...wants] as const)),
+      ...(rural ? [] : (['Mail', ...(goods ? wants : [])] as const)),
       ...sites.flatMap(needsOf),
     ]),
   )
-  // Every town sends passengers and mail.
-  return { sites, buys, outputs, town: !rural, riders: !rural && riders }
+  // Every town sends and buys passengers and mail.
+  return { sites, buys, outputs, town: !rural, goods: !rural && goods }
 }
 export function options(source: Catchment, buyer: Catchment): Cargo[] {
   const mail = source.town && buyer.buys.includes('Mail')

@@ -78,7 +78,7 @@ const callers = useCallers(ui, () => props.i)
   <Trade
     :sites="area.sites"
     :buys="area.buys.filter(orderly)"
-    :riders="area.riders"
+    :goods="area.goods"
     :town="area.town"
   />
   <p v-if="cargo">

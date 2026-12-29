@@ -36,6 +36,8 @@ A chain pays at every step, but each step needs its own trains, and a works with
 
 After the first two years, towns can grow and industries come and go, each January. New kinds of industry arrive as the years pass, so the tables above grow.
 
+A town you serve grows faster, and can become larger than it was in history. A village can become a city.
+
 If a buyer or a supplier on a route closes, the train keeps running with empty cars until you change it.
 
 You can also pay for an industry yourself, to put a missing link beside your line, such as an ironworks near coal. Press Industry above the map and choose a place. You earn from hauling its goods, and like any other it can close or change later.

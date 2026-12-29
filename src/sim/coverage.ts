@@ -18,14 +18,10 @@ import { type Blocks, squareCount, villageBlocks } from '../rules/supply.ts'
 
 // The least size of a city that buys everything in a basic economy.
 export const moderateCity = 3
-// The least size of a town on a large map that buys passengers, and that buys
-// mail and goods. In R a station buys what its blocks want 64 of. Two villages
-// want 32 of passengers, and a city block 32 of passengers and mail.
-const buyers = { riders: 3, goods: 4 }
-// On a thinly settled map the sizes are lower, so that there are this many pairs
-// of towns to run passengers between, no more than so many squares apart, and
-// this many towns that buy goods.
-const [fewestPairs, fewestMarkets, shortLine] = [8, 5, 20]
+// The least size of a town on a large map that buys goods. Every town buys
+// passengers and mail. On a thinly settled map the size is lower, so that there
+// are this many towns that buy goods.
+const [goodsSize, fewestMarkets] = [4, 5]
 
 // A station and how far it reached when it was built or enlarged. They are kept
 // in order, so the first to take in a square has it.
@@ -71,10 +67,12 @@ export function createCoverage(
     everything = false,
     size = Infinity,
   ) => {
-    const area = catchment(sites, rural, scenario.wants, {
-      riders: everything || size >= buyingSize.riders,
-      goods: everything || size >= buyingSize.goods,
-    })
+    const area = catchment(
+      sites,
+      rural,
+      scenario.wants,
+      everything || size >= buyingSize,
+    )
     const buys = area.buys.filter((c) => c === 'Mail' || made.has(c))
     return {
       ...area,
@@ -82,24 +80,18 @@ export function createCoverage(
     }
   }
 
-  // The sizes at which towns here buy. Those of a small map all do, because each
-  // stands for several.
-  function sizesThatBuy() {
-    if (!terrain) return { riders: 0, goods: 0 }
-    const atLeast = (size: number) =>
-      towns.filter(({ rural, demand }) => !rural && demand >= size)
-    let { riders, goods } = buyers
-    const pairs = () => {
-      const large = atLeast(riders)
-      return large.flatMap((a, i) =>
-        large.slice(i + 1).filter((b) => distance(a.p, b.p) <= shortLine),
-      ).length
-    }
-    while (riders > 1 && pairs() < fewestPairs) riders--
-    while (goods > 1 && atLeast(goods).length < fewestMarkets) goods--
-    return { riders, goods: Math.max(riders, goods) }
+  // The size at which towns here buy goods. Those of a small map all do, because
+  // each stands for several.
+  function sizeThatBuys() {
+    if (!terrain) return 0
+    let least = goodsSize
+    const enough = () =>
+      towns.filter(({ rural, demand }) => !rural && demand >= least).length >=
+      fewestMarkets
+    while (least > 1 && !enough()) least--
+    return least
   }
-  const buyingSize = sizesThatBuy()
+  const buyingSize = sizeThatBuys()
 
   const centers = towns.map(({ p }) => p)
 
@@ -290,10 +282,10 @@ export function createCoverage(
     if (!caches.has(sites)) caches.set(sites, new Map())
     const cache = caches.get(sites)!
     const kind = everything
-      ? 4
+      ? 3
       : rural
         ? 0
-        : 1 + +(size >= buyingSize.riders) + +(size >= buyingSize.goods)
+        : 1 + +(size >= buyingSize)
     // The industries in its area that another station has.
     const lost =
       free === anywhere
@@ -375,7 +367,7 @@ export function createCoverage(
     const areas = profiles(stations, reach, sites, people, complex, claims)
     if (!areas[a] || !areas[b] || a === b) return []
     const goods = marketOptions(areas[a], areas[b])
-    return areas[a].town && areas[b].riders
+    return areas[a].town && areas[b].town
       ? [...goods, 'Passengers']
       : goods
   }

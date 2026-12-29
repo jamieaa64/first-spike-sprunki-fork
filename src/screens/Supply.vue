@@ -83,7 +83,7 @@ const rows = computed(() => {
     <Trade
       :sites="area.sites"
       :buys="buys"
-      :riders="area.riders"
+      :goods="area.goods"
       :town="area.town"
       :orders="built ? state.markets[i].orders : undefined"
     />

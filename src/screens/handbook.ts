@@ -465,7 +465,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'What a town buys',
           text: [
             f.region
-              ? 'Every town square in a station’s area sends passengers and mail, but buying them takes more. As a rule three squares in the area buy passengers, and four also buy mail and goods. With fewer, a station buys only what its own works use.'
+              ? 'Every town square in a station’s area sends passengers and mail, and every town buys them. Goods for its people take a larger town, as a rule four squares in the area. With fewer, a station buys no other freight than what its own industries use.'
               : 'Every town with a station takes and sends passengers and mail.',
             'A city sends far more than a village. The game calls each place a village, a town, a city or a large city by its size. A village seldom has a load of mail, and a city sends many times as much. A station’s page tells what it sends.',
             'Each city shows how many people live there, its place among the others and whether it grows. Look there before you choose where to build. A station’s page has a chart of its people over the years, and the news tells when a city passes a round number.',
@@ -526,6 +526,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'The map changes',
           text: [
             `After the first ${number(settledYears)} years, towns can grow and industries come and go, each January. ${f.region ? 'New kinds of industry arrive as the years pass, so the tables above grow.' : 'New kinds arrive as the years pass, so the tables above grow.'}`,
+            `A town you serve grows faster${f.region ? ', and can become larger than it was in history. A village can become a city' : ''}.`,
             'If a buyer or a supplier on a route closes, the train keeps running with empty cars until you change it.',
             f.say('You can also pay for an industry yourself, to put a missing link beside your line, such as a steel mill near coal. Press Industry above the map and choose a place. You earn from hauling its goods, and like any other it can close or change later.'),
           ],

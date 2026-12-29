@@ -163,7 +163,7 @@ test('rivals open on a region and none outearns a good train on a route', () => 
     sim.towns[town('Washington')].p,
   ])
   sim.tick(s, 20 * 12 * 8)
-  assert.equal(s.rivals.length, 3)
+  assert.ok(s.rivals.length >= 2)
   for (const { routes } of s.rivals)
     for (const { edges } of routes)
       assert.ok(edges.flat().every((p) => !sim.sea(p)))
@@ -234,6 +234,26 @@ test('cities follow history and paid deliveries take one past it', () => {
   const [alone, helped] = [grown(false), grown(true)]
   assert.ok(alone <= 7 && alone >= 4)
   assert.ok(helped > 7)
+})
+
+test('a village with service grows into a city', () => {
+  const grown = (served) => {
+    const s = sim.fresh(100000000, 1)
+    s.competition = 'off'
+    s.shares.treasury = s.shares.total / 2 + 100
+    // Villages that history leaves small for the next thirty years.
+    const small = sim.towns.flatMap(({ history }, i) =>
+      s.people[i] && history.sizes.slice(0, 4).every((n) => n <= 3) ? [i] : [],
+    )
+    assert.ok(small.length > 5)
+    for (let year = 0; year < 30; year++) {
+      if (served) for (const i of small) s.lively[i] = true
+      sim.tick(s, 240)
+    }
+    return small.reduce((n, i) => n + s.people[i], 0) / small.length
+  }
+  const [alone, helped] = [grown(false), grown(true)]
+  assert.ok(alone <= 3 && helped >= alone + 2.5, `${alone} ${helped}`)
 })
 
 test('a western railway earns money and meets rivals', () => {

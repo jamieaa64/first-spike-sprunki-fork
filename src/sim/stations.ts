@@ -336,7 +336,7 @@ export function createStations({
   function amenitySuits(s: State, town: number, kind: Amenity) {
     const { keeps } = amenities[kind]
     const people = settledWithin(s, s.stations[town], s.reach[town]).length > 0
-    if (!keeps) return areaOf(s, town).riders
+    if (!keeps) return areaOf(s, town).town
     if (keeps.includes('Mail')) return people
     return areaOf(s, town).outputs.some((c) => keeps.includes(c))
   }

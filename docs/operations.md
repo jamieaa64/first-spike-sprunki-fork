@@ -901,8 +901,8 @@ Every kind of traffic belongs to one of five classes, as in the original game. T
 
 | Class | Traffic | Supply |
 | --- | --- | --- |
-| Mail | Mail | Every town of a small map, [larger towns](#what-a-town-buys) of a large one |
-| Passengers | Passengers | Every town of a small map, [larger towns](#what-a-town-buys) of a large one |
+| Mail | Mail | Every town |
+| Passengers | Passengers | Every town |
 | Fast freight | Food, livestock, merchandise, textiles, beer, wine | Works, ranches and harbors, see [industries](#new-industries) |
 | Slow freight | Grain, paper, steel, cotton | Farms, paper mills and steel mills |
 | Bulk freight | Timber, coal, oil | Logging camp, coal mine, oil well |
@@ -1001,7 +1001,7 @@ A collision has the same price as a lost bridge: the engines, cars and cargo are
 
 Towns grow and industries come and go. All of it happens in January, industries from the third year on.
 
-- **Cities of the large maps** follow their size in history, from the first January. A city behind its history adds a square with a chance of 35%, or 80% if a delivery was paid for there that year. A served city that has caught up adds one with a chance of 25%, until it is four ahead of its history. A city not yet founded appears in its year.
+- **Cities of the large maps** follow their size in history, from the first January. A city behind its history adds a square with a chance of 35%, or 80% if a delivery was paid for there that year. A served city that has caught up adds one with a chance of 25%, until it is four ahead of its history. So a village with regular service can become a city, even one that stayed small in history. A city not yet founded appears in its year.
 - **Towns of the small maps** grow from the third year. The town that received your last load of the year may grow, and so may one town picked at random. The larger the town, the less often it grows.
 - **What growth brings.** No town passes size 20. Each step adds a square to the town on the map. Up to size three it is one more village square, 0.3 of a carload of riders a year and 0.1 of mail. Past three an old village square also turns to city, so a step adds 0.8 of riders and 0.6 of mail, where the squares are in the station's area.
 - **People.** Each city also has a population, which is only for reading: what it sends and buys goes by its squares. A town's card tells how many people live there, its place among the others and how it has grown, and, while you have no station there, what a depot in its middle would pick up. Its page under **Stations** adds a chart since the start of the game. On the large maps the figures follow the [counts of history](scenarios.md#people-of-the-cities), and each square that a served city gains beyond its history adds a quarter to them over the next years. The towns of the small maps are made up, and their people go by their size.
@@ -1226,15 +1226,9 @@ Our additions to the original's three economies are the names on the other maps,
 
 A station buys what stands in its area. The people of a town want mail and the few goods listed for the map above. Everything else sells only where the industry that uses it stands: coal at a steel mill, steel at a factory. A town without that industry does not want it.
 
-On a small map every town buys. On a large one it depends on the number of town squares in a station's area:
+Every town sends and buys passengers and mail, whatever its size. On a small map every town also buys those goods. On a large one that takes four town squares in the station's area. With fewer, a station buys no other freight than what its own industries use.
 
-| Squares | Buys |
-| --- | --- |
-| Under 3 | Only what its own industries use |
-| 3 | Passengers too |
-| 4 or more | Passengers, mail and the goods its people want |
-
-Every town still sends passengers and mail. On a map with few large towns at the start these sizes are lower, so that at least eight pairs of towns within 20 squares buy passengers and at least five towns buy goods. In a basic economy a town of size three buys everything.
+On a map with few large towns at the start the number is lower, so that at least five towns buy goods. In a basic economy a town of size three buys everything.
 
 ### Paying for an industry
 
@@ -1463,7 +1457,7 @@ The game never mentions these. They are in [surprises.ts](../src/rules/surprises
 As in the original (M 107–110, see the [inventory sources](inventory.md#sources-corrections-and-unresolved-evidence)), a rival has money, stations and track, but its trains are only figures. It takes no cargo or riders from you. The numbers below are ours.
 
 - None appears in the first year. After that, once you have a station, one opens with $900,000 with a chance of one month in 24, so about every two years, if it can find and afford a line between two towns nobody serves.
-- Each month it earns, for each route in normal [times](#the-economy), `30 × distance × the two towns' demand` up to $5,000 on a large map, and `60 ×` up to $10,000 on a small one, halved if either end is in a rate war. Demand counts only the squares a depot in the middle of each town would take in. What one town sends counts only if the other is [large enough to buy](#what-a-town-buys) passengers. A route earns about what a passenger and a mail train would.
+- Each month it earns, for each route in normal [times](#the-economy), `30 × distance × the two towns' demand` up to $5,000 on a large map, and `60 ×` up to $10,000 on a small one, halved if either end is in a rate war. Demand counts only the squares a depot in the middle of each town would take in. A route earns about what a passenger and a mail train would.
 - It pays the upkeep you pay: for each piece of track, each depot and two trains on each route, each taken as two cars behind an engine ten years old. Interest on its bonds is due each December, and 12% of any overdraft.
 - It opens and builds only lines that should earn more than their upkeep, except in a fight. So where towns are small, as in South Africa in 1870, no rival may appear for years.
 - Its bonds cost it what [yours cost you](#bonds-stock-and-takeovers): each new one more than the last.

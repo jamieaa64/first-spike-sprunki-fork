@@ -111,7 +111,7 @@ export function createIndustries(
     const customer = scenario.wants.includes(product)
       ? towns
           .flatMap(({ p, rural }, town) =>
-            !rural && town !== at(mill) && settled(s, town) && s.people[town] >= buyingSize.goods
+            !rural && town !== at(mill) && settled(s, town) && s.people[town] >= buyingSize
               ? [{ p, town }]
               : [],
           )
