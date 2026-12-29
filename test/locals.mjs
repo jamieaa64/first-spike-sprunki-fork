@@ -62,7 +62,7 @@ test('each type calls from its own size of station up', () => {
   ])
     for (const type of Object.keys(trainTypes)) {
       const s = line()
-      s.reach[mill] = reach
+      while (s.reach[mill] < reach) assert.ok(sim.enlarge(s, mill))
       const t = start(s, type)
       assert.equal(arrival(s, t), callers.includes(type) ? mill : kingsport, type)
       reloads(s)

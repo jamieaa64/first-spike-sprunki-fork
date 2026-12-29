@@ -68,6 +68,21 @@ export function createSaves(
     SchedulesPart &
     FinancePart,
 ) {
+  // Each station has a claim for its present reach, and its claims grow.
+  const validClaims = (s: State) =>
+    Array.isArray(s.claims) &&
+    s.claims.every(
+      ([i, reach], n) =>
+        s.stations[i] >= 0 &&
+        Number.isInteger(reach) &&
+        reach >= 1 &&
+        s.claims.slice(0, n).every(([j, before]) => j !== i || before < reach),
+    ) &&
+    s.stations.every(
+      (p, i) =>
+        p < 0 || s.claims.filter(([j]) => j === i).at(-1)?.[1] === s.reach[i],
+    )
+
   function restore(data: string): State {
     const s: State = JSON.parse(data)
     if (s.version !== version) throw Error('Save is from a different version')
@@ -109,6 +124,7 @@ export function createSaves(
           ? reach === 0
           : Number.isInteger(reach) && !!stationSize(reach),
       ) ||
+      !validClaims(s) ||
       amenityKinds.some(
         (kind) =>
           s[kind]?.length !== count ||

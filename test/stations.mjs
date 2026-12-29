@@ -296,19 +296,48 @@ test('a larger station needs the cash', () => {
   assert.equal(s.cash, 0)
 })
 
-test('station areas may not share a tile', () => {
-  // Pine Ridge and Mill Creek are six tiles apart.
-  const s = valleyLine()
-  assert.ok(calm.enlarge(s, pine) && calm.enlarge(s, pine))
-  assert.ok(calm.enlarge(s, mill))
-  assert.match(calm.enlargeError(s, mill), /overlap/)
-  unchanged(s, () => calm.enlarge(s, mill))
-  // Mill Creek and Fairfield are four apart: a terminal leaves no room.
+test('a square that two stations reach stays with the first', () => {
+  // Pine Ridge and Mill Creek are six tiles apart, so two terminals meet.
+  const [p, q] = [pine, mill].map((i) => calm.towns[i].p)
+  const grow = (s, i) => assert.ok(calm.enlarge(s, i) && calm.enlarge(s, i))
+  const squares = Array.from({ length: valley.cols * valley.rows }, (_, n) => n)
+  const both = squares.filter((n) => calm.gap(n, p) <= 3 && calm.gap(n, q) <= 3)
+  assert.ok(both.length)
+  const holders = (s, n) =>
+    s.stations.flatMap((_, i) => (calm.inReach(s, i, n) ? [i] : []))
+  for (const [first, second] of [[pine, mill], [mill, pine]]) {
+    const s = valleyLine()
+    // An industry and people where the two areas meet.
+    s.sites = [...s.sites.filter((site) => site.p !== both[0]), { p: both[0], kind: 'camp', paid: 0 }]
+    grow(s, first)
+    const had = structuredClone([calm.squaresOf(s, first), calm.makes(s, first)])
+    const alone = structuredClone(s)
+    grow(s, second)
+    for (const n of both) assert.deepEqual(holders(s, n), [first])
+    assert.deepEqual([calm.squaresOf(s, first), calm.makes(s, first)], had)
+    assert.ok(calm.areaOf(s, first).outputs.includes('Timber'))
+    const sites = (state, i) => calm.areaOf(state, i).sites.length
+    // Each industry in reach of either is counted once.
+    const reached = s.sites.filter((site) => calm.gap(site.p, p) <= 3 || calm.gap(site.p, q) <= 3)
+    assert.equal(sites(s, first) + sites(s, second), reached.length)
+    assert.ok(sites(alone, first) === sites(s, first))
+    assert.deepEqual(calm.restore(JSON.stringify(s)), s)
+  }
+  // A new depot fits beside a terminal, but not on its squares.
   const t = valleyLine()
-  assert.ok(calm.enlarge(t, mill) && calm.enlarge(t, mill))
-  const points = [calm.towns[mill].p, calm.towns[fairfield].p]
-  assert.notEqual(calm.survey(t, points).error, '')
-  unchanged(t, () => calm.build(t, points))
+  grow(t, mill)
+  assert.equal(calm.survey(t, [calm.towns[mill].p, calm.towns[fairfield].p]).error, '')
+  // A save has to say who came first.
+  for (const change of [
+    (b) => delete b.claims,
+    (b) => (b.claims = []),
+    (b) => b.claims.push([kingsport, 1]),
+    (b) => b.claims.push([mill, 2]),
+  ]) {
+    const bad = structuredClone(t)
+    change(bad)
+    assert.throws(() => calm.restore(JSON.stringify(bad)))
+  }
 })
 
 test('larger stations draw more passengers and cost more to keep', () => {

@@ -73,7 +73,7 @@ test('a place sends what its yearly figures say, in any state of trade', () => {
 test('small places send little, and a city of nine far more than three of three', () => {
   const [none, three, nine] = [0, 3, 9].map(blocksOfTown)
   assert.equal(townMail(none), 0)
-  assert.ok(townMail(three) < 0.2 && townRiders(three) < 0.5)
+  assert.ok(townMail(three) < 0.4 && townRiders(three) < 1)
   assert.ok(townMail(nine) > 2 * 3 * townMail(three))
   assert.ok(townRiders(nine) > 1.4 * 3 * townRiders(three))
 })
@@ -284,7 +284,7 @@ test('a new station on a large map opens nearly empty', () => {
   sim.tick(s, 480)
   const [a, b] = [sim.towns[i].p, sim.towns[j].p]
   assert.ok(sim.build(s, [a, b]))
-  const made = sim.yearly(s, i)
+  const made = sim.makes(s, i)
   assert.equal(s.markets[i].stock.Mail, Math.round(made.Mail / 4))
   assert.ok(s.passengers.waiting[i] <= Math.ceil((made.Passengers * 20) / 4))
 })

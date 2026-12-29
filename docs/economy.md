@@ -78,7 +78,7 @@ The original's line falls in the middle of ours. So prices, pay and upkeep are n
 | Opening money | $1,000,000, half of it a bond | The same | The same |
 | Stations | $50,000, $100,000, $200,000 | The same | The same |
 | Pay | Long, fast trips pay best, most of all for mail and passengers. Rates fall over the years | An exact formula | Rails' formula, without its speeding up and slowing down |
-| Supply | A depot reported 3 carloads of mail a year, but about half a carload arrived | Close to what arrived | Rails' amounts |
+| Supply | A depot reported 3 carloads of mail a year, but about half a carload arrived | Close to what arrived | Rails' amounts for freight, and twice as much for passengers and mail |
 | Small places | A village sends a little and buys no passengers or mail | The same | The same on large maps |
 | Cars | Free | $5,000 each | Free |
 | Upkeep | $4,000 to $9,000 a year for the trains we saw | Its own figures | $1,500 a year for a new engine with one car, more with age |
@@ -91,7 +91,7 @@ The original's line falls in the middle of ours. So prices, pay and upkeep are n
 
 ## Where ours differs most
 
-**1. Big cities start rich.** In Rails a town of nine squares has one or two city squares. In ours it has six. A city square sends nearly three times the passengers of a village square and six times the mail. In our 1866 game a depot in the middle of Chicago is offered about 2 carloads of passengers and 1½ of mail a year. At the depot we watched in the original, about 0.8 of passengers and 0.5 of mail arrived, and in that game Chicago itself was two or three village squares.
+**1. Big cities start rich.** In Rails a town of nine squares has one or two city squares. In ours it has six. A city square sends nearly three times the passengers of a village square and six times the mail. In our 1866 game a depot in the middle of Chicago is offered about 4 carloads of passengers and 3 of mail a year. At the depot we watched in the original, about 0.8 of passengers and 0.5 of mail arrived, and in that game Chicago itself was two or three village squares.
 
 This comes from using real history, which is part of what makes the game ours. The owner has chosen to keep it. If big cities prove too generous, their squares can start mostly as villages and become city as they grow, with no change to which cities are great.
 

@@ -258,14 +258,14 @@ Use the centered route. Under **Stations**, open Pine Ridge and choose Mill Cree
 | Second | Waiting at Pine Ridge | Waiting at Mill Creek | Aboard and heading to | Riders delivered | Total fares | Cash |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 0 | 0 | 8 | 12 to Mill Creek | 0 | $0 | $550,000 |
-| 20 | 1 | 8 | 12 to Mill Creek | 0 | $0 | $548,742 |
-| 23 | 1 | 9 | At Mill Creek | 12 | $28,434 | $577,176 |
-| 38 | 3 | 0 | 9 to Pine Ridge | 12 | $28,434 | $577,176 |
-| 61 | 4 | 1 | At Pine Ridge | 21 | $49,760 | $595,986 |
-| 76 | 0 | 2 | 6 to Mill Creek | 21 | $49,760 | $595,986 |
-| 99 | 1 | 3 | At Mill Creek | 27 | $63,977 | $608,945 |
+| 20 | 3 | 8 | 12 to Mill Creek | 0 | $0 | $548,742 |
+| 23 | 3 | 9 | At Mill Creek | 12 | $28,434 | $577,176 |
+| 38 | 6 | 0 | 10 to Pine Ridge | 12 | $28,434 | $577,176 |
+| 61 | 8 | 2 | At Pine Ridge | 22 | $52,129 | $598,355 |
+| 76 | 0 | 3 | 11 to Mill Creek | 22 | $52,129 | $598,355 |
+| 99 | 3 | 5 | At Mill Creek | 33 | $78,194 | $623,162 |
 
-Both stations are new, so these receipts are double the normal fare. Riders wait at a station for the next train, wherever it goes. Pine Ridge begins with 12 and Mill Creek with 8. In a year of normal trade Pine Ridge sends 0.95 carloads of riders, from the one village and two city squares in its depot’s area, and Mill Creek sends 0.55, from one of each. One coach can carry them all and often runs far from full.
+Both stations are new, so these receipts are double the normal fare. Riders wait at a station for the next train, wherever it goes. Pine Ridge begins with 12 and Mill Creek with 8. In a year of normal trade Pine Ridge sends 1.9 carloads of riders, from the one village and two city squares in its depot’s area, and Mill Creek sends 1.1, from one of each. One coach can carry them all and often runs far from full.
 
 The upkeep bill comes every 20 seconds, at the end of the month, while the first coach is still on its way. It takes $1,133 for track and depots and $125 for the train. Pine Ridge is the first station, so it has an [engine shop](#stations-and-engine-shops). The train's first arrival at second 23 marks it serviced, so that it will cost less to keep as it ages. Queues exist before track is built. If your totals differ, check how long the clock ran while you surveyed. The [controlled test](../test/passengers.mjs) also runs a separate case with replenishment turned off. That case starts with seven people on the return platform.
 
@@ -368,7 +368,7 @@ Track price covers new segments, bridges, tunnels and second track, so it is che
 
 ### Money
 
-**Current behavior.** Prices, upkeep and supply are the original's, on every map and in every year. Where the manual names no figure they come from the remake (R, see [research](research.md#money-over-time)). Nothing follows the value of a real dollar. A pound, yen or rand counts the same as a dollar.
+**Current behavior.** Prices, upkeep and the supply of freight are the original's, on every map and in every year. Where the manual names no figure they come from the remake (R, see [research](research.md#money-over-time)). Nothing follows the value of a real dollar. A pound, yen or rand counts the same as a dollar.
 
 - Costs stay the same for the whole game. Pay for the same trip falls a little each year, because customers expect faster trains, so old engines earn less and less.
 - One square on the small maps stands for four of the original's, for the price and upkeep of track and for pay. Towns there send what they do on the large maps, and each farm, camp and mine sends twice as much. On the large maps a square is a square.
@@ -711,9 +711,9 @@ The sizes and prices are the original's (M 56–58, see the [inventory sources](
 
 | Town | Depot, village and city | Station | Terminal | Depot mail | Depot riders |
 | --- | --- | --- | --- | ---: | ---: |
-| Chicago | 1 and 5 | 3 and 5 | 3 and 6 | 1.55 | 2.15 |
-| St. Louis | 0 and 3 | 3 and 5 | 3 and 6 | 0.90 | 1.20 |
-| New Orleans, on its river | 0 and 1 | 1 and 4 | 2 and 6 | 0.30 | 0.40 |
+| Chicago | 1 and 5 | 3 and 5 | 3 and 6 | 3.10 | 4.30 |
+| St. Louis | 0 and 3 | 3 and 5 | 3 and 6 | 1.80 | 2.40 |
+| New Orleans, on its river | 0 and 1 | 1 and 4 | 2 and 6 | 0.60 | 0.80 |
 
 A wider area can also add industries, which bring their stock and orders with them. The figures in the **Station** panel show what each size would take in. Enlarging does not restart the [new station](#new-stations) bonus.
 
@@ -732,12 +732,12 @@ So a restaurant pays for itself after 100 riders, or five full coaches, and a ho
 | Coal mine, logging camp or ore mine | 0.8 |
 | Oil well, sheep farm, nitrate pit or salt mine | 1.2 |
 | Other farms, ranches, mines and harbors | 1.6 |
-| Riders, for each city square | 0.4 |
-| Riders, for each village square | 0.15 |
-| Mail, for each city square | 0.3 |
-| Mail, for each village square | 0.05 |
+| Riders, for each city square | 0.8 |
+| Riders, for each village square | 0.3 |
+| Mail, for each city square | 0.6 |
+| Mail, for each village square | 0.1 |
 
-Each point of a town's size is one [square](#inspect-the-railway) of the map. The last three are village squares and the rest city squares, on every map. A station sends what the squares in its area send, so a whole town of size three sends 0.15 of mail and 0.45 of riders a year, one of size four 0.45 and 0.85, and one of size nine 1.95 and 2.85.
+Each point of a town's size is one [square](#inspect-the-railway) of the map. The last three are village squares and the rest city squares, on every map. A station sends what the squares in its area send, so a whole town of size three sends 0.3 of mail and 0.9 of riders a year, one of size four 0.9 and 1.7, and one of size nine 3.9 and 5.7.
 
 The game calls a place of size three or less a **Village**, four or five a **Town**, six to eight a **City** and nine or more a **Large city**.
 
@@ -761,7 +761,7 @@ These buildings keep cargo from wasting away. The names, the cargo and the price
 | Livestock pens | $25,000 | Livestock |
 | Goods warehouse | $25,000 | Manufactured goods, textiles, paper, silk, tea, coffee and the like |
 
-These are R's amounts, a car holding 160 units. The manual's example gives a coal mine about two carloads a year (M 58). Look for places with several sources, and expect few trains to a line.
+The amounts of freight are R's, a car holding 160 units. Riders and mail are twice R's for each square, [because our towns have fewer squares](research.md#money-over-time). The manual's example gives a coal mine about two carloads a year (M 58). Look for places with several sources, and expect few trains to a line.
 
 ### Mail
 
@@ -770,7 +770,7 @@ The [table above](#what-there-is-to-carry) gives the mail each square of a town 
 A town that takes mail has its mail orders filled to six every eight seconds, so demand does not hold back a busy line. Farms, camps and mines send and take none. A post office keeps mail from [wasting away](#what-there-is-to-carry).
 
 
-The areas of two stations may not share a tile. The **Station** panel reports **Too close to another station**. It and the station's page say when there is no room to upgrade.
+The areas of two stations may overlap. Each square belongs to the station that took it in first, by being built or enlarged, and so do its people and industry. Nothing is counted twice, and the figures in the **Station** panel leave out what another station has. A new station cannot stand on such a square: the panel reports **Another station already has this square**. If a station is lost, its squares go to the next one that reaches them. The original allows no overlap (M 56–58). Ours does, by the owner's choice, because our cities can stand close together.
 
 Your first station comes with an engine shop. More cost $100,000 each, on a station's page (M 61–62). Neither kind of shop can be added in a town at [war](#rivals-and-rate-wars). A new train is built at the first stop on its route that has one. If no stop does, it is built at the connected shop nearest by track to stop 1 and runs there empty. The **Trains** page names the shop. A route with no connected shop cannot buy a train.
 
@@ -778,7 +778,7 @@ Your first station comes with an engine shop. More cost $100,000 each, on a stat
 
 Each map has three raw producers away from the towns, on Iron Valley Birch Camp, Meadow Farm and West Pit. Build a station there as you would in a town, at the same price. It loads timber, grain or ore, and nothing else: there are no passengers, no mail and no buyers, so trains come back empty unless the route has other stops.
 
-They do not count toward the towns you must serve. Rivals, rate wars, priority shipments and offers to buy shares stay in the towns. A station there can limit how far a nearby town's station can grow, because their areas may not overlap.
+They do not count toward the towns you must serve. Rivals, rate wars, priority shipments and offers to buy shares stay in the towns. A station there keeps its squares when a nearby town's station grows over them.
 
 ## What to ship
 
@@ -1003,7 +1003,7 @@ Towns grow and industries come and go. All of it happens in January, industries 
 
 - **Cities of the large maps** follow their size in history, from the first January. A city behind its history adds a square with a chance of 35%, or 80% if a delivery was paid for there that year. A served city that has caught up adds one with a chance of 25%, until it is four ahead of its history. A city not yet founded appears in its year.
 - **Towns of the small maps** grow from the third year. The town that received your last load of the year may grow, and so may one town picked at random. The larger the town, the less often it grows.
-- **What growth brings.** No town passes size 20. Each step adds a square to the town on the map. Up to size three it is one more village square, 0.15 of a carload of riders a year and 0.05 of mail. Past three an old village square also turns to city, so a step adds 0.4 of riders and 0.3 of mail, where the squares are in the station's area.
+- **What growth brings.** No town passes size 20. Each step adds a square to the town on the map. Up to size three it is one more village square, 0.3 of a carload of riders a year and 0.1 of mail. Past three an old village square also turns to city, so a step adds 0.8 of riders and 0.6 of mail, where the squares are in the station's area.
 - **Industries.** On the small maps, in at most one January out of six an industry opens near a town, closes, or becomes another kind. The last of each kind stays, and so do the farms, camps and mines with a name of their own. The news says what happened. Open it to read the last twelve reports.
 
 A route stays as it is when a supplier or buyer on it closes. Loads already under way are still paid for, and what is left in stock can be hauled away. After that the cars run empty, without waiting, until you change the route. The train list says which trains need it.

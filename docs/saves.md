@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 57
+[Handbook](README.md) · Version 58
 
 ## Finding the correct railway
 
@@ -54,7 +54,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 57 | Any other value is rejected |
+| `version` | Save format, 58 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
@@ -76,6 +76,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `record` | The fastest trip so far, in squares a second between two stops, or 0 | Finite and nonnegative |
 | `opened[i]` | Month the station opened, counted like the books. −1 counts as long established, null without a station | Decides the double rate |
 | `reach[i]` | Tiles the station reaches: 1, 2 or 3, and 0 without a station | Sets catchment, upkeep and passenger numbers |
+| `claims[]` | Each time a station was built or enlarged, in order: its place in the list and its reach then | The first to take in a square has it. A station's last claim must match its `reach`. Claims of a lost station are removed |
 | `engineShops[i]` | Whether the station has an engine shop | Only true where a station exists |
 | `shops[i]` | Whether the station has a maintenance shop | Only true where a station exists |
 | `restaurants[i]`, `hotels[i]` | Whether the station has one | Only true where a station exists |

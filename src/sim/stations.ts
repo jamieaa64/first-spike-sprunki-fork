@@ -32,6 +32,7 @@ export function createStations({
   valid,
   water,
   townsWithin,
+  holder,
   nowhere,
   terrain,
   post,
@@ -41,6 +42,7 @@ export function createStations({
   rivalAt,
   settled,
   settledWithin,
+  freeAt,
   middlesWithin,
   squaresWithin,
   nearest,
@@ -76,18 +78,9 @@ export function createStations({
     })
   }
 
-  // Station areas may not share a tile.
-  function crowded(
-    s: State,
-    stations: number[],
-    town: number,
-    p: number,
-    reach: number,
-  ) {
-    return stations.some(
-      (q, i) => i !== town && q >= 0 && gap(p, q) <= reach + (s.reach[i] || 1),
-    )
-  }
+  // A station may not stand on a square that another one has. Their areas may
+  // overlap, and each square stays with the first.
+  const held = (s: State, p: number) => holder(p, s.stations, s.claims) >= 0
 
   // A station of any size goes anywhere on the player's track. It takes the name
   // of the place it stands beside, or else of the nearest town or place in its
@@ -96,8 +89,9 @@ export function createStations({
     if (settled(s, near(p))) return near(p)
     const [town] = middlesWithin(s, p, reach)
     if (town !== undefined) return town
+    const mayHave = freeAt(s, p, reach)
     const [place] = towns
-      .flatMap((t, i) => (settled(s, i) && gap(p, t.p) <= reach ? [i] : []))
+      .flatMap((t, i) => (settled(s, i) && gap(p, t.p) <= reach && mayHave(t.p) ? [i] : []))
       .sort((a, b) => distance(p, towns[a].p) - distance(p, towns[b].p))
     if (place !== undefined) return place
     // A name can be used again once its station is gone.
@@ -152,8 +146,8 @@ export function createStations({
                 ' station in ' +
                 towns[foreign.town].name +
                 '.'
-              : crowded(s, s.stations, town, p, reach)
-                ? 'Too close to another station.'
+              : held(s, p)
+                ? 'Another station already has this square.'
                 : limited && stationCount(s) >= maxStations
                   ? 'A railroad can have ' + maxStations + ' stations at most.'
                   : budgetError(s, cost, stationCount(s) ? 0 : 1)
@@ -226,6 +220,7 @@ export function createStations({
     const before = terrain ? nowhere : areaOf(s, i)
     s.stations[i] = p
     s.reach[i] = reach
+    s.claims.push([i, reach])
     s.stationOwners[i] = player
     s.opened[i] = months(s.calendar, s.time)
     startWar(s, i)
@@ -288,10 +283,12 @@ export function createStations({
     const line = measure(s, points, bridge)
     const cost = line.cost + stops.length * depot
     if (!error) error = trackError(s, points, line, bridge)
-    const planned = [...s.stations]
-    for (const [i, p] of stops) planned[i] = p
-    if (!error && stops.some(([i, p]) => crowded(s, planned, i, p, 1)))
-      error = 'Too close to another station.'
+    if (
+      !error &&
+      (stops.some(([, p]) => held(s, p)) ||
+        (stops.length > 1 && gap(stops[0][1], stops[1][1]) <= 1))
+    )
+      error = 'Another station already has this square.'
     if (!error && !cost)
       error = 'Track already built. Open Trains to start service.'
     if (!error) error = budgetError(s, cost)
@@ -362,8 +359,6 @@ export function createStations({
   function enlargeError(s: State, town: number) {
     const size = stationSize(s.reach[town] + 1)
     if (!(s.stations[town] >= 0) || !size) return 'No larger station.'
-    if (crowded(s, s.stations, town, s.stations[town], s.reach[town] + 1))
-      return 'Its area would overlap another station.'
     if (rivalIn(s, s.stations[town], s.reach[town] + 1))
       return 'Its area would take in a rival’s station.'
     return size.price > s.cash ? 'Insufficient funds.' : ''
@@ -374,6 +369,7 @@ export function createStations({
     if (enlargeError(s, town)) return false
     const before = areaOf(s, town)
     s.reach[town]++
+    s.claims.push([town, s.reach[town]])
     post(s, 'construction', -stationSize(s.reach[town]).price)
     openMarkets(s, town, before)
     clearQueues(s)

@@ -183,6 +183,7 @@ export function useBuilding({
       state.sites,
       state.people,
       state.complex,
+      sim.freeAt(state, stationSpot.value, stationReach.value),
     ),
   )
   // The rival whose town this station would contest.

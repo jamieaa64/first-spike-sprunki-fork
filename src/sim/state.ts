@@ -31,11 +31,11 @@ import type { Train } from '../rules/trains.ts'
 import type { BridgeKind } from '../rules/bridges.ts'
 import type { Scenario } from '../maps/scenarios.ts'
 import type { LandPart } from './land.ts'
-import type { CoveragePart } from './coverage.ts'
+import type { Claim, CoveragePart } from './coverage.ts'
 import type { Achievements } from './achievements.ts'
 import type { History } from './history.ts'
 
-export const version = 57
+export const version = 58
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 // The longest name a railroad can have.
@@ -84,6 +84,9 @@ function newGames(
     opened: towns.map((): number | null => null),
     // How many tiles each station reaches: 1, 2 or 3. Zero without a station.
     reach: towns.map(() => 0),
+    // Each time a station was built or enlarged, in order. A square that two could
+    // reach belongs to the first.
+    claims: [] as Claim[],
     engineShops: towns.map(() => false),
     // Maintenance shops.
     shops: towns.map(() => false),

@@ -133,7 +133,7 @@ export function createRivals(
     report,
     settled,
     rivalAt,
-    squaresWithin,
+    blocksWithin,
     taken,
     clearQueues,
     tileOf,
@@ -323,7 +323,7 @@ export function createRivals(
   const demand = (s: State, a: number, b: number) => {
     const sends = (from: number, to: number) =>
       s.people[to] >= buyingSize.riders
-        ? cityBlocks(squaresWithin(s, towns[from].p, 1))
+        ? cityBlocks(blocksWithin(towns[from].p, 1, s.sites, s.people).blocks)
         : 0
     return sends(a, b) + sends(b, a)
   }
@@ -1040,6 +1040,7 @@ export function createRivals(
       if (!towns[i]) [s.markets[i]] = makeMarkets([nowhere])
       if (s.offer?.town === i) s.offer = null
     })
+    s.claims = s.claims.filter(([i]) => s.stations[i] >= 0)
     clearQueues(s)
     const left = new Set(s.track.map(([a, b]) => key(a, b)))
     s.overrides = s.overrides.filter(

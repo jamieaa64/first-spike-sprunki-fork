@@ -84,7 +84,7 @@ test('a country station that grows over a town takes on its people', () => {
   // Nobody waits at the towns themselves any more.
   assert.ok(!s.passengers.waiting[pine])
   sim.tick(s, 60)
-  assert.match(sim.stationQuote(s, towns[mill].p, 1).error, /Too close/)
+  assert.match(sim.stationQuote(s, towns[mill].p, 1).error, /already has this square/)
   assert.doesNotThrow(() => reload(s))
 })
 
@@ -126,6 +126,7 @@ test('names and places are used again after a station is lost', () => {
   s.stations[i] = -1
   s.stationOwners[i] = s.opened[i] = null
   s.reach[i] = 0
+  s.claims = []
   s.engineShops[i] = false
   assert.ok(sim.places(s)[i].hidden)
   assert.doesNotThrow(() => reload(s))

@@ -161,7 +161,7 @@ The rules are in [sim/track.ts](../src/sim/track.ts). `building.ts` asks for `tr
 
 The rules are in [sim/stations.ts](../src/sim/stations.ts). Sizes, shops and their prices are in [stations.ts](../src/rules/stations.ts).
 
-`stationQuote(s, square, size)` first decides which place the station will be, using `slotFor`: the town beside it, else a town or place inside its area, else an outpost with a name made from the nearest town. It rejects squares without your track, tunnels, overlapping areas and a rival's town.
+`stationQuote(s, square, size)` first decides which place the station will be, using `slotFor`: the town beside it, else a town or place inside its area, else an outpost with a name made from the nearest town. It rejects squares without your track, tunnels, squares that another station has and a rival's town. `claims` in the state lists each time a station was built or enlarged, in order, and `holder` in [sim/coverage.ts](../src/sim/coverage.ts) finds the first that took in a square.
 
 `placeStation` calls `openStation`, which adds an entry to every list of places for a new outpost (`addSlot`), gives the first station a free engine shop, records the opening month, names the railroad after its first two places, starts a rate war if a rival is in the town (`startWar`), and fills the markets it reaches for the first time (`openMarkets`). On the large maps `opening` keeps that to a quarter of a year's supply.
 

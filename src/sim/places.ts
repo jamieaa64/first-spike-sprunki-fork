@@ -22,29 +22,38 @@ export function createPlaces({
   townsWithin,
   blockAt,
   blocksWithin,
+  holder,
+  freeFor,
   profile,
   profiles,
 }: LandPart & CoveragePart) {
   const inReach = (s: State, i: number, p: number) =>
-    s.stations[i] >= 0 && gap(s.stations[i], p) <= s.reach[i]
+    s.stations[i] >= 0 &&
+    gap(s.stations[i], p) <= s.reach[i] &&
+    holder(p, s.stations, s.claims) === i
+  const freeAt = (s: State, p: number, reach: number) =>
+    freeFor(p, reach, s.stations, s.claims)
 
   const settled = (s: State, i: number) => !!towns[i] && inhabited(s.people, i)
 
-  // The towns whose middle is in an area, nearest first.
-  const middlesWithin = (s: State, p: number, reach: number) =>
-    townsWithin(p, reach).filter((i) => settled(s, i))
+  // The towns whose middle is in an area, nearest first. What another station
+  // has is left out here and below.
+  const middlesWithin = (s: State, p: number, reach: number) => {
+    const free = freeAt(s, p, reach)
+    return townsWithin(p, reach).filter((i) => settled(s, i) && free(towns[i].p))
+  }
   // Those with any square in it.
   const settledWithin = (s: State, p: number, reach: number) =>
     [
       ...new Set([
         ...middlesWithin(s, p, reach),
-        ...blocksWithin(p, reach, s.sites, s.people).towns,
+        ...blocksWithin(p, reach, s.sites, s.people, freeAt(s, p, reach)).towns,
       ]),
     ].sort((a, b) => distance(p, towns[a].p) - distance(p, towns[b].p))
 
   const squareAt = (s: State, p: number) => blockAt(p, s.sites, s.people)?.kind
   const squaresWithin = (s: State, p: number, reach: number) =>
-    blocksWithin(p, reach, s.sites, s.people).blocks
+    blocksWithin(p, reach, s.sites, s.people, freeAt(s, p, reach)).blocks
 
   const isTown = (s: State, i: number) =>
     s.stations[i] >= 0
@@ -97,10 +106,10 @@ export function createPlaces({
 
   // Much quicker than all of them on a large map.
   const areaOf = (s: State, i: number) =>
-    profile(i, s.stations, s.reach, s.sites, s.people, s.complex)
+    profile(i, s.stations, s.reach, s.sites, s.people, s.complex, s.claims)
 
   const areasOf = (s: State) =>
-    profiles(s.stations, s.reach, s.sites, s.people, s.complex)
+    profiles(s.stations, s.reach, s.sites, s.people, s.complex, s.claims)
 
   const rivalAt = (s: State, town: number) =>
     s.rivals.find((rival) => rival.stations[town] >= 0)
@@ -200,6 +209,7 @@ export function createPlaces({
 
   return {
     inReach,
+    freeAt,
     settled,
     settledWithin,
     middlesWithin,

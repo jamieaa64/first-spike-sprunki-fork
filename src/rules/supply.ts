@@ -37,10 +37,13 @@ export const placeKind = (size: number) =>
       : size < 9
         ? 'City'
         : 'Large city'
-export const mailYield = yearly(24)
-export const riderYield = yearly(32)
-export const villageMail = yearly(4)
-export const villageRiders = yearly(12)
+// Our maps have far fewer town squares than the original's, so each sends twice
+// what it does in R.
+const thinTowns = 2
+export const mailYield = yearly(24 * thinTowns)
+export const riderYield = yearly(32 * thinTowns)
+export const villageMail = yearly(4 * thinTowns)
+export const villageRiders = yearly(12 * thinTowns)
 // The riders of some squares, counted in city squares.
 export const cityBlocks = ({ village, city }: Blocks) =>
   (village * villageRiders) / riderYield + city

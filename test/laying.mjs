@@ -60,12 +60,13 @@ test('track and stations built apart match a line built at once', () => {
   assert.ok(sim.dispatch(apart, shuttle(pine, mill, 'Timber'), 'american'))
 })
 
-test('a large station may not overlap its neighbor', () => {
+test('a station may overlap its neighbor but not stand on its squares', () => {
   const s = sim.fresh(3000000)
   sim.layTrack(s, line)
   sim.placeStation(s, line[0], 3)
-  assert.match(sim.stationQuote(s, line[1], 3).error, /Too close/)
-  assert.equal(sim.stationQuote(s, line[1], 2).error, '')
+  const near = s.track.map(([a]) => a).find((p) => sim.gap(p, line[0]) === 3)
+  assert.match(sim.stationQuote(s, near, 1).error, /already has this square/)
+  assert.equal(sim.stationQuote(s, line[1], 3).error, '')
 })
 
 test('track runs straight through a station', () => {

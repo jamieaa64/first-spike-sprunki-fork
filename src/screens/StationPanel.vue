@@ -76,8 +76,8 @@ const {
     </div>
     <p>
       Upkeep {{ money(stationSize(stationReach)!.upkeep) }} a year. Larger
-      stations draw more passengers and mail, and may not overlap another
-      station's area.
+      stations draw more passengers and mail. Areas may overlap, but what
+      another station already has stays with it.
     </p>
     <template v-if="stationSpot >= 0">
       <p role="status">

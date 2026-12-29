@@ -27,6 +27,13 @@ const buyers = { riders: 3, goods: 4 }
 // this many towns that buy goods.
 const [fewestPairs, fewestMarkets, shortLine] = [8, 5, 20]
 
+// A station and how far it reached when it was built or enlarged. They are kept
+// in order, so the first to take in a square has it.
+export type Claim = [station: number, reach: number]
+// Whether a station may have a square.
+export type Free = (p: number) => boolean
+const anywhere: Free = () => true
+
 export function createCoverage(
   scenario: Scenario,
   {
@@ -140,8 +147,8 @@ export function createCoverage(
     return { sites, seed }
   }
 
-  // A station collects from the tiles within its reach. No two stations may
-  // claim the same tile. Unbuilt towns preview a depot on the center tile.
+  // A station collects from the tiles within its reach, apart from those that
+  // another station had first. Unbuilt towns preview a depot on the center tile.
   const startingSites: Site[] = terrain
     ? deal(scenario.seed).sites
     : [...scenario.sites, ...scenario.places].map(({ col, row, industry }) => ({
@@ -206,14 +213,37 @@ export function createCoverage(
     return { town: lot.town, kind }
   }
 
+  // The station that has a square: the first whose area took it in, or -1.
+  const holder = (p: number, stations: number[], claims: Claim[]) =>
+    claims.find(([i, reach]) => gap(stations[i], p) <= reach)?.[0] ?? -1
+
+  // Tells the squares that a station at a square can have, or could if it were
+  // built or enlarged, from those that another one has.
+  function freeFor(p: number, reach: number, stations: number[], claims: Claim[]): Free {
+    const others = claims.filter(
+      ([i, far]) => stations[i] !== p && gap(stations[i], p) <= reach + far,
+    )
+    if (!others.length) return anywhere
+    return (q) => {
+      const i = holder(q, stations, claims)
+      return i < 0 || stations[i] === p
+    }
+  }
+
   // The squares of towns in a station's area.
-  function blocksWithin(p: number, reach: number, sites: Site[], people: number[]) {
+  function blocksWithin(
+    p: number,
+    reach: number,
+    sites: Site[],
+    people: number[],
+    free: Free = anywhere,
+  ) {
     const blocks: Blocks = { village: 0, city: 0 }
     const found = new Set<number>()
     for (let b = Math.max(0, y(p) - reach); b <= Math.min(rows - 1, y(p) + reach); b++)
       for (let a = Math.max(0, x(p) - reach); a <= Math.min(cols - 1, x(p) + reach); a++) {
         const block = blockAt(cell(a, b), sites, people)
-        if (!block) continue
+        if (!block || !free(cell(a, b))) continue
         blocks[block.kind]++
         found.add(block.town)
       }
@@ -241,7 +271,7 @@ export function createCoverage(
 
   // One set of areas for each list of industries. The list is replaced, never
   // changed, when an industry opens or closes.
-  const caches = new WeakMap<Site[], Map<number, Catchment>>()
+  const caches = new WeakMap<Site[], Map<string, Catchment>>()
 
   function coverage(
     p: number,
@@ -249,26 +279,35 @@ export function createCoverage(
     sites = startingSites,
     people = scenario.towns.map(({ demand }) => demand),
     complex = true,
+    free: Free = anywhere,
   ) {
-    const size = squareCount(blocksWithin(p, reach, sites, people).blocks)
-    const rural = !size && !townsWithin(p, reach).some((i) => inhabited(people, i))
+    const size = squareCount(blocksWithin(p, reach, sites, people, free).blocks)
+    const rural =
+      !size &&
+      !townsWithin(p, reach).some((i) => inhabited(people, i) && free(towns[i].p))
     // In a basic economy a station at a moderate city buys everything.
     const everything = !complex && size >= moderateCity
     if (!caches.has(sites)) caches.set(sites, new Map())
     const cache = caches.get(sites)!
-    const id =
-      5 * (p * (stationSizes.length + 1) + reach) +
-      (everything
-        ? 4
-        : rural
-          ? 0
-          : 1 + +(size >= buyingSize.riders) + +(size >= buyingSize.goods))
+    const kind = everything
+      ? 4
+      : rural
+        ? 0
+        : 1 + +(size >= buyingSize.riders) + +(size >= buyingSize.goods)
+    // The industries in its area that another station has.
+    const lost =
+      free === anywhere
+        ? []
+        : sites.flatMap((site) =>
+            gap(p, site.p) <= reach && !free(site.p) ? [site.p] : [],
+          )
+    const id = [p, reach, kind, ...lost].join()
     if (!cache.has(id))
       cache.set(
         id,
         offered(
           sites
-            .filter((site) => gap(p, site.p) <= reach)
+            .filter((site) => gap(p, site.p) <= reach && !lost.includes(site.p))
             .map((site) => industryType(site.kind)),
           rural,
           everything,
@@ -285,11 +324,26 @@ export function createCoverage(
     sites: Site[],
     people?: number[],
     complex?: boolean,
+    claims: Claim[] = [],
   ) =>
     stations[i] >= 0
-      ? coverage(stations[i], reach[i], sites, people, complex)
+      ? coverage(
+          stations[i],
+          reach[i],
+          sites,
+          people,
+          complex,
+          freeFor(stations[i], reach[i], stations, claims),
+        )
       : towns[i]
-        ? coverage(towns[i].p, 1, sites, people, complex)
+        ? coverage(
+            towns[i].p,
+            1,
+            sites,
+            people,
+            complex,
+            freeFor(towns[i].p, 1, stations, claims),
+          )
         : nowhere
 
   const profiles = (
@@ -298,9 +352,10 @@ export function createCoverage(
     sites = startingSites,
     people?: number[],
     complex?: boolean,
+    claims?: Claim[],
   ) =>
     Array.from({ length: Math.max(towns.length, stations.length) }, (_, i) =>
-      profile(i, stations, reach, sites, people, complex),
+      profile(i, stations, reach, sites, people, complex, claims),
     )
 
   const nowhere = offered([], true)
@@ -315,8 +370,9 @@ export function createCoverage(
     sites = startingSites,
     people?: number[],
     complex?: boolean,
+    claims?: Claim[],
   ): Traffic[] {
-    const areas = profiles(stations, reach, sites, people, complex)
+    const areas = profiles(stations, reach, sites, people, complex, claims)
     if (!areas[a] || !areas[b] || a === b) return []
     const goods = marketOptions(areas[a], areas[b])
     return areas[a].town && areas[b].riders
@@ -333,6 +389,8 @@ export function createCoverage(
     townsWithin,
     blockAt,
     blocksWithin,
+    holder,
+    freeFor,
     inhabited,
     buyingSize,
     coverage,

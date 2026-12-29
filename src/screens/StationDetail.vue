@@ -177,11 +177,6 @@ const shownOf = <T,>(all: T[]) =>
       </button>
     </template>
   </div>
-  <p
-    v-if="larger(i) && sim.enlargeError(state, i).includes('overlap')"
-  >
-    No room for a larger station here.
-  </p>
   <p v-if="towns[i].rural">
     No town in reach, so no passengers or mail.
   </p>

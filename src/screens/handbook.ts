@@ -327,7 +327,7 @@ export function chapters(f: Facts): Chapter[] {
           heading: 'Where and how big',
           text: [
             'A station goes on any square of your own track. It serves what lies in its area: the village and city squares there send passengers and mail, and industries there sell and buy. A square outside the area gives nothing.',
-            `Two stations may not share a square of reach. ${fewStations}`,
+            `Two stations can reach the same squares, but each square stays with the station that had it first, with its people and industries. A new station cannot stand on a square that another one has. ${fewStations}`,
             'A larger station takes in more squares. That matters where a town spreads past a depot. Look at the outline on the map before you pay, and count what falls inside it.',
             'To enlarge one, pick it with the Station tool or open its page under Stations. It grows one size at a time and costs the full price of the larger size.',
           ],

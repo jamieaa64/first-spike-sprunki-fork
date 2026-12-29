@@ -77,6 +77,7 @@ export function usePlanning({
         state.sites,
         state.people,
         state.complex,
+        state.claims,
       )[0]
     // A farm or mine only sends goods, so the train loads there first.
     const back = !cargo && !goods(a, b) && goods(b, a)
