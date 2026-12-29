@@ -665,6 +665,10 @@ button {
   width: 92px;
   flex: none;
 }
+/* A minus sign stays with its amount. */
+.sums td {
+  white-space: nowrap;
+}
 .ledger {
   font-size: 13px;
   margin-top: 12px;

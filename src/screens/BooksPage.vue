@@ -51,7 +51,7 @@ const takings = computed(() => embezzled(state.books))
     <div class="columns">
       <div>
         <h2>Company books</h2>
-        <table>
+        <table class="sums">
           <thead>
             <tr>
               <td></td>
