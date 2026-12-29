@@ -22,6 +22,8 @@ Every town square in a station’s area sends passengers and mail, but buying th
 
 A city sends far more than a village. The game calls each place a village, a town, a city or a large city by its size. A village seldom has a load of mail, and a city sends many times as much. A station’s page tells what it sends.
 
+Each city shows how many people live there, its place among the others and whether it grows. Look there before you choose where to build. A station’s page has a chart of its people over the years, and the news tells when a city passes a round number.
+
 Larger towns also buy food, paper and merchandise once somebody makes them. A town that makes a thing still buys it from another.
 
 Everything else sells only where the industry that uses it stands: coal at an ironworks, iron at a factory. A town without that industry does not want it.

@@ -282,7 +282,7 @@ A month is `calendar.secondsPerMonth` simulation seconds. A fiscal period is 24 
 
 ## Towns and industries
 
-Each January `develop` in [sim/industries.ts](../src/sim/industries.ts) changes the map. The rates are in [growth.ts](../src/rules/growth.ts).
+Each January `develop` in [sim/industries.ts](../src/sim/industries.ts) changes the map. The rates are in [growth.ts](../src/rules/growth.ts). `countPeople` then counts the people of each city by [population.ts](../src/rules/population.ts), and [CityFacts.vue](../src/screens/CityFacts.vue) shows them.
 
 - **On a region**, `growCities` compares each city with its size in history. One that is behind is likely to grow, more so after a delivery that year. A served city can also get ahead of history. In its founding year `foundCity` gives a city its first people and its own industries. A station already standing there serves it, and an outpost takes its name.
 - **On a small map**, `growTowns` picks a town at random, and the one that received the last load.

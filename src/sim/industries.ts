@@ -17,6 +17,7 @@ import {
 } from '../rules/growth.ts'
 import { markets as makeMarkets } from '../rules/market.ts'
 import { kindsIn as kindsOn, type Scenario } from '../maps/scenarios.ts'
+import { censusYears, milestone, nextPeople, overtakes } from '../rules/population.ts'
 import { date, months } from '../rules/books.ts'
 import {
   crowded,
@@ -58,6 +59,7 @@ export function createIndustries(
     post,
     report,
     settled,
+    taken,
     areasOf,
     openMarkets,
     nearest,
@@ -491,6 +493,7 @@ export function createIndustries(
         n + 1 <= goal ? catchUp[lively] : lively && n < goal + lead ? boom : 0
       if (n >= largestTown || random(s) >= chance) return
       s.people[i]++
+      if (n + 1 > goal) s.population.ahead[i]++
       if (s.people[i] % squaresPerWorks === 0) gainWorks(s, i, second)
     })
     s.lively = s.lively.map(() => false)
@@ -527,6 +530,38 @@ export function createIndustries(
   // Each January industries come and go and places grow. On a map without a
   // history, that is the town served last and any other.
   function develop(s: State, second: number) {
+    changeMap(s, second)
+    countPeople(s, second)
+  }
+
+  // Each January the people are counted, and the news tells of a city that has
+  // passed a round number or become the largest.
+  function countPeople(s: State, second: number) {
+    const { year } = date(s.calendar, second)
+    const { now, most, ahead, census } = s.population
+    const serves = (i: number) => s.stations[i] >= 0 || taken(s, i)
+    towns.forEach((town, i) => {
+      if (town.rural) return
+      now[i] = nextPeople(town, i, now[i], s.people[i], ahead[i], year)
+      const words = most[i] ? milestone(most[i], now[i], serves(i)) : ''
+      most[i] = Math.max(most[i], now[i])
+      if (words)
+        report(s, `${town.name} passes ${words} people.`, second, serves(i) ? 'local' : 'world')
+    })
+    const first = now.indexOf(Math.max(...now))
+    if (first !== s.population.largest && now[first] > overtakes * now[s.population.largest]) {
+      s.population.largest = first
+      report(
+        s,
+        `${towns[first].name} is now the largest city on the map.`,
+        second,
+        serves(first) ? 'local' : 'world',
+      )
+    }
+    if ((year - s.start) % censusYears === 0) census.push([...now])
+  }
+
+  function changeMap(s: State, second: number) {
     const { active } = s
     s.active = null
     const early = months(s.calendar, second) < settledYears * 12

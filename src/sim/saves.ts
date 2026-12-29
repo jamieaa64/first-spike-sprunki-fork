@@ -10,7 +10,8 @@ import {
   type StatePart,
 } from './state.ts'
 import { validOffice } from '../rules/passengers.ts'
-import { validBooks, validSheets, validWork, months } from '../rules/books.ts'
+import { censusYears } from '../rules/population.ts'
+import { validBooks, validSheets, validWork, months, date } from '../rules/books.ts'
 import { amenityKinds, stationSize, stationSizes } from '../rules/stations.ts'
 import { orders } from '../rules/signals.ts'
 import { validMarket, cargoNames } from '../rules/market.ts'
@@ -264,8 +265,28 @@ export function createSaves(
     return s
   }
 
-  function validGrowth({ people, sites, active, lively }: State) {
+  function validPopulation({ population, start, calendar, time, ending }: State) {
+    const whole = (row: number[]) =>
+      row?.length === towns.length &&
+      row.every((n) => Number.isSafeInteger(n) && n >= 0)
+    // A railway that ended in January was not counted that year.
+    const years = date(calendar, time).year - start
+    const counts = [years, ending ? years - 1 : years].map(
+      (n) => 1 + Math.floor(n / censusYears),
+    )
     return (
+      !!population &&
+      [population.now, population.most, population.ahead].every(whole) &&
+      !!towns[population.largest] &&
+      counts.includes(population.census?.length) &&
+      population.census.every(whole)
+    )
+  }
+
+  function validGrowth(s: State) {
+    const { people, sites, active, lively } = s
+    return (
+      validPopulation(s) &&
       lively?.length === towns.length &&
       lively.every((v) => typeof v === 'boolean') &&
       people.length === towns.length &&

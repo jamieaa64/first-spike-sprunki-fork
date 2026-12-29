@@ -23,6 +23,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { regions } from './regions.mjs'
 import { projection } from './projection.mjs'
+import { census, postal, rounded } from './population.mjs'
 
 const [, , folder, regionId] = process.argv
 const region = regions[regionId]
@@ -286,92 +287,7 @@ for (let again = true; again; ) {
     }
 }
 
-// Natural Earth has this one on the wrong side of the river.
-const census = { 'Cape Girardeau': 'Missouri' }
-// Canadian counts, which the census table lacks. Statistics Canada for 1861 and
-// from 1871 (Canada Year Book 1867 and 1947). The years before are rounded
-// figures of the time, and Kingston's is a guess.
-const canada = {
-  Montréal: { 1830: 27000, 1850: 57000, 1860: 90323, 1870: 129822, 1880: 176263, 1890: 254278, 1900: 325653 },
-  Toronto: { 1830: 5000, 1860: 44821, 1870: 59000, 1880: 96196, 1890: 181215, 1900: 218504 },
-  Kingston: { 1830: 3500, 1860: 13743, 1870: 12407, 1880: 14091, 1890: 19263, 1900: 17961 },
-}
-const places = json('ne_10m_populated_places_simple').map((f) => f.properties)
-const split = (line) =>
-  [...line.matchAll(/(?:"([^"]*)"|([^,]*))(?:,|$)/g)].map((m) => m[1] ?? m[2])
-const [head, ...counts] = readFileSync(
-  join(folder, '1790-2010_MASTER.csv'),
-  'utf8',
-)
-  .split(/\r\n|\n|\r/)
-  .map(split)
-const column = (row, name) => row[head.indexOf(name)]
-const decades = Array.from({ length: region.decades ?? 11 }, (_, i) => start + 10 * i)
-// The counts that bear on those years.
-const counted = Array.from({ length: 12 }, (_, i) => 10 * Math.floor(start / 10) + 10 * i)
-  .filter((year) => year < start + 110 - (start % 10 ? 0 : 9))
-const postal = {
-  Maine: 'ME', 'New Hampshire': 'NH', Vermont: 'VT', Massachusetts: 'MA',
-  'Rhode Island': 'RI', Connecticut: 'CT', 'New York': 'NY',
-  'New Jersey': 'NJ', Pennsylvania: 'PA', Maryland: 'MD',
-  'District of Columbia': 'DC', Virginia: 'VA', 'West Virginia': 'WV',
-  'North Carolina': 'NC', 'South Carolina': 'SC', Georgia: 'GA',
-  Florida: 'FL', Alabama: 'AL', Mississippi: 'MS', Louisiana: 'LA',
-  Arkansas: 'AR', Tennessee: 'TN', Kentucky: 'KY', Ohio: 'OH', Indiana: 'IN',
-  Illinois: 'IL', Michigan: 'MI', Wisconsin: 'WI', Minnesota: 'MN',
-  Iowa: 'IA', Missouri: 'MO', Texas: 'TX', Oklahoma: 'OK', Kansas: 'KS',
-  Nebraska: 'NE', 'South Dakota': 'SD', 'North Dakota': 'ND', Montana: 'MT',
-  Wyoming: 'WY', Colorado: 'CO', 'New Mexico': 'NM', Arizona: 'AZ',
-  Utah: 'UT', Nevada: 'NV', Idaho: 'ID', Washington: 'WA', Oregon: 'OR',
-  California: 'CA',
-}
-// The people counted in each decade. The census lists places of 2,500 or more,
-// so a city that is not in it yet counts as a village that grows at an even
-// rate up to its first count.
-const village = 400
-function population(name, state) {
-  // A region outside the census lists its own counts.
-  const listed = region.counts?.[name] ?? canada[name]
-  const known = { ...listed }
-  if (!listed) {
-    if (region.counts) throw Error('No counts for ' + name)
-    const [row] = counts
-      .filter(
-        (r) =>
-          column(r, 'City').replace('York City', 'York') === name &&
-          column(r, 'ST') === postal[state],
-      )
-      .sort((a, b) => column(b, '1900') - column(a, '1900'))
-    if (!row) throw Error('No counts for ' + name + ', ' + state)
-    for (const year of counted)
-      if (+column(row, String(year))) known[year] = +column(row, String(year))
-  }
-  const first = Math.max(start, founded[name] ?? 0)
-  // A city that was there before the start may have an earlier count.
-  if (founded[name])
-    for (const y of Object.keys(known)) if (y < first) delete known[y]
-  if (!Object.keys(known).some((y) => y <= first)) known[first] = village
-  const years = Object.keys(known).map(Number)
-  return decades.map((year) => {
-    if (year < first) return 0
-    const before = years.findLast((y) => y <= year)
-    const after = years.find((y) => y >= year) ?? before
-    const part = after === before ? 0 : (year - before) / (after - before)
-    return known[before] * (known[after] / known[before]) ** part
-  })
-}
-// Riders for every other city in six normal seconds: 9 for New York in 1830,
-// 5 for a city of 30,000, 3 for 5,000 and 1 for a village. A region can set how
-// many people send nine.
-const size = (people) =>
-  people &&
-  Math.min(
-    20,
-    Math.max(
-      1,
-      Math.round(9 * (people / (region.ninePeople ?? 202589)) ** 0.3),
-    ),
-  )
+const { places, counts, column, peopleOf, size } = census(folder, region)
 const cities = names
   .map((name) => {
     // A region may give the longitude and latitude of its cities itself.
@@ -405,13 +321,19 @@ const cities = names
             +column(row, 'LAT') || +column(row, 'LAT_BING'),
           ]),
     )
-    const people = population(short, census[name] ?? found?.adm1name ?? states[name])
-    return { name: short, since: founded[short] ?? 0, sizes: people.map(size), at }
+    const people = peopleOf(name, found)
+    return {
+      name: short,
+      since: founded[short] ?? 0,
+      sizes: people.map(size),
+      people: peopleOf(name, found, true).map(rounded),
+      at,
+    }
   })
   .filter(({ at: [x, y] }) => x > 2 && y > 2 && x < cols - 2 && y < rows - 2)
 // Each stands on the nearest dry square, apart from larger cities.
 const settled = []
-for (const { name, since, sizes, at } of cities) {
+for (const { name, since, sizes, people, at } of cities) {
   const best = Array.from({ length: 25 }, (_, i) => [
     Math.floor(at[0]) + (i % 5) - 2,
     Math.floor(at[1]) + Math.floor(i / 5) - 2,
@@ -428,7 +350,7 @@ for (const { name, since, sizes, at } of cities) {
         Math.hypot(b[0] + 0.5 - at[0], b[1] + 0.5 - at[1]),
     )[0]
   if (!best) console.log('No room for ' + name)
-  else settled.push({ name, since, sizes, x: best[0], y: best[1] })
+  else settled.push({ name, since, sizes, people, x: best[0], y: best[1] })
 }
 const id = (name) =>
   name.normalize('NFD').replace(/[^A-Za-z ]/g, '').toLowerCase().replaceAll(' ', '-')
@@ -447,7 +369,7 @@ ${map.map((row) => "  '" + row.join('') + "',").join('\n')}
 ]
 // ID, name, column, row, the year it was founded if after the start, and its size
 // in ${start} and every tenth year after. A size is the riders it sends to every
-// other city in six normal seconds.
+// other city in six normal seconds. Then the people it had in those years.
 export const cities: [
   string,
   string,
@@ -455,8 +377,9 @@ export const cities: [
   number,
   number,
   number[],
+  number[],
 ][] = [
-${settled.map((t) => `  ['${id(t.name)}', '${t.name.replace("'", "\\'")}', ${t.x}, ${t.y}, ${t.since}, [${t.sizes}]],`).join('\n')}
+${settled.map((t) => `  ['${id(t.name)}', '${t.name.replace("'", "\\'")}', ${t.x}, ${t.y}, ${t.since}, [${t.sizes}], [${t.people}]],`).join('\n')}
 ]
 `,
 )

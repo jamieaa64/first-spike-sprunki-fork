@@ -125,6 +125,7 @@ export const kindsIn = (
   { common, later }: { common: string[]; later: Record<string, number> },
   year: number,
 ) => industries.filter(({ id }) => common.includes(id) || later[id] <= year)
+export type History = { founded: number; since: number; sizes: number[]; people: number[] }
 const town = (
   id: string,
   name: string,
@@ -132,8 +133,8 @@ const town = (
   row: number,
   demand: number,
   // On a region: the year it was founded if after the start, and its size in
-  // history from the year `since` and every tenth year after.
-  history?: { founded: number; since: number; sizes: number[] },
+  // history from the year `since` and every tenth year after, with its people.
+  history?: History,
 ) => ({
   id,
   name,
@@ -428,8 +429,8 @@ const settlements = (
   since: number,
   year = since,
 ) =>
-  cities.map(([id, name, col, row, founded, sizes]) => {
-    const history = { founded, since, sizes }
+  cities.map(([id, name, col, row, founded, sizes, people]) => {
+    const history = { founded, since, sizes, people }
     return town(id, name, col, row, sizeIn(history, year), history)
   })
 // The eastern half of North America, from real terrain and real cities.

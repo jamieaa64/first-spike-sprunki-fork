@@ -30,6 +30,7 @@
 | [finance.ts](../src/rules/finance.ts) | Bond rates, economy, share and trade prices, stockholder judgment | Pure functions. Money moves in [sim/finance.ts](../src/sim/finance.ts) |
 | [rivals.ts](../src/rules/rivals.ts) | Rival and war types, companies, odds, incomes and council thresholds | Rivals have no simulated trains. On the large maps they borrow to expand |
 | [priority.ts](../src/rules/priority.ts) | Priority request type, fee, odds, carrying cars and random generator | The generator state lives in the save |
+| [population.ts](../src/rules/population.ts) | The people of each city, and the round numbers the news tells of | For reading only. Supply goes by a town's size |
 | [passengers.ts](../src/rules/passengers.ts) | Riders waiting at each station, and fares | One count for each station |
 | [supply.ts](../src/rules/supply.ts) | Yearly supply, waste, stores and the record of what was carried | Carloads a year, spread evenly over whole seconds |
 | [books.ts](../src/rules/books.ts) | Calendar, two-year fiscal periods, monthly books, yearly totals and their validation | Each month's closing cash is the next month's opening cash |

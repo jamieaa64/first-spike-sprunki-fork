@@ -12,6 +12,7 @@ import {
   date,
 } from '../rules/books.ts'
 import { type Priority, nextRandom } from '../rules/priority.ts'
+import { firstPeople } from '../rules/population.ts'
 import { passengerOffice } from '../rules/passengers.ts'
 import { noTally, queueLimit } from '../rules/supply.ts'
 import { amenityKinds, type Amenity } from '../rules/stations.ts'
@@ -35,7 +36,7 @@ import type { Claim, CoveragePart } from './coverage.ts'
 import type { Achievements } from './achievements.ts'
 import type { History } from './history.ts'
 
-export const version = 58
+export const version = 59
 // The only company so far. Rivals will bring their own IDs.
 export const player = 'player'
 // The longest name a railroad can have.
@@ -50,6 +51,24 @@ export type Track = [
   // The bridge, tunnel or ferry that carries it, if any.
   works: BridgeKind | 'tunnel' | 'ferry' | null,
 ]
+
+export type Population = {
+  now: number[]
+  most: number[]
+  ahead: number[]
+  census: number[][]
+  largest: number
+}
+function beginPopulation(towns: LandPart['settlements'], year: number): Population {
+  const now = towns.map((t, i) => firstPeople(t, i, year))
+  return {
+    now,
+    most: [...now],
+    ahead: now.map(() => 0),
+    census: [[...now]],
+    largest: now.indexOf(Math.max(...now)),
+  }
+}
 
 // Makes the function that starts a new game. What it returns is the state.
 function newGames(
@@ -99,6 +118,10 @@ function newGames(
     served: towns.map(() => false),
     // Passengers from each town to every other in six normal seconds.
     people: settlements.map((t) => t.demand),
+    // How many people live in each town, the most there ever were, the squares it
+    // gained beyond its history, and a count of all every few years from the first.
+    // Then the largest one.
+    population: beginPopulation(settlements, scenario.year),
     // The industries now on the map.
     sites: startingSites.map((site) => ({ ...site })),
     // The last town to receive a load this year. It is the likeliest to grow.

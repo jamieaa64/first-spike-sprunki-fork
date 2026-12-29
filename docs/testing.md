@@ -27,6 +27,7 @@ Use Node 24. Run `node --test test/passengers.mjs` for a quick passenger-only ch
 | [markets.mjs](../test/markets.mjs) | Reservation arithmetic, production chains, processing capacity, and time advances |
 | [resource-marks.mjs](../test/resource-marks.mjs) | What the Resources switch marks at each place, and a drawing for every freight |
 | [supply.mjs](../test/supply.mjs) | Mail from towns of different sizes, station sizes, mail orders and split time advances |
+| [population.mjs](../test/population.mjs) | The people of each city, how they follow history, the news of them and their count in a save |
 | [passengers.mjs](../test/passengers.mjs) | Payment timing, trip direction, catchment and save continuity |
 | [locals.mjs](../test/locals.mjs) | Where each type of train calls, what they carry there, new stations on the line and changing from one to the other |
 | [services.mjs](../test/services.mjs) | Multi-stop routes, mixed cars, leaving rules and route changes |

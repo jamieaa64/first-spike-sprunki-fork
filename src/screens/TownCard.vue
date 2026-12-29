@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The chosen town or station in short, beside the map. Its page has the rest.
 import { computed } from 'vue'
+import CityFacts from './CityFacts.vue'
 import Loads from './Loads.vue'
 import Trade from './Trade.vue'
 import TrainStrip from './TrainStrip.vue'
@@ -57,6 +58,7 @@ const callers = useCallers(ui, () => props.i)
 <template>
   <h2 tabindex="-1">{{ towns[i].name }}</h2>
   <p class="kind"><b>{{ kind }}</b></p>
+  <CityFacts :i="i" />
   <p v-if="state.wars[i]" class="tip">
     <b>Rate war.</b> Deliveries here pay half. {{ warShare(ui, i) }}
   </p>

@@ -1,6 +1,6 @@
 # Saves
 
-[Handbook](README.md) · Version 58
+[Handbook](README.md) · Version 59
 
 ## Finding the correct railway
 
@@ -54,7 +54,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 
 | JSON path | Meaning | Coupling |
 | --- | --- | --- |
-| `version` | Save format, 58 | Any other value is rejected |
+| `version` | Save format, 59 | Any other value is rejected |
 | `scenarioId` | Map identity | A different or missing ID is rejected |
 | `start` | The year the game began in | Must be the year the map was opened for. The app reads it from the save before it opens the map |
 | `name` | The railroad's name | Text of up to 48 characters. Empty until two places have a station or the player picks one |
@@ -65,6 +65,7 @@ Restore checks the version and scenario, town order, books, efficiency figures, 
 | `sheets[]` | One balance sheet for each finished fiscal period: `track`, `facilities`, `trains`, `industries`, `treasury`, `stock` and `bonds`, in dollars. Cash comes from the books | One for every 24 finished months. Asset and bond values are nonnegative whole dollars. The sheet also stores a finite, nonnegative `sharePrice` before the meeting |
 | `work` | Efficiency figures for the open fiscal period and the one before it: carloads `carried` and `lost`, and cars times squares `run` and `loaded` | Finite and nonnegative. `loaded` is never above `run` |
 | `people[]` | The size of each town, which sets its riders and mail | 0 for farms, camps and mines, and at most 20 |
+| `population` | The people of each town: `now`, the `most` there ever were, the squares it gained `ahead` of its history, a `census` of all from the first year and every fifth after, and which is the `largest` | Whole and nonnegative, one for each town. The census has a row for every five years played |
 | `sites[]` | The industries on the map: tile `p`, `kind`, and what the player `paid` for it | One for each tile, on dry land. The list is replaced when it changes, never edited |
 | `active` | The last town to receive a load this year, or null | Cleared each January |
 | `lively` | Whether each town had a paid delivery this year | One entry for each town |

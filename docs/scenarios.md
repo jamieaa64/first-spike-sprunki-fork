@@ -48,6 +48,14 @@ The river uses pixels while hills use tile coordinates. The simulation samples t
 
 A region lists the years a new game can begin in as `starts`. `startingIn` in [scenarios.ts](../src/maps/scenarios.ts) makes the map for a later one: each city takes its size from its history. A city's `since` is the year its list of sizes begins.
 
+### People of the cities
+
+Each city of a region also lists its people in the same years as its sizes, to three figures. They come from the same counts, worked out in [population.mjs](../scripts/population.mjs). [people.mjs](../scripts/people.mjs) writes them and the sizes into maps that are already drawn. The American lists run on to 2010.
+
+Between two counts a city grows at an even rate. Many counts outside America are our own estimates, as the notes on each region say. After its last count a city grows by half a percent a year, which is ours too. That covers the Canadian cities after 1900 and the English ones after 1931.
+
+A city that was there from the start, but first counted up to ten years later, is taken back by its rate of growth after that count. Until 2026-12-28 it began as a village of 400, so Rio de Janeiro, counted in 1872, had one square in 1870. Now it has seven. This raised the first size of 63 cities, most of them in South America, South Africa and the United States.
+
 Western USA differs in three ways. A height is measured from the low ground around the square, because the plains climb a mile without a hill. Sizes are for 1866, 1876 and so on, drawn between the census counts. Its founding years are from general knowledge and have not been checked.
 
 England takes its coast from the finer 10 m Natural Earth land, adds the European river file, and reads heights every minute in place of every two. A height step is 100 meters there and 140 in America, so that the low English hills still count. Its towns, their places and their people are in [britain.mjs](../scripts/britain.mjs), which writes [england.ts](../src/maps/regions/england.ts). Sizes are for 1828, 1838 and so on, drawn between census years. **Many of those figures are estimates.** The file keeps two sets apart: 279 figures taken from Wikipedia, and 508 of our own from general knowledge, which have not been checked. 38 of the 109 towns have no checked figure at all. The places come from each town's Wikipedia article, but Oldham, Worcester and Chesterfield were placed by hand. Scottish and Welsh towns are sized the same way. The founding years of Middlesbrough, Crewe and Barrow are from general knowledge.

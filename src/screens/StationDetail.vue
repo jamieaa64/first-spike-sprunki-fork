@@ -2,6 +2,7 @@
 // One station or town in full: what it supplies and buys, its shops and trains
 // to start.
 import { computed, ref, watch } from 'vue'
+import CityFacts from './CityFacts.vue'
 import Chain from './Chain.vue'
 import Supply from './Supply.vue'
 import TrainStrip from './TrainStrip.vue'
@@ -81,6 +82,7 @@ const shownOf = <T,>(all: T[]) =>
 
 <template>
   <div :id="'market-' + i">
+  <CityFacts :i="i" chart />
   <Supply :sim="sim" :state="state" :i="i" :area="area" :buys="area.buys.filter(orderly)" />
   <p v-if="state.stations[i] >= 0 && !callers.length" class="tip">
     No trains call here.
