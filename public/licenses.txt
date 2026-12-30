@@ -1,6 +1,11 @@
 First Spike
 Copyright (C) 2026 keiserjb
 
+Modified 30 December 2026 for rail-route export and an optional viewer link.
+Source for the modified game, including build instructions:
+https://github.com/jamieaa64/first-spike-sprunki-fork/tree/sprunki-rail
+The Credits screen links to the specific revision of Git builds.
+
 This program is free software: you can redistribute it and/or modify it under
 the terms of the GNU General Public License as published by the Free Software
 Foundation, either version 3 of the License, or (at your option) any later

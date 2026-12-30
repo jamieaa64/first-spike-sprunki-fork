@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const source = 'https://github.com/jamieaa64/first-spike-sprunki-fork/tree/' +
+  (import.meta.env.VITE_SOURCE_REVISION || 'sprunki-rail')
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { blows, landings, lengths, painter, screen, studio } from './intro'
 import Carry from './Carry.vue'
@@ -362,6 +364,7 @@ onUnmounted(() => {
             Maps from Natural Earth and NOAA. City figures from census offices
             and citypopulation.de. Made with Vue and Phaser. Free
             software under the GNU GPL, with no warranty.
+            <a :href="source" target="_blank" rel="noopener">Source for this fork</a>
             <a href="./licenses.txt" target="_blank">Licenses</a>
           </p>
           <button @click="show('main')">Back</button>

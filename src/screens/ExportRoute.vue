@@ -6,22 +6,35 @@ import { useUi } from './ui'
 const props = defineProps<{ train: Train }>()
 const { sim, state, say } = useUi()
 
-const viewer = import.meta.env.DEV && import.meta.env.VITE_RAIL_VIEWER
+// The viewer is a build setting, never a value supplied by a save or URL.
+const address = import.meta.env.VITE_RAIL_VIEWER
+const viewer = address && (/^https:\/\/[a-z0-9.-]+$/.test(address) ||
+  (import.meta.env.DEV && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(address))) ? address : ''
 
 function explore(text: string) {
   const tab = window.open(viewer + '/#rail-route', '_blank')
   if (!tab) return say('Allow pop-ups or use Export route.')
-  const ready = (event: MessageEvent) => {
-    if (event.source !== tab || event.origin !== viewer || event.data?.type !== 'rail-route-ready') return
+  function done() {
     window.removeEventListener('message', ready)
     clearTimeout(timeout)
-    tab.postMessage({ type: 'rail-route', text }, viewer)
+    clearInterval(retry)
+  }
+  function ready(event: MessageEvent) {
+    if (event.source !== tab || event.origin !== viewer || event.data?.type !== 'rail-route-ready') return
+    done()
+    tab!.postMessage({ type: 'rail-route', text }, viewer)
   }
   window.addEventListener('message', ready)
+  // The viewer may have to redirect for sign-in before the game loads.
+  // Send only a greeting until that tab answers from the exact viewer origin.
+  const retry = setInterval(() => {
+    if (tab.closed) return done()
+    tab.postMessage({ type: 'rail-route-hello' }, viewer)
+  }, 1000)
   const timeout = setTimeout(() => {
-    window.removeEventListener('message', ready)
+    done()
     say('The viewer did not answer. Try Export route.')
-  }, 30000)
+  }, 180000)
 }
 
 function download(open = false) {

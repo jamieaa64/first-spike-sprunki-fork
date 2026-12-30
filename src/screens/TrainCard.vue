@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // The chosen train in short, beside the map. Its page has the rest.
+import ExportRoute from './ExportRoute.vue'
 import { engineModel } from '../engines/engines'
 import type { Train } from '../rules/trains'
 import { unbroken } from '../rules/units'
@@ -66,6 +67,7 @@ function go(town: number) {
   <button class="buy open" @click="openTrain(train.id)">
     Open train {{ train.id }}
   </button>
+  <ExportRoute :train="train" />
 </template>
 
 <style scoped>
