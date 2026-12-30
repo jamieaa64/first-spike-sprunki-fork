@@ -148,4 +148,9 @@ A load's `amount` counts riders in a coach and is one carload otherwise. Riders 
 2. Add each new field to the checks in `restore`, and to the tables above.
 3. Test that a running game reloads unchanged, partway through a trip, and that another version is rejected.
 
-Last updated: 2026-12-28 by Claude
+
+## Exporting a train run
+
+In a train's details, **Export route** downloads a snapshot of the current run to the next call, or the next run if the train is standing. The file contains station and train labels, local track geometry, ground on either side and the train's place on the run. A square is 100 metres and a height step is one metre. Bridges use endpoint elevations. Ferry runs are unavailable. The file cannot restore a company. Use **Save to file** for that.
+
+Last updated: 2026-12-30 by Codex

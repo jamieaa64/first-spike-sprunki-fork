@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // One train in full: its route and cars, its ledger and its engine.
 import { computed, ref, watch } from 'vue'
+import ExportRoute from './ExportRoute.vue'
 import TrainRoute from './TrainRoute.vue'
 import TrainScene from '../engines/TrainScene.vue'
 import { engineModel } from '../engines/engines'
@@ -79,6 +80,7 @@ function scrap(id: number) {
   <h3>Where it goes now</h3>
   <SendTrain :key="train.id" :train="train" />
   <h3>Route and cars</h3>
+  <ExportRoute :train="train" />
   <TrainRoute
     :key="train.id"
     :sim="sim"
